@@ -277,14 +277,24 @@ int main(void) {
 // CHECK-NEXT: struct Empty {}
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_bits {
-// CHECK-NEXT:     #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+// CHECK-NEXT:     #[derive(Clone, Copy)]
 // CHECK-NEXT:     pub struct __SlateBits1U0 {
-// CHECK-NEXT:         #[bits(12)]
-// CHECK-NEXT:         pub k: u32,
-// CHECK-NEXT:         #[bits(13)]
-// CHECK-NEXT:         pub j: u32,
-// CHECK-NEXT:         #[bits(7, access = na)]
-// CHECK-NEXT:         pub __slate_pad_2: u8,
+// CHECK-NEXT:         pub bytes: [u8; 4],
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __slate_bits::__SlateBits1U0 {
+// CHECK-NEXT:     const fn __get_k(&self) -> u32 {
+// CHECK-NEXT:         bitint::load_bits(&self.bytes, 0, 12) as u32
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_k(&mut self, value: u32) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 0, 12, value as u128)
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __get_j(&self) -> u32 {
+// CHECK-NEXT:         bitint::load_bits(&self.bytes, 12, 13) as u32
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_j(&mut self, value: u32) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 12, 13, value as u128)
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

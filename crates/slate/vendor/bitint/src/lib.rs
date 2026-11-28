@@ -100,32 +100,80 @@ const fn write_bit(bytes: &mut [u8], index: usize, value: bool) {
     }
 }
 
-pub const fn load_bits(bytes: &[u8], start: usize, width: usize) -> u128 {
-    let mut value = 0u128;
-    let mut offset = 0;
-    while offset < width {
-        if read_bit(bytes, start + offset) {
-            value |= 1u128 << offset;
-        }
-        offset += 1;
+#[inline(always)]
+const fn read_window(bytes: &[u8], first: usize, len: usize) -> u128 {
+    let mut window = [0u8; 16];
+    let mut index = 0;
+    while index < len {
+        window[index] = bytes[first + index];
+        index += 1;
     }
-    value
+    u128::from_le_bytes(window)
 }
 
+const fn low_mask(width: usize) -> u128 {
+    if width >= 128 {
+        u128::MAX
+    } else {
+        (1u128 << width) - 1
+    }
+}
+
+#[inline(always)]
+pub const fn load_bits(bytes: &[u8], start: usize, width: usize) -> u128 {
+    if width == 0 {
+        return 0;
+    }
+    let shift = start % 8;
+    if shift + width > 128 {
+        let mut value = 0u128;
+        let mut offset = 0;
+        while offset < width {
+            if read_bit(bytes, start + offset) {
+                value |= 1u128 << offset;
+            }
+            offset += 1;
+        }
+        return value;
+    }
+    let first = start / 8;
+    let len = (start + width - 1) / 8 - first + 1;
+    read_window(bytes, first, len) >> shift & low_mask(width)
+}
+
+#[inline(always)]
 pub const fn load_bits_signed(bytes: &[u8], start: usize, width: usize) -> i128 {
     let value = load_bits(bytes, start, width);
-    if width < 128 && width > 0 && value >> (width - 1) & 1 == 1 {
-        (value | (u128::MAX << width)) as i128
-    } else {
-        value as i128
+    if width == 0 || width >= 128 {
+        return value as i128;
     }
+    ((value << (128 - width)) as i128) >> (128 - width)
 }
 
+#[inline(always)]
 pub const fn store_bits(bytes: &mut [u8], start: usize, width: usize, value: u128) {
-    let mut offset = 0;
-    while offset < width {
-        write_bit(bytes, start + offset, value >> offset & 1 == 1);
-        offset += 1;
+    if width == 0 {
+        return;
+    }
+    let shift = start % 8;
+    if shift + width > 128 {
+        let mut offset = 0;
+        while offset < width {
+            write_bit(bytes, start + offset, value >> offset & 1 == 1);
+            offset += 1;
+        }
+        return;
+    }
+    let field = low_mask(width) << shift;
+    let value = value << shift & field;
+    let first = start / 8;
+    let len = (start + width - 1) / 8 - first + 1;
+    let window = read_window(bytes, first, len) & !field | value;
+    let window = window.to_le_bytes();
+    let mut index = 0;
+    while index < len {
+        bytes[first + index] = window[index];
+        index += 1;
     }
 }
 

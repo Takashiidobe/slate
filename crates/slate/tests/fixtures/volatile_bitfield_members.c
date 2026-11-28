@@ -65,19 +65,29 @@ int main(void) {
 // CHECK-NEXT:         #[bits(9)]
 // CHECK-NEXT:         pub u: u32,
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[bitfields::bitfield([u8; 8], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+// CHECK-NEXT:     #[derive(Clone, Copy)]
 // CHECK-NEXT:     pub struct __SlateBits1U0 {
-// CHECK-NEXT:         #[bits(40)]
-// CHECK-NEXT:         pub big: u64,
-// CHECK-NEXT:         #[bits(20)]
-// CHECK-NEXT:         pub neg: i64,
-// CHECK-NEXT:         #[bits(4, access = na)]
-// CHECK-NEXT:         pub __slate_pad_2: u8,
+// CHECK-NEXT:         pub bytes: [u8; 8],
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __slate_bits::__SlateBits1U0 {
+// CHECK-NEXT:     const fn __get_big(&self) -> u64 {
+// CHECK-NEXT:         bitint::load_bits(&self.bytes, 0, 40) as u64
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_big(&mut self, value: u64) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 0, 40, value as u128)
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __get_neg(&self) -> i64 {
+// CHECK-NEXT:         bitint::load_bits_signed(&self.bytes, 40, 20) as i64
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_neg(&mut self, value: i64) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 40, 20, value as u128)
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global: flags = {

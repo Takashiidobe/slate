@@ -161,17 +161,24 @@ int main(void) {
 // CHECK-NEXT:         #[bits(7, access = na)]
 // CHECK-NEXT:         pub __slate_pad_1: u8,
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+// CHECK-NEXT:     #[derive(Clone, Copy)]
 // CHECK-NEXT:     pub struct __SlateBits9U0 {
-// CHECK-NEXT:         #[bits(24, access = na)]
-// CHECK-NEXT:         pub __slate_pad_0: u32,
+// CHECK-NEXT:         pub bytes: [u8; 3],
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+// CHECK-NEXT:     #[derive(Clone, Copy)]
 // CHECK-NEXT:     pub struct __SlateBits10U0 {
-// CHECK-NEXT:         #[bits(20)]
-// CHECK-NEXT:         pub x: i32,
-// CHECK-NEXT:         #[bits(4, access = na)]
-// CHECK-NEXT:         pub __slate_pad_1: u8,
+// CHECK-NEXT:         pub bytes: [u8; 3],
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __slate_bits::__SlateBits9U0 {}
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __slate_bits::__SlateBits10U0 {
+// CHECK-NEXT:     const fn __get_x(&self) -> i32 {
+// CHECK-NEXT:         bitint::load_bits_signed(&self.bytes, 0, 20) as i32
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_x(&mut self, value: i32) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 0, 20, value as u128)
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

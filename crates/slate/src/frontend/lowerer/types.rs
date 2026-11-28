@@ -646,32 +646,28 @@ impl FunctionLowerer<'_, '_> {
                 && field.name.is_some()
                 && self.tables.wide_int(&field.ty).is_some()
         });
-        if has_wide_member {
-            return self.lower_wide_bit_unit(id, name, fields, layout, unit);
+        let natural = matches!(storage.size, 1 | 2 | 4 | 8 | 16)
+            && storage.offset.is_multiple_of(storage.size)
+            && storage.size <= layout.align;
+        if has_wide_member || !natural {
+            return self.lower_byte_bit_unit(id, name, fields, layout, unit);
         }
-        let (backing, unit_align) = match storage.size {
-            1 | 2 | 4 | 8 | 16
-                if storage.offset.is_multiple_of(storage.size) && storage.size <= layout.align =>
-            {
-                let prim = match storage.size {
-                    1 => Prim::U8,
-                    2 => Prim::U16,
-                    4 => Prim::U32,
-                    8 => Prim::U64,
-                    _ => Prim::U128,
-                };
-                let provided = self
-                    .tables
-                    .rust_layout
-                    .storage_of(ir::Type::Numeric(ir::NumericType::integer(
-                        storage.size as u32 * 8,
-                        false,
-                    )))
-                    .map_or(storage.size, |layout| u64::from(layout.alignment_bytes));
-                (rust::Type::Prim(prim), storage.size.min(provided))
-            }
-            size => (byte_array(size), 1),
+        let prim = match storage.size {
+            1 => Prim::U8,
+            2 => Prim::U16,
+            4 => Prim::U32,
+            8 => Prim::U64,
+            _ => Prim::U128,
         };
+        let provided = self
+            .tables
+            .rust_layout
+            .storage_of(ir::Type::Numeric(ir::NumericType::integer(
+                storage.size as u32 * 8,
+                false,
+            )))
+            .map_or(storage.size, |layout| u64::from(layout.alignment_bytes));
+        let (backing, unit_align) = (rust::Type::Prim(prim), storage.size.min(provided));
         let mut members = Vec::new();
         let mut cursor = 0u64;
         for (index, field) in fields.iter().enumerate() {
@@ -733,7 +729,7 @@ impl FunctionLowerer<'_, '_> {
         ))
     }
 
-    fn lower_wide_bit_unit(
+    fn lower_byte_bit_unit(
         &mut self,
         id: TypeId,
         name: &str,
