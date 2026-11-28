@@ -346,6 +346,11 @@ impl Walker<'_, '_> {
                 Some(0) => {}
                 Some(flags) => self.mark(argument, flags),
             }
+            if let Some(known) = known
+                && tracked_pointer(&argument.ty).is_some()
+            {
+                self.access(argument, known_extent(known, arguments));
+            }
         }
     }
 }
@@ -359,6 +364,18 @@ fn null_like(value: &Value) -> bool {
             reason = "only null and pointer-typed constants, through copies and conversions, are null pointer constants"
         )]
         _ => false,
+    }
+}
+
+fn known_extent(known: Known, arguments: &[Value]) -> u64 {
+    match known {
+        Known::Free | Known::Realloc => 0,
+        Known::MemCpy | Known::MemMove | Known::MemSet | Known::MemCmp | Known::MemChr => arguments
+            .get(2)
+            .and_then(slate_parser::sema::fold_integer)
+            .and_then(|bytes| u64::try_from(bytes).ok())
+            .unwrap_or(u64::MAX),
+        _ => u64::MAX,
     }
 }
 

@@ -10,6 +10,7 @@ use slate_parser::ir::BindingId;
 pub(super) struct Flow {
     class_of: Vec<u32>,
     class_flags: Vec<u8>,
+    class_span: Vec<u64>,
     escape: Vec<Option<Origin>>,
     raw: Vec<Option<Origin>>,
     returned: Vec<bool>,
@@ -112,6 +113,7 @@ pub(super) fn solve(
     let lifetimes = flow.connect_returns(index);
     let aliases = flow.connect_arguments(index);
     let mut forward = flow.forward_edges();
+    flow.widen(index, &forward);
     let mut backward = flow.propagate_uses(&forward, &aliases);
     flow.liftable = flow.liftable_returns(index, &lifetimes);
     flow.finish_returns(index, &lifetimes, &mut backward);
@@ -159,9 +161,15 @@ impl Flow {
             }
         }
         let mut class_flags = vec![0u8; total];
+        let mut class_span = vec![0u64; total];
         let mut escape = vec![None; total];
-        for node in 0..total as u32 {
+        let spans = summaries
+            .iter()
+            .flatten()
+            .flat_map(|summary| summary.nodes.iter().map(|entry| entry.span));
+        for (node, span) in (0..total as u32).zip(spans) {
             let class = classes.find(node) as usize;
+            class_span[class] = class_span[class].max(span);
             class_flags[class] |= seeds[node as usize];
             if escape[class].is_none() {
                 escape[class] = escapes[node as usize].map(Origin::local);
@@ -171,6 +179,7 @@ impl Flow {
         Flow {
             class_of: (0..total as u32).map(|node| classes.find(node)).collect(),
             class_flags,
+            class_span,
             escape,
             raw,
             edges,
@@ -306,6 +315,26 @@ impl Flow {
             .map(|(from, to)| (self.class_of(from), self.class_of(to)))
             .filter(|(from, to)| from != to)
             .collect()
+    }
+
+    fn widen(&mut self, index: &Summaries, forward: &[(u32, u32)]) {
+        let mut backward: Vec<(u32, u32)> = forward.iter().map(|&(from, to)| (to, from)).collect();
+        raise(&mut self.class_span, &mut backward);
+        let entries = index
+            .functions
+            .iter()
+            .flatten()
+            .flat_map(|summary| &summary.nodes);
+        for (node, entry) in (0u32..).zip(entries) {
+            let class = self.class_of(node);
+            if entry.raw.is_none()
+                && entry
+                    .size
+                    .is_some_and(|size| self.class_span[class as usize] > size)
+            {
+                self.class_flags[class as usize] |= OFFSET;
+            }
+        }
     }
 
     fn propagate_uses(
@@ -595,14 +624,7 @@ fn reach_from<L: Copy>(
     labels: &mut [Option<L>],
     carry: impl Fn(L) -> L,
 ) {
-    edges.sort_unstable();
-    let mut start = vec![0usize; count + 1];
-    for &(from, _) in edges.iter() {
-        start[from as usize + 1] += 1;
-    }
-    for index in 0..count {
-        start[index + 1] += start[index];
-    }
+    let start = edge_starts(count, edges);
     let mut stack: Vec<u32> = (0..count as u32)
         .filter(|&n| labels[n as usize].is_some())
         .collect();
@@ -614,6 +636,39 @@ fn reach_from<L: Copy>(
             if labels[to as usize].is_none() {
                 labels[to as usize] = Some(carry(label));
                 stack.push(to);
+            }
+        }
+    }
+}
+
+fn edge_starts(count: usize, edges: &mut [(u32, u32)]) -> Vec<usize> {
+    edges.sort_unstable();
+    let mut start = vec![0usize; count + 1];
+    for &(from, _) in edges.iter() {
+        start[from as usize + 1] += 1;
+    }
+    for index in 0..count {
+        start[index + 1] += start[index];
+    }
+    start
+}
+
+fn raise(values: &mut [u64], edges: &mut [(u32, u32)]) {
+    let start = edge_starts(values.len(), edges);
+    let mut order: Vec<u32> = (0..values.len() as u32)
+        .filter(|&node| values[node as usize] > 0)
+        .collect();
+    order.sort_unstable_by_key(|&node| std::cmp::Reverse(values[node as usize]));
+    let mut stack = Vec::new();
+    for seed in order {
+        stack.push(seed);
+        while let Some(node) = stack.pop() {
+            let value = values[node as usize];
+            for &(_, to) in &edges[start[node as usize]..start[node as usize + 1]] {
+                if values[to as usize] < value {
+                    values[to as usize] = value;
+                    stack.push(to);
+                }
             }
         }
     }

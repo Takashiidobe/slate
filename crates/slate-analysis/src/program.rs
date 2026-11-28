@@ -30,6 +30,7 @@ pub struct ProgramUnit<'m> {
 
 pub struct Program<'m> {
     units: Vec<ProgramUnit<'m>>,
+    definitions: Vec<HashMap<ir::TypeId, &'m ir::TypeDefinition>>,
     functions: Vec<FunctionEntry<'m>>,
     resolved: HashMap<ProgramBinding, FunctionId>,
     exported: Vec<Option<ExportPin>>,
@@ -170,8 +171,21 @@ impl<'m> Program<'m> {
                     .or_else(|| fixed_abi(function))
             })
             .collect();
+        let definitions = units
+            .iter()
+            .map(|unit| {
+                let mut definitions = HashMap::new();
+                for definition in &unit.module.types {
+                    definitions
+                        .entry(definition.value.id)
+                        .or_insert(&definition.value);
+                }
+                definitions
+            })
+            .collect();
         Self {
             units,
+            definitions,
             functions,
             resolved,
             exported,
@@ -260,6 +274,46 @@ impl<'m> Program<'m> {
         )
     }
 
+    pub fn size_of(&self, unit: UnitId, ty: &ir::Type) -> Option<u64> {
+        match self.resolve(unit, ty) {
+            ir::Type::Defined(id) => match &self.type_definition(unit, *id)?.kind {
+                ir::TypeDefinitionKind::Record {
+                    layout: Some(layout),
+                    ..
+                } => Some(layout.size),
+                ir::TypeDefinitionKind::Record { layout: None, .. }
+                | ir::TypeDefinitionKind::Alias(_)
+                | ir::TypeDefinitionKind::Enum { .. } => None,
+            },
+            ir::Type::Array { element, length } => {
+                self.size_of(unit, element)?.checked_mul((*length)?)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "records and arrays take their size from definitions and elements; the target's storage_of is exhaustive over the rest"
+            )]
+            ty => self
+                .unit(unit)
+                .module
+                .target
+                .storage_of(ty.clone())
+                .ok()
+                .map(|layout| layout.size_bytes),
+        }
+    }
+
+    pub fn field_offset(&self, unit: UnitId, record: &ir::Type, index: usize) -> Option<u64> {
+        match &self.definition(unit, record)?.kind {
+            ir::TypeDefinitionKind::Record {
+                layout: Some(layout),
+                ..
+            } => layout.offsets.get(index).copied(),
+            ir::TypeDefinitionKind::Record { layout: None, .. }
+            | ir::TypeDefinitionKind::Alias(_)
+            | ir::TypeDefinitionKind::Enum { .. } => None,
+        }
+    }
+
     fn resolve<'t>(&'t self, unit: UnitId, mut ty: &'t ir::Type) -> &'t ir::Type {
         while let ir::Type::Defined(id) = ty
             && let Some(definition) = self.type_definition(unit, *id)
@@ -286,12 +340,7 @@ impl<'m> Program<'m> {
     }
 
     fn type_definition(&self, unit: UnitId, id: ir::TypeId) -> Option<&'m ir::TypeDefinition> {
-        self.units[unit.0 as usize]
-            .module
-            .types
-            .iter()
-            .map(|definition| &definition.value)
-            .find(|definition| definition.id == id)
+        self.definitions[unit.0 as usize].get(&id).copied()
     }
 
     pub fn callee(&self, unit: UnitId, callee: &Callee) -> Option<FunctionId> {

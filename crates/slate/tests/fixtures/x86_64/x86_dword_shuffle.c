@@ -105,9 +105,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: fn sse2_shuffles(r#in: &i32, out: &mut [i32]) {
+// CHECK-NEXT: fn sse2_shuffles(r#in: &[i32], out: &mut [i32]) {
 // CHECK-NEXT:     let v: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm_loadu_si128((r#in as *const i32) as *const core::simd::Simd<i64, 2>)
+// CHECK-NEXT:         _mm_loadu_si128(r#in.as_ptr() as *const core::simd::Simd<i64, 2>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm_storeu_si128(
@@ -152,13 +152,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx2_shuffle(r#in: &i32, out: &mut i32) {
+// CHECK-NEXT: unsafe fn avx2_shuffle(r#in: &[i32], out: &mut [i32]) {
 // CHECK-NEXT:     let v: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_loadu_si256((r#in as *const i32) as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:         _mm256_loadu_si256(r#in.as_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm256_storeu_si256(
-// CHECK-NEXT:             (out as *mut i32) as *mut core::simd::Simd<i64, 4>,
+// CHECK-NEXT:             out.as_mut_ptr() as *mut core::simd::Simd<i64, 4>,
 // CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<i64, 4>>(
 // CHECK-NEXT:                 core::simd::simd_swizzle!(
 // CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i32, 8>>(
@@ -177,8 +177,8 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut sse: __SlateAlign16<[i32; 12]> = __SlateAlign16([0i32; 12]);
 // CHECK-NEXT:     let mut avx: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32; 8]);
-// CHECK-NEXT:     sse2_shuffles(&r#in.0[0usize], sse.0.as_mut_slice());
-// CHECK-NEXT:     unsafe { avx2_shuffle(&r#in.0[0usize], &mut avx.0[0usize]) };
+// CHECK-NEXT:     sse2_shuffles(r#in.0.as_slice(), sse.0.as_mut_slice());
+// CHECK-NEXT:     unsafe { avx2_shuffle(r#in.0.as_slice(), avx.0.as_mut_slice()) };
 // CHECK-NEXT:     for i in 0i32..12i32 {
 // CHECK-NEXT:         print!("{} ", sse.0[i as usize]);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

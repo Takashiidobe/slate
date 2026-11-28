@@ -227,22 +227,27 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx2_products(x: &i32, y: &i32, unsigned_out: &mut u64, signed_out: &mut u64) {
+// CHECK-NEXT: unsafe fn avx2_products(
+// CHECK-NEXT:     x: &[i32],
+// CHECK-NEXT:     y: &[i32],
+// CHECK-NEXT:     unsigned_out: &mut [u64],
+// CHECK-NEXT:     signed_out: &mut [u64],
+// CHECK-NEXT: ) {
 // CHECK-NEXT:     let a: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_loadu_si256((x as *const i32) as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:         _mm256_loadu_si256(x.as_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_loadu_si256((y as *const i32) as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:         _mm256_loadu_si256(y.as_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm256_storeu_si256(
-// CHECK-NEXT:             (unsigned_out as *mut u64) as *mut core::simd::Simd<i64, 4>,
+// CHECK-NEXT:             unsigned_out.as_mut_ptr() as *mut core::simd::Simd<i64, 4>,
 // CHECK-NEXT:             _mm256_mul_epu32(a, b),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm256_storeu_si256(
-// CHECK-NEXT:             (signed_out as *mut u64) as *mut core::simd::Simd<i64, 4>,
+// CHECK-NEXT:             signed_out.as_mut_ptr() as *mut core::simd::Simd<i64, 4>,
 // CHECK-NEXT:             _mm256_mul_epi32(a, b),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -302,10 +307,10 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         avx2_products(
-// CHECK-NEXT:             &x.0[0usize],
-// CHECK-NEXT:             &y.0[0usize],
-// CHECK-NEXT:             &mut wide_unsigned.0[0usize],
-// CHECK-NEXT:             &mut wide_signed.0[0usize],
+// CHECK-NEXT:             x.0.as_slice(),
+// CHECK-NEXT:             y.0.as_slice(),
+// CHECK-NEXT:             wide_unsigned.0.as_mut_slice(),
+// CHECK-NEXT:             wide_signed.0.as_mut_slice(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -510,6 +510,15 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   returns an offset from one (`return ID(a) + 1`). A call inside a macro expansion is still
   pinned (`slate-8ge7.26.22`). `MACRO` itself only blocks `&CStr` and heap
   lifts. Fixture: `pointer_lift_macro_argument`.
+- `&T` covers only `size_of::<T>()` bytes, so the analysis tracks how many bytes
+  each pointer needs (`Node::span`, `slate-8ge7.26.23`). Each dereference counts
+  its whole pointee. `mem*` calls count a constant length; any other length, and
+  every `str*` call, counts as unknown. A field address adds its offset. The
+  largest span flows through a class and from callee to caller. If it exceeds
+  the pointee size of a node that is not already raw, the class gets `OFFSET` and
+  becomes a slice or stays raw. Compare sizes, not casts: `R * -> void * -> R *`
+  is safe. A new access that does not go through `Deref` must call
+  `Walker::access`. Fixture: `pointer_lift_wide_access`.
 - Two arguments of one call that share a class or the same `&local` object
   alias; if either parameter is written, both escape.
 - Libc calls use the declaration's identity: `free` frees, `mem*`/`str*cpy`

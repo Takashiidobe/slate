@@ -313,6 +313,44 @@ impl Walker<'_, '_> {
         self.node(read_binding(pointer)?)
     }
 
+    pub(super) fn projection(&self, pointer: &Value) -> u64 {
+        match &pointer.node.value {
+            ValueKind::Copy { operand, .. }
+            | ValueKind::Convert {
+                kind: ConversionKind::PointerCast,
+                operand,
+                ..
+            } => self.projection(operand),
+            ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. } => {
+                self.place_projection(place)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only addresses of fields have a constant distance from their pointer; offsets are marked OFFSET"
+            )]
+            _ => 0,
+        }
+    }
+
+    fn place_projection(&self, place: &Place) -> u64 {
+        match &place.kind {
+            PlaceKind::Deref(pointer) => self.projection(pointer),
+            PlaceKind::Field { base, index, .. } => self
+                .program
+                .field_offset(self.unit, &base.ty, *index)
+                .map_or(u64::MAX, |offset| {
+                    self.place_projection(base).saturating_add(offset)
+                }),
+            PlaceKind::ComplexPart { base, .. } => self.place_projection(base),
+            PlaceKind::Binding(_)
+            | PlaceKind::Index { .. }
+            | PlaceKind::CompoundLiteral { .. }
+            | PlaceKind::Temporary { .. }
+            | PlaceKind::Lane { .. }
+            | PlaceKind::Swizzle { .. } => 0,
+        }
+    }
+
     pub(super) fn rebase(&mut self, place: &Place) {
         match &place.kind {
             PlaceKind::Binding(binding) => {

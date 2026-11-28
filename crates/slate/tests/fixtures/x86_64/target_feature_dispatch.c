@@ -488,7 +488,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2,fma")]
-// CHECK-NEXT: unsafe fn reverse_bytes_avx2(bytes: &mut u8) {
+// CHECK-NEXT: unsafe fn reverse_bytes_avx2(bytes: &mut [u8]) {
 // CHECK-NEXT:     let mask: core::simd::Simd<i64, 4> = unsafe {
 // CHECK-NEXT:         _mm256_setr_epi8(
 // CHECK-NEXT:             15i8, 14i8, 13i8, 12i8, 11i8, 10i8, 9i8, 8i8, 7i8, 6i8, 5i8, 4i8, 3i8, 2i8,
@@ -497,11 +497,11 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let v: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_loadu_si256((bytes as *mut u8) as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:         _mm256_loadu_si256(bytes.as_mut_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm256_storeu_si256(
-// CHECK-NEXT:             (bytes as *mut u8) as *mut core::simd::Simd<i64, 4>,
+// CHECK-NEXT:             bytes.as_mut_ptr() as *mut core::simd::Simd<i64, 4>,
 // CHECK-NEXT:             _mm256_shuffle_epi8(v, mask),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -619,7 +619,7 @@ int main(void) {
 // CHECK-NEXT:         bytes.0[i as usize] = (i * 3) as u8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("avx2") {
-// CHECK-NEXT:         unsafe { reverse_bytes_avx2(&mut bytes.0[0usize]) };
+// CHECK-NEXT:         unsafe { reverse_bytes_avx2(bytes.0.as_mut_slice()) };
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         reverse_bytes_scalar(bytes.0.as_mut_slice());
 // CHECK-NEXT:     }

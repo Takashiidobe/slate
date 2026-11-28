@@ -390,12 +390,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx(fa: &f32, da: &f64, words: &i16) {
+// CHECK-NEXT: unsafe fn avx(fa: &[f32], da: &[f64], words: &[i16]) {
 // CHECK-NEXT:     let w: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm_loadu_si128((words as *const i16) as *const core::simd::Simd<i64, 2>)
+// CHECK-NEXT:         _mm_loadu_si128(words.as_ptr() as *const core::simd::Simd<i64, 2>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let w256: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_loadu_si256((words as *const i16) as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:         _mm256_loadu_si256(words.as_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__2!(
@@ -444,36 +444,36 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"permute_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::simd::simd_swizzle!(_mm_loadu_ps(fa as *const f32), [1, 2, 3, 0])
+// CHECK-NEXT:             core::simd::simd_swizzle!(_mm_loadu_ps(fa.as_ptr()), [1, 2, 3, 0])
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__8!(
 // CHECK-NEXT:             c"permute256_ps".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::simd::simd_swizzle!(
-// CHECK-NEXT:                 _mm256_loadu_ps(fa as *const f32),
+// CHECK-NEXT:                 _mm256_loadu_ps(fa.as_ptr()),
 // CHECK-NEXT:                 [2, 1, 0, 3, 6, 5, 4, 7]
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__4!(
 // CHECK-NEXT:             c"permute_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::simd::simd_swizzle!(_mm_loadu_pd(da as *const f64), [1, 0])
+// CHECK-NEXT:             core::simd::simd_swizzle!(_mm_loadu_pd(da.as_ptr()), [1, 0])
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"permute256_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::simd::simd_swizzle!(_mm256_loadu_pd(da as *const f64), [1, 0, 3, 2])
+// CHECK-NEXT:             core::simd::simd_swizzle!(_mm256_loadu_pd(da.as_ptr()), [1, 0, 3, 2])
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512bw,avx512dq")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx512(fa: &f32, da: &f64, words: &i16, seed: u32) {
+// CHECK-NEXT: unsafe fn avx512(fa: &[f32], da: &[f64], words: &[i16], seed: u32) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__3!(
 // CHECK-NEXT:             c"shufflelo512".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 32>, core::simd::Simd<i64, 8>>(
 // CHECK-NEXT:                 core::simd::simd_swizzle!(
 // CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i16, 32>>(
-// CHECK-NEXT:                         _mm512_loadu_si512((words as *const i16) as *const ()),
+// CHECK-NEXT:                         _mm512_loadu_si512(words.as_ptr() as *const ()),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     [
 // CHECK-NEXT:                         1, 0, 2, 3, 4, 5, 6, 7, 9, 8, 10, 11, 12, 13, 14, 15, 17, 16, 18,
@@ -487,7 +487,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 32>, core::simd::Simd<i64, 8>>(
 // CHECK-NEXT:                 core::simd::simd_swizzle!(
 // CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i16, 32>>(
-// CHECK-NEXT:                         _mm512_loadu_si512((words as *const i16) as *const ()),
+// CHECK-NEXT:                         _mm512_loadu_si512(words.as_ptr() as *const ()),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     [
 // CHECK-NEXT:                         0, 1, 2, 3, 5, 7, 6, 4, 8, 9, 10, 11, 13, 15, 14, 12, 16, 17, 18,
@@ -499,14 +499,14 @@ int main(void) {
 // CHECK-NEXT:         SHOW__9!(
 // CHECK-NEXT:             c"permute512_ps".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::simd::simd_swizzle!(
-// CHECK-NEXT:                 _mm512_loadu_ps((fa as *const f32) as *const ()),
+// CHECK-NEXT:                 _mm512_loadu_ps(fa.as_ptr() as *const ()),
 // CHECK-NEXT:                 [2, 0, 3, 1, 6, 4, 7, 5, 10, 8, 11, 9, 14, 12, 15, 13]
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__7!(
 // CHECK-NEXT:             c"permute512_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::simd::simd_swizzle!(
-// CHECK-NEXT:                 _mm512_loadu_pd((da as *const f64) as *const ()),
+// CHECK-NEXT:                 _mm512_loadu_pd(da.as_ptr() as *const ()),
 // CHECK-NEXT:                 [0, 1, 3, 2, 4, 5, 6, 7]
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
@@ -641,13 +641,15 @@ int main(void) {
 // CHECK-NEXT:         words.0[i as usize] = (i * 4099 - 777) as i16;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("avx2") {
-// CHECK-NEXT:         unsafe { avx(&fa.0[0usize], &da.0[0usize], &words.0[0usize]) };
+// CHECK-NEXT:         unsafe { avx(fa.0.as_slice(), da.0.as_slice(), words.0.as_slice()) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("avx512bw")
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("avx512dq") {
 // CHECK-NEXT:         let mut seed: u32 = 1;
 // CHECK-NEXT:         while seed < 40 {
-// CHECK-NEXT:             unsafe { avx512(&fa.0[0usize], &da.0[0usize], &words.0[0usize], seed) };
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 avx512(fa.0.as_slice(), da.0.as_slice(), words.0.as_slice(), seed)
+// CHECK-NEXT:             };
 // CHECK-NEXT:             seed = seed.wrapping_add(13);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }

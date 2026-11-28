@@ -35,6 +35,8 @@ pub(super) struct Node {
     pub(super) kind: NodeKind,
     pub(super) byte_elements: bool,
     pub(super) opaque_pointee: bool,
+    pub(super) size: Option<u64>,
+    pub(super) span: u64,
     pub(super) flags: u8,
     pub(super) escape: Option<Reason>,
     pub(super) raw: Option<Reason>,
@@ -410,12 +412,15 @@ impl Walker<'_, '_> {
 
     fn anonymous(&mut self, binding: BindingId, ty: &Type, kind: NodeKind) -> Option<u32> {
         let byte_elements = tracked_pointer(ty)?;
+        let size = pointee(ty).and_then(|pointee| self.program.size_of(self.unit, pointee));
         let node = self.nodes.len() as u32;
         self.nodes.push(Node {
             binding,
             kind,
             byte_elements,
             opaque_pointee: matches!(ty, Type::Pointer { pointee, .. } if **pointee == Type::Void),
+            size,
+            span: 0,
             flags: 0,
             escape: None,
             raw: None,
@@ -470,6 +475,14 @@ impl Walker<'_, '_> {
             if !moved {
                 self.flag(node, OFFSET);
             }
+        }
+    }
+
+    fn access(&mut self, pointer: &Value, bytes: u64) {
+        let span = self.projection(pointer).saturating_add(bytes);
+        for (node, _) in self.sources(pointer).roots {
+            let node = &mut self.nodes[node as usize];
+            node.span = node.span.max(span);
         }
     }
 
@@ -600,6 +613,10 @@ impl Walker<'_, '_> {
             }
             PlaceKind::Deref(pointer) => {
                 self.value(pointer);
+                if place.ty != Type::Void {
+                    let size = self.program.size_of(self.unit, &place.ty);
+                    self.access(pointer, size.unwrap_or(u64::MAX));
+                }
                 if access == Use::Write {
                     self.mark(pointer, WRITE);
                 }

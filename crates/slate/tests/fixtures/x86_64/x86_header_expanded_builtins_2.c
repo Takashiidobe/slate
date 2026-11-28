@@ -353,18 +353,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "sse")]
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_loadu_ps(__p: &f32) -> core::simd::Simd<f32, 4> {
+// CHECK-NEXT: unsafe fn _mm_loadu_ps(__p: &[f32]) -> core::simd::Simd<f32, 4> {
 // CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::ptr::addr_of!((*((__p as *const f32) as *const __loadu_ps__1858)).__v)
+// CHECK-NEXT:         core::ptr::addr_of!((*(__p.as_ptr() as *const __loadu_ps__1858)).__v)
 // CHECK-NEXT:             .read_unaligned()
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "sse2")]
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_loadu_pd(__dp: &f64) -> core::simd::Simd<f64, 2> {
+// CHECK-NEXT: unsafe fn _mm_loadu_pd(__dp: &[f64]) -> core::simd::Simd<f64, 2> {
 // CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::ptr::addr_of!((*((__dp as *const f64) as *const __loadu_pd__1620)).__v)
+// CHECK-NEXT:         core::ptr::addr_of!((*(__dp.as_ptr() as *const __loadu_pd__1620)).__v)
 // CHECK-NEXT:             .read_unaligned()
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -395,18 +395,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx")]
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_loadu_pd(__p: &f64) -> core::simd::Simd<f64, 4> {
+// CHECK-NEXT: unsafe fn _mm256_loadu_pd(__p: &[f64]) -> core::simd::Simd<f64, 4> {
 // CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::ptr::addr_of!((*((__p as *const f64) as *const __loadu_pd__3129)).__v)
+// CHECK-NEXT:         core::ptr::addr_of!((*(__p.as_ptr() as *const __loadu_pd__3129)).__v)
 // CHECK-NEXT:             .read_unaligned()
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx")]
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_loadu_ps(__p: &f32) -> core::simd::Simd<f32, 8> {
+// CHECK-NEXT: unsafe fn _mm256_loadu_ps(__p: &[f32]) -> core::simd::Simd<f32, 8> {
 // CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::ptr::addr_of!((*((__p as *const f32) as *const __loadu_ps__3149)).__v)
+// CHECK-NEXT:         core::ptr::addr_of!((*(__p.as_ptr() as *const __loadu_ps__3149)).__v)
 // CHECK-NEXT:             .read_unaligned()
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -811,7 +811,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "sse4.1")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn sse(fa: &f32, fb: &f32, da: &f64, bytes: &[i8]) {
+// CHECK-NEXT: unsafe fn sse(fa: &[f32], fb: &[f32], da: &[f64], bytes: &[i8]) {
 // CHECK-NEXT:     let a: core::simd::Simd<f32, 4> = unsafe { _mm_loadu_ps(fa) };
 // CHECK-NEXT:     let b: core::simd::Simd<f32, 4> = unsafe { _mm_loadu_ps(fb) };
 // CHECK-NEXT:     let c: core::simd::Simd<f64, 2> = unsafe { _mm_loadu_pd(da) };
@@ -956,7 +956,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx(fa: &f32, fb: &f32, da: &f64, bytes: &[i8]) {
+// CHECK-NEXT: unsafe fn avx(fa: &[f32], fb: &[f32], da: &[f64], bytes: &[i8]) {
 // CHECK-NEXT:     let a: core::simd::Simd<f32, 8> = unsafe { _mm256_loadu_ps(fa) };
 // CHECK-NEXT:     let b: core::simd::Simd<f32, 8> = unsafe { _mm256_loadu_ps(fb) };
 // CHECK-NEXT:     let c: core::simd::Simd<f64, 4> = unsafe { _mm256_loadu_pd(da) };
@@ -1061,7 +1061,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512bw,avx512dq,avx512vl")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx512(fa: &f32, fb: &f32, da: &f64, bytes: &[i8], tail: i32) {
+// CHECK-NEXT: unsafe fn avx512(fa: &[f32], fb: &[f32], da: &[f64], bytes: &[i8], tail: i32) {
 // CHECK-NEXT:     let x: core::simd::Simd<i64, 8> = unsafe {
 // CHECK-NEXT:         _mm512_loadu_si512(bytes.as_ptr() as *const ())
 // CHECK-NEXT:     };
@@ -1265,13 +1265,13 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
 // CHECK-NEXT:     let a: core::simd::Simd<f32, 16> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_ps((fa as *const f32) as *const ())
+// CHECK-NEXT:         _mm512_loadu_ps(fa.as_ptr() as *const ())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: core::simd::Simd<f32, 16> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_ps((fb as *const f32) as *const ())
+// CHECK-NEXT:         _mm512_loadu_ps(fb.as_ptr() as *const ())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let c: core::simd::Simd<f64, 8> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_pd((da as *const f64) as *const ())
+// CHECK-NEXT:         _mm512_loadu_pd(da.as_ptr() as *const ())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     SHOW__4!(
 // CHECK-NEXT:         c"shuffle512_ps".as_ptr() as *mut i8,
@@ -1495,9 +1495,13 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..128i32 {
 // CHECK-NEXT:         bytes.0[i as usize] = (i * 53 + 7) as i8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { sse(&fa.0[0usize], &fb.0[0usize], &da.0[0usize], bytes.0.as_slice()) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         sse(fa.0.as_slice(), fb.0.as_slice(), da.0.as_slice(), bytes.0.as_slice())
+// CHECK-NEXT:     };
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("avx2") {
-// CHECK-NEXT:         unsafe { avx(&fa.0[0usize], &fb.0[0usize], &da.0[0usize], bytes.0.as_slice()) };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             avx(fa.0.as_slice(), fb.0.as_slice(), da.0.as_slice(), bytes.0.as_slice())
+// CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if std::arch::is_x86_feature_detected!("avx512bw")
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("avx512dq")
@@ -1506,9 +1510,9 @@ int main(void) {
 // CHECK-NEXT:         while tail <= 16 {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 avx512(
-// CHECK-NEXT:                     &fa.0[0usize],
-// CHECK-NEXT:                     &fb.0[0usize],
-// CHECK-NEXT:                     &da.0[0usize],
+// CHECK-NEXT:                     fa.0.as_slice(),
+// CHECK-NEXT:                     fb.0.as_slice(),
+// CHECK-NEXT:                     da.0.as_slice(),
 // CHECK-NEXT:                     bytes.0.as_slice(),
 // CHECK-NEXT:                     tail,
 // CHECK-NEXT:                 )

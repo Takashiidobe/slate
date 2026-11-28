@@ -1477,9 +1477,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512dq,avx512vl")]
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: unsafe fn avx512(fs: &f32, ds: &[f64], table: *mut i32, index: &i32, m: u16) {
+// CHECK-NEXT: unsafe fn avx512(fs: &[f32], ds: &[f64], table: *mut i32, index: &[i32], m: u16) {
 // CHECK-NEXT:     let a: core::simd::Simd<f32, 16> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_ps((fs as *const f32) as *const ())
+// CHECK-NEXT:         _mm512_loadu_ps(fs.as_ptr() as *const ())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: core::simd::Simd<f64, 8> = unsafe {
 // CHECK-NEXT:         _mm512_loadu_pd(ds.as_ptr() as *const ())
@@ -1694,7 +1694,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
 // CHECK-NEXT:     let idx: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_loadu_si256((index as *const i32) as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:         _mm256_loadu_si256(index.as_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let old: core::simd::Simd<i64, 4> = unsafe { _mm256_set1_epi32(-1i32) };
 // CHECK-NEXT:     unsafe {
@@ -1871,19 +1871,31 @@ int main(void) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_209:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(&fs.0[0usize], ds.0.as_slice(), [[T_209]], &index.0[0usize], 65535u16)
+// CHECK-NEXT:                 avx512(
+// CHECK-NEXT:                     fs.0.as_slice(),
+// CHECK-NEXT:                     ds.0.as_slice(),
+// CHECK-NEXT:                     [[T_209]],
+// CHECK-NEXT:                     index.0.as_slice(),
+// CHECK-NEXT:                     65535u16,
+// CHECK-NEXT:                 )
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_210:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(&fs.0[0usize], ds.0.as_slice(), [[T_210]], &index.0[0usize], 42435u16)
+// CHECK-NEXT:                 avx512(
+// CHECK-NEXT:                     fs.0.as_slice(),
+// CHECK-NEXT:                     ds.0.as_slice(),
+// CHECK-NEXT:                     [[T_210]],
+// CHECK-NEXT:                     index.0.as_slice(),
+// CHECK-NEXT:                     42435u16,
+// CHECK-NEXT:                 )
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_0]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(&fs.0[0usize], ds.0.as_slice(), [[T_0]], &index.0[0usize], 0u16)
+// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_0]], index.0.as_slice(), 0u16)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
