@@ -1128,8 +1128,18 @@ def library_tests(project_dir, build_dir, recipe, archive, database, args, out):
         translated = [*command[:index], prefix + str(relinked[case["executable"]]), *command[index + 1:]]
         return run_case(command, case["cwd"], env=env), run_case(translated, case["cwd"], env=env)
 
+    by_cwd = {}
+    for position, case in enumerate(cases):
+        by_cwd.setdefault(str(Path(case["cwd"]).resolve()), []).append(position)
+
+    def compare_serially(positions):
+        return [(position, compare(cases[position])) for position in positions]
+
+    outcomes = [None] * len(cases)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        outcomes = list(pool.map(compare, cases))
+        for group in pool.map(compare_serially, by_cwd.values()):
+            for position, outcome in group:
+                outcomes[position] = outcome
     rows, failures, seconds = [], 0, {"native": 0.0, "translated": 0.0}
     for case, (native, translated) in zip(cases, outcomes):
         seconds["native"] += native[2]
