@@ -833,6 +833,7 @@ impl FunctionLowerer<'_, '_> {
                 (getter, setter)
             };
             methods.push(rust::ImplItem::Method(rust::Method {
+                vis: rust::Visibility::Private,
                 is_const: true,
                 name: format!("__get_{member}"),
                 self_kind: rust::SelfKind::Ref,
@@ -841,6 +842,7 @@ impl FunctionLowerer<'_, '_> {
                 body: getter,
             }));
             methods.push(rust::ImplItem::Method(rust::Method {
+                vis: rust::Visibility::Private,
                 is_const: true,
                 name: format!("__set_{member}"),
                 self_kind: rust::SelfKind::RefMut,

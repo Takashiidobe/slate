@@ -991,6 +991,9 @@ impl Codegen {
 
     fn method(&mut self, m: &Method) {
         self.open_block();
+        if let Some(keyword) = m.vis.keyword() {
+            self.word(format!("{keyword} "));
+        }
         if m.is_const {
             self.word("const ");
         }

@@ -42,6 +42,7 @@ fn f80_assign_impl(trait_: StdTrait, shim: &str) -> Item {
         expr: Box::new(Expr::var("self".into())),
     };
     let method = Method {
+        vis: Visibility::Private,
         is_const: false,
         name: trait_.method().into(),
         self_kind: SelfKind::RefMut,
@@ -70,6 +71,7 @@ fn f80_assign_impl(trait_: StdTrait, shim: &str) -> Item {
 
 fn f80_binop_impl(trait_: StdTrait, shim: &str) -> Item {
     let method = Method {
+        vis: Visibility::Private,
         is_const: false,
         name: trait_.method().into(),
         self_kind: SelfKind::Value,
@@ -101,6 +103,7 @@ fn f80_binop_impl(trait_: StdTrait, shim: &str) -> Item {
 
 fn f80_neg_impl() -> Item {
     let method = Method {
+        vis: Visibility::Private,
         is_const: false,
         name: StdTrait::Neg.method().into(),
         self_kind: SelfKind::Value,
@@ -124,6 +127,7 @@ fn f80_neg_impl() -> Item {
 
 fn f80_partial_eq_impl() -> Item {
     let method = Method {
+        vis: Visibility::Private,
         is_const: false,
         name: StdTrait::PartialEq.method().into(),
         self_kind: SelfKind::Ref,
@@ -201,6 +205,7 @@ fn f80_partial_ord_impl() -> Item {
         }),
     };
     let method = Method {
+        vis: Visibility::Private,
         is_const: false,
         name: StdTrait::PartialOrd.method().into(),
         self_kind: SelfKind::Ref,

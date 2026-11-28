@@ -615,6 +615,7 @@ pub enum ImplItem {
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Method {
+    pub vis: Visibility,
     pub name: String,
     pub is_const: bool,
     pub self_kind: SelfKind,

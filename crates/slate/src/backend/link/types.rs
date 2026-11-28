@@ -3,7 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::backend::codegen;
 use crate::backend::rust_ast::{
-    Ident, Item, Path, Program, RecordDef, StructDef, StructFields, TraitRef, Type, Visibility,
+    Ident, ImplBlock, ImplItem, Item, Path, Program, RecordDef, StructDef, StructFields, TraitRef,
+    Type, Visibility,
 };
 
 pub(super) const BITS_MODULE: &str = "__slate_bits";
@@ -16,10 +17,22 @@ enum Shape {
     Struct(StructDef),
 }
 
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct BitUnitShape {
+    definition: StructDef,
+    accessors: Option<Vec<ImplItem>>,
+}
+
+#[derive(Clone, Copy)]
+struct BitUnit<'a> {
+    definition: &'a StructDef,
+    accessors: Option<&'a ImplBlock>,
+}
+
 struct Node {
     unit: usize,
     name: String,
-    shape: Option<(Shape, Vec<StructDef>)>,
+    shape: Option<(Shape, Vec<BitUnitShape>)>,
     refs: Vec<String>,
     opaque: bool,
 }
@@ -33,7 +46,7 @@ pub(in crate::backend) struct SharedTypes {
 struct Scope<'a> {
     local: &'a BTreeSet<&'a str>,
     generics: BTreeSet<&'a str>,
-    bits: &'a BTreeMap<&'a str, &'a StructDef>,
+    bits: &'a BTreeMap<&'a str, BitUnit<'a>>,
     implemented: &'a BTreeSet<String>,
 }
 
@@ -238,6 +251,7 @@ impl SharedTypes {
         }
         let mut items = Vec::new();
         let mut bits = Vec::new();
+        let mut bit_accessors = Vec::new();
         for (index, (unit, name)) in self.representatives.iter().enumerate() {
             let rename = |local: &str| {
                 self.class_of[*unit]
@@ -258,15 +272,25 @@ impl SharedTypes {
             let unit_bits = bit_units(&program.items);
             let mut wrappers = BTreeMap::new();
             let mut rename_bits = |local: &str| {
-                let wrapper = local.strip_prefix(BITS_MODULE)?.strip_prefix("::")?;
+                let wrapper = bit_unit_name(local)?;
                 let shared = wrappers
                     .entry(wrapper.to_string())
                     .or_insert_with_key(|wrapper| {
                         let shared = format!("__SlateBits{index}U{}", bits.len());
-                        if let Some(definition) = unit_bits.get(wrapper.as_str()) {
+                        if let Some(bit_unit) = unit_bits.get(wrapper.as_str()) {
                             bits.push(Item::Struct(StructDef {
                                 name: shared.clone(),
-                                ..(*definition).clone()
+                                ..bit_unit.definition.clone()
+                            }));
+                            bit_accessors.extend(bit_unit.accessors.map(|block| {
+                                let mut block = block.clone();
+                                block.self_ty = Type::Custom(format!("{BITS_MODULE}::{shared}"));
+                                for item in &mut block.items {
+                                    if let ImplItem::Method(method) = item {
+                                        method.vis = Visibility::Pub;
+                                    }
+                                }
+                                Item::Impl(block)
                             }));
                         }
                         shared
@@ -313,6 +337,7 @@ impl SharedTypes {
                 name: Ident::new(BITS_MODULE),
                 items: bits,
             });
+            items.extend(bit_accessors);
         }
         Some(Program {
             items,
@@ -355,6 +380,9 @@ impl SharedTypes {
                 });
                 !items.is_empty()
             }
+            Item::Impl(block) => {
+                accessor_unit(block).is_none_or(|wrapper| !wrappers.contains(wrapper))
+            }
             _ => true,
         });
         let imports = shared.into_iter().map(|(local, shared)| Item::Use {
@@ -367,7 +395,7 @@ impl SharedTypes {
 }
 
 fn refine(nodes: &[Node], edges: &[Vec<usize>], redirect: &[usize]) -> Vec<usize> {
-    let mut shapes: HashMap<&(Shape, Vec<StructDef>), usize> = HashMap::new();
+    let mut shapes: HashMap<&(Shape, Vec<BitUnitShape>), usize> = HashMap::new();
     let mut fresh = 0usize;
     let mut classes: Vec<usize> = nodes
         .iter()
@@ -410,7 +438,9 @@ fn refine(nodes: &[Node], edges: &[Vec<usize>], redirect: &[usize]) -> Vec<usize
 fn unit_nodes(unit: usize, items: &[Item]) -> Vec<Node> {
     let mut implemented = BTreeSet::new();
     for item in items {
-        if let Item::Impl(block) = item {
+        if let Item::Impl(block) = item
+            && accessor_unit(block).is_none()
+        {
             type_names(&block.self_ty, &mut implemented);
             if let Some(TraitRef::From(ty)) = &block.trait_ {
                 type_names(ty, &mut implemented);
@@ -471,7 +501,7 @@ fn shape_of(
     item: &Item,
     scope: &Scope,
     refs: &mut Vec<String>,
-    wrappers: &mut Vec<StructDef>,
+    wrappers: &mut Vec<BitUnitShape>,
 ) -> Option<Shape> {
     match item {
         Item::Record(record) => {
@@ -518,7 +548,7 @@ fn abstract_type(
     ty: &Type,
     scope: &Scope,
     refs: &mut Vec<String>,
-    wrappers: &mut Vec<StructDef>,
+    wrappers: &mut Vec<BitUnitShape>,
 ) -> Option<Type> {
     let mut nested = |ty: &Type| abstract_type(ty, scope, refs, wrappers).map(Box::new);
     Some(match ty {
@@ -569,13 +599,13 @@ fn abstract_name(
     name: &str,
     scope: &Scope,
     refs: &mut Vec<String>,
-    wrappers: &mut Vec<StructDef>,
+    wrappers: &mut Vec<BitUnitShape>,
 ) -> Option<String> {
-    if let Some(wrapper) = name
-        .strip_prefix(BITS_MODULE)
-        .and_then(|rest| rest.strip_prefix("::"))
-    {
-        let definition = scope.bits.get(wrapper)?;
+    if let Some(wrapper) = bit_unit_name(name) {
+        let BitUnit {
+            definition,
+            accessors,
+        } = scope.bits.get(wrapper)?;
         if scope.implemented.contains(name) {
             return None;
         }
@@ -596,7 +626,23 @@ fn abstract_name(
                 field.ty = abstract_type(&field.ty, &leaf, &mut nested_refs, &mut nested_wrappers)?;
             }
         }
-        wrappers.push(shape);
+        for item in accessors.iter().flat_map(|block| &block.items) {
+            let ImplItem::Method(method) = item else {
+                return None;
+            };
+            for ty in method
+                .params
+                .iter()
+                .map(|param| &param.ty)
+                .chain(&method.ret)
+            {
+                abstract_type(ty, &leaf, &mut nested_refs, &mut nested_wrappers)?;
+            }
+        }
+        wrappers.push(BitUnitShape {
+            definition: shape,
+            accessors: accessors.map(|block| block.items.clone()),
+        });
         return Some(PLACEHOLDER.to_string());
     }
     if scope.generics.contains(name) || name.contains("::") {
@@ -608,7 +654,25 @@ fn abstract_name(
     })
 }
 
-fn bit_units(items: &[Item]) -> BTreeMap<&str, &StructDef> {
+fn bit_unit_name(name: &str) -> Option<&str> {
+    name.strip_prefix(BITS_MODULE)?.strip_prefix("::")
+}
+
+fn accessor_unit(block: &ImplBlock) -> Option<&str> {
+    match (&block.trait_, &block.self_ty) {
+        (None, Type::Custom(name)) => bit_unit_name(name),
+        _ => None,
+    }
+}
+
+fn bit_units(items: &[Item]) -> BTreeMap<&str, BitUnit<'_>> {
+    let accessors: BTreeMap<&str, &ImplBlock> = items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Impl(block) => Some((accessor_unit(block)?, block)),
+            _ => None,
+        })
+        .collect();
     items
         .iter()
         .filter_map(|item| match item {
@@ -617,7 +681,16 @@ fn bit_units(items: &[Item]) -> BTreeMap<&str, &StructDef> {
         })
         .flatten()
         .filter_map(|item| match item {
-            Item::Struct(definition) => Some((definition.name.as_str(), definition)),
+            Item::Struct(definition) => {
+                let name = definition.name.as_str();
+                Some((
+                    name,
+                    BitUnit {
+                        definition,
+                        accessors: accessors.get(name).copied(),
+                    },
+                ))
+            }
             _ => None,
         })
         .collect()
@@ -662,10 +735,7 @@ fn type_names(ty: &Type, out: &mut BTreeSet<String>) {
 fn collect_bits(ty: &Type, out: &mut BTreeSet<String>) {
     match ty {
         Type::Custom(name) => {
-            if let Some(wrapper) = name
-                .strip_prefix(BITS_MODULE)
-                .and_then(|rest| rest.strip_prefix("::"))
-            {
+            if let Some(wrapper) = bit_unit_name(name) {
                 out.insert(wrapper.to_string());
             }
         }
