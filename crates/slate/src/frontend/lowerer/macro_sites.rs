@@ -95,7 +95,15 @@ impl FunctionLowerer<'_, '_> {
         Ok(Stmt::Scope { body })
     }
 
-    fn pending_macro_wraps(&self, id: NodeId) -> &[ir::MacroWrap] {
+    pub(super) fn is_macro_argument(&self, id: NodeId) -> bool {
+        self.tables.macro_values.get(&id).is_some_and(|wraps| {
+            wraps
+                .iter()
+                .any(|wrap| matches!(wrap, ir::MacroWrap::Argument { .. }))
+        })
+    }
+
+    pub(super) fn pending_macro_wraps(&self, id: NodeId) -> &[ir::MacroWrap] {
         if self.macro_template_check {
             return &[];
         }

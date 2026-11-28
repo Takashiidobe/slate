@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT: total: 6 compiles across 3 targets
 // CHECK-NEXT: unit stdio_bindings: 10 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 3 variants
-// CHECK-NEXT: unit stdio_bindings_layout: 17 items, 16 gated, 0 duplicated functions
+// CHECK-NEXT: unit stdio_bindings_layout: 18 items, 17 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:stream_layout: 3 variants
 // CHECK-NEXT: macros: 1 function-like, 1 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro LOG: 3 lifted, inline:
@@ -210,11 +210,20 @@ int main(void) {
 // CHECK-NEXT: struct _IO_wide_data {}
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: impl __slate_bits::__SlateBits3U0 {
+// CHECK-NEXT:     const fn __get__flags2(&self) -> i32 {
+// CHECK-NEXT:         bitint::load_bits_signed(&self.bytes, 0, 24) as i32
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set__flags2(&mut self, value: i32) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 0, 24, value as u128)
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
 // CHECK-NEXT: mod __slate_bits {
-// CHECK-NEXT:     #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+// CHECK-NEXT:     #[derive(Clone, Copy)]
 // CHECK-NEXT:     pub struct __SlateBits3U0 {
-// CHECK-NEXT:         #[bits(24)]
-// CHECK-NEXT:         pub _flags2: i32,
+// CHECK-NEXT:         pub bytes: [u8; 3],
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

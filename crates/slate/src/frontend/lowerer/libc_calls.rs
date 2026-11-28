@@ -115,6 +115,9 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn buffer(&mut self, value: &ir::Value) -> Result<Option<Buffer>> {
+        if self.is_macro_argument(value.node.id) {
+            return Ok(None);
+        }
         match &value.node.value {
             ValueKind::Copy { operand, .. }
             | ValueKind::Convert {
@@ -147,7 +150,10 @@ impl FunctionLowerer<'_, '_> {
                         ..
                     },
                 length: Some(length),
-            } if !self.tables.statics.contains(id) && !self.tables.strings.contains_key(id) => {
+            } if !self.tables.statics.contains(id)
+                && !self.tables.strings.contains_key(id)
+                && !self.is_macro_argument(place.id) =>
+            {
                 let ir::Type::Array { element, .. } = self.tables.resolve_type(&place.ty) else {
                     return Ok(None);
                 };
@@ -165,12 +171,12 @@ impl FunctionLowerer<'_, '_> {
             }
             ValueKind::Read {
                 place:
-                    ir::Place {
+                    place @ ir::Place {
                         kind: PlaceKind::Binding(id),
                         ..
                     },
                 ordering: None,
-            } => {
+            } if !self.is_macro_argument(place.id) => {
                 if let Some(initializer) = self.array_aliases.get(id) {
                     let initializer = initializer.clone();
                     return self.buffer(&initializer);

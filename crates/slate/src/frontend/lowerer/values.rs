@@ -1317,7 +1317,9 @@ impl FunctionLowerer<'_, '_> {
                 }
             }
             ValueKind::AddressOf(place) => match place.kind {
-                PlaceKind::Deref(ref pointer) => self.lower_value(pointer)?,
+                PlaceKind::Deref(ref pointer) if self.pending_macro_wraps(place.id).is_empty() => {
+                    self.lower_value(pointer)?
+                }
                 _ if self.shared_root(place) => Expr::Cast {
                     expr: Box::new(Expr::AddrOf {
                         mutable: false,
