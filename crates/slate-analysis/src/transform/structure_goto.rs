@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use foldhash::{HashMap, HashSet};
 use slate_parser::ast::{NodeId, Span};
 use slate_parser::ir::{
@@ -164,9 +166,24 @@ impl StructureGoto<'_> {
 
     fn escaping(&self, list: &[Span<Statement>]) -> Option<usize> {
         list.iter().position(|statement| {
+            matches!(statement.value, Statement::Label { id, .. } if self.escapes(list, id))
+        })
+    }
+
+    fn escapes(&self, list: &[Span<Statement>], id: BindingId) -> bool {
+        self.gotos.get(&id).copied().unwrap_or(0)
+            > list.iter().map(|statement| jumps(statement, id)).sum()
+    }
+
+    fn buries_escaping(
+        &self,
+        body: &[Span<Statement>],
+        range: Range<usize>,
+        own: BindingId,
+    ) -> bool {
+        body[range].iter().any(|statement| {
             matches!(statement.value, Statement::Label { id, .. }
-                if self.gotos.get(&id).copied().unwrap_or(0)
-                    > list.iter().map(|statement| jumps(statement, id)).sum())
+                if id != own && self.escapes(body, id))
         })
     }
 
@@ -310,6 +327,10 @@ impl StructureGoto<'_> {
         let mut label = label;
         let mut end = backward.last().map(|last| label + last + 1);
         let mut start = forward.first().copied();
+        let wrapped = start.unwrap_or(label)..end.unwrap_or(label);
+        if self.buries_escaping(body, wrapped, id) {
+            return None;
+        }
         let looped = match end {
             Some(end) => Some(movable(&body[label..end], &body[end..])?),
             None => None,
