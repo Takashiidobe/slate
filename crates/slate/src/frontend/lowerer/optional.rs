@@ -229,6 +229,11 @@ impl FunctionLowerer<'_, '_> {
             } if borrows::same_pointee(&operand.ty, &value.ty) => {
                 return self.lower_optional(operand, target);
             }
+            ValueKind::StatementExpression(evaluation) => {
+                return self.lower_evaluation(evaluation, |lowerer, value| {
+                    lowerer.lower_optional(value, target)
+                });
+            }
             ValueKind::Null => return Ok(Expr::Value(rust::RustValue::None)),
             ValueKind::Constant(_) if matches!(value.ty, ir::Type::Pointer { .. }) => {
                 return Ok(Expr::Value(rust::RustValue::None));

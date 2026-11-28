@@ -488,6 +488,13 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   Every signature it accepts must be one link can bind, so a new reason for
   link to refuse a call needs a check here. Fixtures:
   `cross_unit_unbindable_signatures`, `cross_unit_option_signature`.
+- Link (`SharedTypes::plan`) and `path_calls` match opaque records to complete
+  ones the same way: redirect every opaque record to a complete copy of its
+  name, refine, remove the redirects of names whose complete copies are in
+  different classes, and repeat until none are removed. Adding redirects one
+  round at a time instead cannot share records that point to each other.
+  Change both together. Fixture: `cross_unit_nested_opaque`
+  (`slate-8ge7.26.11`).
 - Two arguments of one call that share a class or the same `&local` object
   alias; if either parameter is written, both escape.
 - Libc calls use the declaration's identity: `free` frees, `mem*`/`str*cpy`
@@ -756,10 +763,13 @@ benchmark showed no analysis that SSA would make asymptotically cheaper.
 - Lowering marks Rust-created writes where it emits them, including aggregate
   fills, dispatch slots, and OpenMP firstprivate copies. Kept macro places
   retain conservative mutability.
-- `decl-init` also folds an adjacent uninitialized scalar declaration and
-  two branches ending in a single write into a conditional initializer.
+- `decl-init` also folds an adjacent uninitialized scalar or pointer
+  declaration and two branches ending in a single write into a conditional initializer.
   The condition and the branch prefixes must leave the binding untouched.
-  Branch prefixes stay inside their arm's statement expression.
+  Branch prefixes stay inside their arm's statement expression. The pointer
+  analysis looks inside statement expressions, so `lower_borrow` and
+  `lower_optional` must too: borrowing the raw result instead turns a null
+  arm into `Some(&*null)` (`slate-8ge7.26.12`).
 
 ### Counted loops
 

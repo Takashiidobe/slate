@@ -407,6 +407,26 @@ impl FunctionLowerer<'_, '_> {
         }))
     }
 
+    pub(super) fn lower_evaluation(
+        &mut self,
+        evaluation: &ir::Evaluation,
+        lower: impl FnOnce(&mut Self, &ir::Value) -> Result<Expr>,
+    ) -> Result<Expr> {
+        let mut stmts = self.lower_statement_list(&evaluation.statements)?;
+        let outer = std::mem::take(&mut self.pending);
+        let tail = lower(self, &evaluation.value);
+        stmts.extend(std::mem::replace(&mut self.pending, outer));
+        let tail = tail?;
+        Ok(if stmts.is_empty() {
+            tail
+        } else {
+            Expr::Block(Box::new(rust::Block {
+                stmts,
+                tail: Some(Box::new(tail)),
+            }))
+        })
+    }
+
     fn string_elements(
         &mut self,
         place: &ir::Place,
@@ -449,6 +469,10 @@ impl FunctionLowerer<'_, '_> {
                 operand,
                 ..
             } if same_pointee(&operand.ty, &value.ty) => self.lower_borrow(operand, target),
+            ValueKind::StatementExpression(evaluation) => self
+                .lower_evaluation(evaluation, |lowerer, value| {
+                    lowerer.lower_borrow(value, target)
+                }),
             ValueKind::Conditional {
                 condition,
                 then_value,

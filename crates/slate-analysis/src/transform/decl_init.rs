@@ -78,9 +78,6 @@ fn first_write(body: &[Span<Statement>], variable: &Variable) -> Option<usize> {
 }
 
 fn branch_writes(statement: &Span<Statement>, variable: &Variable) -> bool {
-    if !matches!(variable.ty, Type::Bool | Type::Numeric(_)) {
-        return false;
-    }
     let Statement::If {
         then_body,
         else_body: Some(else_body),

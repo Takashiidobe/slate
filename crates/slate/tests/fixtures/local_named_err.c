@@ -31,12 +31,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn describe(code: i32) -> *const i8 {
-// CHECK-NEXT:     let mut Err__0: *const i8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     if code == 0 {
-// CHECK-NEXT:         Err__0 = c"ok".as_ptr();
+// CHECK-NEXT:     let Err__0: *const i8 = if code == 0 {
+// CHECK-NEXT:         c"ok".as_ptr()
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         Err__0 = c"bad".as_ptr();
-// CHECK-NEXT:     }
+// CHECK-NEXT:         c"bad".as_ptr()
+// CHECK-NEXT:     };
 // CHECK-NEXT:     Err__0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

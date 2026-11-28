@@ -72,25 +72,37 @@ impl SharedTypes {
             })
             .collect();
         let mut redirect: Vec<usize> = (0..nodes.len()).collect();
-        let first = refine(&nodes, &edges, &redirect);
+        let mut complete: HashMap<&str, Vec<usize>> = HashMap::new();
         for (id, node) in nodes.iter().enumerate() {
-            if !node.opaque || node.shape.is_none() {
-                continue;
-            }
-            let complete: Vec<usize> = nodes
-                .iter()
-                .enumerate()
-                .filter(|(_, other)| {
-                    !other.opaque && other.shape.is_some() && other.name == node.name
-                })
-                .map(|(other, _)| other)
-                .collect();
-            let classes: BTreeSet<usize> = complete.iter().map(|&other| first[other]).collect();
-            if classes.len() == 1 {
-                redirect[id] = complete[0];
+            if !node.opaque && node.shape.is_some() {
+                complete.entry(&node.name).or_default().push(id);
             }
         }
-        let mut classes = refine(&nodes, &edges, &redirect);
+        for (id, node) in nodes.iter().enumerate() {
+            if node.opaque
+                && node.shape.is_some()
+                && let Some(copies) = complete.get(node.name.as_str())
+            {
+                redirect[id] = copies[0];
+            }
+        }
+        let mut classes = loop {
+            let classes = refine(&nodes, &edges, &redirect);
+            let mut split = false;
+            for (id, node) in nodes.iter().enumerate() {
+                if redirect[id] != id
+                    && complete[node.name.as_str()]
+                        .iter()
+                        .any(|&copy| classes[copy] != classes[redirect[id]])
+                {
+                    redirect[id] = id;
+                    split = true;
+                }
+            }
+            if !split {
+                break classes;
+            }
+        };
         for id in 0..nodes.len() {
             classes[id] = classes[redirect[id]];
         }

@@ -264,13 +264,11 @@ impl FunctionLowerer<'_, '_> {
                         && alignment.is_none()
                         && variable.register.is_none()
                     {
-                        return Ok(Stmt::Let {
-                            origin: rust::LocalOrigin::Source,
-                            name: self.binding_name(variable.id),
-                            mutable: self.binding_requires_mut(variable.id),
-                            ty: Some(self.borrow_type(&variable.ty, borrow)?),
-                            init: Some(self.lower_borrow(initializer, borrow)?),
-                        });
+                        let name = self.binding_name(variable.id);
+                        let mutable = self.binding_requires_mut(variable.id);
+                        let ty = self.borrow_type(&variable.ty, borrow)?;
+                        let init = self.lower_borrow(initializer, borrow)?;
+                        return Ok(initialized_let(initializer, name, mutable, ty, init));
                     }
                     self.unborrowed.insert(variable.id);
                 }
@@ -405,29 +403,11 @@ impl FunctionLowerer<'_, '_> {
                 let name = self.binding_name(variable.id);
                 let mutable =
                     self.after_declaration.is_some() || self.binding_requires_mut(variable.id);
-                let init = match init {
-                    Some(Expr::If { cond, then_expr, else_expr })
-                        if variable.initializer.as_ref().is_some_and(|value| {
-                            matches!(&value.node.value,
-                                ValueKind::Conditional { then_value, else_value, .. }
-                                if matches!(then_value.node.value, ValueKind::StatementExpression(_))
-                                    && matches!(else_value.node.value, ValueKind::StatementExpression(_)))
-                        }) =>
-                    {
-                        let (then_body, then_value) = initializer_arm(*then_expr);
-                        let (else_body, else_value) = initializer_arm(*else_expr);
-                        return Ok(Stmt::LetIf {
-                            name,
-                            mutable,
-                            ty: Some(ty),
-                            cond: *cond,
-                            then_body,
-                            then_value,
-                            else_body,
-                            else_value,
-                        });
+                let init = match (&variable.initializer, init) {
+                    (Some(initializer), Some(init)) => {
+                        return Ok(initialized_let(initializer, name, mutable, ty, init));
                     }
-                    init => init,
+                    (_, init) => init,
                 };
                 Stmt::Let {
                     origin: if variable.initializer.is_none()
@@ -954,6 +934,48 @@ impl FunctionLowerer<'_, '_> {
             .chain(self.after_declaration.take())
             .chain(diverges.then(|| Stmt::Expr(noreturn_unreachable())))
             .collect())
+    }
+}
+
+fn initialized_let(
+    initializer: &ir::Value,
+    name: String,
+    mutable: bool,
+    ty: rust::Type,
+    init: Expr,
+) -> Stmt {
+    let branches = matches!(
+        &initializer.node.value,
+        ValueKind::Conditional { then_value, else_value, .. }
+            if matches!(then_value.node.value, ValueKind::StatementExpression(_))
+                && matches!(else_value.node.value, ValueKind::StatementExpression(_))
+    );
+    match init {
+        Expr::If {
+            cond,
+            then_expr,
+            else_expr,
+        } if branches => {
+            let (then_body, then_value) = initializer_arm(*then_expr);
+            let (else_body, else_value) = initializer_arm(*else_expr);
+            Stmt::LetIf {
+                name,
+                mutable,
+                ty: Some(ty),
+                cond: *cond,
+                then_body,
+                then_value,
+                else_body,
+                else_value,
+            }
+        }
+        init => Stmt::Let {
+            origin: rust::LocalOrigin::Source,
+            name,
+            mutable,
+            ty: Some(ty),
+            init: Some(init),
+        },
     }
 }
 

@@ -284,7 +284,6 @@ impl Records {
         }
 
         let mut redirect: Vec<usize> = (0..records.len()).collect();
-        let first = refine(&records, &redirect);
         let mut complete: HashMap<&str, Vec<usize>> = HashMap::new();
         for (id, record) in records.iter().enumerate() {
             if let Some(name) = record.name.filter(|_| !record.opaque) {
@@ -296,21 +295,36 @@ impl Records {
             let Some(copies) = record.name.and_then(|name| complete.get(name)) else {
                 continue;
             };
-            if copies.iter().all(|&copy| {
-                first[copy] == first[copies[0]]
-                    && records[copy].shape.is_some()
-                    && records[copy].system == record.system
-            }) {
+            if copies
+                .iter()
+                .all(|&copy| records[copy].shape.is_some() && records[copy].system == record.system)
+            {
                 redirect[id] = copies[0];
             } else {
                 ambiguous.push(id);
             }
         }
-        for id in ambiguous {
-            records[id].shape = None;
-        }
-
-        let refined = refine(&records, &redirect);
+        let refined = loop {
+            for id in ambiguous.drain(..) {
+                redirect[id] = id;
+                records[id].shape = None;
+            }
+            let refined = refine(&records, &redirect);
+            ambiguous.extend((0..records.len()).filter(|&id| {
+                redirect[id] != id
+                    && records[id]
+                        .name
+                        .and_then(|name| complete.get(name))
+                        .is_some_and(|copies| {
+                            copies
+                                .iter()
+                                .any(|&copy| refined[copy] != refined[redirect[id]])
+                        })
+            }));
+            if ambiguous.is_empty() {
+                break refined;
+            }
+        };
         let mut users: Vec<Vec<usize>> = vec![Vec::new(); records.len()];
         let mut shareable: Vec<bool> = records.iter().map(|r| r.shape.is_some()).collect();
         for (id, record) in records.iter().enumerate() {
