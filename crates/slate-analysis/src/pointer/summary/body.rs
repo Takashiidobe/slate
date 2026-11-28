@@ -22,11 +22,7 @@ impl Walker<'_, '_> {
         self.macro_depth += expansions;
         stacker::maybe_grow(STACK_RED_ZONE, STACK_GROWTH, || self.value_kind(value));
         self.macro_depth -= expansions;
-        if wraps.is_some_and(|wraps| {
-            wraps
-                .iter()
-                .any(|wrap| matches!(wrap, MacroWrap::Argument { .. }))
-        }) {
+        if self.is_macro_argument(value.node.id) {
             let mut named = Named(Vec::new());
             ir::walk_value(&mut value.clone(), &mut named);
             self.macro_mentions(named);

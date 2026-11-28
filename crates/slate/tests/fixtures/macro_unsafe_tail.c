@@ -19,14 +19,13 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn maximum(value: *const i32, floor: i32) -> i32 {
-// CHECK-NEXT:     unsafe { MAX!(*value, floor) }
+// CHECK-NEXT: fn maximum(value: &i32, floor: i32) -> i32 {
+// CHECK-NEXT:     MAX!(*value, floor)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut value: i32 = 4;
-// CHECK-NEXT:     !(maximum(core::ptr::addr_of_mut!(value) as *const i32, 3i32) == 4
-// CHECK-NEXT:         && maximum(core::ptr::addr_of_mut!(value) as *const i32, 5i32) == 5) as i32
+// CHECK-NEXT:     let value: i32 = 4;
+// CHECK-NEXT:     !(maximum(&value, 3i32) == 4 && maximum(&value, 5i32) == 5) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

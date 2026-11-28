@@ -89,16 +89,16 @@ int main(void) {
 // CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn next_timeout(req: *const request, now: u64) -> u64 {
-// CHECK-NEXT:     let timeout: u64 = now.wrapping_add(unsafe { (*req).timeout });
-// CHECK-NEXT:     if unsafe { time_before!(timeout, (*req).deadline) } {
+// CHECK-NEXT: fn next_timeout(req: &request, now: u64) -> u64 {
+// CHECK-NEXT:     let timeout: u64 = now.wrapping_add((*req).timeout);
+// CHECK-NEXT:     if time_before!(timeout, (*req).deadline) {
 // CHECK-NEXT:         return timeout;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { (*req).deadline }
+// CHECK-NEXT:     (*req).deadline
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut req: request = request {
+// CHECK-NEXT:     let req: request = request {
 // CHECK-NEXT:         timeout: 10,
 // CHECK-NEXT:         deadline: 40,
 // CHECK-NEXT:     };
@@ -106,8 +106,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lu %lu\n".as_ptr(),
-// CHECK-NEXT:             next_timeout(core::ptr::addr_of_mut!(req) as *const request, 5u64),
-// CHECK-NEXT:             next_timeout(core::ptr::addr_of_mut!(req) as *const request, 50u64),
+// CHECK-NEXT:             next_timeout(&req, 5u64),
+// CHECK-NEXT:             next_timeout(&req, 50u64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };

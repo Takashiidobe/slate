@@ -484,6 +484,9 @@ impl Walker<'_, '_> {
     fn flow_return(&mut self, returned: u32, value: &Value) {
         let sources = self.sources(value);
         let element = self.element_of(value);
+        if (self.macro_depth > 0 || element.is_some()) && self.through_macro_argument(value) {
+            self.make_raw(returned, Reason::MacroArgument);
+        }
         for (source, moved) in sources.roots {
             if moved && element != Some(source) {
                 self.make_raw(returned, Reason::ReturnMoved);
@@ -513,6 +516,14 @@ impl Walker<'_, '_> {
                 self.leaked.insert(object);
             }
         }
+    }
+
+    fn is_macro_argument(&self, id: NodeId) -> bool {
+        self.macro_values.get(&id).is_some_and(|wraps| {
+            wraps
+                .iter()
+                .any(|wrap| matches!(wrap, MacroWrap::Argument { .. }))
+        })
     }
 
     fn macro_mentions(&mut self, named: Named) {
@@ -614,11 +625,12 @@ impl Walker<'_, '_> {
                 }
             }
         }
-        if self.macro_values.get(&place.id).is_some_and(|wraps| {
-            wraps
-                .iter()
-                .any(|wrap| matches!(wrap, MacroWrap::Argument { .. }))
-        }) {
+        if self.is_macro_argument(place.id) {
+            if let PlaceKind::Binding(binding) = place.kind
+                && let Some(node) = self.node(binding)
+            {
+                self.make_raw(node, Reason::MacroPlace);
+            }
             let mut named = Named(Vec::new());
             place_bindings(place, &mut named);
             self.macro_mentions(named);

@@ -107,11 +107,56 @@ impl FunctionLowerer<'_, '_> {
         if self.macro_template_check {
             return &[];
         }
+        self.remaining_macro_wraps(id)
+    }
+
+    fn remaining_macro_wraps(&self, id: NodeId) -> &[ir::MacroWrap] {
         let Some(wraps) = self.tables.macro_values.get(&id) else {
             return &[];
         };
-        let peeled = self.peeled_macro_wraps.get(&id).copied().unwrap_or(0);
-        &wraps[..wraps.len().saturating_sub(peeled)]
+        let remaining = self.remaining_wraps.get(&id).copied();
+        let mut wraps = &wraps[..remaining.unwrap_or(wraps.len())];
+        while let Some((last, outer)) = wraps.split_last()
+            && self.inlined_expansions.contains(&last.expansion())
+        {
+            wraps = outer;
+        }
+        wraps
+    }
+
+    pub(super) fn inside_macro_wrap(&self, id: NodeId) -> bool {
+        !self.remaining_macro_wraps(id).is_empty()
+    }
+
+    pub(super) fn is_macro_place(&self, place: &ir::Place) -> bool {
+        self.tables
+            .macro_values
+            .get(&place.id)
+            .is_some_and(|wraps| {
+                wraps
+                    .iter()
+                    .any(|wrap| !self.inlined_expansions.contains(&wrap.expansion()))
+            })
+    }
+
+    pub(super) fn with_inlined_macros<T>(
+        &mut self,
+        id: NodeId,
+        lower: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        let expansions: Vec<MacroExpansionId> = self
+            .remaining_macro_wraps(id)
+            .iter()
+            .filter(|wrap| matches!(wrap, ir::MacroWrap::Value(_)))
+            .map(|wrap| wrap.expansion())
+            .filter(|expansion| !self.inlined_expansions.contains(expansion))
+            .collect();
+        self.inlined_expansions.extend(&expansions);
+        let lowered = lower(self);
+        for expansion in &expansions {
+            self.inlined_expansions.remove(expansion);
+        }
+        lowered
     }
 
     pub(super) fn outer_macro_argument(
@@ -128,14 +173,13 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn with_peeled_wrap<T>(&mut self, id: NodeId, lower: impl FnOnce(&mut Self) -> T) -> T {
-        *self.peeled_macro_wraps.entry(id).or_default() += 1;
+        let remaining = self.remaining_macro_wraps(id).len().saturating_sub(1);
+        let outer = self.remaining_wraps.insert(id, remaining);
         let lowered = lower(self);
-        if let Some(peeled) = self.peeled_macro_wraps.get_mut(&id) {
-            *peeled -= 1;
-            if *peeled == 0 {
-                self.peeled_macro_wraps.remove(&id);
-            }
-        }
+        match outer {
+            Some(outer) => self.remaining_wraps.insert(id, outer),
+            None => self.remaining_wraps.remove(&id),
+        };
         lowered
     }
 

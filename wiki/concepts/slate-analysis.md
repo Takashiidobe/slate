@@ -495,6 +495,21 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   round at a time instead cannot share records that point to each other.
   Change both together. Fixture: `cross_unit_nested_opaque`
   (`slate-8ge7.26.11`).
+- A pointer named in a macro argument can still become a borrow
+  (`slate-8ge7.26.4`). The argument is lowered to a raw pointer view
+  (`GET!(r as *const R)`), so the macro body keeps its raw dereference and
+  lifted and raw callers share it. Lowering must not look through a value that
+  still has a macro wrap: `borrowed_binding` and `borrowed_place` check
+  `inside_macro_wrap`. A dereference that is itself a place argument also uses
+  the raw view (`is_macro_place`: `CLEAR!(*(r as *mut R))`). Borrowed as
+  `a[n]`, `ADDR(a[n])` would panic one past the end. Where a reference is required (`plain(ID(r))`),
+  `with_inlined_macros` expands the macro in place instead. A pointer stays raw
+  when it is itself a macro place (`raw.macro_place`: `NEXT(p)`, `AT(a, i)`).
+  `raw.macro_argument` keeps the destination or the return raw, not the
+  source, when a macro body assigns or returns an argument, or when a function
+  returns an offset from one (`return ID(a) + 1`). A call inside a macro expansion is still
+  pinned (`slate-8ge7.26.22`). `MACRO` itself only blocks `&CStr` and heap
+  lifts. Fixture: `pointer_lift_macro_argument`.
 - Two arguments of one call that share a class or the same `&local` object
   alias; if either parameter is written, both escape.
 - Libc calls use the declaration's identity: `free` frees, `mem*`/`str*cpy`

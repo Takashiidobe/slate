@@ -1,7 +1,7 @@
 use super::flow::{Flow, capability};
 use super::ownership::OwnershipFacts;
 use super::summary::{NodeKind, Summaries};
-use super::{MACRO, OFFSET, Origin, Reason};
+use super::{OFFSET, Origin, Reason};
 use foldhash::HashSet;
 
 pub(super) fn unproven(
@@ -29,9 +29,7 @@ pub(super) fn unproven(
         if owned_classes.contains(&class) {
             continue;
         }
-        if flow.flags(class) & MACRO != 0 {
-            mark(class, Reason::MacroArgument);
-        } else if class_borrow(flow.flags(class)).is_none() {
+        if class_borrow(flow.flags(class)).is_none() {
             mark(class, Reason::NoBorrow);
         }
     }

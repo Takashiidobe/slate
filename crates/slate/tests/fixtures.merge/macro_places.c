@@ -380,7 +380,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     SET_LOCAL_THEN!(ro);
-// CHECK-NEXT:     writes_through(core::ptr::addr_of_mut!(deref_target));
+// CHECK-NEXT:     writes_through(&mut deref_target);
 // CHECK-NEXT:     DOUBLE_READ!(n);
 // CHECK-NEXT:     let mut buffer: __SlateAlignLargeArray<[i32; 4]> = __SlateAlignLargeArray([0i32; 4]);
 // CHECK-NEXT:     fill(buffer.0.as_mut_slice());
@@ -514,8 +514,8 @@ int main(void) {
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn writes_through(out: *mut i32) {
-// CHECK-NEXT:     WRITE_DEREF!(out);
+// CHECK-NEXT: fn writes_through(out: &mut i32) {
+// CHECK-NEXT:     WRITE_DEREF!(out as *mut i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *out += 1;
 // CHECK-NEXT:     }

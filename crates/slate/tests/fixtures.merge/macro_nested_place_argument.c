@@ -77,7 +77,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut data: [c_char; 4] = [97, 98, 99, 0];
 // CHECK-NEXT:     let mut strides: [c_long; 1] = [1];
-// CHECK-NEXT:     let mut plain: view = view {
+// CHECK-NEXT:     let plain: view = view {
 // CHECK-NEXT:         buf: data.as_mut_ptr() as *mut c_char,
 // CHECK-NEXT:         suboffsets: core::ptr::null_mut::<c_long>(),
 // CHECK-NEXT:         strides: strides.as_mut_ptr() as *mut c_long,
@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut subs: [c_long; 1] = [1];
 // CHECK-NEXT:     let mut one: [c_long; 1] = [core::mem::size_of::<*mut c_char>() as c_long];
-// CHECK-NEXT:     let mut indirect: view = view {
+// CHECK-NEXT:     let indirect: view = view {
 // CHECK-NEXT:         buf: rows.0.as_mut_ptr() as *mut c_char,
 // CHECK-NEXT:         suboffsets: subs.as_mut_ptr() as *mut c_long,
 // CHECK-NEXT:         strides: one.as_mut_ptr() as *mut c_long,
@@ -99,22 +99,20 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%c %c\n".as_ptr(),
-// CHECK-NEXT:             *lookup(core::ptr::addr_of_mut!(plain) as *const view, 2 as c_long, 0i32)
-// CHECK-NEXT:                 as i32,
-// CHECK-NEXT:             *lookup(core::ptr::addr_of_mut!(indirect) as *const view, 1 as c_long, 0i32)
-// CHECK-NEXT:                 as i32,
+// CHECK-NEXT:             *lookup(&plain, 2 as c_long, 0i32) as i32,
+// CHECK-NEXT:             *lookup(&indirect, 1 as c_long, 0i32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn lookup(view: *const view, index: c_long, dim: i32) -> *mut c_char {
-// CHECK-NEXT:     let mut ptr: *mut c_char = unsafe { (*view).buf };
+// CHECK-NEXT: fn lookup(view: &view, index: c_long, dim: i32) -> *mut c_char {
+// CHECK-NEXT:     let mut ptr: *mut c_char = (*view).buf;
 // CHECK-NEXT:     ptr = unsafe {
 // CHECK-NEXT:         ptr.offset((*(*view).strides.offset(dim as isize) * index) as isize)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     ptr = unsafe { ADJUST_PTR!(ptr, (*view).suboffsets, dim) };
+// CHECK-NEXT:     ptr = ADJUST_PTR!(ptr, (*view).suboffsets, dim);
 // CHECK-NEXT:     ptr
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -196,7 +196,42 @@ impl Walker<'_, '_> {
         }
     }
 
+    pub(super) fn through_macro_argument(&self, value: &Value) -> bool {
+        if self.is_macro_argument(value.node.id) {
+            return true;
+        }
+        match &value.node.value {
+            ValueKind::Copy { operand, .. }
+            | ValueKind::Convert { operand, .. }
+            | ValueKind::PointerOffset {
+                pointer: operand, ..
+            }
+            | ValueKind::Sequence { right: operand, .. }
+            | ValueKind::Store { value: operand, .. } => self.through_macro_argument(operand),
+            ValueKind::Conditional {
+                then_value,
+                else_value,
+                ..
+            } => self.through_macro_argument(then_value) || self.through_macro_argument(else_value),
+            ValueKind::StatementExpression(evaluation) => {
+                self.through_macro_argument(&evaluation.value)
+            }
+            ValueKind::AddressOf(Place {
+                kind: PlaceKind::Deref(pointer) | PlaceKind::Index { base: pointer, .. },
+                ..
+            }) => self.through_macro_argument(pointer),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "every other value has no tracked pointer operand that keeps its identity"
+            )]
+            _ => false,
+        }
+    }
+
     pub(super) fn assign(&mut self, destination: u32, value: &Value) {
+        if self.macro_depth > 0 && self.through_macro_argument(value) {
+            self.make_raw(destination, Reason::MacroArgument);
+        }
         let sources = self.sources(value);
         for (source, moved) in sources.roots {
             if source != destination {

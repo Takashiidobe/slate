@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT:     va: *mut core::ffi::VaList<'static>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn emit(vaf: *mut va_format) {
+// CHECK-NEXT: fn emit(vaf: &va_format) {
 // CHECK-NEXT:     let mut va: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         va_copy!(va, *(*vaf).va);
@@ -71,12 +71,12 @@ int main(void) {
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut vaf: va_format = va_format {
+// CHECK-NEXT:     let vaf: va_format = va_format {
 // CHECK-NEXT:         fmt: fmt,
 // CHECK-NEXT:         va: core::ptr::addr_of_mut!(args),
 // CHECK-NEXT:     };
-// CHECK-NEXT:     emit(core::ptr::addr_of_mut!(vaf));
-// CHECK-NEXT:     emit(core::ptr::addr_of_mut!(vaf));
+// CHECK-NEXT:     emit(&vaf);
+// CHECK-NEXT:     emit(&vaf);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

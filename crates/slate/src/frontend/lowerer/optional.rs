@@ -220,6 +220,12 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_optional(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
+        self.with_inlined_macros(value.node.id, |lowerer| {
+            lowerer.lower_optional_node(value, target)
+        })
+    }
+
+    fn lower_optional_node(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
         match &value.node.value {
             ValueKind::Copy { operand, .. } => return self.lower_optional(operand, target),
             ValueKind::Convert {
@@ -326,18 +332,19 @@ impl FunctionLowerer<'_, '_> {
         left: &ir::Value,
         right: &ir::Value,
     ) -> Option<Expr> {
-        let pointer = peel_pointer_casts(if null_value(right) {
+        let pointer = if null_value(right) {
             left
         } else if null_value(left) {
             right
         } else {
             return None;
-        });
+        };
         let never = Some(Expr::Value(rust::RustValue::Bool(!equal)));
-        if self.owned_read(pointer).is_some() {
+        if self.owned_read(peel_pointer_casts(pointer)).is_some() {
             return never;
         }
-        let (id, borrow) = self.borrowed_binding(pointer)?;
+        let (id, borrow) =
+            self.borrowed_binding(self.peel_pointer_casts_outside_macros(pointer))?;
         if !borrow.nullable {
             return never;
         }
@@ -450,14 +457,15 @@ impl FunctionLowerer<'_, '_> {
                 right,
                 ..
             } => {
-                let pointer = peel_pointer_casts(if null_value(right) {
+                let pointer = if null_value(right) {
                     left
                 } else if null_value(left) {
                     right
                 } else {
                     return None;
-                });
-                let (id, borrow) = self.borrowed_binding(pointer)?;
+                };
+                let (id, borrow) =
+                    self.borrowed_binding(self.peel_pointer_casts_outside_macros(pointer))?;
                 (borrow.nullable && self.unwritten(id)).then_some((
                     id,
                     borrow,

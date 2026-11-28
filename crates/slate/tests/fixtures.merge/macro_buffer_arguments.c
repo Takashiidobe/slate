@@ -78,9 +78,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut src: u8 = 7;
+// CHECK-NEXT:     let src: u8 = 7;
 // CHECK-NEXT:     let mut e: record = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     init(core::ptr::addr_of_mut!(e));
+// CHECK-NEXT:     init(&mut e);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d %d\n".as_ptr(),
-// CHECK-NEXT:                 fill_bytes(core::ptr::addr_of_mut!(src) as *const u8),
+// CHECK-NEXT:                 fill_bytes(&src),
 // CHECK-NEXT:                 e.r#type,
 // CHECK-NEXT:                 e.anchor,
 // CHECK-NEXT:             )
@@ -97,27 +97,20 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         println!(
-// CHECK-NEXT:             "{} {} {}",
-// CHECK-NEXT:             fill_bytes(core::ptr::addr_of_mut!(src) as *const u8),
-// CHECK-NEXT:             e.r#type,
-// CHECK-NEXT:             e.anchor
-// CHECK-NEXT:         );
+// CHECK-NEXT:         println!("{} {} {}", fill_bytes(&src), e.r#type, e.anchor);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn fill_bytes(src: *const u8) -> i32 {
+// CHECK-NEXT: fn fill_bytes(src: &u8) -> i32 {
 // CHECK-NEXT:     let mut v: [u8; 8] = [0u8; 8];
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         MEM_INIT!(v.as_mut_ptr(), *src, 8i32);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     MEM_INIT!(v.as_mut_ptr(), *src, 8i32);
 // CHECK-NEXT:     (v[3] as i32) + (v[7] as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn init(event: *mut record) {
+// CHECK-NEXT: fn init(event: &mut record) {
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         ALIAS_INIT!(*event, 3i32, 4i32);
+// CHECK-NEXT:         ALIAS_INIT!(*(event as *mut record), 3i32, 4i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

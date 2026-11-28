@@ -141,7 +141,10 @@ impl FunctionLowerer<'_, '_> {
         let PlaceKind::Deref(pointer) = &place.kind else {
             return None;
         };
-        if self.packed_pointee(pointer) {
+        if self.packed_pointee(pointer)
+            || self.is_macro_place(place)
+            || self.inside_macro_wrap(pointer.node.id)
+        {
             return None;
         }
         if let Some((id, borrow)) = self.borrowed_binding(pointer) {
@@ -216,6 +219,8 @@ impl FunctionLowerer<'_, '_> {
 
     pub(super) fn lower_borrowed_place(&mut self, place: &ir::Place) -> Result<Option<Expr>> {
         if let PlaceKind::Deref(pointer) = &place.kind
+            && !self.is_macro_place(place)
+            && !self.inside_macro_wrap(pointer.node.id)
             && let Some(borrow) = self.lifted_return(pointer)
         {
             let call = self.lower_lifted_call(pointer)?;
@@ -333,6 +338,9 @@ impl FunctionLowerer<'_, '_> {
         else {
             return None;
         };
+        if self.inside_macro_wrap(pointer.node.id) {
+            return None;
+        }
         Some((*id, self.borrow_of(*id)?))
     }
 
@@ -362,10 +370,12 @@ impl FunctionLowerer<'_, '_> {
             if let Some(literal) = self.string_elements(place, start..end, target)? {
                 return Ok(literal);
             }
+            let base =
+                self.with_inlined_macros(pointer.node.id, |lowerer| lowerer.lower_place(place))?;
             return Ok(Expr::Ref {
                 mutable: target.mutable,
                 expr: Box::new(Expr::Index {
-                    base: Box::new(self.lower_place(place)?),
+                    base: Box::new(base),
                     index: Box::new(Expr::Range {
                         start: Box::new(libc_calls::usize_lit(start)),
                         end: Box::new(libc_calls::usize_lit(end)),
@@ -379,7 +389,11 @@ impl FunctionLowerer<'_, '_> {
                 slate::sensitive_wildcard,
                 reason = "only safe arrays and borrowed bindings borrow without a length"
             )]
-            _ => self.borrowed_binding(peeled).is_some(),
+            _ => self.with_inlined_macros(pointer.node.id, |lowerer| {
+                lowerer.with_inlined_macros(peeled.node.id, |lowerer| {
+                    lowerer.borrowed_binding(peeled).is_some()
+                })
+            }),
         };
         if safe {
             return self.lower_borrow(pointer, target);
@@ -459,6 +473,12 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_borrow(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
+        self.with_inlined_macros(value.node.id, |lowerer| {
+            lowerer.lower_borrow_node(value, target)
+        })
+    }
+
+    fn lower_borrow_node(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
         if target.nullable {
             return self.lower_optional(value, target);
         }

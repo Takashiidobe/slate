@@ -95,12 +95,12 @@ int main(void) {
 // CHECK-NEXT:     width: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn fill(e: *mut entry, d: *mut def) {
-// CHECK-NEXT:     ASSIGN!(d, e);
+// CHECK-NEXT: fn fill(e: &mut entry, d: &def) {
+// CHECK-NEXT:     ASSIGN!((d as *const def) as *mut def, e as *mut entry);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn fill_null(e: *mut entry) {
-// CHECK-NEXT:     ASSIGN!(core::ptr::null_mut::<def>(), e);
+// CHECK-NEXT: fn fill_null(e: &mut entry) {
+// CHECK-NEXT:     ASSIGN!(core::ptr::null_mut::<def>(), e as *mut entry);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn store_null(i: i32) {
@@ -110,16 +110,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut c: chan = chan { band: 3 };
-// CHECK-NEXT:     let mut d: def = {
+// CHECK-NEXT:     let d: def = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: def = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].chan = core::ptr::addr_of_mut!(c);
 // CHECK-NEXT:         [[T_0]].width = 5i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut e: entry = entry { band: 9, width: 9 };
-// CHECK-NEXT:     fill(core::ptr::addr_of_mut!(e), core::ptr::addr_of_mut!(d));
+// CHECK-NEXT:     fill(&mut e, &d);
 // CHECK-NEXT:     println!("{} {}", e.band, e.width);
-// CHECK-NEXT:     fill_null(core::ptr::addr_of_mut!(e));
+// CHECK-NEXT:     fill_null(&mut e);
 // CHECK-NEXT:     println!("{}", e.band);
 // CHECK-NEXT:     let mut prev: u8 = 0;
 // CHECK-NEXT:     let mut a: i32 = 0;
