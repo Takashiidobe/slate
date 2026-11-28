@@ -95,6 +95,7 @@ struct Graph<'a> {
     locals: Vec<(BindingId, &'a ir::Type, Option<u64>)>,
     byref: HashSet<BindingId>,
     targets: Vec<BindingId>,
+    addressed: Vec<BindingId>,
     active: Vec<&'a ir::Variable>,
     label_scopes: HashMap<BindingId, Vec<BindingId>>,
     cleanups: Vec<&'a ir::Variable>,
@@ -548,7 +549,7 @@ impl<'a> Graph<'a> {
             ir::Statement::Goto(id) => self.goto(*id),
             ir::Statement::ComputedGoto(target) => {
                 let targets = self
-                    .targets
+                    .addressed
                     .clone()
                     .into_iter()
                     .map(|id| (id, self.goto(id)))
@@ -737,6 +738,153 @@ fn jump(index: usize) -> Vec<Stmt> {
     ]
 }
 
+fn key_indirect_targets(
+    arms: &mut [rust::MatchArm],
+    entry: usize,
+    entries: &HashMap<BindingId, HashSet<usize>>,
+    sites: &HashSet<usize>,
+    unreachable: &HashSet<usize>,
+) -> (usize, HashSet<i64>) {
+    let mut owners = HashMap::<usize, Vec<BindingId>>::new();
+    let mut dead = HashSet::new();
+    for (id, blocks) in entries {
+        if let [block] = blocks.iter().copied().collect::<Vec<_>>()[..] {
+            match unreachable.contains(&block) {
+                true => {
+                    dead.insert(label_code(*id) as i64);
+                }
+                false => owners.entry(block).or_default().push(*id),
+            }
+        }
+    }
+    let codes: HashMap<usize, Vec<usize>> = owners
+        .into_iter()
+        .map(|(block, ids)| {
+            let mut codes: Vec<usize> = ids.into_iter().map(label_code).collect();
+            codes.sort_unstable();
+            (block, codes)
+        })
+        .collect();
+    if codes.is_empty() {
+        return (entry, [entry as i64].into_iter().collect());
+    }
+    let reserved: HashSet<usize> = codes
+        .values()
+        .flatten()
+        .copied()
+        .chain(dead.iter().map(|code| *code as usize))
+        .collect();
+    let mut next = 0;
+    let mut keys = HashMap::new();
+    for arm in arms.iter() {
+        let rust::Pattern::I64(index) = arm.pattern else {
+            continue;
+        };
+        let index = index as usize;
+        let key = match codes.get(&index) {
+            Some(codes) => codes[0],
+            None => {
+                while reserved.contains(&next) {
+                    next += 1;
+                }
+                next += 1;
+                next - 1
+            }
+        };
+        keys.insert(index, key);
+    }
+    let targets = Targets {
+        direct: codes
+            .iter()
+            .flat_map(|(block, codes)| codes.iter().map(|code| (*code as i64, *block)))
+            .collect(),
+        dead,
+    };
+    for arm in arms.iter_mut() {
+        let rust::Pattern::I64(index) = arm.pattern else {
+            continue;
+        };
+        let index = index as usize;
+        let indirect = sites.contains(&index);
+        arm.pattern = match codes.get(&index) {
+            Some(codes) if codes.len() > 1 => rust::Pattern::Or(
+                codes
+                    .iter()
+                    .map(|code| rust::Pattern::I64(*code as i64))
+                    .collect(),
+            ),
+            _ => rust::Pattern::I64(keys[&index] as i64),
+        };
+        rekey_states(&mut arm.body, &keys, indirect.then_some(&targets));
+    }
+    let mut pinned: HashSet<i64> = reserved.into_iter().map(|code| code as i64).collect();
+    pinned.insert(keys[&entry] as i64);
+    (keys[&entry], pinned)
+}
+
+struct Targets {
+    direct: HashMap<i64, usize>,
+    dead: HashSet<i64>,
+}
+
+fn rekey_states(body: &mut Vec<Stmt>, keys: &HashMap<usize, usize>, targets: Option<&Targets>) {
+    let dispatch = rust::Label::new("__slate_dispatch");
+    let mut rewritten = Vec::with_capacity(body.len());
+    for mut stmt in std::mem::take(body) {
+        match &mut stmt {
+            Stmt::Assign {
+                target: Expr::Var { name, .. },
+                value: Expr::Value(rust::RustValue::Usize(index)),
+            } if name.as_str() == "__slate_state" => {
+                if let Some(key) = keys.get(index) {
+                    *index = *key;
+                }
+            }
+            Stmt::Loop {
+                label: Some(label), ..
+            }
+            | Stmt::LabeledBlock { label, .. }
+                if *label == dispatch => {}
+            Stmt::Match { expr, arms }
+                if let Some(targets) = targets
+                    && computed_goto(arms, targets) =>
+            {
+                rewritten.push(Stmt::Assign {
+                    target: Expr::var("__slate_state".into()),
+                    value: expr.clone(),
+                });
+                rewritten.push(Stmt::Continue(Some(dispatch.clone())));
+                continue;
+            }
+            stmt => {
+                for child in stmt.child_bodies_mut() {
+                    rekey_states(child, keys, targets);
+                }
+            }
+        }
+        rewritten.push(stmt);
+    }
+    *body = rewritten;
+}
+
+fn computed_goto(arms: &[rust::MatchArm], targets: &Targets) -> bool {
+    let Some((last, labels)) = arms.split_last() else {
+        return false;
+    };
+    matches!(last.pattern, rust::Pattern::Wildcard)
+        && !labels.is_empty()
+        && labels.iter().all(|arm| match arm.pattern {
+            rust::Pattern::I64(code) => {
+                targets.dead.contains(&code)
+                    || targets
+                        .direct
+                        .get(&code)
+                        .is_some_and(|block| arm.body == jump(*block))
+            }
+            _ => false,
+        })
+}
+
 impl FunctionLowerer<'_, '_> {
     fn starts_unreachable(&self, block: &[Node]) -> bool {
         block
@@ -878,6 +1026,12 @@ impl FunctionLowerer<'_, '_> {
     fn lower_dispatch_region(&mut self, statements: &[Statement]) -> Result<Vec<Stmt>> {
         let mut graph = Graph::default();
         collect_labels(statements, &mut graph.targets);
+        graph.addressed = graph
+            .targets
+            .iter()
+            .copied()
+            .filter(|id| self.tables.label_addresses.contains(id))
+            .collect();
         scope_labels(statements, &mut Vec::new(), &mut graph.label_scopes);
         let end = graph.push(Node::End);
         let entry = graph.list(statements, end);
@@ -1019,6 +1173,8 @@ impl FunctionLowerer<'_, '_> {
             false => jump(index),
         };
         let mut arms = Vec::new();
+        let mut indirect_entries = HashMap::<BindingId, HashSet<usize>>::new();
+        let mut indirect_sites = HashSet::new();
         let mut slot_comments = HashMap::<BindingId, Vec<rust::Comment>>::new();
         for (index, block) in blocks.into_iter().enumerate() {
             let last = block.len() - 1;
@@ -1196,6 +1352,10 @@ impl FunctionLowerer<'_, '_> {
                         body
                     }
                     Node::Indirect(target, entries) => {
+                        indirect_sites.insert(index);
+                        for (id, entry) in &entries {
+                            indirect_entries.entry(*id).or_default().insert(*entry);
+                        }
                         let mut arms: Vec<_> = entries
                             .into_iter()
                             .map(|(id, entry)| rust::MatchArm {
@@ -1297,6 +1457,21 @@ impl FunctionLowerer<'_, '_> {
             lowered.push(Stmt::LabeledBlock {
                 label,
                 body: structured.body,
+            });
+            return Ok(lowered);
+        }
+        let (entry, pinned) = key_indirect_targets(
+            &mut arms,
+            entry,
+            &indirect_entries,
+            &indirect_sites,
+            &unreachable_blocks,
+        );
+        super::dispatch_merge::merge_states(&mut arms, &pinned);
+        if let Some(body) = super::dispatch_merge::single_pass(&mut arms) {
+            lowered.push(Stmt::LabeledBlock {
+                label: rust::Label::new("__slate_dispatch"),
+                body,
             });
             return Ok(lowered);
         }

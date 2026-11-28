@@ -72,7 +72,7 @@ struct Graph {
     keeps_state: bool,
 }
 
-fn bodies(stmt: &Stmt) -> Vec<&Vec<Stmt>> {
+pub(super) fn bodies(stmt: &Stmt) -> Vec<&Vec<Stmt>> {
     match stmt {
         Stmt::Cfg { body, .. } => vec![body],
         Stmt::LetIf {

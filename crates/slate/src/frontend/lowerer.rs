@@ -24,6 +24,7 @@ mod comments;
 mod complex;
 mod control_flow;
 mod ctype;
+mod dispatch_merge;
 mod errors;
 mod f80;
 mod float_fold;
@@ -88,6 +89,20 @@ struct FunctionName {
     identity: FunctionIdentity,
 }
 
+fn label_addresses(module: &ir::Module) -> HashSet<BindingId> {
+    struct Labels(HashSet<BindingId>);
+    impl ir::ReadVisitor for Labels {
+        fn value(&mut self, value: &ir::Value) {
+            if let ValueKind::LabelAddress(id) = value.node.value {
+                self.0.insert(id);
+            }
+        }
+    }
+    let mut labels = Labels(HashSet::new());
+    ir::walk_module_ref(module, &mut labels);
+    labels.0
+}
+
 struct Tables<'m> {
     names: HashMap<BindingId, FunctionName>,
     support_functions: HashMap<BindingId, libc_symbols::SupportFunction>,
@@ -108,6 +123,7 @@ struct Tables<'m> {
     sync_wrapped: HashSet<BindingId>,
     indirect_globals: HashSet<BindingId>,
     weak_address_globals: HashSet<BindingId>,
+    label_addresses: HashSet<BindingId>,
     target: &'m TargetInfo,
     module: &'m ir::Module,
     facts: UnitFacts<'m>,
@@ -1063,6 +1079,7 @@ impl<'m> ModuleLowerer<'m> {
                 })
                 .map(|global| global.variable.id)
                 .collect(),
+            label_addresses: label_addresses(module),
             weak_address_globals: statics
                 .iter()
                 .filter(|global| {

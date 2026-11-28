@@ -108,64 +108,58 @@ int main(void) {
 // CHECK-NEXT:             if r == 4 {
 // CHECK-NEXT:                 break '[[SLATE_BREAK_0]];
 // CHECK-NEXT:             }
-// CHECK-NEXT:             let mut __slate_state: usize = 7usize;
-// CHECK-NEXT:             loop {
-// CHECK-NEXT:                 match __slate_state {
-// CHECK-NEXT:                     0 => {
-// CHECK-NEXT:                         break;
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     1 => {
-// CHECK-NEXT:                         let [[V_0]]: i32 = k;
+// CHECK-NEXT:             let mut [[V_0]]: i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:             if start != 0 {
+// CHECK-NEXT:                 sum += 1;
+// CHECK-NEXT:                 if sum > 200 {
+// CHECK-NEXT:                     break '[[SLATE_BREAK_0]];
+// CHECK-NEXT:                 } else {
+// CHECK-NEXT:                     if sum % 7 == 0 {
+// CHECK-NEXT:                         break '[[SLATE_CONTINUE_0]];
+// CHECK-NEXT:                     } else {
+// CHECK-NEXT:                         [[V_0]] = k;
 // CHECK-NEXT:                         k = [[V_0]] - 1;
 // CHECK-NEXT:                         if [[V_0]] > 0 {
-// CHECK-NEXT:                             __slate_state = 6usize;
-// CHECK-NEXT:                             continue;
-// CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             __slate_state = 0usize;
-// CHECK-NEXT:                             continue;
+// CHECK-NEXT:                             loop {
+// CHECK-NEXT:                                 sum += 10;
+// CHECK-NEXT:                                 sum += 1;
+// CHECK-NEXT:                                 if sum > 200 {
+// CHECK-NEXT:                                     break '[[SLATE_BREAK_0]];
+// CHECK-NEXT:                                 } else {
+// CHECK-NEXT:                                     if sum % 7 == 0 {
+// CHECK-NEXT:                                         break '[[SLATE_CONTINUE_0]];
+// CHECK-NEXT:                                     } else {
+// CHECK-NEXT:                                         [[V_0]] = k;
+// CHECK-NEXT:                                         k = [[V_0]] - 1;
+// CHECK-NEXT:                                         if [[V_0]] > 0 {
+// CHECK-NEXT:                                             continue;
+// CHECK-NEXT:                                         } else {
+// CHECK-NEXT:                                             break;
+// CHECK-NEXT:                                         }
+// CHECK-NEXT:                                     }
+// CHECK-NEXT:                                 }
+// CHECK-NEXT:                             }
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
-// CHECK-NEXT:                     2 => {
-// CHECK-NEXT:                         break '[[SLATE_CONTINUE_0]];
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     3 => {
-// CHECK-NEXT:                         if sum % 7 == 0 {
-// CHECK-NEXT:                             __slate_state = 2usize;
-// CHECK-NEXT:                             continue;
-// CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             __slate_state = 1usize;
-// CHECK-NEXT:                             continue;
-// CHECK-NEXT:                         }
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     4 => {
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             } else {
+// CHECK-NEXT:                 loop {
+// CHECK-NEXT:                     sum += 10;
+// CHECK-NEXT:                     sum += 1;
+// CHECK-NEXT:                     if sum > 200 {
 // CHECK-NEXT:                         break '[[SLATE_BREAK_0]];
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     5 => {
-// CHECK-NEXT:                         sum += 1;
-// CHECK-NEXT:                         if sum > 200 {
-// CHECK-NEXT:                             __slate_state = 4usize;
-// CHECK-NEXT:                             continue;
+// CHECK-NEXT:                     } else {
+// CHECK-NEXT:                         if sum % 7 == 0 {
+// CHECK-NEXT:                             break '[[SLATE_CONTINUE_0]];
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             __slate_state = 3usize;
-// CHECK-NEXT:                             continue;
+// CHECK-NEXT:                             [[V_0]] = k;
+// CHECK-NEXT:                             k = [[V_0]] - 1;
+// CHECK-NEXT:                             if [[V_0]] > 0 {
+// CHECK-NEXT:                                 continue;
+// CHECK-NEXT:                             } else {
+// CHECK-NEXT:                                 break;
+// CHECK-NEXT:                             }
 // CHECK-NEXT:                         }
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     6 => {
-// CHECK-NEXT:                         sum += 10;
-// CHECK-NEXT:                         __slate_state = 5usize;
-// CHECK-NEXT:                         continue;
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     7 => {
-// CHECK-NEXT:                         if start != 0 {
-// CHECK-NEXT:                             __slate_state = 5usize;
-// CHECK-NEXT:                             continue;
-// CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             __slate_state = 6usize;
-// CHECK-NEXT:                             continue;
-// CHECK-NEXT:                         }
-// CHECK-NEXT:                     }
-// CHECK-NEXT:                     _ => {
-// CHECK-NEXT:                         unreachable!();
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
