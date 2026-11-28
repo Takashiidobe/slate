@@ -53,7 +53,7 @@ struct Block {
     term: Term,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Owner {
     Inside(usize),
     AfterLoop(usize),
@@ -684,6 +684,9 @@ fn build(dispatch: &Dispatch, arms: &[(i64, Vec<Stmt>)], entry_state: i64) -> Op
         }
     }
     inline_secondary_exits(&blocks, &headers, &rank, &forward, &mut labeled, &mut owner);
+    if nests_too_deep(&labeled, &owner) {
+        return None;
+    }
 
     Some(Graph {
         label: dispatch.label.clone(),
@@ -697,6 +700,18 @@ fn build(dispatch: &Dispatch, arms: &[(i64, Vec<Stmt>)], entry_state: i64) -> Op
         preamble,
         keeps_state,
     })
+}
+
+const MAX_NESTED_JOINS: usize = 64;
+
+fn nests_too_deep(labeled: &[bool], owner: &[Option<Owner>]) -> bool {
+    let mut joins: BTreeMap<Owner, usize> = BTreeMap::new();
+    for (&labeled, &owner) in labeled.iter().zip(owner) {
+        if let (true, Some(owner)) = (labeled, owner) {
+            *joins.entry(owner).or_default() += 1;
+        }
+    }
+    joins.values().any(|&count| count > MAX_NESTED_JOINS)
 }
 
 fn inline_secondary_exits(

@@ -499,12 +499,12 @@
       "--export-dynamic"
      ],
      "exit": 0,
-     "wall_s": 283.52,
-     "peak_rss_mb": 1907,
+     "wall_s": 6.22,
+     "peak_rss_mb": 998,
      "stderr": "/home/takashi/Projects/slate/target/lift-coverage/quickjs/open.stderr",
      "timing_ms": {
-      "ir_pointer.join": 44.044,
-      "ir_pointer.summarize": 6.732
+      "ir_pointer.join": 40.296,
+      "ir_pointer.summarize": 6.965
      },
      "counts": {
       "interproc.functions": 2037,
@@ -593,14 +593,14 @@
     "closed": {
      "flags": [],
      "exit": 0,
-     "wall_s": 292.28,
-     "peak_rss_mb": 1893,
+     "wall_s": 6.3,
+     "peak_rss_mb": 992,
      "stderr": "/home/takashi/Projects/slate/target/lift-coverage/quickjs/closed.stderr",
      "timing_ms": {
-      "interproc.link": 20.167,
-      "interproc.pinned": 22.983,
-      "ir_pointer.join": 42.362,
-      "ir_pointer.summarize": 6.826
+      "interproc.link": 20.721,
+      "interproc.pinned": 23.516,
+      "ir_pointer.join": 41.12,
+      "ir_pointer.summarize": 6.623
      },
      "counts": {
       "interproc.cross_unit_bindings": 198,
