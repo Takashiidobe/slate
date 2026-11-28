@@ -66,8 +66,8 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn rc4_block(handle: *mut (), vblk: *mut (), len: i32) {
 // CHECK-NEXT:     let blk: *mut u8 = vblk as *mut u8;
-// CHECK-NEXT:     let ctx: *mut __SlateRecord_void_param_byte_view_c_5 = handle
-// CHECK-NEXT:         as *mut __SlateRecord_void_param_byte_view_c_5;
+// CHECK-NEXT:     let ctx: *mut __SlateRecord_void_param_byte_view_c_3 = handle
+// CHECK-NEXT:         as *mut __SlateRecord_void_param_byte_view_c_3;
 // CHECK-NEXT:     let mut k: u32 = 0;
 // CHECK-NEXT:     let mut tmp: u8 = 0;
 // CHECK-NEXT:     let s: *mut u8 = unsafe { (*ctx).s.as_mut_ptr() };

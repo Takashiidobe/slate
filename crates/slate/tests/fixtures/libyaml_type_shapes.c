@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_libyaml_type_shapes_c_10 {
+// CHECK-NEXT: struct __SlateRecord_libyaml_type_shapes_c_7 {
 // CHECK-NEXT:     read_handler: Option<unsafe extern "C-unwind" fn(*mut (), *mut u8, u64, *mut u64) -> i32>,
 // CHECK-NEXT:     read_handler_data: *mut (),
 // CHECK-NEXT: }
@@ -84,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut size_read: u64 = 0;
-// CHECK-NEXT:     let mut parser: __SlateRecord_libyaml_type_shapes_c_10 = unsafe {
+// CHECK-NEXT:     let mut parser: __SlateRecord_libyaml_type_shapes_c_7 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     parser.read_handler = Some(read_bytes);

@@ -59,7 +59,7 @@ int count_vowels(const char *text) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK: {{^}}
-// CHECK-NEXT: use crate::__slate_types::__SlateRecord_shapes_h_18;
+// CHECK-NEXT: use crate::__slate_types::__SlateRecord_shapes_h_15;
 // CHECK-NEXT: use crate::__slate_types::__SlateRecord_shapes_h_9;
 // CHECK-NEXT: use crate::__slate_types::flags;
 // CHECK-NEXT: use crate::__slate_types::registry;
@@ -118,7 +118,7 @@ int count_vowels(const char *text) {
 // CHECK-NEXT:     sum
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: pub fn tag_score(tag: &__SlateRecord_shapes_h_18) -> i32 {
+// CHECK-NEXT: pub fn tag_score(tag: &__SlateRecord_shapes_h_15) -> i32 {
 // CHECK-NEXT:     (*tag).weight * 2
 // CHECK-NEXT: }
 // CHECK-EMPTY:

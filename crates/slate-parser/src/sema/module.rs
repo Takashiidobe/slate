@@ -172,25 +172,17 @@ fn resolve_module(
     if error_count > 0 {
         with_sources(std::mem::take(&mut lower.types.diagnostics), files)?;
     }
-    let tag_spans = lower.types.tag_spans(unit);
     let mut type_nodes = HashMap::new();
-    for definition in &lower.types.definitions {
-        let span = if let Some(owner) = lower.types.owners.get(&definition.id) {
-            owner.derive(definition.clone())
-        } else if let Some(tag) = tag_spans.get(&definition.id) {
-            tag.derive(definition.clone())
-        } else if let Some(declaration) = unit.decls.first() {
-            declaration.derive(definition.clone())
-        } else {
-            continue;
-        };
-        if let Some(entries) = lower.alias_annotations.remove(&definition.id) {
+    let definitions: Vec<_> = lower.types.spanned_definitions().collect();
+    for span in definitions {
+        let id = span.value.id;
+        if let Some(entries) = lower.alias_annotations.remove(&id) {
             lower.module.annotate(&span, entries);
         }
-        if let Some(c) = lower.alias_c_types.remove(&definition.id) {
+        if let Some(c) = lower.alias_c_types.remove(&id) {
             lower.types.c_nodes.insert(span.id, c);
         }
-        if let Some(inner) = lower.types.inner_comments.remove(&definition.id) {
+        if let Some(inner) = lower.types.inner_comments.remove(&id) {
             lower
                 .module
                 .comments
@@ -199,7 +191,7 @@ fn resolve_module(
                 .or_default()
                 .inner = inner;
         }
-        type_nodes.insert(definition.id, span.id);
+        type_nodes.insert(id, span.id);
         lower.module.types.push(span);
     }
     lower
@@ -558,7 +550,6 @@ impl Lowerer {
         self.types.function_names = None;
         self.return_type = None;
         self.compound_start = false;
-        self.types.owner = None;
     }
 }
 
@@ -638,7 +629,6 @@ impl Lowerer {
         let id = self.declaration_id(node, name)?;
         self.record_function(id, &function.specifiers, &attributes, true, true)
             .map_err(ResolveError::checked)?;
-        let owner = self.types.owner.replace(declaration.derive(()));
         let resolved = self.resolve_type(&function.specifiers, &function.declarator)?;
         let resolved = self.types.apply_convention(resolved, &function.attributes);
         let resolved = self.types.inherit_convention(id, resolved);
@@ -648,7 +638,6 @@ impl Lowerer {
             .function_parts(resolved)
             .ok_or(ResolveError::Internal("function definition declarator"))?;
         let c_return = self.types.render(return_c).spelling;
-        self.types.owner = owner;
         let ty = self.types.object_type(resolved, "void function type")?;
         let Type::Function { return_type, .. } = &ty else {
             return Err(ResolveError::Internal("function definition declarator"));
@@ -1221,7 +1210,6 @@ impl Lowerer {
                     prologue,
                 )?;
             }
-            let owner = self.types.owner.replace(parameter.derive(()));
             let resolved =
                 self.resolve_parameter_type(&parameter.specifiers, &parameter.declarator)?;
             self.types.check_function_type_attributes(
@@ -1249,7 +1237,6 @@ impl Lowerer {
                     common: None,
                 },
             )?;
-            self.types.owner = owner;
             let promoted = self.types.promoted_parameters.get(&parameter.id).copied();
             if let (Some(promoted), Some(prologue)) = (promoted, prologue.as_deref_mut()) {
                 let slot = self.fresh();
@@ -1410,7 +1397,6 @@ impl Lowerer {
                 self.types.fold_object_bounds = folding;
                 captured?;
             }
-            let owner = self.types.owner.replace(declarator.derive(()));
             let value = if inferred {
                 let binding = self.declaration_id(declarator.id, name)?;
                 let (base, value) = self.infer_type(
@@ -1477,18 +1463,16 @@ impl Lowerer {
             if item.specifiers.storage == StorageClass::Typedef {
                 let explicitly_signed = self.types.explicitly_signed(&item.specifiers.ty);
                 let alias = self.types.define_alias(
-                    declarator.id,
+                    declarator,
                     name.into(),
                     resolved,
                     explicitly_signed,
                     attributes.clone(),
                 )?;
-                self.types.owner = owner;
                 self.alias_annotations.insert(alias, c_entries);
                 self.alias_c_types.insert(alias, resolved);
                 continue;
             }
-            self.types.owner = owner;
             let qualifiers = self.types.ctypes.quals(resolved);
             if item.specifiers.is_constexpr && declarator.initializer.is_none() {
                 return Err(ResolveError::Internal(

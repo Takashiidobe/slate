@@ -104,12 +104,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_static_address_aggregates_c_21 {
+// CHECK-NEXT: struct __SlateRecord_static_address_aggregates_c_18 {
 // CHECK-NEXT:     nested: [Entry; 2],
 // CHECK-NEXT:     tail: *const i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut group: __SlateRecord_static_address_aggregates_c_21 = __SlateRecord_static_address_aggregates_c_21 {
+// CHECK-NEXT: static mut group: __SlateRecord_static_address_aggregates_c_18 = __SlateRecord_static_address_aggregates_c_18 {
 // CHECK-NEXT:     nested: {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [Entry; 2] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]][0] = unsafe {

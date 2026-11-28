@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_macro_cast_body_under_outer_conversion_c_6 {
+// CHECK-NEXT: struct __SlateRecord_macro_cast_body_under_outer_conversion_c_3 {
 // CHECK-NEXT:     u: i64,
 // CHECK-NEXT:     tag: i64,
 // CHECK-NEXT: }
@@ -80,7 +80,7 @@ int main(void) {
 // CHECK-NEXT:     core::ptr::null_mut::<i8>()
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn has_ref_count(v: __SlateRecord_macro_cast_body_under_outer_conversion_c_6) -> i32 {
+// CHECK-NEXT: fn has_ref_count(v: __SlateRecord_macro_cast_body_under_outer_conversion_c_3) -> i32 {
 // CHECK-NEXT:     HAS_REF_COUNT!(v) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -89,11 +89,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let counted: __SlateRecord_macro_cast_body_under_outer_conversion_c_6 = __SlateRecord_macro_cast_body_under_outer_conversion_c_6 {
+// CHECK-NEXT:     let counted: __SlateRecord_macro_cast_body_under_outer_conversion_c_3 = __SlateRecord_macro_cast_body_under_outer_conversion_c_3 {
 // CHECK-NEXT:         u: 0,
 // CHECK-NEXT:         tag: 5,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let plain: __SlateRecord_macro_cast_body_under_outer_conversion_c_6 = __SlateRecord_macro_cast_body_under_outer_conversion_c_6 {
+// CHECK-NEXT:     let plain: __SlateRecord_macro_cast_body_under_outer_conversion_c_3 = __SlateRecord_macro_cast_body_under_outer_conversion_c_3 {
 // CHECK-NEXT:         u: 0,
 // CHECK-NEXT:         tag: -1,
 // CHECK-NEXT:     };

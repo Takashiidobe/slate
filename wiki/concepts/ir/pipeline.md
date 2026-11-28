@@ -49,7 +49,7 @@ prints `internal error: …`. Full policy:
   lowers.
 - A node synthesized from another node's span (conversion wrappers, hoisted
   temporaries and their reads, declarator-anchored initializers, type
-  definitions created by a declarator) takes a fresh id via `Span::derive`. A
+  definitions) takes a fresh id via `Span::derive`. A
   rewrite of the same node (the effects pass) keeps its id with
   `Span::with_value`.
 - Nothing looks an IR node up by AST id. Enumerator references resolve through
@@ -249,7 +249,7 @@ initializers.
 | `+ --show-metadata`                                | adds the `NodeId`-keyed metadata, nested values included                                   |
 | `+ --show-macros`                                  | adds `[macro=...]` to statements and values, and the invocation table at the module's end  |
 | `+ --compact-ir`                                   | hides conversion reasons, operation policies, and call signatures (print only)             |
-| `+ --show-spans`                                   | adds `[spelling=file:offset+len, expansion=file:offset+len]` to each global and function   |
+| `+ --show-spans`                                   | adds `[spelling=file:offset+len, expansion=file:offset+len]` to each type, global and function |
 | `parse src.c --dump-ir-types --show-metadata`      | aliases and function signatures, without lowering bodies                                   |
 | `parse src.c --dump-ir-expressions [--show-spans]` | expression roots only: no module header, declarations, return conversions, or control flow |
 

@@ -23,12 +23,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_alloca_frame_const_ptr_param_c_3 {
+// CHECK-NEXT: struct __SlateRecord_alloca_frame_const_ptr_param_c_1 {
 // CHECK-NEXT:     windowLog: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn use_params(
-// CHECK-NEXT:     params: &__SlateRecord_alloca_frame_const_ptr_param_c_3,
+// CHECK-NEXT:     params: &__SlateRecord_alloca_frame_const_ptr_param_c_1,
 // CHECK-NEXT:     out: &mut u32,
 // CHECK-NEXT:     lo: &[i8],
 // CHECK-NEXT:     hi: *const i8,
@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut p: __SlateRecord_alloca_frame_const_ptr_param_c_3 = unsafe {
+// CHECK-NEXT:     let mut p: __SlateRecord_alloca_frame_const_ptr_param_c_1 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     p.windowLog = 5;

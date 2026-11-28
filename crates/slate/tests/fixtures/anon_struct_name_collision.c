@@ -26,7 +26,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_anon_struct_name_collision_c_12 {
+// CHECK-NEXT: struct __SlateRecord_anon_struct_name_collision_c_9 {
 // CHECK-NEXT:     x: i32,
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
@@ -35,7 +35,7 @@ int main(void) {
 // CHECK-NEXT:     let named: __slate_anonymous_struct_0 = __slate_anonymous_struct_0 {
 // CHECK-NEXT:         value: 7,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let point: __SlateRecord_anon_struct_name_collision_c_12 = __SlateRecord_anon_struct_name_collision_c_12 {
+// CHECK-NEXT:     let point: __SlateRecord_anon_struct_name_collision_c_9 = __SlateRecord_anon_struct_name_collision_c_9 {
 // CHECK-NEXT:         x: 3,
 // CHECK-NEXT:         y: 4,
 // CHECK-NEXT:     };

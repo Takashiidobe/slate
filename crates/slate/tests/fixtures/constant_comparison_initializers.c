@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_constant_comparison_initializers_c_7 {
+// CHECK-NEXT: struct __SlateRecord_constant_comparison_initializers_c_3 {
 // CHECK-NEXT:     kind: i32,
 // CHECK-NEXT:     size: i32,
 // CHECK-NEXT:     is_unsigned: bool,
@@ -53,10 +53,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut float_order: i32 = (1.5f64 < 2.5f64) as i32;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut uchar: *mut __SlateRecord_constant_comparison_initializers_c_7 = core::ptr::addr_of_mut!(__slate_compound_uchar_0);
+// CHECK-NEXT: static mut uchar: *mut __SlateRecord_constant_comparison_initializers_c_3 = core::ptr::addr_of_mut!(__slate_compound_uchar_0);
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut plain: __SlateRecord_constant_comparison_initializers_c_7 = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: __SlateRecord_constant_comparison_initializers_c_7 = unsafe {
+// CHECK-NEXT: static mut plain: __SlateRecord_constant_comparison_initializers_c_3 = {
+// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: __SlateRecord_constant_comparison_initializers_c_3 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[T_0]].kind = 2i32;
@@ -87,8 +87,8 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_compound_uchar_0: __SlateRecord_constant_comparison_initializers_c_7 = {
-// CHECK-NEXT:     let mut [[T_0]]: __SlateRecord_constant_comparison_initializers_c_7 = unsafe {
+// CHECK-NEXT: static mut __slate_compound_uchar_0: __SlateRecord_constant_comparison_initializers_c_3 = {
+// CHECK-NEXT:     let mut [[T_0]]: __SlateRecord_constant_comparison_initializers_c_3 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[T_0]].kind = 1i32;

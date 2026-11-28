@@ -78,12 +78,9 @@ pub(super) fn validate(
             DeclKind::Declaration(inner) => {
                 checker.declaration(&declaration.derive(()), inner, true)
             }
-            DeclKind::Function(function) => checker.function(
-                declaration.id,
-                declaration.derive(()),
-                Some(declaration.derive(())),
-                function,
-            ),
+            DeclKind::Function(function) => {
+                checker.function(declaration.id, declaration.derive(()), true, function)
+            }
             _ => {}
         }
         let diagnostics = std::mem::take(&mut checker.types.diagnostics);
@@ -313,11 +310,10 @@ impl Checker<'_> {
         &mut self,
         node: NodeId,
         at: Span<()>,
-        owner: Option<Span<()>>,
+        file_scope: bool,
         function: &FunctionDefinition,
     ) {
         let enclosing_scope = std::mem::replace(&mut self.in_function, true);
-        let owner_linkage = owner.is_some();
         let attributes = function
             .specifiers
             .attributes_with(&function.declarator, &function.attributes)
@@ -331,15 +327,13 @@ impl Checker<'_> {
         self.declare_parameters(function.declarator.function_parameters(), identifier_list);
         let mut names = None;
         let mut returns = Returns::Unknown;
-        let owner = std::mem::replace(&mut self.types.owner, owner);
         let resolved = self
             .types
             .resolve(&function.specifiers, &function.declarator);
-        self.types.owner = owner;
         self.resolution(&at, &resolved);
         if let Ok(ty) = resolved {
             let ty = self.types.apply_convention(ty, &function.attributes);
-            let linkage = owner_linkage.then(|| linkage(function.specifiers.storage));
+            let linkage = file_scope.then(|| linkage(function.specifiers.storage));
             let declared = self.declare_object(&at, node, ty, None, linkage.flatten(), false);
             self.report(&at, declared);
             if let Some(id) = self.types.declarations.get(&node).copied()
@@ -474,14 +468,12 @@ impl Checker<'_> {
             self.parameter_rules(parameter);
             self.specifier(&parameter.specifiers.ty);
             self.declarator(&parameter.declarator);
-            let owner = self.types.owner.replace(parameter.derive(()));
             let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
             self.tag(&parameter.specifiers.ty);
             let resolved = self
                 .types
                 .resolve_parameter(&parameter.specifiers, &parameter.declarator);
             self.types.provisional_extents = provisional;
-            self.types.owner = owner;
             self.resolution(parameter, &resolved);
             if let Ok(resolved) = resolved
                 && !self.types.ctypes.is_void(resolved)
@@ -519,14 +511,8 @@ impl Checker<'_> {
             }
             return;
         }
-        let first = declaration.declarators.first();
-        let owner = std::mem::replace(
-            &mut self.types.owner,
-            first.map(|declarator| declarator.derive(())),
-        );
         self.specifier(&declaration.specifiers.ty);
         self.tag(&declaration.specifiers.ty);
-        self.types.owner = owner;
         let inferred = matches!(declaration.specifiers.ty, TypeSpecifier::Inferred);
         if inferred
             && self.types.flavor().is_gcc()
@@ -555,7 +541,6 @@ impl Checker<'_> {
             } else {
                 None
             };
-            let owner = self.types.owner.replace(declarator.derive(()));
             let mut initialized = None;
             let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
             let folds_bounds = self
@@ -594,7 +579,7 @@ impl Checker<'_> {
                     let result = self
                         .types
                         .define_alias(
-                            declarator.id,
+                            declarator,
                             name.to_owned(),
                             resolved,
                             explicitly_signed,
@@ -604,7 +589,6 @@ impl Checker<'_> {
                     self.report(declarator, result);
                 }
             }
-            self.types.owner = owner;
             if let (Ok(resolved), Some(value)) = (&resolved, deduced_value) {
                 let resolved = *resolved;
                 let result = self.types.check_inferred(resolved, value);
@@ -1249,7 +1233,7 @@ impl Checker<'_> {
                 if !self.types.flavor().is_gcc() {
                     self.reject(stmt, "function definition is not allowed here");
                 }
-                self.function(stmt.id, stmt.derive(()), None, function)
+                self.function(stmt.id, stmt.derive(()), false, function)
             }
             StmtKind::If {
                 condition,

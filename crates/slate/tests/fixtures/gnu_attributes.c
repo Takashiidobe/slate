@@ -191,7 +191,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_gnu_attributes_c_22 {
+// CHECK-NEXT: union __SlateRecord_gnu_attributes_c_19 {
 // CHECK-NEXT:     integer: i32,
 // CHECK-NEXT:     unsigned_integer: u32,
 // CHECK-NEXT: }
@@ -319,7 +319,7 @@ int main(void) {
 // CHECK-NEXT:     value + 43
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn gnu_attribute_transparent(value: __SlateRecord_gnu_attributes_c_22) -> i32 {
+// CHECK-NEXT: fn gnu_attribute_transparent(value: __SlateRecord_gnu_attributes_c_19) -> i32 {
 // CHECK-NEXT:     (unsafe { value.integer }) + 47
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -386,7 +386,7 @@ int main(void) {
 // CHECK-NEXT:         (unsafe { gnu_attribute_sentinel(113i32, core::ptr::null_mut::<()>()) })
 // CHECK-NEXT:             + gnu_attribute_returns_twice() + gnu_attribute_leaf(127i32)
 // CHECK-NEXT:             + gnu_attribute_transparent(
-// CHECK-NEXT:                 __SlateRecord_gnu_attributes_c_22 {
+// CHECK-NEXT:                 __SlateRecord_gnu_attributes_c_19 {
 // CHECK-NEXT:                     integer: 131,
 // CHECK-NEXT:                 },
 // CHECK-NEXT:             ) + unsafe { gnu_common_value } + unsafe { gnu_nocommon_value }

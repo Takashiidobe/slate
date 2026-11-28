@@ -1425,6 +1425,9 @@ impl fmt::Display for DisplayModule<'_> {
                 }
             }
             metadata(f, printer.table(), definition.id)?;
+            if self.show_spans {
+                locations(f, definition.spelling, definition.expansion)?;
+            }
             writeln!(f, ";")?;
         }
         for global in &self.module.globals {

@@ -197,13 +197,13 @@ int main(void) { printf("%d\n", convert(6.75L)); }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_long_double_union_representation_c_8 {
+// CHECK-NEXT: union __SlateRecord_long_double_union_representation_c_5 {
 // CHECK-NEXT:     f80: LongDouble,
 // CHECK-NEXT:     u64: [u64; 2],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn convert(value: LongDouble) -> i32 {
-// CHECK-NEXT:     let mut bits: __SlateRecord_long_double_union_representation_c_8 = unsafe {
+// CHECK-NEXT:     let mut bits: __SlateRecord_long_double_union_representation_c_5 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {

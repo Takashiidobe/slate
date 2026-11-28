@@ -58,7 +58,7 @@ int main(void) {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
 // CHECK-NEXT:     thread_joined = [[V_0]];
-// CHECK-NEXT:     let mut control: __SlateRecord_thread_shared_types_h_112 = __SlateRecord_thread_shared_types_h_112 {
+// CHECK-NEXT:     let mut control: __SlateRecord_thread_shared_types_h_109 = __SlateRecord_thread_shared_types_h_109 {
 // CHECK-NEXT:         __data: 0,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { call_once(core::ptr::addr_of_mut!(control), Some(once_handler)) };

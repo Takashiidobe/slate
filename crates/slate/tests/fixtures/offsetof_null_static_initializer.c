@@ -66,13 +66,13 @@ int main(void) {
 // CHECK-NEXT:     mode: i32,
 // CHECK-NEXT:     warn_all: u8,
 // CHECK-NEXT:     warn_error: u8,
-// CHECK-NEXT:     nested: __SlateRecord_offsetof_null_static_initializer_c_15,
+// CHECK-NEXT:     nested: __SlateRecord_offsetof_null_static_initializer_c_10,
 // CHECK-NEXT:     tail: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_offsetof_null_static_initializer_c_15 {
+// CHECK-NEXT: struct __SlateRecord_offsetof_null_static_initializer_c_10 {
 // CHECK-NEXT:     depth: i16,
 // CHECK-NEXT:     flags: [i8; 3],
 // CHECK-NEXT: }

@@ -217,15 +217,15 @@ int main(void) {
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     static mut program_invocation_name: *mut i8;
 // CHECK-NEXT:     static mut program_invocation_short_name: *mut i8;
-// CHECK-NEXT:     fn dladdr([[ARG_0:arg[0-9]+]]: *const (), [[ARG_1:arg[0-9]+]]: *mut __SlateRecord_dlfcn_h_94) -> i32;
+// CHECK-NEXT:     fn dladdr([[ARG_0:arg[0-9]+]]: *const (), [[ARG_1:arg[0-9]+]]: *mut __SlateRecord_dlfcn_h_88) -> i32;
 // CHECK-NEXT:     fn backtrace([[ARG_0]]: *mut *mut (), [[ARG_1]]: i32) -> i32;
 // CHECK-NEXT:     fn glob(
 // CHECK-NEXT:         [[ARG_0]]: *const i8,
 // CHECK-NEXT:         [[ARG_1]]: i32,
 // CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: Option<unsafe extern "C-unwind" fn(*const i8, i32) -> i32>,
-// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __SlateRecord_glob_h_105,
+// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __SlateRecord_glob_h_82,
 // CHECK-NEXT:     ) -> i32;
-// CHECK-NEXT:     fn globfree([[ARG_0]]: *mut __SlateRecord_glob_h_105);
+// CHECK-NEXT:     fn globfree([[ARG_0]]: *mut __SlateRecord_glob_h_82);
 // CHECK-NEXT:     fn gnu_get_libc_version() -> *const i8;
 // CHECK-NEXT:     fn re_set_syntax([[ARG_0]]: u64) -> u64;
 // CHECK-NEXT:     fn re_compile_pattern(
@@ -256,7 +256,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_dlfcn_h_94 {
+// CHECK-NEXT: struct __SlateRecord_dlfcn_h_88 {
 // CHECK-NEXT:     dli_fname: *const i8,
 // CHECK-NEXT:     dli_fbase: *mut (),
 // CHECK-NEXT:     dli_sname: *const i8,
@@ -269,7 +269,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_glob_h_105 {
+// CHECK-NEXT: struct __SlateRecord_glob_h_82 {
 // CHECK-NEXT:     gl_pathc: u64,
 // CHECK-NEXT:     gl_pathv: *mut *mut i8,
 // CHECK-NEXT:     gl_offs: u64,
@@ -469,8 +469,8 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_0]]: re_pattern_buffer = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut paths: __SlateRecord_glob_h_105 = {
-// CHECK-NEXT:         let mut [[T_1]]: __SlateRecord_glob_h_105 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut paths: __SlateRecord_glob_h_82 = {
+// CHECK-NEXT:         let mut [[T_1]]: __SlateRecord_glob_h_82 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut total: i32 = 0;
@@ -549,8 +549,8 @@ int main(void) {
 // CHECK-NEXT: extern "C-unwind" fn gnu_runtime_extensions() -> i32 {
 // CHECK-NEXT:     let mut random_bytes: [u8; 8] = [0u8; 8];
 // CHECK-NEXT:     let mut frames: __SlateAlign16<[*mut (); 8]> = __SlateAlign16([0 as *mut (); 8]);
-// CHECK-NEXT:     let mut information: __SlateRecord_dlfcn_h_94 = {
-// CHECK-NEXT:         let mut [[T_0]]: __SlateRecord_dlfcn_h_94 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut information: __SlateRecord_dlfcn_h_88 = {
+// CHECK-NEXT:         let mut [[T_0]]: __SlateRecord_dlfcn_h_88 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let page_size: i64 = unsafe {

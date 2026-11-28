@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_pointer_to_function_pointer_field_c_9 {
+// CHECK-NEXT: struct __SlateRecord_pointer_to_function_pointer_field_c_6 {
 // CHECK-NEXT:     tests: *mut Option<unsafe extern "C-unwind" fn()>,
 // CHECK-NEXT:     ntests: i32,
 // CHECK-NEXT: }
@@ -61,7 +61,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut suite: __SlateRecord_pointer_to_function_pointer_field_c_9 = unsafe {
+// CHECK-NEXT:     let mut suite: __SlateRecord_pointer_to_function_pointer_field_c_6 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     suite.tests = unsafe {

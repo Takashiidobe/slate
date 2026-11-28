@@ -27,7 +27,7 @@ int main(void) {
 // CHECK-NEXT: #[path = "shapes.rs"]
 // CHECK-NEXT: mod __slate_unit_shapes;
 // CHECK-EMPTY:
-// CHECK-NEXT: use crate::__slate_types::__SlateRecord_shapes_h_18;
+// CHECK-NEXT: use crate::__slate_types::__SlateRecord_shapes_h_15;
 // CHECK-NEXT: use crate::__slate_types::__SlateRecord_shapes_h_9;
 // CHECK-NEXT: use crate::__slate_types::flags;
 // CHECK-NEXT: use crate::__slate_types::registry;
@@ -102,8 +102,8 @@ int main(void) {
 // CHECK-NEXT:         shape_move(unsafe { shapes.0.as_mut_ptr().offset(i as isize) }, i, 1i32);
 // CHECK-NEXT:         registry_add(registry, unsafe { shapes.0.as_mut_ptr().offset(i as isize) });
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let tag: __SlateRecord_shapes_h_18 = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: __SlateRecord_shapes_h_18 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let tag: __SlateRecord_shapes_h_15 = {
+// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: __SlateRecord_shapes_h_15 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_3]].label = c"heavy".as_ptr();
 // CHECK-NEXT:         [[T_3]].weight = 21i32;
 // CHECK-NEXT:         [[T_3]]

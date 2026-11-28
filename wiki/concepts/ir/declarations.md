@@ -32,6 +32,11 @@ the [grammar](../ir-grammar.md#globals).
   declaration, else the first declaration. Its `NodeId`, and so its metadata,
   stays the first declaration's. Slate's directive translation uses the span to
   place each item in its `#if` branch. Fixture: `definition_spans.c`.
+- A type definition's span follows the same rule. A tag takes its definition
+  (the first, if C23 repeats it), else the tag name where it is first
+  declared or referenced; an alias takes its declarator. `TypeResolver::push`
+  requires the span, so no type borrows an unrelated declaration's location or
+  `system_header`. Fixture: `type_definition_spans.c`.
 - Tentative definitions and `extern`s merge into one global; an incomplete
   tentative array completes to one element.
 - A `dllimport` variable without an initializer is a declaration (`extern`) even

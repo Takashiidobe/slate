@@ -12,21 +12,21 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_anonymous_header_types_h_10 {
+// CHECK-NEXT: struct __SlateRecord_anonymous_header_types_h_4 {
 // CHECK-NEXT:     count: i32,
-// CHECK-NEXT:     value: __SlateRecord_anonymous_header_types_h_10_2,
+// CHECK-NEXT:     value: __SlateRecord_anonymous_header_types_h_6,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_anonymous_header_types_h_10_2 {
+// CHECK-NEXT: union __SlateRecord_anonymous_header_types_h_6 {
 // CHECK-NEXT:     wide: i32,
 // CHECK-NEXT:     bytes: [i8; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut state: __SlateRecord_anonymous_header_types_h_10 = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord_anonymous_header_types_h_10 = unsafe {
+// CHECK-NEXT:     let mut state: __SlateRecord_anonymous_header_types_h_4 = {
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord_anonymous_header_types_h_4 = unsafe {
 // CHECK-NEXT:             core::mem::zeroed()
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_0]].count = 0i32;

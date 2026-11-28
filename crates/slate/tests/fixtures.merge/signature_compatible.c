@@ -73,7 +73,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_signature_compatible_c_13 {
+// CHECK-NEXT: struct __SlateRecord_signature_compatible_c_11 {
 // CHECK-NEXT:     q: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -110,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:                 label(),
 // CHECK-NEXT:                 read_opaque(make_opaque()),
 // CHECK-NEXT:                 read_handle(
-// CHECK-NEXT:                     core::ptr::null_mut::<__SlateRecord_signature_compatible_c_13>(),
+// CHECK-NEXT:                     core::ptr::null_mut::<__SlateRecord_signature_compatible_c_11>(),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
@@ -129,7 +129,7 @@ int main(void) {
 // CHECK-NEXT:                 label(),
 // CHECK-NEXT:                 read_opaque(make_opaque()),
 // CHECK-NEXT:                 read_handle(
-// CHECK-NEXT:                     core::ptr::null_mut::<__SlateRecord_signature_compatible_c_13>(),
+// CHECK-NEXT:                     core::ptr::null_mut::<__SlateRecord_signature_compatible_c_11>(),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
@@ -152,7 +152,7 @@ int main(void) {
 // CHECK-NEXT:     fn label() -> *const c_char;
 // CHECK-NEXT:     fn read_opaque([[ARG_0]]: *mut opaque) -> i32;
 // CHECK-NEXT:     fn make_opaque() -> *mut opaque;
-// CHECK-NEXT:     fn read_handle([[ARG_0]]: *mut __SlateRecord_signature_compatible_c_13) -> i32;
+// CHECK-NEXT:     fn read_handle([[ARG_0]]: *mut __SlateRecord_signature_compatible_c_11) -> i32;
 // CHECK-NEXT:     fn quit([[ARG_0]]: i32);
 // CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
@@ -184,7 +184,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_signature_compatible_helper_c_17 {
+// CHECK-NEXT: struct __SlateRecord_signature_compatible_helper_c_15 {
 // CHECK-NEXT:     q: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -221,7 +221,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn read_handle(
-// CHECK-NEXT:     h: *mut __SlateRecord_signature_compatible_helper_c_17,
+// CHECK-NEXT:     h: *mut __SlateRecord_signature_compatible_helper_c_15,
 // CHECK-NEXT: ) -> i32 {
 // CHECK-NEXT:     if !h.is_null() { unsafe { (*h).q } } else { 9 }
 // CHECK-NEXT: }

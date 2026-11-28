@@ -76,10 +76,10 @@ int main(void) { return 0; }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     static mut counter: i32;
-// CHECK-NEXT:     static mut clsid: __SlateRecord_selectany_globals_c_9;
+// CHECK-NEXT:     static mut clsid: __SlateRecord_selectany_globals_c_4;
 // CHECK-NEXT:     static mut max_buffers: u32;
-// CHECK-NEXT:     static mut mixed: __SlateRecord_selectany_globals_c_15;
-// CHECK-NEXT:     static mut word: __SlateRecord_selectany_globals_c_20;
+// CHECK-NEXT:     static mut mixed: __SlateRecord_selectany_globals_c_11;
+// CHECK-NEXT:     static mut word: __SlateRecord_selectany_globals_c_17;
 // CHECK-NEXT:     static mut aligned: i64;
 // CHECK-NEXT:     static mut partial: [i32; 6];
 // CHECK-NEXT:     static mut ratio: f32;
@@ -90,7 +90,7 @@ int main(void) { return 0; }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_selectany_globals_c_9 {
+// CHECK-NEXT: struct __SlateRecord_selectany_globals_c_4 {
 // CHECK-NEXT:     Data1: u32,
 // CHECK-NEXT:     Data2: u16,
 // CHECK-NEXT:     Data3: u16,
@@ -99,7 +99,7 @@ int main(void) { return 0; }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_selectany_globals_c_15 {
+// CHECK-NEXT: struct __SlateRecord_selectany_globals_c_11 {
 // CHECK-NEXT:     tag: i8,
 // CHECK-NEXT:     scale: f64,
 // CHECK-NEXT:     pair: [i16; 2],
@@ -107,7 +107,7 @@ int main(void) { return 0; }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_selectany_globals_c_20 {
+// CHECK-NEXT: union __SlateRecord_selectany_globals_c_17 {
 // CHECK-NEXT:     bytes: [u8; 4],
 // CHECK-NEXT:     word: u32,
 // CHECK-NEXT: }
@@ -214,9 +214,9 @@ int main(void) { return 0; }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (unsafe { *raw.add(0) as i32 }) != 64 || (unsafe { *raw.add(4) as i32 }) != 228
 // CHECK-NEXT:         || (unsafe { *raw.add(15) as i32 }) != 238
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_9>() as u64) != 16 {
-// I686-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_9>() as u32) != 16 {
-// AARCH64-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_9>() as u64) != 16 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_4>() as u64) != 16 {
+// I686-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_4>() as u32) != 16 {
+// AARCH64-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_4>() as u64) != 16 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if bump(core::ptr::addr_of_mut!(counter)) != 42 || (unsafe { counter }) != 42

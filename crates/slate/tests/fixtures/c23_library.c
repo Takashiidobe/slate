@@ -170,12 +170,12 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_0]]: *mut u8,
 // CHECK-NEXT:         [[ARG_1]]: *const i8,
 // CHECK-NEXT:         [[ARG_2]]: u64,
-// CHECK-NEXT:         [[ARG_3]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_3]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn c8rtomb(
 // CHECK-NEXT:         [[ARG_0]]: *mut i8,
 // CHECK-NEXT:         [[ARG_1]]: u8,
-// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn wcscmp([[ARG_0]]: *const i32, [[ARG_1]]: *const i32) -> i32;
 // CHECK-NEXT:     fn wcschr([[ARG_0]]: *const i32, [[ARG_1]]: i32) -> *mut i32;
@@ -370,14 +370,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord___mbstate_t_h_21 {
+// CHECK-NEXT: struct __SlateRecord___mbstate_t_h_13 {
 // CHECK-NEXT:     __count: i32,
-// CHECK-NEXT:     __value: __SlateRecord___mbstate_t_h_21_2,
+// CHECK-NEXT:     __value: __SlateRecord___mbstate_t_h_16,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord___mbstate_t_h_21_2 {
+// CHECK-NEXT: union __SlateRecord___mbstate_t_h_16 {
 // CHECK-NEXT:     __wch: u32,
 // CHECK-NEXT:     __wchb: [i8; 4],
 // CHECK-NEXT: }
@@ -538,12 +538,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c23_utf8() -> i32 {
-// CHECK-NEXT:     let mut input_state: __SlateRecord___mbstate_t_h_21 = {
-// CHECK-NEXT:         let mut [[T_0]]: __SlateRecord___mbstate_t_h_21 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut input_state: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_0]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut output_state: __SlateRecord___mbstate_t_h_21 = {
-// CHECK-NEXT:         let mut [[T_1]]: __SlateRecord___mbstate_t_h_21 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut output_state: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_1]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut character: u8 = 0;

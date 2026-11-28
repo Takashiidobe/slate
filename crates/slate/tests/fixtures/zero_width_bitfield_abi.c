@@ -46,20 +46,20 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_zero_width_bitfield_abi_c_6 {
+// CHECK-NEXT: struct __SlateRecord_zero_width_bitfield_abi_c_3 {
 // CHECK-NEXT:     value: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_zero_width_bitfield_abi_c_12 {
+// CHECK-NEXT: struct __SlateRecord_zero_width_bitfield_abi_c_8 {
 // CHECK-NEXT:     tag: i8,
 // CHECK-NEXT:     value: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, packed)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_zero_width_bitfield_abi_c_18 {
+// CHECK-NEXT: struct __SlateRecord_zero_width_bitfield_abi_c_14 {
 // CHECK-NEXT:     tag: i8,
 // CHECK-NEXT:     __slate_pad_1: [u8; 3],
 // CHECK-NEXT:     value: i32,
@@ -70,43 +70,43 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: fn take_aligned(value: __SlateRecord_zero_width_bitfield_abi_c_6) -> i32 {
+// CHECK-NEXT: fn take_aligned(value: __SlateRecord_zero_width_bitfield_abi_c_3) -> i32 {
 // CHECK-NEXT:     value.value
-// CHECK-NEXT:         + (core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_6>() as i32)
+// CHECK-NEXT:         + (core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_3>() as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn round_trip(
-// CHECK-NEXT:     mut value: __SlateRecord_zero_width_bitfield_abi_c_12,
-// CHECK-NEXT: ) -> __SlateRecord_zero_width_bitfield_abi_c_12 {
+// CHECK-NEXT:     mut value: __SlateRecord_zero_width_bitfield_abi_c_8,
+// CHECK-NEXT: ) -> __SlateRecord_zero_width_bitfield_abi_c_8 {
 // CHECK-NEXT:     value.value += value.tag as i32;
 // CHECK-NEXT:     return value;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: fn take_packed(value: __SlateRecord_zero_width_bitfield_abi_c_18) -> i32 {
+// CHECK-NEXT: fn take_packed(value: __SlateRecord_zero_width_bitfield_abi_c_14) -> i32 {
 // CHECK-NEXT:     (value.tag as i32) + value.value
-// CHECK-NEXT:         + (core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_18>() as i32)
+// CHECK-NEXT:         + (core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_14>() as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let aligned: __SlateRecord_zero_width_bitfield_abi_c_6 = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord_zero_width_bitfield_abi_c_6 = unsafe {
+// CHECK-NEXT:     let aligned: __SlateRecord_zero_width_bitfield_abi_c_3 = {
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord_zero_width_bitfield_abi_c_3 = unsafe {
 // CHECK-NEXT:             core::mem::zeroed()
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_0]].value = 7i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut middle: __SlateRecord_zero_width_bitfield_abi_c_12 = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: __SlateRecord_zero_width_bitfield_abi_c_12 = unsafe {
+// CHECK-NEXT:     let mut middle: __SlateRecord_zero_width_bitfield_abi_c_8 = {
+// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: __SlateRecord_zero_width_bitfield_abi_c_8 = unsafe {
 // CHECK-NEXT:             core::mem::zeroed()
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_1]].tag = 3i8;
 // CHECK-NEXT:         [[T_1]].value = 20i32;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let packed: __SlateRecord_zero_width_bitfield_abi_c_18 = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: __SlateRecord_zero_width_bitfield_abi_c_18 = unsafe {
+// CHECK-NEXT:     let packed: __SlateRecord_zero_width_bitfield_abi_c_14 = {
+// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: __SlateRecord_zero_width_bitfield_abi_c_14 = unsafe {
 // CHECK-NEXT:             core::mem::zeroed()
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_2]].tag = 4i8;
@@ -121,9 +121,9 @@ int main(void) {
 // CHECK-NEXT:             take_aligned(aligned),
 // CHECK-NEXT:             middle.value,
 // CHECK-NEXT:             take_packed(packed),
-// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_6>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_12>() as u64,
-// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_18>() as u64,
+// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_3>() as u64,
+// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_8>() as u64,
+// CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_14>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };

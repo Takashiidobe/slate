@@ -94,7 +94,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_vla_locals_c_7 {
+// CHECK-NEXT: struct __SlateRecord_vla_locals_c_4 {
 // CHECK-NEXT:     kind: i32,
 // CHECK-NEXT:     payload: i64,
 // CHECK-NEXT: }
@@ -108,16 +108,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn wrap_objects(argc: i32) -> i64 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = argc as u64;
-// CHECK-NEXT:     let mut objects: Vec<__SlateRecord_vla_locals_c_7> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<__SlateRecord_vla_locals_c_7> = Vec::with_capacity(
+// CHECK-NEXT:     let mut objects: Vec<__SlateRecord_vla_locals_c_4> = {
+// CHECK-NEXT:         let mut __slate_vla: Vec<__SlateRecord_vla_locals_c_4> = Vec::with_capacity(
 // CHECK-NEXT:             [[V_0]] as usize,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_0]] as usize) };
 // CHECK-NEXT:         __slate_vla
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u64 = argc as u64;
-// CHECK-NEXT:     let mut argv: Vec<*mut __SlateRecord_vla_locals_c_7> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<*mut __SlateRecord_vla_locals_c_7> = Vec::with_capacity(
+// CHECK-NEXT:     let mut argv: Vec<*mut __SlateRecord_vla_locals_c_4> = {
+// CHECK-NEXT:         let mut __slate_vla: Vec<*mut __SlateRecord_vla_locals_c_4> = Vec::with_capacity(
 // CHECK-NEXT:             [[V_1]] as usize,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_1]] as usize) };
@@ -125,28 +125,28 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for j in 0..argc {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*((objects.as_mut_ptr() as *mut [__SlateRecord_vla_locals_c_7; 0])
-// CHECK-NEXT:                     as *mut __SlateRecord_vla_locals_c_7)
+// CHECK-NEXT:             (*((objects.as_mut_ptr() as *mut [__SlateRecord_vla_locals_c_4; 0])
+// CHECK-NEXT:                     as *mut __SlateRecord_vla_locals_c_4)
 // CHECK-NEXT:                 .offset(j as isize)).kind = j;
-// CHECK-NEXT:             (*((objects.as_mut_ptr() as *mut [__SlateRecord_vla_locals_c_7; 0])
-// CHECK-NEXT:                     as *mut __SlateRecord_vla_locals_c_7)
+// CHECK-NEXT:             (*((objects.as_mut_ptr() as *mut [__SlateRecord_vla_locals_c_4; 0])
+// CHECK-NEXT:                     as *mut __SlateRecord_vla_locals_c_4)
 // CHECK-NEXT:                 .offset(j as isize)).payload = (j as i64) * 100;
-// CHECK-NEXT:             *((argv.as_mut_ptr() as *mut [*mut __SlateRecord_vla_locals_c_7; 0])
-// CHECK-NEXT:                     as *mut *mut __SlateRecord_vla_locals_c_7)
+// CHECK-NEXT:             *((argv.as_mut_ptr() as *mut [*mut __SlateRecord_vla_locals_c_4; 0])
+// CHECK-NEXT:                     as *mut *mut __SlateRecord_vla_locals_c_4)
 // CHECK-NEXT:                 .offset(j as isize) = ((objects.as_mut_ptr()
-// CHECK-NEXT:                     as *mut [__SlateRecord_vla_locals_c_7; 0])
-// CHECK-NEXT:                     as *mut __SlateRecord_vla_locals_c_7)
+// CHECK-NEXT:                     as *mut [__SlateRecord_vla_locals_c_4; 0])
+// CHECK-NEXT:                     as *mut __SlateRecord_vla_locals_c_4)
 // CHECK-NEXT:                 .offset(j as isize);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut total: i64 = 0;
 // CHECK-NEXT:     for j in 0..argc {
 // CHECK-NEXT:         total += unsafe {
-// CHECK-NEXT:             ((*(*((argv.as_mut_ptr() as *mut [*mut __SlateRecord_vla_locals_c_7; 0])
-// CHECK-NEXT:                     as *mut *mut __SlateRecord_vla_locals_c_7)
+// CHECK-NEXT:             ((*(*((argv.as_mut_ptr() as *mut [*mut __SlateRecord_vla_locals_c_4; 0])
+// CHECK-NEXT:                     as *mut *mut __SlateRecord_vla_locals_c_4)
 // CHECK-NEXT:                 .offset(j as isize))).kind as i64)
-// CHECK-NEXT:                 + (*(*((argv.as_mut_ptr() as *mut [*mut __SlateRecord_vla_locals_c_7; 0])
-// CHECK-NEXT:                         as *mut *mut __SlateRecord_vla_locals_c_7)
+// CHECK-NEXT:                 + (*(*((argv.as_mut_ptr() as *mut [*mut __SlateRecord_vla_locals_c_4; 0])
+// CHECK-NEXT:                         as *mut *mut __SlateRecord_vla_locals_c_4)
 // CHECK-NEXT:                     .offset(j as isize))).payload
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }

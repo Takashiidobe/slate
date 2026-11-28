@@ -35,7 +35,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_anon_local_struct_c_7 {
+// CHECK-NEXT: struct __SlateRecord_anon_local_struct_c_3 {
 // CHECK-NEXT:     start: *mut i32,
 // CHECK-NEXT:     end: *mut i32,
 // CHECK-NEXT:     pointer: *mut i32,
@@ -43,7 +43,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_anon_local_struct_c_13 {
+// CHECK-NEXT: struct __SlateRecord_anon_local_struct_c_10 {
 // CHECK-NEXT:     x: i32,
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
@@ -58,12 +58,12 @@ int main(void) {
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let point: __SlateRecord_anon_local_struct_c_13 = __SlateRecord_anon_local_struct_c_13 {
+// CHECK-NEXT:     let point: __SlateRecord_anon_local_struct_c_10 = __SlateRecord_anon_local_struct_c_10 {
 // CHECK-NEXT:         x: 3,
 // CHECK-NEXT:         y: 4,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut storage: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// CHECK-NEXT:     let mut buf: __SlateRecord_anon_local_struct_c_7 = __SlateRecord_anon_local_struct_c_7 {
+// CHECK-NEXT:     let mut buf: __SlateRecord_anon_local_struct_c_3 = __SlateRecord_anon_local_struct_c_3 {
 // CHECK-NEXT:         start: core::ptr::null_mut::<i32>(),
 // CHECK-NEXT:         end: core::ptr::null_mut::<i32>(),
 // CHECK-NEXT:         pointer: core::ptr::null_mut::<i32>(),

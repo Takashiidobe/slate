@@ -33,12 +33,12 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         read_value(
-// CHECK-NEXT:             __SlateRecord_transparent_union_call_c_14 {
+// CHECK-NEXT:             __SlateRecord_transparent_union_call_c_11 {
 // CHECK-NEXT:                 first: core::ptr::addr_of_mut!(first),
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         read_value(
-// CHECK-NEXT:             __SlateRecord_transparent_union_call_c_14 {
+// CHECK-NEXT:             __SlateRecord_transparent_union_call_c_11 {
 // CHECK-NEXT:                 second: core::ptr::addr_of_mut!(second),
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )

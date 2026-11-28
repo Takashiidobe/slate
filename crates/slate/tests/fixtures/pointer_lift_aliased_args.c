@@ -42,9 +42,9 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn bigval_add(
-// CHECK-NEXT:     r: *mut __SlateRecord_pointer_lift_aliased_args_c_5,
-// CHECK-NEXT:     a: *const __SlateRecord_pointer_lift_aliased_args_c_5,
-// CHECK-NEXT:     b: *const __SlateRecord_pointer_lift_aliased_args_c_5,
+// CHECK-NEXT:     r: *mut __SlateRecord_pointer_lift_aliased_args_c_3,
+// CHECK-NEXT:     a: *const __SlateRecord_pointer_lift_aliased_args_c_3,
+// CHECK-NEXT:     b: *const __SlateRecord_pointer_lift_aliased_args_c_3,
 // CHECK-NEXT: ) {
 // CHECK-NEXT:     let v0: u32 = unsafe {
 // CHECK-NEXT:         (*(*a).w.as_ptr().add(0)).wrapping_add(*(*b).w.as_ptr().add(0))
@@ -59,8 +59,8 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn bigval_sum(
-// CHECK-NEXT:     a: &__SlateRecord_pointer_lift_aliased_args_c_5,
-// CHECK-NEXT:     b: &__SlateRecord_pointer_lift_aliased_args_c_5,
+// CHECK-NEXT:     a: &__SlateRecord_pointer_lift_aliased_args_c_3,
+// CHECK-NEXT:     b: &__SlateRecord_pointer_lift_aliased_args_c_3,
 // CHECK-NEXT: ) -> u32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*(*a).w.as_ptr().add(0))
@@ -70,24 +70,24 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn poly_feed(ctx: *mut poly, x: u32) {
-// CHECK-NEXT:     let mut c: __SlateRecord_pointer_lift_aliased_args_c_5 = __SlateRecord_pointer_lift_aliased_args_c_5 {
+// CHECK-NEXT:     let mut c: __SlateRecord_pointer_lift_aliased_args_c_3 = __SlateRecord_pointer_lift_aliased_args_c_3 {
 // CHECK-NEXT:         w: [x, x.wrapping_add(1), 0, 0],
 // CHECK-NEXT:     };
 // CHECK-NEXT:     bigval_add(
 // CHECK-NEXT:         core::ptr::addr_of_mut!(c),
-// CHECK-NEXT:         core::ptr::addr_of_mut!(c) as *const __SlateRecord_pointer_lift_aliased_args_c_5,
+// CHECK-NEXT:         core::ptr::addr_of_mut!(c) as *const __SlateRecord_pointer_lift_aliased_args_c_3,
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::addr_of_mut!((*ctx).h)
-// CHECK-NEXT:                 as *const __SlateRecord_pointer_lift_aliased_args_c_5
+// CHECK-NEXT:                 as *const __SlateRecord_pointer_lift_aliased_args_c_3
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         bigval_add(
 // CHECK-NEXT:             core::ptr::addr_of_mut!((*ctx).h),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(c)
-// CHECK-NEXT:                 as *const __SlateRecord_pointer_lift_aliased_args_c_5,
+// CHECK-NEXT:                 as *const __SlateRecord_pointer_lift_aliased_args_c_3,
 // CHECK-NEXT:             core::ptr::addr_of_mut!((*ctx).h)
-// CHECK-NEXT:                 as *const __SlateRecord_pointer_lift_aliased_args_c_5,
+// CHECK-NEXT:                 as *const __SlateRecord_pointer_lift_aliased_args_c_3,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK: {{^}}}

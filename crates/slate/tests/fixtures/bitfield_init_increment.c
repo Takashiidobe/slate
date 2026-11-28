@@ -17,8 +17,8 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut x: __SlateRecord_bitfield_init_increment_c_7 = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord_bitfield_init_increment_c_7 = unsafe {
+// CHECK-NEXT:     let mut x: __SlateRecord_bitfield_init_increment_c_3 = {
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord_bitfield_init_increment_c_3 = unsafe {
 // CHECK-NEXT:             core::mem::zeroed()
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_0]].__slate_bits_0.__set_a(1i32);
@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:         [[V_0]],
 // CHECK-NEXT:         [[V_1]],
 // CHECK-NEXT:         [[V_2]],
-// CHECK-NEXT:         core::mem::size_of::<__SlateRecord_bitfield_init_increment_c_7>() as u64
+// CHECK-NEXT:         core::mem::size_of::<__SlateRecord_bitfield_init_increment_c_3>() as u64
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_a() + 1;
 // CHECK-NEXT:     x.__slate_bits_0.__set_a([[V_3]]);

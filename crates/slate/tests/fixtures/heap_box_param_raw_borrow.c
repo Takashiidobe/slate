@@ -30,7 +30,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_heap_box_param_raw_borrow_c_7 {
+// CHECK-NEXT: struct __SlateRecord_heap_box_param_raw_borrow_c_4 {
 // CHECK-NEXT:     loaded: u64,
 // CHECK-NEXT:     size: u64,
 // CHECK-NEXT: }
@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn consume(
-// CHECK-NEXT:     ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_7,
+// CHECK-NEXT:     ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_4,
 // CHECK-NEXT:     n: u64,
 // CHECK-NEXT: ) {
 // CHECK-NEXT:     unsafe {
@@ -51,22 +51,22 @@ int main(void) {
 // CHECK-NEXT: use slate_support::calloc;
 // CHECK-NEXT: use slate_support::free;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut hook: Option<unsafe extern "C-unwind" fn(*mut __SlateRecord_heap_box_param_raw_borrow_c_7, u64)> = Some(
+// CHECK-NEXT: static mut hook: Option<unsafe extern "C-unwind" fn(*mut __SlateRecord_heap_box_param_raw_borrow_c_4, u64)> = Some(
 // CHECK-NEXT:     consume,
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: fn destroy(ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_7) {
+// CHECK-NEXT: fn destroy(ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_4) {
 // CHECK-NEXT:     consume(ctx, unsafe { (*ctx).loaded });
 // CHECK-NEXT:     unsafe { free((ctx as *mut ()) as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_7 = unsafe {
+// CHECK-NEXT:     let ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_4 = unsafe {
 // CHECK-NEXT:         (calloc(
 // CHECK-NEXT:             1u64 as usize,
-// CHECK-NEXT:             (core::mem::size_of::<__SlateRecord_heap_box_param_raw_borrow_c_7>() as u64)
+// CHECK-NEXT:             (core::mem::size_of::<__SlateRecord_heap_box_param_raw_borrow_c_4>() as u64)
 // CHECK-NEXT:                 as usize,
-// CHECK-NEXT:         ) as *mut ()) as *mut __SlateRecord_heap_box_param_raw_borrow_c_7
+// CHECK-NEXT:         ) as *mut ()) as *mut __SlateRecord_heap_box_param_raw_borrow_c_4
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*ctx).loaded = 5;

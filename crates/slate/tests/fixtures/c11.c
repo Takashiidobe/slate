@@ -323,7 +323,7 @@ int main(void) {
 // CHECK-NEXT:     fn at_quick_exit([[ARG_0]]: Option<unsafe extern "C-unwind" fn()>) -> i32;
 // CHECK-NEXT:     fn quick_exit([[ARG_0]]: i32);
 // CHECK-NEXT:     fn call_once(
-// CHECK-NEXT:         [[ARG_0]]: *mut __SlateRecord_thread_shared_types_h_112,
+// CHECK-NEXT:         [[ARG_0]]: *mut __SlateRecord_thread_shared_types_h_109,
 // CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: Option<unsafe extern "C-unwind" fn()>,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     fn timespec_get([[ARG_0]]: *mut slate_support::timespec, [[ARG_1]]: i32) -> i32;
@@ -333,12 +333,12 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: *mut (),
 // CHECK-NEXT:     ) -> i32;
 // CHECK-NEXT:     fn thrd_join([[ARG_0]]: u64, [[ARG_1]]: *mut i32) -> i32;
-// CHECK-NEXT:     fn mtx_init([[ARG_0]]: *mut __SlateRecord_threads_h_66, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT:     fn mtx_lock([[ARG_0]]: *mut __SlateRecord_threads_h_66) -> i32;
-// CHECK-NEXT:     fn mtx_unlock([[ARG_0]]: *mut __SlateRecord_threads_h_66) -> i32;
-// CHECK-NEXT:     fn mtx_destroy([[ARG_0]]: *mut __SlateRecord_threads_h_66);
-// CHECK-NEXT:     fn cnd_init([[ARG_0]]: *mut __SlateRecord_threads_h_72) -> i32;
-// CHECK-NEXT:     fn cnd_destroy([[ARG_0]]: *mut __SlateRecord_threads_h_72);
+// CHECK-NEXT:     fn mtx_init([[ARG_0]]: *mut __SlateRecord_threads_h_62, [[ARG_1]]: i32) -> i32;
+// CHECK-NEXT:     fn mtx_lock([[ARG_0]]: *mut __SlateRecord_threads_h_62) -> i32;
+// CHECK-NEXT:     fn mtx_unlock([[ARG_0]]: *mut __SlateRecord_threads_h_62) -> i32;
+// CHECK-NEXT:     fn mtx_destroy([[ARG_0]]: *mut __SlateRecord_threads_h_62);
+// CHECK-NEXT:     fn cnd_init([[ARG_0]]: *mut __SlateRecord_threads_h_68) -> i32;
+// CHECK-NEXT:     fn cnd_destroy([[ARG_0]]: *mut __SlateRecord_threads_h_68);
 // CHECK-NEXT:     fn tss_create(
 // CHECK-NEXT:         [[ARG_0]]: *mut u32,
 // CHECK-NEXT:         [[ARG_1]]: Option<unsafe extern "C-unwind" fn(*mut ())>,
@@ -350,23 +350,23 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_0]]: *mut u16,
 // CHECK-NEXT:         [[ARG_1]]: *const i8,
 // CHECK-NEXT:         [[ARG_2]]: u64,
-// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn c16rtomb(
 // CHECK-NEXT:         [[ARG_0]]: *mut i8,
 // CHECK-NEXT:         [[ARG_1]]: u16,
-// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn mbrtoc32(
 // CHECK-NEXT:         [[ARG_0]]: *mut u32,
 // CHECK-NEXT:         [[ARG_1]]: *const i8,
 // CHECK-NEXT:         [[ARG_2]]: u64,
-// CHECK-NEXT:         [[ARG_3]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_3]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn c32rtomb(
 // CHECK-NEXT:         [[ARG_0]]: *mut i8,
 // CHECK-NEXT:         [[ARG_1]]: u32,
-// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     safe fn __slate_f80_add(__a: LongDouble, __b: LongDouble) -> LongDouble;
 // CHECK-NEXT:     safe fn __slate_f80_sub(__a: LongDouble, __b: LongDouble) -> LongDouble;
@@ -550,34 +550,34 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord___mbstate_t_h_21 {
+// CHECK-NEXT: struct __SlateRecord___mbstate_t_h_13 {
 // CHECK-NEXT:     __count: i32,
-// CHECK-NEXT:     __value: __SlateRecord___mbstate_t_h_21_2,
+// CHECK-NEXT:     __value: __SlateRecord___mbstate_t_h_16,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord___mbstate_t_h_21_2 {
+// CHECK-NEXT: union __SlateRecord___mbstate_t_h_16 {
 // CHECK-NEXT:     __wch: u32,
 // CHECK-NEXT:     __wchb: [i8; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_thread_shared_types_h_112 {
+// CHECK-NEXT: struct __SlateRecord_thread_shared_types_h_109 {
 // CHECK-NEXT:     __data: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_threads_h_66 {
+// CHECK-NEXT: union __SlateRecord_threads_h_62 {
 // CHECK-NEXT:     __size: [i8; 40],
 // CHECK-NEXT:     __align: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_threads_h_72 {
+// CHECK-NEXT: union __SlateRecord_threads_h_68 {
 // CHECK-NEXT:     __size: [i8; 48],
 // CHECK-NEXT:     __align: i64,
 // CHECK-NEXT: }
@@ -720,13 +720,13 @@ int main(void) {
 // CHECK-NEXT:         [[T_2]].value = 0u8;
 // CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut utf16_state: __SlateRecord___mbstate_t_h_21 = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: __SlateRecord___mbstate_t_h_21 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut utf16_state: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_3]].__count = 0i32;
 // CHECK-NEXT:         [[T_3]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut utf32_state: __SlateRecord___mbstate_t_h_21 = {
-// CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: __SlateRecord___mbstate_t_h_21 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut utf32_state: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_4]].__count = 0i32;
 // CHECK-NEXT:         [[T_4]]
 // CHECK-NEXT:     };
@@ -739,9 +739,9 @@ int main(void) {
 // CHECK-NEXT:         tv_nsec: 0,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut thread: u64 = 0;
-// CHECK-NEXT:     let mut mutex: __SlateRecord_threads_h_66 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut condition: __SlateRecord_threads_h_72 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut once_control: __SlateRecord_thread_shared_types_h_112 = __SlateRecord_thread_shared_types_h_112 {
+// CHECK-NEXT:     let mut mutex: __SlateRecord_threads_h_62 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut condition: __SlateRecord_threads_h_68 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut once_control: __SlateRecord_thread_shared_types_h_109 = __SlateRecord_thread_shared_types_h_109 {
 // CHECK-NEXT:         __data: 0,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut thread_key: u32 = 0;

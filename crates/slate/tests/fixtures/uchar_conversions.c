@@ -29,23 +29,23 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_0:arg[0-9]+]]: *mut u16,
 // CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: *const i8,
 // CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: u64,
-// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn c16rtomb(
 // CHECK-NEXT:         [[ARG_0]]: *mut i8,
 // CHECK-NEXT:         [[ARG_1]]: u16,
-// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn mbrtoc32(
 // CHECK-NEXT:         [[ARG_0]]: *mut u32,
 // CHECK-NEXT:         [[ARG_1]]: *const i8,
 // CHECK-NEXT:         [[ARG_2]]: u64,
-// CHECK-NEXT:         [[ARG_3]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_3]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT:     fn c32rtomb(
 // CHECK-NEXT:         [[ARG_0]]: *mut i8,
 // CHECK-NEXT:         [[ARG_1]]: u32,
-// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_21,
+// CHECK-NEXT:         [[ARG_2]]: *mut __SlateRecord___mbstate_t_h_13,
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -55,26 +55,26 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord___mbstate_t_h_21 {
+// CHECK-NEXT: struct __SlateRecord___mbstate_t_h_13 {
 // CHECK-NEXT:     __count: i32,
-// CHECK-NEXT:     __value: __SlateRecord___mbstate_t_h_21_2,
+// CHECK-NEXT:     __value: __SlateRecord___mbstate_t_h_16,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord___mbstate_t_h_21_2 {
+// CHECK-NEXT: union __SlateRecord___mbstate_t_h_16 {
 // CHECK-NEXT:     __wch: u32,
 // CHECK-NEXT:     __wchb: [i8; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut state16: __SlateRecord___mbstate_t_h_21 = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord___mbstate_t_h_21 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut state16: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].__count = 0i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut state32: __SlateRecord___mbstate_t_h_21 = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: __SlateRecord___mbstate_t_h_21 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut state32: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]].__count = 0i32;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };

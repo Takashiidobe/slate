@@ -22,7 +22,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord___sigset_t_h_8 {
+// CHECK-NEXT: struct __SlateRecord___sigset_t_h_5 {
 // CHECK-NEXT:     __val: [u64; 16],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-NEXT: struct __jmp_buf_tag {
 // CHECK-NEXT:     __jmpbuf: [i64; 8],
 // CHECK-NEXT:     __mask_was_saved: i32,
-// CHECK-NEXT:     __saved_mask: __SlateRecord___sigset_t_h_8,
+// CHECK-NEXT:     __saved_mask: __SlateRecord___sigset_t_h_5,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]

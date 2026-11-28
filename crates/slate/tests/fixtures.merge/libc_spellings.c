@@ -130,7 +130,7 @@ int main(void) {
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_52 {
+// CHECK-NEXT: struct __SlateRecord_runetype_h_47 {
 // CHECK-NEXT:     __min: i32,
 // CHECK-NEXT:     __max: i32,
 // CHECK-NEXT:     __map: i32,
@@ -140,15 +140,15 @@ int main(void) {
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_57 {
+// CHECK-NEXT: struct __SlateRecord_runetype_h_54 {
 // CHECK-NEXT:     __nranges: i32,
-// CHECK-NEXT:     __ranges: *mut __SlateRecord_runetype_h_52,
+// CHECK-NEXT:     __ranges: *mut __SlateRecord_runetype_h_47,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_82 {
+// CHECK-NEXT: struct __SlateRecord_runetype_h_59 {
 // CHECK-NEXT:     __magic: [c_char; 8],
 // CHECK-NEXT:     __encoding: [c_char; 32],
 // CHECK-NEXT:     __sgetrune: Option<unsafe extern "C-unwind" fn(*const c_char, size_t, *mut *const c_char) -> i32>,
@@ -157,15 +157,15 @@ int main(void) {
 // CHECK-NEXT:     __runetype: [c_ulong; 256],
 // CHECK-NEXT:     __maplower: [i32; 256],
 // CHECK-NEXT:     __mapupper: [i32; 256],
-// CHECK-NEXT:     __runetype_ext: __SlateRecord_runetype_h_57,
-// CHECK-NEXT:     __maplower_ext: __SlateRecord_runetype_h_57,
-// CHECK-NEXT:     __mapupper_ext: __SlateRecord_runetype_h_57,
+// CHECK-NEXT:     __runetype_ext: __SlateRecord_runetype_h_54,
+// CHECK-NEXT:     __maplower_ext: __SlateRecord_runetype_h_54,
+// CHECK-NEXT:     __mapupper_ext: __SlateRecord_runetype_h_54,
 // CHECK-NEXT:     __variable: *mut (),
 // CHECK-NEXT:     __variable_len: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
-// CHECK-NEXT: fn __getCurrentRuneLocale() -> *const __SlateRecord_runetype_h_82 {
+// CHECK-NEXT: fn __getCurrentRuneLocale() -> *const __SlateRecord_runetype_h_59 {
 // CHECK-NEXT:     if !unsafe { _ThreadRuneLocale.is_null() } {
 // CHECK-NEXT:         return unsafe { _ThreadRuneLocale };
 // CHECK-NEXT:     }
@@ -193,36 +193,15 @@ int main(void) {
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     static mut __mb_sb_limit: i32;
-// CHECK-NEXT:     static mut _CurrentRuneLocale: *const __SlateRecord_runetype_h_82;
+// CHECK-NEXT:     static mut _CurrentRuneLocale: *const __SlateRecord_runetype_h_59;
 // CHECK-NEXT:     #[thread_local]
-// CHECK-NEXT:     static mut _ThreadRuneLocale: *const __SlateRecord_runetype_h_82;
+// CHECK-NEXT:     static mut _ThreadRuneLocale: *const __SlateRecord_runetype_h_59;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_109 {
-// CHECK-NEXT:     __magic: [c_char; 8],
-// CHECK-NEXT:     __encoding: [c_char; 32],
-// CHECK-NEXT:     __sgetrune: Option<unsafe extern "C-unwind" fn(*const c_char, c_ulong, *mut *const c_char) -> i32>,
-// CHECK-NEXT:     __sputrune: Option<unsafe extern "C-unwind" fn(i32, *mut c_char, c_ulong, *mut *mut c_char) -> i32>,
-// CHECK-NEXT:     __invalid_rune: i32,
-// CHECK-NEXT:     __runetype: [u32; 256],
-// CHECK-NEXT:     __maplower: [i32; 256],
-// CHECK-NEXT:     __mapupper: [i32; 256],
-// CHECK-NEXT:     __runetype_ext: __SlateRecord_runetype_h_73,
-// CHECK-NEXT:     __maplower_ext: __SlateRecord_runetype_h_73,
-// CHECK-NEXT:     __mapupper_ext: __SlateRecord_runetype_h_73,
-// CHECK-NEXT:     __variable: *mut (),
-// CHECK-NEXT:     __variable_len: i32,
-// CHECK-NEXT:     __ncharclasses: i32,
-// CHECK-NEXT:     __charclasses: *mut __SlateRecord_runetype_h_78,
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_os = "macos")]
-// CHECK-NEXT: #[repr(C)]
-// CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_68 {
+// CHECK-NEXT: struct __SlateRecord_runetype_h_63 {
 // CHECK-NEXT:     __min: i32,
 // CHECK-NEXT:     __max: i32,
 // CHECK-NEXT:     __map: i32,
@@ -232,17 +211,38 @@ int main(void) {
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_73 {
+// CHECK-NEXT: struct __SlateRecord_runetype_h_70 {
 // CHECK-NEXT:     __nranges: i32,
-// CHECK-NEXT:     __ranges: *mut __SlateRecord_runetype_h_68,
+// CHECK-NEXT:     __ranges: *mut __SlateRecord_runetype_h_63,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __SlateRecord_runetype_h_78 {
+// CHECK-NEXT: struct __SlateRecord_runetype_h_75 {
 // CHECK-NEXT:     __name: [c_char; 14],
 // CHECK-NEXT:     __mask: u32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(target_os = "macos")]
+// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[derive(Clone, Copy)]
+// CHECK-NEXT: struct __SlateRecord_runetype_h_80 {
+// CHECK-NEXT:     __magic: [c_char; 8],
+// CHECK-NEXT:     __encoding: [c_char; 32],
+// CHECK-NEXT:     __sgetrune: Option<unsafe extern "C-unwind" fn(*const c_char, c_ulong, *mut *const c_char) -> i32>,
+// CHECK-NEXT:     __sputrune: Option<unsafe extern "C-unwind" fn(i32, *mut c_char, c_ulong, *mut *mut c_char) -> i32>,
+// CHECK-NEXT:     __invalid_rune: i32,
+// CHECK-NEXT:     __runetype: [u32; 256],
+// CHECK-NEXT:     __maplower: [i32; 256],
+// CHECK-NEXT:     __mapupper: [i32; 256],
+// CHECK-NEXT:     __runetype_ext: __SlateRecord_runetype_h_70,
+// CHECK-NEXT:     __maplower_ext: __SlateRecord_runetype_h_70,
+// CHECK-NEXT:     __mapupper_ext: __SlateRecord_runetype_h_70,
+// CHECK-NEXT:     __variable: *mut (),
+// CHECK-NEXT:     __variable_len: i32,
+// CHECK-NEXT:     __ncharclasses: i32,
+// CHECK-NEXT:     __charclasses: *mut __SlateRecord_runetype_h_75,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
@@ -283,7 +283,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     static mut _DefaultRuneLocale: __SlateRecord_runetype_h_109;
+// CHECK-NEXT:     static mut _DefaultRuneLocale: __SlateRecord_runetype_h_80;
 // CHECK-NEXT:     fn __maskrune([[ARG_0:arg[0-9]+]]: i32, [[ARG_1:arg[0-9]+]]: c_ulong) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:

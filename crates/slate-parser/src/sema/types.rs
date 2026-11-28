@@ -69,6 +69,7 @@ pub struct TypeResolver {
     aliases: HashMap<BindingId, QualType>,
     signed_aliases: HashSet<BindingId>,
     pub definitions: Vec<TypeDefinition>,
+    pub(super) definition_spans: Vec<Span<()>>,
     pub(super) comments: crate::ir::Comments,
     pub(super) inner_comments: HashMap<TypeId, Vec<Span<crate::ir::Comment>>>,
     pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
@@ -115,8 +116,6 @@ pub struct TypeResolver {
     prototype_scope: bool,
     typedef_scope: bool,
     pub(super) provisional_extents: bool,
-    pub(super) owner: Option<Span<()>>,
-    pub(super) owners: HashMap<TypeId, Span<()>>,
     alias_definitions: HashMap<crate::ast::NodeId, (TypeId, QualType)>,
     tag_failures: HashMap<TagId, ResolveError>,
     variable_records: HashSet<TypeId>,
@@ -210,6 +209,7 @@ impl TypeResolver {
             aliases: HashMap::new(),
             signed_aliases: HashSet::new(),
             definitions: Vec::new(),
+            definition_spans: Vec::new(),
             comments: crate::ir::Comments::default(),
             inner_comments: HashMap::new(),
             extents: HashMap::new(),
@@ -255,8 +255,6 @@ impl TypeResolver {
             prototype_scope: false,
             typedef_scope: false,
             provisional_extents: false,
-            owner: None,
-            owners: HashMap::new(),
             alias_definitions: HashMap::new(),
             tag_failures: HashMap::new(),
             variable_records: HashSet::new(),
@@ -668,19 +666,6 @@ impl TypeResolver {
         }
     }
 
-    pub fn tag_spans<'a>(
-        &self,
-        unit: &'a TranslationUnit,
-    ) -> HashMap<TypeId, &'a crate::ast::Span<TagDefinition>> {
-        let mut spans = HashMap::new();
-        for tag in &unit.tags {
-            if let Some(id) = self.tag_ids.get(&tag.value.id) {
-                spans.entry(*id).or_insert(tag);
-            }
-        }
-        spans
-    }
-
     pub(super) fn tag_by_id(
         tags: &[crate::ast::Span<TagDefinition>],
         id: TagId,
@@ -980,7 +965,7 @@ impl TypeResolver {
         match self.tag_bindings.get(&binding).copied() {
             Some(id) => self.same_tag_kind(kind, id),
             None => {
-                let id = self.push(incomplete_tag(kind));
+                let id = self.push(incomplete_tag(kind), name);
                 self.definitions[id.0 as usize].name = Some(name.value.clone());
                 self.tag_bindings.insert(binding, id);
                 Ok(id)
@@ -2461,14 +2446,15 @@ impl TypeResolver {
             })
     }
 
-    pub fn define_alias<'a>(
+    pub fn define_alias<'a, T>(
         &mut self,
-        node: crate::ast::NodeId,
+        declarator: &Span<T>,
         name: String,
         resolved: QualType,
         explicitly_signed: bool,
         attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
     ) -> Result<TypeId, ResolveError> {
+        let node = declarator.id;
         let binding = *self
             .declarations
             .get(&node)
@@ -2499,7 +2485,7 @@ impl TypeResolver {
             .and_then(|previous| self.ctypes.typedef_alignment(previous));
         let alignment = requested_alignment(self, attributes)?.max(previous);
         let ty = self.ir_type(resolved);
-        let id = self.push(TypeDefinitionKind::Alias(ty));
+        let id = self.push(TypeDefinitionKind::Alias(ty), declarator);
         self.definitions[id.0 as usize].name = Some(name.clone());
         let alias = self.ctypes.qual(CTypeKind::Typedef {
             name: name.clone(),
@@ -2784,7 +2770,7 @@ impl TypeResolver {
                 let tags = std::sync::Arc::clone(&self.tags);
                 let tag = Self::tag_by_id(&tags, *id)
                     .ok_or(ResolveError::Internal("unknown tag definition"))?;
-                let id = self.define_tag(&tag.value)?;
+                let id = self.define_tag(tag)?;
                 tag_kind(tag.kind, id)
             }
             TypeSpecifier::Tag(TagSpecifier::Reference {
@@ -3341,7 +3327,7 @@ impl TypeResolver {
         if fixed_type.is_some() || self.tag_bindings.contains_key(&binding) {
             return false;
         }
-        let id = self.push(incomplete_tag(*kind));
+        let id = self.push(incomplete_tag(*kind), name);
         self.definitions[id.0 as usize].name = Some(name.value.clone());
         self.tag_bindings.insert(binding, id);
         true
@@ -3404,11 +3390,11 @@ impl TypeResolver {
         })
     }
 
-    fn define_tag(&mut self, tag: &TagDefinition) -> Result<TypeId, ResolveError> {
-        if let Some(error) = self.tag_failures.get(&tag.id) {
+    fn define_tag(&mut self, tag: &Span<TagDefinition>) -> Result<TypeId, ResolveError> {
+        if let Some(error) = self.tag_failures.get(&tag.value.id) {
             return Err(error.clone());
         }
-        if let Some(id) = self.tag_ids.get(&tag.id).copied() {
+        if let Some(id) = self.tag_ids.get(&tag.value.id).copied() {
             return Ok(id);
         }
         let variable_members =
@@ -3418,12 +3404,13 @@ impl TypeResolver {
         let defined = self.define_new_tag(tag);
         self.provisional_extents = provisional;
         if let Err(error) = &defined {
-            self.tag_failures.insert(tag.id, error.clone());
+            self.tag_failures.insert(tag.value.id, error.clone());
         }
         defined
     }
 
-    fn define_new_tag(&mut self, tag: &TagDefinition) -> Result<TypeId, ResolveError> {
+    fn define_new_tag(&mut self, span: &Span<TagDefinition>) -> Result<TypeId, ResolveError> {
+        let tag = &span.value;
         let binding = *self
             .tag_definitions
             .get(&tag.id)
@@ -3435,7 +3422,15 @@ impl TypeResolver {
             .transpose()?;
         let redefines = previous.filter(|id| is_complete(&self.definitions[id.0 as usize].kind));
         let redefined_fields = redefines.and_then(|id| self.record_fields.get(&id).cloned());
-        let id = previous.unwrap_or_else(|| self.push(incomplete_tag(tag.kind)));
+        let id = match previous {
+            Some(id) => {
+                if redefines.is_none() {
+                    self.definition_spans[id.0 as usize] = span.derive(());
+                }
+                id
+            }
+            None => self.push(incomplete_tag(tag.kind), span),
+        };
         self.tag_ids.insert(tag.id, id);
         self.tag_bindings.insert(binding, id);
         self.definitions[id.0 as usize].name = tag.name.clone();
@@ -4846,17 +4841,22 @@ impl TypeResolver {
         }
     }
 
-    pub(super) fn push(&mut self, kind: TypeDefinitionKind) -> TypeId {
+    fn push<T>(&mut self, kind: TypeDefinitionKind, at: &Span<T>) -> TypeId {
         let id = TypeId(self.definitions.len() as u32);
         self.definitions.push(TypeDefinition {
             id,
             name: None,
             kind,
         });
-        if let Some(owner) = &self.owner {
-            self.owners.insert(id, owner.clone());
-        }
+        self.definition_spans.push(at.derive(()));
         id
+    }
+
+    pub(super) fn spanned_definitions(&self) -> impl Iterator<Item = Span<TypeDefinition>> {
+        self.definitions
+            .iter()
+            .zip(&self.definition_spans)
+            .map(|(definition, span)| span.derive(definition.clone()))
     }
 }
 
@@ -5267,9 +5267,9 @@ pub(super) fn resolve_type_module(
             DeclKind::Declaration(item) if item.declarators.is_empty() => {
                 let start = resolver.definitions.len();
                 resolver.resolve(&item.specifiers, &Declarator::Abstract)?;
-                for definition in &resolver.definitions[start..] {
-                    module.types.push(declaration.derive(definition.clone()));
-                }
+                module
+                    .types
+                    .extend(resolver.spanned_definitions().skip(start));
             }
             DeclKind::Declaration(item) if item.specifiers.storage == StorageClass::Typedef => {
                 for declarator in &item.declarators {
@@ -5287,16 +5287,15 @@ pub(super) fn resolve_type_module(
                     let c_entries = resolver.render(resolved).entries();
                     let explicitly_signed = resolver.explicitly_signed(&item.specifiers.ty);
                     resolver.define_alias(
-                        declarator.id,
+                        declarator,
                         name,
                         resolved,
                         explicitly_signed,
                         item.specifiers
                             .attributes_with(&declarator.declarator, &declarator.attributes),
                     )?;
-                    for definition in &resolver.definitions[start..] {
-                        let span = declarator.derive(definition.clone());
-                        if matches!(definition.kind, TypeDefinitionKind::Alias(_)) {
+                    for span in resolver.spanned_definitions().skip(start) {
+                        if matches!(span.kind, TypeDefinitionKind::Alias(_)) {
                             module.annotate(&span, c_entries.clone());
                         }
                         module.types.push(span);
@@ -5432,17 +5431,12 @@ pub(super) fn resolve_type_module(
             _ => return Err(ResolveError::Unimplemented("declaration in type view")),
         }
     }
-    let spans = resolver.tag_spans(unit);
     let mut present: HashSet<_> = module.types.iter().map(|entry| entry.value.id).collect();
-    for definition in &resolver.definitions {
-        if present.insert(definition.id) {
-            if let Some(span) = spans.get(&definition.id) {
-                module.types.push(span.derive(definition.clone()));
-            } else if let Some(declaration) = unit.decls.first() {
-                module.types.push(declaration.derive(definition.clone()));
-            }
-        }
-    }
+    module.types.extend(
+        resolver
+            .spanned_definitions()
+            .filter(|definition| present.insert(definition.value.id)),
+    );
     Ok(module)
 }
 

@@ -20,7 +20,7 @@ int main(void) {
 }
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
-// CHECK-LABEL: {{^}}fn fill(out: &mut __SlateRecord_ptr_param_field_store_c_6, x: i32, y: i32) {
+// CHECK-LABEL: {{^}}fn fill(out: &mut __SlateRecord_ptr_param_field_store_c_3, x: i32, y: i32) {
 // CHECK-NEXT:     (*out).a = x;
 // CHECK-NEXT:     (*out).b = y;
 // CHECK: {{^}}}

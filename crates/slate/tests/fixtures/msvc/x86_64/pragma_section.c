@@ -126,7 +126,7 @@ int main(void) {
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct _IMAGE_SECTION_HEADER {
 // CHECK-NEXT:     Name: [u8; 8],
-// CHECK-NEXT:     Misc: __SlateRecord_winnt_h_20113,
+// CHECK-NEXT:     Misc: __SlateRecord_winnt_h_20101,
 // CHECK-NEXT:     VirtualAddress: u32,
 // CHECK-NEXT:     SizeOfRawData: u32,
 // CHECK-NEXT:     PointerToRawData: u32,
@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_winnt_h_20113 {
+// CHECK-NEXT: union __SlateRecord_winnt_h_20101 {
 // CHECK-NEXT:     PhysicalAddress: u32,
 // CHECK-NEXT:     VirtualSize: u32,
 // CHECK-NEXT: }

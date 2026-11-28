@@ -36,17 +36,17 @@ int main(void) {
 // @check-fn-end
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
-// CHECK-LABEL: {{^}}fn freeCResources(ress: &mut __SlateRecord_ptr_param_field_addr_of_mut_c_16) {
+// CHECK-LABEL: {{^}}fn freeCResources(ress: &mut __SlateRecord_ptr_param_field_addr_of_mut_c_12) {
 // CHECK-NEXT:     freeDict(core::ptr::addr_of_mut!((*ress).dict));
 // CHECK-NEXT:     syncDestroy(core::ptr::addr_of_mut!((*ress).io));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut r: __SlateRecord_ptr_param_field_addr_of_mut_c_16 = __SlateRecord_ptr_param_field_addr_of_mut_c_16 {
-// CHECK-NEXT:         dict: __SlateRecord_ptr_param_field_addr_of_mut_c_6 {
+// CHECK-NEXT:     let mut r: __SlateRecord_ptr_param_field_addr_of_mut_c_12 = __SlateRecord_ptr_param_field_addr_of_mut_c_12 {
+// CHECK-NEXT:         dict: __SlateRecord_ptr_param_field_addr_of_mut_c_4 {
 // CHECK-NEXT:             x: 5,
 // CHECK-NEXT:         },
 // CHECK-NEXT:         cctx: 9,
-// CHECK-NEXT:         io: __SlateRecord_ptr_param_field_addr_of_mut_c_10 {
+// CHECK-NEXT:         io: __SlateRecord_ptr_param_field_addr_of_mut_c_8 {
 // CHECK-NEXT:             y: 7,
 // CHECK-NEXT:         },
 // CHECK-NEXT:     };
