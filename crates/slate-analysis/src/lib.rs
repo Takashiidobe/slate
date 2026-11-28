@@ -19,6 +19,7 @@ mod facts;
 mod guarded_heap;
 mod heap_ir;
 mod identity;
+mod path_calls;
 mod pointer;
 mod printf;
 mod program;

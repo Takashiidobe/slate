@@ -1533,6 +1533,7 @@ pub enum Type {
     Unit,
     Variadic,
     Never,
+    Option(Box<Type>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

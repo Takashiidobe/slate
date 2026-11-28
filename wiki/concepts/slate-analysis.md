@@ -466,6 +466,18 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   and its call sites lower with the same borrow and dropped length. Link must
   then bind those calls through a Rust path; an extern declaration left with a
   slice or `&CStr` parameter is a panic, because neither has a C ABI.
+- `path_callable` (`path_calls.rs`, closed programs only) decides before
+  lowering whether link can do that. It reads every bodyless declaration
+  resolved to a function and checks its name, symbol attributes and ABI, and
+  that both signatures have the same types and shareable records. Records are
+  classed as link classes shared types; a repeated tag, or a record that
+  reaches an x87 `long double`, `va_list` or vector, is not shareable. A
+  function that fails gets no slice or `&CStr` parameter (reason
+  `not_path_callable`) but keeps `&T`/`&mut T`, which have a C ABI. This is a
+  fact, not a transform: it picks the Rust form and leaves the IR unchanged.
+  Every signature it accepts must be one link can bind, so a new reason for
+  link to refuse a call needs a check here. Fixtures:
+  `cross_unit_unbindable_signatures`, `cross_unit_option_signature`.
 - Two arguments of one call that share a class or the same `&local` object
   alias; if either parameter is written, both escape.
 - Libc calls use the declaration's identity: `free` frees, `mem*`/`str*cpy`

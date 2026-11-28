@@ -200,7 +200,9 @@ impl SharedTypes {
                     inner: y,
                 },
             ) => m == n && same(x, y),
-            (Type::Slice(x), Type::Slice(y)) | (Type::Complex(x), Type::Complex(y)) => same(x, y),
+            (Type::Slice(x), Type::Slice(y))
+            | (Type::Complex(x), Type::Complex(y))
+            | (Type::Option(x), Type::Option(y)) => same(x, y),
             (Type::Array { elem: x, len: m }, Type::Array { elem: y, len: n }) => {
                 m == n && same(x, y)
             }
@@ -441,10 +443,15 @@ fn unit_nodes(unit: usize, items: &[Item]) -> Vec<Node> {
         if let Item::Impl(block) = item
             && accessor_unit(block).is_none()
         {
-            type_names(&block.self_ty, &mut implemented);
+            let mut names = BTreeSet::new();
+            type_names(&block.self_ty, &mut names);
             if let Some(TraitRef::From(ty)) = &block.trait_ {
-                type_names(ty, &mut implemented);
+                type_names(ty, &mut names);
             }
+            for param in &block.generics {
+                names.remove(&param.name);
+            }
+            implemented.extend(names);
         }
     }
     let local: BTreeSet<&str> = items
@@ -571,6 +578,7 @@ fn abstract_type(
         },
         Type::Slice(inner) => Type::Slice(nested(inner)?),
         Type::Complex(inner) => Type::Complex(nested(inner)?),
+        Type::Option(inner) => Type::Option(nested(inner)?),
         Type::Array { elem, len } => Type::Array {
             elem: nested(elem)?,
             len: *len,
@@ -721,6 +729,7 @@ fn type_names(ty: &Type, out: &mut BTreeSet<String>) {
         | Type::Ptr { inner, .. }
         | Type::Slice(inner)
         | Type::Complex(inner)
+        | Type::Option(inner)
         | Type::Array { elem: inner, .. } => type_names(inner, out),
         Type::FnPtr { params, ret, .. } => {
             for param in params {
@@ -748,6 +757,7 @@ fn collect_bits(ty: &Type, out: &mut BTreeSet<String>) {
         | Type::Ptr { inner, .. }
         | Type::Slice(inner)
         | Type::Complex(inner)
+        | Type::Option(inner)
         | Type::Array { elem: inner, .. } => collect_bits(inner, out),
         Type::FnPtr { params, ret, .. } => {
             for param in params {
@@ -778,6 +788,7 @@ fn rename_types(ty: &mut Type, rename: &mut impl FnMut(&str) -> Option<String>) 
         | Type::Ptr { inner, .. }
         | Type::Slice(inner)
         | Type::Complex(inner)
+        | Type::Option(inner)
         | Type::Array { elem: inner, .. } => rename_types(inner, rename),
         Type::FnPtr { params, ret, .. } => {
             for param in params {

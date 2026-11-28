@@ -41,6 +41,14 @@ pub(super) fn unproven(
     for (function, summary) in summaries.iter().enumerate() {
         let Some(summary) = summary else { continue };
         let offset = base[function];
+        if candidates[function] && !index.path_callable[function] {
+            for &parameter in parameters[function].values() {
+                let class = flow.class_of(parameter);
+                if flow.flags(class) & OFFSET != 0 {
+                    mark(class, Reason::NotPathCallable);
+                }
+            }
+        }
         if let Some(node) = summary.returned
             && flow.raw(offset + node)
         {

@@ -2076,6 +2076,11 @@ impl Codegen {
                 self.ty(inner);
                 self.word(">");
             }
+            Type::Option(inner) => {
+                self.word("Option<");
+                self.ty(inner);
+                self.word(">");
+            }
             Type::Generic { name, args } => {
                 self.ident_path(name);
                 self.word("<");

@@ -164,10 +164,7 @@ fn f80_partial_eq_impl() -> Item {
 }
 
 fn f80_partial_ord_impl() -> Item {
-    let ordering = || Type::Generic {
-        name: "Option".into(),
-        args: vec![Type::Custom("core::cmp::Ordering".into())],
-    };
+    let ordering = || Type::Option(Box::new(Type::Custom("core::cmp::Ordering".into())));
     let some = |ordering: &str| Expr::Call {
         binding: CallBinding::Generated,
         func: Box::new(Expr::Path(Path::new([Ident::from("Some")]))),
@@ -554,11 +551,7 @@ pub(crate) fn long_double_shim_type_tag(ty: &Type) -> String {
         Type::Unit => "v".into(),
         Type::Ptr { inner, .. } => format!("p{}", long_double_shim_type_tag(inner)),
         Type::FnPtr { .. } => "fp".into(),
-        Type::Generic { name, args }
-            if name == "Option" && matches!(args.as_slice(), [Type::FnPtr { .. }]) =>
-        {
-            "fp".into()
-        }
+        Type::Option(inner) if matches!(**inner, Type::FnPtr { .. }) => "fp".into(),
         _ => "x".into(),
     }
 }

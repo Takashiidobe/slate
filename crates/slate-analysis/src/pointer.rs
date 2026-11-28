@@ -149,6 +149,7 @@ enum Reason {
     UnprovenArgument,
     PartOffset,
     RawArgument,
+    NotPathCallable,
 }
 
 impl Reason {
@@ -203,6 +204,7 @@ impl Reason {
             Reason::UnprovenArgument => "unproven.argument",
             Reason::PartOffset => "unproven.part_offset",
             Reason::RawArgument => "unproven.raw_argument",
+            Reason::NotPathCallable => "unproven.not_path_callable",
         }
     }
 }

@@ -9,6 +9,7 @@ pub(super) fn parameters(index: &Summaries, flow: &Flow) -> HashSet<(usize, usiz
         base,
         candidates,
         external,
+        path_callable,
         parameters,
         incoming,
         ..
@@ -16,7 +17,10 @@ pub(super) fn parameters(index: &Summaries, flow: &Flow) -> HashSet<(usize, usiz
     let mut active = HashSet::new();
     for (function, summary) in summaries.iter().enumerate() {
         let Some(summary) = summary else { continue };
-        if !candidates[function] || (incoming[function].is_empty() && !external[function]) {
+        if !candidates[function]
+            || !path_callable[function]
+            || (incoming[function].is_empty() && !external[function])
+        {
             continue;
         }
         for (&index, &node) in &parameters[function] {

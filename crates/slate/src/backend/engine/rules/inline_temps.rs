@@ -683,11 +683,7 @@ fn simple_macro_arg_use_expr(expr: &Expr, name: Ident) -> bool {
 }
 
 fn is_option_like_type(ty: &Type) -> bool {
-    match ty {
-        Type::FnPtr { .. } => true,
-        Type::Generic { name, .. } => name == "Option",
-        _ => false,
-    }
+    matches!(ty, Type::FnPtr { .. } | Type::Option(_))
 }
 
 fn e_ident_count(expr: &Expr, name: Ident) -> usize {

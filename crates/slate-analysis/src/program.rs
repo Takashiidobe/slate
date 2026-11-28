@@ -1,3 +1,4 @@
+use crate::path_calls;
 use foldhash::{HashMap, HashMapExt};
 use slate_parser::ast::Span;
 use slate_parser::files::Files;
@@ -32,6 +33,7 @@ pub struct Program<'m> {
     functions: Vec<FunctionEntry<'m>>,
     resolved: HashMap<ProgramBinding, FunctionId>,
     exported: Vec<Option<ExportPin>>,
+    path_callable: Vec<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -140,11 +142,23 @@ impl<'m> Program<'m> {
         } else {
             HashMap::new()
         };
-        let exported = functions
+        let exports: Vec<bool> = functions
             .iter()
             .map(|entry: &FunctionEntry<'m>| {
+                exported(units[entry.unit.0 as usize].module, &entry.function.value)
+            })
+            .collect();
+        let path_callable = if closed {
+            path_calls::path_callable(&units, &functions, &resolved, &exports)
+        } else {
+            vec![true; functions.len()]
+        };
+        let exported = functions
+            .iter()
+            .zip(exports)
+            .map(|(entry, exported)| {
                 let function = &entry.function.value;
-                if !exported(units[entry.unit.0 as usize].module, function) {
+                if !exported {
                     return None;
                 }
                 if !closed {
@@ -161,7 +175,15 @@ impl<'m> Program<'m> {
             functions,
             resolved,
             exported,
+            path_callable,
         }
+    }
+
+    pub fn path_callable(&self, id: FunctionId) -> bool {
+        self.path_callable
+            .get(id.0 as usize)
+            .copied()
+            .unwrap_or(false)
     }
 
     pub fn exported(&self, id: FunctionId) -> bool {

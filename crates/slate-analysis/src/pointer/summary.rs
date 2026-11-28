@@ -182,6 +182,7 @@ pub(super) struct Summaries {
     pub(super) candidates: Vec<bool>,
     pub(super) blockers: Vec<Option<&'static str>>,
     pub(super) external: Vec<bool>,
+    pub(super) path_callable: Vec<bool>,
     pub(super) parameters: Vec<HashMap<usize, u32>>,
     pub(super) incoming: Vec<Vec<(usize, usize)>>,
 }
@@ -262,6 +263,10 @@ impl Summaries {
                 candidates,
                 blockers,
                 external: vec![false; count],
+                path_callable: program
+                    .functions()
+                    .map(|(id, _)| program.path_callable(id))
+                    .collect(),
                 parameters,
                 incoming,
             },
@@ -282,6 +287,7 @@ impl Summaries {
             if shimmable {
                 self.candidates[function] = true;
                 self.external[function] = true;
+                self.path_callable[function] = true;
                 any = true;
             }
         }

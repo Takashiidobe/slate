@@ -201,6 +201,7 @@ impl<'a> Scope<'a> {
             Type::Array { elem, len } => format!("[{}; {len}]", self.render(elem, behind_pointer)),
             Type::Slice(inner) => format!("[{}]", self.render(inner, behind_pointer)),
             Type::Complex(inner) => format!("complex {}", self.render(inner, behind_pointer)),
+            Type::Option(inner) => format!("Option<{}>", self.render(inner, behind_pointer)),
             Type::FnPtr { abi, params, ret } => {
                 let params: Vec<String> = params
                     .iter()

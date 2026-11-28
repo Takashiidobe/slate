@@ -710,6 +710,7 @@ fn borrows(ty: &Type) -> bool {
     match ty {
         Type::Ref { .. } => true,
         Type::Complex(inner)
+        | Type::Option(inner)
         | Type::Slice(inner)
         | Type::Ptr { inner, .. }
         | Type::Array { elem: inner, .. } => borrows(inner),

@@ -28,7 +28,7 @@ fn walk_type(ty: &mut Type, f: &mut impl FnMut(Slot<'_>)) {
     f(Slot::Type(ty));
     match ty {
         Type::Ref { inner, .. } | Type::Ptr { inner, .. } => walk_type(inner, f),
-        Type::Slice(inner) | Type::Complex(inner) => walk_type(inner, f),
+        Type::Slice(inner) | Type::Complex(inner) | Type::Option(inner) => walk_type(inner, f),
         Type::Array { elem, .. } => walk_type(elem, f),
         Type::Generic { args, .. } => args.iter_mut().for_each(|arg| walk_type(arg, f)),
         Type::FnPtr { params, ret, .. } => {

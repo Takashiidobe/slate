@@ -46,13 +46,10 @@ impl FunctionLowerer<'_, '_> {
                     origin: rust::LocalOrigin::Source,
                     name: self.binding_name(variable.id),
                     mutable: false,
-                    ty: Some(rust::Type::Generic {
-                        name: "Option".into(),
-                        args: vec![rust::Type::Generic {
-                            name: "Vec".into(),
-                            args: vec![self.lower_type(pointee)?],
-                        }],
-                    }),
+                    ty: Some(rust::Type::Option(Box::new(rust::Type::Generic {
+                        name: "Vec".into(),
+                        args: vec![self.lower_type(pointee)?],
+                    }))),
                     init: Some(generated_call(
                         "Vec::try_filled",
                         vec![
@@ -150,13 +147,10 @@ impl FunctionLowerer<'_, '_> {
                     origin: rust::LocalOrigin::Source,
                     name: self.binding_name(variable.id),
                     mutable: true,
-                    ty: Some(rust::Type::Generic {
-                        name: "Option".into(),
-                        args: vec![rust::Type::Generic {
-                            name: "Vec".into(),
-                            args: vec![element],
-                        }],
-                    }),
+                    ty: Some(rust::Type::Option(Box::new(rust::Type::Generic {
+                        name: "Vec".into(),
+                        args: vec![element],
+                    }))),
                     init: Some(Expr::Value(rust::RustValue::None)),
                 }
             }

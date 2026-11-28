@@ -269,10 +269,7 @@ impl FunctionLowerer<'_, '_> {
             },
         };
         Ok(if borrow.nullable {
-            rust::Type::Generic {
-                name: "Option".into(),
-                args: vec![reference],
-            }
+            rust::Type::Option(Box::new(reference))
         } else {
             reference
         })
