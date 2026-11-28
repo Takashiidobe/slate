@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::backend::rust_ast::{
-    Block as RustBlock, Expr, Ident, Label, MatchArm, Pattern, RustValue, Stmt, UnaryOp,
+    Block as RustBlock, Expr, Ident, Label, MatchArm, Pattern, Prim, RustValue, Stmt, Type, UnaryOp,
 };
 
 pub(super) struct Structured {
@@ -70,6 +70,7 @@ struct Graph {
     owner: Vec<Option<Owner>>,
     preamble: Vec<Stmt>,
     keeps_state: bool,
+    state: Ident,
 }
 
 pub(super) fn bodies(stmt: &Stmt) -> Vec<&Vec<Stmt>> {
@@ -157,6 +158,17 @@ fn diverges(stmt: &Stmt) -> bool {
         Stmt::Block(RustBlock { stmts, tail: None }) | Stmt::Scope { body: stmts, .. } => {
             tail_diverges(stmts)
         }
+        _ => false,
+    }
+}
+
+fn unreachable(stmt: &Stmt) -> bool {
+    match stmt {
+        Stmt::Expr(Expr::Macro { name, .. }) => name == "unreachable",
+        Stmt::Expr(Expr::Call { func, .. }) => matches!(
+            func.as_ref(),
+            Expr::Path(path) if path.segments.iter().map(|s| s.as_str()).eq(["core", "hint", "unreachable_unchecked"])
+        ),
         _ => false,
     }
 }
@@ -699,6 +711,7 @@ fn build(dispatch: &Dispatch, arms: &[(i64, Vec<Stmt>)], entry_state: i64) -> Op
         owner,
         preamble,
         keeps_state,
+        state: dispatch.state,
     })
 }
 
@@ -1119,17 +1132,98 @@ impl Graph {
                 then_body: self.emit_term(then_term, loops),
                 else_body: self.emit_term(else_term, loops),
             }],
-            Term::Switch { selector, arms } => vec![Stmt::Match {
-                expr: selector.clone(),
-                arms: arms
-                    .iter()
-                    .map(|(pattern, term)| MatchArm {
-                        pattern: pattern.clone(),
-                        body: self.emit_term(term, loops),
-                    })
-                    .collect(),
-            }],
+            Term::Switch { selector, arms } => self
+                .emit_redispatch(selector, arms, loops)
+                .unwrap_or_else(|| {
+                    vec![Stmt::Match {
+                        expr: selector.clone(),
+                        arms: arms
+                            .iter()
+                            .map(|(pattern, term)| MatchArm {
+                                pattern: pattern.clone(),
+                                body: self.emit_term(term, loops),
+                            })
+                            .collect(),
+                    }]
+                }),
         }
+    }
+
+    fn redispatch_header(&self, pattern: &Pattern, term: &Term) -> Option<usize> {
+        let (Pattern::I64(code), Term::Jump(trampoline)) = (pattern, term) else {
+            return None;
+        };
+        let block = &self.blocks[*trampoline];
+        let [
+            Stmt::Assign {
+                target: Expr::Var { name, .. },
+                value,
+            },
+        ] = block.prefix.as_slice()
+        else {
+            return None;
+        };
+        let Term::Jump(header) = block.term else {
+            return None;
+        };
+        (*name == self.state && !self.labeled[*trampoline] && state_literal(value) == Some(*code))
+            .then_some(header)
+    }
+
+    fn emit_redispatch(
+        &self,
+        selector: &Expr,
+        arms: &[(Pattern, Term)],
+        loops: &[usize],
+    ) -> Option<Vec<Stmt>> {
+        if !matches!(
+            selector,
+            Expr::Cast {
+                ty: Type::Prim(Prim::Usize),
+                ..
+            }
+        ) {
+            return None;
+        }
+        let ((Pattern::Wildcard, Term::Escape(otherwise)), arms) = arms.split_last()? else {
+            return None;
+        };
+        if !matches!(otherwise.as_slice(), [stmt] if unreachable(stmt)) {
+            return None;
+        }
+        let mut header = None;
+        let mut folded = 0;
+        let mut kept = Vec::new();
+        for (pattern, term) in arms {
+            match self.redispatch_header(pattern, term) {
+                Some(target) if header.is_none_or(|header| header == target) => {
+                    header = Some(target);
+                    folded += 1;
+                }
+                _ => kept.push(MatchArm {
+                    pattern: pattern.clone(),
+                    body: self.emit_term(term, loops),
+                }),
+            }
+        }
+        let header = header.filter(|_| folded > 1)?;
+        let mut out = vec![Stmt::Assign {
+            target: Expr::var(self.state),
+            value: selector.clone(),
+        }];
+        if kept.is_empty() {
+            out.extend(self.branch(header, loops));
+            return Some(out);
+        }
+        kept.push(MatchArm {
+            pattern: Pattern::Wildcard,
+            body: self.branch(header, loops),
+        });
+        out.push(Stmt::Match {
+            expr: Expr::var(self.state),
+            arms: kept,
+        });
+        Some(out)
     }
 
     fn branch(&self, target: usize, loops: &[usize]) -> Vec<Stmt> {

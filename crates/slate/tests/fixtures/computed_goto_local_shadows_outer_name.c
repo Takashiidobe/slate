@@ -48,23 +48,16 @@ int main(void) {
 // CHECK-NEXT:     let mut lo: u32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut __slate_state: usize = 8usize;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
-// CHECK-NEXT:         match unsafe { table.0[(*[[V_0]] as i32) as usize] as usize } {
-// CHECK-NEXT:             4 => {
-// CHECK-NEXT:                 __slate_state = 7;
-// CHECK-NEXT:             }
-// CHECK-NEXT:             5 => {
-// CHECK-NEXT:                 __slate_state = 6;
-// CHECK-NEXT:             }
+// CHECK-NEXT:         __slate_state = unsafe { table.0[(*[[V_0]] as i32) as usize] as usize };
+// CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             6 => {
 // CHECK-NEXT:                 break '[[JOIN_0]];
 // CHECK-NEXT:             }
-// CHECK-NEXT:             _ => {
-// CHECK-NEXT:                 unreachable!();
-// CHECK-NEXT:             }
+// CHECK-NEXT:             _ => {}
 // CHECK-NEXT:         }
 // CHECK-NEXT:         loop {
 // CHECK-NEXT:             match __slate_state {
-// CHECK-NEXT:                 6 => {
+// CHECK-NEXT:                 5 => {
 // CHECK-NEXT:                     lo = 0;
 // CHECK-NEXT:                     hi = 8;
 // CHECK-NEXT:                     while lo < hi {
@@ -78,19 +71,12 @@ int main(void) {
 // CHECK-NEXT:                     acc = acc.wrapping_add(lo.wrapping_mul(100));
 // CHECK-NEXT:                     let [[V_1:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_1]].add(1) };
-// CHECK-NEXT:                     match unsafe { table.0[(*[[V_1]] as i32) as usize] as usize } {
-// CHECK-NEXT:                         4 => {
-// CHECK-NEXT:                             __slate_state = 7;
-// CHECK-NEXT:                         }
-// CHECK-NEXT:                         5 => {
-// CHECK-NEXT:                             __slate_state = 6;
-// CHECK-NEXT:                         }
+// CHECK-NEXT:                     __slate_state = unsafe { table.0[(*[[V_1]] as i32) as usize] as usize };
+// CHECK-NEXT:                     match __slate_state {
 // CHECK-NEXT:                         6 => {
 // CHECK-NEXT:                             break;
 // CHECK-NEXT:                         }
-// CHECK-NEXT:                         _ => {
-// CHECK-NEXT:                             unreachable!();
-// CHECK-NEXT:                         }
+// CHECK-NEXT:                         _ => {}
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 _ => {
@@ -100,19 +86,12 @@ int main(void) {
 // CHECK-NEXT:                     acc = acc.wrapping_add(idx);
 // CHECK-NEXT:                     let [[V_3:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_3]].add(1) };
-// CHECK-NEXT:                     match unsafe { table.0[(*[[V_3]] as i32) as usize] as usize } {
-// CHECK-NEXT:                         4 => {
-// CHECK-NEXT:                             __slate_state = 7;
-// CHECK-NEXT:                         }
-// CHECK-NEXT:                         5 => {
-// CHECK-NEXT:                             __slate_state = 6;
-// CHECK-NEXT:                         }
+// CHECK-NEXT:                     __slate_state = unsafe { table.0[(*[[V_3]] as i32) as usize] as usize };
+// CHECK-NEXT:                     match __slate_state {
 // CHECK-NEXT:                         6 => {
 // CHECK-NEXT:                             break;
 // CHECK-NEXT:                         }
-// CHECK-NEXT:                         _ => {
-// CHECK-NEXT:                             unreachable!();
-// CHECK-NEXT:                         }
+// CHECK-NEXT:                         _ => {}
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }

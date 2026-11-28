@@ -738,13 +738,40 @@ fn jump(index: usize) -> Vec<Stmt> {
     ]
 }
 
+struct Keyed {
+    entry: usize,
+    pinned: HashSet<i64>,
+    sites: HashSet<i64>,
+    targets: Targets,
+}
+
+fn arm_key(pattern: &rust::Pattern) -> Option<i64> {
+    match pattern {
+        rust::Pattern::I64(key) => Some(*key),
+        rust::Pattern::Or(patterns) => patterns.first().and_then(arm_key),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "dispatch arms are keyed by an integer or an or of integers; the wildcard has no key"
+        )]
+        _ => None,
+    }
+}
+
+fn collapse_computed_gotos(arms: &mut [rust::MatchArm], keyed: &Keyed) {
+    for arm in arms {
+        if arm_key(&arm.pattern).is_some_and(|key| keyed.sites.contains(&key)) {
+            rekey_states(&mut arm.body, &HashMap::new(), Some(&keyed.targets));
+        }
+    }
+}
+
 fn key_indirect_targets(
     arms: &mut [rust::MatchArm],
     entry: usize,
     entries: &HashMap<BindingId, HashSet<usize>>,
     sites: &HashSet<usize>,
     unreachable: &HashSet<usize>,
-) -> (usize, HashSet<i64>) {
+) -> Keyed {
     let mut owners = HashMap::<usize, Vec<BindingId>>::new();
     let mut dead = HashSet::new();
     for (id, blocks) in entries {
@@ -766,7 +793,15 @@ fn key_indirect_targets(
         })
         .collect();
     if codes.is_empty() {
-        return (entry, [entry as i64].into_iter().collect());
+        return Keyed {
+            entry,
+            pinned: [entry as i64].into_iter().collect(),
+            sites: HashSet::new(),
+            targets: Targets {
+                direct: HashMap::new(),
+                dead,
+            },
+        };
     }
     let reserved: HashSet<usize> = codes
         .values()
@@ -796,7 +831,7 @@ fn key_indirect_targets(
     let targets = Targets {
         direct: codes
             .iter()
-            .flat_map(|(block, codes)| codes.iter().map(|code| (*code as i64, *block)))
+            .flat_map(|(block, codes)| codes.iter().map(|code| (*code as i64, keys[block])))
             .collect(),
         dead,
     };
@@ -805,7 +840,6 @@ fn key_indirect_targets(
             continue;
         };
         let index = index as usize;
-        let indirect = sites.contains(&index);
         arm.pattern = match codes.get(&index) {
             Some(codes) if codes.len() > 1 => rust::Pattern::Or(
                 codes
@@ -815,11 +849,16 @@ fn key_indirect_targets(
             ),
             _ => rust::Pattern::I64(keys[&index] as i64),
         };
-        rekey_states(&mut arm.body, &keys, indirect.then_some(&targets));
+        rekey_states(&mut arm.body, &keys, None);
     }
     let mut pinned: HashSet<i64> = reserved.into_iter().map(|code| code as i64).collect();
     pinned.insert(keys[&entry] as i64);
-    (keys[&entry], pinned)
+    Keyed {
+        entry: keys[&entry],
+        pinned,
+        sites: sites.iter().map(|site| keys[site] as i64).collect(),
+        targets,
+    }
 }
 
 struct Targets {
@@ -1434,13 +1473,18 @@ impl FunctionLowerer<'_, '_> {
         for (position, comments) in positioned {
             lowered.splice(position..position, comments.into_iter().map(Stmt::Comment));
         }
+        let keyed = key_indirect_targets(
+            &mut arms,
+            entry,
+            &indirect_entries,
+            &indirect_sites,
+            &unreachable_blocks,
+        );
+        let entry = keyed.entry;
         let label = rust::Label::new("__slate_dispatch");
         let numbered: Vec<(i64, Vec<Stmt>)> = arms
             .iter()
-            .filter_map(|arm| match arm.pattern {
-                rust::Pattern::I64(state) => Some((state, arm.body.clone())),
-                _ => None,
-            })
+            .filter_map(|arm| Some((arm_key(&arm.pattern)?, arm.body.clone())))
             .collect();
         if let Some(structured) =
             super::structure::structure(&numbered, entry as i64, &label, "__slate_state".into())
@@ -1460,14 +1504,8 @@ impl FunctionLowerer<'_, '_> {
             });
             return Ok(lowered);
         }
-        let (entry, pinned) = key_indirect_targets(
-            &mut arms,
-            entry,
-            &indirect_entries,
-            &indirect_sites,
-            &unreachable_blocks,
-        );
-        super::dispatch_merge::merge_states(&mut arms, &pinned);
+        collapse_computed_gotos(&mut arms, &keyed);
+        super::dispatch_merge::merge_states(&mut arms, &keyed.pinned);
         if let Some(body) = super::dispatch_merge::single_pass(&mut arms) {
             lowered.push(Stmt::LabeledBlock {
                 label: rust::Label::new("__slate_dispatch"),
