@@ -19,10 +19,12 @@ impl Walker<'_, '_> {
                 unit: self.unit,
                 binding: array,
             };
-            let object = if self.automatic.contains(&array) || self.constants.contains(&object) {
-                None
+            let (object, writable) = if self.automatic.contains(&array) {
+                (None, true)
+            } else if self.constants.contains(&object) {
+                (None, false)
             } else if self.mutable_statics.contains(&object) {
-                Some(array)
+                (Some(array), true)
             } else {
                 return Shape::Other;
             };
@@ -32,6 +34,7 @@ impl Walker<'_, '_> {
                     offset,
                     element: element.clone(),
                     object,
+                    writable,
                 },
                 None => Shape::Other,
             };

@@ -70,6 +70,19 @@ impl Walker<'_, '_> {
                     self.projected
                         .extend(roots.into_iter().map(|(node, _)| node));
                 }
+                if matches!(place.kind, PlaceKind::Field { .. })
+                    && matches!(
+                        place.ty,
+                        Type::Array {
+                            length: None | Some(0),
+                            ..
+                        }
+                    )
+                {
+                    for (node, _) in self.sources(value).roots {
+                        self.escape(node, 0, Reason::FlexibleArray);
+                    }
+                }
                 self.place(place, Use::Address)
             }
             ValueKind::FunctionDecay { place } => {

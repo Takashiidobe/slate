@@ -442,6 +442,16 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   part proof also needs the parameter's class to have no `offset`: C lets a
   field pointer reach its enclosing object (`container_of`), which a Rust
   borrow of the field cannot. Union fields borrow inside `unsafe`.
+- Taking the address of a flexible or zero-length array member escapes the
+  struct pointer it was reached through (`escape.flexible_array`), so neither
+  it nor the callers' pointers become references: a Rust reference to the
+  struct, or a slice of it, ends before the array's elements. `addr_of!` on a
+  lifted pointer would compile but still go outside the reference. A function
+  that never touches the array still lifts (`slate-8ge7.26.19`).
+- String literals are constant objects although their IR type is not const. A
+  constant object proves a length only for a parameter that is never written
+  through: `&mut [T]` to read-only data is invalid even if no write runs
+  (`slate-8ge7.26.20`).
 - `raw` is per binding and flows forward along copies: a binding assigned a
   moved pointer (`p + 1`, `&p->f`), an opaque value (call to an unresolved
   function, a load from memory), or a non-candidate parameter cannot be a

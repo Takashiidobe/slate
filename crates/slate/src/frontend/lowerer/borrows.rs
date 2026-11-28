@@ -359,6 +359,9 @@ impl FunctionLowerer<'_, '_> {
             && (start != 0 || end != extent)
             && !self.place_is_unsafe(place)
         {
+            if let Some(literal) = self.string_elements(place, start..end, target)? {
+                return Ok(literal);
+            }
             return Ok(Expr::Ref {
                 mutable: target.mutable,
                 expr: Box::new(Expr::Index {
@@ -402,6 +405,37 @@ impl FunctionLowerer<'_, '_> {
             binding: CallBinding::Generated,
             unsafe_: rust::Unsafe(false),
         }))
+    }
+
+    fn string_elements(
+        &mut self,
+        place: &ir::Place,
+        range: std::ops::Range<u64>,
+        target: Borrow,
+    ) -> Result<Option<Expr>> {
+        if let PlaceKind::Binding(id) = place.kind
+            && !target.mutable
+            && let Some(bytes) = self.tables.strings.get(&id)
+            && let Some(bytes) = bytes.get(range.start as usize..range.end as usize)
+            && let rust::Type::Array { elem, .. } = self.lower_type(&place.ty)?
+            && let rust::Type::Prim(prim @ (rust::Prim::I8 | rust::Prim::U8)) = *elem
+        {
+            let elements = bytes
+                .iter()
+                .map(|&byte| {
+                    let value = match prim {
+                        rust::Prim::I8 => i128::from(byte as i8),
+                        _ => i128::from(byte),
+                    };
+                    Expr::Value(rust::RustValue::TypedInt(value, prim))
+                })
+                .collect();
+            return Ok(Some(Expr::Ref {
+                mutable: false,
+                expr: Box::new(Expr::ArrayLit(elements)),
+            }));
+        }
+        Ok(None)
     }
 
     pub(super) fn lower_borrow(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
@@ -456,28 +490,9 @@ impl FunctionLowerer<'_, '_> {
                         kind: PlaceKind::Binding(_),
                         ..
                     },
-                length: Some(_),
+                length: Some(extent),
             } => {
-                if let PlaceKind::Binding(id) = place.kind
-                    && let Some(bytes) = self.tables.strings.get(&id)
-                    && !target.mutable
-                    && let rust::Type::Array { elem, .. } = self.lower_type(&place.ty)?
-                    && let rust::Type::Prim(prim @ (rust::Prim::I8 | rust::Prim::U8)) = *elem
-                {
-                    let elements = bytes
-                        .iter()
-                        .map(|&byte| {
-                            let value = match prim {
-                                rust::Prim::I8 => i128::from(byte as i8),
-                                _ => i128::from(byte),
-                            };
-                            Expr::Value(rust::RustValue::TypedInt(value, prim))
-                        })
-                        .collect();
-                    let literal = Expr::Ref {
-                        mutable: false,
-                        expr: Box::new(Expr::ArrayLit(elements)),
-                    };
+                if let Some(literal) = self.string_elements(place, 0..*extent, target)? {
                     return Ok(if target.many {
                         literal
                     } else {

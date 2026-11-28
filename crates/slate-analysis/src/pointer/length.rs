@@ -1,8 +1,8 @@
-use super::Origin;
 use super::borrow;
 use super::flow::Flow;
 use super::ownership::OwnershipFacts;
 use super::summary::{Shape, Summaries};
+use super::{Origin, WRITE};
 use crate::counted_loops::{self, CountedLoop};
 use crate::def_use::DefUse;
 use crate::effects::{Effects, FunctionEffects};
@@ -28,7 +28,7 @@ pub(super) fn prove(
     counted_loops: &[HashMap<BindingId, CountedLoop>],
 ) -> (Lengths, Vec<Option<Origin>>) {
     let mut active = candidate_pairs(index);
-    let effects = StaticArrays::new(program, index, mutable_statics, &flow.leaked_statics);
+    let effects = StaticArrays::new(program, index, mutable_statics, flow);
 
     let mut bounded = HashMap::new();
     loop {
@@ -105,7 +105,7 @@ fn candidate_pairs(index: &Summaries) -> Pairs {
 struct StaticArrays<'a> {
     effects: Effects,
     reaching: HashMap<ProgramBinding, HashSet<FunctionId>>,
-    leaked: &'a HashSet<ProgramBinding>,
+    flow: &'a Flow,
 }
 
 impl<'a> StaticArrays<'a> {
@@ -113,7 +113,7 @@ impl<'a> StaticArrays<'a> {
         program: &Program<'_>,
         index: &Summaries,
         mutable_statics: &HashSet<ProgramBinding>,
-        leaked: &'a HashSet<ProgramBinding>,
+        flow: &'a Flow,
     ) -> Self {
         let summaries = &index.functions;
         let effects = Effects::new(
@@ -165,12 +165,12 @@ impl<'a> StaticArrays<'a> {
         Self {
             effects,
             reaching,
-            leaked,
+            flow,
         }
     }
 
     fn untouched(&self, callee: FunctionId, object: ProgramBinding) -> bool {
-        !self.leaked.contains(&object)
+        !self.flow.leaked_statics.contains(&object)
             && !self.effects.opaque(callee)
             && self
                 .reaching
@@ -191,6 +191,7 @@ fn proves_pair(
     let Summaries {
         functions: summaries,
         incoming,
+        parameters,
         ..
     } = index;
     let Some(callee) = &summaries[function] else {
@@ -199,6 +200,8 @@ fn proves_pair(
     let Some(element) = &callee.pointees[pointer] else {
         return false;
     };
+    let class = effects.flow.class_of(parameters[function][&pointer]);
+    let written = effects.flow.flags(class) & WRITE != 0;
     incoming[function].iter().all(|&(caller, index)| {
         let Some(summary) = &summaries[caller] else {
             return false;
@@ -223,10 +226,12 @@ fn proves_pair(
                     offset,
                     element: source,
                     object,
+                    writable,
                 }),
                 Some(Shape::Constant(count)),
             ) => {
-                count <= &(extent - offset)
+                (*writable || !written)
+                    && count <= &(extent - offset)
                     && same(source)
                     && ((*offset == 0 && extent == count)
                         || *bounded

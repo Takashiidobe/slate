@@ -48,6 +48,7 @@ pub(super) enum Shape {
         offset: u64,
         element: Type,
         object: Option<BindingId>,
+        writable: bool,
     },
     Allocation {
         pointer: BindingId,
@@ -139,7 +140,8 @@ impl<'a, 'm> Inputs<'a, 'm> {
                     unit,
                     binding: global.variable.id,
                 };
-                if global.variable.is_const {
+                let literal = crate::constant_strings::literal_code_units(&global.variable);
+                if global.variable.is_const || literal.is_some() {
                     constants.insert(binding);
                 } else if global.definition
                     && matches!(global.linkage, ir::Linkage::Internal)
@@ -148,9 +150,7 @@ impl<'a, 'm> Inputs<'a, 'm> {
                 {
                     mutable_statics.insert(binding);
                 }
-                if crate::constant_strings::literal_code_units(&global.variable)
-                    .is_some_and(|units| units.iter().all(|unit| (1..=255).contains(unit)))
-                {
+                if literal.is_some_and(|units| units.iter().all(|unit| (1..=255).contains(unit))) {
                     strings.insert(binding);
                 }
             }
