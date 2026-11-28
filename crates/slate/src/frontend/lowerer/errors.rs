@@ -121,6 +121,8 @@ pub enum Invariant {
     UnresolvedType(TypeId),
     #[error("non-constant case value")]
     NonConstantCase,
+    #[error("goto %{} targets a label outside its dispatch region", .0.0)]
+    GotoOutsideDispatch(BindingId),
     #[error("macro argument hole outside its expansion")]
     MacroHoleOutsideExpansion,
     #[error("macro template differs from its site lowered separately in {0}: {1}")]

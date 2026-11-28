@@ -136,6 +136,26 @@ fn collect_labels(statements: &[Statement], labels: &mut Vec<BindingId>) {
     }
 }
 
+fn self_contained(body: &[Statement]) -> bool {
+    fn jumps_within(statements: &[Statement], labels: &[BindingId]) -> bool {
+        statements.iter().all(|statement| {
+            let local = match &statement.value {
+                ir::Statement::Goto(id) => labels.contains(id),
+                ir::Statement::ComputedGoto(_) => false,
+                ir::Statement::Asm(asm) => asm.labels.iter().all(|id| labels.contains(id)),
+                _ => true,
+            };
+            local
+                && children(&statement.value)
+                    .into_iter()
+                    .all(|body| jumps_within(body, labels))
+        })
+    }
+    let mut labels = Vec::new();
+    collect_labels(body, &mut labels);
+    jumps_within(body, &labels)
+}
+
 fn cleanup_variable(statement: &ir::Statement) -> Option<&ir::Variable> {
     match statement {
         ir::Statement::Let(variable) if variable.cleanup.is_some() => Some(variable),
@@ -244,7 +264,12 @@ pub(super) fn residual(statements: &[Statement]) -> Option<std::ops::Range<usize
         .map(|(index, _)| index);
     let first = marked.next()?;
     let last = marked.next_back().unwrap_or(first);
-    if first == last && transparent(&statements[first].value) {
+    if first == last
+        && transparent(&statements[first].value)
+        && children(&statements[first].value)
+            .into_iter()
+            .all(self_contained)
+    {
         return None;
     }
     let end = match statements[first..=last]
@@ -856,6 +881,9 @@ impl FunctionLowerer<'_, '_> {
         scope_labels(statements, &mut Vec::new(), &mut graph.label_scopes);
         let end = graph.push(Node::End);
         let entry = graph.list(statements, end);
+        if let Some(id) = graph.labels.keys().find(|id| !graph.targets.contains(id)) {
+            return Err(Invariant::GotoOutsideDispatch(*id).into());
+        }
         if let Some(statement) = graph.unscoped_cleanup {
             return Err(Construct::Statement {
                 kind: "CleanupInCondition".into(),
