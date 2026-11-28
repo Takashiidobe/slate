@@ -710,15 +710,19 @@ impl ir::Visitor for Mentions {
     }
 }
 
-fn arm_mentions(arm: &SwitchArm) -> HashSet<BindingId> {
-    let mut body: Vec<_> = arm
-        .body
-        .iter()
-        .map(|statement| (*statement).clone())
-        .collect();
+pub(super) fn mentions(mut body: Vec<Span<ir::Statement>>) -> HashSet<BindingId> {
     let mut mentions = Mentions::default();
     ir::walk_body(&mut body, &mut mentions);
     mentions.0
+}
+
+fn arm_mentions(arm: &SwitchArm) -> HashSet<BindingId> {
+    mentions(
+        arm.body
+            .iter()
+            .map(|statement| (*statement).clone())
+            .collect(),
+    )
 }
 
 fn merge_empty_arms(arms: Vec<SwitchArm>) -> Vec<SwitchArm> {

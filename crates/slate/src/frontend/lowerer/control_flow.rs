@@ -108,8 +108,10 @@ fn entry_labels(asm: &ir::InlineAsm) -> impl Iterator<Item = BindingId> + '_ {
     })
 }
 
-fn parameter_free_name(name: String, params: &[rust::FnParam]) -> String {
-    let taken = |candidate: &str| params.iter().any(|param| param.name.as_str() == candidate);
+fn unshadowing_name(name: String, params: &[rust::FnParam], outer: &HashSet<&str>) -> String {
+    let taken = |candidate: &str| {
+        outer.contains(candidate) || params.iter().any(|param| param.name.as_str() == candidate)
+    };
     if !taken(&name) {
         return name;
     }
@@ -885,6 +887,13 @@ impl FunctionLowerer<'_, '_> {
                 self.dispatch_bindings.insert(*id);
             }
         }
+        let region_locals: HashSet<BindingId> = graph.locals.iter().map(|(id, ..)| *id).collect();
+        let outer_mentions = super::switch::mentions(statements.to_vec());
+        let outer_names: HashSet<&str> = outer_mentions
+            .iter()
+            .filter(|id| !region_locals.contains(id))
+            .filter_map(|id| self.tables.bindings.get(id).map(String::as_str))
+            .collect();
         let mut lowered = Vec::new();
         let mut storage_positions = HashMap::new();
         for (id, ir_ty, alignment) in graph.locals {
@@ -921,7 +930,8 @@ impl FunctionLowerer<'_, '_> {
                 }
                 None => ty.clone(),
             };
-            let storage = parameter_free_name(self.binding_name(id), &self.dispatch_params);
+            let storage =
+                unshadowing_name(self.binding_name(id), &self.dispatch_params, &outer_names);
             storage_positions.insert(id, lowered.len());
             lowered.push(Stmt::Let {
                 origin: if self.tables.bindings.contains_key(&id) {

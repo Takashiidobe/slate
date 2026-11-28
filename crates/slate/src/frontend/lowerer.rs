@@ -941,20 +941,32 @@ impl<'m> ModuleLowerer<'m> {
             .iter()
             .map(|global| bindings[&global.variable.id].clone())
             .collect();
+        let global_binding_names: HashSet<String> = bindings.values().cloned().collect();
         for function in &module.functions {
             let mut next = 0;
+            let mut counts: HashMap<String, usize> = HashMap::new();
             if let ir::Parameters::Prototype { fixed, .. } = &function.value.parameters {
                 for (index, parameter) in fixed.iter().enumerate() {
                     if function.value.body.is_none() {
                         bindings.insert(parameter.value.id, format!("arg{index}"));
                     } else if let Some(name) = parameter.value.name.as_deref() {
                         let name = local_binding_name(name, &mut next, &static_names);
+                        *counts.entry(name.clone()).or_default() += 1;
                         bindings.insert(parameter.value.id, name);
                     }
                 }
             }
             if let Some(body) = &function.value.body {
                 collect_statement_names(body, &mut bindings, &static_names, &mut next);
+                count_local_names(body, &bindings, &mut counts);
+                let repeated: HashSet<String> = counts
+                    .into_iter()
+                    .filter(|(name, count)| *count > 1 || global_binding_names.contains(name))
+                    .map(|(name, _)| name)
+                    .collect();
+                if !repeated.is_empty() {
+                    unshadow_hoisted_locals(body, &mut bindings, &repeated, &mut next);
+                }
             }
         }
         let borrowed_parameters = module

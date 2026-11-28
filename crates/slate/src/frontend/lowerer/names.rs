@@ -235,6 +235,101 @@ pub(super) fn collect_statement_names(
     }
 }
 
+fn nested_bodies(statement: &ir::Statement) -> Vec<&[slate_parser::ast::Span<ir::Statement>]> {
+    match statement {
+        ir::Statement::Block(body)
+        | ir::Statement::LabeledBlock { body, .. }
+        | ir::Statement::MacroExpansion { body, .. }
+        | ir::Statement::While { body, .. }
+        | ir::Statement::DoWhile { body, .. }
+        | ir::Statement::Switch { body, .. }
+        | ir::Statement::Label { body, .. }
+        | ir::Statement::Case { body, .. }
+        | ir::Statement::Default { body, .. } => vec![body],
+        ir::Statement::NestedFunction(nested) => {
+            nested.function.body.as_deref().into_iter().collect()
+        }
+        ir::Statement::OmpParallel(region) => vec![&region.body],
+        ir::Statement::For { init, body, .. } => vec![init, body],
+        ir::Statement::If {
+            then_body,
+            else_body,
+            ..
+        } => std::iter::once(&then_body[..])
+            .chain(else_body.as_deref())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+pub(super) fn count_local_names(
+    statements: &[slate_parser::ast::Span<ir::Statement>],
+    bindings: &HashMap<BindingId, String>,
+    counts: &mut HashMap<String, usize>,
+) {
+    for statement in statements {
+        if let ir::Statement::Let(variable) = &statement.value
+            && let Some(name) = bindings.get(&variable.id)
+        {
+            *counts.entry(name.clone()).or_default() += 1;
+        }
+        for body in nested_bodies(&statement.value) {
+            count_local_names(body, bindings, counts);
+        }
+    }
+}
+
+fn declared_locals(
+    statements: &[slate_parser::ast::Span<ir::Statement>],
+    declared: &mut HashSet<BindingId>,
+) {
+    for statement in statements {
+        if let ir::Statement::Let(variable) = &statement.value {
+            declared.insert(variable.id);
+        }
+        for body in nested_bodies(&statement.value) {
+            declared_locals(body, declared);
+        }
+    }
+}
+
+pub(super) fn unshadow_hoisted_locals(
+    statements: &[slate_parser::ast::Span<ir::Statement>],
+    bindings: &mut HashMap<BindingId, String>,
+    repeated: &HashSet<String>,
+    next: &mut u32,
+) {
+    for (index, statement) in statements.iter().enumerate() {
+        if let ir::Statement::Let(variable) = &statement.value
+            && bindings
+                .get(&variable.id)
+                .is_some_and(|name| repeated.contains(name))
+        {
+            let rest = &statements[index + 1..];
+            let later = super::switch::mentions(rest.to_vec());
+            let mut declared_later = HashSet::new();
+            declared_locals(rest, &mut declared_later);
+            let shadowed: HashSet<&str> = later
+                .iter()
+                .filter(|id| **id != variable.id && !declared_later.contains(*id))
+                .filter_map(|id| bindings.get(id).map(String::as_str))
+                .collect();
+            let name = &bindings[&variable.id];
+            if shadowed.contains(name.as_str()) {
+                let base = name.trim_start_matches("r#").to_owned();
+                let renamed = (0..)
+                    .map(|_| format!("{base}__{}", next_local(next)))
+                    .find(|candidate| !shadowed.contains(candidate.as_str()))
+                    .expect("unbounded range");
+                bindings.insert(variable.id, renamed);
+            }
+        }
+        for body in nested_bodies(&statement.value) {
+            unshadow_hoisted_locals(body, bindings, repeated, next);
+        }
+    }
+}
+
 fn file_ident(files: &Files, loc: slate_parser::ast::Loc) -> String {
     files
         .path(loc.file)
