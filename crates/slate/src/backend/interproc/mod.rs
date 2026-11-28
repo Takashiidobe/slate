@@ -54,7 +54,9 @@ pub(in crate::backend) fn run(programs: &mut [Program], exports: &Exports) -> Op
     let rust_bound = link::rust_bound(programs, &liftable, &types);
     let c_bound = link::rust_bound(programs, &c_abi, &types);
     timer.lap("pinned");
-    link::bind_calls(programs, &rust_bound, &c_bound, modules);
+    let bindings = link::bind_calls(programs, &rust_bound, &c_bound, modules);
+    timing::count("interproc", "rust_bound", rust_bound.len());
+    timing::count("interproc", "cross_unit_bindings", bindings);
     for program in programs.iter() {
         for_each_extern_fn(&program.items, &mut |decl| {
             let sliced = decl.params.iter().any(|param| {
@@ -155,6 +157,16 @@ pub(in crate::backend) fn fn_defs(programs: &[Program]) -> BTreeMap<FnKey, &FnDe
         collect_fn_defs_into(unit, &program.items, &mut out);
     }
     out
+}
+
+pub(in crate::backend) fn count_functions(programs: &[Program]) {
+    let defs = fn_defs(programs);
+    let no_mangle = defs
+        .values()
+        .filter(|f| f.attrs.contains(&Attr::NoMangle))
+        .count();
+    timing::count("interproc", "functions", defs.len());
+    timing::count("interproc", "no_mangle", no_mangle);
 }
 
 fn collect_fn_defs_into<'a>(unit: usize, items: &'a [Item], out: &mut BTreeMap<FnKey, &'a FnDef>) {

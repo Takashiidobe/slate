@@ -1,0 +1,975 @@
+{
+ "date": "2026-11-28",
+ "commit": "64ab50786",
+ "dirty": true,
+ "projects": {
+  "lua": {
+   "units": 34,
+   "export_dynamic": true,
+   "modes": {
+    "open": {
+     "flags": [
+      "--export-dynamic"
+     ],
+     "exit": 0,
+     "wall_s": 1.03,
+     "peak_rss_mb": 529,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/lua/open.stderr",
+     "timing_ms": {
+      "ir_pointer.join": 10.002,
+      "ir_pointer.summarize": 6.279
+     },
+     "counts": {
+      "interproc.functions": 1159,
+      "interproc.no_mangle": 362,
+      "ir_pointer.nodes": 4695
+     },
+     "slots": {
+      "parameter.lifted": 41,
+      "parameter.not_candidate": 831,
+      "parameter.raw": 1008,
+      "return.not_candidate": 68,
+      "return.raw": 89
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 34,
+       "option_mut": 4,
+       "ref": 2,
+       "c_str": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 34,
+       "Option": 4,
+       "&T": 2,
+       "&CStr": 1
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter exported": 611,
+      "parameter escape.non_candidate_callee": 479,
+      "parameter address_taken": 219,
+      "parameter unproven.macro_argument": 177,
+      "parameter unproven.raw_argument": 76,
+      "return exported": 62,
+      "parameter escape.store_field": 45,
+      "parameter escape.aliased_written_arguments": 35,
+      "return raw.return_no_parameter_lifetime": 33,
+      "parameter unproven.no_borrow": 30,
+      "parameter unproven.argument": 27,
+      "return raw.return_opaque": 25,
+      "parameter raw.moved": 23,
+      "parameter escape.library_call": 17,
+      "parameter raw.nullable_projection": 15
+     },
+     "shim": {
+      "slots": 885,
+      "would_lift": {
+       "parameter ref": 46,
+       "parameter mut": 29,
+       "parameter option_ref": 14,
+       "parameter option_mut": 5,
+       "parameter c_str": 2
+      },
+      "would_lift_total": 96,
+      "top_blockers": {
+       "parameter escape.non_candidate_callee": 254,
+       "parameter unproven.macro_argument": 135,
+       "parameter escape.store_field": 78,
+       "parameter escape.aliased_written_arguments": 63,
+       "parameter escape.store_memory": 46,
+       "parameter void_pointee": 41,
+       "return raw.return_no_parameter_lifetime": 24,
+       "parameter escape.opaque_call": 22,
+       "return raw.return_temporary": 19,
+       "parameter unproven.leaked_automatic": 15,
+       "return void_pointee": 14,
+       "parameter escape.pointer_to_integer": 11,
+       "parameter raw.opaque_value": 10,
+       "parameter shim.aliased_mut": 9,
+       "parameter raw.moved": 8
+      },
+      "caller_gained": 33,
+      "caller_lost": 0
+     }
+    },
+    "closed": {
+     "flags": [],
+     "exit": 0,
+     "wall_s": 1.01,
+     "peak_rss_mb": 528,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/lua/closed.stderr",
+     "timing_ms": {
+      "interproc.link": 4.596,
+      "interproc.pinned": 9.792,
+      "ir_pointer.join": 10.181,
+      "ir_pointer.summarize": 6.41
+     },
+     "counts": {
+      "interproc.cross_unit_bindings": 456,
+      "interproc.functions": 1159,
+      "interproc.no_mangle": 169,
+      "interproc.rust_bound": 193,
+      "ir_pointer.nodes": 4695
+     },
+     "slots": {
+      "parameter.lifted": 56,
+      "parameter.not_candidate": 231,
+      "parameter.raw": 1593,
+      "return.not_candidate": 8,
+      "return.raw": 149
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 40,
+       "option_mut": 6,
+       "ref": 6,
+       "c_str": 2,
+       "mut_slice": 1,
+       "option_ref": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 40,
+       "Option": 7,
+       "&T": 6,
+       "&CStr": 2,
+       "slice": 1
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter unproven.macro_argument": 400,
+      "parameter escape.non_candidate_callee": 283,
+      "parameter address_taken": 219,
+      "parameter escape.store_field": 164,
+      "parameter escape.aliased_written_arguments": 146,
+      "parameter escape.store_memory": 79,
+      "parameter unproven.raw_argument": 76,
+      "parameter unproven.no_borrow": 74,
+      "return raw.return_no_parameter_lifetime": 56,
+      "parameter unproven.argument": 51,
+      "parameter unproven.leaked_automatic": 46,
+      "parameter unproven.macro_call_site": 44,
+      "parameter escape.opaque_call": 39,
+      "parameter raw.moved": 31,
+      "return raw.return_temporary": 31
+     },
+     "shim": {
+      "slots": 225,
+      "would_lift": {
+       "parameter mut": 6,
+       "parameter ref": 4,
+       "parameter c_str": 1
+      },
+      "would_lift_total": 11,
+      "top_blockers": {
+       "parameter escape.non_candidate_callee": 154,
+       "parameter void_pointee": 21,
+       "parameter escape.store_field": 16,
+       "parameter escape.store_memory": 6,
+       "parameter escape.opaque_call": 4,
+       "parameter unproven.macro_argument": 3,
+       "parameter escape.aliased_written_arguments": 2,
+       "return void_pointee": 2,
+       "parameter escape.library_call": 2,
+       "return raw.return_moved": 1,
+       "return raw.return_no_parameter_lifetime": 1,
+       "return raw.return_opaque": 1,
+       "return raw.return_temporary": 1
+      },
+      "caller_gained": 0,
+      "caller_lost": 0
+     }
+    }
+   }
+  },
+  "redis": {
+   "units": 120,
+   "export_dynamic": true,
+   "modes": {
+    "open": {
+     "flags": [
+      "--export-dynamic"
+     ],
+     "exit": 0,
+     "wall_s": 5.89,
+     "peak_rss_mb": 1325,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/redis/open.stderr",
+     "timing_ms": {
+      "ir_pointer.join": 182.687,
+      "ir_pointer.summarize": 17.46
+     },
+     "counts": {
+      "interproc.functions": 5698,
+      "interproc.no_mangle": 4107,
+      "ir_pointer.nodes": 24215
+     },
+     "slots": {
+      "parameter.lifted": 116,
+      "parameter.not_candidate": 6173,
+      "parameter.raw": 1526,
+      "return.not_candidate": 809,
+      "return.raw": 194
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 93,
+       "option_mut": 8,
+       "mut_slice": 5,
+       "slice": 4,
+       "ref": 3,
+       "c_str": 2,
+       "slice_length": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 93,
+       "slice": 10,
+       "Option": 8,
+       "&T": 3,
+       "&CStr": 2
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter exported": 4275,
+      "parameter address_taken": 1895,
+      "return exported": 647,
+      "parameter escape.non_candidate_callee": 380,
+      "parameter unproven.raw_argument": 270,
+      "parameter escape.opaque_call": 170,
+      "parameter unproven.macro_argument": 170,
+      "return address_taken": 162,
+      "parameter void_pointee": 132,
+      "parameter unproven.argument": 116,
+      "return raw.return_no_parameter_lifetime": 69,
+      "parameter escape.store_field": 66,
+      "parameter raw.nullable_projection": 36,
+      "return raw.return_opaque": 35,
+      "return void_pointee": 27
+     },
+     "shim": {
+      "slots": 6916,
+      "would_lift": {
+       "parameter ref": 653,
+       "parameter mut": 367,
+       "parameter option_ref": 310,
+       "parameter option_mut": 192,
+       "parameter c_str": 90,
+       "parameter slice_length": 14,
+       "parameter option_slice_length": 8
+      },
+      "would_lift_total": 1634,
+      "top_blockers": {
+       "parameter escape.opaque_call": 665,
+       "parameter void_pointee": 586,
+       "parameter escape.non_candidate_callee": 483,
+       "parameter unproven.macro_argument": 452,
+       "parameter shim.aliased_mut": 399,
+       "parameter escape.store_field": 387,
+       "parameter shim.unbounded_many": 350,
+       "return raw.return_no_parameter_lifetime": 346,
+       "parameter escape.address_of_pointer": 242,
+       "return raw.return_temporary": 192,
+       "parameter escape.store_memory": 175,
+       "parameter escape.aliased_written_arguments": 127,
+       "parameter raw.nullable_projection": 118,
+       "return raw.return_opaque": 114,
+       "return void_pointee": 100
+      },
+      "caller_gained": 115,
+      "caller_lost": 0
+     }
+    },
+    "closed": {
+     "flags": [],
+     "exit": 0,
+     "wall_s": 6.3,
+     "peak_rss_mb": 1292,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/redis/closed.stderr",
+     "timing_ms": {
+      "interproc.link": 47.872,
+      "interproc.pinned": 94.082,
+      "ir_pointer.join": 172.036,
+      "ir_pointer.summarize": 17.862
+     },
+     "counts": {
+      "interproc.cross_unit_bindings": 5258,
+      "interproc.functions": 5698,
+      "interproc.no_mangle": 1029,
+      "interproc.rust_bound": 3078,
+      "ir_pointer.nodes": 24215
+     },
+     "slots": {
+      "parameter.lifted": 575,
+      "parameter.not_candidate": 1985,
+      "parameter.raw": 5255,
+      "return.not_candidate": 165,
+      "return.raw": 838
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 360,
+       "option_mut": 80,
+       "ref": 73,
+       "slice": 26,
+       "mut_slice": 19,
+       "c_str": 10,
+       "option_ref": 6,
+       "slice_length": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 360,
+       "Option": 86,
+       "&T": 73,
+       "slice": 46,
+       "&CStr": 10
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter address_taken": 1895,
+      "parameter unproven.raw_argument": 775,
+      "parameter escape.opaque_call": 695,
+      "parameter unproven.argument": 670,
+      "parameter escape.non_candidate_callee": 522,
+      "parameter unproven.macro_argument": 493,
+      "parameter escape.store_field": 381,
+      "return raw.return_no_parameter_lifetime": 375,
+      "parameter void_pointee": 341,
+      "return raw.return_temporary": 171,
+      "parameter raw.nullable_projection": 167,
+      "return address_taken": 162,
+      "parameter escape.store_memory": 159,
+      "parameter unproven.no_borrow": 146,
+      "parameter escape.aliased_written_arguments": 144
+     },
+     "shim": {
+      "slots": 2084,
+      "would_lift": {
+       "parameter ref": 288,
+       "parameter mut": 139,
+       "parameter c_str": 47,
+       "parameter option_mut": 7,
+       "parameter option_ref": 6,
+       "parameter slice_length": 4
+      },
+      "would_lift_total": 491,
+      "top_blockers": {
+       "parameter void_pointee": 377,
+       "parameter escape.non_candidate_callee": 199,
+       "parameter unproven.macro_argument": 193,
+       "parameter escape.opaque_call": 157,
+       "parameter escape.address_of_pointer": 129,
+       "parameter shim.aliased_mut": 114,
+       "parameter escape.store_field": 96,
+       "parameter shim.unbounded_many": 89,
+       "return raw.return_temporary": 46,
+       "return void_pointee": 45,
+       "return raw.return_no_parameter_lifetime": 40,
+       "return raw.return_opaque": 22,
+       "parameter escape.aliased_written_arguments": 17,
+       "parameter escape.store_memory": 16,
+       "parameter escape.pointer_to_integer": 15
+      },
+      "caller_gained": 94,
+      "caller_lost": 0
+     }
+    }
+   }
+  },
+  "jq": {
+   "units": 22,
+   "export_dynamic": false,
+   "modes": {
+    "closed": {
+     "flags": [],
+     "exit": 0,
+     "wall_s": 0.71,
+     "peak_rss_mb": 542,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/jq/closed.stderr",
+     "timing_ms": {
+      "interproc.link": 4.191,
+      "interproc.pinned": 7.263,
+      "ir_pointer.join": 8.303,
+      "ir_pointer.summarize": 2.856
+     },
+     "counts": {
+      "interproc.cross_unit_bindings": 582,
+      "interproc.functions": 814,
+      "interproc.no_mangle": 16,
+      "interproc.rust_bound": 358,
+      "ir_pointer.nodes": 2875
+     },
+     "slots": {
+      "parameter.lifted": 116,
+      "parameter.not_candidate": 219,
+      "parameter.raw": 573,
+      "return.not_candidate": 4,
+      "return.raw": 160
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 86,
+       "ref": 16,
+       "option_mut": 8,
+       "slice": 4,
+       "c_str": 1,
+       "mut_slice_length": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 86,
+       "&T": 16,
+       "Option": 8,
+       "slice": 4,
+       "&CStr": 1,
+       "mut_slice_length": 1
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter address_taken": 156,
+      "parameter escape.aliased_written_arguments": 111,
+      "return raw.return_no_parameter_lifetime": 93,
+      "parameter unproven.macro_argument": 69,
+      "parameter unproven.argument": 61,
+      "parameter void_pointee": 58,
+      "parameter abi_pass": 57,
+      "parameter raw.nullable_projection": 49,
+      "parameter escape.non_candidate_callee": 43,
+      "parameter unproven.raw_argument": 39,
+      "parameter unproven.macro_call_site": 27,
+      "return raw.return_opaque": 26,
+      "parameter raw.moved": 20,
+      "parameter escape.store_field": 19,
+      "parameter escape.library_call": 17
+     },
+     "shim": {
+      "slots": 217,
+      "would_lift": {
+       "parameter ref": 134,
+       "parameter option_ref": 9,
+       "parameter mut": 8,
+       "parameter option_mut": 3,
+       "parameter c_str": 1,
+       "parameter slice_length": 1
+      },
+      "would_lift_total": 156,
+      "top_blockers": {
+       "parameter escape.opaque_call": 17,
+       "parameter void_pointee": 15,
+       "parameter raw.nullable_projection": 7,
+       "parameter escape.non_candidate_callee": 7,
+       "parameter escape.store_field": 5,
+       "parameter string_not_c_str": 2,
+       "parameter escape.library_call": 2,
+       "parameter shim.unbounded_many": 2,
+       "return raw.return_lifetime_rejected": 1,
+       "return raw.return_moved": 1,
+       "return raw.return_temporary": 1,
+       "return void_pointee": 1
+      },
+      "caller_gained": 6,
+      "caller_lost": 0
+     }
+    }
+   }
+  },
+  "quickjs": {
+   "units": 8,
+   "export_dynamic": true,
+   "modes": {
+    "open": {
+     "flags": [
+      "--export-dynamic"
+     ],
+     "exit": 0,
+     "wall_s": 283.52,
+     "peak_rss_mb": 1907,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/quickjs/open.stderr",
+     "timing_ms": {
+      "ir_pointer.join": 44.044,
+      "ir_pointer.summarize": 6.732
+     },
+     "counts": {
+      "interproc.functions": 2037,
+      "interproc.no_mangle": 274,
+      "ir_pointer.nodes": 7197
+     },
+     "slots": {
+      "parameter.lifted": 158,
+      "parameter.not_candidate": 1427,
+      "parameter.raw": 1586,
+      "return.not_candidate": 45,
+      "return.raw": 111
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 111,
+       "slice": 16,
+       "ref": 15,
+       "mut_slice": 7,
+       "option_mut": 6,
+       "c_str": 1,
+       "option_ref": 1,
+       "option_slice": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 111,
+       "slice": 23,
+       "&T": 15,
+       "Option": 8,
+       "&CStr": 1
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter address_taken": 1005,
+      "parameter escape.non_candidate_callee": 635,
+      "parameter exported": 400,
+      "parameter unproven.raw_argument": 289,
+      "parameter unproven.argument": 110,
+      "parameter escape.aliased_written_arguments": 110,
+      "parameter unproven.no_borrow": 78,
+      "parameter escape.opaque_call": 67,
+      "parameter escape.store_field": 62,
+      "parameter raw.nullable_projection": 55,
+      "return raw.return_no_parameter_lifetime": 55,
+      "parameter unproven.macro_argument": 49,
+      "return exported": 31,
+      "return raw.return_temporary": 27,
+      "parameter variadic": 21
+     },
+     "shim": {
+      "slots": 1438,
+      "would_lift": {
+       "parameter ref": 130,
+       "parameter mut": 36,
+       "parameter option_ref": 27,
+       "parameter option_mut": 22,
+       "parameter c_str": 2,
+       "parameter slice_length": 1
+      },
+      "would_lift_total": 218,
+      "top_blockers": {
+       "parameter escape.non_candidate_callee": 424,
+       "parameter shim.unbounded_many": 286,
+       "parameter void_pointee": 147,
+       "parameter escape.opaque_call": 122,
+       "parameter escape.store_field": 59,
+       "parameter escape.aliased_written_arguments": 27,
+       "return void_pointee": 23,
+       "parameter unproven.macro_argument": 21,
+       "parameter escape.address_of_pointer": 20,
+       "parameter shim.aliased_mut": 18,
+       "parameter raw.nullable_projection": 12,
+       "return raw.return_no_parameter_lifetime": 12,
+       "parameter unproven.leaked_automatic": 11,
+       "parameter shared_write": 9,
+       "parameter string_not_c_str": 6
+      },
+      "caller_gained": 32,
+      "caller_lost": 0
+     }
+    },
+    "closed": {
+     "flags": [],
+     "exit": 0,
+     "wall_s": 292.28,
+     "peak_rss_mb": 1893,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/quickjs/closed.stderr",
+     "timing_ms": {
+      "interproc.link": 20.167,
+      "interproc.pinned": 22.983,
+      "ir_pointer.join": 42.362,
+      "ir_pointer.summarize": 6.826
+     },
+     "counts": {
+      "interproc.cross_unit_bindings": 198,
+      "interproc.functions": 2037,
+      "interproc.no_mangle": 13,
+      "interproc.rust_bound": 261,
+      "ir_pointer.nodes": 7197
+     },
+     "slots": {
+      "parameter.lifted": 185,
+      "parameter.not_candidate": 1216,
+      "parameter.raw": 1770,
+      "return.not_candidate": 21,
+      "return.raw": 135
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 126,
+       "ref": 20,
+       "slice": 16,
+       "mut_slice": 10,
+       "option_mut": 7,
+       "c_str": 2,
+       "slice_length": 2,
+       "option_ref": 1,
+       "option_slice": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 126,
+       "slice": 28,
+       "&T": 20,
+       "Option": 9,
+       "&CStr": 2
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter address_taken": 1005,
+      "parameter escape.non_candidate_callee": 537,
+      "parameter unproven.raw_argument": 326,
+      "parameter abi_pass": 183,
+      "parameter escape.aliased_written_arguments": 178,
+      "parameter unproven.argument": 136,
+      "parameter escape.opaque_call": 98,
+      "parameter raw.nullable_projection": 84,
+      "parameter unproven.no_borrow": 83,
+      "parameter escape.store_field": 73,
+      "return raw.return_no_parameter_lifetime": 65,
+      "parameter unproven.macro_argument": 51,
+      "parameter void_pointee": 44,
+      "return raw.return_temporary": 29,
+      "parameter unproven.leaked_automatic": 29
+     },
+     "shim": {
+      "slots": 1203,
+      "would_lift": {
+       "parameter ref": 117,
+       "parameter mut": 17,
+       "parameter option_ref": 17,
+       "parameter option_mut": 2,
+       "parameter slice_length": 1
+      },
+      "would_lift_total": 154,
+      "top_blockers": {
+       "parameter escape.non_candidate_callee": 405,
+       "parameter shim.unbounded_many": 270,
+       "parameter void_pointee": 124,
+       "parameter escape.opaque_call": 117,
+       "parameter escape.store_field": 39,
+       "parameter unproven.macro_argument": 19,
+       "parameter escape.aliased_written_arguments": 17,
+       "parameter shim.aliased_mut": 17,
+       "return void_pointee": 15,
+       "parameter escape.address_of_pointer": 8,
+       "parameter unproven.leaked_automatic": 5,
+       "parameter raw.nullable_projection": 2,
+       "parameter escape.aggregate": 2,
+       "parameter escape.library_call": 2,
+       "return raw.return_opaque": 2
+      },
+      "caller_gained": 28,
+      "caller_lost": 0
+     }
+    }
+   }
+  },
+  "curl": {
+   "units": 196,
+   "export_dynamic": false,
+   "modes": {
+    "closed": {
+     "flags": [
+      "--crate-type",
+      "staticlib,cdylib"
+     ],
+     "exit": 0,
+     "wall_s": 7.15,
+     "peak_rss_mb": 1150,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/curl/closed.stderr",
+     "timing_ms": {
+      "ir_pointer.join": 20.986,
+      "ir_pointer.summarize": 10.155
+     },
+     "counts": {
+      "interproc.functions": 2945,
+      "interproc.no_mangle": 1070,
+      "ir_pointer.nodes": 10981
+     },
+     "slots": {
+      "parameter.lifted": 194,
+      "parameter.not_candidate": 2953,
+      "parameter.raw": 2680,
+      "return.not_candidate": 132,
+      "return.raw": 96
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 186,
+       "ref": 6,
+       "mut_slice": 1,
+       "option_mut": 1
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 186,
+       "&T": 6,
+       "slice": 1,
+       "Option": 1
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter exported": 1756,
+      "parameter escape.non_candidate_callee": 1290,
+      "parameter address_taken": 1192,
+      "parameter unproven.raw_argument": 360,
+      "parameter escape.opaque_call": 329,
+      "parameter raw.nullable_projection": 170,
+      "parameter unproven.macro_argument": 120,
+      "return exported": 115,
+      "parameter unproven.argument": 86,
+      "parameter unproven.no_borrow": 52,
+      "return raw.return_no_parameter_lifetime": 47,
+      "parameter raw.moved": 42,
+      "parameter escape.store_field": 37,
+      "parameter escape.aliased_written_arguments": 36,
+      "parameter void_pointee": 33
+     },
+     "shim": {
+      "slots": 3027,
+      "would_lift": {
+       "parameter ref": 432,
+       "parameter mut": 206,
+       "parameter option_ref": 90,
+       "parameter option_mut": 61
+      },
+      "would_lift_total": 789,
+      "top_blockers": {
+       "parameter escape.opaque_call": 672,
+       "parameter escape.non_candidate_callee": 370,
+       "parameter void_pointee": 292,
+       "parameter shim.aliased_mut": 190,
+       "parameter raw.nullable_projection": 107,
+       "parameter escape.store_field": 96,
+       "parameter unproven.macro_argument": 88,
+       "parameter escape.aliased_written_arguments": 49,
+       "return raw.return_opaque": 48,
+       "parameter unproven.leaked_automatic": 43,
+       "parameter shim.unbounded_many": 41,
+       "parameter raw.moved": 35,
+       "return raw.return_no_parameter_lifetime": 34,
+       "parameter escape.pointer_to_integer": 33,
+       "parameter escape.store_memory": 30
+      },
+      "caller_gained": 144,
+      "caller_lost": 0
+     }
+    }
+   }
+  },
+  "nginx": {
+   "units": 129,
+   "export_dynamic": true,
+   "modes": {
+    "open": {
+     "flags": [
+      "--export-dynamic"
+     ],
+     "exit": 0,
+     "wall_s": 4.84,
+     "peak_rss_mb": 871,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/nginx/open.stderr",
+     "timing_ms": {
+      "ir_pointer.join": 20.221,
+      "ir_pointer.summarize": 11.364
+     },
+     "counts": {
+      "interproc.functions": 1634,
+      "interproc.no_mangle": 516,
+      "ir_pointer.nodes": 9374
+     },
+     "slots": {
+      "parameter.lifted": 28,
+      "parameter.not_candidate": 2076,
+      "parameter.raw": 921,
+      "return.not_candidate": 350,
+      "return.raw": 81
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 16,
+       "ref": 9,
+       "option_ref": 3
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 16,
+       "&T": 9,
+       "Option": 3
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter address_taken": 1397,
+      "parameter exported": 678,
+      "parameter escape.non_candidate_callee": 253,
+      "return address_taken": 245,
+      "parameter unproven.raw_argument": 204,
+      "return exported": 105,
+      "parameter escape.store_field": 99,
+      "parameter unproven.macro_argument": 92,
+      "parameter unproven.argument": 68,
+      "parameter escape.opaque_call": 58,
+      "return raw.return_no_parameter_lifetime": 52,
+      "parameter raw.moved": 36,
+      "parameter escape.aliased_written_arguments": 25,
+      "parameter raw.nullable_projection": 19,
+      "return raw.return_opaque": 18
+     },
+     "shim": {
+      "slots": 2409,
+      "would_lift": {
+       "parameter ref": 517,
+       "parameter mut": 121,
+       "parameter option_ref": 18,
+       "parameter option_mut": 11,
+       "parameter c_str": 1
+      },
+      "would_lift_total": 668,
+      "top_blockers": {
+       "parameter void_pointee": 327,
+       "parameter escape.opaque_call": 201,
+       "parameter escape.non_candidate_callee": 174,
+       "return raw.return_opaque": 173,
+       "parameter escape.store_field": 164,
+       "parameter unproven.macro_argument": 129,
+       "parameter shim.aliased_mut": 106,
+       "return raw.return_no_parameter_lifetime": 72,
+       "return void_pointee": 70,
+       "parameter shim.unbounded_many": 68,
+       "parameter raw.moved": 53,
+       "parameter raw.opaque_value": 31,
+       "return raw.return_temporary": 29,
+       "parameter raw.nullable_projection": 28,
+       "parameter escape.store_memory": 28
+      },
+      "caller_gained": 62,
+      "caller_lost": 0
+     }
+    },
+    "closed": {
+     "flags": [],
+     "exit": 0,
+     "wall_s": 5.14,
+     "peak_rss_mb": 891,
+     "stderr": "/home/takashi/Projects/slate/target/lift-coverage/nginx/closed.stderr",
+     "timing_ms": {
+      "interproc.link": 31.955,
+      "interproc.pinned": 71.621,
+      "ir_pointer.join": 19.17,
+      "ir_pointer.summarize": 9.041
+     },
+     "counts": {
+      "interproc.cross_unit_bindings": 1549,
+      "interproc.functions": 1634,
+      "interproc.no_mangle": 118,
+      "interproc.rust_bound": 398,
+      "ir_pointer.nodes": 9374
+     },
+     "slots": {
+      "parameter.lifted": 113,
+      "parameter.not_candidate": 1411,
+      "parameter.raw": 1501,
+      "return.not_candidate": 248,
+      "return.raw": 183
+     },
+     "lifted": {
+      "parameter": {
+       "mut": 59,
+       "ref": 36,
+       "mut_slice": 5,
+       "option_ref": 5,
+       "slice": 5,
+       "option_mut": 3
+      },
+      "return": {}
+     },
+     "lifted_by_kind": {
+      "parameter": {
+       "&mut T": 59,
+       "&T": 36,
+       "slice": 10,
+       "Option": 8
+      },
+      "return": {}
+     },
+     "top_not_lifted": {
+      "parameter address_taken": 1397,
+      "return address_taken": 245,
+      "parameter unproven.raw_argument": 219,
+      "parameter unproven.argument": 208,
+      "parameter escape.store_field": 208,
+      "parameter unproven.macro_argument": 184,
+      "parameter escape.opaque_call": 137,
+      "parameter escape.non_candidate_callee": 132,
+      "return raw.return_no_parameter_lifetime": 93,
+      "parameter raw.moved": 84,
+      "parameter escape.aliased_written_arguments": 67,
+      "parameter raw.nullable_projection": 49,
+      "parameter unproven.leaked_automatic": 47,
+      "parameter void_pointee": 44,
+      "return raw.return_opaque": 36
+     },
+     "shim": {
+      "slots": 1642,
+      "would_lift": {
+       "parameter ref": 431,
+       "parameter mut": 83
+      },
+      "would_lift_total": 514,
+      "top_blockers": {
+       "parameter void_pointee": 290,
+       "return raw.return_opaque": 155,
+       "parameter escape.opaque_call": 139,
+       "parameter escape.non_candidate_callee": 111,
+       "parameter escape.store_field": 109,
+       "parameter shim.aliased_mut": 79,
+       "parameter unproven.macro_argument": 65,
+       "return void_pointee": 48,
+       "return raw.return_no_parameter_lifetime": 31,
+       "parameter shim.unbounded_many": 25,
+       "parameter escape.store_memory": 24,
+       "parameter raw.opaque_value": 17,
+       "return raw.return_temporary": 11,
+       "parameter raw.moved": 5,
+       "parameter shared_write": 5
+      },
+      "caller_gained": 16,
+      "caller_lost": 0
+     }
+    }
+   }
+  }
+ }
+}

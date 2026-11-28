@@ -38,7 +38,9 @@ pub fn apply_with_target(
 }
 
 pub fn apply_interprocedural(programs: &mut [Program], exports: &Exports) -> Option<Program> {
-    interproc::run(programs, exports)
+    let hoisted = interproc::run(programs, exports);
+    interproc::count_functions(programs);
+    hoisted
 }
 
 pub fn keep_first_comdats(programs: &mut [Program]) {

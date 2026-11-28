@@ -3111,7 +3111,13 @@ impl FunctionLowerer<'_, '_> {
                 kind: ir::ConversionKind::Widen | ir::ConversionKind::Truncate,
                 operand: inner,
                 ..
-            } if plain(&inner.ty) && plain(&operand.ty) && plain(&value.ty) => inner,
+            } if plain(&inner.ty)
+                && plain(&operand.ty)
+                && plain(&value.ty)
+                && !self.tables.macro_values.contains_key(&operand.node.id) =>
+            {
+                inner
+            }
             _ => operand,
         }
     }

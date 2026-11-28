@@ -51,9 +51,9 @@ pub(in crate::backend) fn bind_calls(
     rust_bound: &BTreeSet<FnKey>,
     c_bound: &BTreeSet<FnKey>,
     modules: &[Path],
-) {
+) -> usize {
     if rust_bound.is_empty() && c_bound.is_empty() {
-        return;
+        return 0;
     }
     let by_name: BTreeMap<&str, &FnKey> = rust_bound
         .iter()
@@ -66,6 +66,7 @@ pub(in crate::backend) fn bind_calls(
         .map(|(key, _)| key)
         .collect();
     let mut imported = BTreeSet::new();
+    let mut bindings = 0;
     for (unit, program) in programs.iter_mut().enumerate() {
         let mut uses = BTreeSet::new();
         program.items.retain_mut(|item| {
@@ -100,6 +101,7 @@ pub(in crate::backend) fn bind_calls(
             .map(|key| key.name.as_str())
             .collect();
         clear_safe_calls(&mut program.items, &safe_names);
+        bindings += uses.len();
         imported.extend(uses);
     }
     for (unit, program) in programs.iter_mut().enumerate() {
@@ -117,6 +119,7 @@ pub(in crate::backend) fn bind_calls(
             }
         }
     }
+    bindings
 }
 
 fn clear_safe_calls(items: &mut [Item], safe_names: &BTreeSet<&str>) {

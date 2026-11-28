@@ -74,3 +74,29 @@ python3 tools/benchmark/interproc_scaling.py --shapes "" --sqlite
   [After their deletion](results/interproc-scaling-2026-11-21.json): IR-only,
   N=800 wall time unchanged from the IR default; the Rust-side interproc phases
   (2.4-18 ms at N=800) are gone.
+
+# Corpus lift coverage
+
+Runs `translate-project` on corpus projects with `SLATE_INTERPROC_TIMING=1` and
+`SLATE_LIFT_REASONS=1` and reports how many pointer params lift, by kind, and why
+the rest stay raw.
+
+```bash
+python3 tools/benchmark/lift_coverage.py
+python3 tools/benchmark/lift_coverage.py lua redis --json target/lua-redis.json \
+  --compare tools/benchmark/results/lift-coverage-2026-11-28.json
+```
+
+- Default projects: lua, redis, jq, quickjs, curl, nginx. Each needs
+  `target/corpus/<p>/clang/compile_commands.json`, which
+  `tools/corpus/e2e.py <p> --until native` writes.
+- `open` is the e2e.py translation (`--export-dynamic` when the native link
+  uses `-rdynamic`); `closed` drops it. Library projects (curl) and projects
+  without `-rdynamic` (jq) have only `closed`.
+- Lift counts come from the `lift-reason` counter, not from the Rust output.
+  `functions`, `no_mangle` and `cross-unit bindings` (the `use
+  crate::__slate_unit_*` imports that `bind_calls` adds) are `interproc-count`
+  lines from the link step.
+- `--compare` adds count deltas against an earlier report; `--report-only`
+  prints `--json` without translating.
+- [Baseline](results/lift-coverage-2026-11-28.json).

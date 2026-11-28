@@ -6,6 +6,12 @@ fn enabled() -> bool {
     *ENABLED.get_or_init(|| std::env::var_os("SLATE_INTERPROC_TIMING").is_some())
 }
 
+pub(in crate::backend) fn count(pass: &str, name: &str, value: usize) {
+    if enabled() {
+        eprintln!("interproc-count pass={pass} name={name} value={value}");
+    }
+}
+
 pub(in crate::backend) struct PhaseTimer {
     pass: &'static str,
     last: Option<Instant>,

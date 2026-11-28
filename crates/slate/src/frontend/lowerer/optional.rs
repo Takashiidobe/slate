@@ -366,9 +366,23 @@ impl FunctionLowerer<'_, '_> {
             )]
             _ => false,
         };
-        [peel_pointer_casts(pointer), pointer]
+        [self.peel_pointer_casts_outside_macros(pointer), pointer]
             .into_iter()
             .find(|value| object_pointer(value))
+    }
+
+    fn peel_pointer_casts_outside_macros<'v>(&self, mut value: &'v ir::Value) -> &'v ir::Value {
+        while !self.tables.macro_values.contains_key(&value.node.id)
+            && let ValueKind::Copy { operand, .. }
+            | ValueKind::Convert {
+                kind: ir::ConversionKind::PointerCast,
+                operand,
+                ..
+            } = &value.node.value
+        {
+            value = operand;
+        }
+        value
     }
 
     pub(super) fn lower_null_check(&mut self, equal: bool, pointer: &ir::Value) -> Result<Expr> {
