@@ -307,7 +307,7 @@ pub fn translate_units(
     explicit_docs_only: bool,
     liftable_root: Option<&str>,
     sections: Sections,
-    named_c_types: bool,
+    for_merge: bool,
     symbol_owners: &SymbolOwners,
 ) -> Result<Translated, String> {
     let modules: Vec<_> = units
@@ -324,29 +324,41 @@ pub fn translate_units(
         odr_symbols: symbol_owners.symbols.clone(),
         ..lowerer::LowerOptions::default()
     };
-    let program = slate_analysis::Program::new(
-        modules
-            .iter()
-            .zip(units)
-            .map(|(module, unit)| (&**module, &unit.files)),
-        |module, function| lowerer::exports_symbol(&boundary, module, function),
-        liftable_root.is_some(),
-    );
-    let facts = slate_analysis::analyze(&program);
+    let sources: Vec<_> = modules
+        .iter()
+        .zip(units)
+        .map(|(module, unit)| (&**module, &unit.files))
+        .collect();
+    let scope = if for_merge { 1 } else { units.len().max(1) };
+    let analyzed: Vec<_> = sources
+        .chunks(scope)
+        .map(|sources| {
+            let program = slate_analysis::Program::new(
+                sources.iter().copied(),
+                |module, function| lowerer::exports_symbol(&boundary, module, function),
+                liftable_root.is_some(),
+            );
+            let facts = slate_analysis::analyze(&program);
+            (program, facts)
+        })
+        .collect();
+    let unit_facts = analyzed
+        .iter()
+        .flat_map(|(program, facts)| program.units().map(|(unit_id, _)| facts.unit(unit_id)));
     let jobs: Vec<_> = units
         .iter()
         .zip(&modules)
-        .zip(program.units())
-        .map(|((unit, module), (unit_id, _))| {
+        .zip(unit_facts)
+        .map(|((unit, module), unit_facts)| {
             let options = lowerer::LowerOptions {
                 export_symbols: true,
                 explicit_docs_only,
                 imported_commons: imported.remove(&unit.stem).unwrap_or_default(),
                 unit: unit.stem.clone(),
-                named_c_types,
+                named_c_types: for_merge,
                 odr_symbols: symbol_owners.symbols.clone(),
             };
-            (unit, module, options, facts.unit(unit_id))
+            (unit, module, options, unit_facts)
         })
         .collect();
     let results: Vec<Result<_, String>> = jobs
