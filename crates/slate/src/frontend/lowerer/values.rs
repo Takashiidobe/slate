@@ -2902,6 +2902,7 @@ impl FunctionLowerer<'_, '_> {
             && !tables.is_union(ty)
             && !tables.has_bit_fields(ty)
             && !tables.has_padding(ty)
+            && (!tables.named_c_types || tables.padding_is_portable(ty))
             && fields
                 .iter()
                 .enumerate()

@@ -1,6 +1,14 @@
 use super::*;
-use slate_parser::sema::ctype::{CTypeKind, CTypes, IntRank, QualType};
+use slate_parser::sema::ctype::{CTypeKind, CTypes, FloatKind, IntRank, QualType};
 use slate_parser::target_info::{Endian, TargetEnvironment, TargetFamily, TargetOs};
+
+#[derive(PartialEq, Eq)]
+enum LayoutClass {
+    Fixed,
+    EightBytes,
+    Pointer(ir::PointerSpace),
+    Named(&'static str),
+}
 
 pub(super) const BIT_UNIT_MODULE: &str = "__slate_bits";
 
@@ -171,6 +179,74 @@ impl<'m> Tables<'m> {
             }
             None => self.has_padding_bytes(ty),
         }
+    }
+
+    pub(super) fn padding_is_portable(&self, ty: &ir::Type) -> bool {
+        let mut classes = Vec::new();
+        self.collect_layout_classes(ty, None, &mut classes)
+            .is_some()
+            && classes.windows(2).all(|pair| pair[0] == pair[1])
+    }
+
+    fn collect_layout_classes(
+        &self,
+        ty: &ir::Type,
+        c: Option<QualType>,
+        classes: &mut Vec<LayoutClass>,
+    ) -> Option<()> {
+        let types = &self.c_types.types;
+        let resolved = self.resolve_type(ty);
+        if let Some(fields) = self.record_fields(resolved) {
+            let ir::Type::Defined(id) = resolved else {
+                return None;
+            };
+            if self.types.get(id)?.provenance.system_header.is_some()
+                || self.is_union(resolved)
+                || self.has_bit_fields(resolved)
+            {
+                return None;
+            }
+            return fields.iter().try_for_each(|field| {
+                let c = self.c_types.nodes.get(&field.id).copied();
+                self.collect_layout_classes(&field.ty, c, classes)
+            });
+        }
+        let c = c?;
+        let shape = types.kind(types.desugar(c).ty);
+        if let ir::Type::Array { element, .. } = resolved {
+            let CTypeKind::Array {
+                element: c_element, ..
+            } = shape
+            else {
+                return None;
+            };
+            return self.collect_layout_classes(element, Some(*c_element), classes);
+        }
+        if let CTypeKind::Pointer(_, space) = shape {
+            classes.push(LayoutClass::Pointer(*space));
+            return Some(());
+        }
+        let scalar = matches!(
+            resolved,
+            ir::Type::Bool
+                | ir::Type::Numeric(
+                    ir::NumericType::Integer {
+                        bit_precise: false,
+                        ..
+                    } | ir::NumericType::Float(_)
+                )
+        );
+        if !scalar || matches!(shape, CTypeKind::Float(FloatKind::LongDouble)) {
+            return None;
+        }
+        let name = known_c_name(types, c, &self.target.triple).filter(|name| *name != "c_char");
+        classes.push(match (name, self.storage_of(resolved)?.0) {
+            (Some(name), _) => LayoutClass::Named(name),
+            (None, 1 | 2 | 4) => LayoutClass::Fixed,
+            (None, 8) => LayoutClass::EightBytes,
+            (None, _) => return None,
+        });
+        Some(())
     }
 
     pub(super) fn union_field_fills_every_byte(&self, ty: &ir::Type, index: usize) -> bool {

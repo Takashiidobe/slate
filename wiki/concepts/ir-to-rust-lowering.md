@@ -44,6 +44,12 @@
 - Record size, alignment, offsets, and pointer strides must match the C layout.
 - Aggregate initialization must account for zero-length flexible fields even
   though C does not provide initializers for them.
+- A partial initializer uses `S { f: x, ..zeroed() }` only when no padding byte
+  can be lost. A padded record keeps the zeroed temp, for automatic objects too:
+  clang and gcc zero that padding, and the literal copies only fields. The temp
+  does not preserve padding in a scalar-pair record such as `{i32, i64}`
+  (slate-yar4.84). `--merge` also requires `padding_is_portable`, so every target
+  picks the same form.
 - Static address constants may use recursively constant arithmetic for pointer
   offsets and indices; aggregate members follow the same rule.
 - Explicit function addresses and function decay share lowering and ABI
