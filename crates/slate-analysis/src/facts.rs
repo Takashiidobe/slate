@@ -5,6 +5,7 @@ use crate::counted_loops::{self, CountedLoop};
 use crate::def_use::{BindingMutability, DefUse};
 use crate::guarded_heap::{self, GuardedHeap, GuardedHeapStatement, HeapElement};
 use crate::identity::{FunctionIdentity, identify};
+use crate::implicit_return;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
@@ -20,6 +21,8 @@ pub struct BindingFacts {
     pub array_alias: Option<ArrayAlias>,
     pub c_string_array: bool,
     pub mutability: Option<BindingMutability>,
+    pub unreachable_end: bool,
+    pub unread_capture: bool,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -241,6 +244,16 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             .map(|ty| (ty.value.id, &ty.kind))
             .collect();
         for_each_function_ref(module, |function, captures| {
+            if let Some(captures) = implicit_return::unread_captures(function) {
+                let key = |binding| ProgramBinding { unit, binding };
+                bindings
+                    .entry(key(function.id))
+                    .or_default()
+                    .unreachable_end = true;
+                for capture in captures {
+                    bindings.entry(key(capture)).or_default().unread_capture = true;
+                }
+            }
             let Some(uses) = DefUse::for_mutability(function, &types, &module.macro_values) else {
                 return;
             };

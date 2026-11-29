@@ -797,7 +797,16 @@ impl FunctionLowerer<'_, '_> {
         if let Some(ir::Fallthrough::Return(value)) = &function.fallthrough
             && !ends_in_return
         {
-            statements.push(Stmt::Return(Some(self.lower_returned(value)?)));
+            let unreachable = self
+                .tables
+                .facts
+                .binding(function.value.id)
+                .is_some_and(|facts| facts.unreachable_end);
+            statements.push(Stmt::Return(Some(if unreachable {
+                zeroed()
+            } else {
+                self.lower_returned(value)?
+            })));
         }
         let target_feature = self.tables.target_feature_attr(function)?;
         let inline = match function.semantics.inlining {

@@ -25,6 +25,7 @@
 - [Def-use](#def-use)
   - [Binding mutability](#binding-mutability)
   - [Counted loops](#counted-loops)
+  - [Implicit-return captures](#implicit-return-captures)
   - [Inline temporaries](#inline-temporaries)
 - [param-copies](#param-copies)
 - [Shadow mode](#shadow-mode)
@@ -867,6 +868,16 @@ that wrote `counted:` into the IR; the IR no longer carries it.
 Lowering reads `start` and `end` from the fact, not from the `for`. They are
 clones of IR values, so a macro body keeps its `macro_arg` holes; the
 `SLATE_CHECK_MACRO_TEMPLATES` self-check strips them before lowering.
+
+### Implicit-return captures
+
+`implicit_return::unread_captures` handles functions with
+`Fallthrough::Return` (i686 MS `__asm`). When control cannot reach the end, it
+sets `unreachable_end` on the function and `unread_capture` on each binding the
+fallthrough value reads. The check may only overestimate what is reachable:
+every label, case and asm entry label counts as reachable, asm that control
+reaches always completes, and any `break` in the function counts, even inside a
+statement expression. Keep new statement kinds on the reachable side.
 
 ### Inline temporaries
 

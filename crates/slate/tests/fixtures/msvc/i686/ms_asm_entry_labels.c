@@ -94,7 +94,6 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn asm_to_c(mut value: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: u32 = 0;
 // CHECK-NEXT:     let mut __slate_asm_target: bool = false;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
@@ -103,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:             label {
 // CHECK-NEXT:                 __slate_asm_target = true;
 // CHECK-NEXT:             },
-// CHECK-NEXT:             out("ax") [[V_0]],
+// CHECK-NEXT:             out("ax") _,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if __slate_asm_target {
@@ -114,21 +113,19 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c_to_asm(mut value: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0]]: u32 = 0;
 // CHECK-NEXT:     let mut result: i32 = 0;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "jmp 2f\nmov dword ptr [{0}], 1\n2:\nmov eax, [{1}]\nadd [{0}], eax",
 // CHECK-NEXT:             in(reg) core::ptr::addr_of_mut!(result),
 // CHECK-NEXT:             in(reg) core::ptr::addr_of!(value),
-// CHECK-NEXT:             out("ax") [[V_0]],
+// CHECK-NEXT:             out("ax") _,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c_to_asm_loop(n: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0]]: u32 = 0;
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     loop {
@@ -139,7 +136,7 @@ int main(void) {
 // CHECK-NEXT:                 core::arch::asm!(
 // CHECK-NEXT:                     "jmp 2f\nadd dword ptr [{0}], 100\n2:\nadd dword ptr [{0}], 1",
 // CHECK-NEXT:                     in(reg) core::ptr::addr_of_mut!(total),
-// CHECK-NEXT:                     lateout("ax") [[V_0]],
+// CHECK-NEXT:                     lateout("ax") _,
 // CHECK-NEXT:                 );
 // CHECK-NEXT:             }
 // CHECK-NEXT:             i += 1;
@@ -149,7 +146,6 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn both(mut value: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0]]: u32 = 0;
 // CHECK-NEXT:     let mut result: i32 = 0;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
 // CHECK-NEXT:         if value > 0 {
@@ -162,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:                     label {
 // CHECK-NEXT:                         __slate_asm_target = true;
 // CHECK-NEXT:                     },
-// CHECK-NEXT:                     lateout("ax") [[V_0]],
+// CHECK-NEXT:                     lateout("ax") _,
 // CHECK-NEXT:                 );
 // CHECK-NEXT:             }
 // CHECK-NEXT:             if __slate_asm_target {
@@ -178,7 +174,7 @@ int main(void) {
 // CHECK-NEXT:                     label {
 // CHECK-NEXT:                         __slate_asm_target = true;
 // CHECK-NEXT:                     },
-// CHECK-NEXT:                     lateout("ax") [[V_0]],
+// CHECK-NEXT:                     lateout("ax") _,
 // CHECK-NEXT:                 );
 // CHECK-NEXT:             }
 // CHECK-NEXT:             if __slate_asm_target {

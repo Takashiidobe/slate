@@ -1703,6 +1703,13 @@ impl FunctionLowerer<'_, '_> {
         Ok(widest.map(rust::Type::Prim))
     }
 
+    pub(super) fn unread_capture(&self, binding: BindingId) -> bool {
+        self.tables
+            .facts
+            .binding(binding)
+            .is_some_and(|facts| facts.unread_capture)
+    }
+
     fn asm_direct_output(
         &mut self,
         place: &ir::Place,
@@ -2876,6 +2883,13 @@ impl FunctionLowerer<'_, '_> {
                     rust::AsmOperand::In {
                         reg,
                         value: self.asm_encode(input, &value.ty, &scratch)?,
+                    }
+                }
+                ir::AsmOperandKind::Out { place, .. } if matches!(place.kind, PlaceKind::Binding(id) if self.unread_capture(id)) => {
+                    rust::AsmOperand::Out {
+                        reg,
+                        late: operand.direction() == ir::AsmDirection::LateOut,
+                        value: Expr::var("_".into()),
                     }
                 }
                 ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. } => {

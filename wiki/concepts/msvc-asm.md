@@ -210,7 +210,11 @@ only costs a `mut` or clobber).
   for two registers, and converts: narrow integers truncate, `_Bool` keeps the
   low bit, enums via underlying type, pointers via `IntToPtr`. Evaluated only at
   the end, so explicit returns and loops need no rewriting. Noreturn overrides
-  with `ub`. C99 `main` zero-initializes its capture.
+  with `ub`. Every capture starts at zero, so a path that skips the asm reads a
+  defined value.
+- The captures stay in the IR when the end is unreachable. Slate then writes the
+  registers as `_` and drops the locals, using the slate-analysis
+  [implicit-return facts](slate-analysis.md#implicit-return-captures).
 - Oracle: `sema/i686-pc-windows-msvc/ms_asm_return.h` with clang
   `-fms-extensions -S -emit-llvm`. Both flavors have fixtures; an x86_64 clang
   fixture checks no outputs are added.

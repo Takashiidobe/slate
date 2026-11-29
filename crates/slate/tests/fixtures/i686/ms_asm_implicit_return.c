@@ -110,9 +110,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn explicit_wins(v: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0]]: u32 = 0;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!("mov eax, 99", out("ax") [[V_0]]);
+// CHECK-NEXT:         core::arch::asm!("mov eax, 99", out("ax") _);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     v
 // CHECK-NEXT: }

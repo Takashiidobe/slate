@@ -192,6 +192,9 @@ impl FunctionLowerer<'_, '_> {
                     .insert(*id, (pointer, amount.clone(), initializer.clone()));
                 Stmt::Block(rust::Block::default())
             }
+            ir::Statement::Temporary { id, .. } if self.unread_capture(*id) => {
+                Stmt::Block(rust::Block::default())
+            }
             ir::Statement::Temporary {
                 id,
                 ty,
