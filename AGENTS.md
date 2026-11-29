@@ -42,11 +42,13 @@ Always test with release nextest profiles from the root:
 cargo nextest r --release --profile slate    # crates/slate: slate-frontend differential suites
 cargo nextest r --release --profile parser   # crates/slate-parser: FileCheck fixtures
 cargo nextest r --release --profile merge    # crates/slate: merge_filecheck (tests/fixtures.merge/)
+cargo nextest r --release --profile targets  # crates/slate: generated_differential on x86_64, i686, aarch64 and armv7
 ```
 
 Run the profile for each crate you changed, and `merge` when you touched
 `--merge` or `tests/fixtures.merge/` (the `slate` profile skips
-`merge_filecheck`). The crate instructions describe
+`merge_filecheck`). Run `targets` as well as `slate` for any lowering or rewrite
+change, because `slate` only covers x86_64. The crate instructions describe
 single-fixture runs.
 
 While working on one flavor's behavior (compiler options, for example the cl.exe
