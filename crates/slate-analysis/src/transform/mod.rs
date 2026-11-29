@@ -9,6 +9,7 @@ mod param_copies;
 mod structure_goto;
 mod truth_canonicalize;
 mod truth_locals;
+mod unused_extents;
 
 use crate::def_use::captured;
 use foldhash::{HashMap, HashSet};
@@ -57,6 +58,12 @@ pub static PASSES: &[Pass] = &[
         slots: &[Slot::AfterMacroStrip],
         decls: Some(truth_canonicalize::globals),
         function: Some(truth_canonicalize::transform),
+    },
+    Pass {
+        name: "unused-extents",
+        slots: &[Slot::AfterMacroStrip],
+        decls: None,
+        function: Some(unused_extents::transform),
     },
     Pass {
         name: "inline-temps",
@@ -118,15 +125,19 @@ fn run_functions(module: &mut Module, run: fn(&mut Function, &mut PassContext)) 
     let mut captured: HashSet<BindingId> = module
         .types
         .iter()
-        .filter_map(|definition| match &definition.value.kind {
+        .flat_map(|definition| match &definition.value.kind {
             TypeDefinitionKind::Record {
                 fields: Some(fields),
                 ..
-            } => Some(fields),
-            _ => None,
+            } => fields
+                .iter()
+                .flat_map(|field| captured(&field.ty))
+                .collect(),
+            TypeDefinitionKind::Alias(ty) => captured(ty),
+            TypeDefinitionKind::Record { fields: None, .. } | TypeDefinitionKind::Enum { .. } => {
+                Vec::new()
+            }
         })
-        .flatten()
-        .flat_map(|field| captured(&field.ty))
         .collect();
     captured.extend(module.macro_hidden_arguments.values().flatten().copied());
     let visible: HashMap<BindingId, String> = module

@@ -27,6 +27,7 @@
   - [Counted loops](#counted-loops)
   - [Implicit-return captures](#implicit-return-captures)
   - [Inline temporaries](#inline-temporaries)
+  - [Unused extents](#unused-extents)
 - [param-copies](#param-copies)
 - [Shadow mode](#shadow-mode)
 - [Related](#related)
@@ -124,7 +125,7 @@ runner iterates; a pass never loops over `module.functions` itself.
   capture. The plain `walk_body` still descends into inner bodies, because
   sema, macro strip and the lowerer need that.
 - `PassContext` carries the module (with `functions` taken out), `captured`
-  (bindings a record field type or a macro hidden argument names), `visible`
+  (bindings a record field type, a typedef or a macro hidden argument names), `visible`
   (names visible from enclosing scopes: globals, function names, and for an
   inner function its enclosing functions' parameters and locals), and
   `retire(nodes)` for side tables.
@@ -915,7 +916,29 @@ were dropped: across 3067 fixtures none ever blocked a candidate. Temporaries
 the lowerer itself makes (`__t<n>`) are not covered (`slate-8ge7.24.2`). No
 engine rule folds temporaries afterwards: `inline_temps::late` was deleted
 because it moved a saved read of a static past a call. What it still tidied is
-in `slate-8ge7.24.30` (VLA sizes) and `slate-8ge7.24.31`.
+in `slate-8ge7.24.31`; `unused-extents` covers the VLA sizes.
+
+### Unused extents
+
+`unused-extents` (`transform/unused_extents.rs`, `slate-8ge7.24.30`) runs in
+`Slot::AfterMacroStrip`, before `inline-temps`. A VLA extent that only names a
+type keeps its bound's temporaries alive: in `(int (*)[++i])p`, the `++i` result
+is read by both the write and the extent. The pass deletes such an extent,
+rewrites `vla<T, %e>` to `vla<T, *>` (and a parameter's `[array=%e]` to
+`[array=*]`), and `inline-temps` then folds the bound into its write.
+
+The temporary's initializer must be free of effects (constants, plain binding
+reads, conversions, arithmetic). An extent is kept when any of these names it:
+
+- a read, write, address or inner-function capture (`sizeof` reads it);
+- the `element` of a pointer offset or difference (the stride), a layout query
+  or a call signature;
+- a local whose type is not a pointer (VLA storage), a parameter or return type;
+- a record field or typedef in the type table (`PassContext::captured`);
+- anything in a kept macro region.
+
+Functions with OpenMP regions are skipped. Fixture:
+`fixtures.transforms/unused-extents,inline-temps/`.
 
 ## param-copies
 
