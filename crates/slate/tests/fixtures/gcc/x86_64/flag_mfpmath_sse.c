@@ -324,13 +324,13 @@ int main(void) {
 // CHECK-NEXT:     compound *= unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) };
 // CHECK-NEXT:     stored = stored * unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) }
 // CHECK-NEXT:         / unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = unsafe {
+// CHECK-NEXT:     take(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(huge))
 // CHECK-NEXT:                 * core::ptr::read_volatile(core::ptr::addr_of!(ten))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         take([[T_0]], &mut passed)
-// CHECK-NEXT:     };
+// CHECK-NEXT:         },
+// CHECK-NEXT:         &mut passed,
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", 0i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

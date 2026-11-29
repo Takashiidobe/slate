@@ -127,7 +127,7 @@ impl FunctionLowerer<'_, '_> {
             return Ok(write);
         }
         let assignment = match self.bit_field_accessor(place, "set")? {
-            Some((storage, setter)) if is_trivial_operand(&value) => Stmt::Expr(Expr::MethodCall {
+            Some((storage, setter)) if only_reads(&value) => Stmt::Expr(Expr::MethodCall {
                 recv: Box::new(storage),
                 method: setter,
                 args: vec![value],
@@ -1015,10 +1015,24 @@ fn collect_lets(
     }
 }
 
-fn is_trivial_operand(value: &Expr) -> bool {
+fn only_reads(value: &Expr) -> bool {
     match value {
         Expr::Value(_) | Expr::Var { .. } => true,
-        Expr::Cast { expr, .. } | Expr::Unary { expr, .. } => is_trivial_operand(expr),
+        Expr::Cast { expr, .. }
+        | Expr::Unary { expr, .. }
+        | Expr::AddrOf {
+            mutable: false,
+            expr,
+        }
+        | Expr::Field { base: expr, .. } => only_reads(expr),
+        Expr::Binary { lhs, rhs, .. } => only_reads(lhs) && only_reads(rhs),
+        Expr::MethodCall {
+            recv, method, args, ..
+        } => method.starts_with(places::BIT_FIELD_GETTER) && args.is_empty() && only_reads(recv),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "anything else may write or borrow the storage the setter borrows"
+        )]
         _ => false,
     }
 }

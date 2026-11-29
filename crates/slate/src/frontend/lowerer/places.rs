@@ -1,5 +1,7 @@
 use super::*;
 
+pub(super) const BIT_FIELD_GETTER: &str = "__get_";
+
 fn is_null_constant(value: &ir::Value) -> bool {
     match &value.node.value {
         ValueKind::Null => true,

@@ -375,17 +375,17 @@ int main(void) {
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
 // CHECK-NEXT:             ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = __slate_f80_to_f64(
+// CHECK-NEXT:     take(
+// CHECK-NEXT:         __slate_f80_to_f64(
 // CHECK-NEXT:             __slate_f80_from_f64(
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
 // CHECK-NEXT:             )
 // CHECK-NEXT:                 * __slate_f80_from_f64(
 // CHECK-NEXT:                     unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:         );
-// CHECK-NEXT:         take([[T_0]], &mut passed)
-// CHECK-NEXT:     };
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         &mut passed,
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", -1i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -729,15 +729,15 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let zz: num_complex::Complex<f64> = {
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let [[T_1:__t[0-9]+]] = __slate_f80_from_f64(
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]] = __slate_f80_from_f64(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
-// CHECK-NEXT:         );
 // CHECK-NEXT:         num_complex::Complex {
-// CHECK-NEXT:             re: __slate_f80_to_f64(__slate_f80_from_f64(z.re) * [[T_1]] / [[T_2]]),
-// CHECK-NEXT:             im: __slate_f80_to_f64(__slate_f80_from_f64(z.im) * [[T_1]] / [[T_2]]),
+// CHECK-NEXT:             re: __slate_f80_to_f64(__slate_f80_from_f64(z.re) * [[T_0]] / [[T_1]]),
+// CHECK-NEXT:             im: __slate_f80_to_f64(__slate_f80_from_f64(z.im) * [[T_0]] / [[T_1]]),
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -278,6 +278,38 @@ pub(super) fn zeroed() -> Expr {
     })
 }
 
+pub(super) fn is_local(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Var {
+            unsafe_: rust::Unsafe(false),
+            ..
+        }
+    )
+}
+
+fn is_literal(expr: &Expr) -> bool {
+    match expr {
+        Expr::Value(_) => true,
+        Expr::Cast { expr, .. } | Expr::Unary { expr, .. } => is_literal(expr),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only a literal under casts and unary operators is a constant"
+        )]
+        _ => false,
+    }
+}
+
+fn with_temps(stmts: Vec<Stmt>, tail: Expr) -> Expr {
+    if stmts.is_empty() {
+        return tail;
+    }
+    Expr::Block(Box::new(rust::Block {
+        stmts,
+        tail: Some(Box::new(tail)),
+    }))
+}
+
 pub(super) fn noreturn_unreachable() -> Expr {
     unsafe_op(Expr::Call {
         func: Box::new(Expr::var("core::hint::unreachable_unchecked".into())),
@@ -395,30 +427,45 @@ impl FunctionLowerer<'_, '_> {
             [_, fallback] if method != "count_ones" => fallback,
             _ => return Err(unsupported_value(value)),
         };
-        let [bits, otherwise] = [self.next_temp(), self.next_temp()];
-        let var = |name: &String| Expr::var(name.as_str().into());
-        let bind = |name: &String, init: Expr| Stmt::Let {
+        let mut stmts = Vec::new();
+        let mut bits = self.lower_value(operand)?;
+        let mut otherwise = self.lower_value(fallback)?;
+        if is_local(&otherwise) || is_literal(&otherwise) {
+            bits = self.bind_unless_local(&mut stmts, bits);
+        } else {
+            bits = self.bind_temp(&mut stmts, bits);
+            otherwise = self.bind_temp(&mut stmts, otherwise);
+        }
+        let tail = Expr::If {
+            cond: Box::new(Expr::Binary {
+                op: BinOp::Eq,
+                lhs: Box::new(bits.clone()),
+                rhs: Box::new(self.lower_number(&Number::Integer(0u32.into()), &operand.ty)?),
+            }),
+            then_expr: Box::new(otherwise),
+            else_expr: Box::new(count(bits)),
+        };
+        Ok(with_temps(stmts, tail))
+    }
+
+    fn bind_temp(&mut self, stmts: &mut Vec<Stmt>, init: Expr) -> Expr {
+        let name = self.next_temp();
+        stmts.push(Stmt::Let {
             origin: rust::LocalOrigin::Synthetic,
             name: name.clone(),
             mutable: false,
             ty: None,
             init: Some(init),
-        };
-        Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![
-                bind(&bits, self.lower_value(operand)?),
-                bind(&otherwise, self.lower_value(fallback)?),
-            ],
-            tail: Some(Box::new(Expr::If {
-                cond: Box::new(Expr::Binary {
-                    op: BinOp::Eq,
-                    lhs: Box::new(var(&bits)),
-                    rhs: Box::new(self.lower_number(&Number::Integer(0u32.into()), &operand.ty)?),
-                }),
-                then_expr: Box::new(var(&otherwise)),
-                else_expr: Box::new(count(var(&bits))),
-            })),
-        })))
+        });
+        Expr::var(name.into())
+    }
+
+    fn bind_unless_local(&mut self, stmts: &mut Vec<Stmt>, init: Expr) -> Expr {
+        if is_local(&init) {
+            init
+        } else {
+            self.bind_temp(stmts, init)
+        }
     }
 
     fn lower_bit_scan(
@@ -497,8 +544,10 @@ impl FunctionLowerer<'_, '_> {
         let Some(shape) = self.tables.bit_shape(&operand.ty) else {
             return Err(unsupported_value(value));
         };
-        let bits = self.next_temp();
-        let var = || Expr::var(bits.as_str().into());
+        let mut stmts = Vec::new();
+        let init = self.lower_value(operand)?;
+        let bits = self.bind_unless_local(&mut stmts, init);
+        let var = || bits.clone();
         let result = self.lower_type(&value.ty)?;
         let one = || Expr::Cast {
             expr: Box::new(Expr::Value(rust::RustValue::U128(1))),
@@ -541,19 +590,13 @@ impl FunctionLowerer<'_, '_> {
                 rhs: Box::new(one()),
             }
         };
-        Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: bits.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(self.lower_value(operand)?),
-            }],
-            tail: Some(Box::new(Expr::Cast {
+        Ok(with_temps(
+            stmts,
+            Expr::Cast {
                 expr: Box::new(tail),
                 ty: result,
-            })),
-        })))
+            },
+        ))
     }
 
     fn lower_find_first_set(&mut self, value: &ir::Value, arguments: &[ir::Value]) -> Result<Expr> {
@@ -563,34 +606,27 @@ impl FunctionLowerer<'_, '_> {
         let Some(shape) = self.tables.bit_shape(&operand.ty) else {
             return Err(unsupported_value(value));
         };
-        let bits = self.next_temp();
-        let var = || Expr::var(bits.as_str().into());
+        let mut stmts = Vec::new();
+        let init = self.lower_value(operand)?;
+        let bits = self.bind_unless_local(&mut stmts, init);
         let result = self.lower_type(&value.ty)?;
-        Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: bits.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(self.lower_value(operand)?),
-            }],
-            tail: Some(Box::new(Expr::If {
-                cond: Box::new(Expr::Binary {
-                    op: BinOp::Eq,
-                    lhs: Box::new(var()),
-                    rhs: Box::new(self.lower_number(&Number::Integer(0u32.into()), &operand.ty)?),
+        let tail = Expr::If {
+            cond: Box::new(Expr::Binary {
+                op: BinOp::Eq,
+                lhs: Box::new(bits.clone()),
+                rhs: Box::new(self.lower_number(&Number::Integer(0u32.into()), &operand.ty)?),
+            }),
+            then_expr: Box::new(self.lower_number(&Number::Integer(0u32.into()), &value.ty)?),
+            else_expr: Box::new(Expr::Binary {
+                op: BinOp::Add,
+                lhs: Box::new(Expr::Cast {
+                    expr: Box::new(bit_count_expr(shape, bits, "trailing_zeros")),
+                    ty: result,
                 }),
-                then_expr: Box::new(self.lower_number(&Number::Integer(0u32.into()), &value.ty)?),
-                else_expr: Box::new(Expr::Binary {
-                    op: BinOp::Add,
-                    lhs: Box::new(Expr::Cast {
-                        expr: Box::new(bit_count_expr(shape, var(), "trailing_zeros")),
-                        ty: result,
-                    }),
-                    rhs: Box::new(self.lower_number(&Number::Integer(1u32.into()), &value.ty)?),
-                }),
-            })),
-        })))
+                rhs: Box::new(self.lower_number(&Number::Integer(1u32.into()), &value.ty)?),
+            }),
+        };
+        Ok(with_temps(stmts, tail))
     }
 
     fn lower_shift128(

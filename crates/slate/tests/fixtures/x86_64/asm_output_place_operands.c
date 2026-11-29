@@ -738,10 +738,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     a[1] = 0;
 // CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let loaded: u32 = {
-// CHECK-NEXT:         let [[T_2]] = a.as_mut_ptr();
-// CHECK-NEXT:         loaded_index([[T_2]], &mut q)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let loaded: u32 = loaded_index(a.as_mut_ptr(), &mut q);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"loaded %u %u %u\n".as_ptr(), loaded, a[0], a[1]) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

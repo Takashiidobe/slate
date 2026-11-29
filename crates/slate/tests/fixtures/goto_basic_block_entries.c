@@ -120,11 +120,10 @@ int main(void) {
 // CHECK-NEXT:         checks = [[V_0]];
 // CHECK-NEXT:         if [[V_0]] != 0 && i < 4 {
 // CHECK-NEXT:             if i != 1 {
-// CHECK-NEXT:                 let [[T_0:__t[0-9]+]]: i32 = i;
-// CHECK-NEXT:                 if [[T_0]] == 0 {
+// CHECK-NEXT:                 if i == 0 {
 // CHECK-NEXT:                     sum += 4;
 // CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     if [[T_0]] == 2 {
+// CHECK-NEXT:                     if i == 2 {
 // CHECK-NEXT:                         sum += 5;
 // CHECK-NEXT:                     } else {
 // CHECK-NEXT:                         break;

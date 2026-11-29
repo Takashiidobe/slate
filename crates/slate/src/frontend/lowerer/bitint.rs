@@ -759,12 +759,7 @@ impl FunctionLowerer<'_, '_> {
             bytes: u64::from(bits.div_ceil(64)) * 8,
             align: 8,
         };
-        let [lhs, rhs, exact, narrowed] = [
-            self.next_temp(),
-            self.next_temp(),
-            self.next_temp(),
-            self.next_temp(),
-        ];
+        let [exact, narrowed] = [self.next_temp(), self.next_temp()];
         let var = |name: &String| Expr::var(name.as_str().into());
         let bind = |name: &String, ty: Option<rust::Type>, init: Expr| Stmt::Let {
             origin: rust::LocalOrigin::Synthetic,
@@ -783,15 +778,13 @@ impl FunctionLowerer<'_, '_> {
         let back = self.integer_to_accumulator(accumulator, &result.ty, var(&narrowed));
         Ok(Expr::Block(Box::new(rust::Block {
             stmts: vec![
-                bind(&lhs, accumulator_type.clone(), lhs_init),
-                bind(&rhs, accumulator_type.clone(), rhs_init),
                 bind(
                     &exact,
                     accumulator_type,
                     Expr::MethodCall {
-                        recv: Box::new(var(&lhs)),
+                        recv: Box::new(lhs_init),
                         method: format!("wrapping_{method}"),
-                        args: vec![var(&rhs)],
+                        args: vec![rhs_init],
                         unsafe_: rust::Unsafe(false),
                     },
                 ),

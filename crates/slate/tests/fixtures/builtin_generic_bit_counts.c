@@ -130,13 +130,11 @@ int main(void) {
 // CHECK-NEXT:         "zero {} {} {}",
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) };
-// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == 0 { [[T_1]] } else { [[T_0]].leading_zeros() as i32 }
+// CHECK-NEXT:             if [[T_0]] == 0 { -1i32 } else { [[T_0]].leading_zeros() as i32 }
 // CHECK-NEXT:         },
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) };
-// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = 99i32;
-// CHECK-NEXT:             if [[T_2]] == 0 { [[T_3]] } else { [[T_2]].trailing_zeros() as i32 }
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) };
+// CHECK-NEXT:             if [[T_1]] == 0 { 99i32 } else { [[T_1]].trailing_zeros() as i32 }
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(zero)).count_ones() as i32
@@ -145,14 +143,14 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "nonzero {} {}",
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ui)) };
-// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = fallback(-1i32);
-// CHECK-NEXT:             if [[T_4]] == 0 { [[T_5]] } else { [[T_4]].leading_zeros() as i32 }
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ui)) };
+// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = fallback(-1i32);
+// CHECK-NEXT:             if [[T_2]] == 0 { [[T_3]] } else { [[T_2]].leading_zeros() as i32 }
 // CHECK-NEXT:         },
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_6:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ui)) };
-// CHECK-NEXT:             let [[T_7:__t[0-9]+]] = fallback(99i32);
-// CHECK-NEXT:             if [[T_6]] == 0 { [[T_7]] } else { [[T_6]].trailing_zeros() as i32 }
+// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ui)) };
+// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = fallback(99i32);
+// CHECK-NEXT:             if [[T_4]] == 0 { [[T_5]] } else { [[T_4]].trailing_zeros() as i32 }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("side effects {}", unsafe { side_effects });

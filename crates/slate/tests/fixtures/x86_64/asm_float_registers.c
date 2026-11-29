@@ -287,10 +287,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]].value = 0i32 as f64;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = 2.25f64;
-// CHECK-NEXT:         staged_places(&mut sample, [[T_1]])
-// CHECK-NEXT:     };
+// CHECK-NEXT:     staged_places(&mut sample, 2.25f64);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

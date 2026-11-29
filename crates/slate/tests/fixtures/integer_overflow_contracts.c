@@ -96,67 +96,54 @@ int main(void) {
 // CHECK-NEXT:     let mut unsigned_out: u32 = 0;
 // CHECK-NEXT:     let mut ll_out: i64 = 0;
 // CHECK-NEXT:     let a: i32 = ({
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i128 = 2147483647 as i128;
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = 1 as i128;
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i128 = (2147483647 as i128) + (1 as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(wide) = [[T_2]] as i64;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(wide) = [[T_0]] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || (([[T_2]] as i64) as i128) != [[T_2]]
+// CHECK-NEXT:         (([[T_0]] as i64) as i128) != [[T_0]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let b: i32 = ({
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: i128 = 2147483647 as i128;
-// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: i128 = 1 as i128;
-// CHECK-NEXT:         let [[T_5:__t[0-9]+]]: i128 = [[T_3]].wrapping_add([[T_4]]);
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = (2147483647 as i128) + (1 as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_5]] as i32;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_1]] as i32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_add([[T_4]]).is_none() || (([[T_5]] as i32) as i128) != [[T_5]]
+// CHECK-NEXT:         (([[T_1]] as i32) as i128) != [[T_1]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let c: i32 = ({
-// CHECK-NEXT:         let [[T_6:__t[0-9]+]]: i128 = 0 as i128;
-// CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = 1 as i128;
-// CHECK-NEXT:         let [[T_8:__t[0-9]+]]: i128 = [[T_6]].wrapping_sub([[T_7]]);
+// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: i128 = (0 as i128) - (1 as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_8]] as i32;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_2]] as i32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_sub([[T_7]]).is_none() || (([[T_8]] as i32) as i128) != [[T_8]]
+// CHECK-NEXT:         (([[T_2]] as i32) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let d: i32 = ({
-// CHECK-NEXT:         let [[T_9:__t[0-9]+]]: i128 = -1 as i128;
-// CHECK-NEXT:         let [[T_10:__t[0-9]+]]: i128 = 0 as i128;
-// CHECK-NEXT:         let [[T_11:__t[0-9]+]]: i128 = [[T_9]].wrapping_sub([[T_10]]);
+// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: i128 = (-1 as i128) - (0 as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(unsigned_out) = [[T_11]] as u32;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(unsigned_out) = [[T_3]] as u32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_9]].checked_sub([[T_10]]).is_none() || (([[T_11]] as u32) as i128) != [[T_11]]
+// CHECK-NEXT:         (([[T_3]] as u32) as i128) != [[T_3]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let e: i32 = ({
-// CHECK-NEXT:         let [[T_12:__t[0-9]+]]: i128 = 2147483647u32.wrapping_mul(2u32).wrapping_add(1) as i128;
-// CHECK-NEXT:         let [[T_13:__t[0-9]+]]: i128 = 2147483647u32.wrapping_mul(2u32).wrapping_add(1) as i128;
-// CHECK-NEXT:         let [[T_14:__t[0-9]+]]: i128 = [[T_12]].wrapping_mul([[T_13]]);
+// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: i128 = (2147483647u32.wrapping_mul(2u32).wrapping_add(1) as i128)
+// CHECK-NEXT:             * (2147483647u32.wrapping_mul(2u32).wrapping_add(1) as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(ll_out) = [[T_14]] as i64;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(ll_out) = [[T_4]] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_12]].checked_mul([[T_13]]).is_none() || (([[T_14]] as i64) as i128) != [[T_14]]
+// CHECK-NEXT:         (([[T_4]] as i64) as i128) != [[T_4]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let f: i32 = ({
-// CHECK-NEXT:         let [[T_15:__t[0-9]+]]: i128 = (-9223372036854775807i64 - 1i64) as i128;
-// CHECK-NEXT:         let [[T_16:__t[0-9]+]]: i128 = -1 as i128;
-// CHECK-NEXT:         let [[T_17:__t[0-9]+]]: i128 = [[T_15]].wrapping_mul([[T_16]]);
+// CHECK-NEXT:         let [[T_5:__t[0-9]+]]: i128 = ((-9223372036854775807i64 - 1i64) as i128) * -1;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(ll_out) = [[T_17]] as i64;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(ll_out) = [[T_5]] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_15]].checked_mul([[T_16]]).is_none() || (([[T_17]] as i64) as i128) != [[T_17]]
+// CHECK-NEXT:         (([[T_5]] as i64) as i128) != [[T_5]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let g: i32 = ({
-// CHECK-NEXT:         let [[T_18:__t[0-9]+]]: i128 = -7 as i128;
-// CHECK-NEXT:         let [[T_19:__t[0-9]+]]: i128 = 6 as i128;
-// CHECK-NEXT:         let [[T_20:__t[0-9]+]]: i128 = [[T_18]].wrapping_mul([[T_19]]);
+// CHECK-NEXT:         let [[T_6:__t[0-9]+]]: i128 = (-7 as i128) * (6 as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_20]] as i32;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_6]] as i32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_18]].checked_mul([[T_19]]).is_none() || (([[T_20]] as i32) as i128) != [[T_20]]
+// CHECK-NEXT:         (([[T_6]] as i32) as i128) != [[T_6]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -177,14 +164,12 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if {
-// CHECK-NEXT:         let [[T_21:__t[0-9]+]]: i128 = 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1)
-// CHECK-NEXT:             as i128;
-// CHECK-NEXT:         let [[T_22:__t[0-9]+]]: i128 = 2 as i128;
-// CHECK-NEXT:         let [[T_23:__t[0-9]+]]: i128 = [[T_21]].wrapping_add([[T_22]]);
+// CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = (9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1)
+// CHECK-NEXT:             as i128) + 2;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(unsigned_out) = [[T_23]] as u32;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(unsigned_out) = [[T_7]] as u32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_21]].checked_add([[T_22]]).is_none() || (([[T_23]] as u32) as i128) != [[T_23]]
+// CHECK-NEXT:         (([[T_7]] as u32) as i128) != [[T_7]]
 // CHECK-NEXT:     } {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"wrapped %u\n".as_ptr(), unsigned_out) };

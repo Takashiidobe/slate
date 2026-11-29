@@ -32,6 +32,15 @@ impl FunctionLowerer<'_, '_> {
             return self.lower_wide_overflow(value, method, left, right, result);
         }
         let wide = rust::Type::Prim(Prim::I128);
+        let value_bits = |ty: &ir::Type| match self.tables.resolve_type(ty) {
+            ir::Type::Numeric(ir::NumericType::Integer { width, signed, .. }) => {
+                *width - u32::from(*signed)
+            }
+            _ => 64,
+        };
+        if !matches!(op, ir::ArithOp::Mul) || value_bits(&left.ty) + value_bits(&right.ty) < 128 {
+            return self.lower_exact_overflow(op, left, right, result);
+        }
         let [lhs, rhs, exact] = [self.next_temp(), self.next_temp(), self.next_temp()];
         let var = |name: &String| Expr::var(name.as_str().into());
         let bind = |name: &String, init: Expr| Stmt::Let {
@@ -83,6 +92,51 @@ impl FunctionLowerer<'_, '_> {
                     }),
                     rhs: Box::new(var(&exact)),
                 }),
+            })),
+        })))
+    }
+
+    fn lower_exact_overflow(
+        &mut self,
+        op: ir::ArithOp,
+        left: &ir::Value,
+        right: &ir::Value,
+        result: &ir::Place,
+    ) -> Result<Expr> {
+        let wide = rust::Type::Prim(Prim::I128);
+        let widen = |expr: Expr| {
+            Box::new(Expr::Cast {
+                expr: Box::new(expr),
+                ty: wide.clone(),
+            })
+        };
+        let init = Expr::Binary {
+            op: match op {
+                ir::ArithOp::Add => BinOp::Add,
+                ir::ArithOp::Sub => BinOp::Sub,
+                _ => BinOp::Mul,
+            },
+            lhs: widen(self.lower_value(left)?),
+            rhs: widen(self.lower_value(right)?),
+        };
+        let exact = self.next_temp();
+        let var = || Expr::var(exact.as_str().into());
+        let truncated = self.narrow_integer(var(), &result.ty)?;
+        Ok(Expr::Block(Box::new(rust::Block {
+            stmts: vec![
+                Stmt::Let {
+                    origin: rust::LocalOrigin::Synthetic,
+                    name: exact.clone(),
+                    mutable: false,
+                    ty: Some(wide.clone()),
+                    init: Some(init),
+                },
+                self.lower_assignment(result, truncated.clone())?,
+            ],
+            tail: Some(Box::new(Expr::Binary {
+                op: BinOp::Ne,
+                lhs: widen(truncated),
+                rhs: Box::new(var()),
             })),
         })))
     }

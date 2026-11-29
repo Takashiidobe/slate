@@ -107,10 +107,7 @@ int main(void) {
 // CHECK-NEXT:         [10i32, 20i32, 30i32, 40i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = data.0.as_mut_ptr();
-// CHECK-NEXT:         unsafe { masked_load_probe([[T_0]], 0x5u32, out.0.as_mut_slice()) }
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { masked_load_probe(data.0.as_mut_ptr(), 0x5u32, out.0.as_mut_slice()) };
 // CHECK-NEXT:     println!("{} {} {} {}", out.0[0], out.0[1], out.0[2], out.0[3]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

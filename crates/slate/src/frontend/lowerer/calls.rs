@@ -4,7 +4,12 @@ pub(super) const VA_ARGS: &str = "__va_args";
 
 fn independent_argument(arg: &Expr, unborrowed: &dyn Fn(&rust::Ident) -> bool) -> bool {
     match arg {
-        Expr::Value(_) | Expr::Str(_) | Expr::CStr(_) | Expr::ByteStr(_) => true,
+        Expr::Value(_)
+        | Expr::HexFloat(_)
+        | Expr::LayoutQuery { .. }
+        | Expr::Str(_)
+        | Expr::CStr(_)
+        | Expr::ByteStr(_) => true,
         Expr::Var { name, .. } => unborrowed(name),
         Expr::Cast { expr, .. } => independent_argument(expr, unborrowed),
         Expr::MethodCall {
@@ -257,7 +262,7 @@ impl FunctionLowerer<'_, '_> {
         }
         separate_elements(&mut args, &borrowed);
         let mut evaluated = Vec::new();
-        if !borrowed.is_empty() {
+        if let Some(first_borrow) = borrowed.iter().map(|&(index, _)| index).min() {
             let exclusive = borrowed.iter().any(|&(_, mutable)| mutable);
             let unborrowed = |name: &rust::Ident| {
                 !exclusive
@@ -265,21 +270,21 @@ impl FunctionLowerer<'_, '_> {
                         .iter()
                         .all(|&(index, _)| !args[index].reads_var(name.as_str()))
             };
-            let trivial: Vec<bool> = args
+            let mut pinned: Vec<usize> = args
                 .iter()
                 .enumerate()
-                .map(|(index, arg)| {
-                    !holes.contains(&index) && independent_argument(arg, &unborrowed)
+                .filter(|&(index, arg)| {
+                    !borrowed.iter().any(|&(borrow, _)| borrow == index)
+                        && !kept.contains(&index)
+                        && (holes.contains(&index) || !independent_argument(arg, &unborrowed))
                 })
+                .map(|(index, _)| index)
                 .collect();
-            for (index, arg) in args.iter_mut().enumerate() {
-                let trivial = trivial[index];
-                if borrowed.iter().any(|&(borrow, _)| borrow == index)
-                    || kept.contains(&index)
-                    || trivial
-                {
-                    continue;
-                }
+            if pinned.last().is_some_and(|&last| last < first_borrow) {
+                pinned.clear();
+            }
+            for index in pinned {
+                let arg = &mut args[index];
                 let temp = self.next_temp();
                 evaluated.push(Stmt::Let {
                     origin: rust::LocalOrigin::Synthetic,

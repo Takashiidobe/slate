@@ -357,10 +357,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = core::mem::size_of::<[i32; 4]>() as u64;
-// CHECK-NEXT:             copy_count(l.0.as_slice(), [[T_0]])
-// CHECK-NEXT:         },
+// CHECK-NEXT:         copy_count(l.0.as_slice(), core::mem::size_of::<[i32; 4]>() as u64),
 // CHECK-NEXT:         forward(m.0.as_slice()),
 // CHECK-NEXT:         (field(pair.0.as_slice()) != 0) as i32
 // CHECK-NEXT:     );

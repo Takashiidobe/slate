@@ -85,37 +85,31 @@ int main(void) {
 // CHECK-NEXT: fn s5(a: i8, b: i8) {
 // CHECK-NEXT:     let mut r: i8 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i128 = (a as i128) + (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_0]] as i8) << 3 >> 3;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_0]] as i8) << 3 >> 3) as i128) != [[T_0]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = (a as i128) - (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_1]] as i8) << 3 >> 3;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_1]] as i8) << 3 >> 3) as i128) != [[T_1]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: i128 = (a as i128) * (b as i128);
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_2]] as i8) << 3 >> 3;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || ((([[T_2]] as i8) << 3 >> 3) as i128) != [[T_2]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_5:__t[0-9]+]]: i128 = [[T_3]].wrapping_sub([[T_4]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_5]] as i8) << 3 >> 3;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_sub([[T_4]]).is_none() || ((([[T_5]] as i8) << 3 >> 3) as i128) != [[T_5]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_6:__t[0-9]+]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_8:__t[0-9]+]]: i128 = [[T_6]].wrapping_mul([[T_7]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_8]] as i8) << 3 >> 3;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_mul([[T_7]]).is_none() || ((([[T_8]] as i8) << 3 >> 3) as i128) != [[T_8]]
+// CHECK-NEXT:         ((([[T_2]] as i8) << 3 >> 3) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r as i64, o) };
@@ -125,37 +119,31 @@ int main(void) {
 // CHECK-NEXT: fn u5(a: u8, b: u8) {
 // CHECK-NEXT:     let mut r: u8 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
-// CHECK-NEXT:         let [[T_0]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_1]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_2]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0]]: i128 = (a as i128) + (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_0]] as u8) & 31;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_0]] as u8) & 31) as i128) != [[T_0]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d ".as_ptr(), r as u64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_1]]: i128 = (a as i128) - (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_1]] as u8) & 31;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_1]] as u8) & 31) as i128) != [[T_1]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d ".as_ptr(), r as u64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: i128 = (a as i128) * (b as i128);
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_2]] as u8) & 31;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || ((([[T_2]] as u8) & 31) as i128) != [[T_2]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d ".as_ptr(), r as u64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_3]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_4]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_5]]: i128 = [[T_3]].wrapping_sub([[T_4]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_5]] as u8) & 31;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_sub([[T_4]]).is_none() || ((([[T_5]] as u8) & 31) as i128) != [[T_5]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d ".as_ptr(), r as u64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_6]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_7]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_8]]: i128 = [[T_6]].wrapping_mul([[T_7]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_8]] as u8) & 31;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_mul([[T_7]]).is_none() || ((([[T_8]] as u8) & 31) as i128) != [[T_8]]
+// CHECK-NEXT:         ((([[T_2]] as u8) & 31) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d\n".as_ptr(), r as u64, o) };
@@ -165,37 +153,31 @@ int main(void) {
 // CHECK-NEXT: fn s9_mixed(a: i16, b: u8) {
 // CHECK-NEXT:     let mut r: i16 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
-// CHECK-NEXT:         let [[T_0]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_1]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_2]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0]]: i128 = (a as i128) + (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_0]] as i16) << 4 >> 4;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_0]] as i16) << 4 >> 4) as i128) != [[T_0]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_1]]: i128 = (a as i128) - (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_1]] as i16) << 4 >> 4;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_1]] as i16) << 4 >> 4) as i128) != [[T_1]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: i128 = (a as i128) * (b as i128);
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_2]] as i16) << 4 >> 4;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || ((([[T_2]] as i16) << 4 >> 4) as i128) != [[T_2]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_3]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_4]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_5]]: i128 = [[T_3]].wrapping_sub([[T_4]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_5]] as i16) << 4 >> 4;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_sub([[T_4]]).is_none() || ((([[T_5]] as i16) << 4 >> 4) as i128) != [[T_5]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_6]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_7]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_8]]: i128 = [[T_6]].wrapping_mul([[T_7]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_8]] as i16) << 4 >> 4;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_mul([[T_7]]).is_none() || ((([[T_8]] as i16) << 4 >> 4) as i128) != [[T_8]]
+// CHECK-NEXT:         ((([[T_2]] as i16) << 4 >> 4) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r as i64, o) };
@@ -205,37 +187,31 @@ int main(void) {
 // CHECK-NEXT: fn s33(a: i64, b: i64) {
 // CHECK-NEXT:     let mut r: i64 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
-// CHECK-NEXT:         let [[T_0]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_1]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_2]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0]]: i128 = (a as i128) + (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_0]] as i64) << 31 >> 31;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_0]] as i64) << 31 >> 31) as i128) != [[T_0]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_1]]: i128 = (a as i128) - (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_1]] as i64) << 31 >> 31;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         ((([[T_1]] as i64) << 31 >> 31) as i128) != [[T_1]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: i128 = (a as i128) * (b as i128);
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_2]] as i64) << 31 >> 31;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || ((([[T_2]] as i64) << 31 >> 31) as i128) != [[T_2]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_3]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_4]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_5]]: i128 = [[T_3]].wrapping_sub([[T_4]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_5]] as i64) << 31 >> 31;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_sub([[T_4]]).is_none() || ((([[T_5]] as i64) << 31 >> 31) as i128) != [[T_5]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_6]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_7]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_8]]: i128 = [[T_6]].wrapping_mul([[T_7]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = ([[T_8]] as i64) << 31 >> 31;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_mul([[T_7]]).is_none() || ((([[T_8]] as i64) << 31 >> 31) as i128) != [[T_8]]
+// CHECK-NEXT:         ((([[T_2]] as i64) << 31 >> 31) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r as i64, o) };
@@ -245,37 +221,31 @@ int main(void) {
 // CHECK-NEXT: fn s64(a: i64, b: i64) {
 // CHECK-NEXT:     let mut r: i64 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
-// CHECK-NEXT:         let [[T_0]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_1]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_2]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0]]: i128 = (a as i128) + (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_0]] as i64;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         (([[T_0]] as i64) as i128) != [[T_0]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_1]]: i128 = (a as i128) - (b as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]] as i64;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         (([[T_1]] as i64) as i128) != [[T_1]]
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: i128 = (a as i128) * (b as i128);
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_2]] as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || (([[T_2]] as i64) as i128) != [[T_2]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_3]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_4]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_5]]: i128 = [[T_3]].wrapping_sub([[T_4]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_5]] as i64;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_sub([[T_4]]).is_none() || (([[T_5]] as i64) as i128) != [[T_5]]
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_6]]: i128 = a as i128;
-// CHECK-NEXT:         let [[T_7]]: i128 = b as i128;
-// CHECK-NEXT:         let [[T_8]]: i128 = [[T_6]].wrapping_mul([[T_7]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_8]] as i64;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_mul([[T_7]]).is_none() || (([[T_8]] as i64) as i128) != [[T_8]]
+// CHECK-NEXT:         (([[T_2]] as i64) as i128) != [[T_2]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r as i64, o) };
@@ -289,13 +259,26 @@ int main(void) {
 // CHECK-NEXT:     let mut r: bitint::BInt<100, 2, 16, bitint::A8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_1]]: bitint::BInt<100, 2, 16, bitint::A8> = <bitint::BInt<100, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_0]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<202, 4, 32, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
-// CHECK-NEXT:         let [[T_3]]: bitint::BInt<100, 2, 16, bitint::A8> = <bitint::BInt<100, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
+// CHECK-NEXT:         }
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint([[T_1]])) != 0
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: bitint::BInt<100, 2, 16, bitint::A8> = <bitint::BInt<100, 2, 16, bitint::A8>>::from_bint(
 // CHECK-NEXT:             [[T_2]],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe {
@@ -307,39 +290,17 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_4]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<202, 4, 32, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: bitint::BInt<100, 2, 16, bitint::A8> = <bitint::BInt<100, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_6]],
+// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_mul(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_5:__t[0-9]+]]: bitint::BInt<100, 2, 16, bitint::A8> = <bitint::BInt<100, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_4]],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_5]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint([[T_7]])) != 0
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_8]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_9:__t[0-9]+]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_10:__t[0-9]+]]: bitint::BInt<202, 4, 32, bitint::A8> = [[T_8]].wrapping_mul([[T_9]]);
-// CHECK-NEXT:         let [[T_11:__t[0-9]+]]: bitint::BInt<100, 2, 16, bitint::A8> = <bitint::BInt<100, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_10]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_11]];
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_10]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint([[T_11]])) != 0
+// CHECK-NEXT:         [[T_4]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_bint([[T_5]])) != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r.to_i128() as i64, o) };
@@ -353,12 +314,25 @@ int main(void) {
 // CHECK-NEXT:     let mut r: bitint::BUint<100, 2, 16, bitint::A8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
-// CHECK-NEXT:             a,
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(b));
+// CHECK-NEXT:         let [[T_1]]: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_0]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<202, 4, 32, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
+// CHECK-NEXT:         }
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint([[T_1]])) != 0
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d ".as_ptr(), r.to_u128() as u64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(b));
 // CHECK-NEXT:         let [[T_3]]: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
 // CHECK-NEXT:             [[T_2]],
 // CHECK-NEXT:         );
@@ -372,38 +346,16 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     o = ({
 // CHECK-NEXT:         let [[T_4]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<202, 4, 32, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_6]],
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_mul(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(b));
+// CHECK-NEXT:         let [[T_5]]: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_4]],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_5]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint([[T_7]])) != 0
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d ".as_ptr(), r.to_u128() as u64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_8]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_9]]: bitint::BInt<202, 4, 32, bitint::A8> = <bitint::BInt<202, 4, 32, bitint::A8>>::from_buint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_10]]: bitint::BInt<202, 4, 32, bitint::A8> = [[T_8]].wrapping_mul([[T_9]]);
-// CHECK-NEXT:         let [[T_11]]: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_10]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_11]];
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_10]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint([[T_11]])) != 0
+// CHECK-NEXT:         [[T_4]].compare(<bitint::BInt<202, 4, 32, bitint::A8>>::from_buint([[T_5]])) != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %d\n".as_ptr(), r.to_u128() as u64, o) };
@@ -417,12 +369,25 @@ int main(void) {
 // CHECK-NEXT:     let mut r: bitint::BInt<200, 4, 32, bitint::A8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_1]]: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_0]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<402, 7, 56, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
+// CHECK-NEXT:         }
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint([[T_1]])) != 0
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(b));
 // CHECK-NEXT:         let [[T_3]]: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_bint(
 // CHECK-NEXT:             [[T_2]],
 // CHECK-NEXT:         );
@@ -430,25 +395,6 @@ int main(void) {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_3]];
 // CHECK-NEXT:         }
 // CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint([[T_3]])) != 0
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_4]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<402, 7, 56, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_6]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint([[T_7]])) != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r.to_i128() as i64, o) };
@@ -462,12 +408,25 @@ int main(void) {
 // CHECK-NEXT:     let mut r: bitint::BInt<70, 2, 16, bitint::A8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_buint(
-// CHECK-NEXT:             a,
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_1]]: bitint::BInt<70, 2, 16, bitint::A8> = <bitint::BInt<70, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_0]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<402, 7, 56, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
+// CHECK-NEXT:         }
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint([[T_1]])) != 0
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_buint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(b));
 // CHECK-NEXT:         let [[T_3]]: bitint::BInt<70, 2, 16, bitint::A8> = <bitint::BInt<70, 2, 16, bitint::A8>>::from_bint(
 // CHECK-NEXT:             [[T_2]],
 // CHECK-NEXT:         );
@@ -475,25 +434,6 @@ int main(void) {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_3]];
 // CHECK-NEXT:         }
 // CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint([[T_3]])) != 0
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_4]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_buint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<402, 7, 56, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: bitint::BInt<70, 2, 16, bitint::A8> = <bitint::BInt<70, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_6]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_bint([[T_7]])) != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r.to_i128() as i64, o) };
@@ -504,35 +444,29 @@ int main(void) {
 // CHECK-NEXT:     let mut r: i32 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_i128(
-// CHECK-NEXT:             b as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<402, 7, 56, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
-// CHECK-NEXT:         let [[T_3]]: i32 = [[T_2]].to_i128() as i32;
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<402, 7, 56, bitint::A8>>::from_i128(b as i128));
+// CHECK-NEXT:         let [[T_1]]: i32 = [[T_0]].to_i128() as i32;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_3]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_i128([[T_3]] as i128))
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_i128([[T_1]] as i128))
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r as i64, o) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_4]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_i128(
-// CHECK-NEXT:             b as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<402, 7, 56, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: i32 = [[T_6]].to_i128() as i32;
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<402, 7, 56, bitint::A8> = <bitint::BInt<402, 7, 56, bitint::A8>>::from_bint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<402, 7, 56, bitint::A8>>::from_i128(b as i128));
+// CHECK-NEXT:         let [[T_3]]: i32 = [[T_2]].to_i128() as i32;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_3]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_i128([[T_7]] as i128))
+// CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<402, 7, 56, bitint::A8>>::from_i128([[T_3]] as i128))
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -544,12 +478,25 @@ int main(void) {
 // CHECK-NEXT:     let mut r: bitint::BInt<200, 4, 32, bitint::A8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<201, 4, 32, bitint::A8> = <bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:             a as i128,
+// CHECK-NEXT:                 a as i128,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(b as i128));
+// CHECK-NEXT:         let [[T_1]]: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_0]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<201, 4, 32, bitint::A8> = <bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:             b as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<201, 4, 32, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
+// CHECK-NEXT:         }
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<201, 4, 32, bitint::A8>>::from_bint([[T_1]])) != 0
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<201, 4, 32, bitint::A8> = <bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(
+// CHECK-NEXT:                 a as i128,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(b as i128));
 // CHECK-NEXT:         let [[T_3]]: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_bint(
 // CHECK-NEXT:             [[T_2]],
 // CHECK-NEXT:         );
@@ -557,25 +504,6 @@ int main(void) {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_3]];
 // CHECK-NEXT:         }
 // CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<201, 4, 32, bitint::A8>>::from_bint([[T_3]])) != 0
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_4]]: bitint::BInt<201, 4, 32, bitint::A8> = <bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:             a as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<201, 4, 32, bitint::A8> = <bitint::BInt<201, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:             b as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<201, 4, 32, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_6]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<201, 4, 32, bitint::A8>>::from_bint([[T_7]])) != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r.to_i128() as i64, o) };
@@ -589,12 +517,25 @@ int main(void) {
 // CHECK-NEXT:     let mut r: bitint::BInt<128, 2, 16, bitint::A8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_1]]: bitint::BInt<128, 2, 16, bitint::A8> = <bitint::BInt<128, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_0]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
+// CHECK-NEXT:         }
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint([[T_1]])) != 0
+// CHECK-NEXT:     }) as i32;
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     o = ({
+// CHECK-NEXT:         let [[T_2]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(b));
 // CHECK-NEXT:         let [[T_3]]: bitint::BInt<128, 2, 16, bitint::A8> = <bitint::BInt<128, 2, 16, bitint::A8>>::from_bint(
 // CHECK-NEXT:             [[T_2]],
 // CHECK-NEXT:         );
@@ -608,38 +549,16 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     o = ({
 // CHECK-NEXT:         let [[T_4]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_4]].wrapping_sub([[T_5]]);
-// CHECK-NEXT:         let [[T_7]]: bitint::BInt<128, 2, 16, bitint::A8> = <bitint::BInt<128, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_6]],
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_mul(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(b));
+// CHECK-NEXT:         let [[T_5]]: bitint::BInt<128, 2, 16, bitint::A8> = <bitint::BInt<128, 2, 16, bitint::A8>>::from_bint(
+// CHECK-NEXT:             [[T_4]],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_5]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint([[T_7]])) != 0
-// CHECK-NEXT:     }) as i32;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d ".as_ptr(), r.to_i128() as i64, o) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_8]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:             a,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_9]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:             b,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_10]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_8]].wrapping_mul([[T_9]]);
-// CHECK-NEXT:         let [[T_11]]: bitint::BInt<128, 2, 16, bitint::A8> = <bitint::BInt<128, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             [[T_10]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_11]];
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_10]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint([[T_11]])) != 0
+// CHECK-NEXT:         [[T_4]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_bint([[T_5]])) != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %d\n".as_ptr(), r.to_i128() as i64, o) };
@@ -659,24 +578,8 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == 0 {
-// CHECK-NEXT:                 [[T_1]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 ((([[T_0]] as u8) & 31).leading_zeros() - 3) as i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == 0 {
-// CHECK-NEXT:                 [[T_3]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 (([[T_2]] as u8) & 31).trailing_zeros().min(5u32) as i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         if a == 0 { -1i32 } else { (((a as u8) & 31).leading_zeros() - 3) as i32 },
+// CHECK-NEXT:         if a == 0 { -2i32 } else { ((a as u8) & 31).trailing_zeros().min(5u32) as i32 }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -693,24 +596,8 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == 0 {
-// CHECK-NEXT:                 [[T_1]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 ((([[T_0]] as u16) & 511).leading_zeros() - 7) as i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == 0 {
-// CHECK-NEXT:                 [[T_3]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 (([[T_2]] as u16) & 511).trailing_zeros().min(9u32) as i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         if a == 0 { -1i32 } else { (((a as u16) & 511).leading_zeros() - 7) as i32 },
+// CHECK-NEXT:         if a == 0 { -2i32 } else { ((a as u16) & 511).trailing_zeros().min(9u32) as i32 }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -727,23 +614,15 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == 0 {
-// CHECK-NEXT:                 [[T_1]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 ((([[T_0]] as u64) & 8589934591).leading_zeros() - 31) as i32
-// CHECK-NEXT:             }
+// CHECK-NEXT:         if a == 0 {
+// CHECK-NEXT:             -1i32
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             (((a as u64) & 8589934591).leading_zeros() - 31) as i32
 // CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == 0 {
-// CHECK-NEXT:                 [[T_3]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 (([[T_2]] as u64) & 8589934591).trailing_zeros().min(33u32) as i32
-// CHECK-NEXT:             }
+// CHECK-NEXT:         if a == 0 {
+// CHECK-NEXT:             -2i32
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             ((a as u64) & 8589934591).trailing_zeros().min(33u32) as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -757,16 +636,8 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == 0 { [[T_1]] } else { [[T_0]].leading_zeros() as i32 }
-// CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == 0 { [[T_3]] } else { [[T_2]].trailing_zeros() as i32 }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         if a == 0 { -1i32 } else { a.leading_zeros() as i32 },
+// CHECK-NEXT:         if a == 0 { -2i32 } else { a.trailing_zeros() as i32 }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -779,23 +650,15 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == <bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(0) {
-// CHECK-NEXT:                 [[T_1]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 [[T_0]].leading_zeros() as i32
-// CHECK-NEXT:             }
+// CHECK-NEXT:         if a == <bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(0) {
+// CHECK-NEXT:             -1i32
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             a.leading_zeros() as i32
 // CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == <bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(0) {
-// CHECK-NEXT:                 [[T_3]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 [[T_2]].trailing_zeros() as i32
-// CHECK-NEXT:             }
+// CHECK-NEXT:         if a == <bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(0) {
+// CHECK-NEXT:             -2i32
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             a.trailing_zeros() as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -809,23 +672,15 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == <bitint::BUint<200, 4, 32, bitint::A8>>::from_u128(0) {
-// CHECK-NEXT:                 [[T_1]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 [[T_0]].leading_zeros() as i32
-// CHECK-NEXT:             }
+// CHECK-NEXT:         if a == <bitint::BUint<200, 4, 32, bitint::A8>>::from_u128(0) {
+// CHECK-NEXT:             -1i32
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             a.leading_zeros() as i32
 // CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == <bitint::BUint<200, 4, 32, bitint::A8>>::from_u128(0) {
-// CHECK-NEXT:                 [[T_3]]
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 [[T_2]].trailing_zeros() as i32
-// CHECK-NEXT:             }
+// CHECK-NEXT:         if a == <bitint::BUint<200, 4, 32, bitint::A8>>::from_u128(0) {
+// CHECK-NEXT:             -2i32
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             a.trailing_zeros() as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -839,16 +694,8 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = a;
-// CHECK-NEXT:             let [[T_1]] = -1i32;
-// CHECK-NEXT:             if [[T_0]] == 0 { [[T_1]] } else { [[T_0]].leading_zeros() as i32 }
-// CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2]] = a;
-// CHECK-NEXT:             let [[T_3]] = -2i32;
-// CHECK-NEXT:             if [[T_2]] == 0 { [[T_3]] } else { [[T_2]].trailing_zeros() as i32 }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         if a == 0 { -1i32 } else { a.leading_zeros() as i32 },
+// CHECK-NEXT:         if a == 0 { -2i32 } else { a.trailing_zeros() as i32 }
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:

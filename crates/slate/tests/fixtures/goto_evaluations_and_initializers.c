@@ -103,11 +103,10 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut skipped: i32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i32 = mode;
-// CHECK-NEXT:         if [[T_0]] == 1 {
+// CHECK-NEXT:         if mode == 1 {
 // CHECK-NEXT:             sum += 2;
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             if !([[T_0]] >= 2 && [[T_0]] <= 4) {
+// CHECK-NEXT:             if !(mode >= 2 && mode <= 4) {
 // CHECK-NEXT:                 sum += 4;
 // CHECK-NEXT:                 break '[[JOIN_0]];
 // CHECK-NEXT:             }

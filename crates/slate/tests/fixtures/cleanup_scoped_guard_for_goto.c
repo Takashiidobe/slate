@@ -418,25 +418,13 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut lock: i32 = 0;
 // CHECK-NEXT:     let mut slot: i32 = 0;
-// CHECK-NEXT:     let a: i32 = {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = core::ptr::addr_of_mut!(lock);
-// CHECK-NEXT:         set_value([[T_0]], &mut slot, 7i32, 1i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let a: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 7i32, 1i32);
 // CHECK-NEXT:     println!("{} {} {}", a, lock, slot);
-// CHECK-NEXT:     let b: i32 = {
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = core::ptr::addr_of_mut!(lock);
-// CHECK-NEXT:         set_value([[T_1]], &mut slot, 9i32, 0i32)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: i32 = set_value(core::ptr::addr_of_mut!(lock), &mut slot, 9i32, 0i32);
 // CHECK-NEXT:     println!("{} {} {}", b, lock, slot);
-// CHECK-NEXT:     let c: i32 = {
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]] = core::ptr::addr_of_mut!(lock);
-// CHECK-NEXT:         read_value([[T_2]], &slot)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: i32 = read_value(core::ptr::addr_of_mut!(lock), &slot);
 // CHECK-NEXT:     println!("{} {}", c, lock);
-// CHECK-NEXT:     let d: i32 = {
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]] = core::ptr::addr_of_mut!(lock);
-// CHECK-NEXT:         locked_by_address([[T_3]], &mut slot)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let d: i32 = locked_by_address(core::ptr::addr_of_mut!(lock), &mut slot);
 // CHECK-NEXT:     println!("{} {} {}", d, lock, slot);
 // CHECK-NEXT:     let mut r#box: i32 = 5;
 // CHECK-NEXT:     let e: i32 = reassigned(core::ptr::addr_of_mut!(r#box), 1i32);

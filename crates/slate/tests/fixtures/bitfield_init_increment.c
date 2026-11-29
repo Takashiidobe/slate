@@ -27,14 +27,11 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_a();
-// CHECK-NEXT:     let [[T_1:__t[0-9]+]] = [[V_0]] + 1;
-// CHECK-NEXT:     x.__slate_bits_0.__set_a([[T_1]]);
+// CHECK-NEXT:     x.__slate_bits_0.__set_a([[V_0]] + 1);
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_b();
-// CHECK-NEXT:     let [[T_2:__t[0-9]+]] = [[V_1]] + 1;
-// CHECK-NEXT:     x.__slate_bits_0.__set_b([[T_2]]);
+// CHECK-NEXT:     x.__slate_bits_0.__set_b([[V_1]] + 1);
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = x.__slate_bits_0.__get_c();
-// CHECK-NEXT:     let [[T_3:__t[0-9]+]] = [[V_2]] + 1;
-// CHECK-NEXT:     x.__slate_bits_0.__set_c([[T_3]]);
+// CHECK-NEXT:     x.__slate_bits_0.__set_c([[V_2]] + 1);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         [[V_0]],

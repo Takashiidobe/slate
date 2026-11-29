@@ -43,10 +43,13 @@ int wide_bump(struct wide *wide, const char *name) {
 // CHECK-NEXT:     if (unsafe { (*list).__slate_bits_0.__get_count() as i32 }) >= 15 {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[T_0]] = ((unsafe { (*list).__slate_bits_0.__get_count() as i32 }) + 1) as u32;
-// CHECK-NEXT:     unsafe { (*list).__slate_bits_0.__set_count([[T_0]]) };
-// CHECK-NEXT:     let [[T_1:__t[0-9]+]] = (unsafe { (*list).__slate_bits_0.__get_fill() }) - 5;
-// CHECK-NEXT:     unsafe { (*list).__slate_bits_0.__set_fill([[T_1]]) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*list).__slate_bits_0
+// CHECK-NEXT:             .__set_count((((*list).__slate_bits_0.__get_count() as i32) + 1) as u32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*list).__slate_bits_0.__set_fill((*list).__slate_bits_0.__get_fill() - 5)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     (name.count_bytes() as u64) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -66,8 +69,8 @@ int wide_bump(struct wide *wide, const char *name) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     (*wide).__slate_bits_0.__set_value([[T_0]]);
-// CHECK-NEXT:     let [[T_1]] = (((*wide).__slate_bits_0.__get_tag() as i32) + 1) as u32;
-// CHECK-NEXT:     (*wide).__slate_bits_0.__set_tag([[T_1]]);
+// CHECK-NEXT:     (*wide).__slate_bits_0
+// CHECK-NEXT:         .__set_tag((((*wide).__slate_bits_0.__get_tag() as i32) + 1) as u32);
 // CHECK-NEXT:     ((name.count_bytes() as u64) as i32) + (*wide).id
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}

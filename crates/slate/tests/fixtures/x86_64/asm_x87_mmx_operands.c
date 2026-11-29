@@ -520,10 +520,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut s: f64 = 0 as f64;
 // CHECK-NEXT:     let mut c: f64 = 0 as f64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]] = 0.5f64;
-// CHECK-NEXT:         sincos([[T_0]], &mut s, &mut c)
-// CHECK-NEXT:     };
+// CHECK-NEXT:     sincos(0.5f64, &mut s, &mut c);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_printf__ri32_pi8_f80(

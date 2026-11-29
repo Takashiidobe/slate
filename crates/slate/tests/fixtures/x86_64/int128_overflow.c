@@ -24,67 +24,55 @@ int main(void) {
 // CHECK-NEXT:     let mut r: i128 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
-// CHECK-NEXT:             a as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
-// CHECK-NEXT:             b as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_0]].wrapping_add([[T_1]]);
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: i128 = [[T_2]].to_i128() as i128;
+// CHECK-NEXT:                 a as i128,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(b as i128));
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = [[T_0]].to_i128() as i128;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_3]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_1]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128([[T_3]] as i128))
+// CHECK-NEXT:         [[T_0]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128([[T_1]] as i128))
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     println!("{} {}", o, (r >> 100i32) as i32);
 // CHECK-NEXT:     let ua: u128 = !0;
 // CHECK-NEXT:     let mut ur: u128 = 0;
 // CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
-// CHECK-NEXT:             ua as u128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_5:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
-// CHECK-NEXT:             1 as u128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_6:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_4]].wrapping_add([[T_5]]);
-// CHECK-NEXT:         let [[T_7:__t[0-9]+]]: u128 = [[T_6]].to_i128() as u128;
+// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
+// CHECK-NEXT:                 ua as u128,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_add(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(1 as u128));
+// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: u128 = [[T_2]].to_i128() as u128;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(ur) = [[T_7]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(ur) = [[T_3]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128([[T_7]] as u128))
+// CHECK-NEXT:         [[T_2]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128([[T_3]] as u128))
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     println!("{} {}", o, ur as i32);
 // CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_8:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
-// CHECK-NEXT:             ua as u128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_9:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
-// CHECK-NEXT:             2 as u128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_10:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_8]].wrapping_mul([[T_9]]);
-// CHECK-NEXT:         let [[T_11:__t[0-9]+]]: u128 = [[T_10]].to_i128() as u128;
+// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
+// CHECK-NEXT:                 ua as u128,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_mul(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(2 as u128));
+// CHECK-NEXT:         let [[T_5:__t[0-9]+]]: u128 = [[T_4]].to_i128() as u128;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(ur) = [[T_11]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(ur) = [[T_5]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_10]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128([[T_11]] as u128))
+// CHECK-NEXT:         [[T_4]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128([[T_5]] as u128))
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     println!("{} {}", o, (ur >> 120i32) as i32);
 // CHECK-NEXT:     o = ({
-// CHECK-NEXT:         let [[T_12:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
-// CHECK-NEXT:             a as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_13:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
-// CHECK-NEXT:             -1 as i128,
-// CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_14:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = [[T_12]].wrapping_sub([[T_13]]);
-// CHECK-NEXT:         let [[T_15:__t[0-9]+]]: i128 = [[T_14]].to_i128() as i128;
+// CHECK-NEXT:         let [[T_6:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
+// CHECK-NEXT:                 a as i128,
+// CHECK-NEXT:             )
+// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(-1 as i128));
+// CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = [[T_6]].to_i128() as i128;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_15]];
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_14]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128([[T_15]] as i128))
+// CHECK-NEXT:         [[T_6]].compare(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128([[T_7]] as i128))
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     println!("{}", o);

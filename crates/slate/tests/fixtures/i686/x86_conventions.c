@@ -130,15 +130,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { sf.unwrap()(-1i32, -2i16, -3i64, -4.5f64) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", t.a, t.b, t.c);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = 2.5f32;
-// CHECK-NEXT:                 this_mix(&self_, 6i64, [[T_0]])
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), this_mix(&self_, 6i64, 2.5f32)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", q.a, q.b);
 // CHECK-NEXT:     println!(

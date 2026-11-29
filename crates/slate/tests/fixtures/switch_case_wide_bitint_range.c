@@ -43,33 +43,32 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .wrapping_add(<bitint::BInt<256, 4, 32, bitint::A8>>::from_i128(seed as i128));
-// CHECK-NEXT:     let [[T_0:__t[0-9]+]]: bitint::BInt<256, 4, 32, bitint::A8> = s;
-// CHECK-NEXT:     let mut [[T_1:__t[0-9]+]]: i64 = if [[T_0]]
+// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: i64 = if s
 // CHECK-NEXT:         .compare(
 // CHECK-NEXT:             <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                 170141183460469231731687303715884105727,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) >= 0
-// CHECK-NEXT:         && [[T_0]]
+// CHECK-NEXT:         && s
 // CHECK-NEXT:             .compare(
 // CHECK-NEXT:                 <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                     170141183460469231731687303715884105730,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) <= 0 {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     } else if [[T_0]]
+// CHECK-NEXT:     } else if s
 // CHECK-NEXT:         .compare(
 // CHECK-NEXT:             <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                 170141183460469231731687303715884105740,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) == 0
-// CHECK-NEXT:         || [[T_0]]
+// CHECK-NEXT:         || s
 // CHECK-NEXT:             .compare(
 // CHECK-NEXT:                 <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                     170141183460469231731687303715884105745,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) >= 0
-// CHECK-NEXT:             && [[T_0]]
+// CHECK-NEXT:             && s
 // CHECK-NEXT:                 .compare(
 // CHECK-NEXT:                     <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                         170141183460469231731687303715884105747,
@@ -80,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:         2
 // CHECK-NEXT:     };
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         match [[T_1]] {
+// CHECK-NEXT:         match [[T_0]] {
 // CHECK-NEXT:             0 => {
 // CHECK-NEXT:                 return 1;
 // CHECK-NEXT:             }
@@ -106,14 +105,13 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .wrapping_add(<bitint::BInt<256, 4, 32, bitint::A8>>::from_i128(seed as i128));
 // CHECK-NEXT:     let v: i32 = 42;
-// CHECK-NEXT:     let [[T_0]]: bitint::BInt<256, 4, 32, bitint::A8> = s;
-// CHECK-NEXT:     let mut [[T_1]]: i64 = if [[T_0]]
+// CHECK-NEXT:     let mut [[T_0]]: i64 = if s
 // CHECK-NEXT:         .compare(
 // CHECK-NEXT:             <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                 170141183460469231731687303715884105727,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) >= 0
-// CHECK-NEXT:         && [[T_0]]
+// CHECK-NEXT:         && s
 // CHECK-NEXT:             .compare(
 // CHECK-NEXT:                 <bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(
 // CHECK-NEXT:                     170141183460469231731687303715884105730,
@@ -124,7 +122,7 @@ int main(void) {
 // CHECK-NEXT:         1
 // CHECK-NEXT:     };
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         match [[T_1]] {
+// CHECK-NEXT:         match [[T_0]] {
 // CHECK-NEXT:             0 => {
 // CHECK-NEXT:                 return v;
 // CHECK-NEXT:             }

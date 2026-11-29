@@ -56,15 +56,12 @@ int main(void) {
 // CHECK-NEXT:         if [[T_1]] == 0 { 0i32 } else { ([[T_1]].trailing_zeros() as i32) + 1 }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let ones: i32 = u.count_ones() as i32;
-// CHECK-NEXT:     let odd: i32 = {
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]] = u;
-// CHECK-NEXT:         ([[T_2]].count_ones() & 1) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let redundant_sign: i32 = {
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]] = s;
-// CHECK-NEXT:         ((if [[T_3]] < 0 { (![[T_3]]).leading_zeros() } else { [[T_3]].leading_zeros() }) - 1)
-// CHECK-NEXT:             as i32
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let odd: i32 = (u.count_ones() & 1) as i32;
+// CHECK-NEXT:     let redundant_sign: i32 = ((if s < 0 {
+// CHECK-NEXT:         (!s).leading_zeros()
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         s.leading_zeros()
+// CHECK-NEXT:     }) - 1) as i32;
 // CHECK-NEXT:     let left: u32 = u.rotate_left(sh as u32);
 // CHECK-NEXT:     let right: u32 = u.rotate_right(sh as u32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

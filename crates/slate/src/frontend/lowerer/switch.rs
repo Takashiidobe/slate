@@ -478,10 +478,23 @@ impl FunctionLowerer<'_, '_> {
         discriminant: &ir::Value,
         arms: &[SwitchArm],
     ) -> Result<Stmt> {
-        let selector = self.next_temp();
-        let case = self.next_temp();
         let selector_type = self.lower_type(&discriminant.ty)?;
         let selector_init = self.lower_value(discriminant)?;
+        let mut prelude = Vec::new();
+        let selector = if is_local(&selector_init) {
+            selector_init
+        } else {
+            let name = self.next_temp();
+            prelude.push(Stmt::Let {
+                origin: rust::LocalOrigin::Synthetic,
+                name: name.clone(),
+                mutable: false,
+                ty: Some(selector_type),
+                init: Some(selector_init),
+            });
+            Expr::var(name.into())
+        };
+        let case = self.next_temp();
         let case_index = |index: usize| Expr::Value(rust::RustValue::I64(index as i64));
         let mut init = match arms.iter().position(|arm| arm.default) {
             Some(index) => case_index(index),
@@ -513,22 +526,15 @@ impl FunctionLowerer<'_, '_> {
                 };
             }
         }
-        let prelude = vec![Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: selector,
-            mutable: false,
-            ty: Some(selector_type),
-            init: Some(selector_init),
-        }];
         self.lower_case_loop(id, case, init, arms, 0..arms.len(), prelude)
     }
 
-    fn lower_case_condition(&mut self, selector: &str, value: CaseValue) -> Result<Expr> {
+    fn lower_case_condition(&mut self, selector: &Expr, value: CaseValue) -> Result<Expr> {
         let compare = |this: &mut Self, bound: &ir::Value, op: BinOp| -> Result<Expr> {
             Ok(Expr::Binary {
                 op,
                 lhs: Box::new(Expr::MethodCall {
-                    recv: Box::new(Expr::var(selector.into())),
+                    recv: Box::new(selector.clone()),
                     method: "compare".into(),
                     args: vec![this.lower_value(bound)?],
                     unsafe_: rust::Unsafe(false),

@@ -370,8 +370,7 @@ int main(void) {
 // CHECK-NEXT:     THROUGH!(through);
 // CHECK-NEXT:     ADDRESS_ONLY!(ro);
 // CHECK-NEXT:     NESTED_INC!(n);
-// CHECK-NEXT:     let [[T_1:__t[0-9]+]] = ((s.__slate_bits_0.__get_flag() as i32) + 1) as u32;
-// CHECK-NEXT:     s.__slate_bits_0.__set_flag([[T_1]]);
+// CHECK-NEXT:     s.__slate_bits_0.__set_flag(((s.__slate_bits_0.__get_flag() as i32) + 1) as u32);
 // CHECK-NEXT:     INC!(tight.value);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(

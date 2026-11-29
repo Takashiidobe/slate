@@ -1351,10 +1351,15 @@ impl FunctionLowerer<'_, '_> {
                         else_body: jump(no),
                     }],
                     Node::Switch(value, cases, default) => {
-                        let name = self.next_temp();
+                        let (init, ty) = self.lower_switch_operand(value)?;
+                        let temp = (!is_local(&init)).then(|| self.next_temp());
+                        let selector = match &temp {
+                            Some(name) => Expr::var(name.as_str().into()),
+                            None => init.clone(),
+                        };
                         let mut dispatch = jump(default);
                         for case in cases {
-                            let discriminant = Expr::var(name.as_str().into());
+                            let discriminant = selector.clone();
                             let start = self.lower_switch_operand(case.start)?.0;
                             let cond = match case.end {
                                 Some(end) => Expr::Binary {
@@ -1382,16 +1387,19 @@ impl FunctionLowerer<'_, '_> {
                                 else_body: dispatch,
                             }];
                         }
-                        let (init, ty) = self.lower_switch_operand(value)?;
-                        let mut body = vec![Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name,
-                            mutable: false,
-                            ty: Some(ty),
-                            init: Some(init),
-                        }];
-                        body.extend(dispatch);
-                        body
+                        if let Some(name) = temp {
+                            dispatch.insert(
+                                0,
+                                Stmt::Let {
+                                    origin: rust::LocalOrigin::Synthetic,
+                                    name,
+                                    mutable: false,
+                                    ty: Some(ty),
+                                    init: Some(init),
+                                },
+                            );
+                        }
+                        dispatch
                     }
                     Node::Indirect(target, entries) => {
                         indirect_sites.insert(index);

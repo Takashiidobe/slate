@@ -104,8 +104,7 @@ int main(void) {
 // CHECK-NEXT:     s.__slate_bits_0.__set_hash(12345u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_type(3u8);
 // CHECK-NEXT:     s.next = 9;
-// CHECK-NEXT:     let [[T_2:__t[0-9]+]] = ((s.__slate_bits_0.__get_len() as i32) - 2) as u32;
-// CHECK-NEXT:     s.__slate_bits_0.__set_len([[T_2]]);
+// CHECK-NEXT:     s.__slate_bits_0.__set_len(((s.__slate_bits_0.__get_len() as i32) - 2) as u32);
 // CHECK-NEXT:     p.__slate_bits_0.__set_a(-7i32);
 // CHECK-NEXT:     p.__slate_bits_0.__set_b(-123456i32);
 // CHECK-NEXT:     p.__slate_bits_0.__set_f(true);

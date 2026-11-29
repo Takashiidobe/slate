@@ -499,40 +499,32 @@ int main(void) {
 // CHECK-NEXT:     let mut result: i32 = 0;
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     total += (!{
-// CHECK-NEXT:         let [[T_0]]: i128 = 20 as i128;
-// CHECK-NEXT:         let [[T_1]]: i128 = 22 as i128;
-// CHECK-NEXT:         let [[T_2]]: i128 = [[T_0]].wrapping_add([[T_1]]);
+// CHECK-NEXT:         let [[T_0]]: i128 = (20 as i128) + (22 as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_0]] as i32;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         (([[T_0]] as i32) as i128) != [[T_0]]
+// CHECK-NEXT:     } && result == 42) as i32;
+// CHECK-NEXT:     total += (!{
+// CHECK-NEXT:         let [[T_1]]: i128 = (50 as i128) - (8 as i128);
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_1]] as i32;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         (([[T_1]] as i32) as i128) != [[T_1]]
+// CHECK-NEXT:     } && result == 42) as i32;
+// CHECK-NEXT:     total += (!{
+// CHECK-NEXT:         let [[T_2]]: i128 = (6 as i128) * (7 as i128);
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_2]] as i32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_0]].checked_add([[T_1]]).is_none() || (([[T_2]] as i32) as i128) != [[T_2]]
-// CHECK-NEXT:     } && result == 42) as i32;
-// CHECK-NEXT:     total += (!{
-// CHECK-NEXT:         let [[T_3]]: i128 = 50 as i128;
-// CHECK-NEXT:         let [[T_4]]: i128 = 8 as i128;
-// CHECK-NEXT:         let [[T_5]]: i128 = [[T_3]].wrapping_sub([[T_4]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_5]] as i32;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_3]].checked_sub([[T_4]]).is_none() || (([[T_5]] as i32) as i128) != [[T_5]]
-// CHECK-NEXT:     } && result == 42) as i32;
-// CHECK-NEXT:     total += (!{
-// CHECK-NEXT:         let [[T_6]]: i128 = 6 as i128;
-// CHECK-NEXT:         let [[T_7]]: i128 = 7 as i128;
-// CHECK-NEXT:         let [[T_8]]: i128 = [[T_6]].wrapping_mul([[T_7]]);
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_8]] as i32;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_6]].checked_mul([[T_7]]).is_none() || (([[T_8]] as i32) as i128) != [[T_8]]
+// CHECK-NEXT:         (([[T_2]] as i32) as i128) != [[T_2]]
 // CHECK-NEXT:     } && result == 42) as i32;
 // CHECK-NEXT:     total += ({
-// CHECK-NEXT:         let [[T_9]]: i128 = 2147483647 as i128;
-// CHECK-NEXT:         let [[T_10]]: i128 = 1 as i128;
-// CHECK-NEXT:         let [[T_11]]: i128 = [[T_9]].wrapping_add([[T_10]]);
+// CHECK-NEXT:         let [[T_3]]: i128 = (2147483647 as i128) + (1 as i128);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_11]] as i32;
+// CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_3]] as i32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[T_9]].checked_add([[T_10]]).is_none() || (([[T_11]] as i32) as i128) != [[T_11]]
+// CHECK-NEXT:         (([[T_3]] as i32) as i128) != [[T_3]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     total
 // CHECK-NEXT: }

@@ -54,11 +54,12 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let [[T_1:__t[0-9]+]] = ((unsafe {
-// CHECK-NEXT:         (*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_compress() as i32
-// CHECK-NEXT:     }) + 1) as u32;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*core::ptr::addr_of_mut!(shared_list.__slate_bits_0)).__set_compress([[T_1]])
+// CHECK-NEXT:         (*core::ptr::addr_of_mut!(shared_list.__slate_bits_0))
+// CHECK-NEXT:             .__set_compress(
+// CHECK-NEXT:                 (((*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_compress()
+// CHECK-NEXT:                     as i32) + 1) as u32,
+// CHECK-NEXT:             )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -71,16 +72,16 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut wide: wide = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].id = 3i32;
-// CHECK-NEXT:         [[T_2]].__slate_bits_0
+// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_1]].id = 3i32;
+// CHECK-NEXT:         [[T_1]].__slate_bits_0
 // CHECK-NEXT:             .__set_value(
 // CHECK-NEXT:                 <bitint::BUint<200, 4, 32, bitint::A8>>::from_bint(
 // CHECK-NEXT:                     <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(41 as i128),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             );
-// CHECK-NEXT:         [[T_2]].__slate_bits_0.__set_tag(31u32);
-// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:         [[T_1]].__slate_bits_0.__set_tag(31u32);
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let __slate_printf_arg0 = wide_bump(&mut wide, c"wide");
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);

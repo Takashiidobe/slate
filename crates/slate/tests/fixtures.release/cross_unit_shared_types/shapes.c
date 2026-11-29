@@ -103,9 +103,12 @@ int count_vowels(const char *text) {
 // CHECK-NEXT:         (*shape).origin.x += dx;
 // CHECK-NEXT:         (*shape).origin.y += dy;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[T_0:__t[0-9]+]] = ((unsafe { (*shape).flags.__slate_bits_0.__get_level() as i32 }) + 1 & 15)
-// CHECK-NEXT:         as u32;
-// CHECK-NEXT:     unsafe { (*shape).flags.__slate_bits_0.__set_level([[T_0]]) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*shape).flags.__slate_bits_0
+// CHECK-NEXT:             .__set_level(
+// CHECK-NEXT:                 (((*shape).flags.__slate_bits_0.__get_level() as i32) + 1 & 15) as u32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn shape_area_sum(shapes: *const shape, count: i32) -> i32 {

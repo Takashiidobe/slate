@@ -631,53 +631,32 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         CHECK__2!(strlen_call.unwrap()(a.as_mut_ptr() as *const i8), 5i32, 10i32);
 // CHECK-NEXT:     }
+// CHECK-NEXT:     CHECK!(strcpy(a.as_mut_ptr(), &b[0usize]), a.as_mut_ptr(), 11i32);
+// CHECK-NEXT:     CHECK!(strcat(a.as_mut_ptr(), &b[0usize]), a.as_mut_ptr(), 12i32);
 // CHECK-NEXT:     CHECK!(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = a.as_mut_ptr();
-// CHECK-NEXT:             strcpy([[T_0]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         a.as_mut_ptr(),
-// CHECK-NEXT:         11i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = a.as_mut_ptr();
-// CHECK-NEXT:             strcat([[T_1]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         a.as_mut_ptr(),
-// CHECK-NEXT:         12i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = a.as_mut_ptr();
-// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
-// CHECK-NEXT:             strncpy([[T_2]], &b[0usize], [[T_3]])
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
+// CHECK-NEXT:             strncpy([[T_0]], &b[0usize], [[T_1]])
 // CHECK-NEXT:         },
 // CHECK-NEXT:         a.as_mut_ptr(),
 // CHECK-NEXT:         13i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = a.as_mut_ptr();
-// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
-// CHECK-NEXT:             strncat([[T_4]], &b[0usize], [[T_5]])
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = a.as_mut_ptr();
+// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
+// CHECK-NEXT:             strncat([[T_2]], &b[0usize], [[T_3]])
 // CHECK-NEXT:         },
 // CHECK-NEXT:         a.as_mut_ptr(),
 // CHECK-NEXT:         14i32
 // CHECK-NEXT:     );
+// CHECK-NEXT:     CHECK!(strcmp(a.as_mut_ptr() as *const i8, &b[0usize]), 11i32, 15i32);
 // CHECK-NEXT:     CHECK!(
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_6:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             strcmp([[T_6]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         11i32,
-// CHECK-NEXT:         15i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_7:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             let [[T_8:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
-// CHECK-NEXT:             strncmp([[T_7]], &b[0usize], [[T_8]])
+// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
+// CHECK-NEXT:             strncmp([[T_4]], &b[0usize], [[T_5]])
 // CHECK-NEXT:         },
 // CHECK-NEXT:         12i32,
 // CHECK-NEXT:         16i32
@@ -707,72 +686,34 @@ int main(void) {
 // CHECK-NEXT:         32i32 as *mut i8,
 // CHECK-NEXT:         19i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_9:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             strstr([[T_9]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         32i32 as *mut i8,
-// CHECK-NEXT:         20i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_10:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             strpbrk([[T_10]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         32i32 as *mut i8,
-// CHECK-NEXT:         21i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK__2!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_11:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             strspn([[T_11]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         31i32,
-// CHECK-NEXT:         22i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK__2!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_12:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             strcspn([[T_12]], &b[0usize])
-// CHECK-NEXT:         },
-// CHECK-NEXT:         32i32,
-// CHECK-NEXT:         23i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     CHECK!(strstr(a.as_mut_ptr() as *const i8, &b[0usize]), 32i32 as *mut i8, 20i32);
+// CHECK-NEXT:     CHECK!(strpbrk(a.as_mut_ptr() as *const i8, &b[0usize]), 32i32 as *mut i8, 21i32);
+// CHECK-NEXT:     CHECK__2!(strspn(a.as_mut_ptr() as *const i8, &b[0usize]), 31i32, 22i32);
+// CHECK-NEXT:     CHECK__2!(strcspn(a.as_mut_ptr() as *const i8, &b[0usize]), 32i32, 23i32);
 // CHECK-NEXT:     CHECK!(atoi(a.as_mut_ptr() as *const i8), 41i32, 24i32);
 // CHECK-NEXT:     CHECK__3!(atol(a.as_mut_ptr() as *const i8), 42i32, 25i32);
 // CHECK-NEXT:     CHECK__3!(
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_13:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             let [[T_14:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) };
-// CHECK-NEXT:             strtol([[T_13]], &end, [[T_14]])
+// CHECK-NEXT:             let [[T_6:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             let [[T_7:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) };
+// CHECK-NEXT:             strtol([[T_6]], &end, [[T_7]])
 // CHECK-NEXT:         },
 // CHECK-NEXT:         43i32,
 // CHECK-NEXT:         26i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK__2!(
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_15:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             let [[T_16:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) };
-// CHECK-NEXT:             strtoul([[T_15]], &end, [[T_16]])
+// CHECK-NEXT:             let [[T_8:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             let [[T_9:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) };
+// CHECK-NEXT:             strtoul([[T_8]], &end, [[T_9]])
 // CHECK-NEXT:         },
 // CHECK-NEXT:         44i32,
 // CHECK-NEXT:         27i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_17:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:             strtod([[T_17]], &end)
-// CHECK-NEXT:         },
-// CHECK-NEXT:         45.0f64,
-// CHECK-NEXT:         28i32
-// CHECK-NEXT:     );
+// CHECK-NEXT:     CHECK!(strtod(a.as_mut_ptr() as *const i8, &end), 45.0f64, 28i32);
 // CHECK-NEXT:     CHECK!(printf(a.as_mut_ptr() as *const i8), 51i32, 29i32);
 // CHECK-NEXT:     CHECK!(puts(a.as_mut_ptr() as *const i8), 52i32, 30i32);
-// CHECK-NEXT:     let stream: *mut () = {
-// CHECK-NEXT:         let [[T_18:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:         fopen([[T_18]], &b[0usize])
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let stream: *mut () = fopen(a.as_mut_ptr() as *const i8, &b[0usize]);
 // CHECK-NEXT:     CHECK!(stream, 48i32 as *mut (), 31i32);
 // CHECK-NEXT:     CHECK!(fputs(a.as_mut_ptr() as *const i8, stream), 54i32, 32i32);
 // CHECK-NEXT:     CHECK!(
@@ -896,8 +837,8 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_19:__t[0-9]+]] = core::ptr::null::<()>();
-// CHECK-NEXT:             pthread_create(&thread, [[T_19]], Some(start), ptr)
+// CHECK-NEXT:             let [[T_10:__t[0-9]+]] = core::ptr::null::<()>();
+// CHECK-NEXT:             pthread_create(&thread, [[T_10]], Some(start), ptr)
 // CHECK-NEXT:         },
 // CHECK-NEXT:         78i32,
 // CHECK-NEXT:         54i32

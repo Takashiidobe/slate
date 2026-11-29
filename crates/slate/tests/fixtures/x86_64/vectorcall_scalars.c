@@ -88,20 +88,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%.2f\n".as_ptr(),
-// CHECK-NEXT:             ({
-// CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = 4.0f32;
-// CHECK-NEXT:                 scale(&x, [[T_0]])
-// CHECK-NEXT:             }) as f64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), scale(&x, 4.0f32) as f64) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = 10.25f64;
-// CHECK-NEXT:         store(&mut out, [[T_1]])
-// CHECK-NEXT:     };
+// CHECK-NEXT:     store(&mut out, 10.25f64);
 // CHECK-NEXT:     println!("{}", out);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

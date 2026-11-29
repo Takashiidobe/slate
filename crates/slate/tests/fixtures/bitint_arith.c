@@ -310,12 +310,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn switch_wide_selector(x: bitint::BInt<256, 4, 32, bitint::A8>) -> i32 {
-// CHECK-NEXT:     let [[T_0:__t[0-9]+]]: bitint::BInt<256, 4, 32, bitint::A8> = x;
-// CHECK-NEXT:     let mut [[T_1:__t[0-9]+]]: i64 = if [[T_0]]
+// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: i64 = if x
 // CHECK-NEXT:         .compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(1)) == 0
-// CHECK-NEXT:         || [[T_0]].compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(2)) == 0 {
+// CHECK-NEXT:         || x.compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(2)) == 0 {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     } else if [[T_0]]
+// CHECK-NEXT:     } else if x
 // CHECK-NEXT:         .compare(
 // CHECK-NEXT:             <bitint::BInt<256, 4, 32, bitint::A8>>::from_le_bytes::<208, 26>(
 // CHECK-NEXT:                 [
@@ -325,14 +324,14 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) == 0 {
 // CHECK-NEXT:         1
-// CHECK-NEXT:     } else if [[T_0]].compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(300)) >= 0
-// CHECK-NEXT:         && [[T_0]].compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(400)) <= 0 {
+// CHECK-NEXT:     } else if x.compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(300)) >= 0
+// CHECK-NEXT:         && x.compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(400)) <= 0 {
 // CHECK-NEXT:         2
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         3
 // CHECK-NEXT:     };
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         match [[T_1]] {
+// CHECK-NEXT:         match [[T_0]] {
 // CHECK-NEXT:             0 => {
 // CHECK-NEXT:                 return 10;
 // CHECK-NEXT:             }
@@ -354,8 +353,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn switch_wide_selector_unsigned(x: bitint::BUint<256, 4, 32, bitint::A8>) -> i32 {
-// CHECK-NEXT:     let [[T_0]]: bitint::BUint<256, 4, 32, bitint::A8> = x;
-// CHECK-NEXT:     let mut [[T_1]]: i64 = if [[T_0]]
+// CHECK-NEXT:     let mut [[T_0]]: i64 = if x
 // CHECK-NEXT:         .compare(
 // CHECK-NEXT:             <bitint::BUint<256, 4, 32, bitint::A8>>::from_le_bytes::<208, 26>(
 // CHECK-NEXT:                 [
@@ -365,13 +363,13 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) == 0 {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     } else if [[T_0]].compare(<bitint::BUint<256, 4, 32, bitint::A8>>::from_u128(0)) == 0 {
+// CHECK-NEXT:     } else if x.compare(<bitint::BUint<256, 4, 32, bitint::A8>>::from_u128(0)) == 0 {
 // CHECK-NEXT:         1
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         2
 // CHECK-NEXT:     };
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         match [[T_1]] {
+// CHECK-NEXT:         match [[T_0]] {
 // CHECK-NEXT:             0 => {
 // CHECK-NEXT:                 return 1;
 // CHECK-NEXT:             }
@@ -391,22 +389,21 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn switch_wide_fallthrough(x: bitint::BInt<256, 4, 32, bitint::A8>) -> i32 {
 // CHECK-NEXT:     let mut acc: i32 = 0;
-// CHECK-NEXT:     let [[T_0]]: bitint::BInt<256, 4, 32, bitint::A8> = x;
-// CHECK-NEXT:     let mut [[T_1]]: i64 = if [[T_0]]
+// CHECK-NEXT:     let mut [[T_0]]: i64 = if x
 // CHECK-NEXT:         .compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(1)) == 0 {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     } else if [[T_0]].compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(2)) == 0 {
+// CHECK-NEXT:     } else if x.compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(2)) == 0 {
 // CHECK-NEXT:         1
-// CHECK-NEXT:     } else if [[T_0]].compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(3)) == 0 {
+// CHECK-NEXT:     } else if x.compare(<bitint::BInt<256, 4, 32, bitint::A8>>::from_u128(3)) == 0 {
 // CHECK-NEXT:         2
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         3
 // CHECK-NEXT:     };
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         match [[T_1]] {
+// CHECK-NEXT:         match [[T_0]] {
 // CHECK-NEXT:             0 => {
 // CHECK-NEXT:                 acc += 100;
-// CHECK-NEXT:                 [[T_1]] = 1;
+// CHECK-NEXT:                 [[T_0]] = 1;
 // CHECK-NEXT:                 continue;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             1 => {
