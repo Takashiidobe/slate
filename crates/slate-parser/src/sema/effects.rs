@@ -258,12 +258,7 @@ impl Hoister {
         }
     }
 
-    fn spill(
-        &mut self,
-        operands: &mut [Value],
-        spilled: &[bool],
-        out: &mut Vec<Span<Statement>>,
-    ) {
+    fn spill(&mut self, operands: &mut [Value], spilled: &[bool], out: &mut Vec<Span<Statement>>) {
         for (operand, spilled) in operands.iter_mut().zip(spilled) {
             if *spilled {
                 *operand = self.temporary(operand.clone(), out);
@@ -322,10 +317,7 @@ impl Hoister {
         right: Value,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<(Value, Value), ResolveError> {
-        if !self
-            .evaluation_order
-            .right_first(operator, &left, &right)
-        {
+        if !self.evaluation_order.right_first(operator, &left, &right) {
             return self.sequenced_pair(left, right, out);
         }
         let later = self.footprints().of_value(&right);
@@ -1083,7 +1075,7 @@ impl Hoister {
                 let conflict = super::sequencing::unsequenced(&group);
                 drop(group);
                 let reversed = self.evaluation_order.arguments_reversed()
-                    &&!matches!(&callee, Callee::Direct(id) if self.source_ordered_builtins.contains(id));
+                    && !matches!(&callee, Callee::Direct(id) if self.source_ordered_builtins.contains(id));
                 let (callee, lowered) = self.grouped(conflict, |this| {
                     let mut operands = Vec::with_capacity(arguments.len() + 1);
                     let indirect = match callee {
@@ -1120,10 +1112,9 @@ impl Hoister {
                 semantics,
             } => {
                 let conflict = super::sequencing::unsequenced(&[&left, &right]);
-                let (left, right) =
-                    self.grouped(conflict, |this| {
-                        this.operator_pair(Operator::Arith(op), *left, *right, out)
-                    })?;
+                let (left, right) = self.grouped(conflict, |this| {
+                    this.operator_pair(Operator::Arith(op), *left, *right, out)
+                })?;
                 ValueKind::Arith {
                     op,
                     left: Box::new(left),
@@ -1149,8 +1140,7 @@ impl Hoister {
                 exceptions,
                 reason,
             } => {
-                let (left, right) =
-                    self.operator_pair(Operator::Compare, *left, *right, out)?;
+                let (left, right) = self.operator_pair(Operator::Compare, *left, *right, out)?;
                 ValueKind::Compare {
                     op,
                     left: Box::new(left),

@@ -66,6 +66,15 @@ static void pushes(int *stack, int *top) {
     PUSH(stack, *top, 4);
 }
 
+static void increments(int *out) {
+    INC(*out);
+    NESTED_INC(*out);
+}
+
+static void increments_element(int *values, int index) {
+    INC(values[index]);
+}
+
 int main(void) {
     int n = 1;
     int unused_write = 0;
@@ -112,6 +121,9 @@ int main(void) {
     INC(shaky);
     SET_LOCAL_THEN(ro);
     writes_through(&deref_target);
+    increments(&deref_target);
+    increments_element(array, 2);
+    printf("%d\n", array[2]);
     DOUBLE_READ(n);
 
     int buffer[4];
@@ -131,24 +143,23 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_places.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_places: 38 items, 13 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_places: 41 items, 13 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced record:state: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 15 function-like, 15 lifted at least once (expansions counted per distinct compile)
-// CHECK-NEXT:   inline argument_reads_macro_local: 4
 // CHECK-NEXT:   inline bit_field_write: 2
 // CHECK-NEXT:   inline unplain_place: 2
 // CHECK-NEXT:   macro ADD: 2 lifted, inline:
 // CHECK-NEXT:   macro ADDRESS_ONLY: 2 lifted, inline:
-// CHECK-NEXT:   macro BUMP: 2 lifted, inline: argument_reads_macro_local 2
+// CHECK-NEXT:   macro BUMP: 4 lifted, inline:
 // CHECK-NEXT:   macro DOUBLE_READ: 2 lifted, inline:
-// CHECK-NEXT:   macro INC: 20 lifted, inline: bit_field_write 2, unplain_place 2
-// CHECK-NEXT:   macro NESTED_INC: 2 lifted, inline:
-// CHECK-NEXT:   macro PUSH: 4 lifted, inline: argument_reads_macro_local 2
+// CHECK-NEXT:   macro INC: 26 lifted, inline: bit_field_write 2, unplain_place 2
+// CHECK-NEXT:   macro NESTED_INC: 4 lifted, inline:
+// CHECK-NEXT:   macro PUSH: 6 lifted, inline:
 // CHECK-NEXT:   macro SET: 4 lifted, inline:
 // CHECK-NEXT:   macro SET_COUNT: 6 lifted, inline:
 // CHECK-NEXT:   macro SET_LOCAL_THEN: 2 lifted, inline:
-// CHECK-NEXT:   macro SET_TWICE: 2 lifted, inline:
+// CHECK-NEXT:   macro SET_TWICE: 4 lifted, inline:
 // CHECK-NEXT:   macro SHOW: 6 lifted, inline:
 // CHECK-NEXT:   macro SHOW_COUNT: 4 lifted, inline:
 // CHECK-NEXT:   macro THROUGH: 2 lifted, inline:
@@ -350,7 +361,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     PUSH!(stack.0, top, 5i32);
 // CHECK-NEXT:     PUSH!(stack.0, top, 6i32);
-// CHECK-NEXT:     pushes(stack.0.as_mut_slice(), &mut top);
+// CHECK-NEXT:     pushes(stack.0.as_mut_ptr(), &mut top);
 // CHECK-NEXT:     SET_COUNT!(s);
 // CHECK-NEXT:     SHOW_COUNT!(s);
 // CHECK-NEXT:     unsafe {
@@ -360,9 +371,8 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     INC!(array[index as usize]);
 // CHECK-NEXT:     INC!(s.bits[2]);
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = unsafe { (*ps).bits.as_mut_ptr() };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_0]] += 1;
+// CHECK-NEXT:         BUMP!(*(*ps).bits.as_mut_ptr());
 // CHECK-NEXT:         INC!(global);
 // CHECK-NEXT:         SET_COUNT!(shared);
 // CHECK-NEXT:         INC!(shared.bits[1]);
@@ -380,6 +390,19 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     SET_LOCAL_THEN!(ro);
 // CHECK-NEXT:     writes_through(&mut deref_target);
+// CHECK-NEXT:     increments(&mut deref_target);
+// CHECK-NEXT:     increments_element(array.as_mut_slice(), 2i32);
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), array[2]) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         println!("{}", array[2]);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     DOUBLE_READ!(n);
 // CHECK-NEXT:     let mut buffer: __SlateAlignLargeArray<[i32; 4]> = __SlateAlignLargeArray([0i32; 4]);
 // CHECK-NEXT:     fill(buffer.0.as_mut_slice());
@@ -488,9 +511,23 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn pushes(stack: &mut [i32], top: &mut i32) {
-// CHECK-NEXT:     stack[*top as usize] = 4;
-// CHECK-NEXT:     *top += 1;
+// CHECK-NEXT: fn increments(out: &mut i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         INC!(*(out as *mut i32));
+// CHECK-NEXT:         NESTED_INC!(*(out as *mut i32));
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn increments_element(values: &mut [i32], index: i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         INC!(*values.as_mut_ptr().offset(index as isize));
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn pushes(stack: *mut i32, top: &mut i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         PUSH__2!(stack, *(top as *mut i32), 4i32);
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn reads_only(value: i32) -> i32 {
@@ -544,6 +581,15 @@ int main(void) {
 // CHECK-NEXT: macro_rules! PUSH {
 // CHECK-NEXT:     ($stack:expr, $top:expr, $v:expr) => {
 // CHECK-NEXT:         $stack[($top) as usize] = $v;
+// CHECK-NEXT:         $top += 1;
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! PUSH__2 {
+// CHECK-NEXT:     ($stack:expr, $top:expr, $v:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *$stack.offset(($top) as isize) = $v;
+// CHECK-NEXT:         }
 // CHECK-NEXT:         $top += 1;
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

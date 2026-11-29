@@ -51,7 +51,9 @@ impl EvaluationOrder {
         let value = same_mode_operand(value);
         match self {
             Self::Clang => false,
-            Self::Gcc { .. } => is_load(value) || matches!(value.node.value, ValueKind::Call { .. }),
+            Self::Gcc { .. } => {
+                is_load(value) || matches!(value.node.value, ValueKind::Call { .. })
+            }
             Self::Msvc { .. } => is_load(value),
         }
     }
@@ -210,8 +212,7 @@ fn without_constant(operator: ArithOp, value: &Value) -> &Value {
     };
     let regroups = match operator {
         ArithOp::Mul => {
-            *op == ArithOp::Mul
-                && matches!(value.ty, Type::Numeric(NumericType::Integer { .. }))
+            *op == ArithOp::Mul && matches!(value.ty, Type::Numeric(NumericType::Integer { .. }))
         }
         _ => {
             *op == operator

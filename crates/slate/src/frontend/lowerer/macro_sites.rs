@@ -137,6 +137,15 @@ impl FunctionLowerer<'_, '_> {
                     .iter()
                     .any(|wrap| !self.inlined_expansions.contains(&wrap.expansion()))
             })
+            || self
+                .tables
+                .macro_place_reads
+                .get(&place.id)
+                .is_some_and(|expansions| {
+                    expansions
+                        .iter()
+                        .any(|expansion| !self.inlined_expansions.contains(expansion))
+                })
     }
 
     pub(super) fn with_inlined_macros<T>(
@@ -664,6 +673,60 @@ impl FunctionLowerer<'_, '_> {
         }
         Ok(())
     }
+}
+
+pub(super) fn macro_place_reads(module: &ir::Module) -> HashMap<NodeId, Vec<MacroExpansionId>> {
+    struct ArgumentUses<'m> {
+        wraps: &'m ir::MacroValues,
+        places: HashSet<(MacroExpansionId, usize)>,
+        reads: Vec<(NodeId, (MacroExpansionId, usize))>,
+    }
+    impl ArgumentUses<'_> {
+        fn arguments(&self, id: NodeId) -> impl Iterator<Item = (MacroExpansionId, usize)> {
+            self.wraps
+                .get(&id)
+                .into_iter()
+                .flatten()
+                .filter_map(|wrap| match wrap {
+                    ir::MacroWrap::Argument {
+                        expansion,
+                        argument,
+                    } => Some((*expansion, *argument)),
+                    ir::MacroWrap::Value(_) => None,
+                })
+        }
+    }
+    impl ir::ReadVisitor for ArgumentUses<'_> {
+        fn place(&mut self, place: &ir::Place) {
+            let arguments: Vec<_> = self.arguments(place.id).collect();
+            self.places.extend(arguments);
+        }
+
+        fn value(&mut self, value: &ir::Value) {
+            if let ir::ValueKind::Read { place, .. } = &value.node.value {
+                let reads: Vec<_> = self
+                    .arguments(value.node.id)
+                    .map(|argument| (place.id, argument))
+                    .collect();
+                self.reads.extend(reads);
+            }
+        }
+    }
+    let mut uses = ArgumentUses {
+        wraps: &module.macro_values,
+        places: HashSet::new(),
+        reads: Vec::new(),
+    };
+    if !module.macro_values.is_empty() {
+        ir::walk_module_ref(module, &mut uses);
+    }
+    let mut found: HashMap<NodeId, Vec<MacroExpansionId>> = HashMap::new();
+    for (place, argument) in uses.reads {
+        if uses.places.contains(&argument) {
+            found.entry(place).or_default().push(argument.0);
+        }
+    }
+    found
 }
 
 fn written_cast_operand(value: &ir::Value, operand: NodeId) -> Option<&ir::Value> {

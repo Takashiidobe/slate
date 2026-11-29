@@ -143,6 +143,7 @@ struct Tables<'m> {
     macro_hidden_arguments: &'m HashMap<slate_parser::ast::MacroExpansionId, Vec<BindingId>>,
     macro_written_casts: &'m HashMap<slate_parser::ast::NodeId, ir::WrittenCast>,
     macro_values: &'m ir::MacroValues,
+    macro_place_reads: HashMap<slate_parser::ast::NodeId, Vec<slate_parser::ast::MacroExpansionId>>,
     unit: &'m str,
     odr_symbols: &'m BTreeMap<String, String>,
     types: HashMap<TypeId, &'m Span<ir::TypeDefinition>>,
@@ -1113,6 +1114,7 @@ impl<'m> ModuleLowerer<'m> {
             macro_hidden_arguments: &module.macro_hidden_arguments,
             macro_written_casts: &module.macro_written_casts,
             macro_values: &module.macro_values,
+            macro_place_reads: macro_sites::macro_place_reads(module),
             unit: &options.unit,
             odr_symbols: &options.odr_symbols,
             types: module

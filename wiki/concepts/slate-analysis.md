@@ -539,7 +539,11 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   still has a macro wrap: `borrowed_binding` and `borrowed_place` check
   `inside_macro_wrap`. A dereference that is itself a place argument also uses
   the raw view (`is_macro_place`: `CLEAR!(*(r as *mut R))`). Borrowed as
-  `a[n]`, `ADDR(a[n])` would panic one past the end. Where a reference is required (`plain(ID(r))`),
+  `a[n]`, `ADDR(a[n])` would panic one past the end. The raw view covers every
+  direct read of an argument that is a place anywhere in the same expansion
+  (`macro_place_reads`: both uses in `INC(*out)`), because the macro call passes
+  one place for all uses (`slate-8ge7.24.32`, fixture
+  `fixtures.merge/macro_places`). Where a reference is required (`plain(ID(r))`),
   `with_inlined_macros` expands the macro in place instead. A pointer stays raw
   when it is itself a macro place (`raw.macro_place`: `NEXT(p)`, `AT(a, i)`).
   `raw.macro_argument` keeps the destination or the return raw, not the
