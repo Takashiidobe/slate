@@ -72,8 +72,8 @@ int main(void) {
 // CHECK-NEXT: fn either(p: &[i8]) -> i32 {
 // CHECK-NEXT:     let a: i32 = p.len() as i32;
 // CHECK-NEXT:     let r: i32 = if true {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = probe(p.as_ptr());
-// CHECK-NEXT:         [[V_0]] + a
+// CHECK-NEXT:         let t: i32 = probe(p.as_ptr());
+// CHECK-NEXT:         t + a
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };

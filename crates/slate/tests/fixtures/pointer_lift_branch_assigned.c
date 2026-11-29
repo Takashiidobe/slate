@@ -156,8 +156,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"a ".as_ptr()) };
 // CHECK-NEXT:         a
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = c + 1;
-// CHECK-NEXT:         unsafe { slate_support::printf(c"b%d ".as_ptr(), [[V_0]]) };
+// CHECK-NEXT:         let scaled: i32 = c + 1;
+// CHECK-NEXT:         unsafe { slate_support::printf(c"b%d ".as_ptr(), scaled) };
 // CHECK-NEXT:         b
 // CHECK-NEXT:     };
 // CHECK-NEXT:     get_after_call(p)
@@ -182,9 +182,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pick_or_null_after_call(a: Option<&item>, c: i32) -> i32 {
 // CHECK-NEXT:     let p: Option<&item> = if c != 0 {
-// CHECK-NEXT:         let [[V_0]]: Option<&item> = a;
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d ".as_ptr(), (*[[V_0]].unwrap()).n) };
-// CHECK-NEXT:         [[V_0]]
+// CHECK-NEXT:         let q: Option<&item> = a;
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d ".as_ptr(), (*q.unwrap()).n) };
+// CHECK-NEXT:         q
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"null ".as_ptr()) };
 // CHECK-NEXT:         None
@@ -233,7 +233,7 @@ int main(void) {
 // CHECK-NEXT:     if c != 0 {
 // CHECK-NEXT:         p = a as *const item;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0]]: i32 = if c != 0 {
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if c != 0 {
 // CHECK-NEXT:         get_one_arm(p)
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1

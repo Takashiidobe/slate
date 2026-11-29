@@ -976,15 +976,25 @@ impl<'m> ModuleLowerer<'m> {
                 }
             }
             if let Some(body) = &function.value.body {
-                collect_statement_names(body, &mut bindings, &static_names, &mut next);
-                count_local_names(body, &bindings, &mut counts);
+                for_each_named_scope(body, |statements, _| {
+                    collect_statement_names(statements, &mut bindings, &static_names, &mut next);
+                    count_local_names(statements, &bindings, &mut counts);
+                });
                 let repeated: HashSet<String> = counts
                     .into_iter()
                     .filter(|(name, count)| *count > 1 || global_binding_names.contains(name))
                     .map(|(name, _)| name)
                     .collect();
                 if !repeated.is_empty() {
-                    unshadow_hoisted_locals(body, &mut bindings, &repeated, &mut next);
+                    for_each_named_scope(body, |statements, tail| {
+                        unshadow_hoisted_locals(
+                            statements,
+                            tail,
+                            &mut bindings,
+                            &repeated,
+                            &mut next,
+                        );
+                    });
                 }
             }
         }

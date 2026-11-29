@@ -99,8 +99,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn select_value(choice: i32, pair: Pair) -> i32 {
 // CHECK-NEXT:     let value: i32 = if choice != 0 {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = read_pair(pair);
-// CHECK-NEXT:         [[V_0]] + 1
+// CHECK-NEXT:         let total: i32 = read_pair(pair);
+// CHECK-NEXT:         total + 1
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         write_pair(pair, 8i32)
 // CHECK-NEXT:     };

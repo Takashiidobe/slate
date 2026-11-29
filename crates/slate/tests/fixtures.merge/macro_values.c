@@ -1372,8 +1372,8 @@ int main(void) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut __v: i32;
 // CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[V_2]]: i32 = ($x) * 2;
-// CHECK-NEXT:                 __v = [[V_2]] + 1;
+// CHECK-NEXT:                 let doubled: i32 = ($x) * 2;
+// CHECK-NEXT:                 __v = doubled + 1;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }

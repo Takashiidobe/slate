@@ -68,6 +68,12 @@
   `BindingFacts::element_accesses_only` is indexed directly, `v[i as usize]`
   ([VLA elements](slate-analysis.md#vla-elements)). In a macro argument,
   `vla_address` takes the address of the place hole, not of the binding.
+- Locals keep their C name where their Rust scope is no wider than their C
+  scope. `for_each_named_scope` covers statement bodies and
+  `StatementExpression` values, which always lower to their own block or
+  `let ... = if` arm. Declarations in a loop condition's or increment's
+  `Evaluation::statements` stay `__v<n>`: they are emitted into the loop body,
+  where a C name could capture an outer local (`branch_initializer_local_names.c`).
 - `rounding=environment` arithmetic goes through opaque C calls because rustc
   assumes round-to-nearest: it folds `1.0 / 3.0` and may move a float op across
   `fesetround`. An extern call it cannot see into blocks both. `black_box` on

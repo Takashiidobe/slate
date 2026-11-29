@@ -41,18 +41,19 @@ int main(void) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut __v: i32;
 // CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[V_0:__v[0-9]+]]: u64 = 0u64;
-// CHECK-NEXT:                 let mut [[V_1:__v[0-9]+]]: u64 = 0u64;
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[V_0]]) == (core::ptr::addr_of!([[V_1]]) as *mut u64);
+// CHECK-NEXT:                 let mut __dummy: u64 = 0u64;
+// CHECK-NEXT:                 let mut __dummy2: u64 = 0u64;
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(__dummy)
+// CHECK-NEXT:                     == (core::ptr::addr_of!(__dummy2) as *mut u64);
 // CHECK-NEXT:                 __v = 1i32;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             let mut [[V_2:__v[0-9]+]]: bool;
+// CHECK-NEXT:             let mut [[V_0:__v[0-9]+]]: bool;
 // CHECK-NEXT:             if __v != 0 {
-// CHECK-NEXT:                 [[V_2]] = typecheck!(u64) != 0;
+// CHECK-NEXT:                 [[V_0]] = typecheck!(u64) != 0;
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 [[V_2]] = false;
+// CHECK-NEXT:                 [[V_0]] = false;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             [[V_2]] && ($b.wrapping_sub($a) as i64) < 0
+// CHECK-NEXT:             [[V_0]] && ($b.wrapping_sub($a) as i64) < 0
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -68,9 +69,9 @@ int main(void) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut __v: i32;
 // CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[V_0]]: $type = 0u64;
-// CHECK-NEXT:                 let mut [[V_1]]: $type = 0u64;
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[V_0]]) == core::ptr::addr_of_mut!([[V_1]]);
+// CHECK-NEXT:                 let mut __dummy: $type = 0u64;
+// CHECK-NEXT:                 let mut __dummy2: $type = 0u64;
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
 // CHECK-NEXT:                 __v = 1i32;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             __v

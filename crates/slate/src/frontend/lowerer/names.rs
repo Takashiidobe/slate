@@ -279,22 +279,48 @@ pub(super) fn count_local_names(
     }
 }
 
-fn declared_locals(
-    statements: &[slate_parser::ast::Span<ir::Statement>],
-    declared: &mut HashSet<BindingId>,
-) {
-    for statement in statements {
-        if let ir::Statement::Let(variable) = &statement.value {
-            declared.insert(variable.id);
-        }
-        for body in nested_bodies(&statement.value) {
-            declared_locals(body, declared);
+#[derive(Default)]
+struct ScopeUses {
+    mentioned: HashSet<BindingId>,
+    declared: HashSet<BindingId>,
+}
+
+impl ir::ReadVisitor for ScopeUses {
+    fn statement(&mut self, statement: &ir::Statement) {
+        if let ir::Statement::Let(variable) = statement {
+            self.declared.insert(variable.id);
         }
     }
+
+    fn binding(&mut self, binding: BindingId) {
+        self.mentioned.insert(binding);
+    }
+}
+
+pub(super) fn for_each_named_scope(
+    body: &[slate_parser::ast::Span<ir::Statement>],
+    mut each: impl FnMut(&[slate_parser::ast::Span<ir::Statement>], Option<&ir::Value>),
+) {
+    struct StatementExpressions<F>(F);
+
+    impl<F> ir::ReadVisitor for StatementExpressions<F>
+    where
+        F: FnMut(&[slate_parser::ast::Span<ir::Statement>], Option<&ir::Value>),
+    {
+        fn value(&mut self, value: &ir::Value) {
+            if let ValueKind::StatementExpression(evaluation) = &value.node.value {
+                (self.0)(&evaluation.statements, Some(&evaluation.value));
+            }
+        }
+    }
+
+    each(body, None);
+    ir::walk_statements_ref(body, &mut StatementExpressions(each));
 }
 
 pub(super) fn unshadow_hoisted_locals(
     statements: &[slate_parser::ast::Span<ir::Statement>],
+    tail: Option<&ir::Value>,
     bindings: &mut HashMap<BindingId, String>,
     repeated: &HashSet<String>,
     next: &mut u32,
@@ -305,13 +331,15 @@ pub(super) fn unshadow_hoisted_locals(
                 .get(&variable.id)
                 .is_some_and(|name| repeated.contains(name))
         {
-            let rest = &statements[index + 1..];
-            let later = super::switch::mentions(rest.to_vec());
-            let mut declared_later = HashSet::new();
-            declared_locals(rest, &mut declared_later);
+            let mut later = ScopeUses::default();
+            ir::walk_statements_ref(&statements[index + 1..], &mut later);
+            if let Some(tail) = tail {
+                ir::walk_value_ref(tail, &mut later);
+            }
             let shadowed: HashSet<&str> = later
+                .mentioned
                 .iter()
-                .filter(|id| **id != variable.id && !declared_later.contains(*id))
+                .filter(|id| **id != variable.id && !later.declared.contains(*id))
                 .filter_map(|id| bindings.get(id).map(String::as_str))
                 .collect();
             let name = &bindings[&variable.id];
@@ -325,7 +353,7 @@ pub(super) fn unshadow_hoisted_locals(
             }
         }
         for body in nested_bodies(&statement.value) {
-            unshadow_hoisted_locals(body, bindings, repeated, next);
+            unshadow_hoisted_locals(body, None, bindings, repeated, next);
         }
     }
 }
