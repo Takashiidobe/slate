@@ -113,6 +113,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn dispatcher(x: i32, y: i32) {
+// CHECK-NEXT:     y;
 // CHECK-NEXT:     unsafe { g_callback.unwrap()(x) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -10,6 +10,7 @@ use slate_parser::ir::{
 
 use super::PassContext;
 use super::inline_temporaries::{children, evaluations};
+use super::truth_canonicalize::invert_emptied_then;
 
 type Body = Vec<Span<Statement>>;
 
@@ -280,6 +281,9 @@ impl StructureGoto<'_> {
                     && else_body.as_ref().is_some_and(Vec::is_empty)
                 {
                     *else_body = None;
+                }
+                if in_then {
+                    invert_emptied_then(&mut body[index].value, &self.module.macro_values);
                 }
                 body.splice(index + 1..index + 1, tail);
                 body.splice(index..index, declarations);

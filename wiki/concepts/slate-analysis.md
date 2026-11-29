@@ -3,6 +3,7 @@
 <!-- toc -->
 - [Boundary](#boundary)
 - [Where a rewrite belongs](#where-a-rewrite-belongs)
+  - [Dead code](#dead-code)
 - [Transform stage](#transform-stage)
   - [Pass scopes](#pass-scopes)
   - [Const-fold](#const-fold)
@@ -83,6 +84,34 @@ the rewrite's precondition reads:
 A rule never sits half in each layer: port it whole or leave it. The
 2026-11-21 triage of `backend/engine/rules` (`slate-8ge7.24.3`) assigns each
 rule a place and a port bead.
+
+### Dead code
+
+Generated Rust stays close to 1:1 with the C (`slate-8ge7.24.25`):
+
+- Dead code the programmer wrote stays: statements after a `return`, discarded
+  expressions, and empty branches (`if (x) ; else g();` becomes
+  `if x != 0 {} else { g() }`). No pass or rule removes them.
+- Slate never adds dead code of its own. Fix it where it is made, in the
+  transform or lowering, instead of adding a Rust rule. Lowering emits nothing
+  for a statement with no Rust form (an empty block or `va_end`), and adds a
+  final return only if `structure::always_returns` is false.
+- Code that empties a `then` branch flips the condition in the same step:
+  `truth_canonicalize::invert_emptied_then` in the IR (structure-goto,
+  labeled-blocks, dead-temporaries), and `label_elide` for the breaks it
+  removes. A `then` that was empty in the C is never flipped.
+- dead-temporaries drops a removed write's value if it contains only constants
+  and synthetic temporaries. Anything that reads a C variable or may have an
+  effect stays as a statement, so `g && (q = 1);` becomes `if g { q = 1 }`.
+- A Rust rule may only clean up generated code, and only for something lowering
+  can't know yet. `dead_store::eliminate` is limited to synthetic `let`s.
+
+`(void)0` has no marker in the IR and prints as `0i32;`. C `assert` is handled
+separately: `slate-gbgp.19` (`assert!`) and `slate-gbgp.20` (`debug_assert!`
+under `NDEBUG`).
+
+Fixtures: `fixtures/dead_code_preserved.c` and
+`fixtures.transforms/dead-temporaries/discard.c`.
 
 ## Transform stage
 

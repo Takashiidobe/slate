@@ -1,7 +1,7 @@
 use super::walk::kind_has_stmt_exprs;
 use crate::backend::engine::NodeRule;
 use crate::backend::engine::arena::{Arena, FunctionOptimizer, NodeId, NodeKind, NodeKindTag};
-use crate::backend::rust_ast::Label;
+use crate::backend::rust_ast::{BinOp, Expr, Label, RustValue, UnaryOp};
 
 pub(in crate::backend::engine) struct BreakToElse;
 pub(in crate::backend::engine) struct TailBreakDrop;
@@ -98,6 +98,48 @@ fn escaping_break(arena: &Arena, id: NodeId) -> Option<Label> {
     match arena.get(*then_body.last()?)? {
         NodeKind::Break(Some(label)) => Some(label.clone()),
         _ => None,
+    }
+}
+
+fn invert(cond: &Expr) -> Expr {
+    match cond {
+        Expr::Binary {
+            op: op @ (BinOp::Eq | BinOp::Ne),
+            lhs,
+            rhs,
+        } => Expr::Binary {
+            op: if *op == BinOp::Eq {
+                BinOp::Ne
+            } else {
+                BinOp::Eq
+            },
+            lhs: lhs.clone(),
+            rhs: rhs.clone(),
+        },
+        Expr::Unary {
+            op: UnaryOp::Not,
+            expr,
+        } => (**expr).clone(),
+        Expr::Value(RustValue::Bool(value)) => Expr::Value(RustValue::Bool(!value)),
+        _ => Expr::Unary {
+            op: UnaryOp::Not,
+            expr: Box::new(cond.clone()),
+        },
+    }
+}
+
+fn invert_emptied_then(arena: &mut Arena, id: NodeId) {
+    if let Some(NodeKind::If {
+        cond,
+        then_body,
+        else_body,
+    }) = arena.get_mut(id)
+        && then_body.is_empty()
+        && !else_body.is_empty()
+        && !cond.is_let_condition()
+    {
+        *cond = invert(cond);
+        std::mem::swap(then_body, else_body);
     }
 }
 
@@ -231,6 +273,7 @@ impl NodeRule for BreakToElse {
         for child in moved {
             arena.set_parent(child, Some(id));
         }
+        invert_emptied_then(arena, id);
         true
     }
 }
@@ -266,7 +309,12 @@ impl NodeRule for TailBreakDrop {
         if !self.matches(arena, id) {
             return false;
         }
+        let parent = arena.parent(id);
         arena.retire(id, None);
+        if let Some(parent) = parent {
+            invert_emptied_then(arena, parent);
+            arena.touch(parent);
+        }
         true
     }
 }

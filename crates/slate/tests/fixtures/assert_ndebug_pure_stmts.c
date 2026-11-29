@@ -51,18 +51,31 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn pick(key: i32, limit: i32) -> i32 {
-// CHECK-NEXT:     let mut result: i32 = if key < limit {
-// CHECK-NEXT:         key * 2
+// CHECK-NEXT:     let mut result: i32 = 0;
+// CHECK-NEXT:     0i32;
+// CHECK-NEXT:     if key < limit {
+// CHECK-NEXT:         0i32;
+// CHECK-NEXT:         result = key * 2;
 // CHECK-NEXT:     } else {
+// CHECK-NEXT:         0i32;
 // CHECK-NEXT:         // the fallback keeps the key unchanged
-// CHECK-NEXT:         key
-// CHECK-NEXT:     };
+// CHECK-NEXT:         0i32;
+// CHECK-NEXT:         result = key;
+// CHECK-NEXT:     }
 // CHECK-NEXT:     if result > 1 {
 // CHECK-NEXT:         result -= 1;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         // a small result is already final
+// CHECK-NEXT:         0i32;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     // a small result is already final
+// CHECK-NEXT:     if result != 0 {
+// CHECK-NEXT:         0i32;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     0i32;
 // CHECK-NEXT:     CHECK!();
+// CHECK-NEXT:     limit;
 // CHECK-NEXT:     bump();
+// CHECK-NEXT:     key;
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

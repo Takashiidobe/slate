@@ -303,6 +303,7 @@ int main(void) {
 // CHECK-NEXT:         first: 13,
 // CHECK-NEXT:         second: 17,
 // CHECK-NEXT:     };
+// CHECK-NEXT:     59i32;
 // CHECK-NEXT:     let macro_total: i32 = 43 + 47 + 53 + 61;
 // CHECK-NEXT:     let initializer_total: i32 = range_values.0[0] + range_values.0[1]
 // CHECK-NEXT:         + range_values.0[3] + range_values.0[5] + old_array[1] + old_record.first

@@ -777,16 +777,12 @@ impl FunctionLowerer<'_, '_> {
                 },
             );
         }
-        let ends_in_return = matches!(
-            statements
-                .iter()
-                .rev()
-                .find(|statement| !matches!(statement, Stmt::Comment(_))),
-            Some(Stmt::Return(_))
-        ) || body.last().is_some_and(|last| {
-            matches!(last.value, ir::Statement::MacroExpansion { .. }) && switch::ends_in_jump(last)
-                || control_flow::endless(last)
-        });
+        let ends_in_return = structure::always_returns(&statements)
+            || body.last().is_some_and(|last| {
+                matches!(last.value, ir::Statement::MacroExpansion { .. })
+                    && switch::ends_in_jump(last)
+                    || control_flow::endless(last)
+            });
         if matches!(function.fallthrough, Some(ir::Fallthrough::ReturnZero)) && !ends_in_return {
             statements.push(Stmt::Return(Some(Expr::Value(rust::RustValue::I64(0)))));
         }

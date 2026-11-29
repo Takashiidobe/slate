@@ -211,6 +211,7 @@ int main(void) {
 // CHECK-NEXT:             (*__o).next_free = [[V_1]].add(1);
 // CHECK-NEXT:             *[[V_1]] = 0;
 // CHECK-NEXT:         }
+// CHECK-NEXT:         0i32;
 // CHECK-NEXT:         let mut [[V_2:__v[0-9]+]]: *mut ();
 // CHECK-NEXT:         let __o1: *mut obstack = __h;
 // CHECK-NEXT:         let __value: *mut () = unsafe { (*__o1).object_base as *mut () };
@@ -279,6 +280,7 @@ int main(void) {
 // CHECK-NEXT:             (*__o).next_free = [[V_4]].add(1);
 // CHECK-NEXT:             *[[V_4]] = 0;
 // CHECK-NEXT:         }
+// CHECK-NEXT:         0i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: *mut ();
 // CHECK-NEXT:     let __o1: *mut obstack = __h;

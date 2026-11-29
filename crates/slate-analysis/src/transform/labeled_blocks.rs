@@ -8,7 +8,7 @@ use slate_parser::ir::{
 use super::PassContext;
 use super::inline_temporaries::{children, children_and_expansions, evaluations};
 use super::structure_goto::jump_lists;
-use super::truth_canonicalize::negation;
+use super::truth_canonicalize::invert_emptied_then;
 
 type Body = Vec<Span<Statement>>;
 
@@ -224,19 +224,7 @@ impl Pass<'_> {
             }
             (false, _) => tail_mut(then_body).extend(rest),
         }
-        if let Statement::If {
-            condition,
-            then_body,
-            else_body,
-            ..
-        } = &mut body[index].value
-            && then_body.is_empty()
-            && let Some(negated) = negation(condition, self.macro_values)
-            && let Some(arm) = else_body.take()
-        {
-            *condition = negated;
-            *then_body = arm;
-        }
+        invert_emptied_then(&mut body[index].value, self.macro_values);
         true
     }
 

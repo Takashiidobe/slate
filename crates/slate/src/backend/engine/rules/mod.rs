@@ -6,7 +6,6 @@ mod for_range;
 mod label_elide;
 pub(super) mod literal_casts;
 mod mutation;
-mod pure_stmts;
 mod raw_ptr_alias;
 mod return_cleanup;
 mod singleton_scopes;
@@ -35,13 +34,7 @@ pub(super) fn registry() -> Vec<Box<dyn NodeRule>> {
         Box::new(branch_init::BranchInitFold),
         Box::new(raw_ptr_alias::RawPtrAliasElide),
         Box::new(array_iter::ForArrayIterRecover),
-        Box::new(return_cleanup::UnreachableAfterReturn),
-    ]);
-    rules.extend(vec![
-        Box::new(dead_store::DeadStore) as Box<dyn NodeRule>,
-        Box::new(pure_stmts::PureStmtDrop),
-        Box::new(pure_stmts::EmptyElseDrop),
-        Box::new(pure_stmts::EmptyThenInvert),
+        Box::new(dead_store::DeadStore),
         Box::new(return_cleanup::FinalReturnTail),
     ]);
     rules

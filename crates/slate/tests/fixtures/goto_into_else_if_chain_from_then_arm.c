@@ -68,12 +68,12 @@ int main(void) {
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                                 break '[[SLATE_BREAK_1]];
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 if ai < an {
-// CHECK-NEXT:                                     break '[[SLATE_BREAK_4]];
-// CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     if !(bi < bn) {
+// CHECK-NEXT:                                 if ai >= an {
+// CHECK-NEXT:                                     if bi >= bn {
 // CHECK-NEXT:                                         break '[[SLATE_BREAK_0]];
 // CHECK-NEXT:                                     }
+// CHECK-NEXT:                                 } else {
+// CHECK-NEXT:                                     break '[[SLATE_BREAK_4]];
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         }

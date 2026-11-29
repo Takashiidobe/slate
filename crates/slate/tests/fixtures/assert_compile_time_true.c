@@ -18,7 +18,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("before");
-// CHECK-NEXT:     if false {
+// CHECK-NEXT:     core::mem::size_of::<bool>() as u64;
+// CHECK-NEXT:     if true {
+// CHECK-NEXT:         0i32;
+// CHECK-NEXT:     } else {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             __assert_fail(
 // CHECK-NEXT:                 c"5 == 5".as_ptr(),

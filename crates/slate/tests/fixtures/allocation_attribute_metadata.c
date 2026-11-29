@@ -39,6 +39,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::free;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn allocate(size: u64, alignment: u64) -> *mut () {
+// CHECK-NEXT:     alignment;
 // CHECK-NEXT:     unsafe { malloc(size as usize) as *mut () }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

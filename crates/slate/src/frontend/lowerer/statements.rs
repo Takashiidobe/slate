@@ -938,10 +938,18 @@ impl FunctionLowerer<'_, '_> {
         ) && !matches!(&lowered, Stmt::Expr(expr) if structure::is_exit_path(expr));
         Ok(before
             .into_iter()
-            .chain(std::iter::once(lowered))
+            .chain((!is_placeholder(&lowered)).then_some(lowered))
             .chain(self.after_declaration.take())
             .chain(diverges.then(|| Stmt::Expr(noreturn_unreachable())))
             .collect())
+    }
+}
+
+fn is_placeholder(statement: &Stmt) -> bool {
+    match statement {
+        Stmt::Block(block) => block.stmts.is_empty() && block.tail.is_none(),
+        Stmt::Expr(Expr::Block(block)) => block.stmts.is_empty() && block.tail.is_none(),
+        _ => false,
     }
 }
 

@@ -44,11 +44,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.handle_ok")]
 // CHECK-NEXT: extern "C-unwind" fn handle_ok(x: i32) -> u32 {
+// CHECK-NEXT:     x;
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.handle_fail")]
 // CHECK-NEXT: extern "C-unwind" fn handle_fail(x: i32) -> u32 {
+// CHECK-NEXT:     x;
 // CHECK-NEXT:     1
 // CHECK-NEXT: }
 // CHECK-EMPTY:

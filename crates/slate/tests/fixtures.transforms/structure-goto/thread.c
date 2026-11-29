@@ -84,8 +84,7 @@ int main(void) {
 // CHECK-NEXT:                         if eq<i32>(read<i32>(%[[V_I]]), const<i32>(2))
 // CHECK-NEXT:                             break %[[V3]];
 // CHECK-NEXT:                         update<i32, result=new>(%[[V_TOTAL]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[V_HELD]])));
-// CHECK-NEXT:                         if ne<i32>(const<i32>(0), const<i32>(0))
-// CHECK-NEXT:                         else
+// CHECK-NEXT:                         if const<bool>(true)
 // CHECK-NEXT:                             break %[[V2]];
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     break %[[V0]];

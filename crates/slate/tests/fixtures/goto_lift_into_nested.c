@@ -123,6 +123,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn into_else_from_then(x: i32) -> i32 {
 // CHECK-NEXT:     let mut hits: i32 = 0;
+// CHECK-NEXT:     if x == 1 {}
 // CHECK-NEXT:     hits += 1;
 // CHECK-NEXT:     hits
 // CHECK-NEXT: }

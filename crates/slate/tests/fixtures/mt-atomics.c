@@ -47,6 +47,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::pthread_join;
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn worker(arg: *mut ()) -> *mut () {
+// CHECK-NEXT:     arg;
 // CHECK-NEXT:     for i in 0i32..100000i32 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(

@@ -274,7 +274,6 @@ int main(void) {
 // CHECK-NEXT:                             break '[[JOIN_0]];
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
-// CHECK-NEXT:                     {}
 // CHECK-NEXT:                     break '__slate_dispatch;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }

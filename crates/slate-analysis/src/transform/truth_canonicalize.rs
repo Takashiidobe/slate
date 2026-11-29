@@ -100,6 +100,22 @@ pub fn negation(condition: &Value, macro_values: &MacroValues) -> Option<Value> 
     Some(negated)
 }
 
+pub(super) fn invert_emptied_then(statement: &mut Statement, macro_values: &MacroValues) {
+    if let Statement::If {
+        condition,
+        then_body,
+        else_body,
+        folded: None,
+    } = statement
+        && then_body.is_empty()
+        && let Some(arm) = else_body.take_if(|arm| !arm.is_empty())
+    {
+        *condition =
+            negation(condition, macro_values).unwrap_or_else(|| not(condition, condition.clone()));
+        *then_body = arm;
+    }
+}
+
 struct Truth<'a> {
     macro_values: &'a MacroValues,
     depth: usize,

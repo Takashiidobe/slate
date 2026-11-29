@@ -173,6 +173,24 @@ fn unreachable(stmt: &Stmt) -> bool {
     }
 }
 
+pub(super) fn always_returns(body: &[Stmt]) -> bool {
+    body.iter().any(|statement| match statement {
+        Stmt::Return(_) => true,
+        Stmt::If {
+            then_body,
+            else_body,
+            ..
+        } => always_returns(then_body) && always_returns(else_body),
+        Stmt::Block(RustBlock { stmts, tail: None }) | Stmt::Scope { body: stmts } => {
+            always_returns(stmts)
+        }
+        Stmt::LabeledBlock { label, body } => {
+            always_returns(body) && !uses_label_or_exprs(body, label)
+        }
+        _ => false,
+    })
+}
+
 fn tail_diverges(body: &[Stmt]) -> bool {
     body.last().is_some_and(diverges)
 }

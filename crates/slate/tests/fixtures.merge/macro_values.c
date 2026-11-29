@@ -512,7 +512,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     show_trace(c"pick".as_ptr());
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         if hit == 0 {
+// CHECK-NEXT:         if hit != 0 {
+// CHECK-NEXT:             hit;
+// CHECK-NEXT:         } else {
 // CHECK-NEXT:             hit + 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         if hit < 2 {
