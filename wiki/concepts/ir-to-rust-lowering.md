@@ -63,8 +63,11 @@
   storage pointer, never a reference to the zero-length array. `ptr_offset` and
   `ptr_diff` over a VLA element use `byte_offset` / byte `offset_from` with a
   runtime stride: the captured extents times the fixed element size
-  (`vla_locals.c`). A VLA local in a goto-dispatched function is a barrier: its
-  slot would never be freed.
+  (`vla_locals.c`). In a goto-dispatched function the storage is hoisted as an
+  empty `Vec`, and reaching the declaration assigns a new buffer. A VLA with
+  `BindingFacts::element_accesses_only` is indexed directly, `v[i as usize]`
+  ([VLA elements](slate-analysis.md#vla-elements)). In a macro argument,
+  `vla_address` takes the address of the place hole, not of the binding.
 - `rounding=environment` arithmetic goes through opaque C calls because rustc
   assumes round-to-nearest: it folds `1.0 / 3.0` and may move a float op across
   `fesetround`. An extern call it cannot see into blocks both. `black_box` on

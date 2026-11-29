@@ -25,6 +25,7 @@ mod pointer;
 mod printf;
 mod program;
 pub mod transform;
+mod vla_elements;
 
 pub use byte_buffers::ArrayAlias;
 pub use constant_strings::ConstantString;
@@ -43,3 +44,4 @@ pub fn nonnegative_integer_constant(value: &slate_parser::ir::Value) -> Option<u
 }
 pub use printf::PrintfFormat;
 pub use program::{FunctionEntry, FunctionId, Program, ProgramBinding, ProgramUnit, UnitId};
+pub use vla_elements::vla_element;

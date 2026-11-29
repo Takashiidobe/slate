@@ -279,15 +279,9 @@ int main(void) {
 // CHECK-NEXT:         let [[V_0]]: u64 = i as u64;
 // CHECK-NEXT:         let mut scratch: Vec<i32> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:         for k in 0..i {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *((scratch.as_mut_ptr() as *mut [i32; 0]) as *mut i32)
-// CHECK-NEXT:                     .offset(k as isize) = k + i;
-// CHECK-NEXT:             }
+// CHECK-NEXT:             scratch[k as usize] = k + i;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         total += unsafe {
-// CHECK-NEXT:             *((scratch.as_mut_ptr() as *mut [i32; 0]) as *mut i32)
-// CHECK-NEXT:                 .offset((i - 1) as isize)
-// CHECK-NEXT:         };
+// CHECK-NEXT:         total += scratch[(i - 1) as usize];
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total
@@ -299,17 +293,10 @@ int main(void) {
 // CHECK-NEXT:     let [[V_1]]: u64 = count as u64;
 // CHECK-NEXT:     let mut halves: Vec<f32> = vec![0.0; [[V_1]] as usize];
 // CHECK-NEXT:     for i in 0..count {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *((halves.as_mut_ptr() as *mut [f32; 0]) as *mut f32).offset(i as isize) = (i
-// CHECK-NEXT:                 as f32) / (2i32 as f32);
-// CHECK-NEXT:             *((steps.as_mut_ptr() as *mut [f64; 0]) as *mut f64).offset(i as isize) = (*((halves
-// CHECK-NEXT:                     .as_mut_ptr() as *mut [f32; 0]) as *mut f32)
-// CHECK-NEXT:                 .offset(i as isize) + (1i32 as f32)) as f64;
-// CHECK-NEXT:         }
+// CHECK-NEXT:         halves[i as usize] = (i as f32) / (2i32 as f32);
+// CHECK-NEXT:         steps[i as usize] = (halves[i as usize] + (1i32 as f32)) as f64;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *((steps.as_mut_ptr() as *mut [f64; 0]) as *mut f64).offset((count - 1) as isize)
-// CHECK-NEXT:     }
+// CHECK-NEXT:     steps[(count - 1) as usize]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum_row(n: i32, values: *mut [i32; 0]) -> i32 {

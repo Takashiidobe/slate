@@ -9,6 +9,7 @@ use crate::implicit_return;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
+use crate::vla_elements;
 use foldhash::{HashMap, HashMapExt, HashSet};
 use slate_parser::ast::NodeId;
 use slate_parser::ir::{BindingId, for_each_function_ref};
@@ -20,6 +21,7 @@ pub struct BindingFacts {
     pub constant_string: Option<ConstantString>,
     pub array_alias: Option<ArrayAlias>,
     pub c_string_array: bool,
+    pub element_accesses_only: bool,
     pub mutability: Option<BindingMutability>,
     pub unreachable_end: bool,
     pub unread_capture: bool,
@@ -237,6 +239,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             .flatten()
             .copied()
             .collect();
+        let mut vlas = HashSet::default();
         let mut heap = GuardedHeap::default();
         let types = module
             .types
@@ -244,6 +247,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             .map(|ty| (ty.value.id, &ty.kind))
             .collect();
         for_each_function_ref(module, |function, captures| {
+            vla_elements::analyze(function, &module.macro_values, &mut vlas);
             if let Some(captures) = implicit_return::unread_captures(function) {
                 let key = |binding| ProgramBinding { unit, binding };
                 bindings
@@ -286,6 +290,15 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             }
         });
         guarded_heap.push(heap);
+        for binding in vlas.difference(&hidden) {
+            bindings
+                .entry(ProgramBinding {
+                    unit,
+                    binding: *binding,
+                })
+                .or_default()
+                .element_accesses_only = true;
+        }
         for binding in hidden {
             bindings
                 .entry(ProgramBinding { unit, binding })

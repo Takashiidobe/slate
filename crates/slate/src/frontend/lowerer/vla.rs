@@ -281,6 +281,12 @@ impl FunctionLowerer<'_, '_> {
         if !self.tables.variably_modified(&place.ty) {
             return Ok(None);
         }
+        if let Some(hole) = self.lower_macro_place_wrap(place) {
+            return Ok(Some(Expr::AddrOf {
+                mutable: true,
+                expr: Box::new(hole?),
+            }));
+        }
         Ok(match place.kind {
             PlaceKind::Binding(id) if let Some(pointer) = self.shared_pointers.get(&id) => {
                 Some(Expr::var(pointer.as_str().into()))

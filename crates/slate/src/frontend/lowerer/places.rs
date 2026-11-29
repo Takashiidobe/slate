@@ -58,6 +58,14 @@ impl Tables<'_> {
         (**array_element == *element && self.indexable_array(array)).then_some((array, amount))
     }
 
+    fn vla_subscript<'p>(&self, place: &'p ir::Place) -> Option<(BindingId, &'p ir::Value)> {
+        slate_analysis::vla_element(place).filter(|(id, _)| {
+            self.facts
+                .binding(*id)
+                .is_some_and(|facts| facts.element_accesses_only)
+        })
+    }
+
     fn constant_index(&self, value: &ir::Value) -> Option<u128> {
         if self.macro_values.contains_key(&value.node.id) {
             return None;
@@ -110,6 +118,9 @@ impl Tables<'_> {
     pub(super) fn place_is_unsafe(&self, place: &ir::Place) -> bool {
         if let Some((array, _)) = self.array_subscript(place) {
             return self.place_is_unsafe(array);
+        }
+        if self.vla_subscript(place).is_some() {
+            return false;
         }
         match &place.kind {
             PlaceKind::Deref(_)
@@ -581,6 +592,12 @@ impl FunctionLowerer<'_, '_> {
         }
         if let Some(element) = self.lower_borrowed_place(place)? {
             return Ok(element);
+        }
+        if let Some((id, index)) = tables.vla_subscript(place) {
+            return Ok(Expr::Index {
+                base: Box::new(self.lower_binding(id)),
+                index: Box::new(self.lower_index(index)?),
+            });
         }
         if let Some((array, index)) = tables.array_subscript(place) {
             return Ok(Expr::Index {

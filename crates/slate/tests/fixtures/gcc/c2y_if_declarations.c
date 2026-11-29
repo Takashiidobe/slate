@@ -64,11 +64,8 @@ int main(void) {
 // CHECK-NEXT:     let i: i32 = 3;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = i as u64;
 // CHECK-NEXT:     let mut arr: Vec<i32> = vec![0; [[V_0]] as usize];
-// CHECK-NEXT:     if (unsafe { *((arr.as_mut_ptr() as *mut [i32; 0]) as *mut i32).add(0) }) == 0 {
-// CHECK-NEXT:         let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:             *((arr.as_mut_ptr() as *mut [i32; 0]) as *mut i32).add(2)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         println!("zero {}", __slate_printf_arg0);
+// CHECK-NEXT:     if arr[0] == 0 {
+// CHECK-NEXT:         println!("zero {}", arr[2]);
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         println!("nonzero");
 // CHECK-NEXT:     }

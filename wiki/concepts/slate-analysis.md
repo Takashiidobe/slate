@@ -18,6 +18,7 @@
 - [String views and libc calls](#string-views-and-libc-calls)
 - [Byte buffers and mem\* calls](#byte-buffers-and-mem-calls)
 - [C-string arrays](#c-string-arrays)
+- [VLA elements](#vla-elements)
 - [Heap buffers](#heap-buffers)
   - [Byte-buffer control flow](#byte-buffer-control-flow)
   - [Guarded typed allocations](#guarded-typed-allocations)
@@ -707,6 +708,24 @@ discarded `strcpy`/`strcat` into it becomes
 `slate_support::__slate_strcpy`/`__slate_strcat(&mut buf, src)`, with `src`
 as a `&str` or byte slice from its view; they panic where C would overflow.
 Storage stays `[c_char; N]`: retyping to `[u8; N]` would cast every other use.
+
+## VLA elements
+
+`vla_elements::analyze` sets `BindingFacts::element_accesses_only` on a plain
+local 1-D VLA when every mention of it is the array of a plain element read,
+write, store or update, so no pointer into it exists. `sizeof` reads the extent,
+not the array. Lowering then indexes the full-length `Vec`
+(`vla_element_access.c`).
+
+- Elements are 8 to 64-bit standard integers, `float` or `double`, without
+  pattern init. This must stay a subset of what `vla_buffer` declares as
+  `vec![0; n]`, because any other VLA's `Vec` has length 0.
+- A write whose index mentions the same VLA (`v[v[0]] = x`) does not count:
+  `IndexMut` borrows the `Vec` before the index is read. A read does.
+- Decay, `&v[i]`, volatile or atomic access, an element address inside a macro
+  wrap, any use inside a kept expansion, inner-function captures, OpenMP sharing
+  and macro hidden arguments all leave every access raw. One raw use is enough:
+  indexing reborrows the buffer and would invalidate the raw pointer.
 
 ## Heap buffers
 
