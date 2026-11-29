@@ -75,10 +75,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn pinned_core(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     let first: i32 = a;
 // CHECK-NEXT:     let second: i32 = b;
@@ -211,7 +207,7 @@ int main(void) {
 // CHECK-NEXT:             double_register(2.5f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -221,7 +217,7 @@ int main(void) {
 // CHECK-NEXT:             vfp_clobbers(4.0f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", immediates(1i32), unused_operands(5i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -161,10 +161,6 @@ int main(void) {
 // CHECK-NEXT:     fn __builtin_alloca_with_align_uninitialized([[ARG_0]]: u64, [[ARG_1]]: u64) -> *mut ();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn aligned_to(p: *mut (), bytes: u64) -> i32 {
 // CHECK-NEXT:     ((p as u64) & bytes.wrapping_sub(1) == 0) as i32
 // CHECK-NEXT: }
@@ -268,7 +264,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{} {}", with_align(5i32), with_align(33i32));
 // CHECK-NEXT:     println!("{}", with_align_uninitialized(10i32));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), large_with_align()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

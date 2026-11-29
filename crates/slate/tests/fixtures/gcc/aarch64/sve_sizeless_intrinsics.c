@@ -37,10 +37,6 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8.2-a+sve" }
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
 // CHECK-NEXT: unsafe fn scaled_sum(
 // CHECK-NEXT:     pg: core::arch::aarch64::svbool_t,
@@ -142,7 +138,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %ld %d\n".as_ptr(), total, first4, any) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

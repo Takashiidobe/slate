@@ -68,10 +68,6 @@ int main(void) {
 // CHECK-NEXT:     total: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn struct_values() -> i32 {
 // CHECK-NEXT:     let mut m: Mixed = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     m.tag = 65;
@@ -80,16 +76,16 @@ int main(void) {
 // CHECK-NEXT:     m.total = 2.25f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), m.tag as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), m.code as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), m.ratio as f64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), m.total) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     m.code as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -108,7 +104,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", struct_values());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), union_double(4.5f64)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", union_char(90i8));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

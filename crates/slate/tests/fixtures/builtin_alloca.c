@@ -238,10 +238,6 @@ int main(void) {
 // CHECK-NEXT:     fn __builtin_alloca_uninitialized([[ARG_0]]: u64) -> *mut ();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct frame {
@@ -480,7 +476,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{} {}", zero_alloca(), aligned_alloca());
 // CHECK-NEXT:     println!("{}", recursive_alloca(100i32));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), repeated_large()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -36,10 +36,6 @@ int main(void) {
 // CHECK-NEXT:     fn creal([[ARG_0]]: num_complex::Complex<f64>) -> f64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let real: f64 = 0.5f64;
 // CHECK-NEXT:     let imaginary: f64 = -0.25f64;
@@ -65,7 +61,7 @@ int main(void) {
 // CHECK-NEXT:             cimag(quotient),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     !((unsafe { creal(product) }) == 0.3125f64 && (unsafe { cimag(product) }) == 0.0f64
 // CHECK-NEXT:         && (unsafe { creal(quotient) }) == 0.6f64
 // CHECK-NEXT:         && (unsafe { cimag(quotient) }) == -0.8f64) as i32

@@ -33,10 +33,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static bittab: __SlateAlign16<[u32; 6]> = __SlateAlign16(
 // CHECK-NEXT:     [
 // CHECK-NEXT:         4294967295u32,
@@ -90,7 +86,7 @@ int main(void) {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 slate_support::printf(c"%u %08x\n".as_ptr(), i, bittab.0[i as usize])
 // CHECK-NEXT:             };
-// CHECK-NEXT:             unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:             i = i.wrapping_add(1);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
@@ -103,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:             lo.host,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i16; 6]>() as u64)
@@ -112,12 +108,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"v%u %d\n".as_ptr(), i, values[i as usize] as i32)
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f %.2f\n".as_ptr(), scales.0[0], scales.0[1]) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

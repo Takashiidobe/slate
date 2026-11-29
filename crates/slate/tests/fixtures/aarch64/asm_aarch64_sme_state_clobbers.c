@@ -16,10 +16,6 @@ int main(void){ printf("%ld %ld\n", za_roundtrip(7), fpmr_rw(5)); return 0; }
 // CHECK-NEXT: #![feature(aarch64_unstable_target_feature)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "sme")]
 // CHECK-NEXT: unsafe fn za_roundtrip(v: i64) -> i64 {
 // CHECK-NEXT:     let mut r: i64 = 0;
@@ -53,7 +49,7 @@ int main(void){ printf("%ld %ld\n", za_roundtrip(7), fpmr_rw(5)); return 0; }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%ld %ld\n".as_ptr(), za_roundtrip(7i64), fpmr_rw(5i64))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

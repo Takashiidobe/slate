@@ -16,10 +16,6 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
@@ -34,7 +30,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     for i in 1..argc {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%s\n".as_ptr(), *argv.offset(i as isize)) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     argc - 1
 // CHECK-NEXT: }

@@ -170,10 +170,6 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_strtold__rf80_pi8_ppi8(_0: *const i8, _1: *mut *mut i8) -> LongDouble;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct LongDouble([u8; 10]);
@@ -406,7 +402,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"%zu %#x\n".as_ptr(), i, classify(values[i as usize]))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let inputs: __SlateAlign16<[*const i8; 6]> = __SlateAlign16(
 // CHECK-NEXT:         [
@@ -440,7 +436,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"%d %.*s\n".as_ptr(), ok, n, out.0.as_mut_ptr())
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut acc: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 // CHECK-NEXT:     let addends: [LongDouble; 5] = [
@@ -468,7 +464,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %.*s\n".as_ptr(), accepted, n, out.0.as_mut_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

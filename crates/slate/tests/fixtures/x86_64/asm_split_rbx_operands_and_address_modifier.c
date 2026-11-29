@@ -51,10 +51,6 @@ int main(void) {
 // CHECK-NEXT:     static mut slate_abs_ref: Option<unsafe extern "C-unwind" fn(i32) -> i32>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: core::arch::global_asm!(
 // CHECK-NEXT:     ".section .data.slate_exports,\"aw\"\n.balign 8\nslate_abs_ref:\n.quad {0}\n.previous\n",
 // CHECK-NEXT:     sym abs,
@@ -129,7 +125,7 @@ int main(void) {
 // CHECK-NEXT:             slate_abs_ref.unwrap()(-12i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -40,10 +40,6 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: impl __slate_bits::__SlateBits4U0 {
 // CHECK-NEXT:     const fn __get_len(&self) -> u32 {
 // CHECK-NEXT:         bitint::load_bits(&self.bytes, 0, 31) as u32
@@ -130,7 +126,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<P>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

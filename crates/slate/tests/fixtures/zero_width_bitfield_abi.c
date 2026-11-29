@@ -65,10 +65,6 @@ int main(void) {
 // CHECK-NEXT:     value: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn take_aligned(value: __SlateRecord_zero_width_bitfield_abi_c_3) -> i32 {
 // CHECK-NEXT:     value.value
@@ -126,7 +122,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<__SlateRecord_zero_width_bitfield_abi_c_14>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

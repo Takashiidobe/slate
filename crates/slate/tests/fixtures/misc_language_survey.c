@@ -31,10 +31,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn scale(arr: &mut [i32]) {
 // CHECK-NEXT:     let n: i32 = arr.len() as i32;
 // CHECK-NEXT:     for i in 0..n {
@@ -54,10 +50,10 @@ int main(void) {
 // CHECK-NEXT:     let escape_unknown: i8 = 37;
 // CHECK-NEXT:     println!("{} {} {}", values[0], values[1], values[2]);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), separated) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", escape_e as i32, escape_unknown as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), 1u64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", add(3i32, 4i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -185,10 +185,6 @@ int main(void) {
 // CHECK-NEXT:     safe fn __slate_f80_to_bool(__a: LongDouble) -> bool;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct LongDouble([u8; 10]);
@@ -404,7 +400,7 @@ int main(void) {
 // CHECK-NEXT:     report_kept();
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<[i8; 4]>() as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), global_align) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", classify(core::mem::align_of::<i8>() as u64));
 // CHECK-NEXT:     println!("{}", classify(core::mem::align_of::<i16>() as u64));
 // CHECK-NEXT:     println!("{}", classify(core::mem::align_of::<Raised>() as u64));

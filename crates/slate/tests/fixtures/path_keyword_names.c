@@ -47,10 +47,6 @@ int main(void) {
 // CHECK-NEXT:     Self_: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut super_: i32 = 3;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn combine(self_: i32, crate_: i32) -> i32 {
@@ -82,7 +78,7 @@ int main(void) {
 // CHECK-NEXT:             ctx.crate_ + ctx.Self_,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", combine(ctx.self_, ctx.crate_));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

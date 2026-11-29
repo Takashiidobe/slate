@@ -40,10 +40,6 @@ int main(void) {
 // CHECK-NEXT: #![feature(f16)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn chain(a: f16, b: f16, c: f16) -> f16 {
 // CHECK-NEXT:     ((a as f32) * (b as f32) + (c as f32)) as f16
 // CHECK-NEXT: }
@@ -136,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:             compound(a, a, c) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let x: num_complex::Complex<f16> = {
 // CHECK-NEXT:         let [[T_0]] = (a as f32)
 // CHECK-NEXT:             + (a as f32)
@@ -185,7 +181,7 @@ int main(void) {
 // CHECK-NEXT:             q.im as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let w: num_complex::Complex<f64> = num_complex::Complex {
 // CHECK-NEXT:         re: 2.0f64,
 // CHECK-NEXT:         im: 0.0,

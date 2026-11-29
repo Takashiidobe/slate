@@ -51,7 +51,10 @@ conversions and layout remain slate-parser responsibilities.
   Rust formatting macros borrow their arguments.
 - The `printf` lowering finishes after the Rust shape rules so it can preserve
   writer results and surround C stdio writers with a Rust stdout flush and
-  `fflush(NULL)`. A stream such as `stderr` can be redirected or rebuffered.
+  `slate_support::__slate_flush_stdout()`. Every writer gets both, because any
+  `FILE *` can be `stdout` (`stderr = stdout`). Never use `fflush(NULL)`: it
+  flushes the program's other streams, which loses write errors and breaks
+  buffering (`slate-yar4.82`, fixture `stdio_flush_only_stdout`).
   Keep Windows calls as C calls to preserve text-mode newline translation.
   Clear the format facts before merge compares the resulting Rust bodies.
 - A libc identity needs the known function's header to be the outermost system

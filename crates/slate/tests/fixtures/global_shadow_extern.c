@@ -43,10 +43,6 @@ int late = 99;
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut total: i32 = 10;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut scale: i64 = unsafe { core::mem::zeroed() };
@@ -94,7 +90,7 @@ int late = 99;
 // CHECK-NEXT:     record(core::ptr::addr_of_mut!(tally), (unsafe { scale }) * 2);
 // CHECK-NEXT:     println!("{} {} {}", before, unsafe { total }, shadow_param(unsafe { total }));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), tally.hits, tally.weight) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("late {}", unsafe { late });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

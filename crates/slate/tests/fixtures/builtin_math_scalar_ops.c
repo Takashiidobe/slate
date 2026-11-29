@@ -39,10 +39,6 @@ int main(void) {
 // CHECK-NEXT:     fn __builtin_ilogb([[ARG_0]]: f64) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let fma_v: f64 = unsafe { __builtin_fma(2.0f64, 3.0f64, 1.0f64) };
 // CHECK-NEXT:     let hypot_v: f64 = unsafe { __builtin_hypot(3.0f64, 4.0f64) };
@@ -68,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:             ilogb_v,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

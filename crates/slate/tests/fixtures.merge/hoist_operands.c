@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 2 compiles
 // CHECK-NEXT:   hoist_operands.c: [alpha] 2 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit hoist_operands: 21 items, 12 gated, 1 duplicated functions
+// CHECK-NEXT: unit hoist_operands: 20 items, 12 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:repeated: 2 variants
 // CHECK-NEXT:   hoisted fn:number: 2 variants
 // CHECK-NEXT:   hoisted fn:in_cast: 2 variants
@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(name()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(all(unix, feature = "alpha"))]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         if gated() != 295 + 1 {
@@ -162,10 +162,6 @@ int main(void) {
 // CHECK-NEXT:         number() + in_cast() + repeated(387i32) - 3 * 387
 // CHECK-NEXT:             + (same_type_everywhere(2 as c_long) as i32) - 4
 // CHECK-NEXT:     }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

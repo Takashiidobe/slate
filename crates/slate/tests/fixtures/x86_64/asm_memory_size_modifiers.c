@@ -29,10 +29,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn control_word() -> u16 {
 // CHECK-NEXT:     let mut cw: u16 = 0;
 // CHECK-NEXT:     unsafe {
@@ -59,7 +55,7 @@ int main(void) {
 // CHECK-NEXT:     let saved: u16 = control_word();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"cw %04x\n".as_ptr(), (saved as i32) & 7999) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     set_control_word(((saved as i32) & !3072 | 3072) as u16);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -68,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:             (control_word() as i32) & 3072,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     set_control_word(saved);
 // CHECK-NEXT:     println!("restored {}", ((control_word() as i32) == (saved as i32)) as i32);
 // CHECK-NEXT:     let mut byte: u8 = 90;
@@ -95,7 +91,7 @@ int main(void) {
 // CHECK-NEXT:             half as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -96,10 +96,6 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut padded: padded = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: padded = unsafe { core::mem::zeroed() };
@@ -145,7 +141,7 @@ int main(void) {
 // CHECK-NEXT:             flags.second as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_3:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
@@ -165,7 +161,7 @@ int main(void) {
 // CHECK-NEXT:             padded.second as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut set: flags = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: u16;
@@ -188,7 +184,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %u\n".as_ptr(), set.first as i32, set.second as i32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut bits: bits = {
 // CHECK-NEXT:         let mut [[T_5:__t[0-9]+]]: bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_5]].__slate_bits_0.__set_low(5u32);
@@ -216,7 +212,7 @@ int main(void) {
 // CHECK-NEXT:             bits.tail as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut partial: partial = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     partial.word = 0;
 // CHECK-NEXT:     partial.byte = 9;
@@ -231,7 +227,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), seen) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_7:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
@@ -247,7 +243,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%u %u\n".as_ptr(), partial.byte as i32, partial.word)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut nested: nested = nested {
 // CHECK-NEXT:         inner: flags { first: false, second: 3 },
 // CHECK-NEXT:         done: [true, false],
@@ -280,7 +276,7 @@ int main(void) {
 // CHECK-NEXT:             nested.done[1] as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let wide: wide = {
 // CHECK-NEXT:         let mut [[T_9:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_9]].tag = 97i8;
@@ -302,7 +298,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c %d\n".as_ptr(), copy.tag as i32, copy.value) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

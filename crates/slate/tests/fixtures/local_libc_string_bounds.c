@@ -36,10 +36,6 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strspn;
 // CHECK-NEXT: use slate_support::strnlen;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn bounded_cmp(a: *const i8, b: *const i8, n: u64) -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         strncmp(a as *const core::ffi::c_char, b as *const core::ffi::c_char, n as usize)
@@ -85,7 +81,7 @@ int main(void) {
 // CHECK-NEXT:             spans(empty.as_ptr(), reject.as_ptr()),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

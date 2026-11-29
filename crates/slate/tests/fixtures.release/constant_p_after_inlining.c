@@ -97,10 +97,6 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_intrinsic_e1dafd5b681c8e0d([[ARG_0]]: f64) -> bool;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn min_segments(a: u32, b: i32) -> u32 {
 // CHECK-NEXT:     let y: i32 = b;
@@ -196,7 +192,7 @@ int main(void) {
 // CHECK-NEXT:             drain(10i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

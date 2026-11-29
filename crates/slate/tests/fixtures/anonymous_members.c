@@ -57,10 +57,6 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut value: container = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: container = unsafe { core::mem::zeroed() };
@@ -82,7 +78,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<container>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     value.[[SLATE_ANON_0]].real = 2.5f32;
 // CHECK-NEXT:     println!("{}", unsafe { value.[[SLATE_ANON_0]].real as i32 });
 // CHECK-NEXT:     let positional: container = container {

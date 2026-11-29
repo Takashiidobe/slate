@@ -24,10 +24,6 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_fenv_mul_f64(_0: f64, _1: f64) -> f64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { fesetround(2048i32) };
 // I686-UNKNOWN-LINUX-GNU-NEXT:     unsafe { fesetround(2048i32) };
@@ -48,7 +44,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%a %a\n".as_ptr(), third, fused) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

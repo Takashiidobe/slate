@@ -153,16 +153,12 @@ int main(void) {
 // CHECK-NEXT:     fn abort();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn print_lc(name: *const u8, z: num_complex::Complex<f128>) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%s=%Lax%Lai\n".as_ptr(), name, creall(z), cimagl(z))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mix_complex(
@@ -198,12 +194,15 @@ int main(void) {
 // CHECK-NEXT:     print_lc(c"div_assign".as_ptr(), c);
 // CHECK-NEXT:     if a != a {
 // CHECK-NEXT:         unsafe { abort() };
+// CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if a == b {
 // CHECK-NEXT:         unsafe { abort() };
+// CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if a == b {
 // CHECK-NEXT:         unsafe { abort() };
+// CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     print_lc(c"mix".as_ptr(), mix_complex(a, b));
 // CHECK-NEXT:     a.re = 9f128;
@@ -213,7 +212,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"real_field=%La imag_field=%La\n".as_ptr(), a.re, a.im)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check_casts() {
@@ -226,6 +225,7 @@ int main(void) {
 // CHECK-NEXT:     let back: f128 = z.re;
 // CHECK-NEXT:     if back != 5f128 {
 // CHECK-NEXT:         unsafe { abort() };
+// CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let nonzero_imag: num_complex::Complex<f128> = num_complex::Complex {
 // CHECK-NEXT:         re: 3f128,
@@ -234,6 +234,7 @@ int main(void) {
 // CHECK-NEXT:     let real_part: f128 = nonzero_imag.re;
 // CHECK-NEXT:     if real_part != 3f128 {
 // CHECK-NEXT:         unsafe { abort() };
+// CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let zd: num_complex::Complex<f64> = num_complex::Complex {
 // CHECK-NEXT:         re: nonzero_imag.re as f64,
@@ -282,10 +283,10 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"cabs=%La\n".as_ptr(), cabsl(z)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"carg=%La\n".as_ptr(), cargl(z)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     print_lc(c"conj".as_ptr(), unsafe { conjl(z) });
 // CHECK-NEXT:     print_lc(c"cproj".as_ptr(), unsafe { cprojl(z) });
 // CHECK-NEXT:     print_lc(c"csqrt".as_ptr(), unsafe { csqrtl(z) });
@@ -462,7 +463,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"creal=%La cimag=%La\n".as_ptr(), creall(z), cimagl(z))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

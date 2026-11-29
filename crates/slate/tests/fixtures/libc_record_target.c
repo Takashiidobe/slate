@@ -19,10 +19,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::strcpy;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn entry_size(entry: *mut slate_support::dirent) -> u64 {
 // CHECK-NEXT:     core::mem::size_of::<slate_support::dirent>() as u64
 // CHECK-NEXT: }
@@ -47,7 +43,7 @@ int main(void) {
 // CHECK-NEXT:             entry.d_name.as_mut_ptr(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

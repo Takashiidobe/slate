@@ -234,10 +234,6 @@ int main(void) {
 // CHECK-NEXT:     buf: [i8; 0],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn sdslen(s: *mut i8) -> u64 {
 // CHECK-NEXT:     match (unsafe { *s.offset(-1 as isize) as i32 }) & 7 {
 // CHECK-NEXT:         1 => {
@@ -393,10 +389,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu %zu\n".as_ptr(), 3u64, 5u64, 17u64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu %zu\n".as_ptr(), 2u64, 4u64, 17u64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -407,7 +403,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::align_of::<event>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -418,7 +414,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::offset_of!(holder, tail) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -429,7 +425,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::offset_of!(pack_two, wide) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let types: [i32; 3] = [1, 2, 4];
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
@@ -444,7 +440,7 @@ int main(void) {
 // CHECK-NEXT:                 s,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             free(
 // CHECK-NEXT:                 (s
@@ -504,7 +500,7 @@ int main(void) {
 // CHECK-NEXT:                     header.payload_type as i32,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             };
-// CHECK-NEXT:             unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:             offset = offset
 // CHECK-NEXT:                 .wrapping_add(
 // CHECK-NEXT:                     (core::mem::size_of::<payloadHeader>() as u64).wrapping_add(i),
@@ -545,7 +541,7 @@ int main(void) {
 // CHECK-NEXT:             holder.tail as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut two: pack_two = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: pack_two = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].tag = 116i8;
@@ -564,7 +560,7 @@ int main(void) {
 // CHECK-NEXT:             two.wide as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

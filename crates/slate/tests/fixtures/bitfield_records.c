@@ -128,10 +128,6 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: impl __slate_bits::__SlateBits9U0 {
 // CHECK-NEXT:     const fn __get_x(&self) -> u32 {
 // CHECK-NEXT:         bitint::load_bits(&self.bytes, 0, 3) as u32
@@ -260,7 +256,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<Flags>() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(local));
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(global));
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -273,7 +269,7 @@ int main(void) {
 // CHECK-NEXT:             local.__slate_bits_0.__get_ready() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -291,7 +287,7 @@ int main(void) {
 // CHECK-NEXT:             global.after as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut overlay: Overlay = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     overlay.whole = 2882400018;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -303,7 +299,7 @@ int main(void) {
 // CHECK-NEXT:             overlay.__slate_bits_0.__get_signed_bits(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { overlay.parts.__slate_bits_0.__set_high(74565u32) };
 // CHECK-NEXT:     unsafe { overlay.__slate_bits_0.__set_signed_bits(-1i32) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -314,7 +310,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<Overlay>() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::fprintf(
@@ -323,7 +319,7 @@ int main(void) {
 // CHECK-NEXT:             c"file ok".as_ptr() as *mut i8,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

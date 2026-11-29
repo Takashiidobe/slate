@@ -116,7 +116,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
 // X86_64-PC-WINDOWS-MSVC-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { slate_support::printf(c"open failed\n".as_ptr()) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let identity: Option<unsafe extern "C-unwind" fn(LongDouble) -> LongDouble> = unsafe {
@@ -228,7 +228,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("resolve failed");
 // X86_64-PC-WINDOWS-MSVC-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { slate_support::printf(c"resolve failed\n".as_ptr()) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let a: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63]);
@@ -373,11 +373,11 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"box.tag %02x\n".as_ptr(), r#box.tag as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     dump(c"box.x".as_ptr(), r#box.x);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"box.tail %u\n".as_ptr(), r#box.tail as u32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     dump(
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         c"call".as_ptr(),
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe {
@@ -459,7 +459,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     dl_close!(lib);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

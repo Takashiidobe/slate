@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:   signature_compatible.c: [alpha] 2 compiled
 // CHECK-NEXT:   units/signature_compatible_helper.c: [alpha,beta] 4 compiled
 // CHECK-NEXT: total: 12 compiles across 2 targets
-// CHECK-NEXT: unit signature_compatible: 21 items, 3 gated, 0 duplicated functions
+// CHECK-NEXT: unit signature_compatible: 20 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 4 variants
 // CHECK-NEXT: unit signature_compatible_helper: 24 items, 5 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:scale: 2 variants
@@ -134,7 +134,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { quit(0i32) };
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
@@ -154,7 +154,6 @@ int main(void) {
 // CHECK-NEXT:     fn make_opaque() -> *mut opaque;
 // CHECK-NEXT:     fn read_handle([[ARG_0]]: *mut __SlateRecord_signature_compatible_c_11) -> i32;
 // CHECK-NEXT:     fn quit([[ARG_0]]: i32);
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

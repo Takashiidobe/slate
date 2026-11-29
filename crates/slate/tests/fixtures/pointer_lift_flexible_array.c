@@ -151,10 +151,6 @@ int main(void) {
 // CHECK-NEXT: use slate_support::free;
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn first(node: *mut node) -> i32 {
 // CHECK-NEXT:     if (unsafe { (*node).id }) < 1 {
 // CHECK-NEXT:         return 0;
@@ -288,7 +284,7 @@ int main(void) {
 // CHECK-NEXT:             name_length(core::ptr::addr_of_mut!(named)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", only_id(&plain), fixed_second(&fixed));
 // CHECK-NEXT:     let full: *mut node = unsafe {
 // CHECK-NEXT:         (malloc(8u64.wrapping_add(core::mem::size_of::<layer>() as u64) as usize)

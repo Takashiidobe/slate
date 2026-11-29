@@ -286,10 +286,6 @@ int main(void) {
 // CHECK-NEXT:     fn _Block_release([[ARG_0]]: *const ());
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct handler {
@@ -423,7 +419,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let twice: *mut core::ffi::c_void = compose(make_scaler(2i32), make_scaler(3i32));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
@@ -515,7 +511,7 @@ int main(void) {
 // CHECK-NEXT:             *__slate_blocks::value(calls),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut box_byref: core::mem::MaybeUninit<__slate_blocks::Byref<__SlateRecord_block_more_c_59>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:     let r#box: *mut __slate_blocks::Byref<__SlateRecord_block_more_c_59> = unsafe {
 // CHECK-NEXT:         __slate_blocks::byref(core::ptr::addr_of_mut!(box_byref))
@@ -580,7 +576,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

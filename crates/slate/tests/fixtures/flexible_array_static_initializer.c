@@ -51,10 +51,6 @@ int main(void) {
 // CHECK-NEXT:     name: [i8; 0],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut tail: __SlateStorage_tail = {
 // CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: __SlateStorage_tail = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     [[T_0]].count = 3i32;
@@ -124,7 +120,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu %zu\n".as_ptr(), 8u64, 2u64, 1u64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -136,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:             name_pointer,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {
@@ -151,7 +147,7 @@ int main(void) {
 // CHECK-NEXT:     let copy: Tail = unsafe { *(core::ptr::addr_of_mut!(tail) as *mut Tail) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %c\n".as_ptr(), copy.count, copy.tag as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *(core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!(tail) as *mut Tail)).name)
 // CHECK-NEXT:                 as *mut i8)
@@ -168,7 +164,7 @@ int main(void) {
 // CHECK-NEXT:             ) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0i32..5i32 {
 // CHECK-NEXT:         print!(
 // CHECK-NEXT:             "{} ",
@@ -202,7 +198,7 @@ int main(void) {
 // CHECK-NEXT:                 .read_unaligned(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

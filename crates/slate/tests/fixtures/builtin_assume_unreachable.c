@@ -50,10 +50,6 @@ int main(void) {
 // CHECK-NEXT:     fn __builtin_assume([[ARG_0:arg[0-9]+]]: bool);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn classify(x: i32) -> i32 {
 // CHECK-NEXT:     match x & 3 {
 // CHECK-NEXT:         0 => {
@@ -107,7 +103,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"\n%u\n".as_ptr(), checked(7u32)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -92,10 +92,6 @@ int read_static_total(void) { return total; }
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut total: i32 = 100;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn fill(out: &mut i32, value: i32) {
@@ -180,7 +176,7 @@ int read_static_total(void) { return total; }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %ld %ld %d %d\n".as_ptr(), filled, a, b, chosen, sum)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     total__0 + x & 63
 // CHECK-NEXT: }
 // CHECK-EMPTY:

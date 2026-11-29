@@ -87,10 +87,6 @@ int main(void) {
 // CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vabsq_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
@@ -444,11 +440,11 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s".as_ptr(), name) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c" %g".as_ptr(), out[i as usize] as f64) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
@@ -577,7 +573,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"sqrt %g %g\n".as_ptr(), [[V_4]] as f64, [[V_6]] as f64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let g: core::simd::Simd<u16, 8> = unsafe { gt(a, b) };
 // CHECK-NEXT:     let mut [[V_8:__v[0-9]+]]: u16;
 // CHECK-NEXT:     {
@@ -621,7 +617,7 @@ int main(void) {
 // CHECK-NEXT:             [[V_10]] as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let w: core::simd::Simd<f32, 4> = unsafe { vcvt_f32_f16(vget_high_f16(a)) };
 // CHECK-NEXT:     let mut [[V_11:__v[0-9]+]]: f32;
 // CHECK-NEXT:     {
@@ -661,7 +657,7 @@ int main(void) {
 // CHECK-NEXT:             [[V_14]] as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let h: core::simd::Simd<f16, 4> = unsafe {
 // CHECK-NEXT:         vcvt_f16_f32(
 // CHECK-NEXT:             *{
@@ -762,7 +758,7 @@ int main(void) {
 // CHECK-NEXT:             [[V_21]] as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut [[V_23:__v[0-9]+]]: core::simd::Simd<i32, 4>;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __s0: i32 = -7;
@@ -815,7 +811,7 @@ int main(void) {
 // CHECK-NEXT:     [[V_26]] = __ret;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"bits %04x\n".as_ptr(), [[V_26]] as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

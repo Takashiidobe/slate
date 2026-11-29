@@ -13,7 +13,7 @@ int main(void) {
 // CHECK-NEXT:     let mut buf: [i8; 4] = [104, 101, 121, 0];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), buf.as_mut_ptr()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

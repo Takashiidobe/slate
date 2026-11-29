@@ -58,10 +58,6 @@ int main(void) {
 // CHECK-NEXT:     arr: [i64; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut ops: ops = ops {
 // CHECK-NEXT:     pad: 1i64,
 // CHECK-NEXT:     val: 41i64,
@@ -153,7 +149,7 @@ int main(void) {
 // CHECK-NEXT:             load_pointee(core::ptr::addr_of_mut!(ops.pad) as *const i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

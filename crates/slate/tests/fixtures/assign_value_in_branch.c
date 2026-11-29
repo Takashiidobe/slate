@@ -16,10 +16,6 @@ int main() {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn bump(p: &mut u64, c: i32) -> u64 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = if c != 0 {
 // CHECK-NEXT:         let [[V_1:__v[0-9]+]]: u64 = unsafe { (*p).wrapping_add(2) };
@@ -43,7 +39,7 @@ int main() {
 // CHECK-NEXT:     let b: u64 = bump(&mut x, 0i32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lu %lu %lu\n".as_ptr(), a, b, x) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

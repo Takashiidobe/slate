@@ -55,10 +55,6 @@ int main(void) {
 // CHECK-NEXT:     count: u64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut global_u32: u32 = 4000000000;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global_size: u64 = 7;
@@ -93,7 +89,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", add_i32(10i32, 20i16));
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), widen_u32(5u32)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", use_fixed_types());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

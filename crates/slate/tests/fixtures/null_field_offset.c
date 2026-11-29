@@ -54,10 +54,6 @@ int main(void) {
 // CHECK-NEXT:     count: u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -70,7 +66,7 @@ int main(void) {
 // CHECK-NEXT:             OFFSET__4!(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     (20 != (core::mem::offset_of!(Record, nested.second) as u64)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

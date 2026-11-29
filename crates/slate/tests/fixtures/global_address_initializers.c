@@ -74,10 +74,6 @@ int main(void) {
 // CHECK-NEXT:     right: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut counter: i32 = 5;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -214,7 +210,7 @@ int main(void) {
 // CHECK-NEXT:             sum,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -226,7 +222,7 @@ int main(void) {
 // CHECK-NEXT:             cursors.0[1].pair.is_null() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     sum % 50
 // CHECK-NEXT: }
 // CHECK-EMPTY:

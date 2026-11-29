@@ -33,10 +33,6 @@ int main(void) {
 // CHECK-NEXT:     static mut api: api_routines;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn apply(
 // CHECK-NEXT:     op: Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>,
 // CHECK-NEXT:     a: i32,
@@ -71,7 +67,7 @@ int main(void) {
 // CHECK-NEXT:         apply(unsafe { api.add }, 4i32, 5i32)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s %s\n".as_ptr(), name(), api.name.unwrap()()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         (local_add == unsafe { api.add }) as i32,

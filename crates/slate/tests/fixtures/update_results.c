@@ -107,10 +107,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global_count: i32 = 10;
@@ -135,7 +131,7 @@ int main(void) {
 // CHECK-NEXT:     let back: u32 = [[V_1]];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u %u\n".as_ptr(), before, after, back) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut sc: i8 = 127;
 // CHECK-NEXT:     sc = ((sc as i32) + 1) as i8;
 // CHECK-NEXT:     println!("{}", sc as i32);
@@ -145,14 +141,14 @@ int main(void) {
 // CHECK-NEXT:     let old_us: i32 = [[V_2]] as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %u\n".as_ptr(), old_us, us as u32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut ll: i64 = -9223372036854775807 - 1 + 1;
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i64 = ll;
 // CHECK-NEXT:     ll = [[V_3]] - 1;
 // CHECK-NEXT:     let old_ll: i64 = [[V_3]];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %lld\n".as_ptr(), old_ll, ll) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut d: f64 = 1.5f64;
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: f64 = d;
 // CHECK-NEXT:     d = [[V_4]] + (1i32 as f64);
@@ -165,7 +161,7 @@ int main(void) {
 // CHECK-NEXT:     let d3: f64 = [[V_6]];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g %g %g %g\n".as_ptr(), d1, d2, d3, d) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut f: f32 = -0.5f32;
 // CHECK-NEXT:     let [[V_7:__v[0-9]+]]: f32 = f + (1i32 as f32);
 // CHECK-NEXT:     f = [[V_7]];
@@ -177,7 +173,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%g %g %g\n".as_ptr(), f1 as f64, f2 as f64, f as f64)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 5]> = __SlateAlign16(
 // CHECK-NEXT:         [0i32, 10i32, 20i32, 30i32, 40i32],
 // CHECK-NEXT:     );
@@ -265,7 +261,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %d %g\n".as_ptr(), hits, counter.hits, counter.total)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let [[V_23:__v[0-9]+]]: i32 = unsafe { global_count };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         global_count = [[V_23]] - 1;

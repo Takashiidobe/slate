@@ -122,7 +122,7 @@ int main(void) {
 // CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -208,10 +208,6 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<f32, 8>,
 // CHECK-NEXT:         [[ARG_2]]: core::simd::Simd<f32, 8>,
 // CHECK-NEXT:     ) -> core::simd::Simd<f32, 8>;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, packed)]
@@ -891,7 +887,7 @@ int main(void) {
 // CHECK-NEXT:             __slate_intrinsic_6b1441a4f890a44b(d) as i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         PRINT!(
 // CHECK-NEXT:             c"popcount".as_ptr() as *mut i8,
@@ -922,7 +918,7 @@ int main(void) {
 // CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
@@ -947,7 +943,7 @@ int main(void) {
 // CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
@@ -972,7 +968,7 @@ int main(void) {
 // CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let bytes: core::simd::Simd<u8, 16> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [
@@ -1005,7 +1001,7 @@ int main(void) {
 // CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 16i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let once: i32 = unsafe { __slate_intrinsic_98bc3c92f4c5619d(counted(a)) };
 // CHECK-NEXT:     println!("once {} {}", once, unsafe { calls });
 // CHECK-NEXT: }
@@ -1035,7 +1031,7 @@ int main(void) {
 // CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm_storeu_si128(
 // CHECK-NEXT:             out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 2>,
@@ -1049,7 +1045,7 @@ int main(void) {
 // CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 2i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let floats: core::simd::Simd<f32, 8> = unsafe {
 // CHECK-NEXT:         _mm256_setr_ps(
 // CHECK-NEXT:             1i32 as f32,
@@ -1080,7 +1076,7 @@ int main(void) {
 // CHECK-NEXT:             f.0[3] as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_1:__t[0-9]+]] = core::simd::simd_swizzle!(fused, [0, 1, 2, 3]);
 // CHECK-NEXT:         unsafe { _mm_storeu_ps(f.0.as_mut_slice(), [[T_1]]) }
@@ -1095,7 +1091,7 @@ int main(void) {
 // CHECK-NEXT:             f.0[3] as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vpopcntdq")]
@@ -1112,7 +1108,7 @@ int main(void) {
 // CHECK-NEXT:             _mm512_reduce_add_epi64(_mm512_popcnt_epi64(words)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let ints: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(252645135i32) };
 // CHECK-NEXT:     let ones: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(858993459i32) };
 // CHECK-NEXT:     let zero: core::simd::Simd<i64, 8> = unsafe { _mm512_setzero_si512() };
@@ -1151,7 +1147,7 @@ int main(void) {
 // CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { _mm256_setzero_si256() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm256_storeu_si256(
@@ -1166,7 +1162,7 @@ int main(void) {
 // CHECK-NEXT:             fold(out.0.as_mut_ptr() as *const i64, 4i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let floats: core::simd::Simd<f32, 16> = unsafe {
 // CHECK-NEXT:         _mm512_setr_ps(
 // CHECK-NEXT:             100000000.0f32,
@@ -1198,7 +1194,7 @@ int main(void) {
 // CHECK-NEXT:             _mm512_reduce_add_ps(fused) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

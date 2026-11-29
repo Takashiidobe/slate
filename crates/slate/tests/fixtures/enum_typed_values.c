@@ -58,10 +58,6 @@ int main(void) {
 // CHECK-NEXT:     size: u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut favorite: u32 = 5u32;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut levels: [i32; 3] = [-3i32, -2i32, 7i32];
@@ -123,7 +119,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::size_of::<Lamp>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { ((levels[0] as i32) as u32).wrapping_add(favorite as u32) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

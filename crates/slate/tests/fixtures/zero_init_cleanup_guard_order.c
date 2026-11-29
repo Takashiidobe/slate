@@ -43,10 +43,6 @@ int main(void) {
 // CHECK-NEXT:     locked: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn pause_rx(p: *mut port) {
 // CHECK-NEXT:     println!("lock");
 // CHECK-NEXT:     unsafe {
@@ -96,7 +92,7 @@ int main(void) {
 // CHECK-NEXT:     if false {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%02x - %x\n".as_ptr(), byte as i32, (*d).nak) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     retval
 // CHECK-NEXT: }

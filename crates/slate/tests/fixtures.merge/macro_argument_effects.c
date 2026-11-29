@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_argument_effects.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_argument_effects: 11 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_argument_effects: 10 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 3 function-like, 2 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline hoist_split_region: 12
 // CHECK-NEXT:   macro ITEM: 0 lifted, inline: hoist_split_region 4
@@ -113,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:             (*it).index,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -131,10 +131,6 @@ int main(void) {
 // CHECK-NEXT:     ($obj:expr) => {
 // CHECK-NEXT:         scale(TO_LONG!($obj))
 // CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

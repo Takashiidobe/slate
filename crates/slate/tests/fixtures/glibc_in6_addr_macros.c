@@ -43,10 +43,6 @@ int main(void) {
 // CHECK-NEXT:     fn inet_pton([[ARG_0]]: i32, [[ARG_1:arg[0-9]+]]: *const i8, [[ARG_2:arg[0-9]+]]: *mut ()) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct in6_addr {
@@ -141,7 +137,7 @@ int main(void) {
 // CHECK-NEXT:                 classify(core::ptr::addr_of_mut!(address) as *const sockaddr_in6),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         address.sin6_addr.__in6_u.__u6_addr8[15] = 7;
@@ -154,7 +150,7 @@ int main(void) {
 // CHECK-NEXT:             address.sin6_addr.__in6_u.__u6_addr8[15] as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

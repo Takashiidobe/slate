@@ -222,10 +222,6 @@ int main(void) {
 // CHECK-NEXT:     lanes: __slate_vector::__SlateVector<u128, 2, __slate_vector::Align32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn show(name: *const i8, x: u128) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -236,7 +232,7 @@ int main(void) {
 // CHECK-NEXT:             x as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mix(
@@ -334,12 +330,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"s[%d]=%lld\n".as_ptr(), i, s[i as usize] as i64)
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     s[2] = s[0] * s[1];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"s[2]=%lld\n".as_ptr(), s[2] as i64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let narrow: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [18446744073709551615u64, 3u64],
 // CHECK-NEXT:     );
@@ -352,7 +348,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"back %llx %llx\n".as_ptr(), back[0], back[1]) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let bytes: core::simd::Simd<u8, 32> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<__slate_vector::__SlateVector<u128, 2, __slate_vector::Align32>, core::simd::Simd<u8, 32>>(
 // CHECK-NEXT:             a,
@@ -385,7 +381,7 @@ int main(void) {
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

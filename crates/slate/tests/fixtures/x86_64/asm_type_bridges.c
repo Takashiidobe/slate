@@ -59,10 +59,6 @@ int main(void) {
 // CHECK-NEXT:     value: u16,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.answer")]
 // CHECK-NEXT: extern "C-unwind" fn answer() -> i32 {
 // CHECK-NEXT:     42
@@ -201,7 +197,7 @@ int main(void) {
 // CHECK-NEXT:             r#fn.unwrap()(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     r#fn = None;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_5:__t[0-9]+]]: u64;
@@ -229,7 +225,7 @@ int main(void) {
 // CHECK-NEXT:             tied,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut array: [i32; 3] = [10, 20, 30];
 // CHECK-NEXT:     let __slate_printf_arg1 = raw_pointer_output(array.as_mut_ptr());
 // CHECK-NEXT:     println!("{} {}", aliasing_outputs(), __slate_printf_arg1);

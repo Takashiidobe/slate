@@ -298,10 +298,6 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: #[repr(C, align(16))]
 // I686-UNKNOWN-LINUX-GNU-NEXT: #[repr(C, align(4))]
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: #[derive(Clone, Copy)]
@@ -494,7 +490,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT: fn show(name: *const u8, z: num_complex::Complex<f64>) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s %a %a\n".as_ptr(), name, z.re, z.im) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: fn showf(name: *const i8, z: num_complex::Complex<f32>) {
@@ -504,7 +500,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%s %a %a\n".as_ptr(), name, z.re as f64, z.im as f64)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut state: u64 = 88172645463325252;
@@ -669,7 +665,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"hash %llx %llx\n".as_ptr(), hash, hashf) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let big: f64 = 1e300f64;
 // CHECK-NEXT:     let one: f64 = 1.0f64;
 // CHECK-NEXT:     let zero: f64 = 0.0f64;
@@ -1351,7 +1347,7 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     };
 // I686-UNKNOWN-LINUX-GNU-NEXT:     };
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { slate_support::printf(c"long %.6Lf %.6Lf\n".as_ptr(), l.re, l.im) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

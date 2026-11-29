@@ -177,10 +177,6 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_fenv_u64_to_f64(_0: u64) -> f64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: #[repr(C, align(16))]
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: struct __SlateAlign16<T>(T);
 // X86_64-UNKNOWN-LINUX-GNU-EMPTY:
@@ -313,7 +309,7 @@ int main(void) {
 // CHECK-NEXT:                 foldedf as f64,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
@@ -326,7 +322,7 @@ int main(void) {
 // CHECK-NEXT:                 narrowc as f64,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
@@ -340,7 +336,7 @@ int main(void) {
 // CHECK-NEXT:                 fromuwide as f64,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

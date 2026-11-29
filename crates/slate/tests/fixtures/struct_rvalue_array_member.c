@@ -44,10 +44,6 @@ int main(void) {
 // CHECK-NEXT:     tag: [i8; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn make(seed: i32) -> block {
 // CHECK-NEXT:     let mut b: block = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: block = unsafe { core::mem::zeroed() };
@@ -114,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:                 .add(0) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
 // CHECK-NEXT:         *(*{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_3]] = summed(3i32, 7i32, 8i32, 9i32);

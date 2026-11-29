@@ -73,10 +73,6 @@ int main(void) {
 // CHECK-NEXT: use slate_support::dlclose;
 // CHECK-NEXT: use slate_support::dlsym;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.host_double_plus_one")]
 // CHECK-NEXT: unsafe extern "C-unwind" fn host_double_plus_one(
@@ -150,7 +146,7 @@ int main(void) {
 // CHECK-NEXT:                 as i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut out: [f64; 8] = [0 as f64; 8];
 // CHECK-NEXT:     let scaled: core::arch::aarch64::svfloat64_t = unsafe {
 // CHECK-NEXT:         masked_scale
@@ -176,7 +172,7 @@ int main(void) {
 // CHECK-NEXT:             out[2],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let applied: i64 = unsafe {
 // CHECK-NEXT:         apply
 // CHECK-NEXT:             .unwrap()(Some(host_double_plus_one), core::arch::aarch64::svdup_n_s32(1i32))
@@ -188,7 +184,7 @@ int main(void) {
 // CHECK-NEXT:             applied / (core::arch::aarch64::svcntw() as i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if dl_close!(lib) { 0 } else { 3 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

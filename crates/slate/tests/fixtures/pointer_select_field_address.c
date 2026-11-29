@@ -33,10 +33,6 @@ int main(void) {
 // CHECK-NEXT:     indirect: u64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut acc: Accounting = Accounting {
 // CHECK-NEXT:     direct: 0u64,
 // CHECK-NEXT:     indirect: 0u64,
@@ -61,7 +57,7 @@ int main(void) {
 // CHECK-NEXT:     add(1i32, 7u64);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%llu %llu\n".as_ptr(), acc.direct, acc.indirect) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

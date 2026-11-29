@@ -22,7 +22,7 @@ int main(void) {
 // CHECK-NEXT:   unseen_row.c: [alpha,beta,gamma] 8 compiled
 // CHECK-NEXT:     6 assignments preprocess like a compiled one
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit unseen_row: 8 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit unseen_row: 7 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:first: 2 variants
 // CHECK-NEXT:   spliced fn:second: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 4 variants
@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT: extern "C-unwind" fn first() {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(c"same".as_ptr()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT: extern "C-unwind" fn second() {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(c"same".as_ptr()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -88,17 +88,13 @@ int main(void) {
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), value) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{}", value);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

@@ -194,10 +194,6 @@ int main(void) {
 // CHECK-NEXT:     float!(f32, f64);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let seed: core::simd::Simd<u8, 2> = core::simd::Simd::from_array([3u8, 250u8]);
 // CHECK-NEXT:     let mut spread: __slate_vector::__SlateVector<u8, 128, __slate_vector::Align128> = {
@@ -351,7 +347,7 @@ int main(void) {
 // CHECK-NEXT:             spread[127] as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut f: __slate_vector::__SlateVector<f32, 128, __slate_vector::Align512> = __slate_vector::__SlateVector::from_array(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: [f32; 128] = unsafe { core::mem::zeroed() };
@@ -364,7 +360,7 @@ int main(void) {
 // CHECK-NEXT:     f = f * f - f / __slate_vector::__SlateVector::splat(2i32 as f32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"f %g %g\n".as_ptr(), f[3] as f64, f[127] as f64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut w: __slate_vector::__SlateVector<i32, 96, __slate_vector::Align512> = __slate_vector::__SlateVector::from_array(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_3:__t[0-9]+]]: [i32; 96] = unsafe { core::mem::zeroed() };
@@ -390,7 +386,7 @@ int main(void) {
 // CHECK-NEXT:             512u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -128,10 +128,6 @@ int main(void) {
 // CHECK-NEXT:     ) -> core::simd::Simd<u8, 32>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, packed)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __loadu_si256 {
@@ -580,7 +576,7 @@ int main(void) {
 // CHECK-NEXT:             popcount_scalar(words.0.as_slice()),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut a: __SlateAlign16<[i32; 45]> = __SlateAlign16([0i32; 45]);
 // CHECK-NEXT:     let mut b: __SlateAlign16<[i32; 45]> = __SlateAlign16([0i32; 45]);
 // CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 45]> = __SlateAlign16([0i32; 45]);
@@ -613,7 +609,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"add %lld %d %d\n".as_ptr(), sum, out.0[0], out.0[44])
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut bytes: __SlateAlign16<[u8; 32]> = __SlateAlign16([0u8; 32]);
 // CHECK-NEXT:     for i in 0i32..32i32 {
 // CHECK-NEXT:         bytes.0[i as usize] = (i * 3) as u8;
@@ -632,7 +628,7 @@ int main(void) {
 // CHECK-NEXT:                 if i == 31 { 10i32 } else { 32i32 },
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

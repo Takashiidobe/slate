@@ -57,10 +57,6 @@ int main(void) {
 // CHECK-NEXT:     fn lanes_name([[ARG_0]]: &core::simd::Simd<i32, 4>, [[ARG_1]]: *const i8) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct meter {
@@ -143,7 +139,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { meter_bump(&mut other, &mut total) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), total, other.count) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", unsafe { item_name(&item_ref, c"item".as_ptr()) });
 // CHECK-NEXT:     println!("{}", unsafe { labeled_name(c"label".as_ptr()) });
 // CHECK-NEXT:     println!("{}", unsafe { pass_args(1i32, 40i32) });

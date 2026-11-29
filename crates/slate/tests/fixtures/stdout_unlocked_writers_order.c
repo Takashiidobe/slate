@@ -32,27 +32,23 @@ int main(void) {
 // CHECK-NEXT:     ) -> u64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::putchar_unlocked;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("a");
 // CHECK-NEXT:     unsafe { putc_unlocked(98i32, slate_support::stdout()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { putc_unlocked(10i32, slate_support::stdout()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("c");
 // CHECK-NEXT:     unsafe { putchar_unlocked(100i32 as i32) as i32 };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { fputc_unlocked(10i32, slate_support::stdout()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("e");
 // CHECK-NEXT:     unsafe { fputs_unlocked(c"f\n".as_ptr(), slate_support::stdout()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("g");
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         fwrite_unlocked(
@@ -62,7 +58,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::stdout(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("i");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

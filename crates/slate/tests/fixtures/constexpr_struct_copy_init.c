@@ -34,10 +34,6 @@ int main(void) {
 // CHECK-NEXT:     c: [i32; 3],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static base: pair = pair {
 // CHECK-NEXT:     a: 2i32,
 // CHECK-NEXT:     b: 3.5f32,
@@ -77,7 +73,7 @@ int main(void) {
 // CHECK-NEXT:             copied.c[2],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -87,7 +83,7 @@ int main(void) {
 // CHECK-NEXT:             exported.c[2],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", alias.a, base.c[1]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

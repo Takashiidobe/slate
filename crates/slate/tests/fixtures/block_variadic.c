@@ -277,10 +277,6 @@ int main(void) {
 // CHECK-NEXT:     fn _Block_release([[ARG_0]]: *const ());
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn call_it(f: *mut core::ffi::c_void) -> i32 {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]] = f;
@@ -397,7 +393,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%.2f\n".as_ptr(), *__slate_blocks::value(total)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let chars: *mut core::ffi::c_void = (core::ptr::addr_of!(__slate_block_4_literal)
 // CHECK-NEXT:         as *const core::ffi::c_void) as *mut core::ffi::c_void;
 // CHECK-NEXT:     println!(
@@ -461,7 +457,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { vprintf([[V_0]], [[V_1]].clone()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_1_literal: __slate_blocks::Block<()> = unsafe {

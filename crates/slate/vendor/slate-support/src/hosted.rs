@@ -131,6 +131,11 @@ mod streams {
 
 pub use streams::{stderr, stdin, stdout};
 
+#[inline]
+pub fn __slate_flush_stdout() {
+    unsafe { fflush(stdout()) };
+}
+
 #[cfg(not(all(target_os = "linux", target_env = "gnu", target_pointer_width = "32")))]
 pub use libc::off_t;
 #[cfg(all(target_os = "linux", target_env = "gnu", target_pointer_width = "32"))]

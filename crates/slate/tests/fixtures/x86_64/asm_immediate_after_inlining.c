@@ -80,10 +80,6 @@ int main(void) {
 // CHECK-NEXT:     enabled: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut k1: key = key { enabled: 1i32 };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut k2: key = key { enabled: 2i32 };
@@ -238,7 +234,7 @@ int main(void) {
 // CHECK-NEXT:                 as i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         branch__const4(core::ptr::addr_of_mut!(k1), true),

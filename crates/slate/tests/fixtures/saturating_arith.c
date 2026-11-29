@@ -45,10 +45,6 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let add_i: i32 = (2147483647i32 - 5i32).saturating_add(10i32);
 // CHECK-NEXT:     println!("{}", add_i);
@@ -59,7 +55,7 @@ int main(void) {
 // CHECK-NEXT:     let sub_u: u32 = 5u32.saturating_sub(10u32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), sub_u) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let u128a: u128 = (0 as u128).wrapping_sub(1 as u128);
 // CHECK-NEXT:     let add_u128: u128 = u128a.saturating_add(5 as u128);
 // CHECK-NEXT:     println!("{}", (add_u128 == (0 as u128).wrapping_sub(1 as u128)) as i32);

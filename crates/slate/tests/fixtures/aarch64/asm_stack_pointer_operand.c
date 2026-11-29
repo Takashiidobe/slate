@@ -49,10 +49,6 @@ int main(void) {
 // CHECK-NEXT:     ".text\n.globl slate_sp_helper\nslate_sp_helper:\n\tstr x30, [sp, #-16]!\n\tmov w9, #42\n\tldr x30, [sp], #16\n\tret\n",
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn call_helper() -> u32 {
 // CHECK-NEXT:     let mut value: u32 = 0;
 // CHECK-NEXT:     unsafe {
@@ -111,7 +107,7 @@ int main(void) {
 // CHECK-NEXT:             (direct != 0 && direct & 15 == 0) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

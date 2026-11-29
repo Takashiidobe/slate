@@ -70,10 +70,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     enabled: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut keys: __SlateAlign16<{{\[\[}}key; 3]; 2]> = __SlateAlign16(
 // CHECK-NEXT:     [
 // CHECK-NEXT:         [key { enabled: 1i32 }, key { enabled: 2i32 }, key { enabled: 3i32 }],
@@ -175,7 +171,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             h.is_null() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

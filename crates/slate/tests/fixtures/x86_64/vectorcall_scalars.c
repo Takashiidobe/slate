@@ -36,10 +36,6 @@ int main(void) {
 // CHECK-NEXT: #![feature(abi_vectorcall)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: extern "vectorcall-unwind" fn add_ints(a: i32, b: i64, c: u8, d: i16, e: i32) -> i32 {
 // CHECK-NEXT:     a + (b as i32) + (c as i32) + (d as i32) + e
 // CHECK-NEXT: }
@@ -79,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:             mix(1i32, 2.5f64, 3.25f32, 4i64, 5.5f64, 6.75f32, 7.0f64, 8i32, 9.125f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -90,7 +86,7 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -101,7 +97,7 @@ int main(void) {
 // CHECK-NEXT:             }) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_1:__t[0-9]+]] = 10.25f64;
 // CHECK-NEXT:         store(&mut out, [[T_1]])

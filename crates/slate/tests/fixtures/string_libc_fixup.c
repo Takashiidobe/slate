@@ -39,10 +39,6 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strpbrk;
 // CHECK-NEXT: use slate_support::strstr;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut alpha: [i8; 4] = [97, 98, 99, 0];
 // CHECK-NEXT:     let mut beta: [i8; 4] = [97, 98, 100, 0];
@@ -74,7 +70,7 @@ int main(void) {
 // CHECK-NEXT:             ((bytes_a[0usize..1usize].cmp(&bytes_b[0usize..1usize]) as i32) == 0) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let first: *mut i8 = unsafe {
 // CHECK-NEXT:         strchr((hay.as_mut_ptr() as *const i8) as *const core::ffi::c_char, 97i32 as i32)
 // CHECK-NEXT:             as *mut i8
@@ -117,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:             ) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let __slate_printf_arg0 = !unsafe {
 // CHECK-NEXT:         (strchr((hay.as_mut_ptr() as *const i8) as *const core::ffi::c_char, 0i32 as i32)
 // CHECK-NEXT:                 as *mut i8)

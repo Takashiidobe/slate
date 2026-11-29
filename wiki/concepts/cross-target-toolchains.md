@@ -160,8 +160,8 @@ cargo run --release -p slate-c2rust -- translate \
   without bindings, which keeps the real record and libc's own declarations.
   Bindings are also off when `-funsigned-char` makes the target's `char`
   disagree with Rust's, since libc's signatures would not match. `fflush` is not
-  bound because the printf flush rewrite injects its own declaration; `fwrite`
-  and `fread` are not bound because their `usize` and `void*` parameters need
+  bound yet; the printf flush calls `slate_support::__slate_flush_stdout` and no
+  longer injects a declaration. `fwrite` and `fread` are not bound because their `usize` and `void*` parameters need
   their own argument kinds.
 - Removing a bound function's body leaves its helpers (`_vfprintf_l`,
   `__stdio_common_vfprintf`, `__swbuf`) and the stream externs unused. After the

@@ -28,10 +28,6 @@ int main() {
 // CHECK-NEXT:     fn atof(...) -> f64;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn add(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     a + b
 // CHECK-NEXT: }
@@ -75,7 +71,7 @@ int main() {
 // CHECK-NEXT:             atof(c"2.5".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -89,10 +89,6 @@ int main(void) {
 // CHECK-NEXT:     next: *mut Node,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn segment_length(s: &Segment) -> i64 {
 // CHECK-NEXT:     (((*s).to.x - (*s).from.x) as i64) + ((*s).to.y - (*s).from.y)
 // CHECK-NEXT: }
@@ -128,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:             s.weight,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut third: Node = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     third.value = 3;
 // CHECK-NEXT:     third.next = core::ptr::addr_of_mut!(third);

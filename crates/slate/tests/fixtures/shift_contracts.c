@@ -48,10 +48,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn shl_mixed(value: i64, amount: i32) -> i64 {
@@ -73,7 +69,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), shl_mixed(1i64, 40i32)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", shl_by_wide(3i32, 4u64));
 // CHECK-NEXT:     println!("{} {} {}", sar(-1i32, 31u8), sar(-7i32, 1u8), sar(-256i32, 4u8));
 // CHECK-NEXT:     unsafe {
@@ -83,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:             shr(2147483648u32, 0i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let top: u64 = 1u64 << 63i32;
 // CHECK-NEXT:     let neg: i64 = -5;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -95,7 +91,7 @@ int main(void) {
 // CHECK-NEXT:             -1i64 >> 63i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let uc: u8 = 128;
 // CHECK-NEXT:     let sc: i8 = -128;
 // CHECK-NEXT:     println!("{} {} {}", (uc as i32) << 1i32, (sc as i32) >> 3i32, (uc as i32) >> 7i32);
@@ -109,7 +105,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %d %u\n".as_ptr(), s as i32, c as i32, b as u32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let amount: u64 = 5;
 // CHECK-NEXT:     let mut x: i32 = 1;
 // CHECK-NEXT:     x <<= amount;
@@ -117,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:     wide <<= 33i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), x, wide) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let shifts: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32, 1i32, 15i32, 30i32]);
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -128,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:                 3735928559u32 >> shifts.0[i as usize],
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     0

@@ -33,10 +33,6 @@ int main(void) {
 // CHECK-NEXT:     b: core::mem::MaybeUninit<[u8; 4]>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut s: PackedAligned = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe { (core::ptr::addr_of_mut!(s.a) as *mut i8).write_unaligned(7i8) };
@@ -49,10 +45,10 @@ int main(void) {
 // CHECK-NEXT:             core::mem::align_of::<PackedAligned>() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu\n".as_ptr(), 0u64, 1u64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -61,7 +57,7 @@ int main(void) {
 // CHECK-NEXT:             (core::ptr::addr_of!(s.b) as *const i32).read_unaligned(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(s.b) as *mut i32)
 // CHECK-NEXT:             .write_unaligned(
@@ -75,7 +71,7 @@ int main(void) {
 // CHECK-NEXT:             (core::ptr::addr_of!(s.b) as *const i32).read_unaligned(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

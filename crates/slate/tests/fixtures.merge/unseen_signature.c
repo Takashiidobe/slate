@@ -25,7 +25,7 @@ int main(void) {
 // CHECK-NEXT:     6 assignments preprocess like a compiled one
 // CHECK-NEXT: total: 6 compiles across 2 targets
 // CHECK-NEXT: unit unseen_signature_helper: 2 items, 1 gated, 0 duplicated functions
-// CHECK-NEXT: unit unseen_signature: 9 items, 5 gated, 0 duplicated functions
+// CHECK-NEXT: unit unseen_signature: 8 items, 4 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 4 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 16 checked, 0 not translatable, 0 mismatches
@@ -50,11 +50,6 @@ int main(void) {
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "unseen_signature_helper.rs"]
@@ -90,7 +85,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(all(unix, any(not(feature = "alpha"), not(feature = "beta"), feature = "gamma")))]
 // CHECK-NEXT:     {

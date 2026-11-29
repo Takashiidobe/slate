@@ -40,10 +40,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn count(mut format: *const i8, end: i8) -> i32 {
 // CHECK-NEXT:     let mut n: i32 = 0;
 // CHECK-NEXT:     while (unsafe { *format }) != 0 && (unsafe { *format as i32 }) != (end as i32) {
@@ -92,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:     let second: i32 = value(&mut p);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %d %s\n".as_ptr(), first, second, p) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

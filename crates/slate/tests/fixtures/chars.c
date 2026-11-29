@@ -21,10 +21,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn add_char(a: i8, b: i8) -> i8 {
 // CHECK-NEXT:     let c: i8 = ((a as i32) + (b as i32)) as i8;
 // CHECK-NEXT:     c
@@ -38,10 +34,10 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", add_char(x, z) as i32);
 // CHECK-NEXT:     println!("{}", y as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), letter as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), (letter as i32) + 1) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

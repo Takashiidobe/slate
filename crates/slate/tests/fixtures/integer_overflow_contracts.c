@@ -48,10 +48,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn scale(value: u32, factor: u32) -> u32 {
 // CHECK-NEXT:     value.wrapping_mul(factor)
 // CHECK-NEXT: }
@@ -85,7 +81,7 @@ int main(void) {
 // CHECK-NEXT:             negated,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -94,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:             mix(42u64) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut narrow: i32 = 0;
 // CHECK-NEXT:     let mut wide: i64 = 0;
 // CHECK-NEXT:     let mut unsigned_out: u32 = 0;
@@ -174,12 +170,12 @@ int main(void) {
 // CHECK-NEXT:             unsigned_out,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %d %lld %d %d\n".as_ptr(), e, f, ll_out, g, narrow)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     if {
 // CHECK-NEXT:         let [[T_21:__t[0-9]+]]: i128 = 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1)
 // CHECK-NEXT:             as i128;
@@ -192,7 +188,7 @@ int main(void) {
 // CHECK-NEXT:     } {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"wrapped %u\n".as_ptr(), unsigned_out) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (top.wrapping_add(zero) as i32) & 63
 // CHECK-NEXT: }

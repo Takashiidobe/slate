@@ -27,10 +27,6 @@ int main(int argc, char **argv, char **envp) {
 // CHECK-NEXT:     static mut environ: *mut *mut i8;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -86,7 +82,7 @@ int main(int argc, char **argv, char **envp) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %s\n".as_ptr(), (n > 0) as i32, buf.0.as_mut_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "environ after argv {}",
 // CHECK-NEXT:         unsafe {

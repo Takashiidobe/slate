@@ -165,10 +165,6 @@ int main(void) {
 // CHECK-NEXT:     fn fetestexcept([[ARG_0]]: i32) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct C99Pair {
@@ -199,8 +195,8 @@ int main(void) {
 // CHECK-NEXT:     first + second + third
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn c99_restrict_sum(left: *const i32, right: *const i32) -> i32 {
-// CHECK-NEXT:     unsafe { *left + *right }
+// CHECK-NEXT: fn c99_restrict_sum(left: &i32, right: &i32) -> i32 {
+// CHECK-NEXT:     *left + *right
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c99_qualified_array_sum(values: &[i32]) -> i32 {
@@ -435,13 +431,10 @@ int main(void) {
 // CHECK-NEXT:             17i32,
 // CHECK-NEXT:             fenv_clear,
 // CHECK-NEXT:             fenv_flags,
-// CHECK-NEXT:             c99_restrict_sum(
-// CHECK-NEXT:                 qualified_values.as_mut_ptr().add(0) as *const i32,
-// CHECK-NEXT:                 qualified_values.as_mut_ptr().add(1) as *const i32,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             c99_restrict_sum(&qualified_values[0usize], &qualified_values[1usize]),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

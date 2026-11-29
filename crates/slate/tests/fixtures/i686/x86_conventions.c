@@ -79,10 +79,6 @@ int main(void) {
 // CHECK-NEXT:     c: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.std_sum")]
 // CHECK-NEXT: extern "stdcall-unwind" fn std_sum(a: i32, b: i16, c: i64, d: f64) -> i32 {
 // CHECK-NEXT:     a + (b as i32) + (c as i32) + (d as i32)
@@ -143,7 +139,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{} {}", q.a, q.b);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
@@ -156,10 +152,10 @@ int main(void) {
 // CHECK-NEXT:             fast_mix(0.5f64, 1i32, 1.25f32, 2i32, 3i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld\n".as_ptr(), fast_wide(1i32, 1i64 << 40i32)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

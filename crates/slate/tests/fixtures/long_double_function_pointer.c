@@ -127,10 +127,6 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_printf__ri32_pi8_i32_f80(_0: *const i8, _1: i32, _2: LongDouble) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct LongDouble([u8; 10]);
@@ -287,7 +283,7 @@ int main(void) {
 // CHECK-NEXT:         x = apply(table.0[i as usize], x);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { __slate_printf__ri32_pi8_i32_f80(c"%d %.6Lf\n".as_ptr(), i, x) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let b: __SlateAlign16<[Option<unsafe extern "C-unwind" fn(LongDouble, i32) -> LongDouble>; 2]> = __SlateAlign16(
 // CHECK-NEXT:         unsafe {
@@ -316,7 +312,7 @@ int main(void) {
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "eq {} {}",

@@ -35,10 +35,6 @@ int main(void) {
 // CHECK-NEXT:     inner: Inner,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let tight: Tight = Tight {
 // CHECK-NEXT:         tag: 0,
@@ -47,7 +43,7 @@ int main(void) {
 // CHECK-NEXT:     let ordinary: Inner = Inner { value: 43 };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d\n".as_ptr(), tight.inner.value) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", ordinary.value);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

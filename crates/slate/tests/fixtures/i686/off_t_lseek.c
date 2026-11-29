@@ -31,10 +31,6 @@ int main(void) {
 // CHECK-NEXT:     fn open([[ARG_0:arg[0-9]+]]: *const i8, [[ARG_1:arg[0-9]+]]: i32, ...) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::lseek;
 // CHECK-NEXT: use slate_support::close;
 // CHECK-NEXT: use slate_support::read;
@@ -90,7 +86,7 @@ int main(void) {
 // CHECK-NEXT:             c as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { close(fd as i32) as i32 };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

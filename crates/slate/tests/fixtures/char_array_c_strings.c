@@ -53,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_strcat(&mut buf.0, ", world");
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), buf.0.as_mut_ptr()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     (slate_support::__slate_c_str(&buf.0).count_bytes() as u64) as i32
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn initialized(name: &core::ffi::CStr) -> i32 {
@@ -67,7 +67,7 @@ int main(void) {
 // CHECK-NEXT:     if slate_support::__slate_c_str(&greeting.0) == c"hi " {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::puts(greeting.0.as_mut_ptr() as *const i8) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (greeting.0[0] as i32)
 // CHECK-NEXT:         + ((slate_support::__slate_c_str(&greeting.0).count_bytes() as u64) as i32)

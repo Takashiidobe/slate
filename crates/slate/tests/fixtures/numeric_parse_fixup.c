@@ -45,7 +45,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %ld %lu %ld %ld %lu %.1f\n".as_ptr(),
-// CHECK-NEXT:             __slate_atoi(
+// CHECK-NEXT:             slate_support::__slate_atoi(
 // CHECK-NEXT:                 ((whole.as_mut_ptr() as *const i8) as *const core::ffi::c_char)
 // CHECK-NEXT:                     as *const i8,
 // CHECK-NEXT:             ),
@@ -59,7 +59,7 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::null_mut::<*mut i8>(),
 // CHECK-NEXT:                 10i32,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_atol(
+// CHECK-NEXT:             slate_support::__slate_atol(
 // CHECK-NEXT:                 ((leading.as_mut_ptr() as *const i8) as *const core::ffi::c_char)
 // CHECK-NEXT:                     as *const i8,
 // CHECK-NEXT:             ),
@@ -79,13 +79,13 @@ int main(void) {
 // CHECK-NEXT:             ) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let raw: i64 = unsafe {
 // CHECK-NEXT:         strtol(end_source.as_mut_ptr() as *const i8, core::ptr::addr_of_mut!(end), 10i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld %c\n".as_ptr(), raw, *end as i32) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

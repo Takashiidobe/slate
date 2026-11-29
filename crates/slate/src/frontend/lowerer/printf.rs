@@ -3,19 +3,13 @@ use foldhash::HashSet;
 use slate_parser::target_info::{TargetInfo, TargetOs};
 
 use crate::backend::rust_ast::{
-    Block, CLibType, Expr, ExternDecl, ExternFnDecl, FnParam, Ident, ImplItem, Item, Path, Program,
-    RustValue, Stmt, Type, Unsafe,
+    Block, Expr, ExternDecl, Ident, ImplItem, Item, Path, Program, Stmt, Unsafe,
 };
 use crate::function_identity::{CallBinding, FunctionIdentity, Known};
 
 const SUPPORT_WRITERS: &[&str] = &[
     "printf", "fprintf", "puts", "fputs", "fputc", "putc", "__sputc", "putchar",
 ];
-
-struct RewriteState {
-    needs_fflush_extern: bool,
-    println_ok: bool,
-}
 
 pub(super) fn record_format(expr: &mut Expr, format: &slate_analysis::PrintfFormat) {
     if let Expr::Call {
@@ -236,27 +230,11 @@ fn stdout_flush_stmt() -> Stmt {
     }
 }
 
-fn file_ptr_type() -> Type {
-    Type::Ptr {
-        mutable: true,
-        inner: Box::new(Type::CLib(CLibType::FILE)),
-    }
-}
-
-fn fflush_all_stmt() -> Stmt {
-    let call = Expr::Call {
-        binding: CallBinding::Direct {
-            identity: FunctionIdentity::Known(Known::FFlush),
-            canonical_type: None,
-            trusted_declaration: None,
-            trusted_headers: Default::default(),
-            printf_format: None,
-        },
-        func: Box::new(Expr::var("fflush".into())),
-        args: vec![Expr::Value(RustValue::NullPtr)],
-        unsafe_: Unsafe(true),
-    };
-    Stmt::Expr(call)
+fn c_stdout_flush_stmt() -> Stmt {
+    Stmt::Expr(path_call(
+        &["slate_support", "__slate_flush_stdout"],
+        Vec::new(),
+    ))
 }
 
 fn contains_mut_borrow(expr: &Expr) -> bool {
@@ -364,7 +342,7 @@ fn wrap_stdout_writer_preserving_tail(stmt: Stmt) -> Vec<Stmt> {
             ty: None,
             init: Some(inner_expr),
         },
-        fflush_all_stmt(),
+        c_stdout_flush_stmt(),
         Stmt::Expr(Expr::var(STDOUT_TAIL_TEMP.into())),
     ]
 }
@@ -372,28 +350,27 @@ fn wrap_stdout_writer_preserving_tail(stmt: Stmt) -> Vec<Stmt> {
 fn rewrite_block_stmts(
     stmts: &mut Vec<Stmt>,
     printf_names: &HashSet<String>,
-    state: &mut RewriteState,
+    println_ok: bool,
     protect_tail: bool,
 ) {
     let original = std::mem::take(stmts);
     let last_index = original.len().checked_sub(1);
     let mut result = Vec::with_capacity(original.len());
     for (index, mut stmt) in original.into_iter().enumerate() {
-        rewrite_stmt_nested(&mut stmt, printf_names, state);
+        rewrite_stmt_nested(&mut stmt, printf_names, println_ok);
         let is_tail = protect_tail && Some(index) == last_index;
         if !is_tail
-            && state.println_ok
+            && println_ok
             && let Some(replacement) = try_convert(&stmt)
         {
             extend_flushed(&mut result, replacement);
         } else if is_printf_stmt(&stmt, printf_names) || is_writer_value_stmt(&stmt, printf_names) {
-            state.needs_fflush_extern = true;
             if is_tail && matches!(stmt, Stmt::Expr(_)) {
                 extend_flushed(&mut result, wrap_stdout_writer_preserving_tail(stmt));
             } else {
                 extend_flushed(
                     &mut result,
-                    vec![stdout_flush_stmt(), stmt, fflush_all_stmt()],
+                    vec![stdout_flush_stmt(), stmt, c_stdout_flush_stmt()],
                 );
             }
         } else {
@@ -421,7 +398,7 @@ fn extend_flushed(result: &mut Vec<Stmt>, stmts: Vec<Stmt>) {
     }
 }
 
-fn rewrite_stmt_nested(stmt: &mut Stmt, printf_names: &HashSet<String>, state: &mut RewriteState) {
+fn rewrite_stmt_nested(stmt: &mut Stmt, printf_names: &HashSet<String>, println_ok: bool) {
     match stmt {
         Stmt::If {
             then_body,
@@ -433,38 +410,42 @@ fn rewrite_stmt_nested(stmt: &mut Stmt, printf_names: &HashSet<String>, state: &
             else_body,
             ..
         } => {
-            rewrite_block_stmts(then_body, printf_names, state, false);
-            rewrite_block_stmts(else_body, printf_names, state, false);
+            rewrite_block_stmts(then_body, printf_names, println_ok, false);
+            rewrite_block_stmts(else_body, printf_names, println_ok, false);
         }
         Stmt::Loop { body, .. }
         | Stmt::For { body, .. }
         | Stmt::Scope { body, .. }
-        | Stmt::LabeledBlock { body, .. } => rewrite_block_stmts(body, printf_names, state, false),
-        Stmt::While { body, .. } => {
-            rewrite_block_stmts(&mut body.stmts, printf_names, state, false)
+        | Stmt::LabeledBlock { body, .. } => {
+            rewrite_block_stmts(body, printf_names, println_ok, false)
         }
-        Stmt::Block(block) => rewrite_block_stmts(&mut block.stmts, printf_names, state, false),
+        Stmt::While { body, .. } => {
+            rewrite_block_stmts(&mut body.stmts, printf_names, println_ok, false)
+        }
+        Stmt::Block(block) => {
+            rewrite_block_stmts(&mut block.stmts, printf_names, println_ok, false)
+        }
         Stmt::Match { arms, .. } => {
             for arm in arms {
-                rewrite_block_stmts(&mut arm.body, printf_names, state, false);
+                rewrite_block_stmts(&mut arm.body, printf_names, println_ok, false);
             }
         }
         _ => {}
     }
 }
 
-fn rewrite_item(item: &mut Item, printf_names: &HashSet<String>, state: &mut RewriteState) {
+fn rewrite_item(item: &mut Item, printf_names: &HashSet<String>, println_ok: bool) {
     match item {
         Item::MacroRules { body, .. } => {
-            rewrite_block_stmts(body, printf_names, state, false);
+            rewrite_block_stmts(body, printf_names, println_ok, false);
         }
         Item::Fn(func) => {
             let protect_tail = func.ret.as_ref().is_some_and(|ty| !ty.is_unit());
-            rewrite_block_stmts(&mut func.body, printf_names, state, protect_tail);
+            rewrite_block_stmts(&mut func.body, printf_names, println_ok, protect_tail);
         }
         Item::InlineMod { items, .. } => {
             for item in items {
-                rewrite_item(item, printf_names, state);
+                rewrite_item(item, printf_names, println_ok);
             }
         }
         Item::Impl(impl_block) => {
@@ -472,54 +453,12 @@ fn rewrite_item(item: &mut Item, printf_names: &HashSet<String>, state: &mut Rew
                 if let ImplItem::Method(method) = impl_item
                     && let Expr::Block(block) = &mut method.body
                 {
-                    rewrite_block_stmts(&mut block.stmts, printf_names, state, false);
+                    rewrite_block_stmts(&mut block.stmts, printf_names, println_ok, false);
                 }
             }
         }
         _ => {}
     }
-}
-
-fn declares_fflush(program: &Program) -> bool {
-    program.items.iter().any(|item| match item {
-        Item::ExternBlock { decls, .. } => decls
-            .iter()
-            .any(|decl| matches!(decl, ExternDecl::Fn(f) if f.name == "fflush")),
-        _ => false,
-    })
-}
-
-fn fflush_extern_decl() -> ExternFnDecl {
-    ExternFnDecl {
-        attrs: Vec::new(),
-        identity: FunctionIdentity::Known(Known::FFlush),
-        name: "fflush".into(),
-        declared_type: None,
-        trusted_headers: Default::default(),
-        params: vec![FnParam {
-            comments: Vec::new(),
-            name: "_0".into(),
-            mutable: false,
-            ty: file_ptr_type(),
-        }],
-        variadic: false,
-        ret: Some(Type::Prim(crate::backend::rust_ast::Prim::I32)),
-        noreturn: false,
-        safe: false,
-    }
-}
-
-fn insert_pos(items: &[Item]) -> usize {
-    if let Some(pos) = items
-        .iter()
-        .rposition(|item| matches!(item, Item::ExternBlock { .. }))
-    {
-        return pos + 1;
-    }
-    items
-        .iter()
-        .position(|item| matches!(item, Item::Fn(_) | Item::Impl(_) | Item::Static { .. }))
-        .unwrap_or(items.len())
 }
 
 fn reads_writer(expr: &Expr, writer_names: &HashSet<String>) -> bool {
@@ -595,21 +534,8 @@ pub(crate) fn finish(program: &mut Program, target: &TargetInfo) {
     {
         return;
     }
-    let mut state = RewriteState {
-        needs_fflush_extern: false,
-        println_ok: !matches!(target.os, TargetOs::Windows),
-    };
+    let println_ok = !matches!(target.os, TargetOs::Windows);
     for item in &mut program.items {
-        rewrite_item(item, &printf_names, &mut state);
-    }
-    if state.needs_fflush_extern && !declares_fflush(program) {
-        let pos = insert_pos(&program.items);
-        program.items.insert(
-            pos,
-            Item::ExternBlock {
-                abi: "C".into(),
-                decls: vec![ExternDecl::Fn(fflush_extern_decl())],
-            },
-        );
+        rewrite_item(item, &printf_names, println_ok);
     }
 }

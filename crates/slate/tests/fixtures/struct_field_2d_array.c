@@ -73,10 +73,6 @@ int main(void) {
 // CHECK-NEXT:     v: {{\[\[}}[i32; 4]; 3]; 2],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn fill(t: *mut table) {
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         unsafe {
@@ -136,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"%s\n".as_ptr(), t.rows[i as usize].as_mut_ptr())
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut c: cube = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     fill_cube(&mut c);

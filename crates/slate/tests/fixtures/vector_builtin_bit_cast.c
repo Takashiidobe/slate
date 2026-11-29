@@ -73,10 +73,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::memcmp;
@@ -106,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:     let doubles: core::simd::Simd<f64, 2> = as_doubles(bits);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g %g\n".as_ptr(), doubles[0], doubles[1]) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let back: core::simd::Simd<i64, 2> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<i64, 2>>(
 // CHECK-NEXT:             doubles,
@@ -116,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%llx %llx\n".as_ptr(), back[0] as u64, back[1] as u64)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut floats: core::simd::Simd<f32, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [1.0f32, -0.0f32, 2.5f32, -3.75f32],
 // CHECK-NEXT:     );
@@ -124,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..16i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), bytes[i as usize] as i32) };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let scalar: f64 = unsafe {
@@ -137,7 +133,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g\n".as_ptr(), scalar) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let halves: core::simd::Simd<i16, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<i64, core::simd::Simd<i16, 4>>(1125912791875585i64)
 // CHECK-NEXT:     };
@@ -153,7 +149,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%llx\n".as_ptr(), whole as u64) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let pair: pair = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 2>, pair>(
 // CHECK-NEXT:             *{

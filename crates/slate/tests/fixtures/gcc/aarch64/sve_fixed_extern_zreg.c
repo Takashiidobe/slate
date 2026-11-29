@@ -61,10 +61,6 @@ int main(void) {
 // CHECK-NEXT:     ) -> core::arch::aarch64::svfloat64_t;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "sve")]
 // CHECK-NEXT: unsafe fn zreg_mul_add(
 // CHECK-NEXT:     [[ARG_0]]: core::simd::Simd<i32, 16>,
@@ -159,7 +155,7 @@ int main(void) {
 // CHECK-NEXT:             y[7],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

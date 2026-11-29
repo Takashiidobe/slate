@@ -56,10 +56,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn load(a: *mut i32) -> i32 {
@@ -108,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:             sum(buffer.0.as_mut_ptr().add(3) as *mut S),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     put(unsafe { buffer.0.as_mut_ptr().add(17) as *mut W }, 1i32, 5i64);
 // CHECK-NEXT:     put(unsafe { buffer.0.as_mut_ptr().add(17) as *mut W }, 0i32, 4i64);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -119,7 +115,7 @@ int main(void) {
 // CHECK-NEXT:             lane(buffer.0.as_mut_ptr().add(17) as *mut W, 1i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

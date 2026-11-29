@@ -83,10 +83,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(32))]
@@ -222,7 +218,7 @@ int main(void) {
 // CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(table.0[5]) as *const u64, 64i32) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -230,7 +226,7 @@ int main(void) {
 // CHECK-NEXT:             sum_vectors(core::ptr::addr_of_mut!(small.0) as *const u64, 2i32) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("locals {}", locals(5i32));
 // CHECK-NEXT:     println!("dispatched {}", dispatched(4i32));
 // CHECK-NEXT:     unsafe { (pad0 as i32) + (pad1 as i32) + (pad2 as i32) + (pad3 as i32) }

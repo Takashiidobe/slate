@@ -32,10 +32,6 @@ int main(void) {
 // CHECK-NEXT:     static mut shared_list: list;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut list: list = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: list = unsafe { core::mem::zeroed() };
@@ -57,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:             list_fill(core::ptr::addr_of_mut!(list) as *const list),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let [[T_1:__t[0-9]+]] = ((unsafe {
 // CHECK-NEXT:         (*core::ptr::addr_of!(shared_list.__slate_bits_0)).__get_compress() as i32
 // CHECK-NEXT:     }) + 1) as u32;
@@ -73,7 +69,7 @@ int main(void) {
 // CHECK-NEXT:             list_fill(core::ptr::addr_of_mut!(shared_list) as *const list),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut wide: wide = {
 // CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_2]].id = 3i32;
@@ -95,7 +91,7 @@ int main(void) {
 // CHECK-NEXT:             wide.__slate_bits_0.__get_tag() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

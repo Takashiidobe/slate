@@ -133,10 +133,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(4))]
 // CHECK-NEXT: struct __SlateAlign4<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign4<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_bits {
@@ -298,7 +294,7 @@ int main(void) {
 // CHECK-NEXT:             guid.0.b[15] as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut msg: msi_msg = {
 // CHECK-NEXT:         let mut [[T_1]]: msi_msg = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]].[[SLATE_ANON_0]] = __SlateRecord_packed_union_bitfield_and_aligned_literal_c_28 {
@@ -333,7 +329,7 @@ int main(void) {
 // CHECK-NEXT:             }) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let [[T_5]] = 43981u32;
 // CHECK-NEXT:     let [[T_6]] = unsafe {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
@@ -355,7 +351,7 @@ int main(void) {
 // CHECK-NEXT:             }) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut packed: [unaligned_msg; 2] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
@@ -416,7 +412,7 @@ int main(void) {
 // CHECK-NEXT:             }) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

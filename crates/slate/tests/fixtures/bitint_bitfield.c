@@ -112,10 +112,6 @@ int main(void) {
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_bits {
@@ -261,7 +257,7 @@ int main(void) {
 // CHECK-NEXT:             (*m).__slate_bits_1.__get_small() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -269,7 +265,7 @@ int main(void) {
 // CHECK-NEXT:             (*m).__slate_bits_0.__get_top().shr_bits(100 as usize).to_u128() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -345,7 +341,7 @@ int main(void) {
 // CHECK-NEXT:                     as u64,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut m: Mixed = {
 // CHECK-NEXT:         let mut [[T_7:__t[0-9]+]]: Mixed = unsafe { core::mem::zeroed() };
@@ -406,7 +402,7 @@ int main(void) {
 // CHECK-NEXT:             n.__slate_bits_0.__get_y().to_u128() as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let [[T_15:__t[0-9]+]] = <bitint::BInt<100, 2, 16, bitint::A8>>::from_u128(3);
 // CHECK-NEXT:     n.__slate_bits_0.__set_x([[T_15]]);
 // CHECK-NEXT:     let [[T_16:__t[0-9]+]] = n.__slate_bits_0
@@ -423,7 +419,7 @@ int main(void) {
 // CHECK-NEXT:             24u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

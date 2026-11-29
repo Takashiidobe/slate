@@ -102,10 +102,6 @@ int main(void) {
 // CHECK-NEXT: use slate_support::snprintf;
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn wrap_objects(argc: i32) -> i64 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = argc as u64;
 // CHECK-NEXT:     let mut objects: Vec<__SlateRecord_vla_locals_c_4> = {
@@ -322,7 +318,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), wrap_objects(4i32)) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", format_port(6379i32));
 // CHECK-NEXT:     println!("{}", const_bound());
 // CHECK-NEXT:     println!("{}", matrix(3i32, 4i32));

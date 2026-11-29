@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT:     let value: i32 = 40 + 2;
 // CHECK-NEXT:     println!("{} {} {}", value, lowered_value, lowered_absence);
 // CHECK-NEXT:     unsafe { slate_support::puts(c"_v9 anon_4 anon_struct_i32".as_ptr()) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

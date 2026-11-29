@@ -55,10 +55,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut debug_level: u32 = 3;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut debug_layer: u32 = 16;
@@ -72,7 +68,7 @@ int main(void) {
 // CHECK-NEXT:     module: *const i8,
 // CHECK-NEXT:     component: u32,
 // CHECK-NEXT:     format: *const i8,
-// CHECK-NEXT:     __va_args: ...,
+// CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -86,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:             format,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run() {

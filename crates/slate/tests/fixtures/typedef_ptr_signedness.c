@@ -28,10 +28,6 @@ int main(void) {
 // CHECK-NEXT:     end: *mut u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut data: [u8; 4] = [65, 66, 67, 0];
 // CHECK-NEXT:     let mut b: buffer = unsafe { core::mem::zeroed() };
@@ -46,7 +42,7 @@ int main(void) {
 // CHECK-NEXT:             *b.start.add(2) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", unsafe { (b.end.offset_from(b.start as *mut u8) as i64) as i32 });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

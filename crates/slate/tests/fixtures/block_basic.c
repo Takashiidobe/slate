@@ -280,10 +280,6 @@ int main(void) {
 // CHECK-NEXT:     fn _Block_release([[ARG_0]]: *const ());
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn fflush(_0: *mut slate_support::FILE) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __SlateRecord_block_basic_c_8 {
@@ -455,7 +451,7 @@ int main(void) {
 // CHECK-NEXT:     let r: __SlateRecord_block_basic_c_8 = shift(mover, p);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %d %.1f\n".as_ptr(), r.x, r.y, r.w) };
-// CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut __slate_block_5_slot: core::mem::MaybeUninit<__slate_blocks::Block<__slate_block_5_captures>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:     let outer: *mut core::ffi::c_void = unsafe {
 // CHECK-NEXT:         __slate_blocks::stack(
