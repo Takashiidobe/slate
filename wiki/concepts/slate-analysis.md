@@ -494,13 +494,17 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   resolved to a function and checks its name, symbol attributes and ABI, and
   that both signatures have the same types and shareable records. Records are
   classed as link classes shared types; a repeated tag, or a record that
-  reaches an x87 `long double`, `va_list` or vector, is not shareable. A
+  reaches a `va_list` or vector, is not shareable. An x87 `long double` is
+  shareable if every unit gives it the same alignment (`-m128bit-long-double`
+  can differ per unit), but a signature that passes one by value, also inside
+  a record or as `_Complex`, is refused because it needs the C bridge. A
   function that fails gets no slice or `&CStr` parameter (reason
   `not_path_callable`) but keeps `&T`/`&mut T`, which have a C ABI. This is a
   fact, not a transform: it picks the Rust form and leaves the IR unchanged.
   Every signature it accepts must be one link can bind, so a new reason for
   link to refuse a call needs a check here. Fixtures:
-  `cross_unit_unbindable_signatures`, `cross_unit_option_signature`.
+  `cross_unit_unbindable_signatures`, `cross_unit_option_signature`,
+  `cross_unit_shared_long_double`.
 - Link (`SharedTypes::plan`) and `path_calls` match opaque records to complete
   ones the same way: redirect every opaque record to a complete copy of its
   name, refine, remove the redirects of names whose complete copies are in

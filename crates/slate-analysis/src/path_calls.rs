@@ -77,10 +77,21 @@ fn plain_declaration(declaration: &Span<Function>) -> bool {
 struct Types<'m> {
     definitions: HashMap<(UnitId, TypeId), &'m TypeDefinition>,
     records: HashMap<(UnitId, TypeId), usize>,
+    uniform_f80: bool,
 }
 
 impl<'m> Types<'m> {
     fn new(units: &[ProgramUnit<'m>]) -> Self {
+        let f80_alignment = |unit: &ProgramUnit<'_>| {
+            unit.module
+                .target
+                .storage_of(Type::Numeric(NumericType::Float(FloatType::F80)))
+                .ok()
+                .map(|layout| layout.alignment_bytes)
+        };
+        let uniform_f80 = units
+            .windows(2)
+            .all(|pair| f80_alignment(&pair[0]) == f80_alignment(&pair[1]));
         let mut definitions = HashMap::new();
         let mut records = HashMap::new();
         for (unit, ProgramUnit { module, .. }) in (0u32..).map(UnitId).zip(units) {
@@ -95,6 +106,36 @@ impl<'m> Types<'m> {
         Self {
             definitions,
             records,
+            uniform_f80,
+        }
+    }
+
+    fn passes_f80(&self, unit: UnitId, ty: &Type) -> bool {
+        match ty {
+            Type::Numeric(NumericType::Float(FloatType::F80))
+            | Type::Complex(NumericType::Float(FloatType::F80)) => true,
+            Type::Array { element, .. } => self.passes_f80(unit, element),
+            Type::Defined(id) => match self.definitions.get(&(unit, *id)).map(|d| &d.kind) {
+                Some(TypeDefinitionKind::Alias(inner)) => self.passes_f80(unit, inner),
+                Some(TypeDefinitionKind::Record { fields, .. }) => fields
+                    .iter()
+                    .flatten()
+                    .any(|field| self.passes_f80(unit, &field.value.ty)),
+                Some(TypeDefinitionKind::Enum { .. }) | None => false,
+            },
+            Type::Void
+            | Type::Bool
+            | Type::Numeric(_)
+            | Type::Complex(_)
+            | Type::Imaginary(_)
+            | Type::FixedPoint(_)
+            | Type::Vector { .. }
+            | Type::VaList
+            | Type::Sizeless(_)
+            | Type::Pointer { .. }
+            | Type::BlockPointer { .. }
+            | Type::VariableArray { .. }
+            | Type::Function { .. } => false,
         }
     }
 
@@ -108,7 +149,11 @@ impl<'m> Types<'m> {
         match ty {
             Type::Numeric(NumericType::Float(FloatType::F80))
             | Type::Complex(NumericType::Float(FloatType::F80))
-            | Type::Imaginary(_)
+                if !self.uniform_f80 =>
+            {
+                None
+            }
+            Type::Imaginary(_)
             | Type::FixedPoint(_)
             | Type::Vector { .. }
             | Type::VaList
@@ -184,6 +229,14 @@ impl<'m> Types<'m> {
         else {
             return None;
         };
+        if fixed
+            .iter()
+            .map(|parameter| &parameter.value.ty)
+            .chain(&function.return_type)
+            .any(|ty| self.passes_f80(unit, ty))
+        {
+            return None;
+        }
         let mut out = String::new();
         let mut refs = Vec::new();
         for parameter in fixed {

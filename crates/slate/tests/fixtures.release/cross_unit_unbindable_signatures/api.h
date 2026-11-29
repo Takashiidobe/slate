@@ -1,15 +1,15 @@
 #include <stdarg.h>
 
+typedef int lanes __attribute__((vector_size(16)));
+
 struct meter {
     long count;
-    long double scale;
+    lanes scale;
 };
 
 struct item {
     int value;
 };
-
-typedef int lanes __attribute__((vector_size(16)));
 
 int meter_name(struct meter **meter, const char *name);
 int meter_sum(struct meter **meter, const int *values, int count);

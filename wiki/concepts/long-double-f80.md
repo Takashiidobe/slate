@@ -37,6 +37,12 @@ The array holds the 80-bit payload. With padding, the struct occupies 16 bytes
 and has 16-byte alignment, matching C `long double` on this target. Slate uses C
 helpers for arithmetic, comparisons, and casts.
 
+A closed project has one `LongDouble`. If two or more units use it, link
+(`SharedTypes`) moves the struct, its operator impls and the helpers they call
+into `__slate_types`, so records that contain it can be shared. The wrapper
+always keeps the name `LongDouble`; a C record with that name in another unit
+is renamed. If the units' alignments differ, each unit keeps its own copy.
+
 ## Why f80 calls need a C bridge
 
 The x86-64 System V ABI passes scalar C `long double` arguments in stack memory

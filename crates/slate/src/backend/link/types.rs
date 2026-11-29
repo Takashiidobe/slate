@@ -3,8 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::backend::codegen;
 use crate::backend::rust_ast::{
-    Ident, ImplBlock, ImplItem, Item, Path, Program, RecordDef, StructDef, StructFields, TraitRef,
-    Type, Visibility,
+    ExternDecl, Ident, ImplBlock, ImplItem, Item, Path, Program, RecordDef, StructDef,
+    StructFields, TraitRef, Type, Visibility,
 };
 
 pub(super) const BITS_MODULE: &str = "__slate_bits";
@@ -35,6 +35,7 @@ struct Node {
     shape: Option<(Shape, Vec<BitUnitShape>)>,
     refs: Vec<String>,
     opaque: bool,
+    long_double: bool,
 }
 
 pub(in crate::backend) struct SharedTypes {
@@ -52,11 +53,19 @@ struct Scope<'a> {
 
 impl SharedTypes {
     pub(in crate::backend) fn plan(programs: &[Program]) -> Self {
-        let nodes: Vec<Node> = programs
+        let mut nodes: Vec<Node> = programs
             .iter()
             .enumerate()
             .flat_map(|(unit, program)| unit_nodes(unit, &program.items))
             .collect();
+        let mut wrappers = nodes.iter().filter(|node| node.long_double);
+        if let Some(first) = wrappers.next()
+            && wrappers.any(|wrapper| wrapper.shape != first.shape)
+        {
+            for node in nodes.iter_mut().filter(|node| node.long_double) {
+                node.shape = None;
+            }
+        }
         let index: HashMap<(usize, &str), usize> = nodes
             .iter()
             .enumerate()
@@ -150,7 +159,7 @@ impl SharedTypes {
             .into_iter()
             .map(|class| (representative_of[&class], class))
             .collect();
-        hoisted.sort();
+        hoisted.sort_by_key(|&(id, class)| (!nodes[id].long_double, id, class));
         let mut taken = BTreeSet::new();
         let mut shared_names = BTreeMap::new();
         let mut representatives = Vec::new();
@@ -235,6 +244,10 @@ impl SharedTypes {
                     && xs.iter().zip(ys).all(|(x, y)| same(x, y))
                     && same(x, y)
             }
+            (Type::LongDouble, Type::LongDouble) => {
+                let name = codegen::type_to_string(a);
+                self.same_name(a_unit, &name, b_unit, &name)
+            }
             (Type::LongDouble | Type::VaList, _) => false,
             (
                 Type::Prim(_)
@@ -283,6 +296,10 @@ impl SharedTypes {
                     _ => None,
                 })
                 .expect("representative is a top-level type item");
+            if matches!(&item, Item::Struct(definition) if is_long_double(definition, &program.items))
+            {
+                items.extend(long_double_support(&program.items));
+            }
             let unit_bits = bit_units(&program.items);
             let mut wrappers = BTreeMap::new();
             let mut rename_bits = |local: &str| {
@@ -394,6 +411,9 @@ impl SharedTypes {
                 });
                 !items.is_empty()
             }
+            Item::Impl(block) if is_long_double_impl(block) => {
+                !shared.contains_key(codegen::type_to_string(&block.self_ty).as_str())
+            }
             Item::Impl(block) => {
                 accessor_unit(block).is_none_or(|wrapper| !wrappers.contains(wrapper))
             }
@@ -454,6 +474,7 @@ fn unit_nodes(unit: usize, items: &[Item]) -> Vec<Node> {
     for item in items {
         if let Item::Impl(block) = item
             && accessor_unit(block).is_none()
+            && !is_long_double_impl(block)
         {
             let mut names = BTreeSet::new();
             type_names(&block.self_ty, &mut names);
@@ -511,6 +532,7 @@ fn unit_nodes(unit: usize, items: &[Item]) -> Vec<Node> {
                 shape,
                 refs,
                 opaque: matches!(item, Item::Record(record) if record.opaque),
+                long_double: matches!(item, Item::Struct(definition) if is_long_double(definition, items)),
             })
         })
         .collect()
@@ -603,7 +625,11 @@ fn abstract_type(
                 .collect::<Option<_>>()?,
             ret: Box::new(abstract_type(ret, scope, refs, wrappers)?),
         },
-        Type::LongDouble | Type::VaList => return None,
+        Type::LongDouble => {
+            abstract_name(&codegen::type_to_string(ty), scope, refs, wrappers)?;
+            Type::LongDouble
+        }
+        Type::VaList => return None,
         Type::Prim(_)
         | Type::String
         | Type::Str
@@ -672,6 +698,53 @@ fn abstract_name(
         refs.push(name.to_string());
         PLACEHOLDER.to_string()
     })
+}
+
+fn is_long_double_impl(block: &ImplBlock) -> bool {
+    block.self_ty == Type::LongDouble && !matches!(block.trait_, Some(TraitRef::From(_)))
+}
+
+fn is_long_double(definition: &StructDef, items: &[Item]) -> bool {
+    definition.name == codegen::type_to_string(&Type::LongDouble)
+        && items
+            .iter()
+            .any(|item| matches!(item, Item::Impl(block) if is_long_double_impl(block)))
+}
+
+fn long_double_support(items: &[Item]) -> Vec<Item> {
+    let impls: Vec<&ImplBlock> = items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Impl(block) if is_long_double_impl(block) => Some(block),
+            _ => None,
+        })
+        .collect();
+    let mut called = Vec::new();
+    for item in impls.iter().flat_map(|block| &block.items) {
+        if let ImplItem::Method(method) = item {
+            method.body.collect_vars(&mut called);
+        }
+    }
+    let helpers = items.iter().filter_map(|item| match item {
+        Item::ExternBlock { abi, decls } => {
+            let decls: Vec<ExternDecl> = decls
+                .iter()
+                .filter(|decl| {
+                    matches!(decl, ExternDecl::Fn(decl)
+                        if called.iter().any(|name| name.as_str() == decl.name))
+                })
+                .cloned()
+                .collect();
+            (!decls.is_empty()).then(|| Item::ExternBlock {
+                abi: abi.clone(),
+                decls,
+            })
+        }
+        _ => None,
+    });
+    helpers
+        .chain(impls.iter().map(|&block| Item::Impl(block.clone())))
+        .collect()
 }
 
 fn bit_unit_name(name: &str) -> Option<&str> {
