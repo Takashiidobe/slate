@@ -286,8 +286,8 @@ Rust has no compact form for C's embedded effects, so a final sema pass
   are spilled in that order. gcc on aarch64 and arm, clang, and MSVC keep left
   to right. `__builtin_stdc_*` calls also keep source order, because gcc
   expands them in its parser rather than emitting a call. Plain reads follow
-  the same order, so `pair(f(), g)` reads `g` first. cl.exe is not really left
-  to right (`slate-5exy.20`). Initializers are left to right for every flavor
+  the same order, so `pair(f(), g)` reads `g` first. Initializers are left to
+  right for every flavor
   (`gcc/linux/{x86_64,aarch64}/ir_effects_call_argument_order.c`,
   slate `fixtures/gcc/call_argument_evaluation_order.c`).
 - `&&`, `||`, `?:` with effectful operands become `Statement::If` writing a
@@ -305,38 +305,38 @@ Rust has no compact form for C's embedded effects, so a final sema pass
 
 ### Evaluation order per compiler
 
-C leaves most operand order unspecified, but each compiler picks one, and slate
-follows the selected flavor. `EvaluationOrder` holds the rules. A value is saved
-in a temporary only when the order can change the result.
+C leaves most operand order unspecified. Slate uses clang's order for the clang
+and MSVC flavors, and gcc's order for the gcc flavor. `EvaluationOrder` holds
+the rules. A value is saved in a temporary only when the order can change the
+result.
 
-| Case | clang | gcc | cl.exe `/Od` |
-| --- | --- | --- | --- |
-| `g + f()`, `g < f()` | `g` first | `f` first | `f` first |
-| `g - f()` | `g` first | `g` first | `f` first |
-| `*p + f()` | `*p` first | `*p` first | `f` first |
-| `-g + f()` | `g` first | `f` first | `g` first |
-| `2 * g + 1 + f()` (`int`) | `g` first | `g` first | `f` first |
-| `*w() = g` | `g` first | `w` first | `w` first |
-| `*w() = f()` | `f` first | `w` first | `f` first |
-| `*w() += g` | `g` first | `w` first | `w` first |
-| `*w() += f()` | `f` first | `f` first | `w` first |
+| Case | clang, MSVC flavor | gcc |
+| --- | --- | --- |
+| `g + f()`, `g < f()` | `g` first | `f` first |
+| `g - f()` | `g` first | `g` first |
+| `*p + f()` | `*p` first | `*p` first |
+| `-g + f()` | `g` first | `f` first |
+| `2 * g + 1 + f()` (`int`) | `g` first | `g` first |
+| `*w() = g` | `g` first | `w` first |
+| `*w() = f()` | `f` first | `w` first |
+| `*w() += g` | `g` first | `w` first |
+| `*w() += f()` | `f` first | `f` first |
 
 - gcc swaps the operands of commutative operators and comparisons when the left
   is a variable or address and the right is neither that nor a constant. A cast
   that changes the mode blocks the swap. Integer `*` and wrapping `+` ignore a
   constant factor or term on the left, and `-a + b` runs as `b - a`.
-- cl.exe reads a bare load on the left after the right operand. For `+` it does
-  the same when the left fits one x86 address: a named variable scaled by 1, 2,
-  4 or 8 plus a constant, 32-bit, or 64-bit on x64.
+- cl.exe's own order is deliberately not followed. It depends on operand kinds,
+  embedded assignments and control flow, differs between x64 and x86, and
+  changes between `/Od` and `/O1` or `/O2`, where it also depends on the
+  surrounding code. No fixed rule matches every build, so code that relies on
+  cl.exe's order can behave differently once translated (`slate-5exy.20`,
+  `slate-5exy.21`). Runtime MSVC fixtures must not depend on unspecified order.
 - clang's order did not change with the optimization level. gcc's changed only
   under `-Ofast`, through associative math.
-- Known mismatches: gcc associative math and `if (g - f())` (`slate-5exy.19`);
-  cl.exe call arguments, and effects on the right of an operator
-  (`slate-5exy.20`); cl.exe with `/Og`, where the order depends on the
-  surrounding code and slate uses the `/Od` rules (`slate-5exy.21`).
+- Known mismatches: gcc associative math and `if (g - f())` (`slate-5exy.19`).
 - Fixtures: `{clang/linux,gcc/linux,msvc/windows}/x86_64/ir_evaluation_order.c`,
-  slate `fixtures/evaluation_order.c`, `gcc/evaluation_order_gcc.c`,
-  `msvc/evaluation_order_msvc.c`.
+  slate `fixtures/evaluation_order.c`, `gcc/evaluation_order_gcc.c`.
 
 ### Statement expressions
 

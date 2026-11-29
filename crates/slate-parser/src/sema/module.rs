@@ -445,10 +445,6 @@ impl Lowerer {
             EvaluationOrder::Gcc {
                 arguments_reversed: self.context.target.family.is_x86(),
             }
-        } else if flavor.is_msvc() {
-            EvaluationOrder::Msvc {
-                pointer_width: self.context.target.pointer_width,
-            }
         } else {
             EvaluationOrder::Clang
         };

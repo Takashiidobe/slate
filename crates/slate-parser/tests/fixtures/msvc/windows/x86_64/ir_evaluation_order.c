@@ -49,42 +49,37 @@ void compound_call(void) { *where() += change(); }
 // IR-NEXT:     fn %[[VALUE_where:[0-9]+]] @where() -> ptr<i32> [linkage=external];
 // IR-NEXT:     fn %[[VALUE_pair:[0-9]+]] @pair(%[[VALUE0:[0-9]+]] <unnamed>: i32, %[[VALUE1:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_load_first:[0-9]+]] @load_first() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_g]]), read<i32>(%[[VALUE2]]));
+// IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_g]]), call<i32>(%[[VALUE_change]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_subtract:[0-9]+]] @subtract() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         return sub<i32>(read<i32>(%[[VALUE_g]]), read<i32>(%[[VALUE3]]));
+// IR-NEXT:         return sub<i32>(read<i32>(%[[VALUE_g]]), call<i32>(%[[VALUE_change]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_less:[0-9]+]] @less() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         return from_bool<i32>(lt<i32>(read<i32>(%[[VALUE_g]]), read<i32>(%[[VALUE4]])));
+// IR-NEXT:         return from_bool<i32>(lt<i32>(read<i32>(%[[VALUE_g]]), call<i32>(%[[VALUE_change]])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_negated:[0-9]+]] @negated() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return add<i32>(neg<i32>(read<i32>(%[[VALUE_g]])), call<i32>(%[[VALUE_change]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_scaled:[0-9]+]] @scaled() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         return add<i32>(add<i32>(mul<i32>(const<i32>(2), read<i32>(%[[VALUE_g]])), const<i32>(1)), read<i32>(%[[VALUE5]]));
+// IR-NEXT:         return add<i32>(add<i32>(mul<i32>(const<i32>(2), read<i32>(%[[VALUE_g]])), const<i32>(1)), call<i32>(%[[VALUE_change]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_through:[0-9]+]] @through(%[[VALUE_p:[0-9]+]] p: ptr<i32>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         return add<i32>(read<i32>(deref(read<ptr<i32>>(%[[VALUE_p]]))), read<i32>(%[[VALUE6]]));
+// IR-NEXT:         return add<i32>(read<i32>(deref(read<ptr<i32>>(%[[VALUE_p]]))), call<i32>(%[[VALUE_change]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_private:[0-9]+]] @private(%[[VALUE_a:[0-9]+]] a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_a]]), call<i32>(%[[VALUE_change]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_saved:[0-9]+]] @saved() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         write<i32>(%[[VALUE_kept]], read<i32>(%[[VALUE7]]));
-// IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_g]]), read<i32>(%[[VALUE7]]));
+// IR-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_g]]);
+// IR-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
+// IR-NEXT:         write<i32>(%[[VALUE_kept]], read<i32>(%[[VALUE3]]));
+// IR-NEXT:         return add<i32>(read<i32>(%[[VALUE2]]), read<i32>(%[[VALUE3]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_arguments:[0-9]+]] @arguments() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return call<i32>(%[[VALUE_pair]], call<i32>(%[[VALUE_change]]), read<i32>(%[[VALUE_g]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_assign_load:[0-9]+]] @assign_load() -> void [linkage=external] [fallthrough=ret_void] {
-// IR-NEXT:         let %[[VALUE8:[0-9]+]]: ptr<i32> [synthetic] = call<ptr<i32>>(%[[VALUE_where]]);
-// IR-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE8]])), read<i32>(%[[VALUE_g]]));
+// IR-NEXT:         write<i32>(deref(call<ptr<i32>>(%[[VALUE_where]])), read<i32>(%[[VALUE_g]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_assign_call:[0-9]+]] @assign_call() -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         write<i32>(deref(call<ptr<i32>>(%[[VALUE_where]])), call<i32>(%[[VALUE_change]]));
@@ -93,13 +88,14 @@ void compound_call(void) { *where() += change(); }
 // IR-NEXT:         write<i32>(deref(call<ptr<i32>>(%[[VALUE_where]])), add<i32>(read<i32>(%[[VALUE_g]]), const<i32>(1)));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compound_load:[0-9]+]] @compound_load() -> void [linkage=external] [fallthrough=ret_void] {
-// IR-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<i32> [synthetic] = call<ptr<i32>>(%[[VALUE_where]]);
-// IR-NEXT:         update<i32, result=new>(deref(read<ptr<i32>>(%[[VALUE9]])), add<i32>(old<i32>, read<i32>(%[[VALUE_g]])));
+// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_g]]);
+// IR-NEXT:         let %[[VALUE5:[0-9]+]]: ptr<i32> [synthetic] = call<ptr<i32>>(%[[VALUE_where]]);
+// IR-NEXT:         update<i32, result=new>(deref(read<ptr<i32>>(%[[VALUE5]])), add<i32>(old<i32>, read<i32>(%[[VALUE4]])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compound_call:[0-9]+]] @compound_call() -> void [linkage=external] [fallthrough=ret_void] {
-// IR-NEXT:         let %[[VALUE10:[0-9]+]]: ptr<i32> [synthetic] = call<ptr<i32>>(%[[VALUE_where]]);
-// IR-NEXT:         let %[[VALUE11:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
-// IR-NEXT:         update<i32, result=new>(deref(read<ptr<i32>>(%[[VALUE10]])), add<i32>(old<i32>, read<i32>(%[[VALUE11]])));
+// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_change]]);
+// IR-NEXT:         let %[[VALUE7:[0-9]+]]: ptr<i32> [synthetic] = call<ptr<i32>>(%[[VALUE_where]]);
+// IR-NEXT:         update<i32, result=new>(deref(read<ptr<i32>>(%[[VALUE7]])), add<i32>(old<i32>, read<i32>(%[[VALUE6]])));
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

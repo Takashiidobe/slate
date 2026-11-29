@@ -1,5 +1,4 @@
 use super::fold::integer;
-use super::footprint::accessed_binding;
 use crate::ir::*;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -8,9 +7,6 @@ pub(super) enum EvaluationOrder {
     Clang,
     Gcc {
         arguments_reversed: bool,
-    },
-    Msvc {
-        pointer_width: u32,
     },
 }
 
@@ -34,16 +30,6 @@ impl EvaluationOrder {
         match self {
             Self::Clang => false,
             Self::Gcc { .. } => gcc_right_first(operator, left, right),
-            Self::Msvc { pointer_width } => {
-                is_load(same_mode_operand(left))
-                    || operator == Operator::Arith(ArithOp::Add)
-                        && matches!(
-                            left.ty,
-                            Type::Numeric(NumericType::Integer { width, .. })
-                                if width == 32 || width == pointer_width
-                        )
-                        && address_scale(left, pointer_width).is_some()
-            }
         }
     }
 
@@ -54,64 +40,11 @@ impl EvaluationOrder {
             Self::Gcc { .. } => {
                 is_load(value) || matches!(value.node.value, ValueKind::Call { .. })
             }
-            Self::Msvc { .. } => is_load(value),
         }
     }
 
     pub(super) fn compound_reads_operand_first(self) -> bool {
         matches!(self, Self::Clang)
-    }
-
-    pub(super) fn compound_place_first(self) -> bool {
-        matches!(self, Self::Msvc { .. })
-    }
-}
-
-fn address_scale(value: &Value, pointer_width: u32) -> Option<u32> {
-    let value = same_mode_operand(value);
-    match &value.node.value {
-        ValueKind::Read {
-            place,
-            ordering: None,
-        } if !place.access.volatile && accessed_binding(place).is_some() => Some(1),
-        ValueKind::Arith {
-            op: ArithOp::Add,
-            left,
-            right,
-            ..
-        } if is_constant(left) => address_scale(right, pointer_width),
-        ValueKind::Arith {
-            op: ArithOp::Add | ArithOp::Sub,
-            left,
-            right,
-            ..
-        } if is_constant(right) => address_scale(left, pointer_width),
-        ValueKind::Arith {
-            op: op @ (ArithOp::Mul | ArithOp::Shl),
-            left,
-            right,
-            ..
-        } => {
-            let (base, amount) = match integer(right) {
-                Some(amount) => (left, amount),
-                None if *op == ArithOp::Mul => (right, integer(left)?),
-                None => return None,
-            };
-            let amount = u32::try_from(amount).ok()?;
-            let factor = match op {
-                ArithOp::Shl => 1_u32.checked_shl(amount)?,
-                _ => amount,
-            };
-            let inner = address_scale(base, pointer_width)?;
-            let scale = inner.checked_mul(factor)?;
-            let chained = inner > 1 && factor > 1;
-            (matches!(scale, 1 | 2 | 4 | 8) && !(chained && pointer_width == 32)).then_some(scale)
-        }
-        #[expect(
-            slate::sensitive_wildcard,
-            reason = "an x86 address holds only a named variable, a scale and a constant"
-        )]
-        _ => None,
     }
 }
 

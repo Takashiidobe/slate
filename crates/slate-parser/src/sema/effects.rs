@@ -570,7 +570,7 @@ impl Hoister {
         source: &Span<()>,
         id: BindingId,
         operand: Value,
-        mut update: Value,
+        update: Value,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<Value, ResolveError> {
         let effects = self.effects(&operand);
@@ -579,16 +579,13 @@ impl Hoister {
             place,
             ordering: None,
             ..
-        } = &mut update.node.value
+        } = &update.node.value
             && self
                 .footprints()
                 .of_address(place)
                 .conflicts(&self.footprints().of_value(&operand))
         {
             captured |= self.evaluation_order.compound_reads_operand_first();
-            if effects && self.evaluation_order.compound_place_first() {
-                *place = self.stable_place(place.clone(), out)?;
-            }
         }
         if !captured {
             self.inlined.insert(id, operand);
