@@ -152,9 +152,7 @@ int main() {
 // DEFAULT-NEXT:         write<f32>(field0(%[[VALUE_uf]]), float_narrow<f32, reason=explicit, rounding=nearest_even, exceptions=observable>(read<f64>(field0(%[[VALUE_ud]]))));
 // DEFAULT-NEXT:         if ne<u32>(read<u32>(field1(%[[VALUE_uf]])) [c="ul"], read<u32>(%[[VALUE_f]]) [c="ul"])
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_failed]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_failed]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_failed]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

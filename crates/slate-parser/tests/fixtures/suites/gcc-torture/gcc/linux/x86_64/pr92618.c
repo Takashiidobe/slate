@@ -87,16 +87,12 @@ int main() {
 // DEFAULT-NEXT:     global %[[VALUE_cnt:[0-9]+]] cnt: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_cnt_2:[0-9]+]] cnt: f64 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> vector<i64, 2> [linkage=external] [abi=sysv64() -> direct] [fallthrough=ub_if_used] [c="__m128i(void)"] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_cnt]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(2));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_cnt]], read<i32>(%[[VALUE1]]));
-// DEFAULT-NEXT:         return read<vector<i64, 2>>(compound_literal %[[VALUE2:[0-9]+]] [storage=automatic] = aggregate<vector<i64, 2>, zero_fill=false>(index0 = widen<i64, reason=assign>(read<i32>(%[[VALUE_cnt]])), index1 = widen<i64, reason=assign>(add<i32, overflow=ub>(read<i32>(%[[VALUE_cnt]]), const<i32>(1))))) [c="__m128i"];
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_cnt]], add<i32, overflow=ub>(old<i32>, const<i32>(2)));
+// DEFAULT-NEXT:         return read<vector<i64, 2>>(compound_literal %[[VALUE0:[0-9]+]] [storage=automatic] = aggregate<vector<i64, 2>, zero_fill=false>(index0 = widen<i64, reason=assign>(read<i32>(%[[VALUE_cnt]])), index1 = widen<i64, reason=assign>(add<i32, overflow=ub>(read<i32>(%[[VALUE_cnt]]), const<i32>(1))))) [c="__m128i"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_qux:[0-9]+]] @qux() -> vector<i64, 2> [linkage=external] [abi=sysv64() -> direct] [fallthrough=ub_if_used] [c="__m128i(void)"] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_cnt_2]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: f64 [synthetic] = add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE3]]), const<f64>(2.0));
-// DEFAULT-NEXT:         write<f64>(%[[VALUE_cnt_2]], read<f64>(%[[VALUE4]]));
-// DEFAULT-NEXT:         return vector_bit_cast<vector<i64, 2>, reason=explicit>(read<vector<f64, 2>>(compound_literal %[[VALUE5:[0-9]+]] [storage=automatic] = aggregate<vector<f64, 2>, zero_fill=false>(index0 = read<f64>(%[[VALUE_cnt_2]]), index1 = add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_cnt_2]]), const<f64>(1.0)))) [c="__m128d"]) [c="__m128i"];
+// DEFAULT-NEXT:         update<f64, result=new>(%[[VALUE_cnt_2]], add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(old<f64>, const<f64>(2.0)));
+// DEFAULT-NEXT:         return vector_bit_cast<vector<i64, 2>, reason=explicit>(read<vector<f64, 2>>(compound_literal %[[VALUE1:[0-9]+]] [storage=automatic] = aggregate<vector<f64, 2>, zero_fill=false>(index0 = read<f64>(%[[VALUE_cnt_2]]), index1 = add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_cnt_2]]), const<f64>(1.0)))) [c="__m128d"]) [c="__m128i"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: ptr<u64>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: vector<i64, 2> [storage=automatic] = call<vector<i64, 2>, signature=fn() -> vector<i64, 2>, abi=sysv64() -> direct>(%[[VALUE_bar]]) [c="__m128i"] [c="__m128i"];

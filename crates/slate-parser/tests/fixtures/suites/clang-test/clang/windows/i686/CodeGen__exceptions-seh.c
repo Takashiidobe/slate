@@ -207,15 +207,13 @@ int exception_code_in_except(void) {
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:             finally:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_g]]);
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_g]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_g]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_g]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_returns_int:[0-9]+]] @returns_int() -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_except_return:[0-9]+]] @except_return() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         seh_try %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:         seh_try %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     return call<i32, signature=fn() -> i32>(%[[VALUE_returns_int]]);
@@ -226,7 +224,7 @@ int exception_code_in_except(void) {
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_finally_capture_twice:[0-9]+]] @finally_capture_twice(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         seh_try %[[VALUE9:[0-9]+]]
+// DEFAULT-NEXT:         seh_try %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                 }
@@ -237,7 +235,7 @@ int exception_code_in_except(void) {
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_exception_code_in_except:[0-9]+]] @exception_code_in_except() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         seh_try %[[VALUE10:[0-9]+]]
+// DEFAULT-NEXT:         seh_try %[[VALUE8:[0-9]+]]
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     call<void, signature=fn(i32, i32, ptr<i32>) -> void>(%[[VALUE_try_body]], const<i32>(0), const<i32>(0), null<ptr<i32>>);

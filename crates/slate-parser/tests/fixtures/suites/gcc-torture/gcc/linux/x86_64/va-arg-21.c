@@ -92,9 +92,7 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<ptr<va_list>> [synthetic] = ptr_offset<ptr<ptr<va_list>>, subtract=false, element=ptr<va_list>, overflow=ub>(read<ptr<ptr<va_list>>>(%[[VALUE0]]) [c="va_list **"], const<i32>(1)) [c="va_list **"] [c="va_list **"];
 // DEFAULT-NEXT:         write<ptr<ptr<va_list>>>(%[[VALUE_ap_ptr]], read<ptr<ptr<va_list>>>(%[[VALUE1]]) [c="va_list **"]) [c="va_list **"] [c="va_list **"];
 // DEFAULT-NEXT:         va_end(deref(read<ptr<va_list>>(deref(read<ptr<ptr<va_list>>>(%[[VALUE0]])))));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<ptr<va_list>> [synthetic] = read<ptr<ptr<va_list>>>(%[[VALUE_ap_ptr]]) [c="va_list **"] [c="va_list **"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<ptr<va_list>> [synthetic] = ptr_offset<ptr<ptr<va_list>>, subtract=false, element=ptr<va_list>, overflow=ub>(read<ptr<ptr<va_list>>>(%[[VALUE2]]) [c="va_list **"], const<i32>(1)) [c="va_list **"] [c="va_list **"];
-// DEFAULT-NEXT:         write<ptr<ptr<va_list>>>(%[[VALUE_ap_ptr]], read<ptr<ptr<va_list>>>(%[[VALUE3]]) [c="va_list **"]) [c="va_list **"] [c="va_list **"];
+// DEFAULT-NEXT:         update<ptr<ptr<va_list>>, result=new>(%[[VALUE_ap_ptr]], ptr_offset<ptr<ptr<va_list>>, subtract=false, element=ptr<va_list>, overflow=ub>(old<ptr<ptr<va_list>>> [c="va_list **"], const<i32>(1)) [c="va_list **"]) [c="va_list **"];
 // DEFAULT-NEXT:         va_start(deref(read<ptr<va_list>>(deref(ptr_offset<ptr<ptr<va_list>>, subtract=false, element=ptr<va_list>, overflow=ub>(array_decay<ptr<ptr<va_list>>, length=Some(3)>(%[[VALUE_ap_array]]), const<i32>(2))))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, va_list) -> i32>(%[[VALUE_vprintf]], read<ptr<const i8>>(%[[VALUE_s]]), read<va_list>(deref(read<ptr<va_list>>(deref(read<ptr<ptr<va_list>>>(%[[VALUE_ap_ptr]]))))));
 // DEFAULT-NEXT:         va_end(deref(read<ptr<va_list>>(deref(read<ptr<ptr<va_list>>>(%[[VALUE_ap_ptr]])))));

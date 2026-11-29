@@ -258,6 +258,26 @@ fn unit_increment(increment: &Evaluation, index: BindingId) -> bool {
             } if *id == index && written.is_none() => {
                 written = Some(resolve(value, &temporaries));
             }
+            Statement::Expression(Value {
+                node:
+                    Span {
+                        value:
+                            ValueKind::Update {
+                                place:
+                                    Place {
+                                        kind: PlaceKind::Binding(id),
+                                        ..
+                                    },
+                                computation,
+                                ordering: None,
+                                ..
+                            },
+                        ..
+                    },
+                ..
+            }) if *id == index && written.is_none() => {
+                written = Some(computation);
+            }
             _ => return false,
         }
     }
@@ -270,7 +290,7 @@ fn unit_increment(increment: &Evaluation, index: BindingId) -> bool {
     else {
         return false;
     };
-    reads(resolve(left, &temporaries), index)
+    (matches!(left.node.value, ValueKind::OldValue) || reads(resolve(left, &temporaries), index))
         && integer_constant(right).is_some_and(|one| one == BigInt::from(1))
 }
 

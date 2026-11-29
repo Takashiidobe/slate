@@ -68,22 +68,18 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE_z:[0-9]+]] z: i32 [storage=automatic] = read<i32>(deref(read<ptr<i32>>(%[[VALUE_x]])));
 // DEFAULT-NEXT:         if logical_and<bool>(gt<i32>(read<i32>(%[[VALUE_y]]), read<i32>(%[[VALUE_z]])), le<i32>(read<i32>(%[[VALUE_y]]), const<i32>(16)))
 // DEFAULT-NEXT:             while %[[VALUE0:[0-9]+]] gt<i32>(read<i32>(%[[VALUE_y]]), read<i32>(%[[VALUE_z]]))
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_z]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(2));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_z]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_z]], mul<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_z]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(1));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(17))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

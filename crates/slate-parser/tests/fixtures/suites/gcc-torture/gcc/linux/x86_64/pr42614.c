@@ -108,22 +108,17 @@ int main() {
 // DEFAULT-NEXT:                 write<u8>(%[[VALUE_index]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))));
 // DEFAULT-NEXT:             condition: lt<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_index]]))), const<i32>(1))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_index]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE3]]))), const<i32>(1))));
-// DEFAULT-NEXT:                 write<u8>(%[[VALUE_index]], read<u8>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<u8, result=new>(%[[VALUE_index]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(1)))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<@type[[TYPE_SEntry]]> [synthetic] = read<ptr<@type[[TYPE_SEntry]]>>(%[[VALUE_entry_p]]) [c="TEntry *"] [c="TEntry *"];
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: u8 [synthetic] = read<u8>(field0(deref(read<ptr<@type[[TYPE_SEntry]]>>(%[[VALUE5]]))));
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE6]]))), const<i32>(1))));
-// DEFAULT-NEXT:                 write<u8>(field0(deref(read<ptr<@type[[TYPE_SEntry]]>>(%[[VALUE5]]))), read<u8>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<u8, result=new>(field0(deref(read<ptr<@type[[TYPE_SEntry]]>>(%[[VALUE_entry_p]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(1)))));
 // DEFAULT-NEXT:         if not<bool>(ne<u8>(read<u8>(field0(deref(read<ptr<@type[[TYPE_SEntry]]>>(%[[VALUE_entry_p]])))), const<u8>(0)))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_abs]] @__builtin_abs(%[[VALUE8:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_abs]] @__builtin_abs(%[[VALUE3:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_index_2:[0-9]+]] index: u8 [storage=automatic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:         let %[[VALUE_table_p:[0-9]+]] table_p: ptr<@type[[TYPE_STable]]> [storage=automatic] = call<ptr<@type[[TYPE_STable]]>, signature=fn() -> ptr<@type[[TYPE_STable]]>>(%[[VALUE_init]]) [c="TTable *"] [c="TTable *"];

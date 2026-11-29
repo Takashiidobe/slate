@@ -249,14 +249,15 @@ int main(void) {
 // CHECK-NEXT:     let one: f64 = 1.0f64;
 // CHECK-NEXT:     let zero: f64 = 0.0f64;
 // CHECK-NEXT:     let inf: f64 = f64::INFINITY;
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let z: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let mut z: num_complex::Complex<f64> = unsafe { core::mem::zeroed() };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_0:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(big))
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     z = (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) }) + [[V_0]];
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     show(c"big".as_ptr(), z.c_div_improved(z));
 // I686-UNKNOWN-LINUX-GNU-NEXT:     let z: num_complex::Complex<f64> = {
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let [[T_0:__t[0-9]+]] = __slate_f80_from_f64(
@@ -289,14 +290,15 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:             }
 // I686-UNKNOWN-LINUX-GNU-NEXT:         },
 // I686-UNKNOWN-LINUX-GNU-NEXT:     );
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let z: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mut z: num_complex::Complex<f64> = unsafe { core::mem::zeroed() };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_0:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(big))
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     z = (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) }) + [[V_0]];
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     show(c"big".as_ptr(), z.c_div_improved(z));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"small".as_ptr(),
@@ -445,21 +447,45 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     },
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // CHECK-NEXT:     );
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_1:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_2:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_1]];
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_3:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(zero))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_1:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_2:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_1]];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_3:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(zero))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"zero".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         [[V_2]]
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             .c_div_improved(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                             re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                             im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         },
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) }) + [[V_3]],
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // I686-UNKNOWN-LINUX-GNU-NEXT:         {
 // I686-UNKNOWN-LINUX-GNU-NEXT:             let [[T_9:__t[0-9]+]] = __slate_cf80_div_improved(
@@ -493,36 +519,50 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 im: __slate_f80_to_f64([[T_9]].im),
 // I686-UNKNOWN-LINUX-GNU-NEXT:             }
 // I686-UNKNOWN-LINUX-GNU-NEXT:         },
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         [[V_2]]
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             .c_div_improved(
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                             re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                             im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         },
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) }) + [[V_3]],
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // CHECK-NEXT:     );
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_4:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_5:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(inf))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_4]];
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_6:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_4:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_5:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(inf))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_4]];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_6:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(one))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"inf".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(inf)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         [[V_5]]
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             .c_div_improved(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                             re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                             im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         },
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) }) + [[V_6]],
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // I686-UNKNOWN-LINUX-GNU-NEXT:         {
 // I686-UNKNOWN-LINUX-GNU-NEXT:             let [[T_14:__t[0-9]+]] = __slate_cf80_div_improved(
@@ -556,36 +596,50 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 im: __slate_f80_to_f64([[T_14]].im),
 // I686-UNKNOWN-LINUX-GNU-NEXT:             }
 // I686-UNKNOWN-LINUX-GNU-NEXT:         },
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(inf)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         [[V_5]]
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             .c_div_improved(
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                             re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                             im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         },
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) }) + [[V_6]],
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // CHECK-NEXT:     );
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_7:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(inf))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_8:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(inf))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_7]];
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_9:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(zero))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_7:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(inf))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_8:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(inf))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_7]];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_9:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(zero))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         * num_complex::Complex {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"mul".as_ptr(),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(inf)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(inf)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     })
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         [[V_8]]
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             .c_mul(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                     + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         * num_complex::Complex {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                             re: 0.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                             im: 1.0f64,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                         },
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) }) + [[V_9]],
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:                 true,
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // I686-UNKNOWN-LINUX-GNU-NEXT:         {
@@ -620,19 +674,9 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 im: __slate_f80_to_f64([[T_19]].im),
 // I686-UNKNOWN-LINUX-GNU-NEXT:             }
 // I686-UNKNOWN-LINUX-GNU-NEXT:         },
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(inf)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(inf)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     })
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         [[V_8]]
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             .c_mul(
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                     + (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(zero)) })
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         * num_complex::Complex {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                             re: 0.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                             im: 1.0f64,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                         },
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) }) + [[V_9]],
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 true,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             ),
 // CHECK-NEXT:     );

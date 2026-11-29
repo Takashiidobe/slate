@@ -54,15 +54,11 @@ main(void) {
 // DEFAULT-NEXT:                     seh_try %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                         body:
 // DEFAULT-NEXT:                             {
-// DEFAULT-NEXT:                                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_Check]]);
-// DEFAULT-NEXT:                                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(2));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_Check]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_Check]], add<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                         finally:
 // DEFAULT-NEXT:                             {
-// DEFAULT-NEXT:                                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_Check]]);
-// DEFAULT-NEXT:                                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(4));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_Check]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_Check]], add<i32, overflow=ub>(old<i32>, const<i32>(4)));
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_Check]]);

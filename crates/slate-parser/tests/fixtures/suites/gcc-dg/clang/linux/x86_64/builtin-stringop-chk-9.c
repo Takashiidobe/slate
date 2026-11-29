@@ -237,30 +237,22 @@ char* test_strncpy_chk_range_warn (struct S *p, int n)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_stpncpy_const_warn:[0-9]+]] @test_stpncpy_const_warn(%[[VALUE_p_9:[0-9]+]] p: ptr<@type[[TYPE_S]]>) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_n_9:[0-9]+]] n: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, array<i8, 5>>(5) [c="__size_t"]));
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n_9]]);
-// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE14]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_n_9]], read<i32>(%[[VALUE15]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_n_9]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return call<ptr<i8>, signature=fn(ptr<i8>, ptr<const i8>, u64) -> ptr<i8>>(%[[VALUE___builtin_stpncpy]], array_decay<ptr<i8>, length=Some(5)>(field0(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_p_9]])))), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(7)>(%[[VALUE_str_9]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_n_9]]))) [c="__size_t"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_strncpy_const_warn:[0-9]+]] @test_strncpy_const_warn(%[[VALUE_p_10:[0-9]+]] p: ptr<@type[[TYPE_S]]>) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_n_10:[0-9]+]] n: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, array<i8, 5>>(5) [c="__size_t"]));
-// DEFAULT-NEXT:         let %[[VALUE16:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n_10]]);
-// DEFAULT-NEXT:         let %[[VALUE17:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE16]]), const<i32>(11));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_n_10]], read<i32>(%[[VALUE17]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_n_10]], add<i32, overflow=ub>(old<i32>, const<i32>(11)));
 // DEFAULT-NEXT:         return call<ptr<i8>, signature=fn(ptr<i8>, ptr<const i8>, u64) -> ptr<i8>>(%[[VALUE___builtin_strncpy]], array_decay<ptr<i8>, length=Some(5)>(field0(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_p_10]])))), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(8)>(%[[VALUE_str_10]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_n_10]]))) [c="__size_t"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_stpncpy_chk_const_warn:[0-9]+]] @test_stpncpy_chk_const_warn(%[[VALUE_p_11:[0-9]+]] p: ptr<@type[[TYPE_S]]>) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_n_11:[0-9]+]] n: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, array<i8, 5>>(5) [c="__size_t"]));
-// DEFAULT-NEXT:         let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n_11]]);
-// DEFAULT-NEXT:         let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE18]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_n_11]], read<i32>(%[[VALUE19]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_n_11]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return call<ptr<i8>, signature=fn(ptr<i8>, ptr<const i8>, u64, u64) -> ptr<i8>>(%[[VALUE___builtin___stpncpy_chk]], array_decay<ptr<i8>, length=Some(5)>(field0(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_p_11]])))), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_11]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_n_11]]))) [c="__size_t"], const<u64>(5) [c="__size_t"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_strncpy_chk_const_warn:[0-9]+]] @test_strncpy_chk_const_warn(%[[VALUE_p_12:[0-9]+]] p: ptr<@type[[TYPE_S]]>) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_n_12:[0-9]+]] n: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, array<i8, 5>>(5) [c="__size_t"]));
-// DEFAULT-NEXT:         let %[[VALUE20:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n_12]]);
-// DEFAULT-NEXT:         let %[[VALUE21:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE20]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_n_12]], read<i32>(%[[VALUE21]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_n_12]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return call<ptr<i8>, signature=fn(ptr<i8>, ptr<const i8>, u64, u64) -> ptr<i8>>(%[[VALUE___builtin___strncpy_chk]], array_decay<ptr<i8>, length=Some(5)>(field0(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_p_12]])))), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str_12]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_n_12]]))) [c="__size_t"], const<u64>(5) [c="__size_t"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_stpncpy_range_warn:[0-9]+]] @test_stpncpy_range_warn(%[[VALUE_p_13:[0-9]+]] p: ptr<@type[[TYPE_S]]>, %[[VALUE_n_13:[0-9]+]] n: i32) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {

@@ -71,19 +71,13 @@ int main(void) {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_index]], read<i32>(%[[VALUE1]]));
 // DEFAULT-NEXT:         goto *ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(label_addr<ptr<void>>(%[[VALUE_dispatch]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<const i32>, length=Some(3)>(%[[VALUE_offsets]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<const u8>, subtract=false, element=u8, overflow=ub>(read<ptr<const u8>>(%[[VALUE_code]]), read<i32>(%[[VALUE0]]))))))))));
 // DEFAULT-NEXT:         label %[[VALUE_add]] add:
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_value]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(3));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_value]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_value]], add<i32, overflow=ub>(old<i32>, const<i32>(3)));
 // DEFAULT-NEXT:         goto %[[VALUE_dispatch]];
 // DEFAULT-NEXT:         label %[[VALUE_double_it]] double_it:
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_value]]);
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(2));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_value]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_value]], mul<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:         goto %[[VALUE_dispatch]];
 // DEFAULT-NEXT:         label %[[VALUE_subtract]] subtract:
-// DEFAULT-NEXT:             let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_value]]);
-// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(5));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_value]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_value]], sub<i32, overflow=ub>(old<i32>, const<i32>(5)));
 // DEFAULT-NEXT:         goto %[[VALUE_dispatch]];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -51,15 +51,11 @@ int main() {
 // DEFAULT-NEXT:                 write<i64>(%[[VALUE_i]], neg<i64, overflow=ub>(const<i64>(1879048192)));
 // DEFAULT-NEXT:             condition: lt<i64>(read<i64>(%[[VALUE_i]]), const<i64>(1610612736))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE2]]), const<i64>(268435456));
-// DEFAULT-NEXT:                 write<i64>(%[[VALUE_i]], read<i64>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i64, result=new>(%[[VALUE_i]], add<i64, overflow=ub>(old<i64>, const<i64>(268435456)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_j]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

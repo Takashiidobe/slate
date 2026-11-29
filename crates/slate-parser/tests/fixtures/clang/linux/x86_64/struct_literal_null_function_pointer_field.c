@@ -67,15 +67,11 @@ int main(void) {
 // DEFAULT-NEXT:         if ne<ptr<fn(i32) -> i32>>(read<ptr<fn(i32) -> i32>>(field1(%[[VALUE_h]])) [c="Callback"], null<ptr<fn(i32) -> i32>> [c="Callback"])
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE0:[0-9]+]]: i32 [synthetic] = call<i32, signature=fn(i32) -> i32>(read<ptr<fn(i32) -> i32>>(field1(%[[VALUE_h]])) [c="Callback"], const<i32>(1));
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), read<i32>(%[[VALUE0]]));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[VALUE0]])));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         if ne<ptr<i32>>(read<ptr<i32>>(field2(%[[VALUE_h]])), null<ptr<i32>>)
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), read<i32>(deref(read<ptr<i32>>(field2(%[[VALUE_h]])))));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32, overflow=ub>(old<i32>, read<i32>(deref(read<ptr<i32>>(field2(%[[VALUE_h]]))))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_total]]);
 // DEFAULT-NEXT:     }

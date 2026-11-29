@@ -100,19 +100,13 @@ int main(void) {
 // DEFAULT-NEXT:                 write<ptr<@type[[TYPE_E]]>>(%[[VALUE_n]], read<ptr<@type[[TYPE_E]]>>(field1(deref(read<ptr<@type[[TYPE_E]]>>(%[[VALUE_x]])))) [c="EP"]) [c="EP"];
 // DEFAULT-NEXT:                 if eq<i32>(and<i32>(read<i32>(field0(deref(read<ptr<@type[[TYPE_E]]>>(%[[VALUE_x]])))), const<i32>(1)), const<i32>(1))
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE1:[0-9]+]]: ptr<@type[[TYPE_C]]> [synthetic] = read<ptr<@type[[TYPE_C]]>>(%[[VALUE_h]]) [c="CP"] [c="CP"];
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: i16 [synthetic] = read<i16>(field2(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE1]]))));
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE2]])), const<i32>(1)));
-// DEFAULT-NEXT:                         write<i16>(field2(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE1]]))), read<i16>(%[[VALUE3]]));
+// DEFAULT-NEXT:                         update<i16, result=new>(field2(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_h]]))), truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:                         write<ptr<@type[[TYPE_E]]>>(deref(read<ptr<ptr<@type[[TYPE_E]]>>>(%[[VALUE_pa]])), read<ptr<@type[[TYPE_E]]>>(%[[VALUE_x]]) [c="EP"]) [c="EP"];
 // DEFAULT-NEXT:                         write<ptr<ptr<@type[[TYPE_E]]>>>(%[[VALUE_pa]], addr_of<ptr<ptr<@type[[TYPE_E]]>>>(field1(deref(read<ptr<@type[[TYPE_E]]>>(deref(read<ptr<ptr<@type[[TYPE_E]]>>>(%[[VALUE_pa]])))))) [c="EP *"]) [c="EP *"];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 else
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_C]]> [synthetic] = read<ptr<@type[[TYPE_C]]>>(%[[VALUE_h]]) [c="CP"] [c="CP"];
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i16 [synthetic] = read<i16>(field1(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE4]]))));
-// DEFAULT-NEXT:                         let %[[VALUE6:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE5]])), const<i32>(1)));
-// DEFAULT-NEXT:                         write<i16>(field1(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE4]]))), read<i16>(%[[VALUE6]]));
+// DEFAULT-NEXT:                         update<i16, result=new>(field1(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_h]]))), truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:                         write<ptr<@type[[TYPE_E]]>>(deref(read<ptr<ptr<@type[[TYPE_E]]>>>(%[[VALUE_na]])), read<ptr<@type[[TYPE_E]]>>(%[[VALUE_x]]) [c="EP"]) [c="EP"];
 // DEFAULT-NEXT:                         write<ptr<ptr<@type[[TYPE_E]]>>>(%[[VALUE_na]], addr_of<ptr<ptr<@type[[TYPE_E]]>>>(field1(deref(read<ptr<@type[[TYPE_E]]>>(deref(read<ptr<ptr<@type[[TYPE_E]]>>>(%[[VALUE_na]])))))) [c="EP *"]) [c="EP *"];
 // DEFAULT-NEXT:                     }

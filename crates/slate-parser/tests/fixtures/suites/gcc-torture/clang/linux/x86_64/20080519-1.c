@@ -107,29 +107,15 @@ int main() {
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<ptr<u64>>(%[[VALUE_scan_fp_]], array_decay<ptr<u64>, length=Some(2)>(deref(ptr_offset<ptr<array<u64, 2>>, subtract=false, element=array<u64, 2>, overflow=ub>(array_decay<ptr<array<u64, 2>>, length=Some(2)>(%[[VALUE_reg_class_contents]]), read<i32>(field1(deref(read<ptr<@type[[TYPE_du_chain]]>>(%[[VALUE_last]]))))))));
-// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n_uses]]);
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_n_uses]], read<i32>(%[[VALUE2]]));
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: ptr<u64> [synthetic] = ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(0));
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(deref(read<ptr<u64>>(%[[VALUE3]])));
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE4]]), not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(0))))));
-// DEFAULT-NEXT:                     write<u64>(deref(read<ptr<u64>>(%[[VALUE3]])), read<u64>(%[[VALUE5]]));
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: ptr<u64> [synthetic] = ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(1));
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: u64 [synthetic] = read<u64>(deref(read<ptr<u64>>(%[[VALUE6]])));
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE7]]), not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(1))))));
-// DEFAULT-NEXT:                     write<u64>(deref(read<ptr<u64>>(%[[VALUE6]])), read<u64>(%[[VALUE8]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_n_uses]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                     update<u64, result=new>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(0))), or<u64>(old<u64>, not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(0)))))));
+// DEFAULT-NEXT:                     update<u64, result=new>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(1))), or<u64>(old<u64>, not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(1)))))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         if lt<i32>(read<i32>(%[[VALUE_n_uses]]), const<i32>(1))
 // DEFAULT-NEXT:             return;
 // DEFAULT-NEXT:         write<ptr<u64>>(%[[VALUE_scan_fp_]], array_decay<ptr<u64>, length=Some(2)>(deref(ptr_offset<ptr<array<u64, 2>>, subtract=false, element=array<u64, 2>, overflow=ub>(array_decay<ptr<array<u64, 2>>, length=Some(2)>(%[[VALUE_reg_class_contents]]), read<i32>(field1(deref(read<ptr<@type[[TYPE_du_chain]]>>(%[[VALUE_last]]))))))));
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<u64> [synthetic] = ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(0));
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: u64 [synthetic] = read<u64>(deref(read<ptr<u64>>(%[[VALUE9]])));
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE10]]), not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(0))))));
-// DEFAULT-NEXT:         write<u64>(deref(read<ptr<u64>>(%[[VALUE9]])), read<u64>(%[[VALUE11]]));
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: ptr<u64> [synthetic] = ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(1));
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: u64 [synthetic] = read<u64>(deref(read<ptr<u64>>(%[[VALUE12]])));
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE13]]), not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(1))))));
-// DEFAULT-NEXT:         write<u64>(deref(read<ptr<u64>>(%[[VALUE12]])), read<u64>(%[[VALUE14]]));
+// DEFAULT-NEXT:         update<u64, result=new>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(0))), or<u64>(old<u64>, not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(0)))))));
+// DEFAULT-NEXT:         update<u64, result=new>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(%[[VALUE_this_unavailable]]), const<i32>(1))), or<u64>(old<u64>, not<u64>(read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_scan_fp_]]), const<i32>(1)))))));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<array<u64, 2>>) -> void>(%[[VALUE_merge_overlapping_regs]], addr_of<ptr<array<u64, 2>>>(%[[VALUE_this_unavailable]]) [c="HARD_REG_SET *"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {

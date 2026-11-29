@@ -501,9 +501,7 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j]]), const<i32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -511,14 +509,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check0:[0-9]+]] @check0(%[[VALUE_p_2:[0-9]+]] p: ptr<@type[[TYPE_S0]]>, %[[VALUE_i_2:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_2:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE4:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_2]]), const<i32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_2]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -545,14 +541,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init1:[0-9]+]] @init1(%[[VALUE_p_3:[0-9]+]] p: ptr<@type[[TYPE_S1]]>, %[[VALUE_i_3:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_3:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_3]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_3]]), const<i32>(1))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_3]]);
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_3]], read<i32>(%[[VALUE9]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_3]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -560,14 +554,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check1:[0-9]+]] @check1(%[[VALUE_p_4:[0-9]+]] p: ptr<@type[[TYPE_S1]]>, %[[VALUE_i_4:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_4:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE10:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_4]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_4]]), const<i32>(1))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE11:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_4]]);
-// DEFAULT-NEXT:                 let %[[VALUE12:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE11]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_4]], read<i32>(%[[VALUE12]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_4]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -594,14 +586,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init2:[0-9]+]] @init2(%[[VALUE_p_5:[0-9]+]] p: ptr<@type[[TYPE_S2]]>, %[[VALUE_i_5:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_5:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE13:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_5]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_5]]), const<i32>(2))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE14:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_5]]);
-// DEFAULT-NEXT:                 let %[[VALUE15:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE14]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_5]], read<i32>(%[[VALUE15]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_5]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -609,14 +599,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check2:[0-9]+]] @check2(%[[VALUE_p_6:[0-9]+]] p: ptr<@type[[TYPE_S2]]>, %[[VALUE_i_6:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_6:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE16:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_6]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_6]]), const<i32>(2))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE17:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_6]]);
-// DEFAULT-NEXT:                 let %[[VALUE18:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE17]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_6]], read<i32>(%[[VALUE18]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_6]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -643,14 +631,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init3:[0-9]+]] @init3(%[[VALUE_p_7:[0-9]+]] p: ptr<@type[[TYPE_S3]]>, %[[VALUE_i_7:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_7:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE19:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_7]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_7]]), const<i32>(3))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE20:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_7]]);
-// DEFAULT-NEXT:                 let %[[VALUE21:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE20]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_7]], read<i32>(%[[VALUE21]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_7]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -658,14 +644,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check3:[0-9]+]] @check3(%[[VALUE_p_8:[0-9]+]] p: ptr<@type[[TYPE_S3]]>, %[[VALUE_i_8:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_8:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE22:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE8:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_8]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_8]]), const<i32>(3))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE23:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_8]]);
-// DEFAULT-NEXT:                 let %[[VALUE24:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE23]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_8]], read<i32>(%[[VALUE24]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_8]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -692,14 +676,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init4:[0-9]+]] @init4(%[[VALUE_p_9:[0-9]+]] p: ptr<@type[[TYPE_S4]]>, %[[VALUE_i_9:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_9:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE25:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE9:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_9]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_9]]), const<i32>(4))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE26:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_9]]);
-// DEFAULT-NEXT:                 let %[[VALUE27:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE26]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_9]], read<i32>(%[[VALUE27]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_9]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -707,14 +689,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check4:[0-9]+]] @check4(%[[VALUE_p_10:[0-9]+]] p: ptr<@type[[TYPE_S4]]>, %[[VALUE_i_10:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_10:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE28:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE10:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_10]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_10]]), const<i32>(4))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE29:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_10]]);
-// DEFAULT-NEXT:                 let %[[VALUE30:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE29]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_10]], read<i32>(%[[VALUE30]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_10]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -741,14 +721,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init5:[0-9]+]] @init5(%[[VALUE_p_11:[0-9]+]] p: ptr<@type[[TYPE_S5]]>, %[[VALUE_i_11:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_11:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE31:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE11:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_11]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_11]]), const<i32>(5))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE32:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_11]]);
-// DEFAULT-NEXT:                 let %[[VALUE33:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE32]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_11]], read<i32>(%[[VALUE33]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_11]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -756,14 +734,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check5:[0-9]+]] @check5(%[[VALUE_p_12:[0-9]+]] p: ptr<@type[[TYPE_S5]]>, %[[VALUE_i_12:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_12:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE34:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE12:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_12]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_12]]), const<i32>(5))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE35:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_12]]);
-// DEFAULT-NEXT:                 let %[[VALUE36:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE35]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_12]], read<i32>(%[[VALUE36]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_12]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -790,14 +766,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init6:[0-9]+]] @init6(%[[VALUE_p_13:[0-9]+]] p: ptr<@type[[TYPE_S6]]>, %[[VALUE_i_13:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_13:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE37:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE13:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_13]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_13]]), const<i32>(6))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE38:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_13]]);
-// DEFAULT-NEXT:                 let %[[VALUE39:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE38]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_13]], read<i32>(%[[VALUE39]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_13]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -805,14 +779,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check6:[0-9]+]] @check6(%[[VALUE_p_14:[0-9]+]] p: ptr<@type[[TYPE_S6]]>, %[[VALUE_i_14:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_14:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE40:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE14:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_14]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_14]]), const<i32>(6))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE41:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_14]]);
-// DEFAULT-NEXT:                 let %[[VALUE42:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE41]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_14]], read<i32>(%[[VALUE42]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_14]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -839,14 +811,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init7:[0-9]+]] @init7(%[[VALUE_p_15:[0-9]+]] p: ptr<@type[[TYPE_S7]]>, %[[VALUE_i_15:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_15:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE43:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE15:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_15]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_15]]), const<i32>(7))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE44:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_15]]);
-// DEFAULT-NEXT:                 let %[[VALUE45:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE44]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_15]], read<i32>(%[[VALUE45]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_15]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -854,14 +824,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check7:[0-9]+]] @check7(%[[VALUE_p_16:[0-9]+]] p: ptr<@type[[TYPE_S7]]>, %[[VALUE_i_16:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_16:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE46:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE16:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_16]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_16]]), const<i32>(7))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE47:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_16]]);
-// DEFAULT-NEXT:                 let %[[VALUE48:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE47]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_16]], read<i32>(%[[VALUE48]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_16]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -888,14 +856,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init8:[0-9]+]] @init8(%[[VALUE_p_17:[0-9]+]] p: ptr<@type[[TYPE_S8]]>, %[[VALUE_i_17:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_17:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE49:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE17:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_17]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_17]]), const<i32>(8))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE50:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_17]]);
-// DEFAULT-NEXT:                 let %[[VALUE51:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE50]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_17]], read<i32>(%[[VALUE51]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_17]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -903,14 +869,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check8:[0-9]+]] @check8(%[[VALUE_p_18:[0-9]+]] p: ptr<@type[[TYPE_S8]]>, %[[VALUE_i_18:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_18:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE52:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE18:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_18]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_18]]), const<i32>(8))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE53:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_18]]);
-// DEFAULT-NEXT:                 let %[[VALUE54:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE53]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_18]], read<i32>(%[[VALUE54]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_18]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -937,14 +901,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init9:[0-9]+]] @init9(%[[VALUE_p_19:[0-9]+]] p: ptr<@type[[TYPE_S9]]>, %[[VALUE_i_19:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_19:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE55:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE19:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_19]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_19]]), const<i32>(9))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE56:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_19]]);
-// DEFAULT-NEXT:                 let %[[VALUE57:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE56]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_19]], read<i32>(%[[VALUE57]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_19]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -952,14 +914,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check9:[0-9]+]] @check9(%[[VALUE_p_20:[0-9]+]] p: ptr<@type[[TYPE_S9]]>, %[[VALUE_i_20:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_20:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE58:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE20:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_20]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_20]]), const<i32>(9))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE59:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_20]]);
-// DEFAULT-NEXT:                 let %[[VALUE60:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE59]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_20]], read<i32>(%[[VALUE60]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_20]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -986,14 +946,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init10:[0-9]+]] @init10(%[[VALUE_p_21:[0-9]+]] p: ptr<@type[[TYPE_S10]]>, %[[VALUE_i_21:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_21:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE61:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE21:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_21]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_21]]), const<i32>(10))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE62:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_21]]);
-// DEFAULT-NEXT:                 let %[[VALUE63:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE62]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_21]], read<i32>(%[[VALUE63]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_21]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1001,14 +959,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check10:[0-9]+]] @check10(%[[VALUE_p_22:[0-9]+]] p: ptr<@type[[TYPE_S10]]>, %[[VALUE_i_22:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_22:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE64:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE22:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_22]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_22]]), const<i32>(10))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE65:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_22]]);
-// DEFAULT-NEXT:                 let %[[VALUE66:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE65]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_22]], read<i32>(%[[VALUE66]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_22]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1035,14 +991,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init11:[0-9]+]] @init11(%[[VALUE_p_23:[0-9]+]] p: ptr<@type[[TYPE_S11]]>, %[[VALUE_i_23:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_23:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE67:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE23:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_23]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_23]]), const<i32>(11))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE68:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_23]]);
-// DEFAULT-NEXT:                 let %[[VALUE69:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE68]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_23]], read<i32>(%[[VALUE69]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_23]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1050,14 +1004,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check11:[0-9]+]] @check11(%[[VALUE_p_24:[0-9]+]] p: ptr<@type[[TYPE_S11]]>, %[[VALUE_i_24:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_24:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE70:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE24:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_24]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_24]]), const<i32>(11))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE71:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_24]]);
-// DEFAULT-NEXT:                 let %[[VALUE72:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE71]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_24]], read<i32>(%[[VALUE72]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_24]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1084,14 +1036,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init12:[0-9]+]] @init12(%[[VALUE_p_25:[0-9]+]] p: ptr<@type[[TYPE_S12]]>, %[[VALUE_i_25:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_25:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE73:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE25:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_25]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_25]]), const<i32>(12))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE74:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_25]]);
-// DEFAULT-NEXT:                 let %[[VALUE75:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE74]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_25]], read<i32>(%[[VALUE75]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_25]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1099,14 +1049,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check12:[0-9]+]] @check12(%[[VALUE_p_26:[0-9]+]] p: ptr<@type[[TYPE_S12]]>, %[[VALUE_i_26:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_26:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE76:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE26:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_26]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_26]]), const<i32>(12))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE77:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_26]]);
-// DEFAULT-NEXT:                 let %[[VALUE78:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE77]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_26]], read<i32>(%[[VALUE78]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_26]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1133,14 +1081,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init13:[0-9]+]] @init13(%[[VALUE_p_27:[0-9]+]] p: ptr<@type[[TYPE_S13]]>, %[[VALUE_i_27:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_27:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE79:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE27:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_27]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_27]]), const<i32>(13))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE80:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_27]]);
-// DEFAULT-NEXT:                 let %[[VALUE81:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE80]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_27]], read<i32>(%[[VALUE81]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_27]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1148,14 +1094,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check13:[0-9]+]] @check13(%[[VALUE_p_28:[0-9]+]] p: ptr<@type[[TYPE_S13]]>, %[[VALUE_i_28:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_28:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE82:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE28:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_28]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_28]]), const<i32>(13))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE83:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_28]]);
-// DEFAULT-NEXT:                 let %[[VALUE84:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE83]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_28]], read<i32>(%[[VALUE84]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_28]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1182,14 +1126,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init14:[0-9]+]] @init14(%[[VALUE_p_29:[0-9]+]] p: ptr<@type[[TYPE_S14]]>, %[[VALUE_i_29:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_29:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE85:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE29:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_29]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_29]]), const<i32>(14))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE86:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_29]]);
-// DEFAULT-NEXT:                 let %[[VALUE87:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE86]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_29]], read<i32>(%[[VALUE87]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_29]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1197,14 +1139,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check14:[0-9]+]] @check14(%[[VALUE_p_30:[0-9]+]] p: ptr<@type[[TYPE_S14]]>, %[[VALUE_i_30:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_30:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE88:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE30:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_30]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_30]]), const<i32>(14))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE89:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_30]]);
-// DEFAULT-NEXT:                 let %[[VALUE90:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE89]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_30]], read<i32>(%[[VALUE90]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_30]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1231,14 +1171,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init15:[0-9]+]] @init15(%[[VALUE_p_31:[0-9]+]] p: ptr<@type[[TYPE_S15]]>, %[[VALUE_i_31:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_31:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE91:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE31:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_31]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_31]]), const<i32>(15))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE92:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_31]]);
-// DEFAULT-NEXT:                 let %[[VALUE93:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE92]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_31]], read<i32>(%[[VALUE93]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_31]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1246,14 +1184,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check15:[0-9]+]] @check15(%[[VALUE_p_32:[0-9]+]] p: ptr<@type[[TYPE_S15]]>, %[[VALUE_i_32:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_32:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE94:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE32:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_32]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_32]]), const<i32>(15))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE95:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_32]]);
-// DEFAULT-NEXT:                 let %[[VALUE96:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE95]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_32]], read<i32>(%[[VALUE96]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_32]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1280,14 +1216,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init16:[0-9]+]] @init16(%[[VALUE_p_33:[0-9]+]] p: ptr<@type[[TYPE_S16]]>, %[[VALUE_i_33:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_33:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE97:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE33:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_33]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_33]]), const<i32>(16))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE98:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_33]]);
-// DEFAULT-NEXT:                 let %[[VALUE99:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE98]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_33]], read<i32>(%[[VALUE99]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_33]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1295,14 +1229,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check16:[0-9]+]] @check16(%[[VALUE_p_34:[0-9]+]] p: ptr<@type[[TYPE_S16]]>, %[[VALUE_i_34:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_34:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE100:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE34:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_34]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_34]]), const<i32>(16))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE101:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_34]]);
-// DEFAULT-NEXT:                 let %[[VALUE102:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE101]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_34]], read<i32>(%[[VALUE102]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_34]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1329,14 +1261,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init17:[0-9]+]] @init17(%[[VALUE_p_35:[0-9]+]] p: ptr<@type[[TYPE_S17]]>, %[[VALUE_i_35:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_35:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE103:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE35:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_35]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_35]]), const<i32>(17))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE104:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_35]]);
-// DEFAULT-NEXT:                 let %[[VALUE105:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE104]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_35]], read<i32>(%[[VALUE105]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_35]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1344,14 +1274,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check17:[0-9]+]] @check17(%[[VALUE_p_36:[0-9]+]] p: ptr<@type[[TYPE_S17]]>, %[[VALUE_i_36:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_36:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE106:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE36:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_36]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_36]]), const<i32>(17))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE107:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_36]]);
-// DEFAULT-NEXT:                 let %[[VALUE108:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE107]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_36]], read<i32>(%[[VALUE108]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_36]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1378,14 +1306,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init18:[0-9]+]] @init18(%[[VALUE_p_37:[0-9]+]] p: ptr<@type[[TYPE_S18]]>, %[[VALUE_i_37:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_37:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE109:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE37:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_37]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_37]]), const<i32>(18))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE110:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_37]]);
-// DEFAULT-NEXT:                 let %[[VALUE111:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE110]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_37]], read<i32>(%[[VALUE111]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_37]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1393,14 +1319,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check18:[0-9]+]] @check18(%[[VALUE_p_38:[0-9]+]] p: ptr<@type[[TYPE_S18]]>, %[[VALUE_i_38:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_38:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE112:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE38:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_38]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_38]]), const<i32>(18))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE113:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_38]]);
-// DEFAULT-NEXT:                 let %[[VALUE114:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE113]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_38]], read<i32>(%[[VALUE114]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_38]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1427,14 +1351,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init19:[0-9]+]] @init19(%[[VALUE_p_39:[0-9]+]] p: ptr<@type[[TYPE_S19]]>, %[[VALUE_i_39:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_39:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE115:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE39:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_39]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_39]]), const<i32>(19))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE116:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_39]]);
-// DEFAULT-NEXT:                 let %[[VALUE117:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE116]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_39]], read<i32>(%[[VALUE117]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_39]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1442,14 +1364,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check19:[0-9]+]] @check19(%[[VALUE_p_40:[0-9]+]] p: ptr<@type[[TYPE_S19]]>, %[[VALUE_i_40:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_40:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE118:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE40:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_40]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_40]]), const<i32>(19))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE119:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_40]]);
-// DEFAULT-NEXT:                 let %[[VALUE120:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE119]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_40]], read<i32>(%[[VALUE120]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_40]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1476,14 +1396,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init20:[0-9]+]] @init20(%[[VALUE_p_41:[0-9]+]] p: ptr<@type[[TYPE_S20]]>, %[[VALUE_i_41:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_41:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE121:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE41:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_41]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_41]]), const<i32>(20))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE122:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_41]]);
-// DEFAULT-NEXT:                 let %[[VALUE123:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE122]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_41]], read<i32>(%[[VALUE123]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_41]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1491,14 +1409,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check20:[0-9]+]] @check20(%[[VALUE_p_42:[0-9]+]] p: ptr<@type[[TYPE_S20]]>, %[[VALUE_i_42:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_42:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE124:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE42:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_42]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_42]]), const<i32>(20))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE125:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_42]]);
-// DEFAULT-NEXT:                 let %[[VALUE126:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE125]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_42]], read<i32>(%[[VALUE126]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_42]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1525,14 +1441,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init21:[0-9]+]] @init21(%[[VALUE_p_43:[0-9]+]] p: ptr<@type[[TYPE_S21]]>, %[[VALUE_i_43:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_43:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE127:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE43:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_43]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_43]]), const<i32>(21))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE128:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_43]]);
-// DEFAULT-NEXT:                 let %[[VALUE129:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE128]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_43]], read<i32>(%[[VALUE129]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_43]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1540,14 +1454,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check21:[0-9]+]] @check21(%[[VALUE_p_44:[0-9]+]] p: ptr<@type[[TYPE_S21]]>, %[[VALUE_i_44:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_44:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE130:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE44:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_44]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_44]]), const<i32>(21))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE131:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_44]]);
-// DEFAULT-NEXT:                 let %[[VALUE132:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE131]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_44]], read<i32>(%[[VALUE132]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_44]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1574,14 +1486,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init22:[0-9]+]] @init22(%[[VALUE_p_45:[0-9]+]] p: ptr<@type[[TYPE_S22]]>, %[[VALUE_i_45:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_45:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE133:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE45:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_45]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_45]]), const<i32>(22))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE134:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_45]]);
-// DEFAULT-NEXT:                 let %[[VALUE135:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE134]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_45]], read<i32>(%[[VALUE135]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_45]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1589,14 +1499,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check22:[0-9]+]] @check22(%[[VALUE_p_46:[0-9]+]] p: ptr<@type[[TYPE_S22]]>, %[[VALUE_i_46:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_46:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE136:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE46:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_46]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_46]]), const<i32>(22))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE137:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_46]]);
-// DEFAULT-NEXT:                 let %[[VALUE138:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE137]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_46]], read<i32>(%[[VALUE138]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_46]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1623,14 +1531,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init23:[0-9]+]] @init23(%[[VALUE_p_47:[0-9]+]] p: ptr<@type[[TYPE_S23]]>, %[[VALUE_i_47:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_47:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE139:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE47:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_47]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_47]]), const<i32>(23))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE140:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_47]]);
-// DEFAULT-NEXT:                 let %[[VALUE141:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE140]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_47]], read<i32>(%[[VALUE141]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_47]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1638,14 +1544,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check23:[0-9]+]] @check23(%[[VALUE_p_48:[0-9]+]] p: ptr<@type[[TYPE_S23]]>, %[[VALUE_i_48:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_48:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE142:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE48:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_48]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_48]]), const<i32>(23))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE143:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_48]]);
-// DEFAULT-NEXT:                 let %[[VALUE144:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE143]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_48]], read<i32>(%[[VALUE144]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_48]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1672,14 +1576,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init24:[0-9]+]] @init24(%[[VALUE_p_49:[0-9]+]] p: ptr<@type[[TYPE_S24]]>, %[[VALUE_i_49:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_49:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE145:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE49:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_49]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_49]]), const<i32>(24))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE146:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_49]]);
-// DEFAULT-NEXT:                 let %[[VALUE147:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE146]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_49]], read<i32>(%[[VALUE147]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_49]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1687,14 +1589,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check24:[0-9]+]] @check24(%[[VALUE_p_50:[0-9]+]] p: ptr<@type[[TYPE_S24]]>, %[[VALUE_i_50:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_50:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE148:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE50:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_50]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_50]]), const<i32>(24))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE149:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_50]]);
-// DEFAULT-NEXT:                 let %[[VALUE150:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE149]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_50]], read<i32>(%[[VALUE150]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_50]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1721,14 +1621,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init25:[0-9]+]] @init25(%[[VALUE_p_51:[0-9]+]] p: ptr<@type[[TYPE_S25]]>, %[[VALUE_i_51:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_51:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE151:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE51:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_51]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_51]]), const<i32>(25))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE152:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_51]]);
-// DEFAULT-NEXT:                 let %[[VALUE153:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE152]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_51]], read<i32>(%[[VALUE153]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_51]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1736,14 +1634,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check25:[0-9]+]] @check25(%[[VALUE_p_52:[0-9]+]] p: ptr<@type[[TYPE_S25]]>, %[[VALUE_i_52:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_52:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE154:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE52:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_52]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_52]]), const<i32>(25))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE155:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_52]]);
-// DEFAULT-NEXT:                 let %[[VALUE156:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE155]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_52]], read<i32>(%[[VALUE156]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_52]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1770,14 +1666,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init26:[0-9]+]] @init26(%[[VALUE_p_53:[0-9]+]] p: ptr<@type[[TYPE_S26]]>, %[[VALUE_i_53:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_53:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE157:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE53:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_53]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_53]]), const<i32>(26))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE158:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_53]]);
-// DEFAULT-NEXT:                 let %[[VALUE159:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE158]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_53]], read<i32>(%[[VALUE159]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_53]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1785,14 +1679,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check26:[0-9]+]] @check26(%[[VALUE_p_54:[0-9]+]] p: ptr<@type[[TYPE_S26]]>, %[[VALUE_i_54:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_54:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE160:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE54:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_54]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_54]]), const<i32>(26))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE161:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_54]]);
-// DEFAULT-NEXT:                 let %[[VALUE162:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE161]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_54]], read<i32>(%[[VALUE162]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_54]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1819,14 +1711,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init27:[0-9]+]] @init27(%[[VALUE_p_55:[0-9]+]] p: ptr<@type[[TYPE_S27]]>, %[[VALUE_i_55:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_55:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE163:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE55:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_55]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_55]]), const<i32>(27))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE164:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_55]]);
-// DEFAULT-NEXT:                 let %[[VALUE165:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE164]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_55]], read<i32>(%[[VALUE165]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_55]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1834,14 +1724,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check27:[0-9]+]] @check27(%[[VALUE_p_56:[0-9]+]] p: ptr<@type[[TYPE_S27]]>, %[[VALUE_i_56:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_56:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE166:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE56:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_56]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_56]]), const<i32>(27))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE167:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_56]]);
-// DEFAULT-NEXT:                 let %[[VALUE168:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE167]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_56]], read<i32>(%[[VALUE168]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_56]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1868,14 +1756,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init28:[0-9]+]] @init28(%[[VALUE_p_57:[0-9]+]] p: ptr<@type[[TYPE_S28]]>, %[[VALUE_i_57:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_57:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE169:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE57:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_57]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_57]]), const<i32>(28))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE170:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_57]]);
-// DEFAULT-NEXT:                 let %[[VALUE171:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE170]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_57]], read<i32>(%[[VALUE171]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_57]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1883,14 +1769,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check28:[0-9]+]] @check28(%[[VALUE_p_58:[0-9]+]] p: ptr<@type[[TYPE_S28]]>, %[[VALUE_i_58:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_58:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE172:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE58:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_58]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_58]]), const<i32>(28))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE173:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_58]]);
-// DEFAULT-NEXT:                 let %[[VALUE174:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE173]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_58]], read<i32>(%[[VALUE174]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_58]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1917,14 +1801,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init29:[0-9]+]] @init29(%[[VALUE_p_59:[0-9]+]] p: ptr<@type[[TYPE_S29]]>, %[[VALUE_i_59:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_59:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE175:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE59:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_59]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_59]]), const<i32>(29))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE176:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_59]]);
-// DEFAULT-NEXT:                 let %[[VALUE177:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE176]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_59]], read<i32>(%[[VALUE177]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_59]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1932,14 +1814,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check29:[0-9]+]] @check29(%[[VALUE_p_60:[0-9]+]] p: ptr<@type[[TYPE_S29]]>, %[[VALUE_i_60:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_60:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE178:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE60:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_60]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_60]]), const<i32>(29))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE179:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_60]]);
-// DEFAULT-NEXT:                 let %[[VALUE180:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE179]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_60]], read<i32>(%[[VALUE180]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_60]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1966,14 +1846,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init30:[0-9]+]] @init30(%[[VALUE_p_61:[0-9]+]] p: ptr<@type[[TYPE_S30]]>, %[[VALUE_i_61:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_61:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE181:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE61:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_61]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_61]]), const<i32>(30))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE182:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_61]]);
-// DEFAULT-NEXT:                 let %[[VALUE183:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE182]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_61]], read<i32>(%[[VALUE183]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_61]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -1981,14 +1859,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check30:[0-9]+]] @check30(%[[VALUE_p_62:[0-9]+]] p: ptr<@type[[TYPE_S30]]>, %[[VALUE_i_62:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_62:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE184:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE62:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_62]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_62]]), const<i32>(30))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE185:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_62]]);
-// DEFAULT-NEXT:                 let %[[VALUE186:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE185]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_62]], read<i32>(%[[VALUE186]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_62]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2015,14 +1891,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init31:[0-9]+]] @init31(%[[VALUE_p_63:[0-9]+]] p: ptr<@type[[TYPE_S31]]>, %[[VALUE_i_63:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_63:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE187:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE63:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_63]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_63]]), const<i32>(31))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE188:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_63]]);
-// DEFAULT-NEXT:                 let %[[VALUE189:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE188]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_63]], read<i32>(%[[VALUE189]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_63]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2030,14 +1904,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check31:[0-9]+]] @check31(%[[VALUE_p_64:[0-9]+]] p: ptr<@type[[TYPE_S31]]>, %[[VALUE_i_64:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_64:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE190:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE64:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_64]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_64]]), const<i32>(31))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE191:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_64]]);
-// DEFAULT-NEXT:                 let %[[VALUE192:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE191]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_64]], read<i32>(%[[VALUE192]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_64]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2064,14 +1936,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init32:[0-9]+]] @init32(%[[VALUE_p_65:[0-9]+]] p: ptr<@type[[TYPE_S32]]>, %[[VALUE_i_65:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_65:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE193:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE65:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_65]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_65]]), const<i32>(32))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE194:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_65]]);
-// DEFAULT-NEXT:                 let %[[VALUE195:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE194]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_65]], read<i32>(%[[VALUE195]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_65]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2079,14 +1949,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check32:[0-9]+]] @check32(%[[VALUE_p_66:[0-9]+]] p: ptr<@type[[TYPE_S32]]>, %[[VALUE_i_66:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_66:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE196:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE66:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_66]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_66]]), const<i32>(32))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE197:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_66]]);
-// DEFAULT-NEXT:                 let %[[VALUE198:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE197]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_66]], read<i32>(%[[VALUE198]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_66]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2113,14 +1981,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init33:[0-9]+]] @init33(%[[VALUE_p_67:[0-9]+]] p: ptr<@type[[TYPE_S33]]>, %[[VALUE_i_67:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_67:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE199:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE67:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_67]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_67]]), const<i32>(33))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE200:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_67]]);
-// DEFAULT-NEXT:                 let %[[VALUE201:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE200]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_67]], read<i32>(%[[VALUE201]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_67]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2128,14 +1994,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check33:[0-9]+]] @check33(%[[VALUE_p_68:[0-9]+]] p: ptr<@type[[TYPE_S33]]>, %[[VALUE_i_68:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_68:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE202:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE68:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_68]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_68]]), const<i32>(33))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE203:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_68]]);
-// DEFAULT-NEXT:                 let %[[VALUE204:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE203]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_68]], read<i32>(%[[VALUE204]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_68]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2162,14 +2026,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init34:[0-9]+]] @init34(%[[VALUE_p_69:[0-9]+]] p: ptr<@type[[TYPE_S34]]>, %[[VALUE_i_69:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_69:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE205:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE69:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_69]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_69]]), const<i32>(34))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE206:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_69]]);
-// DEFAULT-NEXT:                 let %[[VALUE207:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE206]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_69]], read<i32>(%[[VALUE207]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_69]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2177,14 +2039,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check34:[0-9]+]] @check34(%[[VALUE_p_70:[0-9]+]] p: ptr<@type[[TYPE_S34]]>, %[[VALUE_i_70:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_70:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE208:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE70:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_70]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_70]]), const<i32>(34))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE209:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_70]]);
-// DEFAULT-NEXT:                 let %[[VALUE210:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE209]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_70]], read<i32>(%[[VALUE210]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_70]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2211,14 +2071,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init35:[0-9]+]] @init35(%[[VALUE_p_71:[0-9]+]] p: ptr<@type[[TYPE_S35]]>, %[[VALUE_i_71:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_71:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE211:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE71:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_71]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_71]]), const<i32>(35))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE212:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_71]]);
-// DEFAULT-NEXT:                 let %[[VALUE213:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE212]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_71]], read<i32>(%[[VALUE213]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_71]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2226,14 +2084,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check35:[0-9]+]] @check35(%[[VALUE_p_72:[0-9]+]] p: ptr<@type[[TYPE_S35]]>, %[[VALUE_i_72:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_72:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE214:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE72:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_72]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_72]]), const<i32>(35))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE215:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_72]]);
-// DEFAULT-NEXT:                 let %[[VALUE216:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE215]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_72]], read<i32>(%[[VALUE216]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_72]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2260,14 +2116,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init36:[0-9]+]] @init36(%[[VALUE_p_73:[0-9]+]] p: ptr<@type[[TYPE_S36]]>, %[[VALUE_i_73:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_73:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE217:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE73:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_73]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_73]]), const<i32>(36))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE218:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_73]]);
-// DEFAULT-NEXT:                 let %[[VALUE219:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE218]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_73]], read<i32>(%[[VALUE219]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_73]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2275,14 +2129,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check36:[0-9]+]] @check36(%[[VALUE_p_74:[0-9]+]] p: ptr<@type[[TYPE_S36]]>, %[[VALUE_i_74:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_74:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE220:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE74:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_74]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_74]]), const<i32>(36))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE221:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_74]]);
-// DEFAULT-NEXT:                 let %[[VALUE222:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE221]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_74]], read<i32>(%[[VALUE222]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_74]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2309,14 +2161,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init37:[0-9]+]] @init37(%[[VALUE_p_75:[0-9]+]] p: ptr<@type[[TYPE_S37]]>, %[[VALUE_i_75:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_75:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE223:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE75:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_75]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_75]]), const<i32>(37))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE224:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_75]]);
-// DEFAULT-NEXT:                 let %[[VALUE225:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE224]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_75]], read<i32>(%[[VALUE225]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_75]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2324,14 +2174,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check37:[0-9]+]] @check37(%[[VALUE_p_76:[0-9]+]] p: ptr<@type[[TYPE_S37]]>, %[[VALUE_i_76:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_76:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE226:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE76:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_76]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_76]]), const<i32>(37))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE227:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_76]]);
-// DEFAULT-NEXT:                 let %[[VALUE228:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE227]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_76]], read<i32>(%[[VALUE228]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_76]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2358,14 +2206,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init38:[0-9]+]] @init38(%[[VALUE_p_77:[0-9]+]] p: ptr<@type[[TYPE_S38]]>, %[[VALUE_i_77:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_77:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE229:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE77:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_77]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_77]]), const<i32>(38))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE230:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_77]]);
-// DEFAULT-NEXT:                 let %[[VALUE231:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE230]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_77]], read<i32>(%[[VALUE231]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_77]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2373,14 +2219,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check38:[0-9]+]] @check38(%[[VALUE_p_78:[0-9]+]] p: ptr<@type[[TYPE_S38]]>, %[[VALUE_i_78:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_78:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE232:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE78:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_78]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_78]]), const<i32>(38))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE233:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_78]]);
-// DEFAULT-NEXT:                 let %[[VALUE234:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE233]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_78]], read<i32>(%[[VALUE234]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_78]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2407,14 +2251,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init39:[0-9]+]] @init39(%[[VALUE_p_79:[0-9]+]] p: ptr<@type[[TYPE_S39]]>, %[[VALUE_i_79:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_79:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE235:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE79:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_79]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_79]]), const<i32>(39))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE236:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_79]]);
-// DEFAULT-NEXT:                 let %[[VALUE237:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE236]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_79]], read<i32>(%[[VALUE237]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_79]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2422,14 +2264,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check39:[0-9]+]] @check39(%[[VALUE_p_80:[0-9]+]] p: ptr<@type[[TYPE_S39]]>, %[[VALUE_i_80:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_80:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE238:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE80:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_80]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_80]]), const<i32>(39))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE239:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_80]]);
-// DEFAULT-NEXT:                 let %[[VALUE240:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE239]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_80]], read<i32>(%[[VALUE240]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_80]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2456,14 +2296,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init40:[0-9]+]] @init40(%[[VALUE_p_81:[0-9]+]] p: ptr<@type[[TYPE_S40]]>, %[[VALUE_i_81:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_81:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE241:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE81:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_81]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_81]]), const<i32>(40))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE242:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_81]]);
-// DEFAULT-NEXT:                 let %[[VALUE243:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE242]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_81]], read<i32>(%[[VALUE243]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_81]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2471,14 +2309,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check40:[0-9]+]] @check40(%[[VALUE_p_82:[0-9]+]] p: ptr<@type[[TYPE_S40]]>, %[[VALUE_i_82:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_82:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE244:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE82:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_82]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_82]]), const<i32>(40))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE245:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_82]]);
-// DEFAULT-NEXT:                 let %[[VALUE246:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE245]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_82]], read<i32>(%[[VALUE246]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_82]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2505,14 +2341,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init41:[0-9]+]] @init41(%[[VALUE_p_83:[0-9]+]] p: ptr<@type[[TYPE_S41]]>, %[[VALUE_i_83:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_83:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE247:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE83:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_83]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_83]]), const<i32>(41))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE248:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_83]]);
-// DEFAULT-NEXT:                 let %[[VALUE249:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE248]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_83]], read<i32>(%[[VALUE249]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_83]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2520,14 +2354,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check41:[0-9]+]] @check41(%[[VALUE_p_84:[0-9]+]] p: ptr<@type[[TYPE_S41]]>, %[[VALUE_i_84:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_84:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE250:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE84:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_84]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_84]]), const<i32>(41))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE251:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_84]]);
-// DEFAULT-NEXT:                 let %[[VALUE252:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE251]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_84]], read<i32>(%[[VALUE252]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_84]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2554,14 +2386,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init42:[0-9]+]] @init42(%[[VALUE_p_85:[0-9]+]] p: ptr<@type[[TYPE_S42]]>, %[[VALUE_i_85:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_85:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE253:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE85:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_85]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_85]]), const<i32>(42))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE254:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_85]]);
-// DEFAULT-NEXT:                 let %[[VALUE255:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE254]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_85]], read<i32>(%[[VALUE255]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_85]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2569,14 +2399,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check42:[0-9]+]] @check42(%[[VALUE_p_86:[0-9]+]] p: ptr<@type[[TYPE_S42]]>, %[[VALUE_i_86:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_86:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE256:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE86:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_86]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_86]]), const<i32>(42))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE257:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_86]]);
-// DEFAULT-NEXT:                 let %[[VALUE258:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE257]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_86]], read<i32>(%[[VALUE258]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_86]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2603,14 +2431,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init43:[0-9]+]] @init43(%[[VALUE_p_87:[0-9]+]] p: ptr<@type[[TYPE_S43]]>, %[[VALUE_i_87:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_87:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE259:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE87:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_87]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_87]]), const<i32>(43))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE260:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_87]]);
-// DEFAULT-NEXT:                 let %[[VALUE261:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE260]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_87]], read<i32>(%[[VALUE261]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_87]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2618,14 +2444,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check43:[0-9]+]] @check43(%[[VALUE_p_88:[0-9]+]] p: ptr<@type[[TYPE_S43]]>, %[[VALUE_i_88:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_88:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE262:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE88:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_88]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_88]]), const<i32>(43))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE263:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_88]]);
-// DEFAULT-NEXT:                 let %[[VALUE264:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE263]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_88]], read<i32>(%[[VALUE264]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_88]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2652,14 +2476,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init44:[0-9]+]] @init44(%[[VALUE_p_89:[0-9]+]] p: ptr<@type[[TYPE_S44]]>, %[[VALUE_i_89:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_89:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE265:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE89:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_89]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_89]]), const<i32>(44))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE266:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_89]]);
-// DEFAULT-NEXT:                 let %[[VALUE267:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE266]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_89]], read<i32>(%[[VALUE267]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_89]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2667,14 +2489,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check44:[0-9]+]] @check44(%[[VALUE_p_90:[0-9]+]] p: ptr<@type[[TYPE_S44]]>, %[[VALUE_i_90:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_90:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE268:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE90:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_90]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_90]]), const<i32>(44))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE269:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_90]]);
-// DEFAULT-NEXT:                 let %[[VALUE270:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE269]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_90]], read<i32>(%[[VALUE270]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_90]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2701,14 +2521,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init45:[0-9]+]] @init45(%[[VALUE_p_91:[0-9]+]] p: ptr<@type[[TYPE_S45]]>, %[[VALUE_i_91:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_91:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE271:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE91:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_91]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_91]]), const<i32>(45))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE272:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_91]]);
-// DEFAULT-NEXT:                 let %[[VALUE273:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE272]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_91]], read<i32>(%[[VALUE273]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_91]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2716,14 +2534,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check45:[0-9]+]] @check45(%[[VALUE_p_92:[0-9]+]] p: ptr<@type[[TYPE_S45]]>, %[[VALUE_i_92:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_92:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE274:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE92:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_92]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_92]]), const<i32>(45))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE275:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_92]]);
-// DEFAULT-NEXT:                 let %[[VALUE276:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE275]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_92]], read<i32>(%[[VALUE276]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_92]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2750,14 +2566,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init46:[0-9]+]] @init46(%[[VALUE_p_93:[0-9]+]] p: ptr<@type[[TYPE_S46]]>, %[[VALUE_i_93:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_93:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE277:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE93:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_93]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_93]]), const<i32>(46))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE278:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_93]]);
-// DEFAULT-NEXT:                 let %[[VALUE279:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE278]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_93]], read<i32>(%[[VALUE279]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_93]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2765,14 +2579,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check46:[0-9]+]] @check46(%[[VALUE_p_94:[0-9]+]] p: ptr<@type[[TYPE_S46]]>, %[[VALUE_i_94:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_94:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE280:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE94:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_94]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_94]]), const<i32>(46))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE281:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_94]]);
-// DEFAULT-NEXT:                 let %[[VALUE282:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE281]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_94]], read<i32>(%[[VALUE282]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_94]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2799,14 +2611,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init47:[0-9]+]] @init47(%[[VALUE_p_95:[0-9]+]] p: ptr<@type[[TYPE_S47]]>, %[[VALUE_i_95:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_95:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE283:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE95:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_95]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_95]]), const<i32>(47))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE284:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_95]]);
-// DEFAULT-NEXT:                 let %[[VALUE285:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE284]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_95]], read<i32>(%[[VALUE285]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_95]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2814,14 +2624,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check47:[0-9]+]] @check47(%[[VALUE_p_96:[0-9]+]] p: ptr<@type[[TYPE_S47]]>, %[[VALUE_i_96:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_96:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE286:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE96:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_96]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_96]]), const<i32>(47))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE287:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_96]]);
-// DEFAULT-NEXT:                 let %[[VALUE288:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE287]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_96]], read<i32>(%[[VALUE288]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_96]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2848,14 +2656,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init48:[0-9]+]] @init48(%[[VALUE_p_97:[0-9]+]] p: ptr<@type[[TYPE_S48]]>, %[[VALUE_i_97:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_97:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE289:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE97:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_97]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_97]]), const<i32>(48))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE290:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_97]]);
-// DEFAULT-NEXT:                 let %[[VALUE291:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE290]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_97]], read<i32>(%[[VALUE291]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_97]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2863,14 +2669,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check48:[0-9]+]] @check48(%[[VALUE_p_98:[0-9]+]] p: ptr<@type[[TYPE_S48]]>, %[[VALUE_i_98:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_98:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE292:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE98:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_98]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_98]]), const<i32>(48))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE293:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_98]]);
-// DEFAULT-NEXT:                 let %[[VALUE294:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE293]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_98]], read<i32>(%[[VALUE294]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_98]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2897,14 +2701,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init49:[0-9]+]] @init49(%[[VALUE_p_99:[0-9]+]] p: ptr<@type[[TYPE_S49]]>, %[[VALUE_i_99:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_99:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE295:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE99:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_99]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_99]]), const<i32>(49))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE296:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_99]]);
-// DEFAULT-NEXT:                 let %[[VALUE297:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE296]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_99]], read<i32>(%[[VALUE297]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_99]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2912,14 +2714,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check49:[0-9]+]] @check49(%[[VALUE_p_100:[0-9]+]] p: ptr<@type[[TYPE_S49]]>, %[[VALUE_i_100:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_100:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE298:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE100:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_100]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_100]]), const<i32>(49))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE299:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_100]]);
-// DEFAULT-NEXT:                 let %[[VALUE300:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE299]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_100]], read<i32>(%[[VALUE300]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_100]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2946,14 +2746,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init50:[0-9]+]] @init50(%[[VALUE_p_101:[0-9]+]] p: ptr<@type[[TYPE_S50]]>, %[[VALUE_i_101:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_101:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE301:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE101:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_101]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_101]]), const<i32>(50))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE302:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_101]]);
-// DEFAULT-NEXT:                 let %[[VALUE303:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE302]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_101]], read<i32>(%[[VALUE303]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_101]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2961,14 +2759,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check50:[0-9]+]] @check50(%[[VALUE_p_102:[0-9]+]] p: ptr<@type[[TYPE_S50]]>, %[[VALUE_i_102:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_102:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE304:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE102:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_102]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_102]]), const<i32>(50))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE305:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_102]]);
-// DEFAULT-NEXT:                 let %[[VALUE306:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE305]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_102]], read<i32>(%[[VALUE306]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_102]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -2995,14 +2791,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init51:[0-9]+]] @init51(%[[VALUE_p_103:[0-9]+]] p: ptr<@type[[TYPE_S51]]>, %[[VALUE_i_103:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_103:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE307:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE103:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_103]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_103]]), const<i32>(51))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE308:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_103]]);
-// DEFAULT-NEXT:                 let %[[VALUE309:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE308]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_103]], read<i32>(%[[VALUE309]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_103]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3010,14 +2804,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check51:[0-9]+]] @check51(%[[VALUE_p_104:[0-9]+]] p: ptr<@type[[TYPE_S51]]>, %[[VALUE_i_104:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_104:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE310:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE104:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_104]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_104]]), const<i32>(51))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE311:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_104]]);
-// DEFAULT-NEXT:                 let %[[VALUE312:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE311]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_104]], read<i32>(%[[VALUE312]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_104]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3044,14 +2836,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init52:[0-9]+]] @init52(%[[VALUE_p_105:[0-9]+]] p: ptr<@type[[TYPE_S52]]>, %[[VALUE_i_105:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_105:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE313:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE105:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_105]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_105]]), const<i32>(52))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE314:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_105]]);
-// DEFAULT-NEXT:                 let %[[VALUE315:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE314]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_105]], read<i32>(%[[VALUE315]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_105]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3059,14 +2849,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check52:[0-9]+]] @check52(%[[VALUE_p_106:[0-9]+]] p: ptr<@type[[TYPE_S52]]>, %[[VALUE_i_106:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_106:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE316:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE106:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_106]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_106]]), const<i32>(52))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE317:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_106]]);
-// DEFAULT-NEXT:                 let %[[VALUE318:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE317]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_106]], read<i32>(%[[VALUE318]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_106]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3093,14 +2881,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init53:[0-9]+]] @init53(%[[VALUE_p_107:[0-9]+]] p: ptr<@type[[TYPE_S53]]>, %[[VALUE_i_107:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_107:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE319:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE107:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_107]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_107]]), const<i32>(53))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE320:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_107]]);
-// DEFAULT-NEXT:                 let %[[VALUE321:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE320]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_107]], read<i32>(%[[VALUE321]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_107]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3108,14 +2894,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check53:[0-9]+]] @check53(%[[VALUE_p_108:[0-9]+]] p: ptr<@type[[TYPE_S53]]>, %[[VALUE_i_108:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_108:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE322:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE108:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_108]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_108]]), const<i32>(53))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE323:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_108]]);
-// DEFAULT-NEXT:                 let %[[VALUE324:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE323]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_108]], read<i32>(%[[VALUE324]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_108]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3142,14 +2926,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init54:[0-9]+]] @init54(%[[VALUE_p_109:[0-9]+]] p: ptr<@type[[TYPE_S54]]>, %[[VALUE_i_109:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_109:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE325:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE109:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_109]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_109]]), const<i32>(54))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE326:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_109]]);
-// DEFAULT-NEXT:                 let %[[VALUE327:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE326]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_109]], read<i32>(%[[VALUE327]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_109]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3157,14 +2939,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check54:[0-9]+]] @check54(%[[VALUE_p_110:[0-9]+]] p: ptr<@type[[TYPE_S54]]>, %[[VALUE_i_110:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_110:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE328:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE110:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_110]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_110]]), const<i32>(54))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE329:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_110]]);
-// DEFAULT-NEXT:                 let %[[VALUE330:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE329]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_110]], read<i32>(%[[VALUE330]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_110]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3191,14 +2971,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init55:[0-9]+]] @init55(%[[VALUE_p_111:[0-9]+]] p: ptr<@type[[TYPE_S55]]>, %[[VALUE_i_111:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_111:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE331:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE111:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_111]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_111]]), const<i32>(55))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE332:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_111]]);
-// DEFAULT-NEXT:                 let %[[VALUE333:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE332]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_111]], read<i32>(%[[VALUE333]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_111]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3206,14 +2984,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check55:[0-9]+]] @check55(%[[VALUE_p_112:[0-9]+]] p: ptr<@type[[TYPE_S55]]>, %[[VALUE_i_112:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_112:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE334:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE112:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_112]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_112]]), const<i32>(55))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE335:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_112]]);
-// DEFAULT-NEXT:                 let %[[VALUE336:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE335]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_112]], read<i32>(%[[VALUE336]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_112]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3240,14 +3016,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init56:[0-9]+]] @init56(%[[VALUE_p_113:[0-9]+]] p: ptr<@type[[TYPE_S56]]>, %[[VALUE_i_113:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_113:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE337:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE113:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_113]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_113]]), const<i32>(56))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE338:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_113]]);
-// DEFAULT-NEXT:                 let %[[VALUE339:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE338]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_113]], read<i32>(%[[VALUE339]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_113]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3255,14 +3029,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check56:[0-9]+]] @check56(%[[VALUE_p_114:[0-9]+]] p: ptr<@type[[TYPE_S56]]>, %[[VALUE_i_114:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_114:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE340:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE114:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_114]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_114]]), const<i32>(56))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE341:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_114]]);
-// DEFAULT-NEXT:                 let %[[VALUE342:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE341]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_114]], read<i32>(%[[VALUE342]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_114]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3289,14 +3061,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init57:[0-9]+]] @init57(%[[VALUE_p_115:[0-9]+]] p: ptr<@type[[TYPE_S57]]>, %[[VALUE_i_115:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_115:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE343:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE115:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_115]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_115]]), const<i32>(57))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE344:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_115]]);
-// DEFAULT-NEXT:                 let %[[VALUE345:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE344]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_115]], read<i32>(%[[VALUE345]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_115]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3304,14 +3074,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check57:[0-9]+]] @check57(%[[VALUE_p_116:[0-9]+]] p: ptr<@type[[TYPE_S57]]>, %[[VALUE_i_116:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_116:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE346:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE116:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_116]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_116]]), const<i32>(57))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE347:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_116]]);
-// DEFAULT-NEXT:                 let %[[VALUE348:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE347]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_116]], read<i32>(%[[VALUE348]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_116]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3338,14 +3106,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init58:[0-9]+]] @init58(%[[VALUE_p_117:[0-9]+]] p: ptr<@type[[TYPE_S58]]>, %[[VALUE_i_117:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_117:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE349:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE117:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_117]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_117]]), const<i32>(58))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE350:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_117]]);
-// DEFAULT-NEXT:                 let %[[VALUE351:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE350]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_117]], read<i32>(%[[VALUE351]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_117]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3353,14 +3119,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check58:[0-9]+]] @check58(%[[VALUE_p_118:[0-9]+]] p: ptr<@type[[TYPE_S58]]>, %[[VALUE_i_118:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_118:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE352:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE118:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_118]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_118]]), const<i32>(58))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE353:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_118]]);
-// DEFAULT-NEXT:                 let %[[VALUE354:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE353]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_118]], read<i32>(%[[VALUE354]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_118]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3387,14 +3151,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init59:[0-9]+]] @init59(%[[VALUE_p_119:[0-9]+]] p: ptr<@type[[TYPE_S59]]>, %[[VALUE_i_119:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_119:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE355:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE119:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_119]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_119]]), const<i32>(59))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE356:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_119]]);
-// DEFAULT-NEXT:                 let %[[VALUE357:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE356]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_119]], read<i32>(%[[VALUE357]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_119]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3402,14 +3164,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check59:[0-9]+]] @check59(%[[VALUE_p_120:[0-9]+]] p: ptr<@type[[TYPE_S59]]>, %[[VALUE_i_120:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_120:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE358:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE120:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_120]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_120]]), const<i32>(59))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE359:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_120]]);
-// DEFAULT-NEXT:                 let %[[VALUE360:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE359]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_120]], read<i32>(%[[VALUE360]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_120]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3436,14 +3196,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init60:[0-9]+]] @init60(%[[VALUE_p_121:[0-9]+]] p: ptr<@type[[TYPE_S60]]>, %[[VALUE_i_121:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_121:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE361:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE121:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_121]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_121]]), const<i32>(60))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE362:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_121]]);
-// DEFAULT-NEXT:                 let %[[VALUE363:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE362]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_121]], read<i32>(%[[VALUE363]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_121]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3451,14 +3209,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check60:[0-9]+]] @check60(%[[VALUE_p_122:[0-9]+]] p: ptr<@type[[TYPE_S60]]>, %[[VALUE_i_122:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_122:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE364:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE122:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_122]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_122]]), const<i32>(60))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE365:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_122]]);
-// DEFAULT-NEXT:                 let %[[VALUE366:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE365]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_122]], read<i32>(%[[VALUE366]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_122]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3485,14 +3241,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init61:[0-9]+]] @init61(%[[VALUE_p_123:[0-9]+]] p: ptr<@type[[TYPE_S61]]>, %[[VALUE_i_123:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_123:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE367:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE123:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_123]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_123]]), const<i32>(61))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE368:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_123]]);
-// DEFAULT-NEXT:                 let %[[VALUE369:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE368]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_123]], read<i32>(%[[VALUE369]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_123]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3500,14 +3254,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check61:[0-9]+]] @check61(%[[VALUE_p_124:[0-9]+]] p: ptr<@type[[TYPE_S61]]>, %[[VALUE_i_124:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_124:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE370:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE124:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_124]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_124]]), const<i32>(61))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE371:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_124]]);
-// DEFAULT-NEXT:                 let %[[VALUE372:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE371]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_124]], read<i32>(%[[VALUE372]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_124]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3534,14 +3286,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init62:[0-9]+]] @init62(%[[VALUE_p_125:[0-9]+]] p: ptr<@type[[TYPE_S62]]>, %[[VALUE_i_125:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_125:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE373:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE125:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_125]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_125]]), const<i32>(62))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE374:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_125]]);
-// DEFAULT-NEXT:                 let %[[VALUE375:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE374]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_125]], read<i32>(%[[VALUE375]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_125]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3549,14 +3299,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check62:[0-9]+]] @check62(%[[VALUE_p_126:[0-9]+]] p: ptr<@type[[TYPE_S62]]>, %[[VALUE_i_126:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_126:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE376:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE126:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_126]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_126]]), const<i32>(62))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE377:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_126]]);
-// DEFAULT-NEXT:                 let %[[VALUE378:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE377]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_126]], read<i32>(%[[VALUE378]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_126]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3583,14 +3331,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_init63:[0-9]+]] @init63(%[[VALUE_p_127:[0-9]+]] p: ptr<@type[[TYPE_S63]]>, %[[VALUE_i_127:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_127:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE379:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE127:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_127]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_127]]), const<i32>(63))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE380:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_127]]);
-// DEFAULT-NEXT:                 let %[[VALUE381:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE380]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_127]], read<i32>(%[[VALUE381]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_127]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -3598,14 +3344,12 @@ T(56) T(57) T(58) T(59) T(60) T(61) T(62) T(63)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_check63:[0-9]+]] @check63(%[[VALUE_p_128:[0-9]+]] p: ptr<@type[[TYPE_S63]]>, %[[VALUE_i_128:[0-9]+]] i: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_j_128:[0-9]+]] j: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE382:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE128:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_128]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j_128]]), const<i32>(63))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE383:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_128]]);
-// DEFAULT-NEXT:                 let %[[VALUE384:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE383]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j_128]], read<i32>(%[[VALUE384]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j_128]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

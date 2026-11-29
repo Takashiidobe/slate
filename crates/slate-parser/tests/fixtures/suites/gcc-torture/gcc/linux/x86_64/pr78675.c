@@ -64,9 +64,7 @@ int main() {
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] lt<i64>(read<i64>(%[[VALUE_a]]), widen<i64, reason=usual_arith>(const<i32>(1)))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<i64>(%[[VALUE_b]], from_bool<i64, reason=assign>(logical_and<bool>(ne<i64>(read<i64>(%[[VALUE_a]]), const<i64>(0)), ne<i64>(read<i64>(%[[VALUE_x]]), const<i64>(0)))));
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_a]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE1]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<i64>(%[[VALUE_a]], read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i64, result=new>(%[[VALUE_a]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return read<i64>(%[[VALUE_b]]);
 // DEFAULT-NEXT:     }

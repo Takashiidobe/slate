@@ -48,57 +48,41 @@ int sum(const int *a, int n) {
 // IR-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(10) [macro_value="#[[#NODE0:]]"] [macro=LIMIT#0 body])
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// IR-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
-// IR-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_s]]);
-// IR-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i]])))));
-// IR-NEXT:                 write<i32>(%[[VALUE_s]], read<i32>(%[[VALUE4]]));
-// IR-NEXT:         for %[[VALUE5:[0-9]+]]
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_s]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i]]))))));
+// IR-NEXT:         for %[[VALUE1:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:                 let %[[VALUE_i_2:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), mul<i32>(read<i32>(%[[VALUE_n]]) [macro_arg="#[[#NODE1:]].0"] [macro=TWICE#1 arg0], const<i32>(2) [macro=TWICE#1 body]) [macro_value="#{{[0-9]+}}"] [macro=TWICE#1 body])
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// IR-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE7]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
-// IR-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_s]]);
-// IR-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE8]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i_2]])))));
-// IR-NEXT:                 write<i32>(%[[VALUE_s]], read<i32>(%[[VALUE9]]));
-// IR-NEXT:         for %[[VALUE10:[0-9]+]]
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_s]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i_2]]))))));
+// IR-NEXT:         for %[[VALUE2:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:                 let %[[VALUE_i_3:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_3]]) [macro_arg="#[[#NODE2:]].0"] [macro=BELOW#2 arg0], read<i32>(%[[VALUE_n]]) [macro_arg="#{{[0-9]+}}.1"] [macro=BELOW#2 arg1]) [macro_value="#{{[0-9]+}}"] [macro=BELOW#2 body]
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE11:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_3]]);
-// IR-NEXT:                 let %[[VALUE12:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE11]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i_3]], read<i32>(%[[VALUE12]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i_3]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
-// IR-NEXT:                 let %[[VALUE13:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_s]]);
-// IR-NEXT:                 let %[[VALUE14:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE13]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i_3]])))));
-// IR-NEXT:                 write<i32>(%[[VALUE_s]], read<i32>(%[[VALUE14]]));
-// IR-NEXT:         for %[[VALUE15:[0-9]+]]
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_s]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i_3]]))))));
+// IR-NEXT:         for %[[VALUE3:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:                 let %[[VALUE_i_4:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:             condition: le<i32>(read<i32>(%[[VALUE_i_4]]), mul<i32>(const<i32>(4) [macro_arg="#[[#NODE3:]].0"] [macro=TWICE#3 arg0], const<i32>(2) [macro=TWICE#3 body]) [macro_value="#{{[0-9]+}}"] [macro=TWICE#3 body])
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE16:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_4]]);
-// IR-NEXT:                 let %[[VALUE17:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE16]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i_4]], read<i32>(%[[VALUE17]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i_4]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
-// IR-NEXT:                 let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_s]]);
-// IR-NEXT:                 let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE18]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i_4]])))));
-// IR-NEXT:                 write<i32>(%[[VALUE_s]], read<i32>(%[[VALUE19]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_s]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_a]]), read<i32>(%[[VALUE_i_4]]))))));
 // IR-NEXT:         return read<i32>(%[[VALUE_s]]);
 // IR-NEXT:     }
 // IR-NEXT:     macro_definition #[[#NODE0]] LIMIT [defined=7:1] = "10";

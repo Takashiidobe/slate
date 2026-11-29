@@ -83,13 +83,9 @@ int main() {
 // DEFAULT-NEXT:                         write<u8>(%[[VALUE_flagbyte]], reinterpret<u8, reason=assign, fits=unknown>(read<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=Some(2)>(%[[VALUE_archive_le16dec_p]]), read<u32>(%[[VALUE1]]))))));
 // DEFAULT-NEXT:                         write<u8>(%[[VALUE_flagbits]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(8))));
 // DEFAULT-NEXT:                     }
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_flagbits]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE3]]))), const<i32>(2))));
-// DEFAULT-NEXT:                 write<u8>(%[[VALUE_flagbits]], read<u8>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<u8, result=new>(%[[VALUE_flagbits]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(2)))));
 // DEFAULT-NEXT:                 if not<bool>(ne<i32>(and<i32>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_flagbyte]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_flagbits]])))), const<i32>(3)), const<i32>(0)))
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_archive_le16dec_filename_size]]);
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE5]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_archive_le16dec_filename_size]], read<u32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_archive_le16dec_filename_size]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_trap:[0-9]+]] @__builtin_trap() -> void [linkage=external] [noreturn];

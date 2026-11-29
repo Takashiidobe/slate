@@ -81,9 +81,7 @@ int main(void) {
 // DEFAULT-NEXT:                 let %[[VALUE_index:[0-9]+]] index: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0))) [c="size_t"] [c="size_t"];
 // DEFAULT-NEXT:             condition: lt<u64>(read<u64>(%[[VALUE_index]]) [c="size_t"], read<u64>(field0(deref(read<ptr<@type[[TYPE_FlexibleArray]]>>(%[[VALUE_flexible]])))) [c="size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_index]]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE1]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                 write<u64>(%[[VALUE_index]], read<u64>(%[[VALUE2]]) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                 update<u64, result=new>(%[[VALUE_index]], add<u64, overflow=wrap>(old<u64> [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"]) [c="size_t"];
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -91,21 +89,17 @@ int main(void) {
 // DEFAULT-NEXT:                     write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(field1(deref(read<ptr<@type[[TYPE_FlexibleArray]]>>(%[[VALUE_flexible]])))), read<u64>(%[[VALUE_index]]))), add<i32, overflow=ub>(reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=unknown>(read<u64>(%[[VALUE_index]]) [c="size_t"])), const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         let %[[VALUE_total:[0-9]+]] total: i32 [storage=automatic] = const<i32>(0);
-// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 let %[[VALUE_index_2:[0-9]+]] index: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0))) [c="size_t"] [c="size_t"];
 // DEFAULT-NEXT:             condition: lt<u64>(read<u64>(%[[VALUE_index_2]]) [c="size_t"], read<u64>(field0(deref(read<ptr<@type[[TYPE_FlexibleArray]]>>(%[[VALUE_flexible]])))) [c="size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_index_2]]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE4]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                 write<u64>(%[[VALUE_index_2]], read<u64>(%[[VALUE5]]) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                 update<u64, result=new>(%[[VALUE_index_2]], add<u64, overflow=wrap>(old<u64> [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"]) [c="size_t"];
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(field1(deref(read<ptr<@type[[TYPE_FlexibleArray]]>>(%[[VALUE_flexible]])))), read<u64>(%[[VALUE_index_2]])))));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_total]], add<i32, overflow=ub>(old<i32>, read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(field1(deref(read<ptr<@type[[TYPE_FlexibleArray]]>>(%[[VALUE_flexible]])))), read<u64>(%[[VALUE_index_2]]))))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<void>) -> void>(%[[VALUE_free]], pointer_cast<ptr<void>, reason=arg>(read<ptr<@type[[TYPE_FlexibleArray]]>>(%[[VALUE_flexible]])));
 // DEFAULT-NEXT:         return conditional<i32>(eq<i32>(read<i32>(%[[VALUE_total]]), const<i32>(6)), const<i32>(0), const<i32>(3));

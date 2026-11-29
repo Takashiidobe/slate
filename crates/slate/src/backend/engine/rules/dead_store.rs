@@ -2,7 +2,7 @@ use crate::backend::engine::NodeRule;
 use crate::backend::engine::arena::{Arena, FunctionOptimizer, NodeId, NodeKind, NodeKindTag};
 use crate::backend::rust_ast::{Expr, RustValue};
 
-use super::inline_temps::expr_effects;
+use super::effects::expr_effects;
 
 fn is_dead_let(arena: &Arena, id: NodeId) -> bool {
     matches!(

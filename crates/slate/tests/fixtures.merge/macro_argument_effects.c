@@ -92,16 +92,18 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let it: *mut cursor = core::ptr::addr_of_mut!(state);
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = unsafe { (*it).index };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*it).index = [[V_0]] + 1;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     let first: c_long = scale(unsafe { *(*seq).items.offset([[V_0]] as isize) as c_long });
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = unsafe { (*seq).items };
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = unsafe { (*it).index };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*it).index = [[V_1]] + 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let second: c_long = scale(unsafe { *(*seq).items.offset([[V_1]] as isize) as c_long });
+// CHECK-NEXT:     let first: c_long = scale(unsafe { *[[V_0]].offset([[V_1]] as isize) as c_long });
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: *mut i32 = unsafe { (*seq).items };
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = unsafe { (*it).index };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*it).index = [[V_3]] + 1;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     let second: c_long = scale(unsafe { *[[V_2]].offset([[V_3]] as isize) as c_long });
 // CHECK-NEXT:     let third: c_long = unsafe { WRAP!(*(*it).items.offset((*it).index as isize)) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

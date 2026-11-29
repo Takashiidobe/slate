@@ -98,78 +98,66 @@ main ()
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE0]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE2]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_count]], read<i64>(%[[VALUE3]]));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic];
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_count]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_2:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i64> [storage=automatic] = addr_of<ptr<atomic i64>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_2:[0-9]+]] __atomic_exchange_val: i64 [storage=automatic] = reinterpret<i64, reason=assign>(add<i64, overflow=ub>(read<i64>(%[[VALUE_count]]), widen<i64, reason=usual_arith>(const<i32>(1)))) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_2:[0-9]+]] __atomic_exchange_tmp: i64 [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=acquire>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_2]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_2]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_2]])), read<i64>(%[[VALUE5]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i64>(%[[VALUE4]], read<i64>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=acquire>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_2]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_2]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_2]])), read<i64>(%[[VALUE3]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i64>(%[[VALUE2]], read<i64>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE4]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
+// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE6]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_count]], read<i64>(%[[VALUE7]]));
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i64 [synthetic];
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_count]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_3:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i64> [storage=automatic] = addr_of<ptr<atomic i64>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_3:[0-9]+]] __atomic_exchange_val: i64 [storage=automatic] = reinterpret<i64, reason=assign>(add<i64, overflow=ub>(read<i64>(%[[VALUE_count]]), widen<i64, reason=usual_arith>(const<i32>(1)))) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_3:[0-9]+]] __atomic_exchange_tmp: i64 [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE9:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=release>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_3]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_3]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_3]])), read<i64>(%[[VALUE9]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i64>(%[[VALUE8]], read<i64>(%[[VALUE___atomic_exchange_tmp_3]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=release>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_3]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_3]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_3]])), read<i64>(%[[VALUE5]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i64>(%[[VALUE4]], read<i64>(%[[VALUE___atomic_exchange_tmp_3]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE8]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
+// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE4]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE10]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_count]], read<i64>(%[[VALUE11]]));
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: i64 [synthetic];
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_count]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i64 [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_4:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i64> [storage=automatic] = addr_of<ptr<atomic i64>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_4:[0-9]+]] __atomic_exchange_val: i64 [storage=automatic] = reinterpret<i64, reason=assign>(add<i64, overflow=ub>(read<i64>(%[[VALUE_count]]), widen<i64, reason=usual_arith>(const<i32>(1)))) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_4:[0-9]+]] __atomic_exchange_tmp: i64 [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE13:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=acq_rel>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_4]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_4]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_4]])), read<i64>(%[[VALUE13]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i64>(%[[VALUE12]], read<i64>(%[[VALUE___atomic_exchange_tmp_4]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=acq_rel>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_4]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_4]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_4]])), read<i64>(%[[VALUE7]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i64>(%[[VALUE6]], read<i64>(%[[VALUE___atomic_exchange_tmp_4]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE12]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
+// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE6]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE14]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_count]], read<i64>(%[[VALUE15]]));
-// DEFAULT-NEXT:         let %[[VALUE16:[0-9]+]]: i64 [synthetic];
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_count]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i64 [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_5:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i64> [storage=automatic] = addr_of<ptr<atomic i64>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_5:[0-9]+]] __atomic_exchange_val: i64 [storage=automatic] = reinterpret<i64, reason=assign>(add<i64, overflow=ub>(read<i64>(%[[VALUE_count]]), widen<i64, reason=usual_arith>(const<i32>(1)))) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_5:[0-9]+]] __atomic_exchange_tmp: i64 [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE17:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=seq_cst>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_5]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_5]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_5]])), read<i64>(%[[VALUE17]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i64>(%[[VALUE16]], read<i64>(%[[VALUE___atomic_exchange_tmp_5]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE9:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=seq_cst>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_5]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_5]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_5]])), read<i64>(%[[VALUE9]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i64>(%[[VALUE8]], read<i64>(%[[VALUE___atomic_exchange_tmp_5]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE16]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
+// DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE8]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], reinterpret<i64, reason=usual_arith>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE18:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE19:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE18]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_count]], read<i64>(%[[VALUE19]]));
-// DEFAULT-NEXT:         let %[[VALUE20:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE21:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE20]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_count]], read<i64>(%[[VALUE21]]));
-// DEFAULT-NEXT:         let %[[VALUE22:[0-9]+]]: i64 [synthetic];
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_count]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_count]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i64 [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_6:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i64> [storage=automatic] = addr_of<ptr<atomic i64>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_6:[0-9]+]] __atomic_exchange_val: i64 [storage=automatic] = reinterpret<i64, reason=assign>(read<i64>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_6:[0-9]+]] __atomic_exchange_tmp: i64 [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE23:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=seq_cst>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_6]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_6]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_6]])), read<i64>(%[[VALUE23]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i64>(%[[VALUE22]], read<i64>(%[[VALUE___atomic_exchange_tmp_6]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE11:[0-9]+]]: i64 [synthetic] = update<i64, result=old, atomic=seq_cst>(deref(read<ptr<atomic i64>>(%[[VALUE___atomic_exchange_ptr_6]])), read<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_val_6]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i64>(deref(addr_of<ptr<i64>>(%[[VALUE___atomic_exchange_tmp_6]])), read<i64>(%[[VALUE11]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i64>(%[[VALUE10]], read<i64>(%[[VALUE___atomic_exchange_tmp_6]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_ret]], reinterpret<i64, reason=assign>(read<i64>(%[[VALUE22]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]));
+// DEFAULT-NEXT:         write<i64>(%[[VALUE_ret]], reinterpret<i64, reason=assign>(read<i64>(%[[VALUE10]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<i64>(read<i64>(%[[VALUE_ret]]), sub<i64, overflow=ub>(read<i64>(%[[VALUE_count]]), widen<i64, reason=usual_arith>(const<i32>(1)))), ne<i64>(read<i64, atomic=seq_cst>(%[[VALUE_v]]), read<i64>(%[[VALUE_count]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

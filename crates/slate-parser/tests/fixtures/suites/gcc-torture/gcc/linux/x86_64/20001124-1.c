@@ -135,27 +135,14 @@ int main(int argc, char **argv) {
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 if not<bool>(ne<ptr<i8>>(read<ptr<i8>>(%[[VALUE_bh]]), null<ptr<i8>>))
 // DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_bh]], call<ptr<i8>, signature=fn(u32) -> ptr<i8>>(%[[VALUE_isofs_bread]], read<u32>(%[[VALUE_block_2]])));
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_hs]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = reinterpret<i32, reason=assign, fits=unknown>(add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE2]])), shl<u32, overflow=wrap, amount_out_of_range=ub>(read<u32>(%[[VALUE_block_2]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_bufbits]]))))));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_hs]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_hs]], reinterpret<i32, reason=assign, fits=unknown>(add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(old<i32>), shl<u32, overflow=wrap, amount_out_of_range=ub>(read<u32>(%[[VALUE_block_2]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_bufbits]])))))));
 // DEFAULT-NEXT:                 if eq<i32>(read<i32>(%[[VALUE_hs]]), const<i32>(0))
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_file]]> [synthetic] = read<ptr<@type[[TYPE_file]]>>(%[[VALUE_filp]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i64 [synthetic] = read<i64>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE4]]))));
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE5]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                     write<i64>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE4]]))), read<i64>(%[[VALUE6]]));
+// DEFAULT-NEXT:                     update<i64, result=new>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE_filp]]))), add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:                 if ge<u32>(read<u32>(%[[VALUE_offset]]), reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_bufsize]])))
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_offset]]);
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: u32 [synthetic] = and<u32>(read<u32>(%[[VALUE7]]), reinterpret<u32, reason=usual_arith, fits=unknown>(sub<i32, overflow=ub>(read<i32>(%[[VALUE_bufsize]]), const<i32>(1))));
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_offset]], read<u32>(%[[VALUE8]]));
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_offset]], and<u32>(old<u32>, reinterpret<u32, reason=usual_arith, fits=unknown>(sub<i32, overflow=ub>(read<i32>(%[[VALUE_bufsize]]), const<i32>(1)))));
 // DEFAULT-NEXT:                 if ne<i8>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_bh]]))), const<i8>(0))
-// DEFAULT-NEXT:                     let %[[VALUE9:[0-9]+]]: ptr<@type[[TYPE_file]]> [synthetic] = read<ptr<@type[[TYPE_file]]>>(%[[VALUE_filp]]);
-// DEFAULT-NEXT:                     let %[[VALUE10:[0-9]+]]: i64 [synthetic] = read<i64>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE9]]))));
-// DEFAULT-NEXT:                     let %[[VALUE11:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE10]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                     write<i64>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE9]]))), read<i64>(%[[VALUE11]]));
-// DEFAULT-NEXT:                 let %[[VALUE12:[0-9]+]]: ptr<@type[[TYPE_file]]> [synthetic] = read<ptr<@type[[TYPE_file]]>>(%[[VALUE_filp]]);
-// DEFAULT-NEXT:                 let %[[VALUE13:[0-9]+]]: i64 [synthetic] = read<i64>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE12]]))));
-// DEFAULT-NEXT:                 let %[[VALUE14:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE13]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<i64>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE12]]))), read<i64>(%[[VALUE14]]));
+// DEFAULT-NEXT:                     update<i64, result=new>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE_filp]]))), add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:                 update<i64, result=new>(field0(deref(read<ptr<@type[[TYPE_file]]>>(%[[VALUE_filp]]))), add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

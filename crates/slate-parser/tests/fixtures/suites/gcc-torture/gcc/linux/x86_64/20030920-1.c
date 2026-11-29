@@ -50,17 +50,13 @@ int main() {
 // DEFAULT-NEXT:                 write<ptr<u8>>(%[[VALUE_c]], pointer_cast<ptr<u8>, reason=explicit>(read<ptr<i8>>(%[[VALUE_str_2]])));
 // DEFAULT-NEXT:             condition: ne<u8>(read<u8>(deref(read<ptr<u8>>(%[[VALUE_c]]))), const<u8>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<u8>>(%[[VALUE_c]], read<ptr<u8>>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<ptr<u8>, result=new>(%[[VALUE_c]], ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(old<ptr<u8>>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     if not<bool>(lt<u32>(widen<u32, reason=explicit>(read<u8>(deref(read<ptr<u8>>(%[[VALUE_c]])))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(128))))
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_hicount]]);
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_hicount]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_hicount]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_hicount]]), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

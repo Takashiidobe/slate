@@ -67,9 +67,7 @@ void side_effects(struct Pair *p, int *a, int x, int y, int i, int c) {
 // IR-NEXT:         else
 // IR-NEXT:             write<bool>(%[[VALUE8]], const<bool>(false));
 // IR-NEXT:         if read<bool>(%[[VALUE8]])
-// IR-NEXT:             let %[[VALUE12:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// IR-NEXT:             let %[[VALUE13:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE12]]), const<i32>(1));
-// IR-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE13]]));
+// IR-NEXT:             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

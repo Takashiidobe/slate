@@ -45,7 +45,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump(p: &mut i32) {
-// CHECK-NEXT:     *p += 10;
+// CHECK-NEXT:     *p = *p + 10;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn init(o: &mut outer) {

@@ -268,10 +268,11 @@ int main(void) {
 // CHECK-NEXT: static mut order_len: i32 = unsafe { core::mem::zeroed() };
 // CHECK-EMPTY:
 // CHECK-NEXT: fn note(c: *mut i8) {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = unsafe { order_len };
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i8 = unsafe { *c };
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = unsafe { order_len };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         order_len = [[V_0]] + 1;
-// CHECK-NEXT:         order.0[[[V_0]] as usize] = *c;
+// CHECK-NEXT:         order_len = [[V_1]] + 1;
+// CHECK-NEXT:         order.0[[[V_1]] as usize] = [[V_0]];
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -323,10 +324,10 @@ int main(void) {
 // CHECK-NEXT:                             break;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
-// CHECK-NEXT:                     let [[V_1:__v[0-9]+]]: i32 = unsafe { order_len };
+// CHECK-NEXT:                     let [[V_2:__v[0-9]+]]: i32 = unsafe { order_len };
 // CHECK-NEXT:                     unsafe {
-// CHECK-NEXT:                         order_len = [[V_1]] + 1;
-// CHECK-NEXT:                         order.0[[[V_1]] as usize] = b'-' as i8;
+// CHECK-NEXT:                         order_len = [[V_2]] + 1;
+// CHECK-NEXT:                         order.0[[[V_2]] as usize] = b'-' as i8;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 break;
@@ -334,10 +335,10 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         return -1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = unsafe { order_len };
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = unsafe { order_len };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         order_len = [[V_2]] + 1;
-// CHECK-NEXT:         order.0[[[V_2]] as usize] = b'!' as i8;
+// CHECK-NEXT:         order_len = [[V_3]] + 1;
+// CHECK-NEXT:         order.0[[[V_3]] as usize] = b'!' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     -2
 // CHECK-NEXT: }

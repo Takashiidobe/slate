@@ -122,9 +122,7 @@ df(f_le, t_le) df(f_be, t_be)
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_lp]]), mul<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(field0(field1(%[[VALUE_afh]]))) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_bfh]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_hp]]), mul<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(field1(field1(%[[VALUE_afh]]))) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_bfh]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_dp]]), mul<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(%[[VALUE_ad]]) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(%[[VALUE_bd]]) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(field0(%[[VALUE_dp]])) [c="dt"] [c="dt"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = xor<u64>(read<u64>(%[[VALUE1]]) [c="dt"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_s]]))) [c="dt"]) [c="dt"] [c="dt"];
-// DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_dp]]), read<u64>(%[[VALUE2]]) [c="dt"]) [c="dt"] [c="dt"];
+// DEFAULT-NEXT:         update<u64, result=new>(field0(%[[VALUE_dp]]), xor<u64>(old<u64> [c="dt"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_s]]))) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_hh]]), add<u64, overflow=wrap>(add<u64, overflow=wrap>(add<u64, overflow=wrap>(read<u64>(field0(%[[VALUE_hp]])) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_hp]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_lp]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_dp]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_m]]), add<u64, overflow=wrap>(add<u64, overflow=wrap>(add<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(field1(field1(%[[VALUE_lp]]))) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_hp]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_lp]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_dp]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=unknown>(add<u64, overflow=wrap>(read<u64>(field0(field1(%[[VALUE_hh]]))) [c="st"], read<u64>(field0(field1(%[[VALUE_m]]))) [c="st"]) [c="st"]));
@@ -149,9 +147,7 @@ df(f_le, t_le) df(f_be, t_be)
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_lp_2]]), mul<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(field1(field1(%[[VALUE_afh_2]]))) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_bfh_2]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_hp_2]]), mul<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(field0(field1(%[[VALUE_afh_2]]))) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_bfh_2]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_dp_2]]), mul<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(%[[VALUE_ad_2]]) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(%[[VALUE_bd_2]]) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = read<u64>(field0(%[[VALUE_dp_2]])) [c="dt"] [c="dt"];
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u64 [synthetic] = xor<u64>(read<u64>(%[[VALUE3]]) [c="dt"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_s_2]]))) [c="dt"]) [c="dt"] [c="dt"];
-// DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_dp_2]]), read<u64>(%[[VALUE4]]) [c="dt"]) [c="dt"] [c="dt"];
+// DEFAULT-NEXT:         update<u64, result=new>(field0(%[[VALUE_dp_2]]), xor<u64>(old<u64> [c="dt"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_s_2]]))) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_hh_2]]), add<u64, overflow=wrap>(add<u64, overflow=wrap>(add<u64, overflow=wrap>(read<u64>(field0(%[[VALUE_hp_2]])) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_hp_2]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_lp_2]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field0(field1(%[[VALUE_dp_2]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         write<u64>(field0(%[[VALUE_m_2]]), add<u64, overflow=wrap>(add<u64, overflow=wrap>(add<u64, overflow=wrap>(reinterpret<u64, reason=explicit>(read<u64>(field0(field1(%[[VALUE_lp_2]]))) [c="st"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_hp_2]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_lp_2]]))) [c="st"]) [c="dt"]) [c="dt"], reinterpret<u64, reason=usual_arith>(read<u64>(field1(field1(%[[VALUE_dp_2]]))) [c="st"]) [c="dt"]) [c="dt"]) [c="dt"];
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=unknown>(add<u64, overflow=wrap>(read<u64>(field1(field1(%[[VALUE_hh_2]]))) [c="st"], read<u64>(field1(field1(%[[VALUE_m_2]]))) [c="st"]) [c="st"]));
@@ -160,19 +156,19 @@ df(f_le, t_le) df(f_be, t_be)
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: @type[[TYPE0]] [storage=automatic] [c="t_be"];
 // DEFAULT-NEXT:         write<u64>(field0(field1(%[[VALUE_x]])), widen<u64, reason=assign>(const<u32>(268435456)) [c="st"]) [c="st"];
 // DEFAULT-NEXT:         write<u64>(field1(field1(%[[VALUE_x]])), widen<u64, reason=assign>(const<u32>(3758096384)) [c="st"]) [c="st"];
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if eq<u64>(read<u64>(field0(%[[VALUE_x]])) [c="dt"], reinterpret<u64, reason=usual_arith>(const<u64>(1152921508364943360)) [c="dt"])
-// DEFAULT-NEXT:             write<bool>(%[[VALUE5]], ne<i32>(call<i32, signature=fn(@type[[TYPE0]], @type[[TYPE0]]) -> i32, abi=sysv64(native_c, native_c) -> scalar>(%[[VALUE_f_be]], copy<@type[[TYPE0]], reason=arg>(aggregate<@type[[TYPE0]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_be"]) [c="t_be"], copy<@type[[TYPE0]], reason=arg>(aggregate<@type[[TYPE0]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_be"]) [c="t_be"]), neg<i32, overflow=ub>(const<i32>(1))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE1]], ne<i32>(call<i32, signature=fn(@type[[TYPE0]], @type[[TYPE0]]) -> i32, abi=sysv64(native_c, native_c) -> scalar>(%[[VALUE_f_be]], copy<@type[[TYPE0]], reason=arg>(aggregate<@type[[TYPE0]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_be"]) [c="t_be"], copy<@type[[TYPE0]], reason=arg>(aggregate<@type[[TYPE0]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_be"]) [c="t_be"]), neg<i32, overflow=ub>(const<i32>(1))));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE5]], const<bool>(false));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE5]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE1]], const<bool>(false));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE1]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if eq<u64>(read<u64>(field0(%[[VALUE_x]])) [c="dt"], reinterpret<u64, reason=usual_arith>(const<u64>(16140901064764293120)) [c="dt"])
-// DEFAULT-NEXT:             write<bool>(%[[VALUE6]], ne<i32>(call<i32, signature=fn(@type[[TYPE2]], @type[[TYPE2]]) -> i32, abi=sysv64(native_c, native_c) -> scalar>(%[[VALUE_f_le]], copy<@type[[TYPE2]], reason=arg>(aggregate<@type[[TYPE2]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_le"]) [c="t_le"], copy<@type[[TYPE2]], reason=arg>(aggregate<@type[[TYPE2]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_le"]) [c="t_le"]), neg<i32, overflow=ub>(const<i32>(1))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], ne<i32>(call<i32, signature=fn(@type[[TYPE2]], @type[[TYPE2]]) -> i32, abi=sysv64(native_c, native_c) -> scalar>(%[[VALUE_f_le]], copy<@type[[TYPE2]], reason=arg>(aggregate<@type[[TYPE2]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_le"]) [c="t_le"], copy<@type[[TYPE2]], reason=arg>(aggregate<@type[[TYPE2]], zero_fill=false>(field0 = const<u64>(4294967296)) [c="t_le"]) [c="t_le"]), neg<i32, overflow=ub>(const<i32>(1))));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE6]], const<bool>(false));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE6]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], const<bool>(false));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE2]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }

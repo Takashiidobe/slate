@@ -56,9 +56,7 @@ void scale(void)
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_bytes]], read<i8>(deref(read<ptr<i8>>(%[[VALUE_src]]))));
 // DEFAULT-NEXT:                 call<void, signature=fn() -> void>(%[[VALUE_g]]);
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_width]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE1]]), widen<i32, reason=promotion>(read<i8>(%[[VALUE_bytes]])));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_width]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_width]], mul<i32, overflow=ub>(old<i32>, widen<i32, reason=promotion>(read<i8>(%[[VALUE_bytes]]))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         call<void, signature=fn(i8) -> void>(%[[VALUE_f]], read<i8>(%[[VALUE_bytes]]));
 // DEFAULT-NEXT:     }

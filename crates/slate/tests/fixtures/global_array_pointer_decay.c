@@ -31,9 +31,8 @@ int main(void) {
 // CHECK-NEXT: static mut aligned_values: __SlateAlign32<[u32; 3]> = __SlateAlign32([4u32, 5u32, 6u32]);
 // CHECK-EMPTY:
 // CHECK-NEXT: fn update(items: *mut u32) -> u32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut u32 = unsafe { items.add(0) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_0]] = (*[[V_0]]).wrapping_add(10);
+// CHECK-NEXT:         *items.add(0) = (*items.add(0)).wrapping_add(10);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { (*items.add(0)).wrapping_add(*items.add(2)) }
 // CHECK-NEXT: }

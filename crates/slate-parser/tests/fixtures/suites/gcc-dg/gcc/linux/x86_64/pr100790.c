@@ -31,11 +31,9 @@ __builtin_clz(int x) { x ? __builtin_clz(x) : 32; }
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_clz:[0-9]+]] @__builtin_clz(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
-// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], call<i32, signature=fn(i32) -> i32>(%[[VALUE___builtin_clz]], read<i32>(%[[VALUE_x]])));
+// DEFAULT-NEXT:             call<i32, signature=fn(i32) -> i32>(%[[VALUE___builtin_clz]], read<i32>(%[[VALUE_x]]));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], const<i32>(32));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

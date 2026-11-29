@@ -61,9 +61,7 @@ int main() {
 // DEFAULT-NEXT:         goto *read<ptr<const void>>(deref(ptr_offset<ptr<ptr<const void>>, subtract=false, element=ptr<const void>, overflow=ub>(array_decay<ptr<ptr<const void>>, length=Some(2)>(%[[VALUE_l]]), read<i32>(deref(read<ptr<i32>>(%[[VALUE_pc]]))))));
 // DEFAULT-NEXT:         label %[[VALUE_lab0]] lab0:
 // DEFAULT-NEXT:             call<void, signature=fn(i32) -> void>(%[[VALUE_foo]], const<i32>(0));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_pc]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<i32>>(%[[VALUE_pc]], read<ptr<i32>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<ptr<i32>, result=new>(%[[VALUE_pc]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
 // DEFAULT-NEXT:         goto *read<ptr<const void>>(deref(ptr_offset<ptr<ptr<const void>>, subtract=false, element=ptr<const void>, overflow=ub>(array_decay<ptr<ptr<const void>>, length=Some(2)>(%[[VALUE_l]]), read<i32>(deref(read<ptr<i32>>(%[[VALUE_pc]]))))));
 // DEFAULT-NEXT:         label %[[VALUE_end]] end:
 // DEFAULT-NEXT:             return;

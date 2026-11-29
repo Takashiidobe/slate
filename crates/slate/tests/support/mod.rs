@@ -1771,6 +1771,7 @@ fn filecheck_case(case: &Case, target: &str) -> Result<(), String> {
     let generated =
         std::fs::read(&case.rs_src).map_err(|e| format!("read {}: {e}", case.rs_src.display()))?;
     filecheck::check_generated_rust(
+        &case.c_src,
         &String::from_utf8_lossy(&fixture),
         &String::from_utf8_lossy(&generated),
         target,

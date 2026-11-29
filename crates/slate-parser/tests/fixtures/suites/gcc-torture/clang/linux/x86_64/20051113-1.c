@@ -130,37 +130,29 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(field0(deref(read<ptr<@type[[TYPE3]]>>(%[[VALUE_instrs]])))))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_count]]);
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE7]]), read<u64>(field3(field0(deref(ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(array_decay<ptr<@type[[TYPE2]]>, length=Some(0)>(field1(deref(read<ptr<@type[[TYPE3]]>>(%[[VALUE_instrs]])))), read<i32>(%[[VALUE_i]])))))));
-// DEFAULT-NEXT:                     write<u64>(%[[VALUE_count]], read<u64>(%[[VALUE8]]));
+// DEFAULT-NEXT:                     update<u64, result=new>(%[[VALUE_count]], add<u64, overflow=wrap>(old<u64>, read<u64>(field3(field0(deref(ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(array_decay<ptr<@type[[TYPE2]]>, length=Some(0)>(field1(deref(read<ptr<@type[[TYPE3]]>>(%[[VALUE_instrs]])))), read<i32>(%[[VALUE_i]]))))))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<u64>(%[[VALUE_count]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_Sum2:[0-9]+]] @Sum2(%[[VALUE_instrs_2:[0-9]+]] instrs: ptr<@type[[TYPE3]]> [c="Struct3 *"]) -> i64 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="long long(Struct3 *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_count_2:[0-9]+]] count: i64 [storage=automatic] = widen<i64, reason=assign>(const<i32>(0));
 // DEFAULT-NEXT:         let %[[VALUE_i_2:[0-9]+]] i: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE9:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), read<i32>(field0(deref(read<ptr<@type[[TYPE3]]>>(%[[VALUE_instrs_2]])))))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE11:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE10]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE11]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE12:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_count_2]]);
-// DEFAULT-NEXT:                     let %[[VALUE13:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE12]]), read<i64>(field4(field0(deref(ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(array_decay<ptr<@type[[TYPE2]]>, length=Some(0)>(field1(deref(read<ptr<@type[[TYPE3]]>>(%[[VALUE_instrs_2]])))), read<i32>(%[[VALUE_i_2]])))))));
-// DEFAULT-NEXT:                     write<i64>(%[[VALUE_count_2]], read<i64>(%[[VALUE13]]));
+// DEFAULT-NEXT:                     update<i64, result=new>(%[[VALUE_count_2]], add<i64, overflow=ub>(old<i64>, read<i64>(field4(field0(deref(ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(array_decay<ptr<@type[[TYPE2]]>, length=Some(0)>(field1(deref(read<ptr<@type[[TYPE3]]>>(%[[VALUE_instrs_2]])))), read<i32>(%[[VALUE_i_2]]))))))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<i64>(%[[VALUE_count_2]]);
 // DEFAULT-NEXT:     }

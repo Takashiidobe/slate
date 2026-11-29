@@ -72,23 +72,17 @@ int main() {
 // DEFAULT-NEXT:     type @type[[TYPE_U:[0-9]+]] U = u128;
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(%[[VALUE_x:[0-9]+]] x: i128 [c="S"], %[[VALUE_y:[0-9]+]] y: i32) -> i128 [linkage=external] [fallthrough=ub_if_used] [c="S(S, int)"] {
 // DEFAULT-NEXT:         write<i128>(%[[VALUE_x]], shl<i128, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i128>(%[[VALUE_x]]) [c="S"], and<i32>(read<i32>(%[[VALUE_y]]), const<i32>(5))) [c="S"]) [c="S"];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i128 [synthetic] = read<i128>(%[[VALUE_x]]) [c="S"] [c="S"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i128 [synthetic] = add<i128, overflow=ub>(read<i128>(%[[VALUE0]]) [c="S"], widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_y]])) [c="S"]) [c="S"] [c="S"];
-// DEFAULT-NEXT:         write<i128>(%[[VALUE_x]], read<i128>(%[[VALUE1]]) [c="S"]) [c="S"] [c="S"];
+// DEFAULT-NEXT:         update<i128, result=new>(%[[VALUE_x]], add<i128, overflow=ub>(old<i128> [c="S"], widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_y]])) [c="S"]) [c="S"]) [c="S"];
 // DEFAULT-NEXT:         return read<i128>(%[[VALUE_x]]) [c="S"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2(%[[VALUE_x_2:[0-9]+]] x: i128 [c="S"], %[[VALUE_y_2:[0-9]+]] y: i32) -> i128 [linkage=external] [fallthrough=ub_if_used] [c="S(S, int)"] {
 // DEFAULT-NEXT:         write<i128>(%[[VALUE_x_2]], shr<i128, amount_out_of_range=ub, fill=sign_extend>(read<i128>(%[[VALUE_x_2]]) [c="S"], and<i32>(read<i32>(%[[VALUE_y_2]]), const<i32>(5))) [c="S"]) [c="S"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i128 [synthetic] = read<i128>(%[[VALUE_x_2]]) [c="S"] [c="S"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i128 [synthetic] = add<i128, overflow=ub>(read<i128>(%[[VALUE2]]) [c="S"], widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_y_2]])) [c="S"]) [c="S"] [c="S"];
-// DEFAULT-NEXT:         write<i128>(%[[VALUE_x_2]], read<i128>(%[[VALUE3]]) [c="S"]) [c="S"] [c="S"];
+// DEFAULT-NEXT:         update<i128, result=new>(%[[VALUE_x_2]], add<i128, overflow=ub>(old<i128> [c="S"], widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_y_2]])) [c="S"]) [c="S"]) [c="S"];
 // DEFAULT-NEXT:         return read<i128>(%[[VALUE_x_2]]) [c="S"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f3:[0-9]+]] @f3(%[[VALUE_x_3:[0-9]+]] x: u128 [c="U"], %[[VALUE_y_3:[0-9]+]] y: i32) -> u128 [linkage=external] [fallthrough=ub_if_used] [c="U(U, int)"] {
 // DEFAULT-NEXT:         write<u128>(%[[VALUE_x_3]], shr<u128, amount_out_of_range=ub, fill=zero_extend>(read<u128>(%[[VALUE_x_3]]) [c="U"], and<i32>(read<i32>(%[[VALUE_y_3]]), const<i32>(5))) [c="U"]) [c="U"];
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_x_3]]) [c="U"] [c="U"];
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: u128 [synthetic] = add<u128, overflow=wrap>(read<u128>(%[[VALUE4]]) [c="U"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_y_3]]))) [c="U"]) [c="U"] [c="U"];
-// DEFAULT-NEXT:         write<u128>(%[[VALUE_x_3]], read<u128>(%[[VALUE5]]) [c="U"]) [c="U"] [c="U"];
+// DEFAULT-NEXT:         update<u128, result=new>(%[[VALUE_x_3]], add<u128, overflow=wrap>(old<u128> [c="U"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_y_3]]))) [c="U"]) [c="U"]) [c="U"];
 // DEFAULT-NEXT:         return read<u128>(%[[VALUE_x_3]]) [c="U"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];

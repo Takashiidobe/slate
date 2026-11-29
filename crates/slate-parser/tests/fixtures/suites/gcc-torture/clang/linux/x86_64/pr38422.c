@@ -48,9 +48,7 @@ int main() {
 // DEFAULT-NEXT:     global %[[VALUE_s:[0-9]+]] s: @type[[TYPE_S]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(bitfield0<unit=0, bytes=0..4, bits=0..30>(%[[VALUE_s]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(2));
-// DEFAULT-NEXT:         write<i32>(bitfield0<unit=0, bytes=0..4, bits=0..30>(%[[VALUE_s]]), read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(bitfield0<unit=0, bytes=0..4, bits=0..30>(%[[VALUE_s]]), mul<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         write<i32>(bitfield0<unit=0, bytes=0..4, bits=0..30>(%[[VALUE_s]]), const<i32>(24));

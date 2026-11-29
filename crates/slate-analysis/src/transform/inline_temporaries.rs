@@ -632,6 +632,26 @@ impl<'c, 'a> Scan<'c, 'a> {
         self.target(place);
     }
 
+    fn update_in_place(&mut self, place: &Place, computation: &Value) {
+        let before = self.found;
+        self.value(computation);
+        self.address(place);
+        let stores_after_temporary = self.found && !before;
+        match place.kind {
+            PlaceKind::Binding(binding) if self.local(binding) && plain(&place.access) => {
+                self.summary.reads.insert(binding);
+                if !stores_after_temporary {
+                    self.summary.writes.insert(binding);
+                }
+            }
+            #[expect(slate::sensitive_wildcard, reason = "any other place may alias memory")]
+            _ => {
+                self.summary.memory = true;
+                self.summary.effects |= !stores_after_temporary || !plain(&place.access);
+            }
+        }
+    }
+
     fn read(&mut self, place: &Place) {
         if self.context.macro_values.contains_key(&place.id) {
             self.nested(|scan| scan.read_kind(place));
@@ -751,12 +771,13 @@ impl<'c, 'a> Scan<'c, 'a> {
             ValueKind::Update {
                 place,
                 computation,
-                ordering,
+                ordering: None,
                 ..
+            } => self.update_in_place(place, computation),
+            ValueKind::Update {
+                place, computation, ..
             } => {
-                if ordering.is_some() {
-                    self.summary.effects = true;
-                }
+                self.summary.effects = true;
                 self.update(place);
                 self.value(computation);
             }

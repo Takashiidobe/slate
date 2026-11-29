@@ -67,39 +67,37 @@ choice:
 // C2Y-NEXT:                     let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // C2Y-NEXT:                 condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_n]]))
 // C2Y-NEXT:                 increment: {
-// C2Y-NEXT:                     let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// C2Y-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// C2Y-NEXT:                     write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// C2Y-NEXT:                     update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C2Y-NEXT:                     yield void;
 // C2Y-NEXT:                 }
 // C2Y-NEXT:                 body:
 // C2Y-NEXT:                     {
 // C2Y-NEXT:                         label %[[VALUE_inner:[0-9]+]] inner:
-// C2Y-NEXT:                             while %[[VALUE3:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0))
+// C2Y-NEXT:                             while %[[VALUE1:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0))
 // C2Y-NEXT:                                 {
 // C2Y-NEXT:                                     if eq<i32>(read<i32>(%[[VALUE_n]]), const<i32>(1))
 // C2Y-NEXT:                                         continue %[[VALUE0]];
 // C2Y-NEXT:                                     if eq<i32>(read<i32>(%[[VALUE_n]]), const<i32>(2))
-// C2Y-NEXT:                                         break %[[VALUE3]];
-// C2Y-NEXT:                                     break %[[VALUE3]];
+// C2Y-NEXT:                                         break %[[VALUE1]];
+// C2Y-NEXT:                                     break %[[VALUE1]];
 // C2Y-NEXT:                                 }
 // C2Y-NEXT:                         continue %[[VALUE0]];
 // C2Y-NEXT:                     }
 // C2Y-NEXT:         label %[[VALUE_again:[0-9]+]] again:
-// C2Y-NEXT:             do %[[VALUE4:[0-9]+]]
+// C2Y-NEXT:             do %[[VALUE2:[0-9]+]]
 // C2Y-NEXT:                 {
 // C2Y-NEXT:                     if ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0))
-// C2Y-NEXT:                         continue %[[VALUE4]];
-// C2Y-NEXT:                     break %[[VALUE4]];
+// C2Y-NEXT:                         continue %[[VALUE2]];
+// C2Y-NEXT:                     break %[[VALUE2]];
 // C2Y-NEXT:                 }
 // C2Y-NEXT:             while ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0));
 // C2Y-NEXT:         label %[[VALUE_choice:[0-9]+]] choice:
-// C2Y-NEXT:             switch %[[VALUE5:[0-9]+]] read<i32>(%[[VALUE_n]])
+// C2Y-NEXT:             switch %[[VALUE3:[0-9]+]] read<i32>(%[[VALUE_n]])
 // C2Y-NEXT:                 {
-// C2Y-NEXT:                     case %[[VALUE5]] const<i32>(0):
-// C2Y-NEXT:                         break %[[VALUE5]];
-// C2Y-NEXT:                     default %[[VALUE5]]:
-// C2Y-NEXT:                         break %[[VALUE5]];
+// C2Y-NEXT:                     case %[[VALUE3]] const<i32>(0):
+// C2Y-NEXT:                         break %[[VALUE3]];
+// C2Y-NEXT:                     default %[[VALUE3]]:
+// C2Y-NEXT:                         break %[[VALUE3]];
 // C2Y-NEXT:                 }
 // C2Y-NEXT:     }
 // C2Y-NEXT: }

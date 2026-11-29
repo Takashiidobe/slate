@@ -35,7 +35,7 @@ done:
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             1 => {
-// CHECK-NEXT:                 x += 2;
+// CHECK-NEXT:                 x = x + 2;
 // CHECK-NEXT:                 if x < 4 {
 // CHECK-NEXT:                     __slate_state = 2;
 // CHECK-NEXT:                 } else {
@@ -43,7 +43,7 @@ done:
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:             _ => {
-// CHECK-NEXT:                 x += 1;
+// CHECK-NEXT:                 x = x + 1;
 // CHECK-NEXT:                 if x < 3 {
 // CHECK-NEXT:                     __slate_state = 1;
 // CHECK-NEXT:                 } else {

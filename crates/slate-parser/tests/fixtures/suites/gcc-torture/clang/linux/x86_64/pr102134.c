@@ -47,9 +47,7 @@ int main() {
 // DEFAULT-NEXT:     type @type[[TYPE_u64:[0-9]+]] u64 = u64;
 // DEFAULT-NEXT:     global %[[VALUE_g:[0-9]+]] g: u64 [storage=static] [linkage=external] [c="u64"];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: u64 [c="u64"], %[[VALUE_b:[0-9]+]] b: u64 [c="u64"], %[[VALUE_c:[0-9]+]] c: u64 [c="u64"], %[[VALUE_r:[0-9]+]] r: ptr<u64> [c="u64 *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(u64, u64, u64, u64 *)"] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_b]]) [c="u64"] [c="u64"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = mul<u64, overflow=wrap>(read<u64>(%[[VALUE0]]) [c="u64"], read<u64>(%[[VALUE_b]]) [c="u64"]) [c="u64"] [c="u64"];
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_b]], read<u64>(%[[VALUE1]]) [c="u64"]) [c="u64"] [c="u64"];
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_b]], mul<u64, overflow=wrap>(old<u64> [c="u64"], read<u64>(%[[VALUE_b]]) [c="u64"]) [c="u64"]) [c="u64"];
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: u64 [storage=automatic] = from_bool<u64, reason=assign>(logical_and<bool>(ne<u64>(read<u64>(%[[VALUE_a]]) [c="u64"], const<u64>(0)), ne<u64>(or<u64>(shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE_b]]) [c="u64"], and<u64>(read<u64>(%[[VALUE_c]]) [c="u64"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(63))) [c="u64"]) [c="u64"]) [c="u64"], and<u64>(shl<u64, overflow=wrap, amount_out_of_range=ub>(read<u64>(%[[VALUE_b]]) [c="u64"], and<u64>(read<u64>(%[[VALUE_c]]) [c="u64"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(63))) [c="u64"]) [c="u64"]) [c="u64"], read<u64>(%[[VALUE_g]]) [c="u64"]) [c="u64"]) [c="u64"], const<u64>(0)))) [c="u64"] [c="u64"];
 // DEFAULT-NEXT:         write<u64>(deref(read<ptr<u64>>(%[[VALUE_r]])), add<u64, overflow=wrap>(read<u64>(%[[VALUE_x]]) [c="u64"], read<u64>(%[[VALUE_a]]) [c="u64"]) [c="u64"]) [c="u64"];
 // DEFAULT-NEXT:     }

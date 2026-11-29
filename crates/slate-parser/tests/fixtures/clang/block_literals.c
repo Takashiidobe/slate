@@ -108,19 +108,17 @@ int conversions(binop f, void *p) {
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         let %[[VALUE_bump:[0-9]+]] bump: block<fn() -> void> [storage=automatic] = block_literal<block<fn() -> void>, %[[VALUE5:[0-9]+]], captures=[%[[VALUE_total]] byref]>;
 // DEFAULT-NEXT:         block_fn %[[VALUE5]]() -> void {
-// DEFAULT-NEXT:             let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         call<void>(read<block<fn() -> void>>(%[[VALUE_bump]]));
 // DEFAULT-NEXT:         return add<i32>(call<i32>(%[[VALUE_run]], read<block<fn(i32, i32) -> i32>>(%[[VALUE_add]]) [c="binop"], const<i32>(1), const<i32>(2)), read<i32>(%[[VALUE_total]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_nested:[0-9]+]] @nested(%[[VALUE_a_2:[0-9]+]] a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_b_2:[0-9]+]] b: i32 [storage=automatic] = mul<i32>(read<i32>(%[[VALUE_a_2]]), const<i32>(2));
-// DEFAULT-NEXT:         let %[[VALUE_outer:[0-9]+]] outer: block<fn(i32) -> i32> [storage=automatic] = block_literal<block<fn(i32) -> i32>, %[[VALUE8:[0-9]+]], captures=[%[[VALUE_a_2]], %[[VALUE_b_2]]]>;
-// DEFAULT-NEXT:         block_fn %[[VALUE8]](%[[VALUE_c:[0-9]+]] c: i32) -> i32 {
-// DEFAULT-NEXT:             let %[[VALUE_inner:[0-9]+]] inner: block<fn(i32) -> i32> [storage=automatic] = block_literal<block<fn(i32) -> i32>, %[[VALUE9:[0-9]+]], captures=[%[[VALUE_a_2]], %[[VALUE_b_2]], %[[VALUE_c]]]>;
-// DEFAULT-NEXT:             block_fn %[[VALUE9]](%[[VALUE_d:[0-9]+]] d: i32) -> i32 {
+// DEFAULT-NEXT:         let %[[VALUE_outer:[0-9]+]] outer: block<fn(i32) -> i32> [storage=automatic] = block_literal<block<fn(i32) -> i32>, %[[VALUE6:[0-9]+]], captures=[%[[VALUE_a_2]], %[[VALUE_b_2]]]>;
+// DEFAULT-NEXT:         block_fn %[[VALUE6]](%[[VALUE_c:[0-9]+]] c: i32) -> i32 {
+// DEFAULT-NEXT:             let %[[VALUE_inner:[0-9]+]] inner: block<fn(i32) -> i32> [storage=automatic] = block_literal<block<fn(i32) -> i32>, %[[VALUE7:[0-9]+]], captures=[%[[VALUE_a_2]], %[[VALUE_b_2]], %[[VALUE_c]]]>;
+// DEFAULT-NEXT:             block_fn %[[VALUE7]](%[[VALUE_d:[0-9]+]] d: i32) -> i32 {
 // DEFAULT-NEXT:                 return add<i32>(add<i32>(add<i32>(read<i32>(%[[VALUE_a_2]]), read<i32>(%[[VALUE_b_2]])), read<i32>(%[[VALUE_c]])), read<i32>(%[[VALUE_d]]));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             return add<i32>(call<i32>(read<block<fn(i32) -> i32>>(%[[VALUE_inner]]), read<i32>(%[[VALUE_c]])), read<i32>(%[[VALUE_b_2]]));

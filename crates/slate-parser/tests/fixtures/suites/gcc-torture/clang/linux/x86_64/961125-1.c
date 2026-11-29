@@ -73,24 +73,18 @@ int main(void) {
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         while %[[VALUE5:[0-9]+]] logical_and<bool>(lt<ptr<i8>>(read<ptr<i8>>(%[[VALUE_ptr]]), read<ptr<i8>>(%[[VALUE_lim]])), ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_ptr]])))), read<i32>(%[[VALUE_tab]])))
-// DEFAULT-NEXT:                             let %[[VALUE6:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ptr]]);
-// DEFAULT-NEXT:                             let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<ptr<i8>>(%[[VALUE_ptr]], read<ptr<i8>>(%[[VALUE7]]));
+// DEFAULT-NEXT:                             update<ptr<i8>, result=new>(%[[VALUE_ptr]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                         if lt<ptr<i8>>(read<ptr<i8>>(%[[VALUE_ptr]]), read<ptr<i8>>(%[[VALUE_lim]]))
-// DEFAULT-NEXT:                             let %[[VALUE8:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ptr]]);
-// DEFAULT-NEXT:                             let %[[VALUE9:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<ptr<i8>>(%[[VALUE_ptr]], read<ptr<i8>>(%[[VALUE9]]));
+// DEFAULT-NEXT:                             update<ptr<i8>, result=new>(%[[VALUE_ptr]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 while %[[VALUE10:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
+// DEFAULT-NEXT:                 while %[[VALUE6:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
 // DEFAULT-NEXT:                     ;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         if le<ptr<i8>>(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE_ptr]]), read<i32>(%[[VALUE_schar]])), read<ptr<i8>>(%[[VALUE_lim]]))
-// DEFAULT-NEXT:             let %[[VALUE11:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ptr]]);
-// DEFAULT-NEXT:             let %[[VALUE12:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE11]]), read<i32>(%[[VALUE_schar]]));
-// DEFAULT-NEXT:             write<ptr<i8>>(%[[VALUE_ptr]], read<ptr<i8>>(%[[VALUE12]]));
+// DEFAULT-NEXT:             update<ptr<i8>, result=new>(%[[VALUE_ptr]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, read<i32>(%[[VALUE_schar]])));
 // DEFAULT-NEXT:         return read<ptr<i8>>(%[[VALUE_ptr]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -59,9 +59,7 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(1));
 // DEFAULT-NEXT:             condition: le<i32>(read<i32>(%[[VALUE_i]]), const<i32>(2))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -71,9 +69,7 @@ int main() {
 // DEFAULT-NEXT:                         write<f64>(%[[VALUE_beta]], div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_rho]]), read<f64>(%[[VALUE_oldrho]])));
 // DEFAULT-NEXT:                     if eq<f64, exceptions=ignore>(read<f64>(%[[VALUE_beta]]), const<f64>(1.0))
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_work]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: f64 [synthetic] = div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE3]]), const<f64>(2.0));
-// DEFAULT-NEXT:                     write<f64>(%[[VALUE_work]], read<f64>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<f64, result=new>(%[[VALUE_work]], div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(old<f64>, const<f64>(2.0)));
 // DEFAULT-NEXT:                     write<f64>(%[[VALUE_oldrho]], read<f64>(%[[VALUE_rho]]));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return const<i32>(0);

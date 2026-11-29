@@ -79,25 +79,21 @@ int main() {
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 while %[[VALUE1:[0-9]+]] eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(32))
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_input]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_input]], read<ptr<i8>>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     update<ptr<i8>, result=new>(%[[VALUE_input]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                 if eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(0))
 // DEFAULT-NEXT:                     break %[[VALUE0]];
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_numargs]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_numargs]], read<i32>(%[[VALUE5]]));
-// DEFAULT-NEXT:                 write<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE_arglist]]), read<i32>(%[[VALUE4]]))), read<ptr<i8>>(%[[VALUE_input]]));
-// DEFAULT-NEXT:                 while %[[VALUE6:[0-9]+]] logical_and<bool>(ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(32)), ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(0)))
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_input]]);
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_input]], read<ptr<i8>>(%[[VALUE8]]));
+// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_numargs]]);
+// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<i32>(%[[VALUE_numargs]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 write<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE_arglist]]), read<i32>(%[[VALUE2]]))), read<ptr<i8>>(%[[VALUE_input]]));
+// DEFAULT-NEXT:                 while %[[VALUE4:[0-9]+]] logical_and<bool>(ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(32)), ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(0)))
+// DEFAULT-NEXT:                     update<ptr<i8>, result=new>(%[[VALUE_input]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                 if eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_input]])))), const<i32>(0))
 // DEFAULT-NEXT:                     break %[[VALUE0]];
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_input]]);
-// DEFAULT-NEXT:                 let %[[VALUE10:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_input]], read<ptr<i8>>(%[[VALUE10]]));
-// DEFAULT-NEXT:                 write<i8>(deref(read<ptr<i8>>(%[[VALUE9]])), truncate<i8, reason=assign, fits=always>(const<i32>(0)));
+// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_input]]);
+// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE5]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_input]], read<ptr<i8>>(%[[VALUE6]]));
+// DEFAULT-NEXT:                 write<i8>(deref(read<ptr<i8>>(%[[VALUE5]])), truncate<i8, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         write<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE_arglist]]), read<i32>(%[[VALUE_numargs]]))), null<ptr<i8>>);
 // DEFAULT-NEXT:         return array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE_arglist]]);

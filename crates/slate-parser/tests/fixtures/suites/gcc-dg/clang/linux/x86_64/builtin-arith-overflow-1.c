@@ -179,9 +179,7 @@ main ()
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_fn4:[0-9]+]] @fn4(%[[VALUE_x_4:[0-9]+]] x: i64, %[[VALUE_y_4:[0-9]+]] y: i64, %[[VALUE_ovf_4:[0-9]+]] ovf: ptr<i32>) -> i64 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_res_4:[0-9]+]] res: i64 [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_x_4]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = and<i64>(read<i64>(%[[VALUE0]]), widen<i64, reason=usual_arith>(const<i32>(65535)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_x_4]], read<i64>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_x_4]], and<i64>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(65535))));
 // DEFAULT-NEXT:         write<i64>(%[[VALUE_y_4]], sub<i64, overflow=ub>(and<i64>(read<i64>(%[[VALUE_y_4]]), widen<i64, reason=usual_arith>(const<i32>(65535))), widen<i64, reason=usual_arith>(const<i32>(32768))));
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE_ovf_4]])), from_bool<i32, reason=assign>(overflow_mul<bool>(read<i64>(%[[VALUE_x_4]]), read<i64>(%[[VALUE_y_4]]), deref(addr_of<ptr<i64>>(%[[VALUE_res_4]])))));
 // DEFAULT-NEXT:         return read<i64>(%[[VALUE_res_4]]);
@@ -210,47 +208,47 @@ main ()
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_ovf_8:[0-9]+]] ovf: i32 [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32, u32) -> i32>(%[[VALUE_fn1]], neg<i32, overflow=ub>(const<i32>(10)), reinterpret<u32, reason=arg, fits=always>(const<i32>(2147483647))), reinterpret<i32, reason=explicit, fits=unknown>(sub<u32, overflow=wrap>(neg<u32, overflow=wrap>(const<u32>(10)), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2147483647)))))
+// DEFAULT-NEXT:             write<bool>(%[[VALUE0]], const<bool>(true));
+// DEFAULT-NEXT:         else
+// DEFAULT-NEXT:             write<bool>(%[[VALUE0]], ne<i32>(call<i32, signature=fn(i8, i64) -> i32>(%[[VALUE_fn2]], truncate<i8, reason=arg, fits=always>(const<i32>(0)), widen<i64, reason=arg>(const<i32>(0))), const<i32>(0)));
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE0]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE1]], const<bool>(true));
+// DEFAULT-NEXT:         else
+// DEFAULT-NEXT:             write<bool>(%[[VALUE1]], ne<i32>(call<i32, signature=fn(i8, i64) -> i32>(%[[VALUE_fn2]], truncate<i8, reason=arg, fits=always>(const<i32>(32)), widen<i64, reason=arg>(const<i32>(16383))), widen<i32, reason=promotion>(reinterpret<i16, reason=explicit, fits=unknown>(truncate<u16, reason=explicit, fits=unknown>(const<u64>(524256))))));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE1]])
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(call<i32, signature=fn(i8, u16, ptr<i32>) -> i32>(%[[VALUE_fn3]], truncate<i8, reason=arg, fits=always>(const<i32>(127)), reinterpret<u16, reason=explicit, fits=unknown>(truncate<i16, reason=explicit, fits=unknown>(not<i32>(const<i32>(0)))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])), add<i32, overflow=ub>(const<i32>(127), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(reinterpret<u16, reason=explicit, fits=unknown>(truncate<i16, reason=explicit, fits=unknown>(not<i32>(const<i32>(0)))))))), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
 // DEFAULT-NEXT:             write<bool>(%[[VALUE2]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], ne<i32>(call<i32, signature=fn(i8, i64) -> i32>(%[[VALUE_fn2]], truncate<i8, reason=arg, fits=always>(const<i32>(0)), widen<i64, reason=arg>(const<i32>(0))), const<i32>(0)));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE2]])
-// DEFAULT-NEXT:             write<bool>(%[[VALUE3]], const<bool>(true));
-// DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE3]], ne<i32>(call<i32, signature=fn(i8, i64) -> i32>(%[[VALUE_fn2]], truncate<i8, reason=arg, fits=always>(const<i32>(32)), widen<i64, reason=arg>(const<i32>(16383))), widen<i32, reason=promotion>(reinterpret<i16, reason=explicit, fits=unknown>(truncate<u16, reason=explicit, fits=unknown>(const<u64>(524256))))));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE3]])
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(call<i32, signature=fn(i8, u16, ptr<i32>) -> i32>(%[[VALUE_fn3]], truncate<i8, reason=arg, fits=always>(const<i32>(127)), reinterpret<u16, reason=explicit, fits=unknown>(truncate<i16, reason=explicit, fits=unknown>(not<i32>(const<i32>(0)))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])), add<i32, overflow=ub>(const<i32>(127), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(reinterpret<u16, reason=explicit, fits=unknown>(truncate<i16, reason=explicit, fits=unknown>(not<i32>(const<i32>(0)))))))), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE4]], const<bool>(true));
-// DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE4]], ne<i32>(call<i32, signature=fn(i8, u16, ptr<i32>) -> i32>(%[[VALUE_fn3]], truncate<i8, reason=arg, fits=unknown>(sub<i32, overflow=ub>(neg<i32, overflow=ub>(const<i32>(127)), const<i32>(1))), reinterpret<u16, reason=arg, fits=unknown>(truncate<i16, reason=arg, fits=always>(const<i32>(0))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])), sub<i32, overflow=ub>(neg<i32, overflow=ub>(const<i32>(127)), const<i32>(1))));
-// DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE4]]), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
+// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], ne<i32>(call<i32, signature=fn(i8, u16, ptr<i32>) -> i32>(%[[VALUE_fn3]], truncate<i8, reason=arg, fits=unknown>(sub<i32, overflow=ub>(neg<i32, overflow=ub>(const<i32>(127)), const<i32>(1))), reinterpret<u16, reason=arg, fits=unknown>(truncate<i16, reason=arg, fits=always>(const<i32>(0))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])), sub<i32, overflow=ub>(neg<i32, overflow=ub>(const<i32>(127)), const<i32>(1))));
+// DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE2]]), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         if logical_or<bool>(ne<i64>(call<i64, signature=fn(i64, i64, ptr<i32>) -> i64>(%[[VALUE_fn4]], widen<i64, reason=arg>(const<i32>(65535)), widen<i64, reason=arg>(const<i32>(0)), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])), mul<i64, overflow=ub>(const<i64>(65535), widen<i64, reason=usual_arith>(neg<i32, overflow=ub>(const<i32>(32768))))), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(widen<i32, reason=promotion>(call<i8, signature=fn(i64, i64, ptr<i32>) -> i8>(%[[VALUE_fn5]], widen<i64, reason=arg>(const<i32>(0)), widen<i64, reason=arg>(const<i32>(0)), addr_of<ptr<i32>>(%[[VALUE_ovf_8]]))), widen<i32, reason=promotion>(truncate<i8, reason=explicit, fits=unknown>(mul<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(127), const<i32>(4)), const<i32>(5))))), not<bool>(ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0))))
+// DEFAULT-NEXT:             write<bool>(%[[VALUE3]], const<bool>(true));
+// DEFAULT-NEXT:         else
+// DEFAULT-NEXT:             write<bool>(%[[VALUE3]], ne<i32>(widen<i32, reason=promotion>(call<i8, signature=fn(i64, i64, ptr<i32>) -> i8>(%[[VALUE_fn5]], widen<i64, reason=arg>(const<i32>(63)), widen<i64, reason=arg>(const<i32>(3)), addr_of<ptr<i32>>(%[[VALUE_ovf_8]]))), widen<i32, reason=promotion>(truncate<i8, reason=explicit, fits=unknown>(mul<i32, overflow=ub>(add<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(127), const<i32>(4)), const<i32>(63)), const<i32>(8))))));
+// DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE3]]), not<bool>(ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0))))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn6]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(reinterpret<u8, reason=explicit, fits=unknown>(truncate<i8, reason=explicit, fits=unknown>(not<i32>(const<i32>(0)))))), const<i32>(66))), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
+// DEFAULT-NEXT:             write<bool>(%[[VALUE4]], const<bool>(true));
+// DEFAULT-NEXT:         else
+// DEFAULT-NEXT:             write<bool>(%[[VALUE4]], ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn6]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(63))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(3))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(reinterpret<u8, reason=explicit, fits=unknown>(truncate<i8, reason=explicit, fits=unknown>(not<i32>(const<i32>(0))))))));
+// DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE4]]), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn7]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), const<i32>(0)), not<bool>(ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0))))
 // DEFAULT-NEXT:             write<bool>(%[[VALUE5]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE5]], ne<i32>(widen<i32, reason=promotion>(call<i8, signature=fn(i64, i64, ptr<i32>) -> i8>(%[[VALUE_fn5]], widen<i64, reason=arg>(const<i32>(63)), widen<i64, reason=arg>(const<i32>(3)), addr_of<ptr<i32>>(%[[VALUE_ovf_8]]))), widen<i32, reason=promotion>(truncate<i8, reason=explicit, fits=unknown>(mul<i32, overflow=ub>(add<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(127), const<i32>(4)), const<i32>(63)), const<i32>(8))))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE5]], ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn7]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(63))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(3))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), const<i32>(18)));
 // DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE5]]), not<bool>(ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0))))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn6]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(reinterpret<u8, reason=explicit, fits=unknown>(truncate<i8, reason=explicit, fits=unknown>(not<i32>(const<i32>(0)))))), const<i32>(66))), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE6]], const<bool>(true));
-// DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE6]], ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn6]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(63))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(3))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(reinterpret<u8, reason=explicit, fits=unknown>(truncate<i8, reason=explicit, fits=unknown>(not<i32>(const<i32>(0))))))));
-// DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE6]]), ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0)))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn7]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(0))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), const<i32>(0)), not<bool>(ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0))))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE7]], const<bool>(true));
-// DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE7]], ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u8, ptr<i32>) -> u8>(%[[VALUE_fn7]], reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(63))), reinterpret<u8, reason=arg, fits=unknown>(truncate<i8, reason=arg, fits=always>(const<i32>(3))), addr_of<ptr<i32>>(%[[VALUE_ovf_8]])))), const<i32>(18)));
-// DEFAULT-NEXT:         if logical_or<bool>(read<bool>(%[[VALUE7]]), not<bool>(ne<i32>(read<i32>(%[[VALUE_ovf_8]]), const<i32>(0))))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

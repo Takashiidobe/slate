@@ -55,17 +55,13 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_c:[0-9]+]] c: complex<u32>) -> u8 [linkage=external] [abi=sysv64(native_c) -> scalar] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_v:[0-9]+]] v: u8 [storage=automatic] = read<u8>(%[[VALUE_g]]);
 // DEFAULT-NEXT:         let %[[VALUE_t:[0-9]+]] t: complex<u32> [storage=automatic] = real_to_complex<complex<u32>, reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(3)));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: complex<u32> [synthetic] = read<complex<u32>>(%[[VALUE_t]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: complex<u32> [synthetic] = div<complex<u32>, complex=true, overflow=wrap, by_zero=ub>(read<complex<u32>>(%[[VALUE0]]), read<complex<u32>>(%[[VALUE_c]]));
-// DEFAULT-NEXT:         write<complex<u32>>(%[[VALUE_t]], read<complex<u32>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<complex<u32>, result=new>(%[[VALUE_t]], div<complex<u32>, complex=true, overflow=wrap, by_zero=ub>(old<complex<u32>>, read<complex<u32>>(%[[VALUE_c]])));
 // DEFAULT-NEXT:         return truncate<u8, reason=return, fits=unknown>(complex_to_real<u32, reason=return>(add<complex<u32>, complex=true, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_v]])))), read<complex<u32>>(%[[VALUE_t]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar(%[[VALUE_c_2:[0-9]+]] c: complex<u32>) -> u8 [linkage=external] [abi=sysv64(native_c) -> scalar] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_v_2:[0-9]+]] v: u8 [storage=automatic] = read<u8>(%[[VALUE_g]]);
 // DEFAULT-NEXT:         let %[[VALUE_t_2:[0-9]+]] t: complex<u32> [storage=automatic] = real_to_complex<complex<u32>, reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(42)));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: complex<u32> [synthetic] = read<complex<u32>>(%[[VALUE_t_2]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: complex<u32> [synthetic] = div<complex<u32>, complex=true, overflow=wrap, by_zero=ub>(read<complex<u32>>(%[[VALUE2]]), read<complex<u32>>(%[[VALUE_c_2]]));
-// DEFAULT-NEXT:         write<complex<u32>>(%[[VALUE_t_2]], read<complex<u32>>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<complex<u32>, result=new>(%[[VALUE_t_2]], div<complex<u32>, complex=true, overflow=wrap, by_zero=ub>(old<complex<u32>>, read<complex<u32>>(%[[VALUE_c_2]])));
 // DEFAULT-NEXT:         return truncate<u8, reason=return, fits=unknown>(complex_to_real<u32, reason=return>(add<complex<u32>, complex=true, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_v_2]])))), read<complex<u32>>(%[[VALUE_t_2]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];

@@ -50,9 +50,7 @@ foo (void)
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i4139b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i4139b [synthetic] = read<i4139b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i4139b [synthetic] = sub<i4139b, overflow=ub>(read<i4139b>(%[[VALUE0]]), widen<i4139b, reason=usual_arith>(shl<i513b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i513b>(bitfield1<unit=0, bytes=0..31, bits=6..247>(%[[VALUE_s]])), read<i32>(%[[VALUE_i]]))));
-// DEFAULT-NEXT:         write<i4139b>(%[[VALUE_a]], read<i4139b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i4139b, result=new>(%[[VALUE_a]], sub<i4139b, overflow=ub>(old<i4139b>, widen<i4139b, reason=usual_arith>(shl<i513b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i513b>(bitfield1<unit=0, bytes=0..31, bits=6..247>(%[[VALUE_s]])), read<i32>(%[[VALUE_i]])))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

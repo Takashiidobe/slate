@@ -66,9 +66,7 @@ int main(void) {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_sum]], add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), read<i32>(%[[VALUE7]])));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(13)>(%[[VALUE_str]])), read<i32>(%[[VALUE_a]]), read<i32>(%[[VALUE_post]]), read<i32>(%[[VALUE_pre]]), read<i32>(%[[VALUE_sum]]));
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: u8 [storage=automatic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0)));
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_c]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE8]]))), const<i32>(1))));
-// DEFAULT-NEXT:         write<u8>(%[[VALUE_c]], read<u8>(%[[VALUE9]]));
+// DEFAULT-NEXT:         update<u8, result=new>(%[[VALUE_c]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(1)))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str_2]])), widen<u32, reason=explicit>(read<u8>(%[[VALUE_c]])));
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

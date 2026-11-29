@@ -49,13 +49,9 @@ void foo (D *y)
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_y:[0-9]+]] y: ptr<@type[[TYPE0]]> [c="D *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(D *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         if eq<i32>(read<i32>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_y]])))), const<i32>(0))
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = or<i32>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x]], or<i32>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         if eq<i32>(read<i32>(field4(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_y]])))), const<i32>(0))
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = or<i32>(read<i32>(%[[VALUE4]]), const<i32>(2));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x]], or<i32>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:         call<void, signature=fn(u64, u64) -> void>(%[[VALUE_bar]], reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(or<i32>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i32>(%[[VALUE_x]]), const<i32>(16)), and<i32>(read<i32>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_y]])))), const<i32>(65535))))), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(or<i32>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_y]])))), const<i32>(16)), and<i32>(read<i32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_y]])))), const<i32>(65535))))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

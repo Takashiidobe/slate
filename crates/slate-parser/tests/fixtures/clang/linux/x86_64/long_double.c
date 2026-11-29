@@ -567,58 +567,62 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_vzero:[0-9]+]] vzero: volatile f80 [storage=automatic] = const<f80>(0);
 // DEFAULT-NEXT:         let %[[VALUE_vone:[0-9]+]] vone: volatile f80 [storage=automatic] = const<f80>(1);
 // DEFAULT-NEXT:         let %[[VALUE_vsub:[0-9]+]] vsub: volatile f80 [storage=automatic] = const<f80>(3.64519953188247460253E-4951);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = from_bool<i32, reason=vararg>(float_class<bool, test=nan>(read<f80, volatile>(%[[VALUE_vnan]])));
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = conditional<i32>(float_class<bool, test=infinite>(read<f80, volatile>(%[[VALUE_vinf]])), conditional<i32>(float_class<bool, test=sign_bit>(read<f80, volatile>(%[[VALUE_vinf]])), const<i32>(-1), const<i32>(1)), const<i32>(0));
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = from_bool<i32, reason=vararg>(float_class<bool, test=finite>(read<f80, volatile>(%[[VALUE_vone]])));
+// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = from_bool<i32, reason=vararg>(float_class<bool, test=normal>(read<f80, volatile>(%[[VALUE_vone]])));
+// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___u:[0-9]+]] __u: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vnan]]) [c="typeof(vnan)"];
 // DEFAULT-NEXT:             let %[[VALUE___v:[0-9]+]] __v: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vone]]) [c="typeof(vone)"];
-// DEFAULT-NEXT:             write<bool>(%[[VALUE4]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u]]), read<f80, volatile>(%[[VALUE___v]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u]]), read<f80, volatile>(%[[VALUE___u]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v]]), read<f80, volatile>(%[[VALUE___v]])))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE8]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u]]), read<f80, volatile>(%[[VALUE___v]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u]]), read<f80, volatile>(%[[VALUE___u]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v]]), read<f80, volatile>(%[[VALUE___v]])))));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___u_2:[0-9]+]] __u: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vone]]) [c="typeof(vone)"];
 // DEFAULT-NEXT:             let %[[VALUE___v_2:[0-9]+]] __v: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vzero]]) [c="typeof(vzero)"];
-// DEFAULT-NEXT:             write<bool>(%[[VALUE5]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_2]]), read<f80, volatile>(%[[VALUE___v_2]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_2]]), read<f80, volatile>(%[[VALUE___u_2]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_2]]), read<f80, volatile>(%[[VALUE___v_2]])))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE9]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_2]]), read<f80, volatile>(%[[VALUE___v_2]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_2]]), read<f80, volatile>(%[[VALUE___u_2]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_2]]), read<f80, volatile>(%[[VALUE___v_2]])))));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(86)>(%[[VALUE_str_58]])), from_bool<i32, reason=vararg>(float_class<bool, test=nan>(read<f80, volatile>(%[[VALUE_vnan]]))), conditional<i32>(float_class<bool, test=infinite>(read<f80, volatile>(%[[VALUE_vinf]])), conditional<i32>(float_class<bool, test=sign_bit>(read<f80, volatile>(%[[VALUE_vinf]])), const<i32>(-1), const<i32>(1)), const<i32>(0)), from_bool<i32, reason=vararg>(float_class<bool, test=finite>(read<f80, volatile>(%[[VALUE_vone]]))), from_bool<i32, reason=vararg>(float_class<bool, test=normal>(read<f80, volatile>(%[[VALUE_vone]]))), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE4]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE5]])));
+// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(86)>(%[[VALUE_str_58]])), read<i32>(%[[VALUE4]]), read<i32>(%[[VALUE5]]), read<i32>(%[[VALUE6]]), read<i32>(%[[VALUE7]]), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE8]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE9]])));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(23)>(%[[VALUE_str_59]])), from_bool<i32, reason=vararg>(float_class<bool, test=normal>(read<f80, volatile>(%[[VALUE_vsub]]))));
 // DEFAULT-NEXT:         let %[[VALUE_vtwo:[0-9]+]] vtwo: volatile f80 [storage=automatic] = const<f80>(2);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___x_50:[0-9]+]] __x: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vone]]) [c="typeof(vone)"];
 // DEFAULT-NEXT:             let %[[VALUE___y_14:[0-9]+]] __y: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vtwo]]) [c="typeof(vtwo)"];
-// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE11:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___u_3:[0-9]+]] __u: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE___x_50]]) [c="typeof(__x)"];
 // DEFAULT-NEXT:                 let %[[VALUE___v_3:[0-9]+]] __v: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE___y_14]]) [c="typeof(__y)"];
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE7]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_3]]), read<f80, volatile>(%[[VALUE___v_3]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_3]]), read<f80, volatile>(%[[VALUE___u_3]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_3]]), read<f80, volatile>(%[[VALUE___v_3]])))));
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE11]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_3]]), read<f80, volatile>(%[[VALUE___v_3]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_3]]), read<f80, volatile>(%[[VALUE___u_3]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_3]]), read<f80, volatile>(%[[VALUE___v_3]])))));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE6]], logical_and<bool>(not<bool>(read<bool>(%[[VALUE7]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___x_50]]), read<f80, volatile>(%[[VALUE___y_14]]))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE10]], logical_and<bool>(not<bool>(read<bool>(%[[VALUE11]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___x_50]]), read<f80, volatile>(%[[VALUE___y_14]]))));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___x_51:[0-9]+]] __x: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vone]]) [c="typeof(vone)"];
 // DEFAULT-NEXT:             let %[[VALUE___y_15:[0-9]+]] __y: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vone]]) [c="typeof(vone)"];
-// DEFAULT-NEXT:             let %[[VALUE9:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE13:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___u_4:[0-9]+]] __u: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE___x_51]]) [c="typeof(__x)"];
 // DEFAULT-NEXT:                 let %[[VALUE___v_4:[0-9]+]] __v: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE___y_15]]) [c="typeof(__y)"];
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE9]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_4]]), read<f80, volatile>(%[[VALUE___v_4]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_4]]), read<f80, volatile>(%[[VALUE___u_4]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_4]]), read<f80, volatile>(%[[VALUE___v_4]])))));
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE13]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_4]]), read<f80, volatile>(%[[VALUE___v_4]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_4]]), read<f80, volatile>(%[[VALUE___u_4]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_4]]), read<f80, volatile>(%[[VALUE___v_4]])))));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE8]], logical_and<bool>(not<bool>(read<bool>(%[[VALUE9]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___x_51]]), read<f80, volatile>(%[[VALUE___y_15]]))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE12]], logical_and<bool>(not<bool>(read<bool>(%[[VALUE13]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___x_51]]), read<f80, volatile>(%[[VALUE___y_15]]))));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___x_52:[0-9]+]] __x: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vnan]]) [c="typeof(vnan)"];
 // DEFAULT-NEXT:             let %[[VALUE___y_16:[0-9]+]] __y: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_vone]]) [c="typeof(vone)"];
-// DEFAULT-NEXT:             let %[[VALUE11:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE15:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___u_5:[0-9]+]] __u: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE___x_52]]) [c="typeof(__x)"];
 // DEFAULT-NEXT:                 let %[[VALUE___v_5:[0-9]+]] __v: volatile f80 [storage=automatic] = read<f80, volatile>(%[[VALUE___y_16]]) [c="typeof(__y)"];
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE11]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_5]]), read<f80, volatile>(%[[VALUE___v_5]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_5]]), read<f80, volatile>(%[[VALUE___u_5]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_5]]), read<f80, volatile>(%[[VALUE___v_5]])))));
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE15]], logical_and<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_5]]), read<f80, volatile>(%[[VALUE___v_5]])), logical_or<bool>(ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___u_5]]), read<f80, volatile>(%[[VALUE___u_5]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___v_5]]), read<f80, volatile>(%[[VALUE___v_5]])))));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE10]], logical_and<bool>(not<bool>(read<bool>(%[[VALUE11]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___x_52]]), read<f80, volatile>(%[[VALUE___y_16]]))));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE14]], logical_and<bool>(not<bool>(read<bool>(%[[VALUE15]])), ne<f80, exceptions=ignore>(read<f80, volatile>(%[[VALUE___x_52]]), read<f80, volatile>(%[[VALUE___y_16]]))));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(62)>(%[[VALUE_str_60]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE6]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE8]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE10]])));
+// DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(62)>(%[[VALUE_str_60]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE10]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE12]])), from_bool<i32, reason=vararg>(read<bool>(%[[VALUE14]])));
 // DEFAULT-NEXT:         let %[[VALUE_ten_plain:[0-9]+]] ten_plain: f80 [storage=automatic] = read<f80, volatile>(%[[VALUE_ten]]);
 // DEFAULT-NEXT:         let %[[VALUE_canon:[0-9]+]] canon: f80 [storage=automatic] = const<f80>(0);
 // DEFAULT-NEXT:         let %[[VALUE_canon_r:[0-9]+]] canon_r: i32 [storage=automatic] = call<i32, signature=fn(ptr<f80>, ptr<const f80>) -> i32>(%[[VALUE_canonicalizel]], addr_of<ptr<f80>>(%[[VALUE_canon]]), pointer_cast<ptr<const f80>, reason=arg>(addr_of<ptr<f80>>(%[[VALUE_ten_plain]])));

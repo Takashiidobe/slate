@@ -34,9 +34,7 @@
 // IR-NEXT:                     {
 // IR-NEXT:                         case %[[VALUE1]] const<i32>(0):
 // IR-NEXT:                             case %[[VALUE1]] const<i32>(1):
-// IR-NEXT:                                 let %[[VALUE2:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x]]);
-// IR-NEXT:                                 let %[[VALUE3:[0-9]+]]: i16 [synthetic] = truncate<i16>(add<i32>(widen<i32>(read<i16>(%[[VALUE2]])), const<i32>(1)));
-// IR-NEXT:                                 write<i16>(%[[VALUE_x]], read<i16>(%[[VALUE3]]));
+// IR-NEXT:                                 update<i16, result=new>(%[[VALUE_x]], truncate<i16>(add<i32>(widen<i32>(old<i16>), const<i32>(1))));
 // IR-NEXT:                         case %[[VALUE1]] const<i32>(2) ... const<i32>(4):
 // IR-NEXT:                             continue %[[VALUE0]];
 // IR-NEXT:                         default %[[VALUE1]]:
@@ -44,27 +42,23 @@
 // IR-NEXT:                     }
 // IR-NEXT:                 break %[[VALUE0]];
 // IR-NEXT:             }
-// IR-NEXT:         switch %[[VALUE4:[0-9]+]] widen<i32>(read<i16>(%[[VALUE_x]]))
+// IR-NEXT:         switch %[[VALUE2:[0-9]+]] widen<i32>(read<i16>(%[[VALUE_x]]))
 // IR-NEXT:             {
-// IR-NEXT:                 case %[[VALUE4]] const<i32>(2):
-// IR-NEXT:                     do %[[VALUE5:[0-9]+]]
+// IR-NEXT:                 case %[[VALUE2]] const<i32>(2):
+// IR-NEXT:                     do %[[VALUE3:[0-9]+]]
 // IR-NEXT:                         {
-// IR-NEXT:                             let %[[VALUE6:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x]]);
-// IR-NEXT:                             let %[[VALUE7:[0-9]+]]: i16 [synthetic] = truncate<i16>(sub<i32>(widen<i32>(read<i16>(%[[VALUE6]])), const<i32>(1)));
-// IR-NEXT:                             write<i16>(%[[VALUE_x]], read<i16>(%[[VALUE7]]));
-// IR-NEXT:                             case %[[VALUE4]] const<i32>(5):
-// IR-NEXT:                                 let %[[VALUE8:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x]]);
-// IR-NEXT:                                 let %[[VALUE9:[0-9]+]]: i16 [synthetic] = truncate<i16>(sub<i32>(widen<i32>(read<i16>(%[[VALUE8]])), const<i32>(1)));
-// IR-NEXT:                                 write<i16>(%[[VALUE_x]], read<i16>(%[[VALUE9]]));
+// IR-NEXT:                             update<i16, result=new>(%[[VALUE_x]], truncate<i16>(sub<i32>(widen<i32>(old<i16>), const<i32>(1))));
+// IR-NEXT:                             case %[[VALUE2]] const<i32>(5):
+// IR-NEXT:                                 update<i16, result=new>(%[[VALUE_x]], truncate<i16>(sub<i32>(widen<i32>(old<i16>), const<i32>(1))));
 // IR-NEXT:                         }
 // IR-NEXT:                     while ne<i16>(read<i16>(%[[VALUE_x]]), const<i16>(0));
-// IR-NEXT:                 default %[[VALUE4]]:
-// IR-NEXT:                     switch %[[VALUE10:[0-9]+]] widen<i32>(read<i16>(%[[VALUE_x]]))
+// IR-NEXT:                 default %[[VALUE2]]:
+// IR-NEXT:                     switch %[[VALUE4:[0-9]+]] widen<i32>(read<i16>(%[[VALUE_x]]))
 // IR-NEXT:                         {
-// IR-NEXT:                             case %[[VALUE10]] const<i32>(2):
-// IR-NEXT:                                 break %[[VALUE10]];
-// IR-NEXT:                             default %[[VALUE10]]:
-// IR-NEXT:                                 break %[[VALUE10]];
+// IR-NEXT:                             case %[[VALUE4]] const<i32>(2):
+// IR-NEXT:                                 break %[[VALUE4]];
+// IR-NEXT:                             default %[[VALUE4]]:
+// IR-NEXT:                                 break %[[VALUE4]];
 // IR-NEXT:                         }
 // IR-NEXT:             }
 // IR-NEXT:         return widen<i32>(read<i16>(%[[VALUE_x]]));
@@ -84,47 +78,37 @@
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_loops:[0-9]+]] @loops(%[[VALUE_x_3:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x_3]]), const<i32>(0))
-// IR-NEXT:             let %[[VALUE11:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_3]]);
-// IR-NEXT:             let %[[VALUE12:[0-9]+]]: i32 [synthetic] = sub<i32>(read<i32>(%[[VALUE11]]), const<i32>(1));
-// IR-NEXT:             write<i32>(%[[VALUE_x_3]], read<i32>(%[[VALUE12]]));
+// IR-NEXT:             update<i32, result=new>(%[[VALUE_x_3]], sub<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:         else
 // IR-NEXT:             {
-// IR-NEXT:                 let %[[VALUE13:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_3]]);
-// IR-NEXT:                 let %[[VALUE14:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE13]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_x_3]], read<i32>(%[[VALUE14]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_x_3]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:             }
-// IR-NEXT:         while %[[VALUE15:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x_3]]), const<i32>(0))
+// IR-NEXT:         while %[[VALUE5:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x_3]]), const<i32>(0))
 // IR-NEXT:             {
 // IR-NEXT:                 if eq<i32>(read<i32>(%[[VALUE_x_3]]), const<i32>(2))
-// IR-NEXT:                     break %[[VALUE15]];
-// IR-NEXT:                 let %[[VALUE16:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_3]]);
-// IR-NEXT:                 let %[[VALUE17:[0-9]+]]: i32 [synthetic] = sub<i32>(read<i32>(%[[VALUE16]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_x_3]], read<i32>(%[[VALUE17]]));
-// IR-NEXT:                 continue %[[VALUE15]];
+// IR-NEXT:                     break %[[VALUE5]];
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_x_3]], sub<i32>(old<i32>, const<i32>(1)));
+// IR-NEXT:                 continue %[[VALUE5]];
 // IR-NEXT:             }
-// IR-NEXT:         do %[[VALUE18:[0-9]+]]
-// IR-NEXT:             let %[[VALUE19:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_3]]);
-// IR-NEXT:             let %[[VALUE20:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE19]]), const<i32>(1));
-// IR-NEXT:             write<i32>(%[[VALUE_x_3]], read<i32>(%[[VALUE20]]));
+// IR-NEXT:         do %[[VALUE6:[0-9]+]]
+// IR-NEXT:             update<i32, result=new>(%[[VALUE_x_3]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:         while lt<i32>(read<i32>(%[[VALUE_x_3]]), const<i32>(3));
-// IR-NEXT:         for %[[VALUE21:[0-9]+]]
+// IR-NEXT:         for %[[VALUE7:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:                 let %[[VALUE_j:[0-9]+]] j: i32 [storage=automatic] = const<i32>(2);
 // IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_j]]))
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE22:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// IR-NEXT:                 let %[[VALUE23:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE22]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE23]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
 // IR-NEXT:                 {
 // IR-NEXT:                     if ne<i32>(read<i32>(%[[VALUE_x_3]]), const<i32>(0))
-// IR-NEXT:                         continue %[[VALUE21]];
-// IR-NEXT:                     break %[[VALUE21]];
+// IR-NEXT:                         continue %[[VALUE7]];
+// IR-NEXT:                     break %[[VALUE7]];
 // IR-NEXT:                 }
-// IR-NEXT:         for %[[VALUE24:[0-9]+]]
+// IR-NEXT:         for %[[VALUE8:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:             condition: omitted
 // IR-NEXT:             increment: omitted

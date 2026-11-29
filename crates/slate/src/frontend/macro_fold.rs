@@ -210,19 +210,7 @@ struct Effects {
 impl Visitor for Effects {
     fn statement(&mut self, statement: &Statement) {
         match statement {
-            Statement::Write { place, .. } => match place.kind {
-                PlaceKind::Binding(binding) => {
-                    self.writes.insert(binding);
-                }
-                PlaceKind::Deref(_)
-                | PlaceKind::CompoundLiteral { .. }
-                | PlaceKind::Temporary { .. }
-                | PlaceKind::ComplexPart { .. }
-                | PlaceKind::Field { .. }
-                | PlaceKind::Index { .. }
-                | PlaceKind::Lane { .. }
-                | PlaceKind::Swizzle { .. } => self.memory_write = true,
-            },
+            Statement::Write { place, .. } => self.write(place),
             Statement::Temporary { id, .. } => {
                 self.declared.insert(*id);
             }
@@ -263,6 +251,11 @@ impl Visitor for Effects {
 
     fn value_kind(&mut self, kind: &ValueKind) {
         match kind {
+            ValueKind::Update {
+                place,
+                ordering: None,
+                ..
+            } => self.write(place),
             ValueKind::Read {
                 ordering: Some(_), ..
             }
@@ -310,6 +303,22 @@ impl Visitor for Effects {
 }
 
 impl Effects {
+    fn write(&mut self, place: &Place) {
+        match place.kind {
+            PlaceKind::Binding(binding) => {
+                self.writes.insert(binding);
+            }
+            PlaceKind::Deref(_)
+            | PlaceKind::CompoundLiteral { .. }
+            | PlaceKind::Temporary { .. }
+            | PlaceKind::ComplexPart { .. }
+            | PlaceKind::Field { .. }
+            | PlaceKind::Index { .. }
+            | PlaceKind::Lane { .. }
+            | PlaceKind::Swizzle { .. } => self.memory_write = true,
+        }
+    }
+
     fn of_statements(statements: &[Span<Statement>]) -> Self {
         let mut effects = Self::default();
         let mut copy = statements.to_vec();

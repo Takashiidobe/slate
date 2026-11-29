@@ -52,7 +52,8 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_dy_2:[0-9]+]] dy: volatile i64 [storage=automatic] = widen<i64, reason=assign>(const<i32>(63));
 // DEFAULT-NEXT:         let %[[VALUE_dx_2:[0-9]+]] dx: volatile i64 [storage=automatic] = widen<i64, reason=assign>(neg<i32, overflow=ub>(const<i32>(77)));
-// DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i64, i64) -> i32>(%[[VALUE_lisp_atan2]], read<i64, volatile>(%[[VALUE_dy_2]]), read<i64, volatile>(%[[VALUE_dx_2]])), const<i32>(0))
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i64 [synthetic] = read<i64, volatile>(%[[VALUE_dx_2]]);
+// DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i64, i64) -> i32>(%[[VALUE_lisp_atan2]], read<i64, volatile>(%[[VALUE_dy_2]]), read<i64>(%[[VALUE0]])), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

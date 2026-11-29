@@ -106,15 +106,14 @@ int main(void) {
 // CHECK-NEXT:     unsafe { [[T_6]].add(2).write_unaligned([[T_3]][0]) };
 // CHECK-NEXT:     unsafe { [[T_6]].add(1).write_unaligned([[T_3]][1]) };
 // CHECK-NEXT:     unsafe { [[T_6]].add(0).write_unaligned([[T_3]][2]) };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = 0;
 // CHECK-NEXT:     let [[T_7:__t[0-9]+]] = ({
 // CHECK-NEXT:         let [[T_8:__t[0-9]+]] = (core::ptr::addr_of!((*p).value) as *const core::simd::Simd<i32, 4>)
 // CHECK-NEXT:             as *const i32;
-// CHECK-NEXT:         unsafe { [[T_8]].add([2, 1, 0][[[V_0]] as usize]).read_unaligned() }
+// CHECK-NEXT:         unsafe { [[T_8]].add([2, 1, 0][0]).read_unaligned() }
 // CHECK-NEXT:     }) + 10;
 // CHECK-NEXT:     let [[T_9:__t[0-9]+]] = (core::ptr::addr_of_mut!((*p).value) as *mut core::simd::Simd<i32, 4>)
 // CHECK-NEXT:         as *mut i32;
-// CHECK-NEXT:     unsafe { [[T_9]].add([2, 1, 0][[[V_0]] as usize]).write_unaligned([[T_7]]) };
+// CHECK-NEXT:     unsafe { [[T_9]].add([2, 1, 0][0]).write_unaligned([[T_7]]) };
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn update_packed(p: *mut packed) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i32, 2> = unsafe {

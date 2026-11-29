@@ -126,9 +126,7 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i]]), const<i32>(16))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i]]);
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -139,17 +137,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i16, 8>>(%[[VALUE_s1]], add<vector<i16, 8>, elementwise=true, overflow=wrap>(vector_splat<vector<i16, 8>, reason=usual_arith>(truncate<i16, reason=usual_arith, fits=unknown>(widen<i32, reason=promotion>(call<i16, signature=fn(unprototyped) -> i16>(%[[VALUE_vsrt]])))), read<vector<i16, 8>>(%[[VALUE_s0]])));
-// DEFAULT-NEXT:         do %[[VALUE4:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_2:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_2]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_2]]), const<i32>(8))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_2]]);
-// DEFAULT-NEXT:                         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_2]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -160,17 +156,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i16, 8>>(%[[VALUE_s1]], add<vector<i16, 8>, elementwise=true, overflow=wrap>(vector_splat<vector<i16, 8>, reason=usual_arith>(truncate<i16, reason=usual_arith, fits=unknown>(widen<i32, reason=promotion>(call<i8, signature=fn(unprototyped) -> i8>(%[[VALUE_vchr]])))), read<vector<i16, 8>>(%[[VALUE_s0]])));
-// DEFAULT-NEXT:         do %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_3:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE9:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_3]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_3]]), const<i32>(8))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE10:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_3]]);
-// DEFAULT-NEXT:                         let %[[VALUE11:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE10]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_3]], read<i32>(%[[VALUE11]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_3]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -181,17 +175,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i32, 4>>(%[[VALUE_i1]], mul<vector<i32, 4>, elementwise=true, overflow=wrap>(vector_splat<vector<i32, 4>, reason=usual_arith>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_vint]])), read<vector<i32, 4>>(%[[VALUE_i0]])));
-// DEFAULT-NEXT:         do %[[VALUE12:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_4:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE13:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_4]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_4]]), const<i32>(4))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE14:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_4]]);
-// DEFAULT-NEXT:                         let %[[VALUE15:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE14]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_4]], read<i32>(%[[VALUE15]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_4]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -202,17 +194,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i32, 4>>(%[[VALUE_i1]], mul<vector<i32, 4>, elementwise=true, overflow=wrap>(vector_splat<vector<i32, 4>, reason=usual_arith>(widen<i32, reason=promotion>(call<i16, signature=fn(unprototyped) -> i16>(%[[VALUE_vsrt]]))), read<vector<i32, 4>>(%[[VALUE_i0]])));
-// DEFAULT-NEXT:         do %[[VALUE16:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE8:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_5:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE17:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE9:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_5]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_5]]), const<i32>(4))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_5]]);
-// DEFAULT-NEXT:                         let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE18]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_5]], read<i32>(%[[VALUE19]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_5]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -223,17 +213,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i32, 4>>(%[[VALUE_i1]], mul<vector<i32, 4>, elementwise=true, overflow=wrap>(vector_splat<vector<i32, 4>, reason=usual_arith>(widen<i32, reason=promotion>(call<i8, signature=fn(unprototyped) -> i8>(%[[VALUE_vchr]]))), read<vector<i32, 4>>(%[[VALUE_i0]])));
-// DEFAULT-NEXT:         do %[[VALUE20:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE10:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_6:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE21:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE11:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_6]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_6]]), const<i32>(4))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE22:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_6]]);
-// DEFAULT-NEXT:                         let %[[VALUE23:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE22]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_6]], read<i32>(%[[VALUE23]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_6]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -244,17 +232,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i64, 2>>(%[[VALUE_l1]], mul<vector<i64, 2>, elementwise=true, overflow=wrap>(vector_splat<vector<i64, 2>, reason=usual_arith>(call<i64, signature=fn(unprototyped) -> i64>(%[[VALUE_vlng]])), read<vector<i64, 2>>(%[[VALUE_l0]])));
-// DEFAULT-NEXT:         do %[[VALUE24:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE12:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_7:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE25:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE13:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_7]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_7]]), const<i32>(2))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE26:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_7]]);
-// DEFAULT-NEXT:                         let %[[VALUE27:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE26]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_7]], read<i32>(%[[VALUE27]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_7]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -265,17 +251,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i64, 2>>(%[[VALUE_l1]], mul<vector<i64, 2>, elementwise=true, overflow=wrap>(vector_splat<vector<i64, 2>, reason=usual_arith>(widen<i64, reason=usual_arith>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_vint]]))), read<vector<i64, 2>>(%[[VALUE_l0]])));
-// DEFAULT-NEXT:         do %[[VALUE28:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE14:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_8:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE29:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE15:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_8]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_8]]), const<i32>(2))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE30:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_8]]);
-// DEFAULT-NEXT:                         let %[[VALUE31:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE30]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_8]], read<i32>(%[[VALUE31]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_8]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -286,17 +270,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i64, 2>>(%[[VALUE_l1]], mul<vector<i64, 2>, elementwise=true, overflow=wrap>(vector_splat<vector<i64, 2>, reason=usual_arith>(widen<i64, reason=usual_arith>(widen<i32, reason=promotion>(call<i16, signature=fn(unprototyped) -> i16>(%[[VALUE_vsrt]])))), read<vector<i64, 2>>(%[[VALUE_l0]])));
-// DEFAULT-NEXT:         do %[[VALUE32:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE16:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_9:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE33:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE17:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_9]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_9]]), const<i32>(2))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE34:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_9]]);
-// DEFAULT-NEXT:                         let %[[VALUE35:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE34]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_9]], read<i32>(%[[VALUE35]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_9]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
@@ -307,17 +289,15 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         write<vector<i64, 2>>(%[[VALUE_l1]], mul<vector<i64, 2>, elementwise=true, overflow=wrap>(vector_splat<vector<i64, 2>, reason=usual_arith>(widen<i64, reason=usual_arith>(widen<i32, reason=promotion>(call<i8, signature=fn(unprototyped) -> i8>(%[[VALUE_vchr]])))), read<vector<i64, 2>>(%[[VALUE_l0]])));
-// DEFAULT-NEXT:         do %[[VALUE36:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE18:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___i_10:[0-9]+]] __i: i32 [storage=automatic];
-// DEFAULT-NEXT:                 for %[[VALUE37:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE19:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_10]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE___i_10]]), const<i32>(2))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE38:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE___i_10]]);
-// DEFAULT-NEXT:                         let %[[VALUE39:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE38]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE___i_10]], read<i32>(%[[VALUE39]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE___i_10]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:

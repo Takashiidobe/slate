@@ -115,20 +115,16 @@ int foo (S1 *x, float y)
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:                 condition: lt<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_j]])), read<u32>(field2(deref(read<ptr<@type[[TYPE1]]>>(%[[VALUE_x]])))))
 // DEFAULT-NEXT:                 increment: {
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                     yield void;
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:                 body:
-// DEFAULT-NEXT:                     for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:                     for %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:                         init:
 // DEFAULT-NEXT:                             write<i32>(%[[VALUE_k]], const<i32>(0));
 // DEFAULT-NEXT:                         condition: lt<i32>(read<i32>(%[[VALUE_k]]), const<i32>(3))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_k]]);
-// DEFAULT-NEXT:                             let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_k]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_k]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:

@@ -66,10 +66,7 @@ float cast_value(unsigned x) { return (float)x; }
 // IR-WARN-NEXT:         write<ptr<i32>>(deref(pointer_cast<ptr<ptr<i32>>, reason=explicit>(addr_of<ptr<ptr<void>>>(deref(read<ptr<ptr<void>>>(%[[VALUE_p_2]]))))), read<ptr<i32>>(%[[VALUE_next]]));
 // IR-WARN-NEXT:     }
 // IR-WARN-NEXT:     fn %[[VALUE_add_byte:[0-9]+]] @add_byte(%[[VALUE_p_3:[0-9]+]] p: ptr<u32>) -> void [linkage=external] [fallthrough=ret_void] {
-// IR-WARN-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<u8> [synthetic] = pointer_cast<ptr<u8>, reason=explicit>(addr_of<ptr<u32>>(deref(read<ptr<u32>>(%[[VALUE_p_3]]))));
-// IR-WARN-NEXT:         let %[[VALUE4:[0-9]+]]: u8 [synthetic] = read<u8>(deref(read<ptr<u8>>(%[[VALUE3]])));
-// IR-WARN-NEXT:         let %[[VALUE5:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE4]]))), const<i32>(1))));
-// IR-WARN-NEXT:         write<u8>(deref(read<ptr<u8>>(%[[VALUE3]])), read<u8>(%[[VALUE5]]));
+// IR-WARN-NEXT:         update<u8, result=new>(deref(pointer_cast<ptr<u8>, reason=explicit>(addr_of<ptr<u32>>(deref(read<ptr<u32>>(%[[VALUE_p_3]]))))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(1)))));
 // IR-WARN-NEXT:     }
 // IR-WARN-NEXT:     fn %[[VALUE_address:[0-9]+]] @address(%[[VALUE_p_4:[0-9]+]] p: ptr<ptr<void>>) -> ptr<ptr<i32>> [linkage=external] [fallthrough=ub_if_used] {
 // IR-WARN-NEXT:         return addr_of<ptr<ptr<i32>>>(deref(pointer_cast<ptr<ptr<i32>>, reason=explicit>(addr_of<ptr<ptr<void>>>(deref(read<ptr<ptr<void>>>(%[[VALUE_p_4]]))))));

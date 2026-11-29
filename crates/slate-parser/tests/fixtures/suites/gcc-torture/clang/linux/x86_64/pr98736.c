@@ -50,21 +50,17 @@ int  main() {
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_c]], truncate<i8, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:             condition: le<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(5))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE1]])), const<i32>(1)));
-// DEFAULT-NEXT:                 write<i8>(%[[VALUE_c]], read<i8>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i8, result=new>(%[[VALUE_c]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:                     for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                         init:
 // DEFAULT-NEXT:                             write<i8>(%[[VALUE_b]], truncate<i8, reason=assign, fits=always>(const<i32>(2)));
 // DEFAULT-NEXT:                         condition: ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_b]])), const<i32>(0))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE4:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                             let %[[VALUE5:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE4]])), const<i32>(1)));
-// DEFAULT-NEXT:                             write<i8>(%[[VALUE_b]], read<i8>(%[[VALUE5]]));
+// DEFAULT-NEXT:                             update<i8, result=new>(%[[VALUE_b]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:

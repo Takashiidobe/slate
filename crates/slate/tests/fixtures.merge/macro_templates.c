@@ -436,9 +436,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! BUMP {
 // CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         let __v: *mut state = $s;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__v).count += 1;
+// CHECK-NEXT:             (*$s).count += 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

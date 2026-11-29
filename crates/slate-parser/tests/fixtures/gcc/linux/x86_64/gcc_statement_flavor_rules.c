@@ -104,9 +104,7 @@ int outer(int x) {
 // VALID-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_x]])
 // VALID-NEXT:             {
 // VALID-NEXT:                 case %[[VALUE1]] const<i32>(1):
-// VALID-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// VALID-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// VALID-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// VALID-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // VALID-NEXT:                 ;
 // VALID-NEXT:                 default %[[VALUE1]]:
 // VALID-NEXT:                     break %[[VALUE1]];
@@ -147,9 +145,7 @@ int outer(int x) {
 // RETURN-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_x]])
 // RETURN-NEXT:             {
 // RETURN-NEXT:                 case %[[VALUE1]] const<i32>(1):
-// RETURN-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// RETURN-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// RETURN-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// RETURN-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // RETURN-NEXT:                 ;
 // RETURN-NEXT:                 default %[[VALUE1]]:
 // RETURN-NEXT:                     break %[[VALUE1]];
@@ -199,9 +195,7 @@ int outer(int x) {
 // FALLTHROUGH-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_x]])
 // FALLTHROUGH-NEXT:             {
 // FALLTHROUGH-NEXT:                 case %[[VALUE1]] const<i32>(1):
-// FALLTHROUGH-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// FALLTHROUGH-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// FALLTHROUGH-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// FALLTHROUGH-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // FALLTHROUGH-NEXT:                 ;
 // FALLTHROUGH-NEXT:                 default %[[VALUE1]]:
 // FALLTHROUGH-NEXT:                     break %[[VALUE1]];
@@ -213,14 +207,12 @@ int outer(int x) {
 // FALLTHROUGH-NEXT:         return read<i32>(%[[VALUE_x]]);
 // FALLTHROUGH-NEXT:     }
 // FALLTHROUGH-NEXT:     fn %[[VALUE_misplaced:[0-9]+]] @misplaced(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// FALLTHROUGH-NEXT:         switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_x_2]])
+// FALLTHROUGH-NEXT:         switch %[[VALUE2:[0-9]+]] read<i32>(%[[VALUE_x_2]])
 // FALLTHROUGH-NEXT:             {
-// FALLTHROUGH-NEXT:                 case %[[VALUE4]] const<i32>(1):
-// FALLTHROUGH-NEXT:                     let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// FALLTHROUGH-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// FALLTHROUGH-NEXT:                     write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE6]]));
-// FALLTHROUGH-NEXT:                 default %[[VALUE4]]:
-// FALLTHROUGH-NEXT:                     break %[[VALUE4]];
+// FALLTHROUGH-NEXT:                 case %[[VALUE2]] const<i32>(1):
+// FALLTHROUGH-NEXT:                     update<i32, result=new>(%[[VALUE_x_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// FALLTHROUGH-NEXT:                 default %[[VALUE2]]:
+// FALLTHROUGH-NEXT:                     break %[[VALUE2]];
 // FALLTHROUGH-NEXT:             }
 // FALLTHROUGH-NEXT:         return read<i32>(%[[VALUE_x_2]]);
 // FALLTHROUGH-NEXT:     }
@@ -254,9 +246,7 @@ int outer(int x) {
 // NESTED-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_x]])
 // NESTED-NEXT:             {
 // NESTED-NEXT:                 case %[[VALUE1]] const<i32>(1):
-// NESTED-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// NESTED-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// NESTED-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// NESTED-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // NESTED-NEXT:                 ;
 // NESTED-NEXT:                 default %[[VALUE1]]:
 // NESTED-NEXT:                     break %[[VALUE1]];

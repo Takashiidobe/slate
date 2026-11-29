@@ -133,9 +133,7 @@ void func3 () [[]] { }
 // DEFAULT-NEXT:                 let %[[VALUE_zz:[0-9]+]] zz: i32 [storage=automatic] = const<i32>(1);
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_zz]]), const<i32>(10))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_zz]]);
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_zz]], read<i32>(%[[VALUE9]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_zz]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

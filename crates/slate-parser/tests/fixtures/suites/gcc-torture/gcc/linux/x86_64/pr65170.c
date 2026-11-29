@@ -53,12 +53,8 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_b:[0-9]+]] b: u128 [c="V"], %[[VALUE_c:[0-9]+]] c: u128 [c="V"]) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(V, V)"] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: u128 [storage=automatic] [c="V"];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_b]]) [c="V"] [c="V"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u128 [synthetic] = and<u128>(read<u128>(%[[VALUE0]]) [c="V"], widen<u128, reason=usual_arith>(reinterpret<u64, reason=explicit, fits=unknown>(widen<i64, reason=explicit>(neg<i32, overflow=ub>(const<i32>(1)))) [c="H"]) [c="V"]) [c="V"] [c="V"];
-// DEFAULT-NEXT:         write<u128>(%[[VALUE_b]], read<u128>(%[[VALUE1]]) [c="V"]) [c="V"] [c="V"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_c]]) [c="V"] [c="V"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u128 [synthetic] = and<u128>(read<u128>(%[[VALUE2]]) [c="V"], widen<u128, reason=usual_arith>(reinterpret<u64, reason=explicit, fits=unknown>(widen<i64, reason=explicit>(neg<i32, overflow=ub>(const<i32>(1)))) [c="H"]) [c="V"]) [c="V"] [c="V"];
-// DEFAULT-NEXT:         write<u128>(%[[VALUE_c]], read<u128>(%[[VALUE3]]) [c="V"]) [c="V"] [c="V"];
+// DEFAULT-NEXT:         update<u128, result=new>(%[[VALUE_b]], and<u128>(old<u128> [c="V"], widen<u128, reason=usual_arith>(reinterpret<u64, reason=explicit, fits=unknown>(widen<i64, reason=explicit>(neg<i32, overflow=ub>(const<i32>(1)))) [c="H"]) [c="V"]) [c="V"]) [c="V"];
+// DEFAULT-NEXT:         update<u128, result=new>(%[[VALUE_c]], and<u128>(old<u128> [c="V"], widen<u128, reason=usual_arith>(reinterpret<u64, reason=explicit, fits=unknown>(widen<i64, reason=explicit>(neg<i32, overflow=ub>(const<i32>(1)))) [c="H"]) [c="V"]) [c="V"]) [c="V"];
 // DEFAULT-NEXT:         write<u128>(%[[VALUE_a]], mul<u128, overflow=wrap>(read<u128>(%[[VALUE_b]]) [c="V"], read<u128>(%[[VALUE_c]]) [c="V"]) [c="V"]) [c="V"];
 // DEFAULT-NEXT:         if ne<u128>(read<u128>(%[[VALUE_a]]) [c="V"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(const<i32>(1))) [c="V"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);

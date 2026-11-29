@@ -72,9 +72,9 @@ int main(void) {
 // CHECK-NEXT:   libc_spellings.c: [] 1 compiled
 // CHECK-NEXT:   units/libc_spellings_address.c: [] 1 compiled
 // CHECK-NEXT: total: 12 compiles across 6 targets
-// CHECK-NEXT: unit libc_spellings: 13 items, 7 gated, 2 duplicated functions
-// CHECK-NEXT:   duplicated fn:graph_at: 2 variants
+// CHECK-NEXT: unit libc_spellings: 13 items, 6 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:hand_written: 3 variants
+// CHECK-NEXT:   spliced fn:graph_at: 3 variants
 // CHECK-NEXT:   spliced fn:classify: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit libc_spellings_address: 36 items, 34 gated, 2 duplicated functions
@@ -83,7 +83,7 @@ int main(void) {
 // CHECK-NEXT:   spliced fn:count_digits: 6 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
-// CHECK-NEXT: signatures: 6 shared symbols, 0 mismatches
+// CHECK-NEXT: signatures: 7 shared symbols, 0 mismatches
 // CHECK-NEXT: exit: 0
 // CHECK-NEXT: file libc_spellings_address.rs
 // CHECK-NEXT: #[cfg(any(target_os = "macos", target_os = "freebsd"))]
@@ -406,31 +406,14 @@ int main(void) {
 // CHECK-NEXT:     [[V_0]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = *position;
-// CHECK-NEXT:     *position = [[V_0]] + 1;
-// CHECK-NEXT:     ((unsafe { slate_support::isgraph(*text.offset([[V_0]] as isize) as i32) }) != 0) as i32
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: unsafe extern "C" {
+// CHECK-NEXT:     fn __ctype_b_loc() -> *mut *const u16;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "musl")]
 // CHECK-NEXT: fn __isspace(_c: i32) -> i32 {
 // CHECK-NEXT:     (_c == 32 || (_c as u32).wrapping_sub(9) < 5) as i32
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "musl")]
-// CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = if false {
-// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = *position;
-// CHECK-NEXT:         *position = [[V_1]] + 1;
-// CHECK-NEXT:         unsafe { slate_support::isgraph(*text.offset([[V_1]] as isize) as i32) }
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: i32 = *position;
-// CHECK-NEXT:         *position = [[V_2]] + 1;
-// CHECK-NEXT:         ((unsafe { (*text.offset([[V_2]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
-// CHECK-NEXT:             as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     ([[V_0]] != 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "musl")]
@@ -488,7 +471,7 @@ int main(void) {
 // CHECK-NEXT:         *location = 7;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let before: i32 = unsafe { *slate_support::errno_location() };
-// CHECK-NEXT:     let [[V_1]]: *mut i32 = unsafe { slate_support::errno_location() };
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i32 = unsafe { slate_support::errno_location() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *[[V_1]] += 1;
 // CHECK-NEXT:     }
@@ -625,6 +608,42 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     bits |= if (unsafe { slate_support::isxdigit(c) }) != 0 { 2048 } else { 0 };
 // CHECK-NEXT:     bits
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
+// CHECK-NEXT:     #[cfg(target_env = "musl")]
+// CHECK-NEXT:     let [[V_0]]: i32 = if false {
+// CHECK-NEXT:         let [[V_1]]: i32 = *position;
+// CHECK-NEXT:         *position = [[V_1]] + 1;
+// CHECK-NEXT:         unsafe { slate_support::isgraph(*text.offset([[V_1]] as isize) as i32) }
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:         *position = [[V_2]] + 1;
+// CHECK-NEXT:         ((unsafe { (*text.offset([[V_2]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
+// CHECK-NEXT:             as i32
+// CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(target_env = "musl")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         ([[V_0]] != 0) as i32
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: *const u16 = unsafe { *__ctype_b_loc() };
+// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
+// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         *position = [[V_4]] + 1;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         ((unsafe { *[[V_3]].offset((*text.offset([[V_4]] as isize) as i32) as isize) as i32 })
+// CHECK-NEXT:             & 32768 != 0) as i32
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(not(target_os = "linux"))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         ((unsafe { slate_support::isgraph(*text.offset([[V_4]] as isize) as i32) }) != 0)
+// CHECK-NEXT:             as i32
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {

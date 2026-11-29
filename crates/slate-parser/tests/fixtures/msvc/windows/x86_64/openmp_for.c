@@ -191,9 +191,7 @@ void chunk_capture(int chunk, int *out) {
 // DEFAULT-NEXT:                                 write<i32>(%[[VALUE_j]], sub<i32>(read<i32>(%[[VALUE_m]]), const<i32>(1)));
 // DEFAULT-NEXT:                             condition: ge<i32>(read<i32>(%[[VALUE_j]]), const<i32>(0))
 // DEFAULT-NEXT:                             increment: {
-// DEFAULT-NEXT:                                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                                 let %[[VALUE11:[0-9]+]]: i32 [synthetic] = sub<i32>(read<i32>(%[[VALUE10]]), const<i32>(1));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE11]]));
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_j]], sub<i32>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                 yield void;
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                             body:
@@ -207,7 +205,7 @@ void chunk_capture(int chunk, int *out) {
 // DEFAULT-NEXT:             shared: %[[VALUE_n_2]], %[[VALUE_grid]]
 // DEFAULT-NEXT:             firstprivate %[[VALUE_m]]: %[[VALUE_m_2:[0-9]+]] m: i32 [storage=automatic]
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 omp_for %[[VALUE12:[0-9]+]]
+// DEFAULT-NEXT:                 omp_for %[[VALUE10:[0-9]+]]
 // DEFAULT-NEXT:                     loop %[[VALUE_i_11:[0-9]+]] i: i32 [storage=automatic]
 // DEFAULT-NEXT:                         lower: const<i32>(0)
 // DEFAULT-NEXT:                         condition: lt read<i32>(%[[VALUE_n_2]])
@@ -221,27 +219,22 @@ void chunk_capture(int chunk, int *out) {
 // DEFAULT-NEXT:         omp_parallel
 // DEFAULT-NEXT:             shared: %[[VALUE_n_3]], %[[VALUE_j_2]], %[[VALUE_out_2]]
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 omp_for %[[VALUE13:[0-9]+]]
+// DEFAULT-NEXT:                 omp_for %[[VALUE11:[0-9]+]]
 // DEFAULT-NEXT:                     loop %[[VALUE_i_13:[0-9]+]] i: i32 [storage=automatic]
 // DEFAULT-NEXT:                         lower: const<i32>(0)
 // DEFAULT-NEXT:                         condition: lt read<i32>(%[[VALUE_n_3]])
 // DEFAULT-NEXT:                         step: add const<i32>(1)
 // DEFAULT-NEXT:                     body:
-// DEFAULT-NEXT:                         for %[[VALUE14:[0-9]+]]
+// DEFAULT-NEXT:                         for %[[VALUE12:[0-9]+]]
 // DEFAULT-NEXT:                             init:
 // DEFAULT-NEXT:                                 write<i32>(%[[VALUE_j_2]], const<i32>(0));
 // DEFAULT-NEXT:                             condition: lt<i32>(read<i32>(%[[VALUE_j_2]]), read<i32>(%[[VALUE_n_3]]))
 // DEFAULT-NEXT:                             increment: {
-// DEFAULT-NEXT:                                 let %[[VALUE15:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j_2]]);
-// DEFAULT-NEXT:                                 let %[[VALUE16:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE15]]), const<i32>(1));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_j_2]], read<i32>(%[[VALUE16]]));
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_j_2]], add<i32>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                 yield void;
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                             body:
-// DEFAULT-NEXT:                                 let %[[VALUE17:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false>(read<ptr<i32>>(%[[VALUE_out_2]]), read<i32>(%[[VALUE_i_13]]));
-// DEFAULT-NEXT:                                 let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%[[VALUE17]])));
-// DEFAULT-NEXT:                                 let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE18]]), read<i32>(%[[VALUE_j_2]]));
-// DEFAULT-NEXT:                                 write<i32>(deref(read<ptr<i32>>(%[[VALUE17]])), read<i32>(%[[VALUE19]]));
+// DEFAULT-NEXT:                                 update<i32, result=new>(deref(ptr_offset<ptr<i32>, subtract=false>(read<ptr<i32>>(%[[VALUE_out_2]]), read<i32>(%[[VALUE_i_13]]))), add<i32>(old<i32>, read<i32>(%[[VALUE_j_2]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_chunk_capture:[0-9]+]] @chunk_capture(%[[VALUE_chunk:[0-9]+]] chunk: i32, %[[VALUE_out_3:[0-9]+]] out: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i_14:[0-9]+]] i: i32 [storage=automatic];
@@ -249,7 +242,7 @@ void chunk_capture(int chunk, int *out) {
 // DEFAULT-NEXT:             shared: %[[VALUE_chunk]], %[[VALUE_out_3]]
 // DEFAULT-NEXT:             firstprivate %[[VALUE_chunk]]: %[[VALUE_chunk_2:[0-9]+]] chunk: i32 [storage=automatic]
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 omp_for %[[VALUE20:[0-9]+]]
+// DEFAULT-NEXT:                 omp_for %[[VALUE13:[0-9]+]]
 // DEFAULT-NEXT:                     schedule: static, chunk reinterpret<i32>(read<i32>(%[[VALUE_chunk]]))
 // DEFAULT-NEXT:                     loop %[[VALUE_i_15:[0-9]+]] i: i32 [storage=automatic]
 // DEFAULT-NEXT:                         lower: const<i32>(0)

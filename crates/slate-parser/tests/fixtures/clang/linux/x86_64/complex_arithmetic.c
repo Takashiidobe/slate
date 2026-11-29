@@ -87,9 +87,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // DEFAULT-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// DEFAULT-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // DEFAULT-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -133,9 +131,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // BASIC-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // BASIC-NEXT:     }
 // BASIC-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// BASIC-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// BASIC-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// BASIC-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// BASIC-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // BASIC-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // BASIC-NEXT:     }
 // BASIC-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -179,9 +175,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // IMPROVED-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // IMPROVED-NEXT:     }
 // IMPROVED-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// IMPROVED-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// IMPROVED-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// IMPROVED-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// IMPROVED-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // IMPROVED-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // IMPROVED-NEXT:     }
 // IMPROVED-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -225,9 +219,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // IR-PROMOTED-NEXT:         return complex_convert<complex<f32>, reason=excess_precision, rounding=nearest_even, exceptions=ignore>(div<complex<f64>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(complex_convert<complex<f64>, reason=excess_precision>(read<complex<f32>>(%[[VALUE_a_3]])), complex_convert<complex<f64>, reason=excess_precision>(read<complex<f32>>(%[[VALUE_b_3]]))));
 // IR-PROMOTED-NEXT:     }
 // IR-PROMOTED-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// IR-PROMOTED-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// IR-PROMOTED-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// IR-PROMOTED-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// IR-PROMOTED-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // IR-PROMOTED-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // IR-PROMOTED-NEXT:     }
 // IR-PROMOTED-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -271,9 +263,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // LIMITED-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // LIMITED-NEXT:     }
 // LIMITED-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// LIMITED-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// LIMITED-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// LIMITED-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// LIMITED-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // LIMITED-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // LIMITED-NEXT:     }
 // LIMITED-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -317,9 +307,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // FORTRAN-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // FORTRAN-NEXT:     }
 // FORTRAN-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// FORTRAN-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// FORTRAN-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// FORTRAN-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// FORTRAN-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // FORTRAN-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // FORTRAN-NEXT:     }
 // FORTRAN-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -363,9 +351,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // FAST_MATH-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // FAST_MATH-NEXT:     }
 // FAST_MATH-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// FAST_MATH-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// FAST_MATH-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// FAST_MATH-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// FAST_MATH-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // FAST_MATH-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=basic>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // FAST_MATH-NEXT:     }
 // FAST_MATH-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -409,9 +395,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // OVERRIDE-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // OVERRIDE-NEXT:     }
 // OVERRIDE-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// OVERRIDE-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// OVERRIDE-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// OVERRIDE-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// OVERRIDE-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // OVERRIDE-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=improved>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // OVERRIDE-NEXT:     }
 // OVERRIDE-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {
@@ -455,9 +439,7 @@ double _Complex restored(double _Complex a, double _Complex b) {
 // RESET-NEXT:         return div<complex<f32>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f32>>(%[[VALUE_a_3]]), read<complex<f32>>(%[[VALUE_b_3]]));
 // RESET-NEXT:     }
 // RESET-NEXT:     fn %[[VALUE_divide_long:[0-9]+]] @divide_long(%[[VALUE_a_4:[0-9]+]] a: complex<f80>, %[[VALUE_b_4:[0-9]+]] b: complex<f80>) -> complex<f80> [linkage=external] [abi=sysv64(byval<align=16>, byval<align=16>) -> coerce<f80, f80>] [fallthrough=ub_if_used] {
-// RESET-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_a_4]]);
-// RESET-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_4]]));
-// RESET-NEXT:         write<complex<f80>>(%[[VALUE_a_4]], read<complex<f80>>(%[[VALUE1]]));
+// RESET-NEXT:         update<complex<f80>, result=new>(%[[VALUE_a_4]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_4]])));
 // RESET-NEXT:         return div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE_a_4]]), read<complex<f80>>(%[[VALUE_b_4]]));
 // RESET-NEXT:     }
 // RESET-NEXT:     fn %[[VALUE_restored:[0-9]+]] @restored(%[[VALUE_a_5:[0-9]+]] a: complex<f64>, %[[VALUE_b_5:[0-9]+]] b: complex<f64>) -> complex<f64> [linkage=external] [abi=sysv64(native_c, native_c) -> native_c] [fallthrough=ub_if_used] {

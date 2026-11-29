@@ -44,9 +44,7 @@ int         main() {
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_flag]]), const<i32>(0))
 // DEFAULT-NEXT:             write<i32>(%[[VALUE_x]], neg<i32, overflow=ub>(const<i32>(1)));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = and<i32>(read<i32>(%[[VALUE0]]), const<i32>(255));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x]], and<i32>(old<i32>, const<i32>(255)));
 // DEFAULT-NEXT:         if ne<i32>(and<i32>(read<i32>(%[[VALUE_x]]), not<i32>(const<i32>(255))), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

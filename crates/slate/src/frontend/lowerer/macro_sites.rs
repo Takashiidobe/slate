@@ -647,6 +647,7 @@ impl FunctionLowerer<'_, '_> {
         macro_templates::collapse_address_of_deref(&mut filled);
         macro_templates::erase_binding_names(&mut filled);
         super::statements::fold_compound_assignments(&mut filled);
+        super::statements::fold_compound_assignments(&mut separately);
         super::printf::clear_formats(&mut filled);
         super::printf::clear_formats(&mut separately);
         if filled != separately {

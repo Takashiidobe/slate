@@ -147,11 +147,11 @@ int main(void) {
 // CHECK-NEXT: fn verify_volatile(x: &[u8], y: &[u8], n: i32) -> i32 {
 // CHECK-NEXT:     let mut d: u16 = 0;
 // CHECK-NEXT:     for i in 0..n {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: u16 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(d)) };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::write_volatile(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(d),
-// CHECK-NEXT:                 (([[V_0]] as i32) | (x[i as usize] as i32) ^ (y[i as usize] as i32)) as u16,
+// CHECK-NEXT:                 ((core::ptr::read_volatile(core::ptr::addr_of!(d)) as i32)
+// CHECK-NEXT:                     | (x[i as usize] as i32) ^ (y[i as usize] as i32)) as u16,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }

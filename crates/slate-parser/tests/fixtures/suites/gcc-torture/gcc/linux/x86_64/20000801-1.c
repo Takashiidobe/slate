@@ -82,9 +82,7 @@ int main(void) {
 // DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE4]]), const<i32>(1));
 // DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_bp]], read<ptr<i8>>(%[[VALUE5]]));
 // DEFAULT-NEXT:                 write<i8>(deref(read<ptr<i8>>(%[[VALUE4]])), read<i8>(%[[VALUE_c]]));
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_bp]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE6]]), const<i32>(2));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_bp]], read<ptr<i8>>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<ptr<i8>, result=new>(%[[VALUE_bp]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(2)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

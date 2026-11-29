@@ -67,15 +67,9 @@ main (void)
 // DEFAULT-NEXT:     } [size=24, align=8, offsets=[0, 8, 16]];
 // DEFAULT-NEXT:     global %[[VALUE_exsrt1:[0-9]+]] exsrt1: @type[[TYPE_srt_dat_t]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_extern_test:[0-9]+]] @extern_test(%[[VALUE_arg1:[0-9]+]] arg1: @type[[TYPE_srt_dat_t]]) -> void [linkage=external] [abi=sysv64(native_c) -> void] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u8 [synthetic] = read<u8>(field0(field0(%[[VALUE_arg1]])));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE0]]))), const<i32>(1))));
-// DEFAULT-NEXT:         write<u8>(field0(field0(%[[VALUE_arg1]])), read<u8>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = read<u64>(field1(%[[VALUE_arg1]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE2]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:         write<u64>(field1(%[[VALUE_arg1]]), read<u64>(%[[VALUE3]]));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i16 [synthetic] = read<i16>(field2(%[[VALUE_arg1]]));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE4]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i16>(field2(%[[VALUE_arg1]]), read<i16>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<u8, result=new>(field0(field0(%[[VALUE_arg1]])), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(1)))));
+// DEFAULT-NEXT:         update<u64, result=new>(field1(%[[VALUE_arg1]]), add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
+// DEFAULT-NEXT:         update<i16, result=new>(field2(%[[VALUE_arg1]]), truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         call<void, signature=fn(@type[[TYPE_srt_dat_t]]) -> void, abi=sysv64(native_c) -> void>(%[[VALUE_extern_test]], copy<@type[[TYPE_srt_dat_t]], reason=arg>(read<@type[[TYPE_srt_dat_t]]>(%[[VALUE_exsrt1]])));

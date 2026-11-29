@@ -54,9 +54,7 @@ int main() {
 // DEFAULT-NEXT:                 write<u32>(%[[VALUE_a]], reinterpret<u32, reason=assign, fits=always>(const<i32>(7)) [c="uint32_t"]) [c="uint32_t"];
 // DEFAULT-NEXT:             condition: le<u32>(read<u32>(%[[VALUE_a]]) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="uint32_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_a]]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_a]], read<u32>(%[[VALUE2]]) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_a]], add<u32, overflow=wrap>(old<u32> [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="uint32_t"]) [c="uint32_t"]) [c="uint32_t"];
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

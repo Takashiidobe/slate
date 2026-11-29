@@ -67,12 +67,10 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 13> [storage=static] = code_units<array<i8, 13>>([37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
 // DEFAULT-NEXT:     fn %[[VALUE_bump:[0-9]+]] @bump(%[[VALUE_v:[0-9]+]] v: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_side_effect_calls]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_side_effect_calls]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_side_effect_calls]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_v]]);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_expect:[0-9]+]] @__builtin_expect(%[[VALUE2:[0-9]+]] <unnamed>: i64, %[[VALUE3:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_expect:[0-9]+]] @__builtin_expect(%[[VALUE0:[0-9]+]] <unnamed>: i64, %[[VALUE1:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_use_expect:[0-9]+]] @use_expect(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if ne<i64>(call<i64, signature=fn(i64, i64) -> i64>(%[[VALUE___builtin_expect]], widen<i64, reason=arg>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_bump]], read<i32>(%[[VALUE_x]]))), widen<i64, reason=arg>(const<i32>(1))), const<i64>(0))
 // DEFAULT-NEXT:             {
@@ -80,7 +78,7 @@ int main(void) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_expect_with_probability:[0-9]+]] @__builtin_expect_with_probability(%[[VALUE4:[0-9]+]] <unnamed>: i64, %[[VALUE5:[0-9]+]] <unnamed>: i64, %[[VALUE6:[0-9]+]] <unnamed>: f64) -> i64 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_expect_with_probability:[0-9]+]] @__builtin_expect_with_probability(%[[VALUE2:[0-9]+]] <unnamed>: i64, %[[VALUE3:[0-9]+]] <unnamed>: i64, %[[VALUE4:[0-9]+]] <unnamed>: f64) -> i64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_use_expect_with_probability:[0-9]+]] @use_expect_with_probability(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if ne<i64>(call<i64, signature=fn(i64, i64, f64) -> i64>(%[[VALUE___builtin_expect_with_probability]], widen<i64, reason=arg>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_bump]], read<i32>(%[[VALUE_x_2]]))), widen<i64, reason=arg>(const<i32>(1)), const<f64>(0.9)), const<i64>(0))
 // DEFAULT-NEXT:             {
@@ -88,7 +86,7 @@ int main(void) {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_unpredictable:[0-9]+]] @__builtin_unpredictable(%[[VALUE7:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_unpredictable:[0-9]+]] @__builtin_unpredictable(%[[VALUE5:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_use_unpredictable:[0-9]+]] @use_unpredictable(%[[VALUE_x_3:[0-9]+]] x: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         if ne<i64>(call<i64, signature=fn(i64) -> i64>(%[[VALUE___builtin_unpredictable]], from_bool<i64, reason=arg>(gt<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_bump]], read<i32>(%[[VALUE_x_3]])), const<i32>(0)))), const<i64>(0))
 // DEFAULT-NEXT:             {

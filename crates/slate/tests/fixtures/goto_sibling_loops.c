@@ -29,16 +29,16 @@ second:
 // CHECK-NEXT:     let mut sum: i32 = 0;
 // CHECK-NEXT:     let mut prod: i32 = 1;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         sum += i;
-// CHECK-NEXT:         i += 1;
+// CHECK-NEXT:         sum = sum + i;
+// CHECK-NEXT:         i = i + 1;
 // CHECK-NEXT:         if i >= 5 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     k = 1;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         prod *= k;
-// CHECK-NEXT:         k += 1;
+// CHECK-NEXT:         prod = prod * k;
+// CHECK-NEXT:         k = k + 1;
 // CHECK-NEXT:         if k >= 5 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }

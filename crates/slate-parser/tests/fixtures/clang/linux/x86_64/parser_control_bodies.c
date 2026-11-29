@@ -77,87 +77,59 @@ int nested_typedef(void) {
 // C89-NEXT:     fn %[[VALUE_T]] @bodies(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C89-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C89-NEXT:             {
-// C89-NEXT:                 let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE1]]));
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:             }
 // C89-NEXT:         else
-// C89-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// C89-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// C89-NEXT:             update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
-// C89-NEXT:             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// C89-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE5]]));
+// C89-NEXT:             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:         else
 // C89-NEXT:             {
-// C89-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE7]]));
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:             }
-// C89-NEXT:         while %[[VALUE8:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
+// C89-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C89-NEXT:             {
-// C89-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE10]]));
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:             }
-// C89-NEXT:         while %[[VALUE11:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
-// C89-NEXT:             let %[[VALUE12:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:             let %[[VALUE13:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE12]]), const<i32>(1));
-// C89-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE13]]));
-// C89-NEXT:         do %[[VALUE14:[0-9]+]]
+// C89-NEXT:         while %[[VALUE1:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
+// C89-NEXT:             update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// C89-NEXT:         do %[[VALUE2:[0-9]+]]
 // C89-NEXT:             {
-// C89-NEXT:                 let %[[VALUE15:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE16:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE15]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE16]]));
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:             }
 // C89-NEXT:         while ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0));
-// C89-NEXT:         do %[[VALUE17:[0-9]+]]
-// C89-NEXT:             let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:             let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE18]]), const<i32>(1));
-// C89-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE19]]));
+// C89-NEXT:         do %[[VALUE3:[0-9]+]]
+// C89-NEXT:             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:         while ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0));
-// C89-NEXT:         for %[[VALUE20:[0-9]+]]
+// C89-NEXT:         for %[[VALUE4:[0-9]+]]
 // C89-NEXT:             init:
 // C89-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C89-NEXT:             increment: {
-// C89-NEXT:                 let %[[VALUE21:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE22:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE21]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE22]]));
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:                 yield void;
 // C89-NEXT:             }
 // C89-NEXT:             body:
 // C89-NEXT:                 {
-// C89-NEXT:                     let %[[VALUE23:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                     let %[[VALUE24:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE23]]), const<i32>(1));
-// C89-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE24]]));
+// C89-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:                 }
-// C89-NEXT:         for %[[VALUE25:[0-9]+]]
+// C89-NEXT:         for %[[VALUE5:[0-9]+]]
 // C89-NEXT:             init:
 // C89-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C89-NEXT:             increment: {
-// C89-NEXT:                 let %[[VALUE26:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE27:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE26]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE27]]));
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:                 yield void;
 // C89-NEXT:             }
 // C89-NEXT:             body:
-// C89-NEXT:                 let %[[VALUE28:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE29:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE28]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE29]]));
-// C89-NEXT:         switch %[[VALUE30:[0-9]+]] read<i32>(%[[VALUE_x]])
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// C89-NEXT:         switch %[[VALUE6:[0-9]+]] read<i32>(%[[VALUE_x]])
 // C89-NEXT:             {
-// C89-NEXT:                 case %[[VALUE30]] const<i32>(0):
-// C89-NEXT:                     let %[[VALUE31:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                     let %[[VALUE32:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE31]]), const<i32>(1));
-// C89-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE32]]));
-// C89-NEXT:                 break %[[VALUE30]];
+// C89-NEXT:                 case %[[VALUE6]] const<i32>(0):
+// C89-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// C89-NEXT:                 break %[[VALUE6]];
 // C89-NEXT:             }
-// C89-NEXT:         switch %[[VALUE33:[0-9]+]] read<i32>(%[[VALUE_x]])
-// C89-NEXT:             default %[[VALUE33]]:
-// C89-NEXT:                 let %[[VALUE34:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C89-NEXT:                 let %[[VALUE35:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE34]]), const<i32>(1));
-// C89-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE35]]));
+// C89-NEXT:         switch %[[VALUE7:[0-9]+]] read<i32>(%[[VALUE_x]])
+// C89-NEXT:             default %[[VALUE7]]:
+// C89-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C89-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C89-NEXT:             {
 // C89-NEXT:             }
@@ -175,7 +147,7 @@ int nested_typedef(void) {
 // C89-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // C89-NEXT:     }
 // C89-NEXT:     fn %[[VALUE_do_typedef:[0-9]+]] @do_typedef() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// C89-NEXT:         do %[[VALUE36:[0-9]+]]
+// C89-NEXT:         do %[[VALUE8:[0-9]+]]
 // C89-NEXT:             size_of<u64, @type[[TYPE2]]>(4) [c="__size_t"];
 // C89-NEXT:         while ne<u64>(size_of<u64, i32>(4) [c="__size_t"], const<u64>(0));
 // C89-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
@@ -229,87 +201,59 @@ int nested_typedef(void) {
 // C99-NEXT:     fn %[[VALUE_T]] @bodies(%[[VALUE_x:[0-9]+]] x: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // C99-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C99-NEXT:             {
-// C99-NEXT:                 let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE1]]));
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:             }
 // C99-NEXT:         else
-// C99-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// C99-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// C99-NEXT:             update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
-// C99-NEXT:             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// C99-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE5]]));
+// C99-NEXT:             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:         else
 // C99-NEXT:             {
-// C99-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE7]]));
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:             }
-// C99-NEXT:         while %[[VALUE8:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
+// C99-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C99-NEXT:             {
-// C99-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE10]]));
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:             }
-// C99-NEXT:         while %[[VALUE11:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
-// C99-NEXT:             let %[[VALUE12:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:             let %[[VALUE13:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE12]]), const<i32>(1));
-// C99-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE13]]));
-// C99-NEXT:         do %[[VALUE14:[0-9]+]]
+// C99-NEXT:         while %[[VALUE1:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
+// C99-NEXT:             update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// C99-NEXT:         do %[[VALUE2:[0-9]+]]
 // C99-NEXT:             {
-// C99-NEXT:                 let %[[VALUE15:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE16:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE15]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE16]]));
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:             }
 // C99-NEXT:         while ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0));
-// C99-NEXT:         do %[[VALUE17:[0-9]+]]
-// C99-NEXT:             let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:             let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE18]]), const<i32>(1));
-// C99-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE19]]));
+// C99-NEXT:         do %[[VALUE3:[0-9]+]]
+// C99-NEXT:             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:         while ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0));
-// C99-NEXT:         for %[[VALUE20:[0-9]+]]
+// C99-NEXT:         for %[[VALUE4:[0-9]+]]
 // C99-NEXT:             init:
 // C99-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C99-NEXT:             increment: {
-// C99-NEXT:                 let %[[VALUE21:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE22:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE21]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE22]]));
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:                 yield void;
 // C99-NEXT:             }
 // C99-NEXT:             body:
 // C99-NEXT:                 {
-// C99-NEXT:                     let %[[VALUE23:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                     let %[[VALUE24:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE23]]), const<i32>(1));
-// C99-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE24]]));
+// C99-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:                 }
-// C99-NEXT:         for %[[VALUE25:[0-9]+]]
+// C99-NEXT:         for %[[VALUE5:[0-9]+]]
 // C99-NEXT:             init:
 // C99-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C99-NEXT:             increment: {
-// C99-NEXT:                 let %[[VALUE26:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE27:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE26]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE27]]));
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:                 yield void;
 // C99-NEXT:             }
 // C99-NEXT:             body:
-// C99-NEXT:                 let %[[VALUE28:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE29:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE28]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE29]]));
-// C99-NEXT:         switch %[[VALUE30:[0-9]+]] read<i32>(%[[VALUE_x]])
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// C99-NEXT:         switch %[[VALUE6:[0-9]+]] read<i32>(%[[VALUE_x]])
 // C99-NEXT:             {
-// C99-NEXT:                 case %[[VALUE30]] const<i32>(0):
-// C99-NEXT:                     let %[[VALUE31:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                     let %[[VALUE32:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE31]]), const<i32>(1));
-// C99-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE32]]));
-// C99-NEXT:                 break %[[VALUE30]];
+// C99-NEXT:                 case %[[VALUE6]] const<i32>(0):
+// C99-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// C99-NEXT:                 break %[[VALUE6]];
 // C99-NEXT:             }
-// C99-NEXT:         switch %[[VALUE33:[0-9]+]] read<i32>(%[[VALUE_x]])
-// C99-NEXT:             default %[[VALUE33]]:
-// C99-NEXT:                 let %[[VALUE34:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// C99-NEXT:                 let %[[VALUE35:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE34]]), const<i32>(1));
-// C99-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE35]]));
+// C99-NEXT:         switch %[[VALUE7:[0-9]+]] read<i32>(%[[VALUE_x]])
+// C99-NEXT:             default %[[VALUE7]]:
+// C99-NEXT:                 update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // C99-NEXT:         if ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // C99-NEXT:             {
 // C99-NEXT:             }
@@ -327,7 +271,7 @@ int nested_typedef(void) {
 // C99-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // C99-NEXT:     }
 // C99-NEXT:     fn %[[VALUE_do_typedef:[0-9]+]] @do_typedef() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// C99-NEXT:         do %[[VALUE36:[0-9]+]]
+// C99-NEXT:         do %[[VALUE8:[0-9]+]]
 // C99-NEXT:             size_of<u64, @type[[TYPE2]]>(4) [c="__size_t"];
 // C99-NEXT:         while ne<u64>(size_of<u64, i32>(4) [c="__size_t"], const<u64>(0));
 // C99-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));

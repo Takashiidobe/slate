@@ -44,12 +44,8 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: u8, %[[VALUE_y:[0-9]+]] y: u64) -> u32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         do %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(and<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE1]]))), from_bool<i32, reason=promotion>(not<bool>(ne<u64>(read<u64>(%[[VALUE_y]]), const<u64>(0)))))));
-// DEFAULT-NEXT:                 write<u8>(%[[VALUE_x]], read<u8>(%[[VALUE2]]));
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(rem<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE3]]))), const<i32>(24))));
-// DEFAULT-NEXT:                 write<u8>(%[[VALUE_x]], read<u8>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<u8, result=new>(%[[VALUE_x]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(and<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), from_bool<i32, reason=promotion>(not<bool>(ne<u64>(read<u64>(%[[VALUE_y]]), const<u64>(0))))))));
+// DEFAULT-NEXT:                 update<u8, result=new>(%[[VALUE_x]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(rem<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), const<i32>(24)))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_x]]))))), read<u64>(%[[VALUE_y]]));
 // DEFAULT-NEXT:         return truncate<u32, reason=return, fits=unknown>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_x]]))))), read<u64>(%[[VALUE_y]])));

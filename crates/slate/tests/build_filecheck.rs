@@ -47,6 +47,7 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
         .and_then(|_| std::fs::read_to_string(&generated).ok())
     {
         return support::filecheck::check_generated_rust(
+            fixture,
             text,
             &source,
             target,
@@ -130,6 +131,7 @@ fn build_fixture(fixture: &Path, target: &str, text: &str) -> Result<(), String>
     )?;
     std::fs::write(marker, key.unwrap_or_default()).map_err(|error| error.to_string())?;
     support::filecheck::check_generated_rust(
+        fixture,
         text,
         &source,
         target,

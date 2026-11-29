@@ -123,9 +123,7 @@ main ()
 // DEFAULT-NEXT:         write<i8>(%[[VALUE_count]], read<i8>(%[[VALUE7]]));
 // DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i8, atomic=seq_cst>(%[[VALUE_v]])), widen<i32, reason=promotion>(read<i8>(%[[VALUE7]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE8]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i8>(%[[VALUE_count]], read<i8>(%[[VALUE9]]));
+// DEFAULT-NEXT:         update<i8, result=new>(%[[VALUE_count]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_store_ptr_5:[0-9]+]] __atomic_store_ptr: ptr<atomic i8> [storage=automatic] = addr_of<ptr<atomic i8>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_store_tmp_5:[0-9]+]] __atomic_store_tmp: i8 [storage=automatic] = reinterpret<i8, reason=assign>(read<i8>(%[[VALUE_count]])) [c="typeof((cast)0, *__atomic_store_ptr)"] [c="typeof((cast)0, *__atomic_store_ptr)"];

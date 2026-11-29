@@ -69,18 +69,12 @@ int main(void) {
 // DEFAULT-NEXT:         switch %[[VALUE0:[0-9]+]] read<i32>(%[[VALUE_value]])
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 case %[[VALUE0]] const<i32>(1) ... const<i32>(4):
-// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_result]]);
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(10));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_result]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_result]], add<i32, overflow=ub>(old<i32>, const<i32>(10)));
 // DEFAULT-NEXT:                 case %[[VALUE0]] const<i32>(5) ... const<i32>(8):
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_result]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(20));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_result]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_result]], add<i32, overflow=ub>(old<i32>, const<i32>(20)));
 // DEFAULT-NEXT:                 break %[[VALUE0]];
 // DEFAULT-NEXT:                 case %[[VALUE0]] const<i32>(10) ... const<i32>(12):
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_result]]);
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(40));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_result]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_result]], add<i32, overflow=ub>(old<i32>, const<i32>(40)));
 // DEFAULT-NEXT:                 break %[[VALUE0]];
 // DEFAULT-NEXT:                 default %[[VALUE0]]:
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_result]], const<i32>(90));
@@ -88,11 +82,11 @@ int main(void) {
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_result]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_classify_direct:[0-9]+]] @classify_direct(%[[VALUE_value_2:[0-9]+]] value: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         switch %[[VALUE7:[0-9]+]] read<i32>(%[[VALUE_value_2]])
+// DEFAULT-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_value_2]])
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 case %[[VALUE7]] const<i32>(-2) ... const<i32>(2):
+// DEFAULT-NEXT:                 case %[[VALUE1]] const<i32>(-2) ... const<i32>(2):
 // DEFAULT-NEXT:                     return const<i32>(7);
-// DEFAULT-NEXT:                 default %[[VALUE7]]:
+// DEFAULT-NEXT:                 default %[[VALUE1]]:
 // DEFAULT-NEXT:                     return const<i32>(9);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }

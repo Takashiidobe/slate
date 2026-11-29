@@ -98,21 +98,17 @@ main (void)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(1024))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 write<i32, volatile>(deref(ptr_offset<ptr<volatile i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<volatile i32>, length=Some(1024)>(%[[VALUE_y]]), read<i32>(%[[VALUE_i]]))), const<i32>(2146435072));
-// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(1024))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -126,28 +122,28 @@ main (void)
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: complex<f64> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_c_2:[0-9]+]] c: complex<f64> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_d:[0-9]+]] d: complex<f64> [storage=automatic];
-// DEFAULT-NEXT:         do %[[VALUE6:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<f64>(real(%[[VALUE_a]]), read<f64>(%[[VALUE_t0]]));
 // DEFAULT-NEXT:                 write<f64>(imag(%[[VALUE_a]]), read<f64>(%[[VALUE_t1]]));
 // DEFAULT-NEXT:                 call<void, signature=fn(complex<f64>) -> void, abi=sysv64(native_c) -> void>(%[[VALUE_use_complex]], read<complex<f64>>(%[[VALUE_a]]));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:         do %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<f64>(real(%[[VALUE_b]]), read<f64>(%[[VALUE_t1]]));
 // DEFAULT-NEXT:                 write<f64>(imag(%[[VALUE_b]]), read<f64>(%[[VALUE_t2]]));
 // DEFAULT-NEXT:                 call<void, signature=fn(complex<f64>) -> void, abi=sysv64(native_c) -> void>(%[[VALUE_use_complex]], read<complex<f64>>(%[[VALUE_b]]));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:         do %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<f64>(real(%[[VALUE_c_2]]), read<f64>(%[[VALUE_t2]]));
 // DEFAULT-NEXT:                 write<f64>(imag(%[[VALUE_c_2]]), read<f64>(%[[VALUE_t3]]));
 // DEFAULT-NEXT:                 call<void, signature=fn(complex<f64>) -> void, abi=sysv64(native_c) -> void>(%[[VALUE_use_complex]], read<complex<f64>>(%[[VALUE_c_2]]));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:         do %[[VALUE9:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<f64>(real(%[[VALUE_d]]), read<f64>(%[[VALUE_t3]]));
 // DEFAULT-NEXT:                 write<f64>(imag(%[[VALUE_d]]), read<f64>(%[[VALUE_t0]]));

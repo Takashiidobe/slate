@@ -96,18 +96,16 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn reassigned(mut flag: *mut i32, next: *mut i32) {
-// CHECK-NEXT:     let [[V_0]]: *mut i32 = flag;
-// CHECK-NEXT:     unsafe { core::ptr::write_volatile([[V_0]], core::ptr::read_volatile([[V_0]]) + 1) };
+// CHECK-NEXT:     unsafe { core::ptr::write_volatile(flag, core::ptr::read_volatile(flag) + 1) };
 // CHECK-NEXT:     flag = next;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i32 = flag;
-// CHECK-NEXT:     unsafe { core::ptr::write_volatile([[V_1]], core::ptr::read_volatile([[V_1]]) + 2) };
+// CHECK-NEXT:     unsafe { core::ptr::write_volatile(flag, core::ptr::read_volatile(flag) + 2) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn old_value(mut n: i32) -> i32 {
 // CHECK-NEXT:     let [[V_0]]: i32 = n;
 // CHECK-NEXT:     n = [[V_0]] + 1;
 // CHECK-NEXT:     let before: i32 = [[V_0]];
-// CHECK-NEXT:     let [[V_1]]: i32 = n;
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = n;
 // CHECK-NEXT:     n = [[V_1]] - 1;
 // CHECK-NEXT:     before * 10 + [[V_1]]
 // CHECK-NEXT: }
@@ -120,11 +118,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn address_taken(mut flag: *mut i32, other: *mut i32) {
 // CHECK-NEXT:     let slot: *mut *mut i32 = core::ptr::addr_of_mut!(flag);
-// CHECK-NEXT:     let [[V_0]]: *mut i32 = flag;
-// CHECK-NEXT:     unsafe { core::ptr::write_volatile([[V_0]], core::ptr::read_volatile([[V_0]]) + 4) };
+// CHECK-NEXT:     unsafe { core::ptr::write_volatile(flag, core::ptr::read_volatile(flag) + 4) };
 // CHECK-NEXT:     retarget(&slot, other);
-// CHECK-NEXT:     let [[V_1]]: *mut i32 = flag;
-// CHECK-NEXT:     unsafe { core::ptr::write_volatile([[V_1]], core::ptr::read_volatile([[V_1]]) + 8) };
+// CHECK-NEXT:     unsafe { core::ptr::write_volatile(flag, core::ptr::read_volatile(flag) + 8) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

@@ -149,9 +149,7 @@ int main(void) {
 // DEFAULT-NEXT:                                         {
 // DEFAULT-NEXT:                                             let %[[VALUE_v:[0-9]+]] v: @type[[TYPE0]] [storage=automatic];
 // DEFAULT-NEXT:                                             call<ptr<void>, signature=fn(ptr<void>, ptr<const void>, u64) -> ptr<void>>(%[[VALUE_memcpy]], pointer_cast<ptr<void>, reason=arg>(array_decay<ptr<i8>, length=Some(2)>(field1(%[[VALUE_v]]))), pointer_cast<ptr<const void>, reason=arg>(read<ptr<i8>>(%[[VALUE_s]])), size_of<u64, i16>(2) [c="__size_t"]);
-// DEFAULT-NEXT:                                             let %[[VALUE5:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_s]]);
-// DEFAULT-NEXT:                                             let %[[VALUE6:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE5]]), size_of<u64, i16>(2) [c="__size_t"]);
-// DEFAULT-NEXT:                                             write<ptr<i8>>(%[[VALUE_s]], read<ptr<i8>>(%[[VALUE6]]));
+// DEFAULT-NEXT:                                             update<ptr<i8>, result=new>(%[[VALUE_s]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, size_of<u64, i16>(2) [c="__size_t"]));
 // DEFAULT-NEXT:                                             call<void, signature=fn(i32) -> void>(%[[VALUE_do_something]], widen<i32, reason=arg>(read<i16>(field0(%[[VALUE_v]])) [c="int16_t"]));
 // DEFAULT-NEXT:                                         }
 // DEFAULT-NEXT:                                     break %[[VALUE4]];
@@ -159,9 +157,7 @@ int main(void) {
 // DEFAULT-NEXT:                                         {
 // DEFAULT-NEXT:                                             let %[[VALUE_v_2:[0-9]+]] v: @type[[TYPE1]] [storage=automatic];
 // DEFAULT-NEXT:                                             call<ptr<void>, signature=fn(ptr<void>, ptr<const void>, u64) -> ptr<void>>(%[[VALUE_memcpy]], pointer_cast<ptr<void>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(field1(%[[VALUE_v_2]]))), pointer_cast<ptr<const void>, reason=arg>(read<ptr<i8>>(%[[VALUE_s]])), size_of<u64, i32>(4) [c="__size_t"]);
-// DEFAULT-NEXT:                                             let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_s]]);
-// DEFAULT-NEXT:                                             let %[[VALUE8:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE7]]), size_of<u64, i32>(4) [c="__size_t"]);
-// DEFAULT-NEXT:                                             write<ptr<i8>>(%[[VALUE_s]], read<ptr<i8>>(%[[VALUE8]]));
+// DEFAULT-NEXT:                                             update<ptr<i8>, result=new>(%[[VALUE_s]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:                                             call<void, signature=fn(i32) -> void>(%[[VALUE_do_something]], reinterpret<i32, reason=arg>(read<i32>(field0(%[[VALUE_v_2]])) [c="int32_t"]));
 // DEFAULT-NEXT:                                         }
 // DEFAULT-NEXT:                                     break %[[VALUE4]];

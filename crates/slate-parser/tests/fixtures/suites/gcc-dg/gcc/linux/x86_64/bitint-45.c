@@ -38,9 +38,7 @@ foo (void)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: i128b [storage=automatic] = widen<i128b, reason=assign>(const<i32>(0));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i128b [synthetic] = read<i128b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i128b [synthetic] = div<i128b, by_zero=ub, min_by_neg_one=ub>(read<i128b>(%[[VALUE0]]), widen<i128b, reason=usual_arith>(const<i32>(0)));
-// DEFAULT-NEXT:         write<i128b>(%[[VALUE_a]], read<i128b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i128b, result=new>(%[[VALUE_a]], div<i128b, by_zero=ub, min_by_neg_one=ub>(old<i128b>, widen<i128b, reason=usual_arith>(const<i32>(0))));
 // DEFAULT-NEXT:         addr_of<ptr<i128b>>(%[[VALUE_a]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

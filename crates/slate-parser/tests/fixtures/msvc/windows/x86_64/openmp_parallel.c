@@ -108,9 +108,7 @@ void inner_branches(void) {
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_a_2]], add<i32>(read<i32>(%[[VALUE_b_2]]), read<i32>(%[[VALUE_c]])));
-// DEFAULT-NEXT:                     let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_global_counter]]);
-// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE0]]), read<i32>(%[[VALUE_a_2]]));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_global_counter]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_global_counter]], add<i32>(old<i32>, read<i32>(%[[VALUE_a_2]])));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_implicit_sharing:[0-9]+]] @implicit_sharing(%[[VALUE_parameter:[0-9]+]] parameter: i32) -> void [linkage=external] [fallthrough=ret_void] {
@@ -120,12 +118,8 @@ void inner_branches(void) {
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE_inner:[0-9]+]] inner: i32 [storage=automatic] = read<i32>(%[[VALUE_parameter]]);
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_outer]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE2]]), read<i32>(%[[VALUE_inner]]));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_outer]], read<i32>(%[[VALUE3]]));
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_counter]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_counter]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_outer]], add<i32>(old<i32>, read<i32>(%[[VALUE_inner]])));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_counter]], add<i32>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_privatize_global_and_parameter:[0-9]+]] @privatize_global_and_parameter(%[[VALUE_parameter_2:[0-9]+]] parameter: i32) -> void [linkage=external] [fallthrough=ret_void] {
@@ -145,9 +139,7 @@ void inner_branches(void) {
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE_local:[0-9]+]] local: i32 [storage=automatic] = read<i32>(deref(ptr_offset<ptr<i32>, subtract=false>(array_decay<ptr<i32>, length=Some(4)>(%[[VALUE_values_2]]), const<i32>(0))));
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_listed]]);
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE6]]), read<i32>(%[[VALUE_local]]));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_listed]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_listed]], add<i32>(old<i32>, read<i32>(%[[VALUE_local]])));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_nested:[0-9]+]] @nested() -> void [linkage=external] [fallthrough=ret_void] {
@@ -176,21 +168,19 @@ void inner_branches(void) {
 // DEFAULT-NEXT:         omp_parallel
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     for %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:                     for %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:                         init:
 // DEFAULT-NEXT:                             let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                         condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(4))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                             let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE10]]));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 if eq<i32>(read<i32>(%[[VALUE_i]]), const<i32>(2))
-// DEFAULT-NEXT:                                     break %[[VALUE8]];
-// DEFAULT-NEXT:                                 continue %[[VALUE8]];
+// DEFAULT-NEXT:                                     break %[[VALUE0]];
+// DEFAULT-NEXT:                                 continue %[[VALUE0]];
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                     goto %[[VALUE_done:[0-9]+]];
 // DEFAULT-NEXT:                     label %[[VALUE_done]] done:

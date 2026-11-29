@@ -57,9 +57,7 @@ int main() {
 // DEFAULT-NEXT:         write<f32>(%[[VALUE_d]], read<f32>(%[[VALUE_y]]));
 // DEFAULT-NEXT:         write<f32>(%[[VALUE_e]], read<f32>(%[[VALUE_z]]));
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_b]], from_bool<u32, reason=assign>(ge<f32, exceptions=ignore>(read<f32>(%[[VALUE_d]]), read<f32>(%[[VALUE_e]]))));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = or<u32>(read<u32>(%[[VALUE0]]), read<u32>(%[[VALUE_b]]));
-// DEFAULT-NEXT:         write<u32>(%[[VALUE_a]], read<u32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_a]], or<u32>(old<u32>, read<u32>(%[[VALUE_b]])));
 // DEFAULT-NEXT:         return read<u32>(%[[VALUE_a]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];

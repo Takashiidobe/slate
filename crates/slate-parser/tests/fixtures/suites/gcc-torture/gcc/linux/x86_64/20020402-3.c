@@ -141,22 +141,18 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_half]], shr<i32, amount_out_of_range=ub, fill=sign_extend>(add<i32, overflow=ub>(sub<i32, overflow=ub>(read<i32>(%[[VALUE_top]]), read<i32>(%[[VALUE_bot]])), const<i32>(1)), const<i32>(1)));
 // DEFAULT-NEXT:                 write<ptr<@type[[TYPE_block]]>>(%[[VALUE_b]], read<ptr<@type[[TYPE_block]]>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_block]]>>, subtract=false, element=ptr<@type[[TYPE_block]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_block]]>>, length=Some(2)>(field1(deref(read<ptr<@type[[TYPE_blockvector]]>>(%[[VALUE_bl]])))), add<i32, overflow=ub>(read<i32>(%[[VALUE_bot]]), read<i32>(%[[VALUE_half]]))))));
 // DEFAULT-NEXT:                 if le<u64>(read<u64>(field0(deref(read<ptr<@type[[TYPE_block]]>>(%[[VALUE_b]])))) [c="CORE_ADDR"], read<u64>(%[[VALUE_pc]]) [c="CORE_ADDR"])
-// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_bot]]);
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), read<i32>(%[[VALUE_half]]));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_bot]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_bot]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[VALUE_half]])));
 // DEFAULT-NEXT:                 else
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_top]], add<i32, overflow=ub>(read<i32>(%[[VALUE_bot]]), read<i32>(%[[VALUE_half]])));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:         while %[[VALUE3:[0-9]+]] ge<i32>(read<i32>(%[[VALUE_bot]]), const<i32>(0))
+// DEFAULT-NEXT:         while %[[VALUE1:[0-9]+]] ge<i32>(read<i32>(%[[VALUE_bot]]), const<i32>(0))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<ptr<@type[[TYPE_block]]>>(%[[VALUE_b]], read<ptr<@type[[TYPE_block]]>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_block]]>>, subtract=false, element=ptr<@type[[TYPE_block]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_block]]>>, length=Some(2)>(field1(deref(read<ptr<@type[[TYPE_blockvector]]>>(%[[VALUE_bl]])))), read<i32>(%[[VALUE_bot]])))));
 // DEFAULT-NEXT:                 if gt<u64>(read<u64>(field1(deref(read<ptr<@type[[TYPE_block]]>>(%[[VALUE_b]])))) [c="CORE_ADDR"], read<u64>(%[[VALUE_pc]]) [c="CORE_ADDR"])
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         return read<ptr<@type[[TYPE_blockvector]]>>(%[[VALUE_bl]]);
 // DEFAULT-NEXT:                     }
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_bot]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_bot]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_bot]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return null<ptr<@type[[TYPE_blockvector]]>>;
 // DEFAULT-NEXT:     }

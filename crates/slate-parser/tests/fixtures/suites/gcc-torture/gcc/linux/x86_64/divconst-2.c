@@ -70,14 +70,13 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_i]]))) [c="__size_t"], div<u64, by_zero=ub>(size_of<u64, array<i64, 3>>(24) [c="__size_t"], size_of<u64, i64>(8) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i64 [synthetic] = call<i64, signature=fn(i64) -> i64>(%[[VALUE_r]], read<i64>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(3)>(%[[VALUE_nums]]), read<i32>(%[[VALUE_i]])))));
-// DEFAULT-NEXT:                 if eq<i64>(call<i64, signature=fn(i64, i64, i64, i64) -> i64>(%[[VALUE_std_eqn]], read<i64>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(3)>(%[[VALUE_nums]]), read<i32>(%[[VALUE_i]])))), sub<i64, overflow=ub>(neg<i64, overflow=ub>(const<i64>(2147483647)), const<i64>(1)), call<i64, signature=fn(i64) -> i64>(%[[VALUE_f]], read<i64>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(3)>(%[[VALUE_nums]]), read<i32>(%[[VALUE_i]]))))), read<i64>(%[[VALUE4]])), widen<i64, reason=usual_arith>(const<i32>(0)))
+// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i64 [synthetic] = call<i64, signature=fn(i64) -> i64>(%[[VALUE_r]], read<i64>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(3)>(%[[VALUE_nums]]), read<i32>(%[[VALUE_i]])))));
+// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i64 [synthetic] = call<i64, signature=fn(i64) -> i64>(%[[VALUE_f]], read<i64>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(3)>(%[[VALUE_nums]]), read<i32>(%[[VALUE_i]])))));
+// DEFAULT-NEXT:                 if eq<i64>(call<i64, signature=fn(i64, i64, i64, i64) -> i64>(%[[VALUE_std_eqn]], read<i64>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(3)>(%[[VALUE_nums]]), read<i32>(%[[VALUE_i]])))), sub<i64, overflow=ub>(neg<i64, overflow=ub>(const<i64>(2147483647)), const<i64>(1)), read<i64>(%[[VALUE3]]), read<i64>(%[[VALUE2]])), widen<i64, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }

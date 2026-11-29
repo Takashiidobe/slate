@@ -49,14 +49,12 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_z:[0-9]+]] z: u8 [storage=automatic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:         do %[[VALUE1:[0-9]+]]
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: u32 [synthetic] = read<u32, volatile>(%[[VALUE_i]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE2]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:             write<u32, volatile>(%[[VALUE_i]], read<u32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             update<u32, result=new, volatile>(%[[VALUE_i]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:         while {
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_z]]);
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE4]]))), const<i32>(1))));
-// DEFAULT-NEXT:             write<u8>(%[[VALUE_z]], read<u8>(%[[VALUE5]]));
-// DEFAULT-NEXT:             yield gt<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE5]]))), const<i32>(0));
+// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_z]]);
+// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE2]]))), const<i32>(1))));
+// DEFAULT-NEXT:             write<u8>(%[[VALUE_z]], read<u8>(%[[VALUE3]]));
+// DEFAULT-NEXT:             yield gt<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE3]]))), const<i32>(0));
 // DEFAULT-NEXT:         };
 // DEFAULT-NEXT:         if ne<u32>(read<u32, volatile>(%[[VALUE_i]]), add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(add<i32, overflow=ub>(mul<i32, overflow=ub>(const<i32>(127), const<i32>(2)), const<i32>(1))), const<u32>(1)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

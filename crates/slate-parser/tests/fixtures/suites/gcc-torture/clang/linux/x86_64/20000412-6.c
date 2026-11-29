@@ -58,15 +58,11 @@ unsigned bug(unsigned short value, unsigned short *buffer,
 // DEFAULT-NEXT:                 write<ptr<u16>>(%[[VALUE_tmp]], read<ptr<u16>>(%[[VALUE_buffer]]));
 // DEFAULT-NEXT:             condition: lt<ptr<u16>>(read<ptr<u16>>(%[[VALUE_tmp]]), read<ptr<u16>>(%[[VALUE_bufend]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<u16> [synthetic] = read<ptr<u16>>(%[[VALUE_tmp]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<u16> [synthetic] = ptr_offset<ptr<u16>, subtract=false, element=u16, overflow=ub>(read<ptr<u16>>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<u16>>(%[[VALUE_tmp]], read<ptr<u16>>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<ptr<u16>, result=new>(%[[VALUE_tmp]], ptr_offset<ptr<u16>, subtract=false, element=u16, overflow=ub>(old<ptr<u16>>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u16 [synthetic] = read<u16>(%[[VALUE_value]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: u16 [synthetic] = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE4]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(deref(read<ptr<u16>>(%[[VALUE_tmp]]))))))));
-// DEFAULT-NEXT:                 write<u16>(%[[VALUE_value]], read<u16>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<u16, result=new>(%[[VALUE_value]], reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u16>)), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(deref(read<ptr<u16>>(%[[VALUE_tmp]])))))))));
 // DEFAULT-NEXT:         return widen<u32, reason=return>(read<u16>(%[[VALUE_value]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {

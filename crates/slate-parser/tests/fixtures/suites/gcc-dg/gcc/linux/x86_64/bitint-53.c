@@ -44,9 +44,7 @@ foo (long x)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i1025b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: i64) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i1025b [synthetic] = read<i1025b>(%[[VALUE_b]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i1025b [synthetic] = add<i1025b, overflow=ub>(read<i1025b>(%[[VALUE0]]), reinterpret<i1025b, reason=usual_arith, fits=unknown>(widen<u1025b, reason=usual_arith>(reinterpret<u255b, reason=explicit, fits=unknown>(widen<i255b, reason=explicit>(read<i64>(%[[VALUE_x]]))))));
-// DEFAULT-NEXT:         write<i1025b>(%[[VALUE_b]], read<i1025b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i1025b, result=new>(%[[VALUE_b]], add<i1025b, overflow=ub>(old<i1025b>, reinterpret<i1025b, reason=usual_arith, fits=unknown>(widen<u1025b, reason=usual_arith>(reinterpret<u255b, reason=explicit, fits=unknown>(widen<i255b, reason=explicit>(read<i64>(%[[VALUE_x]])))))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

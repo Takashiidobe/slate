@@ -275,10 +275,7 @@ v4su convert_signedness(v4si a) {
 // IR-NEXT:         return vector_bit_cast<vector<i32, 4>, reason=explicit>(read<vector<u32, 4>>(%[[VALUE_a_18]]) [c="v4su"]) [c="v4si"];
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compound:[0-9]+]] @compound(%[[VALUE_a_19:[0-9]+]] a: ptr<vector<i32, 4>> [c="v4si *"], %[[VALUE_b_11:[0-9]+]] b: vector<i32, 4> [c="v4si"]) -> void [linkage=external] [abi=sysv64(scalar, direct) -> void] [fallthrough=ret_void] [c="void(v4si *, v4si)"] {
-// IR-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<vector<i32, 4>> [synthetic] = read<ptr<vector<i32, 4>>>(%[[VALUE_a_19]]) [c="v4si *"] [c="v4si *"];
-// IR-NEXT:         let %[[VALUE1:[0-9]+]]: vector<i32, 4> [synthetic] = read<vector<i32, 4>>(deref(read<ptr<vector<i32, 4>>>(%[[VALUE0]]))) [c="v4si"] [c="v4si"];
-// IR-NEXT:         let %[[VALUE2:[0-9]+]]: vector<i32, 4> [synthetic] = add<vector<i32, 4>, elementwise=true, overflow=wrap>(read<vector<i32, 4>>(%[[VALUE1]]) [c="v4si"], read<vector<i32, 4>>(%[[VALUE_b_11]]) [c="v4si"]) [c="v4si"] [c="v4si"];
-// IR-NEXT:         write<vector<i32, 4>>(deref(read<ptr<vector<i32, 4>>>(%[[VALUE0]])), read<vector<i32, 4>>(%[[VALUE2]]) [c="v4si"]) [c="v4si"] [c="v4si"];
+// IR-NEXT:         update<vector<i32, 4>, result=new>(deref(read<ptr<vector<i32, 4>>>(%[[VALUE_a_19]])), add<vector<i32, 4>, elementwise=true, overflow=wrap>(old<vector<i32, 4>> [c="v4si"], read<vector<i32, 4>>(%[[VALUE_b_11]]) [c="v4si"]) [c="v4si"]) [c="v4si"];
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_select:[0-9]+]] @select(%[[VALUE_a_20:[0-9]+]] a: vector<i32, 4> [c="v4si"], %[[VALUE_b_12:[0-9]+]] b: vector<i32, 4> [c="v4si"], %[[VALUE_c:[0-9]+]] c: i32) -> vector<i32, 4> [linkage=external] [abi=sysv64(direct, direct, scalar) -> direct] [fallthrough=ub_if_used] [c="v4si(v4si, v4si, int)"] {
 // IR-NEXT:         return conditional<vector<i32, 4>>(ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0)), read<vector<i32, 4>>(%[[VALUE_a_20]]) [c="v4si"], read<vector<i32, 4>>(%[[VALUE_b_12]]) [c="v4si"]) [c="v4si"];
@@ -295,11 +292,7 @@ v4su convert_signedness(v4si a) {
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_write_lane:[0-9]+]] @write_lane(%[[VALUE_a_23:[0-9]+]] a: ptr<vector<i32, 4>> [c="v4si *"], %[[VALUE_i_2:[0-9]+]] i: i32, %[[VALUE_value_2:[0-9]+]] value: i32) -> void [linkage=external] [fallthrough=ret_void] [c="void(v4si *, int, int)"] {
 // IR-NEXT:         write<i32>(lane(deref(read<ptr<vector<i32, 4>>>(%[[VALUE_a_23]])), read<i32>(%[[VALUE_i_2]])), read<i32>(%[[VALUE_value_2]]));
-// IR-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<vector<i32, 4>> [synthetic] = read<ptr<vector<i32, 4>>>(%[[VALUE_a_23]]) [c="v4si *"] [c="v4si *"];
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = const<i32>(0);
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(lane(deref(read<ptr<vector<i32, 4>>>(%[[VALUE3]])), read<i32>(%[[VALUE4]])));
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), read<i32>(%[[VALUE_value_2]]));
-// IR-NEXT:         write<i32>(lane(deref(read<ptr<vector<i32, 4>>>(%[[VALUE3]])), read<i32>(%[[VALUE4]])), read<i32>(%[[VALUE6]]));
+// IR-NEXT:         update<i32, result=new>(lane(deref(read<ptr<vector<i32, 4>>>(%[[VALUE_a_23]])), const<i32>(0)), add<i32, overflow=ub>(old<i32>, read<i32>(%[[VALUE_value_2]])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_value_lane:[0-9]+]] @value_lane(%[[VALUE_a_24:[0-9]+]] a: vector<i32, 4> [c="v4si"], %[[VALUE_b_14:[0-9]+]] b: vector<i32, 4> [c="v4si"], %[[VALUE_i_3:[0-9]+]] i: i32) -> vector<i32, 4> [linkage=external] [abi=sysv64(direct, direct, scalar) -> direct] [fallthrough=ub_if_used] [c="v4si(v4si, v4si, int)"] {
 // IR-NEXT:         let %[[VALUE_result:[0-9]+]] result: vector<i32, 4> [storage=automatic] = aggregate<vector<i32, 4>, zero_fill=false>(index0 = lane<i32>(add<vector<i32, 4>, elementwise=true, overflow=wrap>(read<vector<i32, 4>>(%[[VALUE_a_24]]) [c="v4si"], read<vector<i32, 4>>(%[[VALUE_b_14]]) [c="v4si"]) [c="v4si"], read<i32>(%[[VALUE_i_3]])), index1 = read<i32>(lane(%[[VALUE_a_24]], const<i32>(1))), index2 = read<i32>(lane(%[[VALUE_b_14]], const<i32>(2))), index3 = const<i32>(0)) [c="v4si"];

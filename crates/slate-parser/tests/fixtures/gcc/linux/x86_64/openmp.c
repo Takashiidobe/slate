@@ -55,15 +55,11 @@ int sum(const int *values, int count) {
 // OPENMP-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // OPENMP-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // OPENMP-NEXT:             increment: {
-// OPENMP-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// OPENMP-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// OPENMP-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // OPENMP-NEXT:                 yield void;
 // OPENMP-NEXT:             }
 // OPENMP-NEXT:             body:
-// OPENMP-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// OPENMP-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// OPENMP-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // OPENMP-NEXT:         return read<i32>(%[[VALUE_total]]);
 // OPENMP-NEXT:     }
 // OPENMP-NEXT: }
@@ -98,15 +94,11 @@ int sum(const int *values, int count) {
 // NEGATED-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // NEGATED-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // NEGATED-NEXT:             increment: {
-// NEGATED-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// NEGATED-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// NEGATED-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// NEGATED-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // NEGATED-NEXT:                 yield void;
 // NEGATED-NEXT:             }
 // NEGATED-NEXT:             body:
-// NEGATED-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// NEGATED-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// NEGATED-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// NEGATED-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // NEGATED-NEXT:         return read<i32>(%[[VALUE_total]]);
 // NEGATED-NEXT:     }
 // NEGATED-NEXT: }
@@ -141,15 +133,11 @@ int sum(const int *values, int count) {
 // SIMD-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // SIMD-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // SIMD-NEXT:             increment: {
-// SIMD-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// SIMD-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// SIMD-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// SIMD-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // SIMD-NEXT:                 yield void;
 // SIMD-NEXT:             }
 // SIMD-NEXT:             body:
-// SIMD-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// SIMD-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// SIMD-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// SIMD-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // SIMD-NEXT:         return read<i32>(%[[VALUE_total]]);
 // SIMD-NEXT:     }
 // SIMD-NEXT: }
@@ -186,15 +174,11 @@ int sum(const int *values, int count) {
 // SIMD_THEN_OPENMP-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // SIMD_THEN_OPENMP-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // SIMD_THEN_OPENMP-NEXT:             increment: {
-// SIMD_THEN_OPENMP-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// SIMD_THEN_OPENMP-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// SIMD_THEN_OPENMP-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// SIMD_THEN_OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // SIMD_THEN_OPENMP-NEXT:                 yield void;
 // SIMD_THEN_OPENMP-NEXT:             }
 // SIMD_THEN_OPENMP-NEXT:             body:
-// SIMD_THEN_OPENMP-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// SIMD_THEN_OPENMP-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// SIMD_THEN_OPENMP-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// SIMD_THEN_OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // SIMD_THEN_OPENMP-NEXT:         return read<i32>(%[[VALUE_total]]);
 // SIMD_THEN_OPENMP-NEXT:     }
 // SIMD_THEN_OPENMP-NEXT: }

@@ -40,9 +40,7 @@ void reference() { x++; }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: i32 [storage=thread] [linkage=external] [tls_model=global-dynamic];
 // DEFAULT-NEXT:     fn %[[VALUE_reference:[0-9]+]] @reference() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

@@ -750,7 +750,7 @@ int main(void) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             println!("loop {}", i);
 // CHECK-NEXT:         }
-// CHECK-NEXT:         i += BIT!(0i32);
+// CHECK-NEXT:         i = i + BIT!(0i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         size -= 1;
@@ -1174,10 +1174,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*pointer).count = 30;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_2]]: *mut holder = unsafe { many.0.as_mut_ptr().add(2) };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*[[V_2]]).count += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     many.0[2].count += 1;
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]

@@ -56,18 +56,16 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(16))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:                 if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_foo]], read<i32>(%[[VALUE_i]])), or<i32>(read<i32>(%[[VALUE_i]]), const<i32>(1)))
-// DEFAULT-NEXT:                     write<bool>(%[[VALUE3]], const<bool>(true));
+// DEFAULT-NEXT:                     write<bool>(%[[VALUE1]], const<bool>(true));
 // DEFAULT-NEXT:                 else
-// DEFAULT-NEXT:                     write<bool>(%[[VALUE3]], ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_bar]], read<i32>(%[[VALUE_i]])), and<i32>(read<i32>(%[[VALUE_i]]), not<i32>(const<i32>(1)))));
-// DEFAULT-NEXT:                 if read<bool>(%[[VALUE3]])
+// DEFAULT-NEXT:                     write<bool>(%[[VALUE1]], ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_bar]], read<i32>(%[[VALUE_i]])), and<i32>(read<i32>(%[[VALUE_i]]), not<i32>(const<i32>(1)))));
+// DEFAULT-NEXT:                 if read<bool>(%[[VALUE1]])
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

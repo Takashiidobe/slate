@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = i;
 // CHECK-NEXT:     i = [[V_1]] + 1;
 // CHECK-NEXT:     a[[[V_1]] as usize] += 10;
-// CHECK-NEXT:     i += 1;
+// CHECK-NEXT:     i = i + 1;
 // CHECK-NEXT:     before + i
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn volatile_kept(v: i32) -> i32 {

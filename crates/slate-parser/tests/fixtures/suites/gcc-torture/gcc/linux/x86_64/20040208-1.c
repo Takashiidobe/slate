@@ -42,9 +42,7 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: f80 [storage=automatic];
 // DEFAULT-NEXT:         write<f80>(%[[VALUE_x]], const<f80>(3.05493636349960468205E-151));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: f80 [synthetic] = read<f80>(%[[VALUE_x]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: f80 [synthetic] = mul<f80, rounding=nearest_even, exceptions=observable, contract=fast>(read<f80>(%[[VALUE1]]), const<f80>(7.28353587031270189774E-158));
-// DEFAULT-NEXT:         write<f80>(%[[VALUE_x]], read<f80>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<f80, result=new>(%[[VALUE_x]], mul<f80, rounding=nearest_even, exceptions=observable, contract=fast>(old<f80>, const<f80>(7.28353587031270189774E-158)));
 // DEFAULT-NEXT:         if ne<f80, exceptions=observable>(read<f80>(%[[VALUE_x]]), const<f80>(2.22507385850720138309E-308))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

@@ -1,4 +1,5 @@
 use super::effects::Hoister;
+use super::evaluation_order::EvaluationOrder;
 use super::numeric::ResolveError;
 use crate::ast::Span;
 use crate::ir::*;
@@ -8,7 +9,7 @@ pub(super) fn normalize(
     module: &mut Module,
     next_id: u32,
     access: HashMap<BindingId, Access>,
-    arguments_reversed: bool,
+    order: EvaluationOrder,
 ) -> Result<(), ResolveError> {
     let effect_free = module
         .functions
@@ -17,7 +18,8 @@ pub(super) fn normalize(
         .map(|function| function.value.id)
         .collect();
     let mut hoister = Hoister::new(next_id, module.target.pointer_width, access, effect_free);
-    hoister.arguments_reversed = arguments_reversed;
+    hoister.shared = super::footprint::shared_bindings(module);
+    hoister.evaluation_order = order;
     hoister.source_ordered_builtins = module
         .functions
         .iter()

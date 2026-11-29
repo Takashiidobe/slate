@@ -51,9 +51,7 @@ int main() {
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: lt<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE_b]])), const<i32>(2))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE1]])), const<i32>(1)));
-// DEFAULT-NEXT:                 write<i16>(%[[VALUE_b]], read<i16>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i16, result=new>(%[[VALUE_b]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -62,7 +60,7 @@ int main() {
 // DEFAULT-NEXT:                     if eq<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE_b]])), const<i32>(28378))
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_a]], read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_e]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE_b]]))))));
 // DEFAULT-NEXT:                     if not<bool>(logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_d]]), const<i32>(0)), ne<i16>(read<i16>(%[[VALUE_b]]), const<i16>(0))))
-// DEFAULT-NEXT:                         for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:                         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                             init:
 // DEFAULT-NEXT:                             condition: ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0))
 // DEFAULT-NEXT:                             increment: omitted

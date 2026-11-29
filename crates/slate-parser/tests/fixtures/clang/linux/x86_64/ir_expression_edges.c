@@ -57,9 +57,7 @@ float casts(double d, unsigned long u) { return (short)d + (float)u; }
 // IR-NEXT:     fn %[[VALUE_shadow:[0-9]+]] @shadow(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         {
 // IR-NEXT:             let %[[VALUE_x_3:[0-9]+]] x: i16 [storage=automatic] = truncate<i16, reason=assign, fits=always>(const<i32>(1));
-// IR-NEXT:             let %[[VALUE0:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x_3]]);
-// IR-NEXT:             let %[[VALUE1:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE0]])), const<i32>(2)));
-// IR-NEXT:             write<i16>(%[[VALUE_x_3]], read<i16>(%[[VALUE1]]));
+// IR-NEXT:             update<i16, result=new>(%[[VALUE_x_3]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(2))));
 // IR-NEXT:         }
 // IR-NEXT:         return read<i32>(%[[VALUE_x_2]]);
 // IR-NEXT:     }

@@ -83,13 +83,9 @@ int main(void) {
 // DEFAULT-NEXT:         va_start(%[[VALUE_ap]]);
 // DEFAULT-NEXT:         write<@type[[TYPE_S2848]]>(%[[VALUE_arg]], copy<@type[[TYPE_S2848]], reason=assign>(va_arg<@type[[TYPE_S2848]], regs=[int, int]>(%[[VALUE_ap]])));
 // DEFAULT-NEXT:         if ne<u32>(read<u32>(field0(%[[VALUE_s2848]])), read<u32>(field0(%[[VALUE_arg]])))
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_fails]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_fails]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_fails]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         if ne<complex<i32>>(read<complex<i32>>(field1(%[[VALUE_s2848]])), read<complex<i32>>(field1(%[[VALUE_arg]])))
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_fails]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_fails]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_fails]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         va_end(%[[VALUE_ap]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

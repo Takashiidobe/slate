@@ -48,9 +48,7 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_ptr:[0-9]+]] ptr: ptr<i8> [storage=automatic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=Some(11)>(%[[VALUE_str]]), const<i32>(5));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<i8>, ptr<ptr<i8>>) -> void>(%[[VALUE_foo]], read<ptr<i8>>(%[[VALUE_ptr]]), addr_of<ptr<ptr<i8>>>(%[[VALUE_ptr]]));
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] logical_and<bool>(ne<i8>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_ptr]]))), const<i8>(0)), logical_or<bool>(eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_ptr]])))), const<i32>(13)), eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_ptr]])))), const<i32>(32))))
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ptr]]);
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:             write<ptr<i8>>(%[[VALUE_ptr]], read<ptr<i8>>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<ptr<i8>, result=new>(%[[VALUE_ptr]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

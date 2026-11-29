@@ -71,19 +71,13 @@ int main(void) {
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 write<ptr<const i8>>(%[[VALUE_end]], read<ptr<const i8>>(%[[VALUE_p]]));
 // DEFAULT-NEXT:                                 do %[[VALUE1:[0-9]+]]
-// DEFAULT-NEXT:                                     let %[[VALUE2:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                                     let %[[VALUE3:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                                     write<ptr<const i8>>(%[[VALUE_p]], read<ptr<const i8>>(%[[VALUE3]]));
+// DEFAULT-NEXT:                                     update<ptr<const i8>, result=new>(%[[VALUE_p]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                                 while eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<const i8>>(%[[VALUE_p]])))), const<i32>(43));
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             break %[[VALUE0]];
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<const i8>>(%[[VALUE_p]], read<ptr<const i8>>(%[[VALUE5]]));
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_len]]);
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_len]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                     update<ptr<const i8>, result=new>(%[[VALUE_p]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, const<i32>(1)));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_len]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         if logical_and<bool>(gt<i32>(read<i32>(%[[VALUE_len]]), const<i32>(2)), eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<const i8>>(%[[VALUE_p]])))), const<i32>(58)))
 // DEFAULT-NEXT:             write<ptr<const i8>>(%[[VALUE_p]], read<ptr<const i8>>(%[[VALUE_end]]));

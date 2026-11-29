@@ -122,7 +122,8 @@ int main(void) {
 // CHECK-NEXT:         (-7i32).wrapping_add([[V_10]]) & ![[V_10]]
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_11:__v[0-9]+]]: i32 = i;
-// CHECK-NEXT:     i = [[V_11]] + 1;
+// CHECK-NEXT:     let [[V_12:__v[0-9]+]]: i32 = [[V_11]] + 1;
+// CHECK-NEXT:     i = [[V_12]];
 // CHECK-NEXT:     println!("{}", (([[V_11]] & 2i32.wrapping_sub(1i32) == 0) as i32) + i);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -56,9 +56,7 @@ int main(void) {
 // DEFAULT-NEXT:                 write<f64>(%[[VALUE_x]], int_to_float<f64, reason=assign, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(0)));
 // DEFAULT-NEXT:             condition: lt<f64, exceptions=ignore>(read<f64>(%[[VALUE_x]]), int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(20)))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: f64 [synthetic] = add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE2]]), int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<f64>(%[[VALUE_x]], read<f64>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<f64, result=new>(%[[VALUE_x]], add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(old<f64>, int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

@@ -56,18 +56,20 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ff]]);
 // DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE0]]), const<i32>(1));
 // DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_ff]], read<ptr<i8>>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_f]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_f]], read<ptr<i8>>(%[[VALUE3]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE2]]))), copy<@type[[TYPE_g]], reason=assign>(read<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE0]]))))));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_f]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_f]], read<ptr<i8>>(%[[VALUE5]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE4]]))), copy<@type[[TYPE_g]], reason=assign>(read<@type[[TYPE_g]]>(compound_literal %[[VALUE6:[0-9]+]] [storage=automatic] = aggregate<@type[[TYPE_g]], zero_fill=false>())));
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ff]]);
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: @type[[TYPE_g]] [synthetic] = copy<@type[[TYPE_g]], reason=assign>(read<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE0]])))));
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_f]]);
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE3]]), const<i32>(1));
+// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_f]], read<ptr<i8>>(%[[VALUE4]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE3]]))), read<@type[[TYPE_g]]>(%[[VALUE2]]));
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: @type[[TYPE_g]] [synthetic] = copy<@type[[TYPE_g]], reason=assign>(read<@type[[TYPE_g]]>(compound_literal %[[VALUE6:[0-9]+]] [storage=automatic] = aggregate<@type[[TYPE_g]], zero_fill=false>()));
+// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_f]]);
 // DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_ff]], read<ptr<i8>>(%[[VALUE8]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_g]]>(%[[VALUE_t]], copy<@type[[TYPE_g]], reason=assign>(read<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE7]]))))));
+// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_f]], read<ptr<i8>>(%[[VALUE8]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE7]]))), read<@type[[TYPE_g]]>(%[[VALUE5]]));
+// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ff]]);
+// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE9]]), const<i32>(1));
+// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_ff]], read<ptr<i8>>(%[[VALUE10]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_g]]>(%[[VALUE_t]], copy<@type[[TYPE_g]], reason=assign>(read<@type[[TYPE_g]]>(deref(pointer_cast<ptr<@type[[TYPE_g]]>, reason=explicit>(read<ptr<i8>>(%[[VALUE9]]))))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

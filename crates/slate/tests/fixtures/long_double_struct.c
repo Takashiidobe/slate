@@ -214,7 +214,7 @@ int main(void) {
 // CHECK-NEXT:     b.tag = 3;
 // CHECK-NEXT:     b.value = LongDouble([0, 0, 0, 0, 0, 0, 0, 144, 1, 64]);
 // CHECK-NEXT:     println!("{}", sum_box(b));
-// CHECK-NEXT:     b.value *= LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]);
+// CHECK-NEXT:     b.value = b.value * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]);
 // CHECK-NEXT:     println!("{}", __slate_f80_to_i32(b.value));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

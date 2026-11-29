@@ -49,9 +49,7 @@ foo (int a)
 // DEFAULT-NEXT:     } [size=24, align=8, offsets=[0, 3], bit_offsets=[Some(0), Some(31)], bit_units=[(0, 20)], field_units=[Some(0), Some(0)]];
 // DEFAULT-NEXT:     global %[[VALUE_s:[0-9]+]] s: @type[[TYPE_S]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: i32) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i129b [synthetic] = read<i129b>(bitfield1<unit=0, bytes=0..20, bits=31..160>(%[[VALUE_s]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i129b [synthetic] = shl<i129b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i129b>(%[[VALUE0]]), read<i32>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         write<i129b>(bitfield1<unit=0, bytes=0..20, bits=31..160>(%[[VALUE_s]]), read<i129b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i129b, result=new>(bitfield1<unit=0, bytes=0..20, bits=31..160>(%[[VALUE_s]]), shl<i129b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(old<i129b>, read<i32>(%[[VALUE_a]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

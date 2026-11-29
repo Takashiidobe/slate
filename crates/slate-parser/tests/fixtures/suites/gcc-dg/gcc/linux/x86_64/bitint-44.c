@@ -36,9 +36,7 @@ foo (_BitInt(575) a)
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_a:[0-9]+]] a: i575b) -> i575b [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i575b [synthetic] = read<i575b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i575b [synthetic] = div<i575b, by_zero=ub, min_by_neg_one=ub>(read<i575b>(%[[VALUE0]]), widen<i575b, reason=usual_arith>(const<i32>(0)));
-// DEFAULT-NEXT:         write<i575b>(%[[VALUE_a]], read<i575b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i575b, result=new>(%[[VALUE_a]], div<i575b, by_zero=ub, min_by_neg_one=ub>(old<i575b>, widen<i575b, reason=usual_arith>(const<i32>(0))));
 // DEFAULT-NEXT:         return read<i575b>(%[[VALUE_a]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

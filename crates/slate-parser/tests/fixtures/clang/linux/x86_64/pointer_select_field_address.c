@@ -60,10 +60,7 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
 // DEFAULT-NEXT:     fn %[[VALUE_add:[0-9]+]] @add(%[[VALUE_isDirect:[0-9]+]] isDirect: i32, %[[VALUE_amount:[0-9]+]] amount: u64 [c="BigCount"]) -> void [linkage=internal] [fallthrough=ret_void] [c="void(int, BigCount)"] {
 // DEFAULT-NEXT:         let %[[VALUE_target:[0-9]+]] target: ptr<u64> [storage=automatic] [const] = conditional<ptr<u64>>(ne<i32>(read<i32>(%[[VALUE_isDirect]]), const<i32>(0)), addr_of<ptr<u64>>(field0(%[[VALUE_acc]])) [c="BigCount *"], addr_of<ptr<u64>>(field1(%[[VALUE_acc]])) [c="BigCount *"]) [c="BigCount *"] [c="BigCount *const"];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<u64> [synthetic] = read<ptr<u64>>(%[[VALUE_target]]) [c="BigCount *"] [c="BigCount *"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(deref(read<ptr<u64>>(%[[VALUE0]]))) [c="BigCount"] [c="BigCount"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE1]]) [c="BigCount"], read<u64>(%[[VALUE_amount]]) [c="BigCount"]) [c="BigCount"] [c="BigCount"];
-// DEFAULT-NEXT:         write<u64>(deref(read<ptr<u64>>(%[[VALUE0]])), read<u64>(%[[VALUE2]]) [c="BigCount"]) [c="BigCount"] [c="BigCount"];
+// DEFAULT-NEXT:         update<u64, result=new>(deref(read<ptr<u64>>(%[[VALUE_target]])), add<u64, overflow=wrap>(old<u64> [c="BigCount"], read<u64>(%[[VALUE_amount]]) [c="BigCount"]) [c="BigCount"]) [c="BigCount"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         call<void, signature=fn(i32, u64) -> void>(%[[VALUE_add]], const<i32>(1), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(const<i32>(3))) [c="BigCount"]);

@@ -76,13 +76,9 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_build:[0-9]+]] @build(%[[VALUE_h:[0-9]+]] h: i64, %[[VALUE_l:[0-9]+]] l: i64) -> u64 [linkage=external] [fallthrough=ub_if_used] [c="ULL(long, long)"] {
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_hpart]], reinterpret<u64, reason=assign, fits=unknown>(read<i64>(%[[VALUE_h]])) [c="ULL"]) [c="ULL"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_hpart]]) [c="ULL"] [c="ULL"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = shl<u64, overflow=wrap, amount_out_of_range=ub>(read<u64>(%[[VALUE1]]) [c="ULL"], const<i32>(32)) [c="ULL"] [c="ULL"];
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_hpart]], read<u64>(%[[VALUE2]]) [c="ULL"]) [c="ULL"] [c="ULL"];
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_hpart]], shl<u64, overflow=wrap, amount_out_of_range=ub>(old<u64> [c="ULL"], const<i32>(32)) [c="ULL"]) [c="ULL"];
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_lpart]], reinterpret<u64, reason=assign, fits=unknown>(read<i64>(%[[VALUE_l]])) [c="ULL"]) [c="ULL"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_lpart]]) [c="ULL"] [c="ULL"];
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u64 [synthetic] = and<u64>(read<u64>(%[[VALUE3]]) [c="ULL"], reinterpret<u64, reason=usual_arith, fits=always>(const<i64>(4294967295)) [c="ULL"]) [c="ULL"] [c="ULL"];
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_lpart]], read<u64>(%[[VALUE4]]) [c="ULL"]) [c="ULL"] [c="ULL"];
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_lpart]], and<u64>(old<u64> [c="ULL"], reinterpret<u64, reason=usual_arith, fits=always>(const<i64>(4294967295)) [c="ULL"]) [c="ULL"]) [c="ULL"];
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_back]], or<u64>(read<u64>(%[[VALUE_hpart]]) [c="ULL"], read<u64>(%[[VALUE_lpart]]) [c="ULL"]) [c="ULL"]) [c="ULL"];
 // DEFAULT-NEXT:         return read<u64>(%[[VALUE_back]]) [c="ULL"];
 // DEFAULT-NEXT:     }

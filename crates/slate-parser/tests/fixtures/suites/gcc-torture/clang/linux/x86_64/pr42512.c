@@ -50,9 +50,7 @@ int main(void) {
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_g_3]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(or<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE1]])), read<i32>(%[[VALUE_l_2]])));
-// DEFAULT-NEXT:                 write<i16>(%[[VALUE_g_3]], read<i16>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i16, result=new>(%[[VALUE_g_3]], truncate<i16, reason=assign, fits=unknown>(or<i32>(widen<i32, reason=promotion>(old<i16>), read<i32>(%[[VALUE_l_2]]))));
 // DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE_g_3]])), neg<i32, overflow=ub>(const<i32>(1)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

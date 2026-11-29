@@ -1,8 +1,8 @@
 mod array_iter;
 mod branch_init;
 mod dead_store;
+mod effects;
 mod for_range;
-mod inline_temps;
 mod label_elide;
 pub(super) mod literal_casts;
 mod mutation;
@@ -36,7 +36,6 @@ pub(super) fn registry() -> Vec<Box<dyn NodeRule>> {
         Box::new(raw_ptr_alias::RawPtrAliasElide),
         Box::new(array_iter::ForArrayIterRecover),
         Box::new(return_cleanup::UnreachableAfterReturn),
-        Box::new(inline_temps::LateInlineTemps),
     ]);
     rules.extend(vec![
         Box::new(dead_store::DeadStore) as Box<dyn NodeRule>,

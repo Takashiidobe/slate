@@ -73,40 +73,32 @@ int main() {
 // DEFAULT-NEXT:                 write<u64>(%[[VALUE_e]], sub<u64, overflow=wrap>(read<u64>(deref(read<ptr<u64>>(%[[VALUE_x_2]]))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:             condition: gt<u64>(read<u64>(%[[VALUE_e]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0))))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_e]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u64 [synthetic] = sub<u64, overflow=wrap>(read<u64>(%[[VALUE1]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:                 write<u64>(%[[VALUE_e]], read<u64>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<u64, result=new>(%[[VALUE_e]], sub<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<ptr<u64>>(%[[VALUE_f]], call<ptr<u64>, signature=fn(ptr<u64>) -> ptr<u64>>(%[[VALUE_foo]], ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(read<ptr<u64>>(%[[VALUE_x_2]]), const<i32>(1))));
-// DEFAULT-NEXT:                     for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:                     for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                         init:
 // DEFAULT-NEXT:                             write<u64>(%[[VALUE_i]], reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(1))));
 // DEFAULT-NEXT:                         condition: lt<u64>(read<u64>(%[[VALUE_i]]), read<u64>(%[[VALUE_e]]))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                             let %[[VALUE5:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE4]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:                             write<u64>(%[[VALUE_i]], read<u64>(%[[VALUE5]]));
+// DEFAULT-NEXT:                             update<u64, result=new>(%[[VALUE_i]], add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:
 // DEFAULT-NEXT:                             write<ptr<u64>>(%[[VALUE_f]], call<ptr<u64>, signature=fn(ptr<u64>) -> ptr<u64>>(%[[VALUE_foo]], read<ptr<u64>>(%[[VALUE_f]])));
 // DEFAULT-NEXT:                     write<u64>(%[[VALUE_c]], read<u64>(deref(read<ptr<u64>>(%[[VALUE_f]]))));
 // DEFAULT-NEXT:                     if eq<u64>(read<u64>(%[[VALUE_c]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2))))
-// DEFAULT-NEXT:                         let %[[VALUE6:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_d]]);
-// DEFAULT-NEXT:                         let %[[VALUE7:[0-9]+]]: u64 [synthetic] = mul<u64, overflow=wrap>(read<u64>(%[[VALUE6]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2))));
-// DEFAULT-NEXT:                         write<u64>(%[[VALUE_d]], read<u64>(%[[VALUE7]]));
+// DEFAULT-NEXT:                         update<u64, result=new>(%[[VALUE_d]], mul<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2)))));
 // DEFAULT-NEXT:                     else
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             write<u64>(%[[VALUE_i]], sub<u64, overflow=wrap>(div<u64, by_zero=ub>(sub<u64, overflow=wrap>(read<u64>(%[[VALUE_c]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2)))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:                             write<u64>(%[[VALUE_g]], add<u64, overflow=wrap>(mul<u64, overflow=wrap>(add<u64, overflow=wrap>(mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2))), read<u64>(%[[VALUE_i]])), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))), add<u64, overflow=wrap>(read<u64>(%[[VALUE_d]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))))), add<u64, overflow=wrap>(mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2))), read<u64>(%[[VALUE_d]])), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))))));
 // DEFAULT-NEXT:                             if gt<u64>(read<u64>(%[[VALUE_g]]), read<u64>(%[[VALUE_h]]))
 // DEFAULT-NEXT:                                 write<u64>(%[[VALUE_h]], read<u64>(%[[VALUE_g]]));
-// DEFAULT-NEXT:                             let %[[VALUE8:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_d]]);
-// DEFAULT-NEXT:                             let %[[VALUE9:[0-9]+]]: u64 [synthetic] = mul<u64, overflow=wrap>(read<u64>(%[[VALUE8]]), read<u64>(%[[VALUE_c]]));
-// DEFAULT-NEXT:                             write<u64>(%[[VALUE_d]], read<u64>(%[[VALUE9]]));
+// DEFAULT-NEXT:                             update<u64, result=new>(%[[VALUE_d]], mul<u64, overflow=wrap>(old<u64>, read<u64>(%[[VALUE_c]])));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<u64>(%[[VALUE_h]]);

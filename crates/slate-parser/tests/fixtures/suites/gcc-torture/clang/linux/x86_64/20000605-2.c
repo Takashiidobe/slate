@@ -57,17 +57,14 @@ int main(void) {
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(field0(deref(pointer_cast<ptr<const @type[[TYPE_F]]>, reason=explicit>(read<ptr<@type[[TYPE_F]]>>(%[[VALUE_x]]))))), read<i32>(field0(deref(read<ptr<@type[[TYPE_F]]>>(%[[VALUE_y]])))))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<@type[[TYPE_F]]> [synthetic] = read<ptr<@type[[TYPE_F]]>>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(field0(deref(read<ptr<@type[[TYPE_F]]>>(%[[VALUE2]]))));
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(field0(deref(read<ptr<@type[[TYPE_F]]>>(%[[VALUE2]]))), read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(field0(deref(read<ptr<@type[[TYPE_F]]>>(%[[VALUE_x]]))), add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_timeout]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_timeout]], read<i32>(%[[VALUE6]]));
-// DEFAULT-NEXT:                 if gt<i32>(read<i32>(%[[VALUE6]]), const<i32>(5))
+// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_timeout]]);
+// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<i32>(%[[VALUE_timeout]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 if gt<i32>(read<i32>(%[[VALUE3]]), const<i32>(5))
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

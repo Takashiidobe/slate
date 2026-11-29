@@ -82,9 +82,7 @@ int main() {
 // DEFAULT-NEXT:                 let %[[VALUE__D_inf2:[0-9]+]] _D_inf2: @type[[TYPE__D_rep]] [storage=automatic] = aggregate<@type[[TYPE__D_rep]], zero_fill=false>(field0 = aggregate<array<u16, 4>, zero_fill=false>(index0 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(0))), index1 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(0))), index2 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(0))), index3 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(32752)))));
 // DEFAULT-NEXT:                 if not<bool>(ne<f64, exceptions=ignore>(read<f64>(field1(%[[VALUE__D_inf2]])), const<f64>(0.0)))
 // DEFAULT-NEXT:                     write<ptr<f64>>(%[[VALUE_deletedEntry]], read<ptr<f64>>(%[[VALUE_entry]]));
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_i]], read<u32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_i]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         if ne<ptr<f64>>(read<ptr<f64>>(%[[VALUE_deletedEntry]]), null<ptr<f64>>)
 // DEFAULT-NEXT:             write<f64>(deref(read<ptr<f64>>(%[[VALUE_deletedEntry]])), const<f64>(0.0));

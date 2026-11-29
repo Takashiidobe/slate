@@ -56,9 +56,7 @@ int main(void) {
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             write<bool>(%[[VALUE0]], const<bool>(false));
 // DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = from_bool<i32, reason=promotion>(read<bool>(%[[VALUE0]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_b]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = xor<i32>(read<i32>(%[[VALUE2]]), read<i32>(%[[VALUE1]]));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_b]], xor<i32>(old<i32>, read<i32>(%[[VALUE1]])));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

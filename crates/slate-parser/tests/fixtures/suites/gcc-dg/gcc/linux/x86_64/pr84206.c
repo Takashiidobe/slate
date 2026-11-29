@@ -67,20 +67,16 @@ b8 (void)
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_hk]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE_hk]]), const<i32>(1))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_hk]]);
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_hk]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_hk]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
-// DEFAULT-NEXT:                         for %[[VALUE4:[0-9]+]]
+// DEFAULT-NEXT:                         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:                             init:
 // DEFAULT-NEXT:                                 write<u64>(%[[VALUE_ao]], reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0))));
 // DEFAULT-NEXT:                             condition: lt<u64>(read<u64>(%[[VALUE_ao]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(4))))
 // DEFAULT-NEXT:                             increment: {
-// DEFAULT-NEXT:                                 let %[[VALUE5:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_ao]]);
-// DEFAULT-NEXT:                                 let %[[VALUE6:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE5]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:                                 write<u64>(%[[VALUE_ao]], read<u64>(%[[VALUE6]]));
+// DEFAULT-NEXT:                                 update<u64, result=new>(%[[VALUE_ao]], add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:                                 yield void;
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                             body:

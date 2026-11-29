@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pick(p: &mut f64) -> f64 {
-// CHECK-NEXT:     *p += 5.0f64;
+// CHECK-NEXT:     *p = *p + 5.0f64;
 // CHECK-NEXT:     *p
 // CHECK-NEXT: }
 // CHECK-EMPTY:

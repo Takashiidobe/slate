@@ -290,13 +290,11 @@ int main(void) {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if key == 0 {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = unsafe { (*arguments).positional };
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*arguments).positional = [[V_0]]
-// CHECK-NEXT:                 + (((strcmp(
-// CHECK-NEXT:                     (argument as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:                     c"item".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:                 ) as i32) == 0) as i32);
+// CHECK-NEXT:             (*arguments).positional += ((strcmp(
+// CHECK-NEXT:                 (argument as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 c"item".as_ptr() as *const core::ffi::c_char,
+// CHECK-NEXT:             ) as i32) == 0) as i32;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
@@ -370,7 +368,7 @@ int main(void) {
 // CHECK-NEXT:         opterr = 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = unsafe {
+// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = unsafe {
 // CHECK-NEXT:             getopt_long(
 // CHECK-NEXT:                 3i32 as i32,
 // CHECK-NEXT:                 (arguments.0.as_mut_ptr() as *const *mut i8)
@@ -381,8 +379,8 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::null_mut::<i32>() as *mut i32,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         };
-// CHECK-NEXT:         option = [[V_1]];
-// CHECK-NEXT:         if [[V_1]] == -1 {
+// CHECK-NEXT:         option = [[V_0]];
+// CHECK-NEXT:         if [[V_0]] == -1 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         if option == 110 {

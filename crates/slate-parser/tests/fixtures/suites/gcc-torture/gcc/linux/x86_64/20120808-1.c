@@ -75,38 +75,30 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j]]), const<i32>(30))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE_x:[0-9]+]] x: i32 [storage=automatic] = const<i32>(255);
 // DEFAULT-NEXT:                     let %[[VALUE_y:[0-9]+]] y: i32 [storage=automatic];
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<u8>>(%[[VALUE_p]], read<ptr<u8>>(%[[VALUE5]]));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_y]], reinterpret<i32, reason=assign, fits=unknown>(widen<u32, reason=assign>(read<u8>(deref(read<ptr<u8>>(%[[VALUE5]]))))));
-// DEFAULT-NEXT:                     switch %[[VALUE6:[0-9]+]] read<i32>(%[[VALUE_j]])
+// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(%[[VALUE_p]]);
+// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE2]]), const<i32>(1));
+// DEFAULT-NEXT:                     write<ptr<u8>>(%[[VALUE_p]], read<ptr<u8>>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     write<i32>(%[[VALUE_y]], reinterpret<i32, reason=assign, fits=unknown>(widen<u32, reason=assign>(read<u8>(deref(read<ptr<u8>>(%[[VALUE3]]))))));
+// DEFAULT-NEXT:                     switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_j]])
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             case %[[VALUE6]] const<i32>(1):
-// DEFAULT-NEXT:                                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = xor<i32>(read<i32>(%[[VALUE7]]), const<i32>(2));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE8]]));
-// DEFAULT-NEXT:                             break %[[VALUE6]];
-// DEFAULT-NEXT:                             case %[[VALUE6]] const<i32>(2):
-// DEFAULT-NEXT:                                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = xor<i32>(read<i32>(%[[VALUE9]]), const<i32>(4));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE10]]));
-// DEFAULT-NEXT:                             break %[[VALUE6]];
-// DEFAULT-NEXT:                             case %[[VALUE6]] const<i32>(25):
-// DEFAULT-NEXT:                                 let %[[VALUE11:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                                 let %[[VALUE12:[0-9]+]]: i32 [synthetic] = xor<i32>(read<i32>(%[[VALUE11]]), const<i32>(1));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE12]]));
-// DEFAULT-NEXT:                             break %[[VALUE6]];
-// DEFAULT-NEXT:                             default %[[VALUE6]]:
-// DEFAULT-NEXT:                                 break %[[VALUE6]];
+// DEFAULT-NEXT:                             case %[[VALUE4]] const<i32>(1):
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_x]], xor<i32>(old<i32>, const<i32>(2)));
+// DEFAULT-NEXT:                             break %[[VALUE4]];
+// DEFAULT-NEXT:                             case %[[VALUE4]] const<i32>(2):
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_x]], xor<i32>(old<i32>, const<i32>(4)));
+// DEFAULT-NEXT:                             break %[[VALUE4]];
+// DEFAULT-NEXT:                             case %[[VALUE4]] const<i32>(25):
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_x]], xor<i32>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                             break %[[VALUE4]];
+// DEFAULT-NEXT:                             default %[[VALUE4]]:
+// DEFAULT-NEXT:                                 break %[[VALUE4]];
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(32)>(%[[VALUE_c]]), read<i32>(%[[VALUE_j]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(or<i32>(read<i32>(%[[VALUE_y]]), read<i32>(%[[VALUE_x]])))));
 // DEFAULT-NEXT:                     write<ptr<u8>, volatile>(%[[VALUE_cp]], read<ptr<u8>>(%[[VALUE_p]]));

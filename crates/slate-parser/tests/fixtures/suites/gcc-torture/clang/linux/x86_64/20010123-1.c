@@ -59,14 +59,12 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(4))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE_t:[0-9]+]] t: ptr<@type[[TYPE_s]]> [storage=automatic] = addr_of<ptr<@type[[TYPE_s]]>>(compound_literal %[[VALUE4:[0-9]+]] [storage=automatic] = aggregate<@type[[TYPE_s]], zero_fill=false>(field0 = const<i32>(3), field1 = array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str]])));
+// DEFAULT-NEXT:                     let %[[VALUE_t:[0-9]+]] t: ptr<@type[[TYPE_s]]> [storage=automatic] = addr_of<ptr<@type[[TYPE_s]]>>(compound_literal %[[VALUE2:[0-9]+]] [storage=automatic] = aggregate<@type[[TYPE_s]], zero_fill=false>(field0 = const<i32>(3), field1 = array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str]])));
 // DEFAULT-NEXT:                     if ne<i32>(read<i32>(field0(deref(read<ptr<@type[[TYPE_s]]>>(%[[VALUE_t]])))), const<i32>(3))
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     write<i32>(field0(deref(read<ptr<@type[[TYPE_s]]>>(%[[VALUE_t]]))), const<i32>(4));

@@ -53,7 +53,8 @@ int main() {
 // DEFAULT-NEXT:             return const<i32>(0);
 // DEFAULT-NEXT:         let %[[VALUE_x_2:[0-9]+]] x: volatile u8 [storage=automatic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(const<i32>(152)));
 // DEFAULT-NEXT:         let %[[VALUE_y_2:[0-9]+]] y: volatile u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(19));
-// DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u32) -> u8>(%[[VALUE_f7]], read<u8, volatile>(%[[VALUE_x_2]]), read<u32, volatile>(%[[VALUE_y_2]])))), const<i32>(4))
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32, volatile>(%[[VALUE_y_2]]);
+// DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u8, signature=fn(u8, u32) -> u8>(%[[VALUE_f7]], read<u8, volatile>(%[[VALUE_x_2]]), read<u32>(%[[VALUE0]])))), const<i32>(4))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

@@ -205,14 +205,12 @@ main (void)
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f5c:[0-9]+]] @f5c(%[[VALUE_x_9:[0-9]+]] x: ptr<void>, %[[VALUE_j_9:[0-9]+]] j: i32, %[[VALUE_k:[0-9]+]] k: i32) -> void [linkage=external] [fallthrough=ret_void] {
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>, i32) -> void>(%[[VALUE_f3c]], read<ptr<void>>(%[[VALUE_x_9]]), read<i32>(%[[VALUE_j_9]]));
 // DEFAULT-NEXT:         let %[[VALUE33:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
 // DEFAULT-NEXT:         let %[[VALUE34:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE33]]), const<i32>(1));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE34]]));
-// DEFAULT-NEXT:         call<void, signature=fn(ptr<void>, i32) -> void>(%[[VALUE_f3c]], read<ptr<void>>(%[[VALUE_x_9]]), read<i32>(%[[VALUE_j_9]]));
-// DEFAULT-NEXT:         let %[[VALUE35:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:         let %[[VALUE36:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE35]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE36]]));
-// DEFAULT-NEXT:         let %[[VALUE37:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE36]]))) [c="__size_t"];
+// DEFAULT-NEXT:         let %[[VALUE35:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE34]]))) [c="__size_t"];
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_k]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }

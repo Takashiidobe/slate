@@ -93,19 +93,13 @@ int main(void) {
 // DEFAULT-NEXT:         return add<i32, overflow=ub>(read<i32>(deref(pointer_cast<ptr<i32>, reason=explicit>(read<ptr<void>>(%[[VALUE_argument]])))), const<i32>(1));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_once_handler:[0-9]+]] @once_handler() -> void [linkage=internal] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_once_total]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_once_total]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_once_total]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_tss_destructor:[0-9]+]] @tss_destructor(%[[VALUE_value:[0-9]+]] value: ptr<void>) -> void [linkage=internal] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_once_total]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), from_bool<i32, reason=promotion>(ne<ptr<void>>(read<ptr<void>>(%[[VALUE_value]]), null<ptr<void>>)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_once_total]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_once_total]], add<i32, overflow=ub>(old<i32>, from_bool<i32, reason=promotion>(ne<ptr<void>>(read<ptr<void>>(%[[VALUE_value]]), null<ptr<void>>))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_quick_handler:[0-9]+]] @quick_handler() -> void [linkage=internal] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_once_total]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(100));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_once_total]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_once_total]], add<i32, overflow=ub>(old<i32>, const<i32>(100)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_thread:[0-9]+]] thread: u64 [storage=automatic] [c="thrd_t"];
@@ -114,12 +108,12 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_thread_result:[0-9]+]] thread_result: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         let %[[VALUE_thread_created:[0-9]+]] thread_created: i32 [storage=automatic] = call<i32, signature=fn(ptr<u64>, ptr<fn(ptr<void>) -> i32>, ptr<void>) -> i32>(%[[VALUE_thrd_create]], addr_of<ptr<u64>>(%[[VALUE_thread]]) [c="thrd_t *"], function_decay<ptr<fn(ptr<void>) -> i32>>(%[[VALUE_thread_worker]]) [c="thrd_start_t"], pointer_cast<ptr<void>, reason=arg>(addr_of<ptr<i32>>(%[[VALUE_argument_2]])));
 // DEFAULT-NEXT:         let %[[VALUE_thread_joined:[0-9]+]] thread_joined: i32 [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:         if eq<i32>(read<i32>(%[[VALUE_thread_created]]), const<i32>(0))
-// DEFAULT-NEXT:             write<i32>(%[[VALUE6]], call<i32, signature=fn(u64, ptr<i32>) -> i32>(%[[VALUE_thrd_join]], read<u64>(%[[VALUE_thread]]) [c="thrd_t"], addr_of<ptr<i32>>(%[[VALUE_thread_result]])));
+// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], call<i32, signature=fn(u64, ptr<i32>) -> i32>(%[[VALUE_thrd_join]], read<u64>(%[[VALUE_thread]]) [c="thrd_t"], addr_of<ptr<i32>>(%[[VALUE_thread_result]])));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<i32>(%[[VALUE6]], neg<i32, overflow=ub>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_thread_joined]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], neg<i32, overflow=ub>(const<i32>(1)));
+// DEFAULT-NEXT:         write<i32>(%[[VALUE_thread_joined]], read<i32>(%[[VALUE0]]));
 // DEFAULT-NEXT:         let %[[VALUE_control:[0-9]+]] control: @type[[TYPE0]] [storage=automatic] = aggregate<@type[[TYPE0]], zero_fill=false>(field0 = const<i32>(0)) [c="once_flag"];
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<@type[[TYPE0]]>, ptr<fn() -> void>) -> void>(%[[VALUE_call_once]], addr_of<ptr<@type[[TYPE0]]>>(%[[VALUE_control]]) [c="once_flag *"], function_decay<ptr<fn() -> void>>(%[[VALUE_once_handler]]));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<@type[[TYPE0]]>, ptr<fn() -> void>) -> void>(%[[VALUE_call_once]], addr_of<ptr<@type[[TYPE0]]>>(%[[VALUE_control]]) [c="once_flag *"], function_decay<ptr<fn() -> void>>(%[[VALUE_once_handler]]));

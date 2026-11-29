@@ -108,9 +108,21 @@ int main(void) {
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
-// DEFAULT-NEXT:         call<void, signature=fn(i32, complex<f32>, complex<f32>, complex<f32>, complex<f32>, complex<f32>) -> void, abi=sysv64(scalar, native_c, native_c, native_c, native_c, native_c) -> void>(%[[VALUE_check_float]], const<i32>(0), read<complex<f32>, volatile>(%[[VALUE_f1]]), read<complex<f32>, volatile>(%[[VALUE_f2]]), read<complex<f32>, volatile>(%[[VALUE_f3]]), read<complex<f32>, volatile>(%[[VALUE_f4]]), read<complex<f32>, volatile>(%[[VALUE_f5]]));
-// DEFAULT-NEXT:         call<void, signature=fn(i32, complex<f64>, complex<f64>, complex<f64>, complex<f64>, complex<f64>) -> void, abi=sysv64(scalar, native_c, native_c, native_c, native_c, native_c) -> void>(%[[VALUE_check_double]], const<i32>(0), read<complex<f64>, volatile>(%[[VALUE_d1]]), read<complex<f64>, volatile>(%[[VALUE_d2]]), read<complex<f64>, volatile>(%[[VALUE_d3]]), read<complex<f64>, volatile>(%[[VALUE_d4]]), read<complex<f64>, volatile>(%[[VALUE_d5]]));
-// DEFAULT-NEXT:         call<void, signature=fn(i32, complex<f80>, complex<f80>, complex<f80>, complex<f80>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>, byval<align=16>, byval<align=16>, byval<align=16>, byval<align=16>) -> void>(%[[VALUE_check_long_double]], const<i32>(0), read<complex<f80>, volatile>(%[[VALUE_ld1]]), read<complex<f80>, volatile>(%[[VALUE_ld2]]), read<complex<f80>, volatile>(%[[VALUE_ld3]]), read<complex<f80>, volatile>(%[[VALUE_ld4]]), read<complex<f80>, volatile>(%[[VALUE_ld5]]));
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f32> [synthetic] = read<complex<f32>, volatile>(%[[VALUE_f5]]);
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: complex<f32> [synthetic] = read<complex<f32>, volatile>(%[[VALUE_f4]]);
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: complex<f32> [synthetic] = read<complex<f32>, volatile>(%[[VALUE_f3]]);
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: complex<f32> [synthetic] = read<complex<f32>, volatile>(%[[VALUE_f2]]);
+// DEFAULT-NEXT:         call<void, signature=fn(i32, complex<f32>, complex<f32>, complex<f32>, complex<f32>, complex<f32>) -> void, abi=sysv64(scalar, native_c, native_c, native_c, native_c, native_c) -> void>(%[[VALUE_check_float]], const<i32>(0), read<complex<f32>, volatile>(%[[VALUE_f1]]), read<complex<f32>>(%[[VALUE4]]), read<complex<f32>>(%[[VALUE3]]), read<complex<f32>>(%[[VALUE2]]), read<complex<f32>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_d5]]);
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_d4]]);
+// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_d3]]);
+// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_d2]]);
+// DEFAULT-NEXT:         call<void, signature=fn(i32, complex<f64>, complex<f64>, complex<f64>, complex<f64>, complex<f64>) -> void, abi=sysv64(scalar, native_c, native_c, native_c, native_c, native_c) -> void>(%[[VALUE_check_double]], const<i32>(0), read<complex<f64>, volatile>(%[[VALUE_d1]]), read<complex<f64>>(%[[VALUE8]]), read<complex<f64>>(%[[VALUE7]]), read<complex<f64>>(%[[VALUE6]]), read<complex<f64>>(%[[VALUE5]]));
+// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>, volatile>(%[[VALUE_ld5]]);
+// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>, volatile>(%[[VALUE_ld4]]);
+// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>, volatile>(%[[VALUE_ld3]]);
+// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>, volatile>(%[[VALUE_ld2]]);
+// DEFAULT-NEXT:         call<void, signature=fn(i32, complex<f80>, complex<f80>, complex<f80>, complex<f80>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>, byval<align=16>, byval<align=16>, byval<align=16>, byval<align=16>) -> void>(%[[VALUE_check_long_double]], const<i32>(0), read<complex<f80>, volatile>(%[[VALUE_ld1]]), read<complex<f80>>(%[[VALUE12]]), read<complex<f80>>(%[[VALUE11]]), read<complex<f80>>(%[[VALUE10]]), read<complex<f80>>(%[[VALUE9]]));
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

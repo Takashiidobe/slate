@@ -1,5 +1,6 @@
 use super::attributes::{Subject, Use};
 use super::ctype::{QualType, itanium_function_symbol};
+use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::initializer::InitializerSource;
 use super::macro_structure::MacroStructure;
@@ -439,14 +440,19 @@ impl Lowerer {
             .into_iter()
             .chain(self.types.locals.iter().map(|(id, c)| (*id, *c)))
             .collect();
-        let arguments_reversed =
-            self.types.flavor().is_gcc() && self.context.target.family.is_x86();
-        super::effects_statements::normalize(
-            &mut self.module,
-            self.next_id,
-            access,
-            arguments_reversed,
-        )
+        let flavor = self.types.flavor();
+        let order = if flavor.is_gcc() {
+            EvaluationOrder::Gcc {
+                arguments_reversed: self.context.target.family.is_x86(),
+            }
+        } else if flavor.is_msvc() {
+            EvaluationOrder::Msvc {
+                pointer_width: self.context.target.pointer_width,
+            }
+        } else {
+            EvaluationOrder::Clang
+        };
+        super::effects_statements::normalize(&mut self.module, self.next_id, access, order)
     }
 
     fn complete_declaration_abis(&mut self) -> Result<(), ResolveError> {

@@ -50,12 +50,8 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_b:[0-9]+]] @b(%[[VALUE_d:[0-9]+]] d: u8 [c="u8"], %[[VALUE_e:[0-9]+]] e: u32 [c="u32"], %[[VALUE_g:[0-9]+]] g: u32 [c="u32"]) -> u32 [linkage=internal] [fallthrough=ub_if_used] [c="u32(u8, u32, u32)"] {
 // DEFAULT-NEXT:         do %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_e]]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]) [c="u32"], add<u32, overflow=wrap>(read<u32>(%[[VALUE_g]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="u32"]) [c="u32"]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_e]], read<u32>(%[[VALUE2]]) [c="u32"]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: u8 [synthetic] = read<u8>(%[[VALUE_d]]) [c="u8"] [c="u8"];
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE3]]) [c="u8"])), const<i32>(1)))) [c="u8"] [c="u8"];
-// DEFAULT-NEXT:                 write<u8>(%[[VALUE_d]], read<u8>(%[[VALUE4]]) [c="u8"]) [c="u8"] [c="u8"];
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_e]], add<u32, overflow=wrap>(old<u32> [c="u32"], add<u32, overflow=wrap>(read<u32>(%[[VALUE_g]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="u32"]) [c="u32"]) [c="u32"]) [c="u32"];
+// DEFAULT-NEXT:                 update<u8, result=new>(%[[VALUE_d]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8> [c="u8"])), const<i32>(1)))) [c="u8"]) [c="u8"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ge<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_d]]) [c="u8"])), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(truncate<u8, reason=explicit, fits=unknown>(read<u32>(%[[VALUE_e]]) [c="u32"]) [c="u8"])));
 // DEFAULT-NEXT:         return read<u32>(%[[VALUE_e]]) [c="u32"];

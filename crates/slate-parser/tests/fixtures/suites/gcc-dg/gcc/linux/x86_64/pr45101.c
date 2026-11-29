@@ -47,10 +47,7 @@ void foo ()
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if not<bool>(ne<ptr<@type[[TYPE0]]>>(read<ptr<@type[[TYPE0]]>>(%[[VALUE_s]]), null<ptr<@type[[TYPE0]]>>))
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_s]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE0]]))));
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE0]]))), read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<i32, result=new>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_s]]))), add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_bar]]);
 // DEFAULT-NEXT:     }

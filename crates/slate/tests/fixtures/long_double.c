@@ -1130,7 +1130,33 @@ int main(void) {
 // CHECK-NEXT:     let vzero: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 // CHECK-NEXT:     let vone: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63]);
 // CHECK-NEXT:     let vsub: LongDouble = LongDouble([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: bool;
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = __slate_f80_is_fp_class(
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vnan)) },
+// CHECK-NEXT:         3,
+// CHECK-NEXT:     ) as i32;
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = if __slate_f80_is_fp_class(
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vinf)) },
+// CHECK-NEXT:         516,
+// CHECK-NEXT:     ) {
+// CHECK-NEXT:         if __slate_f80_signbit(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vinf)) },
+// CHECK-NEXT:         ) {
+// CHECK-NEXT:             -1
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             1
+// CHECK-NEXT:         }
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         0
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = __slate_f80_is_fp_class(
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vone)) },
+// CHECK-NEXT:         504,
+// CHECK-NEXT:     ) as i32;
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = __slate_f80_is_fp_class(
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vone)) },
+// CHECK-NEXT:         264,
+// CHECK-NEXT:     ) as i32;
+// CHECK-NEXT:     let mut [[V_4:__v[0-9]+]]: bool;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __u: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vnan))
@@ -1138,7 +1164,7 @@ int main(void) {
 // CHECK-NEXT:         let __v: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vone))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         [[V_0]] = unsafe {
+// CHECK-NEXT:         [[V_4]] = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__u))
 // CHECK-NEXT:                 != core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                 && (core::ptr::read_volatile(core::ptr::addr_of!(__u))
@@ -1147,7 +1173,7 @@ int main(void) {
 // CHECK-NEXT:                         != core::ptr::read_volatile(core::ptr::addr_of!(__v)))
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: bool;
+// CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: bool;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __u: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vone))
@@ -1155,7 +1181,7 @@ int main(void) {
 // CHECK-NEXT:         let __v: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vzero))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         [[V_1]] = unsafe {
+// CHECK-NEXT:         [[V_5]] = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__u))
 // CHECK-NEXT:                 != core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                 && (core::ptr::read_volatile(core::ptr::addr_of!(__u))
@@ -1166,34 +1192,12 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "isnan_v={} isinf_v={} isfinite_v={} isnormal_v={} isunordered_v={} isunordered_ok={}",
-// CHECK-NEXT:         __slate_f80_is_fp_class(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vnan)) },
-// CHECK-NEXT:             3,
-// CHECK-NEXT:         ) as i32,
-// CHECK-NEXT:         if __slate_f80_is_fp_class(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vinf)) },
-// CHECK-NEXT:             516,
-// CHECK-NEXT:         ) {
-// CHECK-NEXT:             if __slate_f80_signbit(
-// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vinf)) },
-// CHECK-NEXT:             ) {
-// CHECK-NEXT:                 -1i32
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 1i32
-// CHECK-NEXT:             }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0i32
-// CHECK-NEXT:         },
-// CHECK-NEXT:         __slate_f80_is_fp_class(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vone)) },
-// CHECK-NEXT:             504,
-// CHECK-NEXT:         ) as i32,
-// CHECK-NEXT:         __slate_f80_is_fp_class(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vone)) },
-// CHECK-NEXT:             264,
-// CHECK-NEXT:         ) as i32,
-// CHECK-NEXT:         [[V_0]] as i32,
-// CHECK-NEXT:         [[V_1]] as i32
+// CHECK-NEXT:         [[V_0]],
+// CHECK-NEXT:         [[V_1]],
+// CHECK-NEXT:         [[V_2]],
+// CHECK-NEXT:         [[V_3]],
+// CHECK-NEXT:         [[V_4]] as i32,
+// CHECK-NEXT:         [[V_5]] as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "subnormal_isnormal={}",
@@ -1203,7 +1207,7 @@ int main(void) {
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let vtwo: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]);
-// CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: bool;
+// CHECK-NEXT:     let mut [[V_6:__v[0-9]+]]: bool;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __x: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vone))
@@ -1211,14 +1215,14 @@ int main(void) {
 // CHECK-NEXT:         let __y: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vtwo))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let mut [[V_3:__v[0-9]+]]: bool;
+// CHECK-NEXT:         let mut [[V_7:__v[0-9]+]]: bool;
 // CHECK-NEXT:         let __u: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__x))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         let __v: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__y))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         [[V_3]] = unsafe {
+// CHECK-NEXT:         [[V_7]] = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__u))
 // CHECK-NEXT:                 != core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                 && (core::ptr::read_volatile(core::ptr::addr_of!(__u))
@@ -1226,13 +1230,13 @@ int main(void) {
 // CHECK-NEXT:                     || core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                         != core::ptr::read_volatile(core::ptr::addr_of!(__v)))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         [[V_2]] = ![[V_3]]
+// CHECK-NEXT:         [[V_6]] = ![[V_7]]
 // CHECK-NEXT:             && unsafe {
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(__x))
 // CHECK-NEXT:                     != core::ptr::read_volatile(core::ptr::addr_of!(__y))
 // CHECK-NEXT:             };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut [[V_4:__v[0-9]+]]: bool;
+// CHECK-NEXT:     let mut [[V_8:__v[0-9]+]]: bool;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __x: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vone))
@@ -1240,14 +1244,14 @@ int main(void) {
 // CHECK-NEXT:         let __y: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(vone))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let mut [[V_5:__v[0-9]+]]: bool;
+// CHECK-NEXT:         let mut [[V_9:__v[0-9]+]]: bool;
 // CHECK-NEXT:         let __u: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__x))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         let __v: LongDouble = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__y))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         [[V_5]] = unsafe {
+// CHECK-NEXT:         [[V_9]] = unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__u))
 // CHECK-NEXT:                 != core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                 && (core::ptr::read_volatile(core::ptr::addr_of!(__u))
@@ -1255,19 +1259,19 @@ int main(void) {
 // CHECK-NEXT:                     || core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                         != core::ptr::read_volatile(core::ptr::addr_of!(__v)))
 // CHECK-NEXT:         };
-// CHECK-NEXT:         [[V_4]] = ![[V_5]]
+// CHECK-NEXT:         [[V_8]] = ![[V_9]]
 // CHECK-NEXT:             && unsafe {
 // CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(__x))
 // CHECK-NEXT:                     != core::ptr::read_volatile(core::ptr::addr_of!(__y))
 // CHECK-NEXT:             };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut [[V_6:__v[0-9]+]]: bool;
+// CHECK-NEXT:     let mut [[V_10:__v[0-9]+]]: bool;
 // CHECK-NEXT:     let __x: LongDouble = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vnan)) };
 // CHECK-NEXT:     let __y: LongDouble = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(vone)) };
-// CHECK-NEXT:     let mut [[V_7:__v[0-9]+]]: bool;
+// CHECK-NEXT:     let mut [[V_11:__v[0-9]+]]: bool;
 // CHECK-NEXT:     let __u: LongDouble = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(__x)) };
 // CHECK-NEXT:     let __v: LongDouble = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(__y)) };
-// CHECK-NEXT:     [[V_7]] = unsafe {
+// CHECK-NEXT:     [[V_11]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(__u))
 // CHECK-NEXT:             != core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:             && (core::ptr::read_volatile(core::ptr::addr_of!(__u))
@@ -1275,16 +1279,16 @@ int main(void) {
 // CHECK-NEXT:                 || core::ptr::read_volatile(core::ptr::addr_of!(__v))
 // CHECK-NEXT:                     != core::ptr::read_volatile(core::ptr::addr_of!(__v)))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_6]] = ![[V_7]]
+// CHECK-NEXT:     [[V_10]] = ![[V_11]]
 // CHECK-NEXT:         && unsafe {
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(__x))
 // CHECK-NEXT:                 != core::ptr::read_volatile(core::ptr::addr_of!(__y))
 // CHECK-NEXT:         };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "islessgreater_lt={} islessgreater_eq={} islessgreater_nan={}",
-// CHECK-NEXT:         [[V_2]] as i32,
-// CHECK-NEXT:         [[V_4]] as i32,
-// CHECK-NEXT:         [[V_6]] as i32
+// CHECK-NEXT:         [[V_6]] as i32,
+// CHECK-NEXT:         [[V_8]] as i32,
+// CHECK-NEXT:         [[V_10]] as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut ten_plain: LongDouble = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(ten))

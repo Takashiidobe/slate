@@ -310,13 +310,9 @@ main (int argc __attribute__ ((unused)), char **argv __attribute__ ((unused)))
 // DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE_stack]], call<ptr<void>, signature=fn(ptr<ptr<void>>, ptr<u64>, ptr<ptr<void>>, ptr<ptr<void>>, ptr<ptr<void>>) -> ptr<void>>(%[[VALUE___splitstack_find_context]], read<ptr<ptr<void>>>(%[[VALUE_mes]]), addr_of<ptr<u64>>(%[[VALUE_stack_size]]) [c="size_t *"], addr_of<ptr<ptr<void>>>(%[[VALUE_next_segment]]), addr_of<ptr<ptr<void>>>(%[[VALUE_next_sp]]), addr_of<ptr<ptr<void>>>(%[[VALUE_initial_sp]])));
 // DEFAULT-NEXT:                 if ne<ptr<void>>(read<ptr<void>>(%[[VALUE_stack]]), null<ptr<void>>)
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE16:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                         let %[[VALUE17:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE16]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE17]]));
-// DEFAULT-NEXT:                         while %[[VALUE18:[0-9]+]] ne<ptr<void>>(call<ptr<void>, signature=fn(ptr<void>, ptr<void>, ptr<u64>, ptr<ptr<void>>, ptr<ptr<void>>, ptr<ptr<void>>) -> ptr<void>>(%[[VALUE___splitstack_find]], read<ptr<void>>(%[[VALUE_next_segment]]), read<ptr<void>>(%[[VALUE_next_sp]]), addr_of<ptr<u64>>(%[[VALUE_stack_size]]) [c="size_t *"], addr_of<ptr<ptr<void>>>(%[[VALUE_next_segment]]), addr_of<ptr<ptr<void>>>(%[[VALUE_next_sp]]), addr_of<ptr<ptr<void>>>(%[[VALUE_initial_sp]])), null<ptr<void>>)
-// DEFAULT-NEXT:                             let %[[VALUE19:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                             let %[[VALUE20:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE19]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE20]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_c]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                         while %[[VALUE16:[0-9]+]] ne<ptr<void>>(call<ptr<void>, signature=fn(ptr<void>, ptr<void>, ptr<u64>, ptr<ptr<void>>, ptr<ptr<void>>, ptr<ptr<void>>) -> ptr<void>>(%[[VALUE___splitstack_find]], read<ptr<void>>(%[[VALUE_next_segment]]), read<ptr<void>>(%[[VALUE_next_sp]]), addr_of<ptr<u64>>(%[[VALUE_stack_size]]) [c="size_t *"], addr_of<ptr<ptr<void>>>(%[[VALUE_next_segment]]), addr_of<ptr<ptr<void>>>(%[[VALUE_next_sp]]), addr_of<ptr<ptr<void>>>(%[[VALUE_initial_sp]])), null<ptr<void>>)
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_c]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }

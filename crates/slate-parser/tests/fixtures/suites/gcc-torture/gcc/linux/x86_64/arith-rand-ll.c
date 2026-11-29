@@ -171,20 +171,14 @@ int main(void) {
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<i64>(%[[VALUE_ran]], call<i64, signature=fn() -> i64>(%[[VALUE_simple_rand]]));
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_n_bits]], truncate<i32, reason=assign, fits=unknown>(rem<i64, by_zero=ub, min_by_neg_one=ub>(shr<i64, amount_out_of_range=ub, fill=sign_extend>(read<i64>(%[[VALUE_ran]]), const<i32>(1)), widen<i64, reason=usual_arith>(const<i32>(16)))));
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_tot_bits]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), read<i32>(%[[VALUE_n_bits]]));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_tot_bits]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_tot_bits]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[VALUE_n_bits]])));
 // DEFAULT-NEXT:                     if eq<i32>(read<i32>(%[[VALUE_n_bits]]), const<i32>(0))
 // DEFAULT-NEXT:                         return read<u64>(%[[VALUE_x]]);
 // DEFAULT-NEXT:                     else
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                             let %[[VALUE5:[0-9]+]]: u64 [synthetic] = shl<u64, overflow=wrap, amount_out_of_range=ub>(read<u64>(%[[VALUE4]]), read<i32>(%[[VALUE_n_bits]]));
-// DEFAULT-NEXT:                             write<u64>(%[[VALUE_x]], read<u64>(%[[VALUE5]]));
+// DEFAULT-NEXT:                             update<u64, result=new>(%[[VALUE_x]], shl<u64, overflow=wrap, amount_out_of_range=ub>(old<u64>, read<i32>(%[[VALUE_n_bits]])));
 // DEFAULT-NEXT:                             if ne<i64>(and<i64>(read<i64>(%[[VALUE_ran]]), widen<i64, reason=usual_arith>(const<i32>(1))), const<i64>(0))
-// DEFAULT-NEXT:                                 let %[[VALUE6:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                                 let %[[VALUE7:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE6]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(sub<i32, overflow=ub>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i32>(1), read<i32>(%[[VALUE_n_bits]])), const<i32>(1)))));
-// DEFAULT-NEXT:                                 write<u64>(%[[VALUE_x]], read<u64>(%[[VALUE7]]));
+// DEFAULT-NEXT:                                 update<u64, result=new>(%[[VALUE_x]], or<u64>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(sub<i32, overflow=ub>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i32>(1), read<i32>(%[[VALUE_n_bits]])), const<i32>(1))))));
 // DEFAULT-NEXT:                             if gt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_tot_bits]]))) [c="__size_t"], add<u64, overflow=wrap>(mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(8))) [c="__size_t"], size_of<u64, i64>(8) [c="__size_t"]) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(6))) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:                                 return read<u64>(%[[VALUE_x]]);
 // DEFAULT-NEXT:                         }
@@ -192,14 +186,12 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i64 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i64>(%[[VALUE_i]], widen<i64, reason=assign>(const<i32>(0)));
 // DEFAULT-NEXT:             condition: lt<i64>(read<i64>(%[[VALUE_i]]), widen<i64, reason=usual_arith>(const<i32>(10000)))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE10:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE9]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<i64>(%[[VALUE_i]], read<i64>(%[[VALUE10]]));
+// DEFAULT-NEXT:                 update<i64, result=new>(%[[VALUE_i]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -216,7 +208,7 @@ int main(void) {
 // DEFAULT-NEXT:                         let %[[VALUE_r1:[0-9]+]] r1: u64 [storage=automatic];
 // DEFAULT-NEXT:                         let %[[VALUE_r2:[0-9]+]] r2: u64 [storage=automatic];
 // DEFAULT-NEXT:                         if eq<u64>(read<u64>(%[[VALUE_yy]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0))))
-// DEFAULT-NEXT:                             continue %[[VALUE8]];
+// DEFAULT-NEXT:                             continue %[[VALUE2]];
 // DEFAULT-NEXT:                         write<u64>(%[[VALUE_r1]], div<u64, by_zero=ub>(read<u64>(%[[VALUE_xx]]), read<u64>(%[[VALUE_yy]])));
 // DEFAULT-NEXT:                         write<u64>(%[[VALUE_r2]], rem<u64, by_zero=ub>(read<u64>(%[[VALUE_xx]]), read<u64>(%[[VALUE_yy]])));
 // DEFAULT-NEXT:                         if logical_or<bool>(ge<u64>(read<u64>(%[[VALUE_r2]]), read<u64>(%[[VALUE_yy]])), ne<u64>(add<u64, overflow=wrap>(mul<u64, overflow=wrap>(read<u64>(%[[VALUE_r1]]), read<u64>(%[[VALUE_yy]])), read<u64>(%[[VALUE_r2]])), read<u64>(%[[VALUE_xx]])))
@@ -228,7 +220,7 @@ int main(void) {
 // DEFAULT-NEXT:                         let %[[VALUE_r1_2:[0-9]+]] r1: i64 [storage=automatic];
 // DEFAULT-NEXT:                         let %[[VALUE_r2_2:[0-9]+]] r2: i64 [storage=automatic];
 // DEFAULT-NEXT:                         if logical_and<bool>(eq<u64>(shl<u64, overflow=wrap, amount_out_of_range=ub>(reinterpret<u64, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_xx_2]])), const<i32>(1)), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0)))), eq<i64>(read<i64>(%[[VALUE_yy_2]]), widen<i64, reason=usual_arith>(neg<i32, overflow=ub>(const<i32>(1)))))
-// DEFAULT-NEXT:                             continue %[[VALUE8]];
+// DEFAULT-NEXT:                             continue %[[VALUE2]];
 // DEFAULT-NEXT:                         write<i64>(%[[VALUE_r1_2]], div<i64, by_zero=ub, min_by_neg_one=ub>(read<i64>(%[[VALUE_xx_2]]), read<i64>(%[[VALUE_yy_2]])));
 // DEFAULT-NEXT:                         write<i64>(%[[VALUE_r2_2]], rem<i64, by_zero=ub, min_by_neg_one=ub>(read<i64>(%[[VALUE_xx_2]]), read<i64>(%[[VALUE_yy_2]])));
 // DEFAULT-NEXT:                         if logical_or<bool>(ge<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(conditional<i64>(ge<i64>(read<i64>(%[[VALUE_r2_2]]), widen<i64, reason=usual_arith>(const<i32>(0))), read<i64>(%[[VALUE_r2_2]]), neg<i64, overflow=ub>(read<i64>(%[[VALUE_r2_2]])))), reinterpret<u64, reason=explicit, fits=unknown>(conditional<i64>(ge<i64>(read<i64>(%[[VALUE_yy_2]]), widen<i64, reason=usual_arith>(const<i32>(0))), read<i64>(%[[VALUE_yy_2]]), neg<i64, overflow=ub>(read<i64>(%[[VALUE_yy_2]]))))), ne<i64>(add<i64, overflow=ub>(mul<i64, overflow=ub>(read<i64>(%[[VALUE_r1_2]]), read<i64>(%[[VALUE_yy_2]])), read<i64>(%[[VALUE_r2_2]])), read<i64>(%[[VALUE_xx_2]])))
@@ -241,7 +233,7 @@ int main(void) {
 // DEFAULT-NEXT:                             let %[[VALUE_r1_3:[0-9]+]] r1: u32 [storage=automatic];
 // DEFAULT-NEXT:                             let %[[VALUE_r2_3:[0-9]+]] r2: u32 [storage=automatic];
 // DEFAULT-NEXT:                             if eq<u32>(read<u32>(%[[VALUE_yy_3]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0)))
-// DEFAULT-NEXT:                                 continue %[[VALUE8]];
+// DEFAULT-NEXT:                                 continue %[[VALUE2]];
 // DEFAULT-NEXT:                             write<u32>(%[[VALUE_r1_3]], div<u32, by_zero=ub>(read<u32>(%[[VALUE_xx_3]]), read<u32>(%[[VALUE_yy_3]])));
 // DEFAULT-NEXT:                             write<u32>(%[[VALUE_r2_3]], rem<u32, by_zero=ub>(read<u32>(%[[VALUE_xx_3]]), read<u32>(%[[VALUE_yy_3]])));
 // DEFAULT-NEXT:                             if logical_or<bool>(ge<u32>(read<u32>(%[[VALUE_r2_3]]), read<u32>(%[[VALUE_yy_3]])), ne<u32>(add<u32, overflow=wrap>(mul<u32, overflow=wrap>(read<u32>(%[[VALUE_r1_3]]), read<u32>(%[[VALUE_yy_3]])), read<u32>(%[[VALUE_r2_3]])), read<u32>(%[[VALUE_xx_3]])))
@@ -253,7 +245,7 @@ int main(void) {
 // DEFAULT-NEXT:                         let %[[VALUE_r1_4:[0-9]+]] r1: i32 [storage=automatic];
 // DEFAULT-NEXT:                         let %[[VALUE_r2_4:[0-9]+]] r2: i32 [storage=automatic];
 // DEFAULT-NEXT:                         if logical_and<bool>(eq<u32>(shl<u32, overflow=wrap, amount_out_of_range=ub>(reinterpret<u32, reason=explicit, fits=unknown>(read<i32>(%[[VALUE_xx_4]])), const<i32>(1)), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0))), eq<i32>(read<i32>(%[[VALUE_yy_4]]), neg<i32, overflow=ub>(const<i32>(1))))
-// DEFAULT-NEXT:                             continue %[[VALUE8]];
+// DEFAULT-NEXT:                             continue %[[VALUE2]];
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_r1_4]], div<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_xx_4]]), read<i32>(%[[VALUE_yy_4]])));
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_r2_4]], rem<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_xx_4]]), read<i32>(%[[VALUE_yy_4]])));
 // DEFAULT-NEXT:                         if logical_or<bool>(logical_or<bool>(ge<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(conditional<i32>(ge<i32>(read<i32>(%[[VALUE_r2_4]]), const<i32>(0)), read<i32>(%[[VALUE_r2_4]]), neg<i32, overflow=ub>(read<i32>(%[[VALUE_r2_4]])))), reinterpret<u32, reason=explicit, fits=unknown>(conditional<i32>(ge<i32>(read<i32>(%[[VALUE_yy_4]]), const<i32>(0)), read<i32>(%[[VALUE_yy_4]]), neg<i32, overflow=ub>(read<i32>(%[[VALUE_yy_4]]))))), ne<i32>(add<i32, overflow=ub>(mul<i32, overflow=ub>(read<i32>(%[[VALUE_r1_4]]), read<i32>(%[[VALUE_yy_4]])), read<i32>(%[[VALUE_r2_4]])), read<i32>(%[[VALUE_xx_4]]))), logical_and<bool>(ne<i32>(from_bool<i32, reason=promotion>(lt<i32>(read<i32>(%[[VALUE_xx_4]]), const<i32>(0))), from_bool<i32, reason=promotion>(lt<i32>(read<i32>(%[[VALUE_r2_4]]), const<i32>(0)))), ne<i32>(read<i32>(%[[VALUE_r2_4]]), const<i32>(0))))
@@ -265,7 +257,7 @@ int main(void) {
 // DEFAULT-NEXT:                         let %[[VALUE_r1_5:[0-9]+]] r1: u16 [storage=automatic];
 // DEFAULT-NEXT:                         let %[[VALUE_r2_5:[0-9]+]] r2: u16 [storage=automatic];
 // DEFAULT-NEXT:                         if eq<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_yy_5]]))), const<i32>(0))
-// DEFAULT-NEXT:                             continue %[[VALUE8]];
+// DEFAULT-NEXT:                             continue %[[VALUE2]];
 // DEFAULT-NEXT:                         write<u16>(%[[VALUE_r1_5]], reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(div<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_xx_5]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_yy_5]])))))));
 // DEFAULT-NEXT:                         write<u16>(%[[VALUE_r2_5]], reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(rem<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_xx_5]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_yy_5]])))))));
 // DEFAULT-NEXT:                         if logical_or<bool>(ge<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_r2_5]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_yy_5]])))), ne<i32>(add<i32, overflow=ub>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_r1_5]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_yy_5]])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_r2_5]])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_xx_5]])))))
@@ -287,7 +279,7 @@ int main(void) {
 // DEFAULT-NEXT:                         let %[[VALUE_r1_7:[0-9]+]] r1: u8 [storage=automatic];
 // DEFAULT-NEXT:                         let %[[VALUE_r2_7:[0-9]+]] r2: u8 [storage=automatic];
 // DEFAULT-NEXT:                         if eq<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_yy_7]]))), const<i32>(0))
-// DEFAULT-NEXT:                             continue %[[VALUE8]];
+// DEFAULT-NEXT:                             continue %[[VALUE2]];
 // DEFAULT-NEXT:                         write<u8>(%[[VALUE_r1_7]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(div<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_xx_7]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_yy_7]])))))));
 // DEFAULT-NEXT:                         write<u8>(%[[VALUE_r2_7]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(rem<i32, by_zero=ub, min_by_neg_one=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_xx_7]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_yy_7]])))))));
 // DEFAULT-NEXT:                         if logical_or<bool>(ge<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_r2_7]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_yy_7]])))), ne<i32>(add<i32, overflow=ub>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_r1_7]]))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_yy_7]])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_r2_7]])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_xx_7]])))))

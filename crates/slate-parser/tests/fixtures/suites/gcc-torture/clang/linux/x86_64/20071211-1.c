@@ -59,9 +59,7 @@ int main() {
 // DEFAULT-NEXT:         asm volatile "" [dialect=att] [options=nostack] {
 // DEFAULT-NEXT:             clobbers: memory;
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32>(bitfield1<unit=0, bytes=0..8, bits=40..64>(%[[VALUE_sv]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = reinterpret<u32, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(%[[VALUE0]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<u32>(bitfield1<unit=0, bytes=0..8, bits=40..64>(%[[VALUE_sv]]), read<u32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<u32, result=new>(bitfield1<unit=0, bytes=0..8, bits=40..64>(%[[VALUE_sv]]), reinterpret<u32, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(old<u32>), const<i32>(1))));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_f2]], reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(bitfield1<unit=0, bytes=0..8, bits=40..64>(%[[VALUE_sv]]))));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_f2]]), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

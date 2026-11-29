@@ -105,7 +105,7 @@ int main(void) {
 // CHECK-NEXT: fn reads_before(a: i32) -> i32 {
 // CHECK-NEXT:     let mut r: i32 = 5;
 // CHECK-NEXT:     if a > 3 {
-// CHECK-NEXT:         r += a;
+// CHECK-NEXT:         r = r + a;
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         r = 1;
 // CHECK-NEXT:     }

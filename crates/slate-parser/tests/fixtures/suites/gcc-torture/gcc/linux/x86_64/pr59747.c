@@ -60,9 +60,7 @@ int main() {
 // DEFAULT-NEXT:             call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:         write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(6)>(%[[VALUE_a]]), const<i32>(0))), const<i32>(1));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0))
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_e]]);
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE1]])), const<i32>(1)));
-// DEFAULT-NEXT:             write<i16>(%[[VALUE_e]], read<i16>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<i16, result=new>(%[[VALUE_e]], truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_d]], widen<i32, reason=assign>(read<i16>(%[[VALUE_e]])));
 // DEFAULT-NEXT:         let %[[VALUE_f:[0-9]+]] f: i64 [storage=automatic] = widen<i64, reason=assign>(read<i16>(%[[VALUE_e]]));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fn1]], truncate<i32, reason=arg, fits=unknown>(and<i64>(shr<i64, amount_out_of_range=ub, fill=sign_extend>(read<i64>(%[[VALUE_f]]), const<i32>(56)), widen<i64, reason=usual_arith>(const<i32>(1))))), const<i32>(0))

@@ -249,10 +249,7 @@ int hidden_name(struct hidden *hidden, const char *name) {
 // CHECK-NEXT: pub fn buffer_add(buffer: *mut buffer, text: &core::ffi::CStr) -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*buffer).data = (*buffer).init.b.as_mut_ptr();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = unsafe { (*buffer).size };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*buffer).size = [[V_0]] + ((text.count_bytes() as u64) as i32);
+// CHECK-NEXT:         (*buffer).size += (text.count_bytes() as u64) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         strcpy(
@@ -264,8 +261,7 @@ int hidden_name(struct hidden *hidden, const char *name) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn hooks_run(hooks: &mut hooks, name: &core::ffi::CStr) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = (*hooks).calls;
-// CHECK-NEXT:     (*hooks).calls = [[V_0]] + ((name.count_bytes() as u64) as i32);
+// CHECK-NEXT:     (*hooks).calls += (name.count_bytes() as u64) as i32;
 // CHECK-NEXT:     __slate_f80_to_i32(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             __slate_icall__rf80_f80(

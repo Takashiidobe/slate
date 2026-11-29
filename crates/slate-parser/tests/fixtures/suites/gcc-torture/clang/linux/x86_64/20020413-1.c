@@ -70,26 +70,22 @@ int main(void) {
 // DEFAULT-NEXT:         if ge<f80, exceptions=ignore>(read<f80>(%[[VALUE_val]]), read<f80>(%[[VALUE_tmp]]))
 // DEFAULT-NEXT:             while %[[VALUE1:[0-9]+]] lt<f80, exceptions=ignore>(read<f80>(%[[VALUE_tmp]]), read<f80>(%[[VALUE_val]]))
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: f80 [synthetic] = read<f80>(%[[VALUE_tmp]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: f80 [synthetic] = mul<f80, rounding=nearest_even, exceptions=ignore, contract=on>(read<f80>(%[[VALUE2]]), const<f80>(2));
-// DEFAULT-NEXT:                     write<f80>(%[[VALUE_tmp]], read<f80>(%[[VALUE3]]));
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE5]]));
-// DEFAULT-NEXT:                     if ge<i32>(read<i32>(%[[VALUE4]]), const<i32>(10))
+// DEFAULT-NEXT:                     update<f80, result=new>(%[[VALUE_tmp]], mul<f80, rounding=nearest_even, exceptions=ignore, contract=on>(old<f80>, const<f80>(2)));
+// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
+// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
+// DEFAULT-NEXT:                     write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     if ge<i32>(read<i32>(%[[VALUE2]]), const<i32>(10))
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             if ne<f80, exceptions=ignore>(read<f80>(%[[VALUE_val]]), const<f80>(0))
-// DEFAULT-NEXT:                 while %[[VALUE6:[0-9]+]] lt<f80, exceptions=ignore>(read<f80>(%[[VALUE_val]]), read<f80>(%[[VALUE_tmp]]))
+// DEFAULT-NEXT:                 while %[[VALUE4:[0-9]+]] lt<f80, exceptions=ignore>(read<f80>(%[[VALUE_val]]), read<f80>(%[[VALUE_tmp]]))
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE7:[0-9]+]]: f80 [synthetic] = read<f80>(%[[VALUE_tmp]]);
-// DEFAULT-NEXT:                         let %[[VALUE8:[0-9]+]]: f80 [synthetic] = div<f80, rounding=nearest_even, exceptions=ignore, contract=on>(read<f80>(%[[VALUE7]]), const<f80>(2));
-// DEFAULT-NEXT:                         write<f80>(%[[VALUE_tmp]], read<f80>(%[[VALUE8]]));
-// DEFAULT-NEXT:                         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                         let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE10]]));
-// DEFAULT-NEXT:                         if ge<i32>(read<i32>(%[[VALUE9]]), const<i32>(10))
+// DEFAULT-NEXT:                         update<f80, result=new>(%[[VALUE_tmp]], div<f80, rounding=nearest_even, exceptions=ignore, contract=on>(old<f80>, const<f80>(2)));
+// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
+// DEFAULT-NEXT:                         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
+// DEFAULT-NEXT:                         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                         if ge<i32>(read<i32>(%[[VALUE5]]), const<i32>(10))
 // DEFAULT-NEXT:                             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE_eval]])), read<i32>(%[[VALUE_i]]));

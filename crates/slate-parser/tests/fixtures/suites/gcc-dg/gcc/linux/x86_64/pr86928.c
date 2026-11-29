@@ -57,26 +57,19 @@ gd (short int sk)
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_ci:[0-9]+]] ci: ptr<i8> [storage=automatic];
 // DEFAULT-NEXT:                 if eq<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_ci]])))), const<i32>(0))
-// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_as]]);
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i8 [synthetic] = read<i8>(deref(read<ptr<i8>>(%[[VALUE1]])));
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i8 [synthetic] = ptr_to_int<i8, reason=assign>(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE_ci]]), widen<i32, reason=promotion>(read<i8>(%[[VALUE2]]))));
-// DEFAULT-NEXT:                     write<i8>(deref(read<ptr<i8>>(%[[VALUE1]])), read<i8>(%[[VALUE3]]));
-// DEFAULT-NEXT:                 for %[[VALUE4:[0-9]+]]
+// DEFAULT-NEXT:                     update<i8, result=new>(deref(read<ptr<i8>>(%[[VALUE_as]])), ptr_to_int<i8, reason=assign>(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE_ci]]), widen<i32, reason=promotion>(old<i8>))));
+// DEFAULT-NEXT:                 for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_kn]], const<i32>(0));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE_kn]]), const<i32>(18))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_kn]]);
-// DEFAULT-NEXT:                         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_kn]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_kn]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                         }
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_sk]]);
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE7]])), const<i32>(1)));
-// DEFAULT-NEXT:                 write<i16>(%[[VALUE_sk]], read<i16>(%[[VALUE8]]));
+// DEFAULT-NEXT:                 update<i16, result=new>(%[[VALUE_sk]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

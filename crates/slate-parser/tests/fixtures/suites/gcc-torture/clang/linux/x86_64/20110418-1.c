@@ -59,16 +59,10 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_bit_size:[0-9]+]] bit_size: i32 [storage=automatic] = const<i32>(32);
 // DEFAULT-NEXT:         let %[[VALUE_mask:[0-9]+]] mask: u64 [storage=automatic] = widen<u64, reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(neg<i32, overflow=ub>(const<i32>(1)))) [c="uint64_t"] [c="uint64_t"];
 // DEFAULT-NEXT:         let %[[VALUE_tmp:[0-9]+]] tmp: u64 [storage=automatic] = and<u64>(read<u64>(%[[VALUE_old_value]]) [c="uint64_t"], read<u64>(%[[VALUE_mask]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_new_value]]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = and<u64>(read<u64>(%[[VALUE0]]) [c="uint64_t"], read<u64>(%[[VALUE_mask]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_new_value]], read<u64>(%[[VALUE1]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_new_value]], and<u64>(old<u64> [c="uint64_t"], read<u64>(%[[VALUE_mask]]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"];
 // DEFAULT-NEXT:         if gt<u64>(read<u64>(%[[VALUE_tmp]]) [c="uint64_t"], read<u64>(%[[VALUE_new_value]]) [c="uint64_t"])
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_new_value]]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE2]]) [c="uint64_t"], reinterpret<u64, reason=usual_arith>(shl<u64, overflow=wrap, amount_out_of_range=ub>(const<u64>(1), read<i32>(%[[VALUE_bit_size]]))) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:             write<u64>(%[[VALUE_new_value]], read<u64>(%[[VALUE3]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_new_value]]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE4]]) [c="uint64_t"], and<u64>(read<u64>(%[[VALUE_old_value]]) [c="uint64_t"], not<u64>(read<u64>(%[[VALUE_mask]]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_new_value]], read<u64>(%[[VALUE5]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
+// DEFAULT-NEXT:             update<u64, result=new>(%[[VALUE_new_value]], add<u64, overflow=wrap>(old<u64> [c="uint64_t"], reinterpret<u64, reason=usual_arith>(shl<u64, overflow=wrap, amount_out_of_range=ub>(const<u64>(1), read<i32>(%[[VALUE_bit_size]]))) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"];
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_new_value]], add<u64, overflow=wrap>(old<u64> [c="uint64_t"], and<u64>(read<u64>(%[[VALUE_old_value]]) [c="uint64_t"], not<u64>(read<u64>(%[[VALUE_mask]]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"];
 // DEFAULT-NEXT:         write<u64>(deref(read<ptr<u64>>(%[[VALUE_a]])), read<u64>(%[[VALUE_new_value]]) [c="uint64_t"]) [c="uint64_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];

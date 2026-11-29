@@ -84,9 +84,7 @@ test2 (double *out1, double *out2, double *out3, double *in1,
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_len]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -105,14 +103,12 @@ test2 (double *out1, double *out2, double *out3, double *in1,
 // DEFAULT-NEXT:         write<ptr<f64>>(%[[VALUE_out3_2]], pointer_cast<ptr<f64>, reason=assign>(call<ptr<void>, signature=fn(ptr<const void>, u64, ...) -> ptr<void>>(%[[VALUE___builtin_assume_aligned]], pointer_cast<ptr<const void>, reason=arg>(read<ptr<f64>>(%[[VALUE_out3_2]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(const<i32>(32))) [c="__size_t"], read<i32>(%[[VALUE_misalign]]))));
 // DEFAULT-NEXT:         write<ptr<f64>>(%[[VALUE_in1_2]], pointer_cast<ptr<f64>, reason=assign>(call<ptr<void>, signature=fn(ptr<const void>, u64, ...) -> ptr<void>>(%[[VALUE___builtin_assume_aligned]], pointer_cast<ptr<const void>, reason=arg>(read<ptr<f64>>(%[[VALUE_in1_2]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(const<i32>(32))) [c="__size_t"], const<i32>(16))));
 // DEFAULT-NEXT:         write<ptr<f64>>(%[[VALUE_in2_2]], pointer_cast<ptr<f64>, reason=assign>(call<ptr<void>, signature=fn(ptr<const void>, u64, ...) -> ptr<void>>(%[[VALUE___builtin_assume_aligned]], pointer_cast<ptr<const void>, reason=arg>(read<ptr<f64>>(%[[VALUE_in2_2]])), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(const<i32>(32))) [c="__size_t"], const<i32>(0))));
-// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), read<i32>(%[[VALUE_len_2]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

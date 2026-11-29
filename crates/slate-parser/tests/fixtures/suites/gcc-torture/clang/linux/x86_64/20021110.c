@@ -37,9 +37,7 @@ void foo(struct empty *p)
 // DEFAULT-NEXT:     type @type[[TYPE_empty:[0-9]+]] empty = struct {
 // DEFAULT-NEXT:     } [size=0, align=1, offsets=[]];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: ptr<@type[[TYPE_empty]]>) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<@type[[TYPE_empty]]> [synthetic] = read<ptr<@type[[TYPE_empty]]>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<@type[[TYPE_empty]]> [synthetic] = ptr_offset<ptr<@type[[TYPE_empty]]>, subtract=false, element=@type[[TYPE_empty]], overflow=ub>(read<ptr<@type[[TYPE_empty]]>>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<@type[[TYPE_empty]]>>(%[[VALUE_p]], read<ptr<@type[[TYPE_empty]]>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<ptr<@type[[TYPE_empty]]>, result=new>(%[[VALUE_p]], ptr_offset<ptr<@type[[TYPE_empty]]>, subtract=false, element=@type[[TYPE_empty]], overflow=ub>(old<ptr<@type[[TYPE_empty]]>>, const<i32>(1)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

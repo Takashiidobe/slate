@@ -38,12 +38,8 @@ int foo(void) {
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: f64 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = float_to_int<i32, reason=assign, out_of_range=ub, exceptions=observable>(add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(call<f64, signature=fn() -> f64>(%[[VALUE_bar]]), call<f64, signature=fn() -> f64>(%[[VALUE_bar]])));
 // DEFAULT-NEXT:         write<f64>(%[[VALUE_a]], int_to_float<f64, reason=assign, exact=true, rounding=nearest_even, exceptions=observable>(read<i32>(%[[VALUE_i]])));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: f64 [synthetic] = add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE2]]), const<f64>(0.1));
-// DEFAULT-NEXT:         write<f64>(%[[VALUE_a]], read<f64>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:         update<f64, result=new>(%[[VALUE_a]], add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(old<f64>, const<f64>(0.1)));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_i]], float_to_int<i32, reason=assign, out_of_range=ub, exceptions=observable>(add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64>(%[[VALUE_c]]), int_to_float<f64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=observable>(read<i32>(%[[VALUE_i]])))));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_i]]);
 // DEFAULT-NEXT:     }

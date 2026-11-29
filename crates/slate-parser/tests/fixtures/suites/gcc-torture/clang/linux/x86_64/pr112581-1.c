@@ -77,9 +77,7 @@ int main() {
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_d]]), const<i32>(1))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_d]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_d]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_d]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -94,7 +92,7 @@ int main() {
 // DEFAULT-NEXT:                     if ne<i32>(read<i32>(%[[VALUE_j]]), const<i32>(0))
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             write<i32>(%[[VALUE_i]], const<i32>(0));
-// DEFAULT-NEXT:                             while %[[VALUE3:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_e]]), const<i32>(0))
+// DEFAULT-NEXT:                             while %[[VALUE1:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_e]]), const<i32>(0))
 // DEFAULT-NEXT:                                 ;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_g]], rem<i32, by_zero=ub, min_by_neg_one=ub>(neg<i32, overflow=ub>(const<i32>(1)), read<i32>(%[[VALUE_b]])));
@@ -103,9 +101,9 @@ int main() {
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_a]], from_bool<i32, reason=assign>(logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0)), ne<i32>(const<i32>(0), const<i32>(0)))));
 // DEFAULT-NEXT:                     if not<bool>(ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0)))
 // DEFAULT-NEXT:                         write<u32>(%[[VALUE_h]], reinterpret<u32, reason=assign, fits=always>(const<i32>(0)));
-// DEFAULT-NEXT:                     while %[[VALUE4:[0-9]+]] gt<i64>(reinterpret<i64, reason=usual_arith, fits=unknown>(widen<u64, reason=usual_arith>(read<u32>(%[[VALUE_h]]))), const<i64>(4294967294))
+// DEFAULT-NEXT:                     while %[[VALUE2:[0-9]+]] gt<i64>(reinterpret<i64, reason=usual_arith, fits=unknown>(widen<u64, reason=usual_arith>(read<u32>(%[[VALUE_h]]))), const<i64>(4294967294))
 // DEFAULT-NEXT:                         if ne<i32>(read<i32>(%[[VALUE_i]]), const<i32>(0))
-// DEFAULT-NEXT:                             break %[[VALUE4]];
+// DEFAULT-NEXT:                             break %[[VALUE2]];
 // DEFAULT-NEXT:                     if ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0))
 // DEFAULT-NEXT:                         goto %[[VALUE_L]];
 // DEFAULT-NEXT:                 }

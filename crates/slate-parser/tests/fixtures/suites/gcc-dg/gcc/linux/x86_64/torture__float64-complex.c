@@ -52,45 +52,27 @@
 // DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], add<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<f64, volatile>(%[[VALUE_a]]), read<complex<f64>, volatile>(%[[VALUE_b]])));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), const<f64>(3.0)), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(3.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: complex<f64> [synthetic] = add<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE1]]), read<complex<f64>, volatile>(%[[VALUE_d]]));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], add<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, read<complex<f64>, volatile>(%[[VALUE_d]])));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), const<f64>(5.0)), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(6.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: complex<f64> [synthetic] = sub<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE3]]), read<f64, volatile>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], sub<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, read<f64, volatile>(%[[VALUE_a]])));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), const<f64>(4.0)), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(6.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: complex<f64> [synthetic] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE5]]), add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64, volatile>(%[[VALUE_a]]), read<f64, volatile>(%[[VALUE_a]])));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE6]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], div<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64, volatile>(%[[VALUE_a]]), read<f64, volatile>(%[[VALUE_a]]))));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), const<f64>(2.0)), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(3.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: complex<f64> [synthetic] = mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE7]]), add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64, volatile>(%[[VALUE_a]]), read<f64, volatile>(%[[VALUE_a]])));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE8]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, add<f64, rounding=nearest_even, exceptions=observable, contract=fast>(read<f64, volatile>(%[[VALUE_a]]), read<f64, volatile>(%[[VALUE_a]]))));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), const<f64>(4.0)), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(6.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: complex<f64> [synthetic] = sub<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE9]]), read<complex<f64>, volatile>(%[[VALUE_b]]));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE10]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], sub<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, read<complex<f64>, volatile>(%[[VALUE_b]])));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), const<f64>(2.0)), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(3.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: complex<f64> [synthetic] = mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE11]]), read<complex<f64>, volatile>(%[[VALUE_r]]));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE12]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, read<complex<f64>, volatile>(%[[VALUE_r]])));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<f64, exceptions=observable>(read<f64, volatile>(real(%[[VALUE_r]])), neg<f64>(const<f64>(5.0))), ne<f64, exceptions=observable>(read<f64, volatile>(imag(%[[VALUE_r]])), const<f64>(12.0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: complex<f64> [synthetic] = div<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE13]]), read<complex<f64>, volatile>(%[[VALUE_b]]));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE14]]));
-// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE16:[0-9]+]]: complex<f64> [synthetic] = add<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE15]]), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(100.0), index1 = const<f64>(100.0)));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE16]]));
-// DEFAULT-NEXT:         let %[[VALUE17:[0-9]+]]: complex<f64> [synthetic] = read<complex<f64>, volatile>(%[[VALUE_r]]);
-// DEFAULT-NEXT:         let %[[VALUE18:[0-9]+]]: complex<f64> [synthetic] = sub<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<complex<f64>>(%[[VALUE17]]), aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(100.0), index1 = const<f64>(100.0)));
-// DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], read<complex<f64>>(%[[VALUE18]]));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], div<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, read<complex<f64>, volatile>(%[[VALUE_b]])));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], add<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(100.0), index1 = const<f64>(100.0))));
+// DEFAULT-NEXT:         update<complex<f64>, result=new, volatile>(%[[VALUE_r]], sub<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(old<complex<f64>>, aggregate<complex<f64>, zero_fill=false>(index0 = const<f64>(100.0), index1 = const<f64>(100.0))));
 // DEFAULT-NEXT:         if ne<complex<f64>, exceptions=observable>(read<complex<f64>, volatile>(%[[VALUE_r]]), read<complex<f64>, volatile>(%[[VALUE_b]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<complex<f64>, volatile>(%[[VALUE_r]], call<complex<f64>, signature=fn(complex<f64>) -> complex<f64>, abi=sysv64(native_c) -> native_c>(%[[VALUE_fn]], read<complex<f64>, volatile>(%[[VALUE_r]])));

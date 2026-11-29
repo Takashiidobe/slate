@@ -65,9 +65,7 @@ int main(int argc, char **argv) {
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(%[[VALUE_argc:[0-9]+]] argc: i32, %[[VALUE_argv:[0-9]+]] argv: ptr<ptr<i8>>) -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_in:[0-9]+]] in: i128 [storage=automatic] = widen<i128, reason=assign>(const<i32>(1));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i128 [synthetic] = read<i128>(%[[VALUE_in]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i128 [synthetic] = shl<i128, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i128>(%[[VALUE0]]), const<i32>(64));
-// DEFAULT-NEXT:         write<i128>(%[[VALUE_in]], read<i128>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i128, result=new>(%[[VALUE_in]], shl<i128, overflow=ub, amount_out_of_range=ub, negative_left=ub>(old<i128>, const<i32>(64)));
 // DEFAULT-NEXT:         if ne<u64>(mul<u64, overflow=wrap>(size_of<u64, u64>(8) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(8))) [c="__size_t"]) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(64))) [c="__size_t"]) [folded=false]
 // DEFAULT-NEXT:             return const<i32>(0);
 // DEFAULT-NEXT:         if ne<u64>(mul<u64, overflow=wrap>(size_of<u64, u128>(16) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(8))) [c="__size_t"]) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(128))) [c="__size_t"]) [folded=false]

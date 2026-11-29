@@ -106,26 +106,20 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(4))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE_val:[0-9]+]] val: i32 [storage=automatic];
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic];
+// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:                     if ne<ptr<const i8>>(read<ptr<const i8>>(%[[VALUE_s]]), null<ptr<const i8>>)
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE3]], call<i32, signature=fn(ptr<const i8>, ptr<ptr<i8>>, i32) -> i32>(%[[VALUE_strtoul1]], read<ptr<const i8>>(%[[VALUE_s]]), addr_of<ptr<ptr<i8>>>(%[[VALUE_e]]), const<i32>(10)));
+// DEFAULT-NEXT:                         write<i32>(%[[VALUE1]], call<i32, signature=fn(ptr<const i8>, ptr<ptr<i8>>, i32) -> i32>(%[[VALUE_strtoul1]], read<ptr<const i8>>(%[[VALUE_s]]), addr_of<ptr<ptr<i8>>>(%[[VALUE_e]]), const<i32>(10)));
 // DEFAULT-NEXT:                     else
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE3]], const<i32>(0));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_val]], read<i32>(%[[VALUE3]]));
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_addr]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i32 [synthetic] = shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i32>(%[[VALUE4]]), const<i32>(8));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_addr]], read<i32>(%[[VALUE5]]));
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_addr]]);
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: i32 [synthetic] = or<i32>(read<i32>(%[[VALUE6]]), and<i32>(read<i32>(%[[VALUE_val]]), const<i32>(255)));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_addr]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                         write<i32>(%[[VALUE1]], const<i32>(0));
+// DEFAULT-NEXT:                     write<i32>(%[[VALUE_val]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_addr]], shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(old<i32>, const<i32>(8)));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_addr]], or<i32>(old<i32>, and<i32>(read<i32>(%[[VALUE_val]]), const<i32>(255))));
 // DEFAULT-NEXT:                     if ne<ptr<const i8>>(read<ptr<const i8>>(%[[VALUE_s]]), null<ptr<const i8>>)
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             write<ptr<const i8>>(%[[VALUE_s]], pointer_cast<ptr<const i8>, reason=assign>(conditional<ptr<i8>>(ne<i8>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_e]]))), const<i8>(0)), ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE_e]]), const<i32>(1)), read<ptr<i8>>(%[[VALUE_e]]))));
@@ -133,7 +127,7 @@ int main(void) {
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_addr]]);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_printf:[0-9]+]] @__builtin_printf(%[[VALUE8:[0-9]+]] <unnamed>: ptr<const i8>, ...) -> i32 [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_printf:[0-9]+]] @__builtin_printf(%[[VALUE2:[0-9]+]] <unnamed>: ptr<const i8>, ...) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_t:[0-9]+]] t: i32 [storage=automatic] = call<i32, signature=fn(ptr<const i8>) -> i32>(%[[VALUE_string_to_ip]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(16)>(%[[VALUE_temp]])));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE___builtin_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])), read<i32>(%[[VALUE_t]]));

@@ -80,9 +80,7 @@ int fallthrough(int x) {
 // IR-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_x]])
 // IR-NEXT:             {
 // IR-NEXT:                 case %[[VALUE1]] const<i32>(0):
-// IR-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// IR-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// IR-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// IR-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // IR-NEXT:                  [c_attribute="fallthrough"];
 // IR-NEXT:                 default %[[VALUE1]]:
 // IR-NEXT:                     return read<i32>(%[[VALUE_x]]);

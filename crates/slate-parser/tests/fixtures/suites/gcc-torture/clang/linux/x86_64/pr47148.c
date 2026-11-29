@@ -64,9 +64,7 @@ int main(void) {
 // DEFAULT-NEXT:             return;
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: u32 [storage=automatic] = xor<u32>(div<u32, by_zero=ub>(const<u32>(28672), reinterpret<u32, reason=usual_arith, fits=unknown>(sub<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_x_2]]))), const<i32>(2)))), read<u32>(%[[VALUE_a]]));
 // DEFAULT-NEXT:         let %[[VALUE_d:[0-9]+]] d: u32 [storage=automatic] = call<u32, signature=fn(u32, u32) -> u32>(%[[VALUE_bar]], read<u32>(%[[VALUE_a]]), read<u32>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_b]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = and<u32>(read<u32>(%[[VALUE0]]), add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=always>(from_bool<i32, reason=promotion>(logical_and<bool>(ne<u32>(sub<u32, overflow=wrap>(read<u32>(%[[VALUE_a]]), read<u32>(%[[VALUE_d]])), const<u32>(0)), ne<u32>(sub<u32, overflow=wrap>(read<u32>(%[[VALUE_a]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))), const<u32>(0))))), read<u32>(%[[VALUE_c]])));
-// DEFAULT-NEXT:         write<u32>(%[[VALUE_b]], read<u32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_b]], and<u32>(old<u32>, add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=always>(from_bool<i32, reason=promotion>(logical_and<bool>(ne<u32>(sub<u32, overflow=wrap>(read<u32>(%[[VALUE_a]]), read<u32>(%[[VALUE_d]])), const<u32>(0)), ne<u32>(sub<u32, overflow=wrap>(read<u32>(%[[VALUE_a]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))), const<u32>(0))))), read<u32>(%[[VALUE_c]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -109,12 +109,8 @@ void test(int img_type, int img_data, int img_len)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_i]])), read<u32>(%[[VALUE_count]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE6]]));
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<@type[[TYPE_fit_loadable_tbl]]> [synthetic] = read<ptr<@type[[TYPE_fit_loadable_tbl]]>>(%[[VALUE_fit_loadable_handler]]);
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: ptr<@type[[TYPE_fit_loadable_tbl]]> [synthetic] = ptr_offset<ptr<@type[[TYPE_fit_loadable_tbl]]>, subtract=false, element=@type[[TYPE_fit_loadable_tbl]], overflow=ub>(read<ptr<@type[[TYPE_fit_loadable_tbl]]>>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_fit_loadable_tbl]]>>(%[[VALUE_fit_loadable_handler]], read<ptr<@type[[TYPE_fit_loadable_tbl]]>>(%[[VALUE8]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                 update<ptr<@type[[TYPE_fit_loadable_tbl]]>, result=new>(%[[VALUE_fit_loadable_handler]], ptr_offset<ptr<@type[[TYPE_fit_loadable_tbl]]>, subtract=false, element=@type[[TYPE_fit_loadable_tbl]], overflow=ub>(old<ptr<@type[[TYPE_fit_loadable_tbl]]>>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

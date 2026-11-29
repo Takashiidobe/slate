@@ -73,11 +73,9 @@ void g6(void) { sizeof(sizeof(int [f6()])); }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2() -> i32 [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_g2:[0-9]+]] @g2() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:         if ne<i32>(const<i32>(0), const<i32>(0))
-// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], call<i32, signature=fn() -> i32>(%[[VALUE_f2]]));
+// DEFAULT-NEXT:             call<i32, signature=fn() -> i32>(%[[VALUE_f2]]);
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], const<i32>(0));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f3:[0-9]+]] @f3() -> i32 [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_g3:[0-9]+]] @g3() -> void [linkage=external] [fallthrough=ret_void] {
@@ -85,7 +83,7 @@ void g6(void) { sizeof(sizeof(int [f6()])); }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f4:[0-9]+]] @f4() -> i32 [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_g4:[0-9]+]] @g4() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         size_of<u64, ptr<vla<i32, %[[VALUE1:[0-9]+]]>>>(8) [c="__size_t"];
+// DEFAULT-NEXT:         size_of<u64, ptr<vla<i32, %[[VALUE0:[0-9]+]]>>>(8) [c="__size_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f5:[0-9]+]] @f5() -> i32 [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_g5:[0-9]+]] @g5() -> void [linkage=external] [fallthrough=ret_void] {

@@ -93,6 +93,7 @@ fn check_fixture(fixture: &Path, target: &str) -> Result<(), String> {
     std::fs::write(&marker, b"").map_err(|error| error.to_string())?;
     let bodies = std::fs::read_to_string(&generated).map_err(|error| error.to_string())?;
     support::filecheck::check_generated_rust(
+        fixture,
         &text,
         &bodies,
         target,

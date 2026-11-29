@@ -287,9 +287,8 @@ int main(void) {
 // CHECK-NEXT:         buf.data[i as usize] = (97 + i) as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     buf.cursor = unsafe { buf.data.as_mut_ptr().add(3) };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i8 = buf.cursor;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_0]] = ((*[[V_0]] as i32) + 1) as i8;
+// CHECK-NEXT:         *buf.cursor = ((*buf.cursor as i32) + 1) as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (buf.data[3] as i32) + unsafe { *buf.cursor.add(0) as i32 } - 2 * 97
 // CHECK-NEXT: }

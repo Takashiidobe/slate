@@ -58,17 +58,11 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: u32 [c="u32"]) -> u32 [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="u32(u32)"] {
 // DEFAULT-NEXT:         do %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_e]]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = div<u32, by_zero=ub>(read<u32>(%[[VALUE1]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(4095)) [c="u32"]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_e]], read<u32>(%[[VALUE2]]) [c="u32"]) [c="u32"] [c="u32"];
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_e]], div<u32, by_zero=ub>(old<u32> [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(4095)) [c="u32"]) [c="u32"]) [c="u32"];
 // DEFAULT-NEXT:                 if gt<u32>(read<u32>(%[[VALUE_p]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE_c]]) [c="u8"]))) [c="u32"])
 // DEFAULT-NEXT:                     write<u32>(%[[VALUE_d]], reinterpret<u32, reason=assign, fits=always>(const<i32>(0)) [c="u32"]) [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_e]]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u32 [synthetic] = sub<u32, overflow=wrap>(read<u32>(%[[VALUE3]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(3)) [c="u32"]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_e]], read<u32>(%[[VALUE4]]) [c="u32"]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_e]]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: u32 [synthetic] = mul<u32, overflow=wrap>(read<u32>(%[[VALUE5]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(from_bool<i32, reason=promotion>(le<u32>(read<u32>(%[[VALUE_b]]) [c="u32"], read<u32>(%[[VALUE_a]]) [c="u32"]))) [c="u32"]) [c="u32"] [c="u32"];
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_e]], read<u32>(%[[VALUE6]]) [c="u32"]) [c="u32"] [c="u32"];
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_e]], sub<u32, overflow=wrap>(old<u32> [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(3)) [c="u32"]) [c="u32"]) [c="u32"];
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_e]], mul<u32, overflow=wrap>(old<u32> [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(from_bool<i32, reason=promotion>(le<u32>(read<u32>(%[[VALUE_b]]) [c="u32"], read<u32>(%[[VALUE_a]]) [c="u32"]))) [c="u32"]) [c="u32"]) [c="u32"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ge<u32>(read<u32>(%[[VALUE_e]]) [c="u32"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(88030)) [c="u32"]);
 // DEFAULT-NEXT:         return read<u32>(%[[VALUE_e]]) [c="u32"];

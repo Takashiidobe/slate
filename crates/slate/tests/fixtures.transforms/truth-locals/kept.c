@@ -98,9 +98,7 @@ int depends_on_kept(int a) {
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @incremented(%{{[0-9]+}} a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // CHECK-NEXT:     let %[[V_SEEN:[0-9]+]] seen: i32 [storage=automatic] = const<i32>(0);
 // CHECK-NEXT:     if ne<i32>(read<i32>(%[[V_A:[0-9]+]]), const<i32>(0))
-// CHECK-NEXT:         let %[[V0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_SEEN]]);
-// CHECK-NEXT:         let %[[V1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V0]]), const<i32>(1));
-// CHECK-NEXT:         write<i32>(%[[V_SEEN]], read<i32>(%[[V1]]));
+// CHECK-NEXT:         update<i32, result=new>(%[[V_SEEN]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:     return conditional<i32>(ne<i32>(read<i32>(%[[V_SEEN]]), const<i32>(0)), const<i32>(1), const<i32>(0));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @address_taken(%{{[0-9]+}} a: i32, %{{[0-9]+}} b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

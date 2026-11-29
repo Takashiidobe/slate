@@ -37,9 +37,7 @@
 // DEFAULT-NEXT:             return const<i32>(1);
 // DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE_s]]), const<i32>(0))))), const<i32>(97))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_s]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE0]]), sub<u64, overflow=wrap>(const<u64>(68719476736), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
-// DEFAULT-NEXT:         write<ptr<const i8>>(%[[VALUE_s]], read<ptr<const i8>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<ptr<const i8>, result=new>(%[[VALUE_s]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, sub<u64, overflow=wrap>(const<u64>(68719476736), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))))));
 // DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE_s]]), const<i32>(0))))), const<i32>(98))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

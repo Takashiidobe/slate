@@ -1,4 +1,4 @@
-use super::inline_temps;
+use super::effects;
 use super::mutation::{binding_invariant_within, invariant_within};
 use super::walk::kind_has_stmt_exprs;
 use crate::backend::engine::NodeRule;
@@ -181,7 +181,7 @@ fn plan(arena: &FunctionOptimizer, while_id: NodeId) -> Option<RecoveredFor> {
         } if *name == ind_var => {
             if init
                 .as_ref()
-                .is_some_and(|init| inline_temps::expr_effects(init).is_side_effect())
+                .is_some_and(|init| effects::expr_effects(init).is_side_effect())
             {
                 return None;
             }
@@ -194,7 +194,7 @@ fn plan(arena: &FunctionOptimizer, while_id: NodeId) -> Option<RecoveredFor> {
             for &id in &earlier[position + 1..] {
                 subtree_ids(arena, id, &mut between);
             }
-            if inline_temps::expr_effects(start).is_side_effect()
+            if effects::expr_effects(start).is_side_effect()
                 || !loop_invariant(arena, start, &between)
             {
                 return None;

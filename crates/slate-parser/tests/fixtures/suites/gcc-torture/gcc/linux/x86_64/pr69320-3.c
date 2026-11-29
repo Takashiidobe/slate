@@ -52,9 +52,7 @@ int        main() {
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: le<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE_b]])), const<i32>(3))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE1]])), const<i32>(1)));
-// DEFAULT-NEXT:                 write<i16>(%[[VALUE_b]], read<i16>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i16, result=new>(%[[VALUE_b]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

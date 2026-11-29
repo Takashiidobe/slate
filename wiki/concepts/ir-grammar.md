@@ -714,10 +714,11 @@ reason     = "return" | "assign" | "arg" | "vararg" | "promotion"
 - `float_class` tests one real floating operand against an IEEE class and
   results in `bool`; it never raises, so the classification builtins that return
   `int` wrap it in `from_bool<int>`.
-- Side-effect hoisting turns `store` and non-atomic `update` into `write`
-  statements, so the module dump contains only atomic `update`s (one
-  read-modify-write). Atomic `update` and `compare_exchange` are each kept whole
-  in a synthetic temporary. A fence value becomes a `fence` statement.
+- Side-effect hoisting turns `store` into `write` statements. A non-atomic
+  `update` is either an expression statement (its result is discarded, always
+  `result=new`) or expanded into temporaries and a `write`. Atomic `update` (one
+  read-modify-write) and `compare_exchange` are each kept whole in a synthetic
+  temporary. A fence value becomes a `fence` statement.
 - `compare_exchange(place, expected, desired)`: with `form=write_back`,
   `expected` is a pointer that receives the current value on failure and the
   result is whether the exchange happened. With `form=success` and `form=old`

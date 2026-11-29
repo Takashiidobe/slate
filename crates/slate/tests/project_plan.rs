@@ -105,6 +105,7 @@ fn plan_fixture(source: &Path) -> Result<(), String> {
         std::fs::write(dir.join(format!("{stem}.runtime-ok")), b"")
             .map_err(|e| format!("write marker: {e}"))?;
         if let Err(error) = filecheck::check_generated_rust(
+            source,
             &text,
             &output,
             triple,

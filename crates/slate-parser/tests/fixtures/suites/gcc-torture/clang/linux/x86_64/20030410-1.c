@@ -71,9 +71,7 @@ static inline void zend_ptr_stack_clear_multiple(void)
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_zend_ptr_stack_clear_multiple:[0-9]+]] @zend_ptr_stack_clear_multiple() -> void [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(field0(field1(%[[VALUE_executor_globals]])));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(2));
-// DEFAULT-NEXT:         write<i32>(field0(field1(%[[VALUE_executor_globals]])), read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(field0(field1(%[[VALUE_executor_globals]])), sub<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

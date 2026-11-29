@@ -51,20 +51,16 @@ void render_blob_line(struct BlobSpan blobdata) {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_n:[0-9]+]] n: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(field0(%[[VALUE_blobdata]])), const<i32>(0))
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_n]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_n]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0))
-// DEFAULT-NEXT:             for %[[VALUE2:[0-9]+]]
+// DEFAULT-NEXT:             for %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:                 init:
 // DEFAULT-NEXT:                 condition: lt<i32>(read<i32>(%[[VALUE_i]]), mul<i32, overflow=ub>(const<i32>(2), read<i32>(%[[VALUE_n]])))
 // DEFAULT-NEXT:                 increment: omitted
 // DEFAULT-NEXT:                 body:
 // DEFAULT-NEXT:                     write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE_data]]), read<i32>(%[[VALUE_i]]))), const<i32>(0));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(2));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_n]], read<i32>(%[[VALUE4]]));
-// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_n]], mul<i32, overflow=ub>(old<i32>, const<i32>(2)));
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0))
 // DEFAULT-NEXT:             increment: omitted

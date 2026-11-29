@@ -328,6 +328,7 @@ fn merge_fixture(source: &Path) -> Result<(), String> {
         failures.push(format!("merge exited {code}: {stderr}"));
     }
     if let Err(error) = filecheck::check_generated_rust(
+        source,
         &text,
         &sort_items(&output),
         TRIPLE,

@@ -15,7 +15,7 @@ int sum(int *p, int n) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:         let %[[V2:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[V_P:[0-9]+]]);
 // CHECK-NEXT:         write<ptr<i32>>(%[[V_P]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[V2]]), const<i32>(1)));
-// CHECK-NEXT:         write<i32>(%[[V_S]], add<i32, overflow=ub>(read<i32>(%[[V_S]]), read<i32>(deref(read<ptr<i32>>(%[[V2]])))));
+// CHECK-NEXT:         update<i32, result=new>(%[[V_S]], add<i32, overflow=ub>(old<i32>, read<i32>(deref(read<ptr<i32>>(%[[V2]])))));
 // CHECK-NEXT:     return read<i32>(%[[V_S]]);
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

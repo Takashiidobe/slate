@@ -88,12 +88,8 @@ foo (bufp)
 // DEFAULT-NEXT:                             write<i32>(%[[VALUE_mcnt]], and<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(read<ptr<u8>>(%[[VALUE_p]]))))), const<i32>(255)));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE4]]), const<i32>(2));
-// DEFAULT-NEXT:                 write<ptr<u8>>(%[[VALUE_p]], read<ptr<u8>>(%[[VALUE5]]));
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE6]]), read<i32>(%[[VALUE_mcnt]]));
-// DEFAULT-NEXT:                 write<ptr<u8>>(%[[VALUE_p]], read<ptr<u8>>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<ptr<u8>, result=new>(%[[VALUE_p]], ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(old<ptr<u8>>, const<i32>(2)));
+// DEFAULT-NEXT:                 update<ptr<u8>, result=new>(%[[VALUE_p]], ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(old<ptr<u8>>, read<i32>(%[[VALUE_mcnt]])));
 // DEFAULT-NEXT:                 case %[[VALUE2]] const<u32>(1):
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_mcnt]], and<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE_p]]), const<i32>(2)))))), const<i32>(255)));
 // DEFAULT-NEXT:                 if ne<i32>(read<i32>(%[[VALUE_mcnt]]), const<i32>(0))

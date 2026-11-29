@@ -118,57 +118,51 @@ foo ()
 // DEFAULT-NEXT:             write<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=None>(%[[VALUE_buf1]]), read<i64>(%[[VALUE_nibbles]]))), truncate<i8, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:             write<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=None>(%[[VALUE_buf2]]), read<i64>(%[[VALUE_nibbles]]))), truncate<i8, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:             write<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=None>(%[[VALUE_buf3]]), read<i64>(%[[VALUE_nibbles]]))), truncate<i8, reason=assign, fits=always>(const<i32>(0)));
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: ptr<void> [synthetic];
 // DEFAULT-NEXT:             if le<i64>(read<i64>(%[[VALUE_nibbles]]), widen<i64, reason=usual_arith>(const<i32>(16)))
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<void> [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<void> [synthetic];
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE___s:[0-9]+]] __s: ptr<void> [storage=automatic] = pointer_cast<ptr<void>, reason=assign>(array_decay<ptr<i8>, length=None>(%[[VALUE_buf1]]));
 // DEFAULT-NEXT:                     let %[[VALUE___u:[0-9]+]] __u: ptr<@type[[TYPE0]]> [storage=automatic] = pointer_cast<ptr<@type[[TYPE0]]>, reason=assign>(read<ptr<void>>(%[[VALUE___s]]));
 // DEFAULT-NEXT:                     let %[[VALUE___c:[0-9]+]] __c: u8 [storage=automatic] = reinterpret<u8, reason=explicit, fits=unknown>(truncate<i8, reason=explicit, fits=always>(const<i32>(48)));
-// DEFAULT-NEXT:                     switch %[[VALUE5:[0-9]+]] reinterpret<u32, reason=explicit, fits=unknown>(truncate<i32, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_nibbles]]))) [folded=8]
+// DEFAULT-NEXT:                     switch %[[VALUE4:[0-9]+]] reinterpret<u32, reason=explicit, fits=unknown>(truncate<i32, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_nibbles]]))) [folded=8]
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             case %[[VALUE5]] const<u32>(16):
+// DEFAULT-NEXT:                             case %[[VALUE4]] const<u32>(16):
 // DEFAULT-NEXT:                                 write<u32>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE___u]]))), reinterpret<u32, reason=assign, fits=unknown>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE___c]]))), const<i32>(16843009))));
 // DEFAULT-NEXT:                             write<ptr<@type[[TYPE0]]>>(%[[VALUE___u]], pointer_cast<ptr<@type[[TYPE0]]>, reason=assign>(ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(pointer_cast<ptr<void>, reason=explicit>(read<ptr<@type[[TYPE0]]>>(%[[VALUE___u]])), const<i32>(4))));
-// DEFAULT-NEXT:                             case %[[VALUE5]] const<u32>(12):
+// DEFAULT-NEXT:                             case %[[VALUE4]] const<u32>(12):
 // DEFAULT-NEXT:                                 write<u32>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE___u]]))), reinterpret<u32, reason=assign, fits=unknown>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE___c]]))), const<i32>(16843009))));
 // DEFAULT-NEXT:                             write<ptr<@type[[TYPE0]]>>(%[[VALUE___u]], pointer_cast<ptr<@type[[TYPE0]]>, reason=assign>(ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(pointer_cast<ptr<void>, reason=explicit>(read<ptr<@type[[TYPE0]]>>(%[[VALUE___u]])), const<i32>(4))));
-// DEFAULT-NEXT:                             case %[[VALUE5]] const<u32>(0):
-// DEFAULT-NEXT:                                 break %[[VALUE5]];
+// DEFAULT-NEXT:                             case %[[VALUE4]] const<u32>(0):
+// DEFAULT-NEXT:                                 break %[[VALUE4]];
 // DEFAULT-NEXT:                         }
-// DEFAULT-NEXT:                     write<ptr<void>>(%[[VALUE4]], read<ptr<void>>(%[[VALUE___s]]));
+// DEFAULT-NEXT:                     write<ptr<void>>(%[[VALUE3]], read<ptr<void>>(%[[VALUE___s]]));
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE3]], read<ptr<void>>(%[[VALUE4]]));
 // DEFAULT-NEXT:             else
-// DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE3]], null<ptr<void>>);
-// DEFAULT-NEXT:             let %[[VALUE6:[0-9]+]]: ptr<void> [synthetic];
 // DEFAULT-NEXT:             if le<i64>(read<i64>(%[[VALUE_nibbles]]), widen<i64, reason=usual_arith>(const<i32>(16)))
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<void> [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<void> [synthetic];
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE___s_2:[0-9]+]] __s: ptr<void> [storage=automatic] = pointer_cast<ptr<void>, reason=assign>(array_decay<ptr<i8>, length=None>(%[[VALUE_buf2]]));
 // DEFAULT-NEXT:                     let %[[VALUE___u_2:[0-9]+]] __u: ptr<@type[[TYPE1]]> [storage=automatic] = pointer_cast<ptr<@type[[TYPE1]]>, reason=assign>(read<ptr<void>>(%[[VALUE___s_2]]));
 // DEFAULT-NEXT:                     let %[[VALUE___c_2:[0-9]+]] __c: u8 [storage=automatic] = reinterpret<u8, reason=explicit, fits=unknown>(truncate<i8, reason=explicit, fits=always>(const<i32>(48)));
-// DEFAULT-NEXT:                     switch %[[VALUE8:[0-9]+]] reinterpret<u32, reason=explicit, fits=unknown>(truncate<i32, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_nibbles]]))) [folded=8]
+// DEFAULT-NEXT:                     switch %[[VALUE6:[0-9]+]] reinterpret<u32, reason=explicit, fits=unknown>(truncate<i32, reason=explicit, fits=unknown>(read<i64>(%[[VALUE_nibbles]]))) [folded=8]
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             case %[[VALUE8]] const<u32>(16):
+// DEFAULT-NEXT:                             case %[[VALUE6]] const<u32>(16):
 // DEFAULT-NEXT:                                 write<u32>(field0(deref(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]]))), reinterpret<u32, reason=assign, fits=unknown>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE___c_2]]))), const<i32>(16843009))));
 // DEFAULT-NEXT:                             write<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]], pointer_cast<ptr<@type[[TYPE1]]>, reason=assign>(ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(pointer_cast<ptr<void>, reason=explicit>(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]])), const<i32>(4))));
-// DEFAULT-NEXT:                             case %[[VALUE8]] const<u32>(12):
+// DEFAULT-NEXT:                             case %[[VALUE6]] const<u32>(12):
 // DEFAULT-NEXT:                                 write<u32>(field0(deref(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]]))), reinterpret<u32, reason=assign, fits=unknown>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE___c_2]]))), const<i32>(16843009))));
 // DEFAULT-NEXT:                             write<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]], pointer_cast<ptr<@type[[TYPE1]]>, reason=assign>(ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(pointer_cast<ptr<void>, reason=explicit>(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]])), const<i32>(4))));
-// DEFAULT-NEXT:                             case %[[VALUE8]] const<u32>(8):
+// DEFAULT-NEXT:                             case %[[VALUE6]] const<u32>(8):
 // DEFAULT-NEXT:                                 write<u32>(field0(deref(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]]))), reinterpret<u32, reason=assign, fits=unknown>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE___c_2]]))), const<i32>(16843009))));
 // DEFAULT-NEXT:                             write<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]], pointer_cast<ptr<@type[[TYPE1]]>, reason=assign>(ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(pointer_cast<ptr<void>, reason=explicit>(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]])), const<i32>(4))));
-// DEFAULT-NEXT:                             case %[[VALUE8]] const<u32>(4):
+// DEFAULT-NEXT:                             case %[[VALUE6]] const<u32>(4):
 // DEFAULT-NEXT:                                 write<u32>(field0(deref(read<ptr<@type[[TYPE1]]>>(%[[VALUE___u_2]]))), reinterpret<u32, reason=assign, fits=unknown>(mul<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE___c_2]]))), const<i32>(16843009))));
-// DEFAULT-NEXT:                             case %[[VALUE8]] const<u32>(0):
-// DEFAULT-NEXT:                                 break %[[VALUE8]];
+// DEFAULT-NEXT:                             case %[[VALUE6]] const<u32>(0):
+// DEFAULT-NEXT:                                 break %[[VALUE6]];
 // DEFAULT-NEXT:                         }
-// DEFAULT-NEXT:                     write<ptr<void>>(%[[VALUE7]], read<ptr<void>>(%[[VALUE___s_2]]));
+// DEFAULT-NEXT:                     write<ptr<void>>(%[[VALUE5]], read<ptr<void>>(%[[VALUE___s_2]]));
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE6]], read<ptr<void>>(%[[VALUE7]]));
 // DEFAULT-NEXT:             else
-// DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE6]], null<ptr<void>>);
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

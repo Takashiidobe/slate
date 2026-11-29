@@ -332,7 +332,7 @@ int main(void) {
 // CHECK-NEXT:             ],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     spread += spread;
+// CHECK-NEXT:     spread = spread + spread;
 // CHECK-NEXT:     spread = -spread;
 // CHECK-NEXT:     let mut total: u32 = 0;
 // CHECK-NEXT:     for i in 0i32..128i32 {

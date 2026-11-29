@@ -111,23 +111,23 @@ baz (struct B *y)
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1(unprototyped) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar(%[[VALUE_x:[0-9]+]] x: ptr<@type[[TYPE_C]]>) -> void [linkage=internal] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if logical_and<bool>(eq<u32>(read<u32>(field1(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]])))), read<u32>(field2(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]]))))), ne<ptr<void>>(read<ptr<void>>(field0(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]])))), null<ptr<void>>))
-// DEFAULT-NEXT:             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_f1]], call<i32, signature=fn() -> i32>(%[[VALUE_foo]]), read<ptr<void>>(field0(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]])))), mul<u64, overflow=wrap>(widen<u64, reason=usual_arith>(read<u32>(field2(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]]))))) [c="__size_t"], size_of<u64, void>(1) [c="__size_t"]) [c="__size_t"]);
+// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: u64 [synthetic] = mul<u64, overflow=wrap>(widen<u64, reason=usual_arith>(read<u32>(field2(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]]))))) [c="__size_t"], size_of<u64, void>(1) [c="__size_t"]) [c="__size_t"] [c="__size_t"];
+// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: ptr<void> [synthetic] = read<ptr<void>>(field0(deref(read<ptr<@type[[TYPE_C]]>>(%[[VALUE_x]]))));
+// DEFAULT-NEXT:             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_f1]], call<i32, signature=fn() -> i32>(%[[VALUE_foo]]), read<ptr<void>>(%[[VALUE1]]), read<u64>(%[[VALUE0]]) [c="__size_t"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2(unprototyped) -> i32 [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_strchr:[0-9]+]] @__builtin_strchr(%[[VALUE0:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE1:[0-9]+]] <unnamed>: i32) -> ptr<i8> [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_strchr:[0-9]+]] @__builtin_strchr(%[[VALUE2:[0-9]+]] <unnamed>: ptr<const i8>, %[[VALUE3:[0-9]+]] <unnamed>: i32) -> ptr<i8> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_baz:[0-9]+]] @baz(%[[VALUE_y:[0-9]+]] y: ptr<@type[[TYPE_B]]>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_j:[0-9]+]] j: ptr<const i8> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_k:[0-9]+]] k: ptr<i8> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_x_2:[0-9]+]] x: array<i8, 64> [storage=automatic] [align=16];
-// DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_i]]))) [c="__size_t"], size_of<u64, @type[[TYPE_B]]>(24) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -136,7 +136,7 @@ baz (struct B *y)
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             case %[[VALUE5]] const<i32>(32):
 // DEFAULT-NEXT:                                 if ne<ptr<i8>>(call<ptr<i8>, signature=fn(ptr<const i8>, i32) -> ptr<i8>>(%[[VALUE___builtin_strchr]], read<ptr<const i8>>(%[[VALUE_j]]), const<i32>(61)), null<ptr<i8>>)
-// DEFAULT-NEXT:                                     continue %[[VALUE2]];
+// DEFAULT-NEXT:                                     continue %[[VALUE4]];
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     switch %[[VALUE6:[0-9]+]] reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(field1(deref(read<ptr<@type[[TYPE_B]]>>(%[[VALUE_y]]))))))
 // DEFAULT-NEXT:                         {

@@ -42,9 +42,7 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_x:[0-9]+]] x: i64) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_x]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic] = shr<i64, amount_out_of_range=ub, fill=sign_extend>(read<i64>(%[[VALUE1]]), const<i32>(8));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_x]], read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_x]], shr<i64, amount_out_of_range=ub, fill=sign_extend>(old<i64>, const<i32>(8)));
 // DEFAULT-NEXT:         return truncate<i32, reason=return, fits=unknown>(and<i64>(read<i64>(%[[VALUE_x]]), widen<i64, reason=usual_arith>(const<i32>(255))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -187,22 +187,18 @@ emacs_doprnt_1 (Lisp_Object stream, const  Bufbyte *format_nonreloc,
 // DEFAULT-NEXT:                     if ge<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))) [c="size_t"], read<u64>(field2(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))) [c="size_t"])
 // DEFAULT-NEXT:                         call<void, signature=fn(ptr<@type[[TYPE_lstream]]>, i32) -> void>(%[[VALUE_Lstream_fputc]], read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]), reinterpret<i32, reason=arg, fits=unknown>(widen<u32, reason=arg>(read<u8>(%[[VALUE_pad]]) [c="Bufbyte"])));
 // DEFAULT-NEXT:                     else
-// DEFAULT-NEXT:                         let %[[VALUE9:[0-9]+]]: ptr<@type[[TYPE_lstream]]> [synthetic] = read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]) [c="Lstream *"] [c="Lstream *"];
-// DEFAULT-NEXT:                         let %[[VALUE10:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE9]])))) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                         let %[[VALUE11:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE10]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                         write<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE9]]))), read<u64>(%[[VALUE11]]) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                         write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(field1(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))), read<u64>(%[[VALUE10]]))), reinterpret<u8, reason=explicit>(read<u8>(%[[VALUE_pad]]) [c="Bufbyte"]));
-// DEFAULT-NEXT:                         let %[[VALUE12:[0-9]+]]: ptr<@type[[TYPE_lstream]]> [synthetic] = read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]) [c="Lstream *"] [c="Lstream *"];
-// DEFAULT-NEXT:                         let %[[VALUE13:[0-9]+]]: u64 [synthetic] = read<u64>(field4(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE12]])))) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                         let %[[VALUE14:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE13]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                         write<u64>(field4(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE12]]))), read<u64>(%[[VALUE14]]) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                         let %[[VALUE9:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(field1(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]))));
+// DEFAULT-NEXT:                         let %[[VALUE10:[0-9]+]]: ptr<@type[[TYPE_lstream]]> [synthetic] = read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]) [c="Lstream *"] [c="Lstream *"];
+// DEFAULT-NEXT:                         let %[[VALUE11:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE10]])))) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                         let %[[VALUE12:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE11]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                         write<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE10]]))), read<u64>(%[[VALUE12]]) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                         write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE9]]), read<u64>(%[[VALUE11]]))), reinterpret<u8, reason=explicit>(read<u8>(%[[VALUE_pad]]) [c="Bufbyte"]));
+// DEFAULT-NEXT:                         update<u64, result=new>(field4(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]))), add<u64, overflow=wrap>(old<u64> [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"]) [c="size_t"];
 // DEFAULT-NEXT:                         if logical_and<bool>(eq<u32>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_lstream_buffering]]>(field0(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))) [c="Lstream_buffering"]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0))), eq<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(field1(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))), sub<u64, overflow=wrap>(read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))))))))), const<i32>(10)))
 // DEFAULT-NEXT:                             call<void, signature=fn(ptr<@type[[TYPE_lstream]]>) -> void>(%[[VALUE_Lstream_flush_out]], read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]));
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             const<i32>(0);
-// DEFAULT-NEXT:                     let %[[VALUE15:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_to_add]]);
-// DEFAULT-NEXT:                     let %[[VALUE16:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE15]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_to_add]], read<i32>(%[[VALUE16]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_to_add]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ge<i32>(read<i32>(%[[VALUE_maxlen]]) [c="Charcount"], reinterpret<i32, reason=usual_arith>(const<i32>(0)) [c="Charcount"])
@@ -211,27 +207,23 @@ emacs_doprnt_1 (Lisp_Object stream, const  Bufbyte *format_nonreloc,
 // DEFAULT-NEXT:         if logical_and<bool>(gt<i32>(read<i32>(%[[VALUE_minlen]]) [c="Charcount"], read<i32>(%[[VALUE_cclen]]) [c="Charcount"]), ne<i32>(read<i32>(%[[VALUE_minus_flag]]), const<i32>(0)))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_to_add_2:[0-9]+]] to_add: i32 [storage=automatic] = reinterpret<i32, reason=assign>(sub<i32, overflow=ub>(read<i32>(%[[VALUE_minlen]]) [c="Charcount"], read<i32>(%[[VALUE_cclen]]) [c="Charcount"]) [c="Charcount"]);
-// DEFAULT-NEXT:                 while %[[VALUE17:[0-9]+]] gt<i32>(read<i32>(%[[VALUE_to_add_2]]), const<i32>(0))
+// DEFAULT-NEXT:                 while %[[VALUE13:[0-9]+]] gt<i32>(read<i32>(%[[VALUE_to_add_2]]), const<i32>(0))
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         if ge<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))) [c="size_t"], read<u64>(field2(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))) [c="size_t"])
 // DEFAULT-NEXT:                             call<void, signature=fn(ptr<@type[[TYPE_lstream]]>, i32) -> void>(%[[VALUE_Lstream_fputc]], read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]), reinterpret<i32, reason=arg, fits=unknown>(widen<u32, reason=arg>(read<u8>(%[[VALUE_pad]]) [c="Bufbyte"])));
 // DEFAULT-NEXT:                         else
-// DEFAULT-NEXT:                             let %[[VALUE18:[0-9]+]]: ptr<@type[[TYPE_lstream]]> [synthetic] = read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]) [c="Lstream *"] [c="Lstream *"];
-// DEFAULT-NEXT:                             let %[[VALUE19:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE18]])))) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                             let %[[VALUE20:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE19]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                             write<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE18]]))), read<u64>(%[[VALUE20]]) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                             write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(field1(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))), read<u64>(%[[VALUE19]]))), reinterpret<u8, reason=explicit>(read<u8>(%[[VALUE_pad]]) [c="Bufbyte"]));
-// DEFAULT-NEXT:                             let %[[VALUE21:[0-9]+]]: ptr<@type[[TYPE_lstream]]> [synthetic] = read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]) [c="Lstream *"] [c="Lstream *"];
-// DEFAULT-NEXT:                             let %[[VALUE22:[0-9]+]]: u64 [synthetic] = read<u64>(field4(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE21]])))) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                             let %[[VALUE23:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE22]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
-// DEFAULT-NEXT:                             write<u64>(field4(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE21]]))), read<u64>(%[[VALUE23]]) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                             let %[[VALUE14:[0-9]+]]: ptr<u8> [synthetic] = read<ptr<u8>>(field1(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]))));
+// DEFAULT-NEXT:                             let %[[VALUE15:[0-9]+]]: ptr<@type[[TYPE_lstream]]> [synthetic] = read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]) [c="Lstream *"] [c="Lstream *"];
+// DEFAULT-NEXT:                             let %[[VALUE16:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE15]])))) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                             let %[[VALUE17:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE16]]) [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                             write<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE15]]))), read<u64>(%[[VALUE17]]) [c="size_t"]) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                             write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(%[[VALUE14]]), read<u64>(%[[VALUE16]]))), reinterpret<u8, reason=explicit>(read<u8>(%[[VALUE_pad]]) [c="Bufbyte"]));
+// DEFAULT-NEXT:                             update<u64, result=new>(field4(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]))), add<u64, overflow=wrap>(old<u64> [c="size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="size_t"]) [c="size_t"]) [c="size_t"];
 // DEFAULT-NEXT:                             if logical_and<bool>(eq<u32>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_lstream_buffering]]>(field0(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))) [c="Lstream_buffering"]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0))), eq<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(field1(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))), sub<u64, overflow=wrap>(read<u64>(field3(deref(read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]])))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))))))))), const<i32>(10)))
 // DEFAULT-NEXT:                                 call<void, signature=fn(ptr<@type[[TYPE_lstream]]>) -> void>(%[[VALUE_Lstream_flush_out]], read<ptr<@type[[TYPE_lstream]]>>(%[[VALUE_lstr]]));
 // DEFAULT-NEXT:                             else
 // DEFAULT-NEXT:                                 const<i32>(0);
-// DEFAULT-NEXT:                         let %[[VALUE24:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_to_add_2]]);
-// DEFAULT-NEXT:                         let %[[VALUE25:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE24]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_to_add_2]], read<i32>(%[[VALUE25]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_to_add_2]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
@@ -241,14 +233,12 @@ emacs_doprnt_1 (Lisp_Object stream, const  Bufbyte *format_nonreloc,
 // DEFAULT-NEXT:         write<ptr<const u8>>(%[[VALUE_format_nonreloc]], pointer_cast<ptr<const u8>, reason=assign>(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(read<ptr<u8>>(field1(deref(pointer_cast<ptr<@type[[TYPE_Lisp_String]]>, reason=explicit>(int_to_ptr<ptr<void>, reason=explicit>(or<u64>(and<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_format_reloc]]))), sub<u64, overflow=wrap>(shl<u64, overflow=wrap, amount_out_of_range=ub>(const<u64>(1), sub<i32, overflow=ub>(mul<i32, overflow=ub>(const<i32>(4), const<i32>(8)), const<i32>(4))), const<u64>(1))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1073741824))))))))) [c="Bufbyte *"], const<i32>(0)) [c="Bufbyte *"]) [c="const Bufbyte *"]) [c="const Bufbyte *"];
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_format_length]], read<i32>(field0(deref(pointer_cast<ptr<@type[[TYPE_Lisp_String]]>, reason=explicit>(int_to_ptr<ptr<void>, reason=explicit>(or<u64>(and<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_format_reloc]]))), sub<u64, overflow=wrap>(shl<u64, overflow=wrap, amount_out_of_range=ub>(const<u64>(1), sub<i32, overflow=ub>(mul<i32, overflow=ub>(const<i32>(4), const<i32>(8)), const<i32>(4))), const<u64>(1))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1073741824))))))))) [c="Bytecount"]) [c="Bytecount"];
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE0]]>>(%[[VALUE_specs]], call<ptr<@type[[TYPE0]]>, signature=fn(ptr<u8>, i32) -> ptr<@type[[TYPE0]]>>(%[[VALUE_parse_doprnt_spec]], pointer_cast<ptr<u8>, reason=arg>(read<ptr<const u8>>(%[[VALUE_format_nonreloc]]) [c="const Bufbyte *"]) [c="Bufbyte *"], read<i32>(%[[VALUE_format_length]]) [c="Bytecount"]) [c="printf_spec_dynarr *"]) [c="printf_spec_dynarr *"];
-// DEFAULT-NEXT:         for %[[VALUE26:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE18:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_specs]])))))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE27:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE28:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE27]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE28]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

@@ -108,52 +108,44 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i16>(%[[VALUE_g_8]], truncate<i16, reason=assign, fits=always>(const<i32>(0)) [c="int16_t"]) [c="int16_t"];
 // DEFAULT-NEXT:             condition: le<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE_g_8]]) [c="int16_t"]), const<i32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_g_8]]) [c="int16_t"] [c="int16_t"];
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE2]]) [c="int16_t"]), const<i32>(1))) [c="int16_t"] [c="int16_t"];
-// DEFAULT-NEXT:                 write<i16>(%[[VALUE_g_8]], read<i16>(%[[VALUE3]]) [c="int16_t"]) [c="int16_t"] [c="int16_t"];
+// DEFAULT-NEXT:                 update<i16, result=new>(%[[VALUE_g_8]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16> [c="int16_t"]), const<i32>(1))) [c="int16_t"]) [c="int16_t"];
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 for %[[VALUE4:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         write<i64>(field1(%[[VALUE_g_205]]), widen<i64, reason=assign>(const<i32>(0)) [c="int64_t"]) [c="int64_t"];
 // DEFAULT-NEXT:                     condition: le<i64>(read<i64>(field1(%[[VALUE_g_205]])) [c="int64_t"], widen<i64, reason=usual_arith>(const<i32>(1)) [c="int64_t"])
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i64 [synthetic] = read<i64>(field1(%[[VALUE_g_205]])) [c="int64_t"] [c="int64_t"];
-// DEFAULT-NEXT:                         let %[[VALUE6:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE5]]) [c="int64_t"], widen<i64, reason=usual_arith>(const<i32>(1)) [c="int64_t"]) [c="int64_t"] [c="int64_t"];
-// DEFAULT-NEXT:                         write<i64>(field1(%[[VALUE_g_205]]), read<i64>(%[[VALUE6]]) [c="int64_t"]) [c="int64_t"] [c="int64_t"];
+// DEFAULT-NEXT:                         update<i64, result=new>(field1(%[[VALUE_g_205]]), add<i64, overflow=ub>(old<i64> [c="int64_t"], widen<i64, reason=usual_arith>(const<i32>(1)) [c="int64_t"]) [c="int64_t"]) [c="int64_t"];
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             if ne<u8>(read<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(1)>(deref(ptr_offset<ptr<array<u8, 1>>, subtract=false, element=array<u8, 1>, overflow=ub>(array_decay<ptr<array<u8, 1>>, length=Some(2)>(%[[VALUE_g_9]]), read<i64>(field1(%[[VALUE_g_205]]))))), const<i32>(0)))) [c="uint8_t"], const<u8>(0))
 // DEFAULT-NEXT:                                 label %[[VALUE_BS_LABEL_0]] BS_LABEL_0:
-// DEFAULT-NEXT:                                     for %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:                                     for %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:                                         init:
 // DEFAULT-NEXT:                                         condition: omitted
 // DEFAULT-NEXT:                                         increment: omitted
 // DEFAULT-NEXT:                                         body:
 // DEFAULT-NEXT:                                             ;
-// DEFAULT-NEXT:                             for %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:                             for %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:                                 init:
 // DEFAULT-NEXT:                                     let %[[VALUE_BS_TEMP_371:[0-9]+]] BS_TEMP_371: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0)) [c="uint32_t"] [c="uint32_t"];
 // DEFAULT-NEXT:                                 condition: lt<u32>(read<u32>(%[[VALUE_BS_TEMP_371]]) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(16)) [c="uint32_t"])
 // DEFAULT-NEXT:                                 increment: {
-// DEFAULT-NEXT:                                     let %[[VALUE9:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_BS_TEMP_371]]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                                     let %[[VALUE10:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE9]]) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                                     write<u32>(%[[VALUE_BS_TEMP_371]], read<u32>(%[[VALUE10]]) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
+// DEFAULT-NEXT:                                     update<u32, result=new>(%[[VALUE_BS_TEMP_371]], add<u32, overflow=wrap>(old<u32> [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)) [c="uint32_t"]) [c="uint32_t"]) [c="uint32_t"];
 // DEFAULT-NEXT:                                     yield void;
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                                 body:
-// DEFAULT-NEXT:                                     let %[[VALUE11:[0-9]+]]: ptr<i64> [synthetic] = read<ptr<i64>>(%[[VALUE_g_565]]) [c="int64_t *"] [c="int64_t *"];
-// DEFAULT-NEXT:                                     let %[[VALUE12:[0-9]+]]: i64 [synthetic] = read<i64>(deref(read<ptr<i64>>(%[[VALUE11]]))) [c="int64_t"] [c="int64_t"];
-// DEFAULT-NEXT:                                     let %[[VALUE13:[0-9]+]]: i64 [synthetic] = or<i64>(read<i64>(%[[VALUE12]]) [c="int64_t"], widen<i64, reason=usual_arith>(widen<i32, reason=promotion>(read<i16, volatile>(field0(deref(ptr_offset<ptr<volatile @type[[TYPE_U0]]>, subtract=false, element=@type[[TYPE_U0]], overflow=ub>(array_decay<ptr<volatile @type[[TYPE_U0]]>, length=Some(1)>(%[[VALUE_g_121]]), const<i32>(0))))) [c="int16_t"])) [c="int64_t"]) [c="int64_t"] [c="int64_t"];
-// DEFAULT-NEXT:                                     write<i64>(deref(read<ptr<i64>>(%[[VALUE11]])), read<i64>(%[[VALUE13]]) [c="int64_t"]) [c="int64_t"] [c="int64_t"];
-// DEFAULT-NEXT:                                     let %[[VALUE14:[0-9]+]]: u64 [synthetic] = shr<u64, amount_out_of_range=ub, fill=zero_extend>(add<u64, overflow=wrap>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(add<i64, overflow=ub>(read<i64>(lane(%[[VALUE_BS_VAR_3]], read<u32>(%[[VALUE_BS_TEMP_371]]))), widen<i64, reason=usual_arith>(const<i32>(9)))) [c="uint64_t"], shl<u64, overflow=wrap, amount_out_of_range=ub>(read<u64>(%[[VALUE_LOCAL_CHECKSUM]]) [c="uint64_t"], const<i32>(6)) [c="uint64_t"]) [c="uint64_t"], read<u64>(%[[VALUE_LOCAL_CHECKSUM]]) [c="uint64_t"]) [c="uint64_t"], read<i64>(%[[VALUE13]]) [c="int64_t"]) [c="uint64_t"];
-// DEFAULT-NEXT:                                     let %[[VALUE15:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_LOCAL_CHECKSUM]]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                                     let %[[VALUE16:[0-9]+]]: u64 [synthetic] = xor<u64>(read<u64>(%[[VALUE15]]) [c="uint64_t"], read<u64>(%[[VALUE14]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                                     write<u64>(%[[VALUE_LOCAL_CHECKSUM]], read<u64>(%[[VALUE16]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                             write<vector<i64, 16>>(%[[VALUE_BS_VAR_3]], read<vector<i64, 16>>(compound_literal %[[VALUE17:[0-9]+]] [storage=automatic] = aggregate<vector<i64, 16>, zero_fill=true>()));
+// DEFAULT-NEXT:                                     let %[[VALUE5:[0-9]+]]: ptr<i64> [synthetic] = read<ptr<i64>>(%[[VALUE_g_565]]) [c="int64_t *"] [c="int64_t *"];
+// DEFAULT-NEXT:                                     let %[[VALUE6:[0-9]+]]: i64 [synthetic] = read<i64>(deref(read<ptr<i64>>(%[[VALUE5]]))) [c="int64_t"] [c="int64_t"];
+// DEFAULT-NEXT:                                     let %[[VALUE7:[0-9]+]]: i64 [synthetic] = or<i64>(read<i64>(%[[VALUE6]]) [c="int64_t"], widen<i64, reason=usual_arith>(widen<i32, reason=promotion>(read<i16, volatile>(field0(deref(ptr_offset<ptr<volatile @type[[TYPE_U0]]>, subtract=false, element=@type[[TYPE_U0]], overflow=ub>(array_decay<ptr<volatile @type[[TYPE_U0]]>, length=Some(1)>(%[[VALUE_g_121]]), const<i32>(0))))) [c="int16_t"])) [c="int64_t"]) [c="int64_t"] [c="int64_t"];
+// DEFAULT-NEXT:                                     write<i64>(deref(read<ptr<i64>>(%[[VALUE5]])), read<i64>(%[[VALUE7]]) [c="int64_t"]) [c="int64_t"] [c="int64_t"];
+// DEFAULT-NEXT:                                     let %[[VALUE8:[0-9]+]]: u64 [synthetic] = shr<u64, amount_out_of_range=ub, fill=zero_extend>(add<u64, overflow=wrap>(add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(add<i64, overflow=ub>(read<i64>(lane(%[[VALUE_BS_VAR_3]], read<u32>(%[[VALUE_BS_TEMP_371]]))), widen<i64, reason=usual_arith>(const<i32>(9)))) [c="uint64_t"], shl<u64, overflow=wrap, amount_out_of_range=ub>(read<u64>(%[[VALUE_LOCAL_CHECKSUM]]) [c="uint64_t"], const<i32>(6)) [c="uint64_t"]) [c="uint64_t"], read<u64>(%[[VALUE_LOCAL_CHECKSUM]]) [c="uint64_t"]) [c="uint64_t"], read<i64>(%[[VALUE7]]) [c="int64_t"]) [c="uint64_t"];
+// DEFAULT-NEXT:                                     update<u64, result=new>(%[[VALUE_LOCAL_CHECKSUM]], xor<u64>(old<u64> [c="uint64_t"], read<u64>(%[[VALUE8]]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"];
+// DEFAULT-NEXT:                             write<vector<i64, 16>>(%[[VALUE_BS_VAR_3]], read<vector<i64, 16>>(compound_literal %[[VALUE9:[0-9]+]] [storage=automatic] = aggregate<vector<i64, 16>, zero_fill=true>()));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_BS_CHECKSUM]], read<u64>(%[[VALUE_LOCAL_CHECKSUM]]) [c="uint64_t"]) [c="uint64_t"];
 // DEFAULT-NEXT:         if ne<u64>(reinterpret<u64, reason=usual_arith>(read<u64>(%[[VALUE_BS_CHECKSUM]]) [c="uint64_t"]), const<u64>(8230085817501184567))

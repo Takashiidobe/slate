@@ -117,110 +117,86 @@ main (void)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_shift]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_shift]]))) [c="__size_t"], mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(8))) [c="__size_t"], size_of<u64, u16>(2) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_shift]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(8));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_shift]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_shift]], add<i32, overflow=ub>(old<i32>, const<i32>(8)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: u16 [synthetic] = read<u16>(%[[VALUE_result]]) [c="uint16_t"] [c="uint16_t"];
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: u16 [synthetic] = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE3]]) [c="uint16_t"])), const<i32>(8)))) [c="uint16_t"] [c="uint16_t"];
-// DEFAULT-NEXT:                     write<u16>(%[[VALUE_result]], read<u16>(%[[VALUE4]]) [c="uint16_t"]) [c="uint16_t"] [c="uint16_t"];
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: u16 [synthetic] = read<u16>(%[[VALUE_result]]) [c="uint16_t"] [c="uint16_t"];
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: u16 [synthetic] = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(or<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE5]]) [c="uint16_t"])), and<i32>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_x]]) [c="uint16_t"])), read<i32>(%[[VALUE_shift]])), const<i32>(255))))) [c="uint16_t"] [c="uint16_t"];
-// DEFAULT-NEXT:                     write<u16>(%[[VALUE_result]], read<u16>(%[[VALUE6]]) [c="uint16_t"]) [c="uint16_t"] [c="uint16_t"];
+// DEFAULT-NEXT:                     update<u16, result=new>(%[[VALUE_result]], reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u16> [c="uint16_t"])), const<i32>(8)))) [c="uint16_t"]) [c="uint16_t"];
+// DEFAULT-NEXT:                     update<u16, result=new>(%[[VALUE_result]], reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(or<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u16> [c="uint16_t"])), and<i32>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_x]]) [c="uint16_t"])), read<i32>(%[[VALUE_shift]])), const<i32>(255))))) [c="uint16_t"]) [c="uint16_t"];
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<u16>(%[[VALUE_result]]) [c="uint16_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_my_bswap32:[0-9]+]] @my_bswap32(%[[VALUE_x_2:[0-9]+]] x: u32 [c="uint32_t"]) -> u32 [linkage=external] [fallthrough=ub_if_used] [c="uint32_t(uint32_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_result_2:[0-9]+]] result: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0)) [c="uint32_t"] [c="uint32_t"];
 // DEFAULT-NEXT:         let %[[VALUE_shift_2:[0-9]+]] shift: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_shift_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_shift_2]]))) [c="__size_t"], mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(8))) [c="__size_t"], size_of<u64, u32>(4) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_shift_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(8));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_shift_2]], read<i32>(%[[VALUE9]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_shift_2]], add<i32, overflow=ub>(old<i32>, const<i32>(8)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE10:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_result_2]]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                     let %[[VALUE11:[0-9]+]]: u32 [synthetic] = shl<u32, overflow=wrap, amount_out_of_range=ub>(read<u32>(%[[VALUE10]]) [c="uint32_t"], const<i32>(8)) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_result_2]], read<u32>(%[[VALUE11]]) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                     let %[[VALUE12:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_result_2]]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                     let %[[VALUE13:[0-9]+]]: u32 [synthetic] = or<u32>(read<u32>(%[[VALUE12]]) [c="uint32_t"], and<u32>(shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE_x_2]]) [c="uint32_t"], read<i32>(%[[VALUE_shift_2]])) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(255)) [c="uint32_t"]) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_result_2]], read<u32>(%[[VALUE13]]) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_result_2]], shl<u32, overflow=wrap, amount_out_of_range=ub>(old<u32> [c="uint32_t"], const<i32>(8)) [c="uint32_t"]) [c="uint32_t"];
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_result_2]], or<u32>(old<u32> [c="uint32_t"], and<u32>(shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE_x_2]]) [c="uint32_t"], read<i32>(%[[VALUE_shift_2]])) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(255)) [c="uint32_t"]) [c="uint32_t"]) [c="uint32_t"]) [c="uint32_t"];
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<u32>(%[[VALUE_result_2]]) [c="uint32_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_my_bswap64:[0-9]+]] @my_bswap64(%[[VALUE_x_3:[0-9]+]] x: u64 [c="uint64_t"]) -> u64 [linkage=external] [fallthrough=ub_if_used] [c="uint64_t(uint64_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_result_3:[0-9]+]] result: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0))) [c="uint64_t"] [c="uint64_t"];
 // DEFAULT-NEXT:         let %[[VALUE_shift_3:[0-9]+]] shift: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE14:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_shift_3]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_shift_3]]))) [c="__size_t"], mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(8))) [c="__size_t"], size_of<u64, u64>(8) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE15:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_shift_3]]);
-// DEFAULT-NEXT:                 let %[[VALUE16:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE15]]), const<i32>(8));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_shift_3]], read<i32>(%[[VALUE16]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_shift_3]], add<i32, overflow=ub>(old<i32>, const<i32>(8)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE17:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_result_3]]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                     let %[[VALUE18:[0-9]+]]: u64 [synthetic] = shl<u64, overflow=wrap, amount_out_of_range=ub>(read<u64>(%[[VALUE17]]) [c="uint64_t"], const<i32>(8)) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                     write<u64>(%[[VALUE_result_3]], read<u64>(%[[VALUE18]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                     let %[[VALUE19:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_result_3]]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                     let %[[VALUE20:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE19]]) [c="uint64_t"], and<u64>(shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE_x_3]]) [c="uint64_t"], read<i32>(%[[VALUE_shift_3]])) [c="uint64_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(255))) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
-// DEFAULT-NEXT:                     write<u64>(%[[VALUE_result_3]], read<u64>(%[[VALUE20]]) [c="uint64_t"]) [c="uint64_t"] [c="uint64_t"];
+// DEFAULT-NEXT:                     update<u64, result=new>(%[[VALUE_result_3]], shl<u64, overflow=wrap, amount_out_of_range=ub>(old<u64> [c="uint64_t"], const<i32>(8)) [c="uint64_t"]) [c="uint64_t"];
+// DEFAULT-NEXT:                     update<u64, result=new>(%[[VALUE_result_3]], or<u64>(old<u64> [c="uint64_t"], and<u64>(shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE_x_3]]) [c="uint64_t"], read<i32>(%[[VALUE_shift_3]])) [c="uint64_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(255))) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"]) [c="uint64_t"];
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<u64>(%[[VALUE_result_3]]) [c="uint64_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap16:[0-9]+]] @__builtin_bswap16(%[[VALUE21:[0-9]+]] <unnamed>: u16) -> u16 [linkage=external] [memory=none];
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap32:[0-9]+]] @__builtin_bswap32(%[[VALUE22:[0-9]+]] <unnamed>: u32) -> u32 [linkage=external] [memory=none];
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap64:[0-9]+]] @__builtin_bswap64(%[[VALUE23:[0-9]+]] <unnamed>: u64) -> u64 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap16:[0-9]+]] @__builtin_bswap16(%[[VALUE3:[0-9]+]] <unnamed>: u16) -> u16 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap32:[0-9]+]] @__builtin_bswap32(%[[VALUE4:[0-9]+]] <unnamed>: u32) -> u32 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_bswap64:[0-9]+]] @__builtin_bswap64(%[[VALUE5:[0-9]+]] <unnamed>: u64) -> u64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE24:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_i]]))) [c="__size_t"], div<u64, by_zero=ub>(size_of<u64, array<u16, 3>>(6) [c="__size_t"], size_of<u64, u16>(2) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE25:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE26:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE25]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE26]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u16, signature=fn(u16) -> u16>(%[[VALUE___builtin_bswap16]], reinterpret<u16, reason=arg>(read<u16>(deref(ptr_offset<ptr<u16>, subtract=false, element=u16, overflow=ub>(array_decay<ptr<u16>, length=Some(3)>(%[[VALUE_uint16_ts]]), read<i32>(%[[VALUE_i]])))) [c="uint16_t"])))), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(call<u16, signature=fn(u16) -> u16>(%[[VALUE_my_bswap16]], read<u16>(deref(ptr_offset<ptr<u16>, subtract=false, element=u16, overflow=ub>(array_decay<ptr<u16>, length=Some(3)>(%[[VALUE_uint16_ts]]), read<i32>(%[[VALUE_i]])))) [c="uint16_t"]) [c="uint16_t"])))
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         for %[[VALUE27:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_i]]))) [c="__size_t"], div<u64, by_zero=ub>(size_of<u64, array<u32, 3>>(12) [c="__size_t"], size_of<u64, u32>(4) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE28:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE29:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE28]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE29]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 if ne<u32>(call<u32, signature=fn(u32) -> u32>(%[[VALUE___builtin_bswap32]], reinterpret<u32, reason=arg>(read<u32>(deref(ptr_offset<ptr<u32>, subtract=false, element=u32, overflow=ub>(array_decay<ptr<u32>, length=Some(3)>(%[[VALUE_uint32_ts]]), read<i32>(%[[VALUE_i]])))) [c="uint32_t"])), reinterpret<u32, reason=usual_arith>(call<u32, signature=fn(u32) -> u32>(%[[VALUE_my_bswap32]], read<u32>(deref(ptr_offset<ptr<u32>, subtract=false, element=u32, overflow=ub>(array_decay<ptr<u32>, length=Some(3)>(%[[VALUE_uint32_ts]]), read<i32>(%[[VALUE_i]])))) [c="uint32_t"]) [c="uint32_t"]))
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         for %[[VALUE30:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE8:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_i]]))) [c="__size_t"], div<u64, by_zero=ub>(size_of<u64, array<u64, 3>>(24) [c="__size_t"], size_of<u64, u64>(8) [c="__size_t"]) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE31:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE32:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE31]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE32]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

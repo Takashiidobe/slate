@@ -68,9 +68,7 @@ type (void)
 // DEFAULT-NEXT:         let %[[VALUE_u:[0-9]+]] u: u500b [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i500b [storage=automatic];
 // DEFAULT-NEXT:         write<u500b>(%[[VALUE_u]], reinterpret<u500b, reason=assign, fits=unknown>(widen<i500b, reason=assign>(const<i32>(0))));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u500b [synthetic] = read<u500b>(%[[VALUE_u]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u500b [synthetic] = sub<u500b, overflow=wrap>(read<u500b>(%[[VALUE0]]), reinterpret<u500b, reason=usual_arith, fits=unknown>(widen<i500b, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:         write<u500b>(%[[VALUE_u]], read<u500b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<u500b, result=new>(%[[VALUE_u]], sub<u500b, overflow=wrap>(old<u500b>, reinterpret<u500b, reason=usual_arith, fits=unknown>(widen<i500b, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:         if eq<u500b>(const<u500b>(3273390607896141870013189696827599152216642046043064789483291368096133796404674554883270092325904157150886684127560071009217256545885393053328527589375), read<u500b>(%[[VALUE_u]]))
 // DEFAULT-NEXT:             const<i32>(0);
 // DEFAULT-NEXT:         else

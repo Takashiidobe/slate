@@ -42,9 +42,7 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_t:[0-9]+]] t: i64) -> i64 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] gt<i64>(read<i64>(%[[VALUE_t]]), widen<i64, reason=usual_arith>(neg<i32, overflow=ub>(const<i32>(4))))
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_t]]);
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i64 [synthetic] = sub<i64, overflow=ub>(read<i64>(%[[VALUE1]]), widen<i64, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:             write<i64>(%[[VALUE_t]], read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<i64, result=new>(%[[VALUE_t]], sub<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(2))));
 // DEFAULT-NEXT:         return read<i64>(%[[VALUE_t]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -45,9 +45,7 @@ main ()
 // DEFAULT-NEXT:     global %[[VALUE_out:[0-9]+]] out: i128b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_q:[0-9]+]] q: array<i8b, 1> [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i128b [synthetic] = read<i128b>(%[[VALUE_out]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i128b [synthetic] = sub<i128b, overflow=trap>(read<i128b>(%[[VALUE0]]), widen<i128b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i128b>(%[[VALUE_out]], read<i128b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i128b, result=new>(%[[VALUE_out]], sub<i128b, overflow=trap>(old<i128b>, widen<i128b, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

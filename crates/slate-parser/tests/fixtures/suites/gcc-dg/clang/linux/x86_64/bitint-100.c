@@ -179,9 +179,7 @@ plugh (int x, _BitInt(575) y, _BitInt(575) z, _BitInt(575) v, _BitInt(575) w)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_freddy:[0-9]+]] @freddy(%[[VALUE_x_5:[0-9]+]] x: i32, %[[VALUE_y_5:[0-9]+]] y: i575b) -> i325b [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         call<i325b, signature=fn(i575b) -> i325b>(%[[VALUE_bar]], read<i575b>(%[[VALUE_y_5]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i575b [synthetic] = read<i575b>(%[[VALUE_y_5]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i575b [synthetic] = add<i575b, overflow=ub>(read<i575b>(%[[VALUE1]]), widen<i575b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i575b>(%[[VALUE_y_5]], read<i575b>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i575b, result=new>(%[[VALUE_y_5]], add<i575b, overflow=ub>(old<i575b>, widen<i575b, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:         if eq<i32>(read<i32>(%[[VALUE_x_5]]), const<i32>(25))
 // DEFAULT-NEXT:             write<i32>(%[[VALUE_x_5]], call<i32, signature=fn(i32) -> i32>(%[[VALUE_foo]], const<i32>(2)));
 // DEFAULT-NEXT:         else
@@ -206,18 +204,10 @@ plugh (int x, _BitInt(575) y, _BitInt(575) z, _BitInt(575) v, _BitInt(575) w)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_plugh:[0-9]+]] @plugh(%[[VALUE_x_8:[0-9]+]] x: i32, %[[VALUE_y_8:[0-9]+]] y: i575b, %[[VALUE_z_5:[0-9]+]] z: i575b, %[[VALUE_v_3:[0-9]+]] v: i575b, %[[VALUE_w_4:[0-9]+]] w: i575b) -> i325b [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         call<i325b, signature=fn(i575b, i575b, i575b, i32, i32, i575b) -> i325b>(%[[VALUE_garply]], read<i575b>(%[[VALUE_y_8]]), read<i575b>(%[[VALUE_z_5]]), read<i575b>(%[[VALUE_v_3]]), const<i32>(1), const<i32>(2), read<i575b>(%[[VALUE_w_4]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i575b [synthetic] = read<i575b>(%[[VALUE_y_8]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i575b [synthetic] = add<i575b, overflow=ub>(read<i575b>(%[[VALUE3]]), widen<i575b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i575b>(%[[VALUE_y_8]], read<i575b>(%[[VALUE4]]));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i575b [synthetic] = read<i575b>(%[[VALUE_z_5]]);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i575b [synthetic] = add<i575b, overflow=ub>(read<i575b>(%[[VALUE5]]), widen<i575b, reason=usual_arith>(const<i3b>(2)));
-// DEFAULT-NEXT:         write<i575b>(%[[VALUE_z_5]], read<i575b>(%[[VALUE6]]));
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i575b [synthetic] = read<i575b>(%[[VALUE_v_3]]);
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i575b [synthetic] = shl<i575b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i575b>(%[[VALUE7]]), const<i32>(3));
-// DEFAULT-NEXT:         write<i575b>(%[[VALUE_v_3]], read<i575b>(%[[VALUE8]]));
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: i575b [synthetic] = read<i575b>(%[[VALUE_w_4]]);
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i575b [synthetic] = mul<i575b, overflow=ub>(read<i575b>(%[[VALUE9]]), widen<i575b, reason=usual_arith>(const<i3b>(3)));
-// DEFAULT-NEXT:         write<i575b>(%[[VALUE_w_4]], read<i575b>(%[[VALUE10]]));
+// DEFAULT-NEXT:         update<i575b, result=new>(%[[VALUE_y_8]], add<i575b, overflow=ub>(old<i575b>, widen<i575b, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         update<i575b, result=new>(%[[VALUE_z_5]], add<i575b, overflow=ub>(old<i575b>, widen<i575b, reason=usual_arith>(const<i3b>(2))));
+// DEFAULT-NEXT:         update<i575b, result=new>(%[[VALUE_v_3]], shl<i575b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(old<i575b>, const<i32>(3)));
+// DEFAULT-NEXT:         update<i575b, result=new>(%[[VALUE_w_4]], mul<i575b, overflow=ub>(old<i575b>, widen<i575b, reason=usual_arith>(const<i3b>(3))));
 // DEFAULT-NEXT:         if eq<i32>(read<i32>(%[[VALUE_x_8]]), const<i32>(25))
 // DEFAULT-NEXT:             write<i32>(%[[VALUE_x_8]], call<i32, signature=fn(i32) -> i32>(%[[VALUE_foo]], const<i32>(2)));
 // DEFAULT-NEXT:         else

@@ -45,7 +45,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump(n: &mut i32, x: i32) -> i32 {
-// CHECK-NEXT:     *n += 1;
+// CHECK-NEXT:     *n = *n + 1;
 // CHECK-NEXT:     x
 // CHECK-NEXT: }
 // CHECK-EMPTY:

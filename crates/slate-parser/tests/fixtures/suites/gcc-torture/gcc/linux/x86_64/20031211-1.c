@@ -51,9 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: @type[[TYPE_a]] [storage=automatic] = aggregate<@type[[TYPE_a]], zero_fill=false>(field0 = reinterpret<u32, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_x]], reinterpret<u32, reason=assign, fits=always>(const<i32>(48879)));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(bitfield0<unit=0, bytes=0..1, bits=0..1>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u32 [synthetic] = or<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(%[[VALUE1]]))), read<u32>(%[[VALUE_x]]));
-// DEFAULT-NEXT:         write<u32>(bitfield0<unit=0, bytes=0..1, bits=0..1>(%[[VALUE_a]]), read<u32>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<u32, result=new>(bitfield0<unit=0, bytes=0..1, bits=0..1>(%[[VALUE_a]]), or<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(old<u32>)), read<u32>(%[[VALUE_x]])));
 // DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(bitfield0<unit=0, bytes=0..1, bits=0..1>(%[[VALUE_a]]))), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

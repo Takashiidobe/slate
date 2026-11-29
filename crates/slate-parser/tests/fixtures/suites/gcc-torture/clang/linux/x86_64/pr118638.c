@@ -45,9 +45,7 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: i32 [storage=automatic] = from_bool<i32, reason=assign>(ne<i32>(read<i32>(%[[VALUE_x]]), neg<i32, overflow=ub>(const<i32>(3))));
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: i32 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: i32 [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(3));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_a]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_a]], mul<i32, overflow=ub>(old<i32>, const<i32>(3)));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], sub<i32, overflow=ub>(mul<i32, overflow=ub>(const<i32>(2), read<i32>(%[[VALUE_x]])), const<i32>(9)));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_a]], add<i32, overflow=ub>(read<i32>(%[[VALUE_a]]), read<i32>(%[[VALUE_b]])));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_a]], not<i32>(read<i32>(%[[VALUE_a]])));

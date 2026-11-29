@@ -52,9 +52,7 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE_test:[0-9]+]] @test(%[[VALUE_one:[0-9]+]] one: u32, %[[VALUE_bit:[0-9]+]] bit: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_val:[0-9]+]] val: u32 [storage=automatic] = and<u32>(read<u32>(%[[VALUE_bit]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
 // DEFAULT-NEXT:         let %[[VALUE_zero:[0-9]+]] zero: u32 [storage=automatic] = shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE_one]]), const<i32>(1));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_val]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:         write<u32>(%[[VALUE_val]], read<u32>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_val]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:         return add<u32, overflow=wrap>(read<u32>(%[[VALUE_zero]]), shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE_val]]), const<i32>(1)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

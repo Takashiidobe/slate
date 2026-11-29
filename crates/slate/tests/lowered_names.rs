@@ -135,6 +135,7 @@ fn lowered_names_fixture(source: &Path) -> Result<(), String> {
         std::fs::write(dir.join(format!("{stem}.runtime-ok")), b"")
             .map_err(|error| format!("write: {error}"))?;
         if let Err(error) = filecheck::check_generated_rust(
+            source,
             &text,
             &output,
             triple,

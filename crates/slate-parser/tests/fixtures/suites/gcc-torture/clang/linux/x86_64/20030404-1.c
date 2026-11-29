@@ -56,9 +56,7 @@ int main(void) {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_k]], const<i32>(0));
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] lt<i32>(read<i32>(%[[VALUE_k]]), const<i32>(10))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_k]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_k]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_k]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 if gt<i32>(read<i32>(%[[VALUE_j]]), read<i32>(%[[VALUE_i]]))
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_j]], const<i32>(5));
 // DEFAULT-NEXT:                 else

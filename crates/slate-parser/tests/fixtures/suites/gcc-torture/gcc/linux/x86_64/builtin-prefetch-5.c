@@ -102,9 +102,7 @@ int main() {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_idx]], const<i32>(3));
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_glob_ptr]]);
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_glob_idx]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_ptr]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_ptr]], read<ptr<i8>>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<ptr<i8>, result=new>(%[[VALUE_ptr]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_idx]], const<i32>(2));
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_glob_ptr]]);
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_glob_idx]]);

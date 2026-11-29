@@ -14,8 +14,8 @@ int bump_twice(int x) {
 // CHECK-NEXT:     macro_body #0 {
 // CHECK-NEXT:         do %[[V0:[0-9]+]]
 // CHECK-NEXT:             {
-// CHECK-NEXT:                 write<i32>(%[[V_X:[0-9]+]], add<i32, overflow=ub>(read<i32>(%[[V_X]]), const<i32>(1)));
-// CHECK-NEXT:                 write<i32>(%[[V_X]], add<i32, overflow=ub>(read<i32>(%[[V_X]]), const<i32>(1)));
+// CHECK-NEXT:                 update<i32, result=new>(%[[V_X:[0-9]+]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// CHECK-NEXT:                 update<i32, result=new>(%[[V_X]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:             }
 // CHECK-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // CHECK-NEXT:     }

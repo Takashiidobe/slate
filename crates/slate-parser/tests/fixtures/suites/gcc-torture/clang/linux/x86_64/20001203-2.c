@@ -198,14 +198,11 @@ int main(void) {
 // DEFAULT-NEXT:                     let %[[VALUE___len:[0-9]+]] __len: i32 [storage=automatic] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=always>(size_of<u64, @type[[TYPE_field]]>(32) [c="__size_t"]));
 // DEFAULT-NEXT:                     if lt<i64>(ptr_diff<i64, element=i8, same_array=required, overflow=ub>(read<ptr<i8>>(field4(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o]])))), read<ptr<i8>>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o]]))))) [c="__ptrdiff_t"], widen<i64, reason=usual_arith>(read<i32>(%[[VALUE___len]])) [c="__ptrdiff_t"])
 // DEFAULT-NEXT:                         call<void, signature=fn(ptr<@type[[TYPE_obstack]]>, i32) -> void>(%[[VALUE__obstack_newchunk]], read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o]]), read<i32>(%[[VALUE___len]]));
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: ptr<@type[[TYPE_obstack]]> [synthetic] = read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o]]);
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE6]]))));
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE7]]), read<i32>(%[[VALUE___len]]));
-// DEFAULT-NEXT:                     write<ptr<i8>>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE6]]))), read<ptr<i8>>(%[[VALUE8]]));
+// DEFAULT-NEXT:                     update<ptr<i8>, result=new>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o]]))), ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, read<i32>(%[[VALUE___len]])));
 // DEFAULT-NEXT:                     const<i32>(0);
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:                 ;
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: ptr<void> [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<void> [synthetic];
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE___o1:[0-9]+]] __o1: ptr<@type[[TYPE_obstack]]> [storage=automatic] = read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___h]]);
 // DEFAULT-NEXT:                     let %[[VALUE_value:[0-9]+]] value: ptr<void> [storage=automatic];
@@ -216,9 +213,9 @@ int main(void) {
 // DEFAULT-NEXT:                     if gt<i64>(ptr_diff<i64, element=i8, same_array=required, overflow=ub>(read<ptr<i8>>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]])))), pointer_cast<ptr<i8>, reason=explicit>(read<ptr<@type[[TYPE__obstack_chunk]]>>(field1(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]])))))) [c="__ptrdiff_t"], ptr_diff<i64, element=i8, same_array=required, overflow=ub>(read<ptr<i8>>(field4(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]])))), pointer_cast<ptr<i8>, reason=explicit>(read<ptr<@type[[TYPE__obstack_chunk]]>>(field1(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]])))))) [c="__ptrdiff_t"])
 // DEFAULT-NEXT:                         write<ptr<i8>>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]]))), read<ptr<i8>>(field4(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]])))));
 // DEFAULT-NEXT:                     write<ptr<i8>>(field2(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]]))), read<ptr<i8>>(field3(deref(read<ptr<@type[[TYPE_obstack]]>>(%[[VALUE___o1]])))));
-// DEFAULT-NEXT:                     write<ptr<void>>(%[[VALUE9]], read<ptr<void>>(%[[VALUE_value]]));
+// DEFAULT-NEXT:                     write<ptr<void>>(%[[VALUE6]], read<ptr<void>>(%[[VALUE_value]]));
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE5]], read<ptr<void>>(%[[VALUE9]]));
+// DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE5]], read<ptr<void>>(%[[VALUE6]]));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<ptr<void>>(%[[VALUE4]], read<ptr<void>>(%[[VALUE5]]));
 // DEFAULT-NEXT:         else

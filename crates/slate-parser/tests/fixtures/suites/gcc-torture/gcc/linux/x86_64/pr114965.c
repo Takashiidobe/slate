@@ -58,9 +58,7 @@ int main() { foo("_"); }
 // DEFAULT-NEXT:                         case %[[VALUE1]] const<i32>(95):
 // DEFAULT-NEXT:                             case %[[VALUE1]] const<i32>(43):
 // DEFAULT-NEXT:                                 write<i8>(%[[VALUE_a]], read<i8>(deref(read<ptr<const i8>>(%[[VALUE_x]]))));
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<ptr<const i8>>(%[[VALUE_x]], read<ptr<const i8>>(%[[VALUE3]]));
+// DEFAULT-NEXT:                         update<ptr<const i8>, result=new>(%[[VALUE_x]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                         continue %[[VALUE0]];
 // DEFAULT-NEXT:                         default %[[VALUE1]]:
 // DEFAULT-NEXT:                             break %[[VALUE1]];

@@ -65,9 +65,7 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_outgo:[0-9]+]] outgo: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_j]]), neg<i32, overflow=ub>(const<i32>(1)))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_outgo]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_outgo]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_outgo]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 if gt<i32>(read<i32>(%[[VALUE_outgo]]), sub<i32, overflow=ub>(read<i32>(%[[VALUE_q]]), const<i32>(1)))
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_outgo]], sub<i32, overflow=ub>(read<i32>(%[[VALUE_q]]), const<i32>(1)));
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], call<i32, signature=fn(i64) -> i32>(%[[VALUE_tar]], mul<i64, overflow=ub>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_outgo]])), read<i64>(%[[VALUE_bcount]]))));

@@ -322,7 +322,9 @@ impl Cursor<'_> {
     ) -> Option<NodeId> {
         let mut statements = code_statements(body).peekable();
         while let Some(statement) = statements.next() {
-            if let Some(value) = write_binding(statement, self.binding) {
+            if let Some(value) = write_binding(statement, self.binding)
+                .or_else(|| self.updated_pointer(&statement.value))
+            {
                 self.offset = self.pointer(value)?;
                 self.reads += 1;
                 self.writes += 1;
@@ -593,6 +595,30 @@ impl Cursor<'_> {
         Some(())
     }
 
+    fn updated_pointer<'s>(&self, statement: &'s Statement) -> Option<&'s Value> {
+        let Statement::Expression(value) = statement else {
+            return None;
+        };
+        match &value.node.value {
+            ValueKind::Update {
+                place,
+                computation,
+                ordering: None,
+                ..
+            } if matches!(place.kind, PlaceKind::Binding(id) if id == self.binding)
+                && plain_access(&place.access)
+                && !self.module.macro_values.contains_key(&value.node.id) =>
+            {
+                Some(computation)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only an update of the buffer pointer moves it"
+            )]
+            _ => None,
+        }
+    }
+
     fn pointer(&self, value: &Value) -> Option<u64> {
         if self.module.macro_values.contains_key(&value.node.id) {
             return None;
@@ -605,7 +631,8 @@ impl Cursor<'_> {
                 element,
                 ..
             } if element == self.element
-                && reads_binding(pointer, self.binding)
+                && (reads_binding(pointer, self.binding)
+                    || matches!(pointer.node.value, ValueKind::OldValue))
                 && !self.module.macro_values.contains_key(&pointer.node.id) =>
             {
                 let amount: i128 = integer_constant(amount)?.try_into().ok()?;

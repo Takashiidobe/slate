@@ -103,10 +103,7 @@ void direct2indirect(void)
 // DEFAULT-NEXT:         field1 ih_version: i32;
 // DEFAULT-NEXT:     } [size=16, align=4, offsets=[0, 12]];
 // DEFAULT-NEXT:     fn %[[VALUE_set_offset_v2_k_type:[0-9]+]] @set_offset_v2_k_type(%[[VALUE_v2:[0-9]+]] v2: ptr<@type[[TYPE_offset_v2]]>) -> void [linkage=internal] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<@type[[TYPE_offset_v2]]> [synthetic] = read<ptr<@type[[TYPE_offset_v2]]>>(%[[VALUE_v2]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(field0(deref(read<ptr<@type[[TYPE_offset_v2]]>>(%[[VALUE0]]))));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic] = and<i64>(read<i64>(%[[VALUE1]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(field0(deref(read<ptr<@type[[TYPE_offset_v2]]>>(%[[VALUE0]]))), read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i64, result=new>(field0(deref(read<ptr<@type[[TYPE_offset_v2]]>>(%[[VALUE_v2]]))), and<i64>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_set_le_key_k_type:[0-9]+]] @set_le_key_k_type(%[[VALUE_version:[0-9]+]] version: i32, %[[VALUE_key:[0-9]+]] key: ptr<@type[[TYPE_reiserfs_key]]>) -> void [linkage=internal] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_version]]), const<i32>(0))
@@ -118,7 +115,7 @@ void direct2indirect(void)
 // DEFAULT-NEXT:         call<void, signature=fn(i32, ptr<@type[[TYPE_reiserfs_key]]>) -> void>(%[[VALUE_set_le_key_k_type]], conditional<i32>(ne<i32>(const<i32>(0), const<i32>(0)), read<i32>(field1(deref(read<ptr<@type[[TYPE_item_head]]>>(%[[VALUE_ih]])))), read<i32>(field1(deref(read<ptr<@type[[TYPE_item_head]]>>(%[[VALUE_ih]]))))), addr_of<ptr<@type[[TYPE_reiserfs_key]]>>(field0(deref(read<ptr<@type[[TYPE_item_head]]>>(%[[VALUE_ih]])))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_boo:[0-9]+]] @boo(%[[VALUE_ih_2:[0-9]+]] ih: ptr<@type[[TYPE_item_head]]>, %[[VALUE_body:[0-9]+]] body: ptr<const i8>) -> void [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_expect:[0-9]+]] @__builtin_expect(%[[VALUE3:[0-9]+]] <unnamed>: i64, %[[VALUE4:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_expect:[0-9]+]] @__builtin_expect(%[[VALUE0:[0-9]+]] <unnamed>: i64, %[[VALUE1:[0-9]+]] <unnamed>: i64) -> i64 [linkage=external] [memory=none];
 // DEFAULT-NEXT:     fn %[[VALUE_direct2indirect:[0-9]+]] @direct2indirect() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_p_le_ih:[0-9]+]] p_le_ih: ptr<@type[[TYPE_item_head]]> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_ind_ih:[0-9]+]] ind_ih: @type[[TYPE_item_head]] [storage=automatic];

@@ -456,6 +456,15 @@ impl FunctionLowerer<'_, '_> {
                     };
                     self.lower_assignment(destination, source)?
                 }
+                ValueKind::Update {
+                    place,
+                    computation,
+                    ordering: None,
+                    ..
+                } => {
+                    let value = self.lower_value(&updated_value(place, computation))?;
+                    compound_assignment(self.lower_assignment(place, value)?)
+                }
                 _ => {
                     let outer = self.discarded_call.replace(value.node.id);
                     let lowered = self.lower_value(value);
@@ -501,14 +510,10 @@ impl FunctionLowerer<'_, '_> {
                 ordering,
                 ..
             } => {
-                let updates_in_place = updates_in_place(place, value);
                 let value = self.lower_value(value)?;
                 match ordering {
                     Some(ordering) => {
                         Stmt::Expr(self.lower_atomic_access(place, ordering, Some(value))?)
-                    }
-                    None if updates_in_place => {
-                        compound_assignment(self.lower_assignment(place, value)?)
                     }
                     None => self.lower_assignment(place, value)?,
                 }
@@ -1037,95 +1042,31 @@ fn only_reads(value: &Expr) -> bool {
     }
 }
 
-fn updates_in_place(place: &ir::Place, value: &ir::Value) -> bool {
-    let ir::ValueKind::Arith {
-        op:
-            ir::ArithOp::Add
-            | ir::ArithOp::Sub
-            | ir::ArithOp::Mul
-            | ir::ArithOp::Div
-            | ir::ArithOp::Rem
-            | ir::ArithOp::And
-            | ir::ArithOp::Or
-            | ir::ArithOp::Xor
-            | ir::ArithOp::Shl
-            | ir::ArithOp::Shr,
-        left,
-        ..
-    } = &value.node.value
-    else {
-        return false;
-    };
-    let ir::ValueKind::Read {
-        place: read,
-        ordering: None,
-    } = &left.node.value
-    else {
-        return false;
-    };
-    !place.access.volatile && value.ty == place.ty && left.ty == place.ty && same_place(place, read)
+struct ReadOld<'a> {
+    place: &'a ir::Place,
+    nested: u32,
 }
 
-fn same_place(a: &ir::Place, b: &ir::Place) -> bool {
-    if a.access.volatile || b.access.volatile {
-        return false;
+impl ir::Visitor for ReadOld<'_> {
+    fn value_kind(&mut self, kind: &ValueKind) {
+        self.nested += u32::from(matches!(kind, ValueKind::Update { .. }));
     }
-    match (&a.kind, &b.kind) {
-        (PlaceKind::Binding(a), PlaceKind::Binding(b)) => a == b,
-        (PlaceKind::Deref(a), PlaceKind::Deref(b)) => same_operand(a, b),
-        (
-            PlaceKind::Field {
-                base: a,
-                index: i,
-                bits: None,
-            },
-            PlaceKind::Field {
-                base: b,
-                index: j,
-                bits: None,
-            },
-        ) => i == j && same_place(a, b),
-        (PlaceKind::Index { base: a, index: i }, PlaceKind::Index { base: b, index: j }) => {
-            same_operand(a, b) && same_operand(i, j)
+
+    fn rewrite_value(&mut self, value: &mut ir::Value) {
+        self.nested -= u32::from(matches!(value.node.value, ValueKind::Update { .. }));
+        if self.nested == 0 && matches!(value.node.value, ValueKind::OldValue) {
+            value.node.value = ValueKind::Read {
+                place: self.place.clone(),
+                ordering: None,
+            };
         }
-        _ => false,
     }
 }
 
-fn same_operand(a: &ir::Value, b: &ir::Value) -> bool {
-    a.ty == b.ty
-        && match (&a.node.value, &b.node.value) {
-            (ir::ValueKind::Constant(a), ir::ValueKind::Constant(b)) => a == b,
-            (
-                ir::ValueKind::Read {
-                    place: a,
-                    ordering: None,
-                },
-                ir::ValueKind::Read {
-                    place: b,
-                    ordering: None,
-                },
-            ) => same_place(a, b),
-            (
-                ir::ValueKind::ArrayDecay { place: a, .. },
-                ir::ValueKind::ArrayDecay { place: b, .. },
-            ) => same_place(a, b),
-            (
-                ir::ValueKind::PointerOffset {
-                    pointer: a,
-                    amount: i,
-                    subtract: s,
-                    ..
-                },
-                ir::ValueKind::PointerOffset {
-                    pointer: b,
-                    amount: j,
-                    subtract: t,
-                    ..
-                },
-            ) => s == t && same_operand(a, b) && same_operand(i, j),
-            _ => false,
-        }
+fn updated_value(place: &ir::Place, computation: &ir::Value) -> ir::Value {
+    let mut value = computation.clone();
+    ir::walk_function_value(&mut value, &mut ReadOld { place, nested: 0 });
+    value
 }
 
 pub(super) fn fold_compound_assignments(stmts: &mut [Stmt]) {

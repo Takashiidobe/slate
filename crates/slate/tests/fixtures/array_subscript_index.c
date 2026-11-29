@@ -115,7 +115,7 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn doubled() -> i32 {
 // CHECK-NEXT:     let mut a: [i32; 3] = [1, 2, 3];
 // CHECK-NEXT:     for i in 0i32..3i32 {
-// CHECK-NEXT:         a[i as usize] *= 2;
+// CHECK-NEXT:         a[i as usize] = a[i as usize] * 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     a[0] + a[1] + a[2]
 // CHECK: {{^}}}

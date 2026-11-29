@@ -204,12 +204,8 @@ int main() {
 // DEFAULT-NEXT:                         if eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp]]) [c="int8_t"]), reinterpret<i32, reason=usual_arith>(mul<i32, overflow=ub>(neg<i32, overflow=ub>(reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=always>(size_of<u64, i8>(1) [c="__size_t"])) [c="ssize_t"]) [c="ssize_t"], reinterpret<i32, reason=usual_arith>(const<i32>(8)) [c="ssize_t"]) [c="ssize_t"]))
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 write<i8>(field0(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(field0(%[[VALUE_vsrc1]])) [c="int8_t"]), sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp]]) [c="int8_t"]), const<i32>(1)))) [c="int8_t"]) [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE3:[0-9]+]]: i8 [synthetic] = read<i8>(field0(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE4:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE3]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field0(%[[VALUE_vdest]]), read<i8>(%[[VALUE4]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE5:[0-9]+]]: i8 [synthetic] = read<i8>(field0(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE6:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(%[[VALUE5]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field0(%[[VALUE_vdest]]), read<i8>(%[[VALUE6]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field0(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field0(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if lt<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp]]) [c="int8_t"]), const<i32>(0))
@@ -222,7 +218,7 @@ int main() {
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:         do %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_tmp_2:[0-9]+]] tmp: i8 [storage=automatic] [c="int8_t"];
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_tmp_2]], read<i8>(field1(%[[VALUE_vsrc2]])) [c="int8_t"]) [c="int8_t"];
@@ -239,12 +235,8 @@ int main() {
 // DEFAULT-NEXT:                         if eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_2]]) [c="int8_t"]), reinterpret<i32, reason=usual_arith>(mul<i32, overflow=ub>(neg<i32, overflow=ub>(reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=always>(size_of<u64, i8>(1) [c="__size_t"])) [c="ssize_t"]) [c="ssize_t"], reinterpret<i32, reason=usual_arith>(const<i32>(8)) [c="ssize_t"]) [c="ssize_t"]))
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 write<i8>(field1(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(field1(%[[VALUE_vsrc1]])) [c="int8_t"]), sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_2]]) [c="int8_t"]), const<i32>(1)))) [c="int8_t"]) [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE8:[0-9]+]]: i8 [synthetic] = read<i8>(field1(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE9:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE8]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field1(%[[VALUE_vdest]]), read<i8>(%[[VALUE9]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE10:[0-9]+]]: i8 [synthetic] = read<i8>(field1(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE11:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(%[[VALUE10]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field1(%[[VALUE_vdest]]), read<i8>(%[[VALUE11]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field1(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field1(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if lt<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_2]]) [c="int8_t"]), const<i32>(0))
@@ -257,7 +249,7 @@ int main() {
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:         do %[[VALUE12:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_tmp_3:[0-9]+]] tmp: i8 [storage=automatic] [c="int8_t"];
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_tmp_3]], read<i8>(field2(%[[VALUE_vsrc2]])) [c="int8_t"]) [c="int8_t"];
@@ -274,12 +266,8 @@ int main() {
 // DEFAULT-NEXT:                         if eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_3]]) [c="int8_t"]), reinterpret<i32, reason=usual_arith>(mul<i32, overflow=ub>(neg<i32, overflow=ub>(reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=always>(size_of<u64, i8>(1) [c="__size_t"])) [c="ssize_t"]) [c="ssize_t"], reinterpret<i32, reason=usual_arith>(const<i32>(8)) [c="ssize_t"]) [c="ssize_t"]))
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 write<i8>(field2(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(field2(%[[VALUE_vsrc1]])) [c="int8_t"]), sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_3]]) [c="int8_t"]), const<i32>(1)))) [c="int8_t"]) [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE13:[0-9]+]]: i8 [synthetic] = read<i8>(field2(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE14:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE13]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field2(%[[VALUE_vdest]]), read<i8>(%[[VALUE14]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE15:[0-9]+]]: i8 [synthetic] = read<i8>(field2(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE16:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(%[[VALUE15]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field2(%[[VALUE_vdest]]), read<i8>(%[[VALUE16]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field2(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field2(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if lt<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_3]]) [c="int8_t"]), const<i32>(0))
@@ -292,7 +280,7 @@ int main() {
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:         do %[[VALUE17:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_tmp_4:[0-9]+]] tmp: i8 [storage=automatic] [c="int8_t"];
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_tmp_4]], read<i8>(field3(%[[VALUE_vsrc2]])) [c="int8_t"]) [c="int8_t"];
@@ -309,12 +297,8 @@ int main() {
 // DEFAULT-NEXT:                         if eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_4]]) [c="int8_t"]), reinterpret<i32, reason=usual_arith>(mul<i32, overflow=ub>(neg<i32, overflow=ub>(reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=always>(size_of<u64, i8>(1) [c="__size_t"])) [c="ssize_t"]) [c="ssize_t"], reinterpret<i32, reason=usual_arith>(const<i32>(8)) [c="ssize_t"]) [c="ssize_t"]))
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 write<i8>(field3(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(field3(%[[VALUE_vsrc1]])) [c="int8_t"]), sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_4]]) [c="int8_t"]), const<i32>(1)))) [c="int8_t"]) [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE18:[0-9]+]]: i8 [synthetic] = read<i8>(field3(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE19:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE18]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field3(%[[VALUE_vdest]]), read<i8>(%[[VALUE19]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE20:[0-9]+]]: i8 [synthetic] = read<i8>(field3(%[[VALUE_vdest]])) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 let %[[VALUE21:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(read<i8>(%[[VALUE20]]) [c="int8_t"]), const<i32>(1))) [c="int8_t"] [c="int8_t"];
-// DEFAULT-NEXT:                                 write<i8>(field3(%[[VALUE_vdest]]), read<i8>(%[[VALUE21]]) [c="int8_t"]) [c="int8_t"] [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field3(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
+// DEFAULT-NEXT:                                 update<i8, result=new>(field3(%[[VALUE_vdest]]), truncate<i8, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(widen<i32, reason=promotion>(old<i8> [c="int8_t"]), const<i32>(1))) [c="int8_t"]) [c="int8_t"];
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if lt<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_tmp_4]]) [c="int8_t"]), const<i32>(0))
@@ -328,7 +312,7 @@ int main() {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:         ;
-// DEFAULT-NEXT:         do %[[VALUE22:[0-9]+]]
+// DEFAULT-NEXT:         do %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_conv_u_3:[0-9]+]] conv_u: @type[[TYPE3]] [storage=automatic];
 // DEFAULT-NEXT:                 write<@type[[TYPE0]]>(field0(%[[VALUE_conv_u_3]]), copy<@type[[TYPE0]], reason=assign>(read<@type[[TYPE0]]>(%[[VALUE_vdest]]) [c="neon_s8"]) [c="neon_s8"]) [c="neon_s8"];

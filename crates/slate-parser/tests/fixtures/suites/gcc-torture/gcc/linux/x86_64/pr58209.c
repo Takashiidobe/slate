@@ -72,18 +72,16 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(27))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:                 if ne<ptr<i64>>(call<ptr<i64>, signature=fn(i64) -> ptr<i64>>(%[[VALUE_foo]], widen<i64, reason=arg>(read<i32>(%[[VALUE_i]])) [c="T"]) [c="T *"], ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(1024)>(%[[VALUE_buf]]) [c="T *"], read<i32>(%[[VALUE_i]])) [c="T *"])
-// DEFAULT-NEXT:                     write<bool>(%[[VALUE3]], const<bool>(true));
+// DEFAULT-NEXT:                     write<bool>(%[[VALUE1]], const<bool>(true));
 // DEFAULT-NEXT:                 else
-// DEFAULT-NEXT:                     write<bool>(%[[VALUE3]], ne<ptr<i64>>(call<ptr<i64>, signature=fn(i64) -> ptr<i64>>(%[[VALUE_bar]], widen<i64, reason=arg>(read<i32>(%[[VALUE_i]])) [c="T"]) [c="T *"], ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(1024)>(%[[VALUE_buf]]) [c="T *"], read<i32>(%[[VALUE_i]])) [c="T *"]));
-// DEFAULT-NEXT:                 if read<bool>(%[[VALUE3]])
+// DEFAULT-NEXT:                     write<bool>(%[[VALUE1]], ne<ptr<i64>>(call<ptr<i64>, signature=fn(i64) -> ptr<i64>>(%[[VALUE_bar]], widen<i64, reason=arg>(read<i32>(%[[VALUE_i]])) [c="T"]) [c="T *"], ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(array_decay<ptr<i64>, length=Some(1024)>(%[[VALUE_buf]]) [c="T *"], read<i32>(%[[VALUE_i]])) [c="T *"]));
+// DEFAULT-NEXT:                 if read<bool>(%[[VALUE1]])
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

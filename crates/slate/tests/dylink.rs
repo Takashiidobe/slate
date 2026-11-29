@@ -468,6 +468,7 @@ impl Platform {
             let generated_rust = std::fs::read_to_string(&generated)
                 .map_err(|e| format!("read {}: {e}", generated.display()))?;
             support::filecheck::check_generated_rust(
+                &source,
                 &text,
                 &generated_rust,
                 self.triple,

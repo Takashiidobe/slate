@@ -52,12 +52,8 @@ int roundtrip(int *p) {
 // IR-NEXT:         let %[[VALUE_n:[0-9]+]] n: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0)));
 // IR-NEXT:         while %[[VALUE3:[0-9]+]] ne<i8>(read<i8>(deref(read<ptr<const i8>>(%[[VALUE_s]]))), const<i8>(0))
 // IR-NEXT:             {
-// IR-NEXT:                 let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_n]]);
-// IR-NEXT:                 let %[[VALUE5:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE4]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// IR-NEXT:                 write<u64>(%[[VALUE_n]], read<u64>(%[[VALUE5]]));
-// IR-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_s]]);
-// IR-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE6]]), const<i32>(1));
-// IR-NEXT:                 write<ptr<const i8>>(%[[VALUE_s]], read<ptr<const i8>>(%[[VALUE7]]));
+// IR-NEXT:                 update<u64, result=new>(%[[VALUE_n]], add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
+// IR-NEXT:                 update<ptr<const i8>, result=new>(%[[VALUE_s]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, const<i32>(1)));
 // IR-NEXT:             }
 // IR-NEXT:         return read<u64>(%[[VALUE_n]]);
 // IR-NEXT:     }

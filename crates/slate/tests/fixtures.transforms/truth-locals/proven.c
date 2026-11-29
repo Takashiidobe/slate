@@ -64,13 +64,11 @@ int mostly_truth_uses(int a, int b) {
 // CHECK-NEXT:             let %[[V_I:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // CHECK-NEXT:         condition: lt<i32>(read<i32>(%[[V_I]]), read<i32>(%[[V_N:[0-9]+]]))
 // CHECK-NEXT:         increment: {
-// CHECK-NEXT:             let %[[V1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_I]]);
-// CHECK-NEXT:             let %[[V2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V1]]), const<i32>(1));
-// CHECK-NEXT:             write<i32>(%[[V_I]], read<i32>(%[[V2]]));
+// CHECK-NEXT:             update<i32, result=new>(%[[V_I]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:             yield void;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         body:
-// CHECK-NEXT:             if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[V3:[0-9]+]], read<i32>(%[[V_I]])), const<i32>(0))
+// CHECK-NEXT:             if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[V1:[0-9]+]], read<i32>(%[[V_I]])), const<i32>(0))
 // CHECK-NEXT:                 write<bool>(%[[V_FOUND]], const<bool>(true));
 // CHECK-NEXT:     return conditional<i32>(read<bool>(%[[V_FOUND]]), const<i32>(2), const<i32>(3));
 // CHECK: {{^}}}

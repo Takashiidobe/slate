@@ -474,12 +474,9 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_is_gimple_stmt:[0-9]+]] @is_gimple_stmt(unprototyped) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_stmt_ann:[0-9]+]] @stmt_ann(%[[VALUE_t_2:[0-9]+]] t: ptr<@type[[TYPE_tree_node]]> [c="tree"]) -> ptr<@type[[TYPE_stmt_ann_d]]> [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] [c="stmt_ann_t(tree)"] {
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:         if not<bool>(ne<i32>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_is_gimple_stmt]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_t_2]]) [c="tree"]), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn(ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_ARRAY_TYPE]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(59)>(%[[VALUE_str]])), const<i32>(55), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_2]])));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE8]], const<i32>(0));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<i32>(%[[VALUE8]], const<i32>(0));
 // DEFAULT-NEXT:         return pointer_cast<ptr<@type[[TYPE_stmt_ann_d]]>, reason=explicit>(read<ptr<@type[[TYPE_tree_ann_d]]>>(field0(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_t_2]])))))) [c="stmt_ann_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_stmt_modified_p:[0-9]+]] @stmt_modified_p(%[[VALUE_t_3:[0-9]+]] t: ptr<@type[[TYPE_tree_node]]> [c="tree"]) -> u8 [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] [c="unsigned char(tree)"] {
@@ -506,14 +503,14 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:             write<ptr<@type[[TYPE_ssa_use_operand_d]]>>(field0(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_linknode_3]]))), null<ptr<@type[[TYPE_ssa_use_operand_d]]>>);
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE___t:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_def]]) [c="tree"] [c="const tree"];
 // DEFAULT-NEXT:                     if ne<u32>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t]])))))))))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(10)))
 // DEFAULT-NEXT:                         call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t]]) [c="tree"], array_decay<ptr<i8>, length=Some(59)>(%[[VALUE_str_3]]), const<i32>(222), array_decay<ptr<i8>, length=Some(13)>(%[[VALUE_str_4]]), const<i32>(10), const<i32>(0));
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE9]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t]]) [c="tree"]);
+// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE8]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t]]) [c="tree"]);
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_root]], addr_of<ptr<@type[[TYPE_ssa_use_operand_d]]>>(field0(field4(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE9]]))))) [c="ssa_use_operand_t *"]) [c="ssa_use_operand_t *"];
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_root]], addr_of<ptr<@type[[TYPE_ssa_use_operand_d]]>>(field0(field4(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE8]]))))) [c="ssa_use_operand_t *"]) [c="ssa_use_operand_t *"];
 // DEFAULT-NEXT:                 call<void, signature=fn(ptr<@type[[TYPE_ssa_use_operand_d]]>, ptr<@type[[TYPE_ssa_use_operand_d]]>) -> void>(%[[VALUE_link_imm_use_to_list]], read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_linknode_3]]) [c="ssa_use_operand_t *"], read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_root]]) [c="ssa_use_operand_t *"]);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
@@ -521,26 +518,26 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<@type[[TYPE_ssa_use_operand_d]]>, ptr<@type[[TYPE_tree_node]]>) -> void>(%[[VALUE_link_imm_use]], read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_linknode_4]]) [c="ssa_use_operand_t *"], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_def_2]]) [c="tree"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_opbuild_next:[0-9]+]] @opbuild_next(%[[VALUE_list_2:[0-9]+]] list: ptr<@type[[TYPE_opbuild_list_d]]>, %[[VALUE_prev:[0-9]+]] prev: i32) -> i32 [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: ptr<i32> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<i32> [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE__va:[0-9]+]] _va: ptr<@type[[TYPE_varray_head_tag]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_varray_head_tag]]>>(field2(deref(read<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_list_2]])))) [c="varray_type"] [c="const varray_type"];
 // DEFAULT-NEXT:             let %[[VALUE__n:[0-9]+]] _n: u64 [storage=automatic] [const] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_prev]]))) [c="size_t"] [c="const size_t"];
 // DEFAULT-NEXT:             if ge<u64>(read<u64>(%[[VALUE__n]]) [c="size_t"], read<u64>(field0(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va]])))) [c="size_t"])
 // DEFAULT-NEXT:                 call<void, signature=fn(ptr<@type[[TYPE_varray_head_tag]]>, u64, ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_varray_check_failed]], read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va]]) [c="varray_type"], read<u64>(%[[VALUE__n]]) [c="size_t"], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_5]])), const<i32>(323), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(13)>(%[[VALUE_str_6]])));
-// DEFAULT-NEXT:             write<ptr<i32>>(%[[VALUE10]], addr_of<ptr<i32>>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(1)>(field1(field2(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va]]))))), read<u64>(%[[VALUE__n]])))));
+// DEFAULT-NEXT:             write<ptr<i32>>(%[[VALUE9]], addr_of<ptr<i32>>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(1)>(field1(field2(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va]]))))), read<u64>(%[[VALUE__n]])))));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         return read<i32>(deref(read<ptr<i32>>(%[[VALUE10]])));
+// DEFAULT-NEXT:         return read<i32>(deref(read<ptr<i32>>(%[[VALUE9]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_opbuild_elem_real:[0-9]+]] @opbuild_elem_real(%[[VALUE_list_3:[0-9]+]] list: ptr<@type[[TYPE_opbuild_list_d]]>, %[[VALUE_elem:[0-9]+]] elem: i32) -> ptr<ptr<@type[[TYPE_tree_node]]>> [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] [c="tree *(struct opbuild_list_d *, int)"] {
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: ptr<ptr<ptr<@type[[TYPE_tree_node]]>>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: ptr<ptr<ptr<@type[[TYPE_tree_node]]>>> [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE__va_2:[0-9]+]] _va: ptr<@type[[TYPE_varray_head_tag]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_varray_head_tag]]>>(field0(deref(read<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_list_3]])))) [c="varray_type"] [c="const varray_type"];
 // DEFAULT-NEXT:             let %[[VALUE__n_2:[0-9]+]] _n: u64 [storage=automatic] [const] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_elem]]))) [c="size_t"] [c="const size_t"];
 // DEFAULT-NEXT:             if ge<u64>(read<u64>(%[[VALUE__n_2]]) [c="size_t"], read<u64>(field0(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va_2]])))) [c="size_t"])
 // DEFAULT-NEXT:                 call<void, signature=fn(ptr<@type[[TYPE_varray_head_tag]]>, u64, ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_varray_check_failed]], read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va_2]]) [c="varray_type"], read<u64>(%[[VALUE__n_2]]) [c="size_t"], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_7]])), const<i32>(332), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_8]])));
-// DEFAULT-NEXT:             write<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>>(%[[VALUE11]], addr_of<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>>(deref(ptr_offset<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>, subtract=false, element=ptr<ptr<@type[[TYPE_tree_node]]>>, overflow=ub>(array_decay<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>, length=Some(1)>(field2(field2(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va_2]]))))), read<u64>(%[[VALUE__n_2]])))) [c="tree **"]);
+// DEFAULT-NEXT:             write<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>>(%[[VALUE10]], addr_of<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>>(deref(ptr_offset<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>, subtract=false, element=ptr<ptr<@type[[TYPE_tree_node]]>>, overflow=ub>(array_decay<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>, length=Some(1)>(field2(field2(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(%[[VALUE__va_2]]))))), read<u64>(%[[VALUE__n_2]])))) [c="tree **"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         return read<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>>(%[[VALUE11]]))) [c="tree *"];
+// DEFAULT-NEXT:         return read<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<ptr<@type[[TYPE_tree_node]]>>>>(%[[VALUE10]]))) [c="tree *"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_opbuild_clear:[0-9]+]] @opbuild_clear(%[[VALUE_list_4:[0-9]+]] list: ptr<@type[[TYPE_opbuild_list_d]]>) -> void [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<u64>(field1(deref(read<ptr<@type[[TYPE_varray_head_tag]]>>(field0(deref(read<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_list_4]])))))), reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0))) [c="size_t"]) [c="size_t"];
@@ -563,16 +560,16 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         if ne<ptr<@type[[TYPE_ssa_use_operand_d]]>>(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]]) [c="use_operand_p"], null<ptr<@type[[TYPE_ssa_use_operand_d]]>>)
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_stmt_mod:[0-9]+]] stmt_mod: u8 [storage=automatic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 while %[[VALUE12:[0-9]+]] ne<u8>(read<u8>(%[[VALUE_stmt_mod]]), const<u8>(0))
+// DEFAULT-NEXT:                 while %[[VALUE11:[0-9]+]] ne<u8>(read<u8>(%[[VALUE_stmt_mod]]), const<u8>(0))
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         while %[[VALUE13:[0-9]+]] logical_or<bool>(eq<ptr<@type[[TYPE_tree_node]]>>(read<ptr<@type[[TYPE_tree_node]]>>(field2(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree"], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_2]]) [c="tree"]), eq<ptr<@type[[TYPE_tree_node]]>>(read<ptr<@type[[TYPE_tree_node]]>>(field2(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree"], null<ptr<@type[[TYPE_tree_node]]>> [c="tree"]))
+// DEFAULT-NEXT:                         while %[[VALUE12:[0-9]+]] logical_or<bool>(eq<ptr<@type[[TYPE_tree_node]]>>(read<ptr<@type[[TYPE_tree_node]]>>(field2(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree"], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_2]]) [c="tree"]), eq<ptr<@type[[TYPE_tree_node]]>>(read<ptr<@type[[TYPE_tree_node]]>>(field2(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree"], null<ptr<@type[[TYPE_tree_node]]>> [c="tree"]))
 // DEFAULT-NEXT:                             write<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]], read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(field0(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="use_operand_p"]) [c="use_operand_p"];
 // DEFAULT-NEXT:                         if eq<ptr<ptr<@type[[TYPE_tree_node]]>>>(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(field3(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree *"], null<ptr<ptr<@type[[TYPE_tree_node]]>>> [c="tree *"])
 // DEFAULT-NEXT:                             write<u8>(%[[VALUE_stmt_mod]], reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))));
 // DEFAULT-NEXT:                         else
-// DEFAULT-NEXT:                             let %[[VALUE14:[0-9]+]]: u8 [synthetic] = call<u8, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> u8>(%[[VALUE_stmt_modified_p]], read<ptr<@type[[TYPE_tree_node]]>>(field2(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree"]);
-// DEFAULT-NEXT:                             write<u8>(%[[VALUE_stmt_mod]], read<u8>(%[[VALUE14]]));
-// DEFAULT-NEXT:                             if ne<u8>(read<u8>(%[[VALUE14]]), const<u8>(0))
+// DEFAULT-NEXT:                             let %[[VALUE13:[0-9]+]]: u8 [synthetic] = call<u8, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> u8>(%[[VALUE_stmt_modified_p]], read<ptr<@type[[TYPE_tree_node]]>>(field2(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree"]);
+// DEFAULT-NEXT:                             write<u8>(%[[VALUE_stmt_mod]], read<u8>(%[[VALUE13]]));
+// DEFAULT-NEXT:                             if ne<u8>(read<u8>(%[[VALUE13]]), const<u8>(0))
 // DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]], read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(field0(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="use_operand_p"]) [c="use_operand_p"];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 if eq<ptr<ptr<@type[[TYPE_tree_node]]>>>(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(field3(deref(read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_prev_2]])))) [c="tree *"], null<ptr<ptr<@type[[TYPE_tree_node]]>>> [c="tree *"])
@@ -603,7 +600,7 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_last]], addr_of<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_new_list]]));
 // DEFAULT-NEXT:         if ne<ptr<@type[[TYPE_use_optype_d]]>>(read<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_old_ops]]), null<ptr<@type[[TYPE_use_optype_d]]>>)
 // DEFAULT-NEXT:             write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_old_base]], read<ptr<ptr<@type[[TYPE_tree_node]]>>>(field3(field1(deref(read<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_old_ops]]))))) [c="tree *"]) [c="tree *"];
-// DEFAULT-NEXT:         while %[[VALUE15:[0-9]+]] logical_and<bool>(ne<ptr<@type[[TYPE_use_optype_d]]>>(read<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_old_ops]]), null<ptr<@type[[TYPE_use_optype_d]]>>), ne<i32>(read<i32>(%[[VALUE_new_i]]), neg<i32, overflow=ub>(const<i32>(1))))
+// DEFAULT-NEXT:         while %[[VALUE14:[0-9]+]] logical_and<bool>(ne<ptr<@type[[TYPE_use_optype_d]]>>(read<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_old_ops]]), null<ptr<@type[[TYPE_use_optype_d]]>>), ne<i32>(read<i32>(%[[VALUE_new_i]]), neg<i32, overflow=ub>(const<i32>(1))))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_new_base:[0-9]+]] new_base: ptr<ptr<@type[[TYPE_tree_node]]>> [storage=automatic] = call<ptr<ptr<@type[[TYPE_tree_node]]>>, signature=fn(ptr<@type[[TYPE_opbuild_list_d]]>, i32) -> ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_opbuild_elem_real]], addr_of<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_build_uses]]), read<i32>(%[[VALUE_new_i]])) [c="tree *"] [c="tree *"];
 // DEFAULT-NEXT:                 if eq<ptr<ptr<@type[[TYPE_tree_node]]>>>(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_old_base]]) [c="tree *"], read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_new_base]]) [c="tree *"])
@@ -632,7 +629,7 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:                 if ne<ptr<@type[[TYPE_use_optype_d]]>>(read<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_old_ops]]), null<ptr<@type[[TYPE_use_optype_d]]>>)
 // DEFAULT-NEXT:                     write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_old_base]], read<ptr<ptr<@type[[TYPE_tree_node]]>>>(field3(field1(deref(read<ptr<@type[[TYPE_use_optype_d]]>>(%[[VALUE_old_ops]]))))) [c="tree *"]) [c="tree *"];
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:         for %[[VALUE16:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE15:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_new_i]]), neg<i32, overflow=ub>(const<i32>(1)))
 // DEFAULT-NEXT:             increment: {
@@ -651,7 +648,8 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:                 call<void, signature=fn(ptr<@type[[TYPE_ssa_use_operand_d]]>) -> void>(%[[VALUE_delink_imm_use]], read<ptr<@type[[TYPE_ssa_use_operand_d]]>>(%[[VALUE_use_p_2]]) [c="ssa_use_operand_t *"]);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<ptr<@type[[TYPE_use_optype_d]]>>(field0(field1(deref(call<ptr<@type[[TYPE_stmt_ann_d]]>, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> ptr<@type[[TYPE_stmt_ann_d]]>>(%[[VALUE_stmt_ann]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_3]]))))), read<ptr<@type[[TYPE_use_optype_d]]>>(field0(%[[VALUE_new_list]])));
+// DEFAULT-NEXT:         let %[[VALUE16:[0-9]+]]: ptr<@type[[TYPE_stmt_ann_d]]> [synthetic] = call<ptr<@type[[TYPE_stmt_ann_d]]>, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> ptr<@type[[TYPE_stmt_ann_d]]>>(%[[VALUE_stmt_ann]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_3]]) [c="tree"]) [c="stmt_ann_t"] [c="stmt_ann_t"];
+// DEFAULT-NEXT:         write<ptr<@type[[TYPE_use_optype_d]]>>(field0(field1(deref(read<ptr<@type[[TYPE_stmt_ann_d]]>>(%[[VALUE16]])))), read<ptr<@type[[TYPE_use_optype_d]]>>(field0(%[[VALUE_new_list]])));
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE_x:[0-9]+]] x: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0));
 // DEFAULT-NEXT:             for %[[VALUE17:[0-9]+]]
@@ -663,20 +661,15 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:                     yield void;
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:                 body:
-// DEFAULT-NEXT:                     let %[[VALUE18:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                     let %[[VALUE19:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE18]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_x]], read<u32>(%[[VALUE19]]));
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_x]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_finalize_ssa_uses:[0-9]+]] @finalize_ssa_uses(%[[VALUE_stmt_4:[0-9]+]] stmt: ptr<@type[[TYPE_tree_node]]> [c="tree"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(tree)"] {
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE_x_2:[0-9]+]] x: u32 [storage=automatic];
-// DEFAULT-NEXT:             let %[[VALUE20:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:             if not<bool>(ne<ptr<@type[[TYPE_tree_node]]>>(read<ptr<@type[[TYPE_tree_node]]>>(deref(call<ptr<ptr<@type[[TYPE_tree_node]]>>, signature=fn(ptr<@type[[TYPE_opbuild_list_d]]>, i32) -> ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_opbuild_elem_real]], addr_of<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_build_uses]]), reinterpret<i32, reason=arg, fits=unknown>(read<u32>(%[[VALUE_x_2]]))))) [c="tree"], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_4]]) [c="tree"]))
 // DEFAULT-NEXT:                 call<void, signature=fn(ptr<const i8>, i32, ptr<const i8>) -> void>(%[[VALUE_ARRAY_TYPE]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_9]])), const<i32>(581), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_10]])));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE20]], const<i32>(0));
 // DEFAULT-NEXT:             else
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE20]], const<i32>(0));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> void>(%[[VALUE_finalize_ssa_use_ops]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_4]]) [c="tree"]);
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<@type[[TYPE_opbuild_list_d]]>) -> void>(%[[VALUE_opbuild_clear]], addr_of<ptr<@type[[TYPE_opbuild_list_d]]>>(%[[VALUE_build_uses]]));
@@ -685,7 +678,7 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         let %[[VALUE_new_i_2:[0-9]+]] new_i: i32 [storage=automatic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         for %[[VALUE21:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE18:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_new_i_2]]), neg<i32, overflow=ub>(const<i32>(1)))
 // DEFAULT-NEXT:             increment: {
@@ -709,14 +702,14 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE_svars:[0-9]+]] svars: ptr<@type[[TYPE_subvar]]> [storage=automatic] [c="subvar_t"];
-// DEFAULT-NEXT:                 let %[[VALUE22:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE19:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:                 if ne<i32>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_var_can_have_subvars]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_expr]]) [c="tree"]), const<i32>(0))
-// DEFAULT-NEXT:                     let %[[VALUE23:[0-9]+]]: ptr<@type[[TYPE_subvar]]> [synthetic] = int_to_ptr<ptr<@type[[TYPE_subvar]]>, reason=assign>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_get_subvars_for_var]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_expr]]) [c="tree"])) [c="subvar_t"] [c="subvar_t"];
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_subvar]]>>(%[[VALUE_svars]], read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE23]]) [c="subvar_t"]) [c="subvar_t"] [c="subvar_t"];
-// DEFAULT-NEXT:                     write<bool>(%[[VALUE22]], ne<ptr<@type[[TYPE_subvar]]>>(read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE23]]) [c="subvar_t"], null<ptr<@type[[TYPE_subvar]]>>));
+// DEFAULT-NEXT:                     let %[[VALUE20:[0-9]+]]: ptr<@type[[TYPE_subvar]]> [synthetic] = int_to_ptr<ptr<@type[[TYPE_subvar]]>, reason=assign>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_get_subvars_for_var]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_expr]]) [c="tree"])) [c="subvar_t"] [c="subvar_t"];
+// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_subvar]]>>(%[[VALUE_svars]], read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE20]]) [c="subvar_t"]) [c="subvar_t"] [c="subvar_t"];
+// DEFAULT-NEXT:                     write<bool>(%[[VALUE19]], ne<ptr<@type[[TYPE_subvar]]>>(read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE20]]) [c="subvar_t"], null<ptr<@type[[TYPE_subvar]]>>));
 // DEFAULT-NEXT:                 else
-// DEFAULT-NEXT:                     write<bool>(%[[VALUE22]], const<bool>(false));
-// DEFAULT-NEXT:                 if read<bool>(%[[VALUE22]])
+// DEFAULT-NEXT:                     write<bool>(%[[VALUE19]], const<bool>(false));
+// DEFAULT-NEXT:                 if read<bool>(%[[VALUE19]])
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 {
@@ -726,41 +719,41 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     if logical_or<bool>(eq<u32>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(%[[VALUE_code]])), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(6))), eq<u32>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(%[[VALUE_code]])), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(7))))
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             let %[[VALUE24:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
+// DEFAULT-NEXT:                             let %[[VALUE21:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 let %[[VALUE___t_2:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:                                 let %[[VALUE25:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:                                 let %[[VALUE22:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     let %[[VALUE___t_3:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_expr]]) [c="tree"] [c="const tree"];
 // DEFAULT-NEXT:                                     let %[[VALUE___c:[0-9]+]] __c: i8 [storage=automatic] [const] = reinterpret<i8, reason=assign, fits=unknown>(truncate<u8, reason=assign, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code_class]]>(deref(ptr_offset<ptr<const @type[[TYPE_tree_code_class]]>, subtract=false, element=@type[[TYPE_tree_code_class]], overflow=ub>(array_decay<ptr<const @type[[TYPE_tree_code_class]]>, length=None>(%[[VALUE_tree_code_type]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_3]])))))))))))))))));
 // DEFAULT-NEXT:                                     if not<bool>(logical_and<bool>(ge<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c]])), const<i32>(1)), le<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c]])), const<i32>(2))))
 // DEFAULT-NEXT:                                         call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_class_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_3]]) [c="tree"], const<i32>(2), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_15]]), const<i32>(1436), array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_16]]));
-// DEFAULT-NEXT:                                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE25]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_3]]) [c="tree"]);
+// DEFAULT-NEXT:                                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE22]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_3]]) [c="tree"]);
 // DEFAULT-NEXT:                                 }
-// DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_2]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE25]]) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_2]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE22]]) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:                                 let %[[VALUE___i:[0-9]+]] __i: i32 [storage=automatic] [const] = const<i32>(1);
 // DEFAULT-NEXT:                                 if logical_or<bool>(lt<i32>(read<i32>(%[[VALUE___i]]), const<i32>(0)), ge<i32>(read<i32>(%[[VALUE___i]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<const u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<const u8>, length=None>(%[[VALUE_tree_code_length]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_2]]))))))))))))))))))
 // DEFAULT-NEXT:                                     call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_operand_check_failed]], read<i32>(%[[VALUE___i]]), enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_2]])))))))))), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_17]]), const<i32>(1436), array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_18]]));
-// DEFAULT-NEXT:                                 write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE24]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_2]]))))), read<i32>(%[[VALUE___i]])))) [c="tree *"]);
+// DEFAULT-NEXT:                                 write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE21]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_2]]))))), read<i32>(%[[VALUE___i]])))) [c="tree *"]);
 // DEFAULT-NEXT:                             }
-// DEFAULT-NEXT:                             let %[[VALUE26:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
+// DEFAULT-NEXT:                             let %[[VALUE23:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 let %[[VALUE___t_4:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:                                 let %[[VALUE27:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:                                 let %[[VALUE24:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     let %[[VALUE___t_5:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_expr]]) [c="tree"] [c="const tree"];
 // DEFAULT-NEXT:                                     let %[[VALUE___c_2:[0-9]+]] __c: i8 [storage=automatic] [const] = reinterpret<i8, reason=assign, fits=unknown>(truncate<u8, reason=assign, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code_class]]>(deref(ptr_offset<ptr<const @type[[TYPE_tree_code_class]]>, subtract=false, element=@type[[TYPE_tree_code_class]], overflow=ub>(array_decay<ptr<const @type[[TYPE_tree_code_class]]>, length=None>(%[[VALUE_tree_code_type]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_5]])))))))))))))))));
 // DEFAULT-NEXT:                                     if not<bool>(logical_and<bool>(ge<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c_2]])), const<i32>(1)), le<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c_2]])), const<i32>(2))))
 // DEFAULT-NEXT:                                         call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_class_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_5]]) [c="tree"], const<i32>(2), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_11]]), const<i32>(1435), array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_12]]));
-// DEFAULT-NEXT:                                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE27]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_5]]) [c="tree"]);
+// DEFAULT-NEXT:                                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE24]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_5]]) [c="tree"]);
 // DEFAULT-NEXT:                                 }
-// DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_4]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE27]]) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_4]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE24]]) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:                                 let %[[VALUE___i_2:[0-9]+]] __i: i32 [storage=automatic] [const] = const<i32>(0);
 // DEFAULT-NEXT:                                 if logical_or<bool>(lt<i32>(read<i32>(%[[VALUE___i_2]]), const<i32>(0)), ge<i32>(read<i32>(%[[VALUE___i_2]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<const u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<const u8>, length=None>(%[[VALUE_tree_code_length]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_4]]))))))))))))))))))
 // DEFAULT-NEXT:                                     call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_operand_check_failed]], read<i32>(%[[VALUE___i_2]]), enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_4]])))))))))), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_13]]), const<i32>(1435), array_decay<ptr<i8>, length=Some(18)>(%[[VALUE_str_14]]));
-// DEFAULT-NEXT:                                 write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE26]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_4]]))))), read<i32>(%[[VALUE___i_2]])))) [c="tree *"]);
+// DEFAULT-NEXT:                                 write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE23]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_4]]))))), read<i32>(%[[VALUE___i_2]])))) [c="tree *"]);
 // DEFAULT-NEXT:                             }
-// DEFAULT-NEXT:                             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_swap_tree_operands]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_6]]) [c="tree"], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE26]]))) [c="tree *"], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE24]]))) [c="tree *"]);
+// DEFAULT-NEXT:                             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_swap_tree_operands]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_6]]) [c="tree"], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE23]]))) [c="tree *"], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE21]]))) [c="tree *"]);
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                     }
@@ -770,35 +763,35 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_list_length:[0-9]+]] @list_length(unprototyped) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_parse_output_constraint:[0-9]+]] @parse_output_constraint(unprototyped) -> i32 [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_alloca:[0-9]+]] @__builtin_alloca(%[[VALUE28:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_alloca:[0-9]+]] @__builtin_alloca(%[[VALUE25:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_get_asm_expr_operands:[0-9]+]] @get_asm_expr_operands(%[[VALUE_stmt_7:[0-9]+]] stmt: ptr<@type[[TYPE_tree_node]]> [c="tree"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(tree)"] {
 // DEFAULT-NEXT:         let %[[VALUE_noutputs:[0-9]+]] noutputs: i32 [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE29:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE26:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___t_6:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:             let %[[VALUE30:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE27:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___t_7:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:                 let %[[VALUE31:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE28:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE___t_8:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_stmt_7]]) [c="tree"] [c="const tree"];
 // DEFAULT-NEXT:                     if ne<u32>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_8]])))))))))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(9)))
 // DEFAULT-NEXT:                         call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_8]]) [c="tree"], array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_19]]), const<i32>(1495), array_decay<ptr<i8>, length=Some(22)>(%[[VALUE_str_20]]), const<i32>(9), const<i32>(0));
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE31]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_8]]) [c="tree"]);
+// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE28]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_8]]) [c="tree"]);
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_7]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE31]]) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_7]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE28]]) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:                 let %[[VALUE___c_3:[0-9]+]] __c: i8 [storage=automatic] [const] = reinterpret<i8, reason=assign, fits=unknown>(truncate<u8, reason=assign, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code_class]]>(deref(ptr_offset<ptr<const @type[[TYPE_tree_code_class]]>, subtract=false, element=@type[[TYPE_tree_code_class]], overflow=ub>(array_decay<ptr<const @type[[TYPE_tree_code_class]]>, length=None>(%[[VALUE_tree_code_type]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_7]])))))))))))))))));
 // DEFAULT-NEXT:                 if not<bool>(logical_and<bool>(ge<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c_3]])), const<i32>(1)), le<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c_3]])), const<i32>(2))))
 // DEFAULT-NEXT:                     call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_class_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_7]]) [c="tree"], const<i32>(2), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_21]]), const<i32>(1495), array_decay<ptr<i8>, length=Some(22)>(%[[VALUE_str_22]]));
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE30]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_7]]) [c="tree"]);
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE27]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_7]]) [c="tree"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_6]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE30]]) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:             write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_6]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE27]]) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:             let %[[VALUE___i_3:[0-9]+]] __i: i32 [storage=automatic] [const] = const<i32>(1);
 // DEFAULT-NEXT:             if logical_or<bool>(lt<i32>(read<i32>(%[[VALUE___i_3]]), const<i32>(0)), ge<i32>(read<i32>(%[[VALUE___i_3]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<const u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<const u8>, length=None>(%[[VALUE_tree_code_length]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_6]]))))))))))))))))))
 // DEFAULT-NEXT:                 call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_operand_check_failed]], read<i32>(%[[VALUE___i_3]]), enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_6]])))))))))), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_23]]), const<i32>(1495), array_decay<ptr<i8>, length=Some(22)>(%[[VALUE_str_24]]));
-// DEFAULT-NEXT:             write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE29]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_6]]))))), read<i32>(%[[VALUE___i_3]])))) [c="tree *"]);
+// DEFAULT-NEXT:             write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE26]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_6]]))))), read<i32>(%[[VALUE___i_3]])))) [c="tree *"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_noutputs]], call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_list_length]], read<ptr<@type[[TYPE_tree_node]]>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE29]]))) [c="tree"]));
+// DEFAULT-NEXT:         write<i32>(%[[VALUE_noutputs]], call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_list_length]], read<ptr<@type[[TYPE_tree_node]]>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE26]]))) [c="tree"]));
 // DEFAULT-NEXT:         let %[[VALUE_oconstraints:[0-9]+]] oconstraints: ptr<ptr<const i8>> [storage=automatic] = pointer_cast<ptr<ptr<const i8>>, reason=explicit>(call<ptr<void>, signature=fn(u64) -> ptr<void>>(%[[VALUE___builtin_alloca]], mul<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_noutputs]]))) [c="__size_t"], size_of<u64, ptr<const i8>>(8) [c="__size_t"]) [c="__size_t"]));
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_link:[0-9]+]] link: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [c="tree"];
@@ -807,55 +800,55 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:         let %[[VALUE_allows_reg:[0-9]+]] allows_reg: u8 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_is_inout:[0-9]+]] is_inout: u8 [storage=automatic];
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE32:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE29:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___t_9:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:                 let %[[VALUE33:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:                 let %[[VALUE30:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE___t_10:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:                     let %[[VALUE34:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:                     let %[[VALUE31:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         let %[[VALUE___t_11:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_link]]) [c="tree"] [c="const tree"];
 // DEFAULT-NEXT:                         if ne<u32>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_11]])))))))))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0)))
 // DEFAULT-NEXT:                             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_11]]) [c="tree"], array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_25]]), const<i32>(1506), array_decay<ptr<i8>, length=Some(22)>(%[[VALUE_str_26]]), const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                         write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE34]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_11]]) [c="tree"]);
+// DEFAULT-NEXT:                         write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE31]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_11]]) [c="tree"]);
 // DEFAULT-NEXT:                     }
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_10]], read<ptr<@type[[TYPE_tree_node]]>>(field0(field2(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE34]]))))) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_10]], read<ptr<@type[[TYPE_tree_node]]>>(field0(field2(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE31]]))))) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:                     if ne<u32>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_10]])))))))))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0)))
 // DEFAULT-NEXT:                         call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_10]]) [c="tree"], array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_27]]), const<i32>(1506), array_decay<ptr<i8>, length=Some(22)>(%[[VALUE_str_28]]), const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE33]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_10]]) [c="tree"]);
+// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE30]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_10]]) [c="tree"]);
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_9]], read<ptr<@type[[TYPE_tree_node]]>>(field1(field2(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE33]]))))) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_9]], read<ptr<@type[[TYPE_tree_node]]>>(field1(field2(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE30]]))))) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:                 if ne<u32>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_9]])))))))))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(5)))
 // DEFAULT-NEXT:                     call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_9]]) [c="tree"], array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_29]]), const<i32>(1506), array_decay<ptr<i8>, length=Some(22)>(%[[VALUE_str_30]]), const<i32>(5), const<i32>(0));
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE32]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_9]]) [c="tree"]);
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE29]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_9]]) [c="tree"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             let %[[VALUE35:[0-9]+]]: ptr<const i8> [synthetic] = pointer_cast<ptr<const i8>, reason=explicit>(array_decay<ptr<i8>, length=Some(1)>(field0(field1(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE32]]))))));
-// DEFAULT-NEXT:             write<ptr<const i8>>(%[[VALUE_constraint]], read<ptr<const i8>>(%[[VALUE35]]));
-// DEFAULT-NEXT:             write<ptr<const i8>>(deref(ptr_offset<ptr<ptr<const i8>>, subtract=false, element=ptr<const i8>, overflow=ub>(read<ptr<ptr<const i8>>>(%[[VALUE_oconstraints]]), read<i32>(%[[VALUE_i]]))), read<ptr<const i8>>(%[[VALUE35]]));
+// DEFAULT-NEXT:             let %[[VALUE32:[0-9]+]]: ptr<const i8> [synthetic] = pointer_cast<ptr<const i8>, reason=explicit>(array_decay<ptr<i8>, length=Some(1)>(field0(field1(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE29]]))))));
+// DEFAULT-NEXT:             write<ptr<const i8>>(%[[VALUE_constraint]], read<ptr<const i8>>(%[[VALUE32]]));
+// DEFAULT-NEXT:             write<ptr<const i8>>(deref(ptr_offset<ptr<ptr<const i8>>, subtract=false, element=ptr<const i8>, overflow=ub>(read<ptr<ptr<const i8>>>(%[[VALUE_oconstraints]]), read<i32>(%[[VALUE_i]]))), read<ptr<const i8>>(%[[VALUE32]]));
 // DEFAULT-NEXT:             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_parse_output_constraint]], addr_of<ptr<ptr<const i8>>>(%[[VALUE_constraint]]), read<i32>(%[[VALUE_i]]), const<i32>(0), const<i32>(0), addr_of<ptr<u8>>(%[[VALUE_allows_mem]]), addr_of<ptr<u8>>(%[[VALUE_allows_reg]]), addr_of<ptr<u8>>(%[[VALUE_is_inout]]));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_get_indirect_ref_operands:[0-9]+]] @get_indirect_ref_operands(%[[VALUE_stmt_8:[0-9]+]] stmt: ptr<@type[[TYPE_tree_node]]> [c="tree"], %[[VALUE_expr_2:[0-9]+]] expr: ptr<@type[[TYPE_tree_node]]> [c="tree"], %[[VALUE_flags_2:[0-9]+]] flags: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(tree, tree, int)"] {
 // DEFAULT-NEXT:         let %[[VALUE_pptr:[0-9]+]] pptr: ptr<ptr<@type[[TYPE_tree_node]]>> [storage=automatic] [c="tree *"];
-// DEFAULT-NEXT:         let %[[VALUE36:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE33:[0-9]+]]: ptr<ptr<@type[[TYPE_tree_node]]>> [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___t_12:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] [c="const tree"];
-// DEFAULT-NEXT:             let %[[VALUE37:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE34:[0-9]+]]: ptr<@type[[TYPE_tree_node]]> [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___t_13:[0-9]+]] __t: ptr<@type[[TYPE_tree_node]]> [storage=automatic] [const] = read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_expr_2]]) [c="tree"] [c="const tree"];
 // DEFAULT-NEXT:                 let %[[VALUE___c_4:[0-9]+]] __c: i8 [storage=automatic] [const] = reinterpret<i8, reason=assign, fits=unknown>(truncate<u8, reason=assign, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code_class]]>(deref(ptr_offset<ptr<const @type[[TYPE_tree_code_class]]>, subtract=false, element=@type[[TYPE_tree_code_class]], overflow=ub>(array_decay<ptr<const @type[[TYPE_tree_code_class]]>, length=None>(%[[VALUE_tree_code_type]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_13]])))))))))))))))));
 // DEFAULT-NEXT:                 if not<bool>(logical_and<bool>(ge<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c_4]])), const<i32>(1)), le<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE___c_4]])), const<i32>(2))))
 // DEFAULT-NEXT:                     call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_class_check_failed]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_13]]) [c="tree"], const<i32>(2), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_31]]), const<i32>(1591), array_decay<ptr<i8>, length=Some(26)>(%[[VALUE_str_32]]));
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE37]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_13]]) [c="tree"]);
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE34]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_13]]) [c="tree"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_12]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE37]]) [c="tree"]) [c="const tree"];
+// DEFAULT-NEXT:             write<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_12]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE34]]) [c="tree"]) [c="const tree"];
 // DEFAULT-NEXT:             let %[[VALUE___i_4:[0-9]+]] __i: i32 [storage=automatic] [const] = const<i32>(0);
 // DEFAULT-NEXT:             if logical_or<bool>(lt<i32>(read<i32>(%[[VALUE___i_4]]), const<i32>(0)), ge<i32>(read<i32>(%[[VALUE___i_4]]), reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(deref(ptr_offset<ptr<const u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<const u8>, length=None>(%[[VALUE_tree_code_length]]), reinterpret<i32, reason=explicit, fits=unknown>(enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_12]]))))))))))))))))))
 // DEFAULT-NEXT:                 call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_tree_operand_check_failed]], read<i32>(%[[VALUE___i_4]]), enum_to_int<u32, reason=promotion>(int_to_enum<@type[[TYPE_tree_code]], reason=explicit>(reinterpret<u32, reason=explicit, fits=unknown>(reinterpret<i32, reason=promotion, fits=unknown>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_tree_code]]>(bitfield1<unit=0, bytes=8..9, bits=0..8>(field0(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_12]])))))))))), array_decay<ptr<i8>, length=Some(60)>(%[[VALUE_str_33]]), const<i32>(1591), array_decay<ptr<i8>, length=Some(26)>(%[[VALUE_str_34]]));
-// DEFAULT-NEXT:             write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE36]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_12]]))))), read<i32>(%[[VALUE___i_4]])))) [c="tree *"]);
+// DEFAULT-NEXT:             write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE33]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field0(field3(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE___t_12]]))))), read<i32>(%[[VALUE___i_4]])))) [c="tree *"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_pptr]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE36]]))) [c="tree *"]) [c="tree *"];
+// DEFAULT-NEXT:         write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_pptr]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE33]]))) [c="tree *"]) [c="tree *"];
 // DEFAULT-NEXT:         let %[[VALUE_ptr_4:[0-9]+]] ptr: ptr<@type[[TYPE_tree_node]]> [storage=automatic] = read<ptr<@type[[TYPE_tree_node]]>>(deref(read<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_pptr]]))) [c="tree"] [c="tree"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE_pi:[0-9]+]] pi: ptr<@type[[TYPE_ptr_info_def]]> [storage=automatic] = null<ptr<@type[[TYPE_ptr_info_def]]>>;
@@ -868,15 +861,16 @@ const tree __t = __extension__ ({ const tree __t = (expr); char const __c = tree
 // DEFAULT-NEXT:     fn %[[VALUE_note_addressable:[0-9]+]] @note_addressable(%[[VALUE_var:[0-9]+]] var: ptr<@type[[TYPE_tree_node]]> [c="tree"], %[[VALUE_s_ann:[0-9]+]] s_ann: ptr<@type[[TYPE_stmt_ann_d]]> [c="stmt_ann_t"]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(tree, stmt_ann_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_svars_2:[0-9]+]] svars: ptr<@type[[TYPE_subvar]]> [storage=automatic] [c="subvar_t"];
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE38:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE35:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:             if ne<i32>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_var_can_have_subvars]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_var]]) [c="tree"]), const<i32>(0))
-// DEFAULT-NEXT:                 let %[[VALUE39:[0-9]+]]: ptr<@type[[TYPE_subvar]]> [synthetic] = int_to_ptr<ptr<@type[[TYPE_subvar]]>, reason=assign>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_get_subvars_for_var]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_var]]) [c="tree"])) [c="subvar_t"] [c="subvar_t"];
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_subvar]]>>(%[[VALUE_svars_2]], read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE39]]) [c="subvar_t"]) [c="subvar_t"] [c="subvar_t"];
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE38]], ne<ptr<@type[[TYPE_subvar]]>>(read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE39]]) [c="subvar_t"], null<ptr<@type[[TYPE_subvar]]>>));
+// DEFAULT-NEXT:                 let %[[VALUE36:[0-9]+]]: ptr<@type[[TYPE_subvar]]> [synthetic] = int_to_ptr<ptr<@type[[TYPE_subvar]]>, reason=assign>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_get_subvars_for_var]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_var]]) [c="tree"])) [c="subvar_t"] [c="subvar_t"];
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_subvar]]>>(%[[VALUE_svars_2]], read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE36]]) [c="subvar_t"]) [c="subvar_t"] [c="subvar_t"];
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE35]], ne<ptr<@type[[TYPE_subvar]]>>(read<ptr<@type[[TYPE_subvar]]>>(%[[VALUE36]]) [c="subvar_t"], null<ptr<@type[[TYPE_subvar]]>>));
 // DEFAULT-NEXT:             else
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE38]], const<bool>(false));
-// DEFAULT-NEXT:             if read<bool>(%[[VALUE38]])
-// DEFAULT-NEXT:                 call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_bitmap_set_bit]], read<ptr<@type[[TYPE_bitmap_head_def]]>>(field2(deref(read<ptr<@type[[TYPE_stmt_ann_d]]>>(%[[VALUE_s_ann]])))) [c="bitmap"], read<u64>(field0(deref(call<ptr<@type[[TYPE_var_ann_d]]>, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> ptr<@type[[TYPE_var_ann_d]]>>(%[[VALUE_var_ann]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_var]]))))) [c="size_t"]);
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE35]], const<bool>(false));
+// DEFAULT-NEXT:             if read<bool>(%[[VALUE35]])
+// DEFAULT-NEXT:                 let %[[VALUE37:[0-9]+]]: u64 [synthetic] = read<u64>(field0(deref(call<ptr<@type[[TYPE_var_ann_d]]>, signature=fn(ptr<@type[[TYPE_tree_node]]>) -> ptr<@type[[TYPE_var_ann_d]]>>(%[[VALUE_var_ann]], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_var]]))))) [c="size_t"] [c="size_t"];
+// DEFAULT-NEXT:                 call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_bitmap_set_bit]], read<ptr<@type[[TYPE_bitmap_head_def]]>>(field2(deref(read<ptr<@type[[TYPE_stmt_ann_d]]>>(%[[VALUE_s_ann]])))) [c="bitmap"], read<u64>(%[[VALUE37]]) [c="size_t"]);
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

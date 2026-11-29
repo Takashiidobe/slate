@@ -88,18 +88,10 @@ _BitInt(575) j = -2000000000000000000000000000000000000000000wb;
 // DEFAULT-NEXT:         write<i6b>(field1(%[[VALUE_s]]), read<i6b>(field1(%[[VALUE_t]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32b [synthetic] = read<i32b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32b [synthetic] = add<i32b, overflow=ub>(read<i32b>(%[[VALUE0]]), read<i32b>(%[[VALUE_b]]));
-// DEFAULT-NEXT:         write<i32b>(%[[VALUE_a]], read<i32b>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64b [synthetic] = read<i64b>(%[[VALUE_c]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i64b [synthetic] = add<i64b, overflow=ub>(read<i64b>(%[[VALUE2]]), read<i64b>(%[[VALUE_d]]));
-// DEFAULT-NEXT:         write<i64b>(%[[VALUE_c]], read<i64b>(%[[VALUE3]]));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i2b [synthetic] = read<i2b>(field0(%[[VALUE_s]]));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i2b [synthetic] = add<i2b, overflow=ub>(read<i2b>(%[[VALUE4]]), read<i2b>(field0(%[[VALUE_t]])));
-// DEFAULT-NEXT:         write<i2b>(field0(%[[VALUE_s]]), read<i2b>(%[[VALUE5]]));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i6b [synthetic] = read<i6b>(field1(%[[VALUE_s]]));
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i6b [synthetic] = add<i6b, overflow=ub>(read<i6b>(%[[VALUE6]]), read<i6b>(field1(%[[VALUE_t]])));
-// DEFAULT-NEXT:         write<i6b>(field1(%[[VALUE_s]]), read<i6b>(%[[VALUE7]]));
+// DEFAULT-NEXT:         update<i32b, result=new>(%[[VALUE_a]], add<i32b, overflow=ub>(old<i32b>, read<i32b>(%[[VALUE_b]])));
+// DEFAULT-NEXT:         update<i64b, result=new>(%[[VALUE_c]], add<i64b, overflow=ub>(old<i64b>, read<i64b>(%[[VALUE_d]])));
+// DEFAULT-NEXT:         update<i2b, result=new>(field0(%[[VALUE_s]]), add<i2b, overflow=ub>(old<i2b>, read<i2b>(field0(%[[VALUE_t]]))));
+// DEFAULT-NEXT:         update<i6b, result=new>(field1(%[[VALUE_s]]), add<i6b, overflow=ub>(old<i6b>, read<i6b>(field1(%[[VALUE_t]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

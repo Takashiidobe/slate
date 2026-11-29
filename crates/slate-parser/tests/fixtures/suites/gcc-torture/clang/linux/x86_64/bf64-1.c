@@ -75,15 +75,11 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_sub:[0-9]+]] @sub(%[[VALUE_tmp:[0-9]+]] tmp: @type[[TYPE_tmp]]) -> @type[[TYPE_tmp]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(bitfield1<unit=0, bytes=0..8, bits=12..64>(%[[VALUE_tmp]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic] = or<i64>(read<i64>(%[[VALUE1]]), const<i64>(2381903268435576));
-// DEFAULT-NEXT:         write<i64>(bitfield1<unit=0, bytes=0..8, bits=12..64>(%[[VALUE_tmp]]), read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i64, result=new>(bitfield1<unit=0, bytes=0..8, bits=12..64>(%[[VALUE_tmp]]), or<i64>(old<i64>, const<i64>(2381903268435576)));
 // DEFAULT-NEXT:         return copy<@type[[TYPE_tmp]], reason=return>(read<@type[[TYPE_tmp]]>(%[[VALUE_tmp]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_sub2:[0-9]+]] @sub2(%[[VALUE_tmp2:[0-9]+]] tmp2: @type[[TYPE_tmp2]]) -> @type[[TYPE_tmp2]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i64 [synthetic] = read<i64>(bitfield0<unit=0, bytes=0..8, bits=0..52>(%[[VALUE_tmp2]]));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic] = or<i64>(read<i64>(%[[VALUE3]]), const<i64>(2381903268435576));
-// DEFAULT-NEXT:         write<i64>(bitfield0<unit=0, bytes=0..8, bits=0..52>(%[[VALUE_tmp2]]), read<i64>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<i64, result=new>(bitfield0<unit=0, bytes=0..8, bits=0..52>(%[[VALUE_tmp2]]), or<i64>(old<i64>, const<i64>(2381903268435576)));
 // DEFAULT-NEXT:         return copy<@type[[TYPE_tmp2]], reason=return>(read<@type[[TYPE_tmp2]]>(%[[VALUE_tmp2]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

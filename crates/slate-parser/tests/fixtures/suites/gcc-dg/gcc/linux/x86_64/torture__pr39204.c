@@ -252,18 +252,16 @@ char * _do_text_substitution (char *input)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_f]], const<i32>(0));
 // DEFAULT-NEXT:             condition: ne<ptr<i8>>(read<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE__word_substitution]]), read<i32>(%[[VALUE_f]])))), null<ptr<i8>>)
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_f]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_f]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_f]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_reader]], read<ptr<i8>>(%[[VALUE_input]]));
-// DEFAULT-NEXT:                     while %[[VALUE3:[0-9]+]] {
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: ptr<i8> [synthetic] = call<ptr<i8>, signature=fn(ptr<const i8>, ptr<const i8>) -> ptr<i8>>(%[[VALUE_strstr]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_reader]])), pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE__word_substitution]]), read<i32>(%[[VALUE_f]]))))));
-// DEFAULT-NEXT:                         write<ptr<i8>>(%[[VALUE_found]], read<ptr<i8>>(%[[VALUE4]]));
-// DEFAULT-NEXT:                         yield ne<ptr<i8>>(read<ptr<i8>>(%[[VALUE4]]), null<ptr<i8>>);
+// DEFAULT-NEXT:                     while %[[VALUE1:[0-9]+]] {
+// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: ptr<i8> [synthetic] = call<ptr<i8>, signature=fn(ptr<const i8>, ptr<const i8>) -> ptr<i8>>(%[[VALUE_strstr]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_reader]])), pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE__word_substitution]]), read<i32>(%[[VALUE_f]]))))));
+// DEFAULT-NEXT:                         write<ptr<i8>>(%[[VALUE_found]], read<ptr<i8>>(%[[VALUE2]]));
+// DEFAULT-NEXT:                         yield ne<ptr<i8>>(read<ptr<i8>>(%[[VALUE2]]), null<ptr<i8>>);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             write<i32>(%[[VALUE_start]], truncate<i32, reason=assign, fits=unknown>(ptr_diff<i64, element=i8, same_array=required, overflow=ub>(read<ptr<i8>>(%[[VALUE_found]]), read<ptr<i8>>(%[[VALUE_input]])) [c="__ptrdiff_t"]));
@@ -295,10 +293,10 @@ char * _do_text_substitution (char *input)
 // DEFAULT-NEXT:         if logical_or<bool>(not<bool>(ne<ptr<i8>>(read<ptr<i8>>(%[[VALUE_new_filename]]), null<ptr<i8>>)), lt<u64>(call<u64, signature=fn(ptr<const i8>) -> u64>(%[[VALUE_strlen]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_new_filename]]))) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(2))) [c="__size_t"]))
 // DEFAULT-NEXT:             write<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE_new_filename]]), sub<u64, overflow=wrap>(call<u64, signature=fn(ptr<const i8>) -> u64>(%[[VALUE_strlen]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_filename_2]]))), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))))), truncate<i8, reason=assign, fits=always>(const<i32>(120)));
 // DEFAULT-NEXT:         if logical_or<bool>(not<bool>(ne<ptr<@type[[TYPE__IO_FILE]]>>(read<ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_f1]]) [c="FILE *"], null<ptr<@type[[TYPE__IO_FILE]]>>)), not<bool>(ne<ptr<@type[[TYPE__IO_FILE]]>>(read<ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_f2]]) [c="FILE *"], null<ptr<@type[[TYPE__IO_FILE]]>>)))
-// DEFAULT-NEXT:             while %[[VALUE5:[0-9]+]] {
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<i8> [synthetic] = int_to_ptr<ptr<i8>, reason=assign>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_m_fgets]], read<ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_f1]]) [c="FILE *"]));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_line]], read<ptr<i8>>(%[[VALUE6]]));
-// DEFAULT-NEXT:                 yield ne<ptr<i8>>(read<ptr<i8>>(%[[VALUE6]]), null<ptr<i8>>);
+// DEFAULT-NEXT:             while %[[VALUE3:[0-9]+]] {
+// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<i8> [synthetic] = int_to_ptr<ptr<i8>, reason=assign>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_m_fgets]], read<ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_f1]]) [c="FILE *"]));
+// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_line]], read<ptr<i8>>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 yield ne<ptr<i8>>(read<ptr<i8>>(%[[VALUE4]]), null<ptr<i8>>);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_line]], call<ptr<i8>, signature=fn(ptr<i8>) -> ptr<i8>>(%[[VALUE__do_text_substitution]], read<ptr<i8>>(%[[VALUE_line]])));
@@ -313,14 +311,12 @@ char * _do_text_substitution (char *input)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE__close_html_file:[0-9]+]] @_close_html_file(%[[VALUE_file:[0-9]+]] file: ptr<@type[[TYPE__IO_FILE]]> [c="FILE *"]) -> void [linkage=internal] [fallthrough=ret_void] [c="void(FILE *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_f_2:[0-9]+]] f: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_f_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: ne<ptr<i8>>(read<ptr<i8>>(deref(ptr_offset<ptr<ptr<i8>>, subtract=false, element=ptr<i8>, overflow=ub>(array_decay<ptr<ptr<i8>>, length=Some(256)>(%[[VALUE__word_substitution]]), read<i32>(%[[VALUE_f_2]])))), null<ptr<i8>>)
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_f_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_f_2]], read<i32>(%[[VALUE9]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_f_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

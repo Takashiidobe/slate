@@ -57,33 +57,29 @@ void func_2() {
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: le<i32>(read<i32>(%[[VALUE_uc_7]]), const<i32>(60))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_uc_7]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_uc_7]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_uc_7]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_c_4]], const<i32>(5));
-// DEFAULT-NEXT:                     for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:                     for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                         init:
 // DEFAULT-NEXT:                         condition: le<i32>(read<i32>(%[[VALUE_c_4]]), const<i32>(76))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c_4]]);
-// DEFAULT-NEXT:                             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_c_4]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_c_4]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:
 // DEFAULT-NEXT:                             {
 // DEFAULT-NEXT:                                 write<ptr<i16>>(%[[VALUE_func_2_ptr_10]], pointer_cast<ptr<i16>, reason=assign>(addr_of<ptr<i32>>(%[[VALUE_i_0]])));
-// DEFAULT-NEXT:                                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_0]]);
-// DEFAULT-NEXT:                                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = or<i32>(read<i32>(%[[VALUE6]]), const<i32>(5));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_i_0]], read<i32>(%[[VALUE7]]));
-// DEFAULT-NEXT:                                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = from_bool<i32, reason=promotion>(gt<i32>(read<i32>(%[[VALUE7]]), const<i32>(0)));
-// DEFAULT-NEXT:                                 if ne<i32>(conditional<i32>(ne<i32>(read<i32>(%[[VALUE8]]), const<i32>(0)), read<i32>(%[[VALUE8]]), or<i32>(from_bool<i32, reason=promotion>(logical_and<bool>(ne<i32>(const<i32>(60), const<i32>(0)), ne<i32>(read<i32>(%[[VALUE_uc_7]]), const<i32>(0)))), widen<i32, reason=promotion>(read<i16>(deref(read<ptr<i16>>(%[[VALUE_func_2_ptr_10]])))))), const<i32>(0))
+// DEFAULT-NEXT:                                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_0]]);
+// DEFAULT-NEXT:                                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = or<i32>(read<i32>(%[[VALUE2]]), const<i32>(5));
+// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_i_0]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = from_bool<i32, reason=promotion>(gt<i32>(read<i32>(%[[VALUE3]]), const<i32>(0)));
+// DEFAULT-NEXT:                                 if ne<i32>(conditional<i32>(ne<i32>(read<i32>(%[[VALUE4]]), const<i32>(0)), read<i32>(%[[VALUE4]]), or<i32>(from_bool<i32, reason=promotion>(logical_and<bool>(ne<i32>(const<i32>(60), const<i32>(0)), ne<i32>(read<i32>(%[[VALUE_uc_7]]), const<i32>(0)))), widen<i32, reason=promotion>(read<i16>(deref(read<ptr<i16>>(%[[VALUE_func_2_ptr_10]])))))), const<i32>(0))
 // DEFAULT-NEXT:                                     if ne<i32>(read<i32>(%[[VALUE_func_2_c_11]]), const<i32>(0))
-// DEFAULT-NEXT:                                         for %[[VALUE9:[0-9]+]]
+// DEFAULT-NEXT:                                         for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:                                             init:
 // DEFAULT-NEXT:                                             condition: omitted
 // DEFAULT-NEXT:                                             increment: omitted

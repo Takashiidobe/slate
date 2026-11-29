@@ -83,7 +83,8 @@ int main(void) {
 // CHECK-NEXT:         break '[[SLATE_BREAK_0]];
 // CHECK-NEXT:         result = mark(9i32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     result += mark(5i32);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = mark(5i32);
+// CHECK-NEXT:     result += [[V_1]];
 // CHECK-NEXT:     println!("{} {}", result, unsafe { trace });
 // CHECK-NEXT:     result
 // CHECK-NEXT: }

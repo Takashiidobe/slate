@@ -617,187 +617,165 @@ main ()
 // DEFAULT-NEXT:         let %[[VALUE30:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=relaxed>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE30]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE31:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE32:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE31]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE32]]));
-// DEFAULT-NEXT:         let %[[VALUE33:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i47b>(35184372088832))));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE33]]), widen<i127b, reason=usual_arith>(const<i46b>(17592186044416)))
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE31:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i47b>(35184372088832))));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE31]]), widen<i127b, reason=usual_arith>(const<i46b>(17592186044416)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE34:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE35:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE34]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE35]]));
-// DEFAULT-NEXT:         let %[[VALUE36:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=acquire>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE36]]), widen<i127b, reason=usual_arith>(const<i47b>(52776558133248)))
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE32:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=acquire>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE32]]), widen<i127b, reason=usual_arith>(const<i47b>(52776558133248)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE37:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE38:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE37]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE38]]));
-// DEFAULT-NEXT:         let %[[VALUE39:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i49b>(140737488355328))));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE39]]), widen<i127b, reason=usual_arith>(const<i48b>(123145302310912)))
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE33:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i49b>(140737488355328))));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE33]]), widen<i127b, reason=usual_arith>(const<i48b>(123145302310912)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE40:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE41:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE40]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE41]]));
-// DEFAULT-NEXT:         let %[[VALUE42:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=acq_rel>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE42]]), widen<i127b, reason=usual_arith>(const<i49b>(263882790666240)))
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE34:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=acq_rel>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE34]]), widen<i127b, reason=usual_arith>(const<i49b>(263882790666240)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE43:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE44:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE43]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE44]]));
-// DEFAULT-NEXT:         let %[[VALUE45:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE45]]), widen<i127b, reason=usual_arith>(const<i50b>(545357767376896)))
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE35:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE35]]), widen<i127b, reason=usual_arith>(const<i50b>(545357767376896)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE46:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE47:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE46]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE47]]));
-// DEFAULT-NEXT:         let %[[VALUE48:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE48]]), widen<i127b, reason=usual_arith>(const<i51b>(1108307720798208)))
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE36:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE36]]), widen<i127b, reason=usual_arith>(const<i51b>(1108307720798208)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_add:[0-9]+]] @test_add() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], widen<i127b, reason=assign>(const<i32>(0)));
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], widen<i127b, reason=assign>(const<i74b>(4722366482869645213696)));
-// DEFAULT-NEXT:         let %[[VALUE49:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         let %[[VALUE37:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i74b>(4722366482869645213696)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE50:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         let %[[VALUE38:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i75b>(9444732965739290427392)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE51:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i74b>(4722366482869645213696))));
+// DEFAULT-NEXT:         let %[[VALUE39:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i74b>(4722366482869645213696))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i75b>(14167099448608935641088)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE52:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i74b>(4722366482869645213696))));
+// DEFAULT-NEXT:         let %[[VALUE40:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i74b>(4722366482869645213696))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i76b>(18889465931478580854784)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE53:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i74b>(4722366482869645213696))));
+// DEFAULT-NEXT:         let %[[VALUE41:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i74b>(4722366482869645213696))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i76b>(23611832414348226068480)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE54:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         let %[[VALUE42:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), add<i127b, overflow=wrap>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i76b>(28334198897217871282176)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_sub:[0-9]+]] @test_sub() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE55:[0-9]+]]: i127b [synthetic] = widen<i127b, reason=assign>(neg<i123b, overflow=ub>(const<i123b>(3638804536836293398783417724445294828)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE55]]));
-// DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], read<i127b>(%[[VALUE55]]));
+// DEFAULT-NEXT:         let %[[VALUE43:[0-9]+]]: i127b [synthetic] = widen<i127b, reason=assign>(neg<i123b, overflow=ub>(const<i123b>(3638804536836293398783417724445294828)));
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE43]]));
+// DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], read<i127b>(%[[VALUE43]]));
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], widen<i127b, reason=assign>(const<i32>(0)));
+// DEFAULT-NEXT:         let %[[VALUE44:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
+// DEFAULT-NEXT:         let %[[VALUE45:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
+// DEFAULT-NEXT:         let %[[VALUE46:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE45]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE46]]));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE46]]))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         let %[[VALUE47:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
+// DEFAULT-NEXT:         let %[[VALUE48:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
+// DEFAULT-NEXT:         let %[[VALUE49:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE48]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE49]]));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE49]]))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         let %[[VALUE50:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE51:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
+// DEFAULT-NEXT:         let %[[VALUE52:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE51]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE52]]));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE52]]))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         let %[[VALUE53:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE54:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
+// DEFAULT-NEXT:         let %[[VALUE55:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE54]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE55]]));
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE55]]))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         let %[[VALUE56:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:         let %[[VALUE57:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
 // DEFAULT-NEXT:         let %[[VALUE58:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE57]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE58]]));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE58]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE59:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
+// DEFAULT-NEXT:         let %[[VALUE59:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:         let %[[VALUE60:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
 // DEFAULT-NEXT:         let %[[VALUE61:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE60]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE61]]));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE61]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE62:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i32>(1))));
-// DEFAULT-NEXT:         let %[[VALUE63:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
-// DEFAULT-NEXT:         let %[[VALUE64:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE63]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE64]]));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE64]]))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE65:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, widen<i127b, reason=arg>(const<i32>(1))));
-// DEFAULT-NEXT:         let %[[VALUE66:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
-// DEFAULT-NEXT:         let %[[VALUE67:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE66]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE67]]));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE67]]))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE68:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
-// DEFAULT-NEXT:         let %[[VALUE69:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
-// DEFAULT-NEXT:         let %[[VALUE70:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE69]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE70]]));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE70]]))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE71:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), sub<i127b, overflow=wrap>(old<i127b>, add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(const<i32>(1)))));
-// DEFAULT-NEXT:         let %[[VALUE72:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_res]]);
-// DEFAULT-NEXT:         let %[[VALUE73:[0-9]+]]: i127b [synthetic] = sub<i127b, overflow=ub>(read<i127b>(%[[VALUE72]]), widen<i127b, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_res]], read<i127b>(%[[VALUE73]]));
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE73]]))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_and:[0-9]+]] @test_and() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], read<i127b>(%[[VALUE_init]]));
-// DEFAULT-NEXT:         let %[[VALUE74:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
+// DEFAULT-NEXT:         let %[[VALUE62:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], read<i127b>(%[[VALUE_init]]));
-// DEFAULT-NEXT:         let %[[VALUE75:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, read<i127b>(%[[VALUE_init]])));
+// DEFAULT-NEXT:         let %[[VALUE63:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, read<i127b>(%[[VALUE_init]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE_init]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE76:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
+// DEFAULT-NEXT:         let %[[VALUE64:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], not<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]])));
-// DEFAULT-NEXT:         let %[[VALUE77:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, read<i127b>(%[[VALUE_init]])));
+// DEFAULT-NEXT:         let %[[VALUE65:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, read<i127b>(%[[VALUE_init]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE_init]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE78:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
+// DEFAULT-NEXT:         let %[[VALUE66:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], not<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]])));
-// DEFAULT-NEXT:         let %[[VALUE79:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
+// DEFAULT-NEXT:         let %[[VALUE67:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), and<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_xor:[0-9]+]] @test_xor() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], read<i127b>(%[[VALUE_init]]));
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], widen<i127b, reason=assign>(const<i32>(0)));
-// DEFAULT-NEXT:         let %[[VALUE80:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         let %[[VALUE68:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE_init]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE81:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, not<i127b>(read<i127b>(%[[VALUE_count]]))));
+// DEFAULT-NEXT:         let %[[VALUE69:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, not<i127b>(read<i127b>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE82:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
+// DEFAULT-NEXT:         let %[[VALUE70:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE83:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, not<i127b>(read<i127b>(%[[VALUE_count]]))));
+// DEFAULT-NEXT:         let %[[VALUE71:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, not<i127b>(read<i127b>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE_init]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE84:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=acq_rel>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
+// DEFAULT-NEXT:         let %[[VALUE72:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=acq_rel>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i32>(0))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), read<i127b>(%[[VALUE_init]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE85:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, not<i127b>(read<i127b>(%[[VALUE_count]]))));
+// DEFAULT-NEXT:         let %[[VALUE73:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), xor<i127b>(old<i127b>, not<i127b>(read<i127b>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_test_or:[0-9]+]] @test_or() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<i127b, atomic=seq_cst>(%[[VALUE_v]], widen<i127b, reason=assign>(const<i32>(0)));
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], widen<i127b, reason=assign>(const<i86b>(19342813113834066795298816)));
-// DEFAULT-NEXT:         let %[[VALUE86:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         let %[[VALUE74:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i86b>(19342813113834066795298816)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE87:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE88:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE87]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE88]]));
-// DEFAULT-NEXT:         let %[[VALUE89:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE75:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=consume>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i87b>(58028439341502200385896448)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE90:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE91:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE90]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE91]]));
-// DEFAULT-NEXT:         let %[[VALUE92:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i88b>(77371252455336267181195264))));
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE76:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i88b>(77371252455336267181195264))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i88b>(135399691796838467567091712)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE93:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE94:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE93]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE94]]));
-// DEFAULT-NEXT:         let %[[VALUE95:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i89b>(154742504910672534362390528))));
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE77:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=release>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, widen<i127b, reason=arg>(const<i89b>(154742504910672534362390528))));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i89b>(290142196707511001929482240)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE96:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE97:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE96]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE97]]));
-// DEFAULT-NEXT:         let %[[VALUE98:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE78:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i90b>(599627206528856070654263296)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE99:[0-9]+]]: i127b [synthetic] = read<i127b>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE100:[0-9]+]]: i127b [synthetic] = mul<i127b, overflow=ub>(read<i127b>(%[[VALUE99]]), widen<i127b, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE100]]));
-// DEFAULT-NEXT:         let %[[VALUE101:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
+// DEFAULT-NEXT:         update<i127b, result=new>(%[[VALUE_count]], mul<i127b, overflow=ub>(old<i127b>, widen<i127b, reason=usual_arith>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE79:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i127b>>(%[[VALUE_v]])), or<i127b>(old<i127b>, read<i127b>(%[[VALUE_count]])));
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b, atomic=seq_cst>(%[[VALUE_v]]), widen<i127b, reason=usual_arith>(const<i91b>(1218597226171546208103825408)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
@@ -807,203 +785,203 @@ main ()
 // DEFAULT-NEXT:             let %[[VALUE___atomic_store_tmp_4:[0-9]+]] __atomic_store_tmp: i127b [storage=automatic] = widen<i127b, reason=assign>(const<i125b>(15794812138349191682564933935017390008)) [c="typeof((cast)0, *__atomic_store_ptr)"] [c="typeof((cast)0, *__atomic_store_ptr)"];
 // DEFAULT-NEXT:             write<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_store_ptr_4]])), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_store_tmp_4]]))) [c="typeof((cast)0, *__atomic_store_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE102:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE80:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val:[0-9]+]] __atomic_exchange_val: i127b [storage=automatic] = widen<i127b, reason=assign>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp:[0-9]+]] __atomic_exchange_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE103:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_exchange_ptr]])), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_val]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_tmp]])), read<i127b>(%[[VALUE103]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i127b>(%[[VALUE102]], read<i127b>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE81:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_exchange_ptr]])), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_val]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_tmp]])), read<i127b>(%[[VALUE81]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i127b>(%[[VALUE80]], read<i127b>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE104:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE102]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], widen<i127b, reason=usual_arith>(const<i125b>(15794812138349191682564933935017390008)) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
-// DEFAULT-NEXT:             write<bool>(%[[VALUE104]], const<bool>(true));
+// DEFAULT-NEXT:         let %[[VALUE82:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE80]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], widen<i127b, reason=usual_arith>(const<i125b>(15794812138349191682564933935017390008)) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE82]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE105:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE83:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_3:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_3:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_3]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_3]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i127b>(%[[VALUE105]], read<i127b>(%[[VALUE___atomic_load_tmp_3]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i127b>(%[[VALUE83]], read<i127b>(%[[VALUE___atomic_load_tmp_3]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE104]], ne<i127b>(read<i127b>(%[[VALUE105]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE104]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE82]], ne<i127b>(read<i127b>(%[[VALUE83]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE82]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE106:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE84:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_2:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_2:[0-9]+]] __atomic_exchange_val: i127b [storage=automatic] = const<i127b>(61251098386268815852902382804483910638) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_2:[0-9]+]] __atomic_exchange_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE107:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=relaxed>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_exchange_ptr_2]])), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_val_2]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_tmp_2]])), read<i127b>(%[[VALUE107]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i127b>(%[[VALUE106]], read<i127b>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             let %[[VALUE85:[0-9]+]]: i127b [synthetic] = update<i127b, result=old, atomic=relaxed>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_exchange_ptr_2]])), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_val_2]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_exchange_tmp_2]])), read<i127b>(%[[VALUE85]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
+// DEFAULT-NEXT:             write<i127b>(%[[VALUE84]], read<i127b>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE108:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE106]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], widen<i127b, reason=usual_arith>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
-// DEFAULT-NEXT:             write<bool>(%[[VALUE108]], const<bool>(true));
+// DEFAULT-NEXT:         let %[[VALUE86:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE84]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], widen<i127b, reason=usual_arith>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE86]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE109:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE87:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_4:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_4:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_4]])), read<i127b, atomic=acquire>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_4]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i127b>(%[[VALUE109]], read<i127b>(%[[VALUE___atomic_load_tmp_4]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i127b>(%[[VALUE87]], read<i127b>(%[[VALUE___atomic_load_tmp_4]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE108]], ne<i127b>(read<i127b>(%[[VALUE109]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i127b>(61251098386268815852902382804483910638) [c="typeof((cast)0, *__atomic_load_ptr)"]));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE108]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE86]], ne<i127b>(read<i127b>(%[[VALUE87]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i127b>(61251098386268815852902382804483910638) [c="typeof((cast)0, *__atomic_load_ptr)"]));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE86]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], widen<i127b, reason=assign>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))));
-// DEFAULT-NEXT:         let %[[VALUE110:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE88:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_ptr:[0-9]+]] __atomic_compare_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_tmp:[0-9]+]] __atomic_compare_exchange_tmp: i127b [storage=automatic] = widen<i127b, reason=assign>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"] [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE111:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<bool>(%[[VALUE110]], read<bool>(%[[VALUE111]]));
+// DEFAULT-NEXT:             let %[[VALUE89:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<bool>(%[[VALUE88]], read<bool>(%[[VALUE89]]));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE110]])
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE88]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE112:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE90:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE_count]]), const<i127b>(61251098386268815852902382804483910638))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE112]], const<bool>(true));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE90]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE113:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE91:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_5:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_5:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_5]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_5]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i127b>(%[[VALUE113]], read<i127b>(%[[VALUE___atomic_load_tmp_5]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i127b>(%[[VALUE91]], read<i127b>(%[[VALUE___atomic_load_tmp_5]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE112]], ne<i127b>(read<i127b>(%[[VALUE113]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i127b>(61251098386268815852902382804483910638) [c="typeof((cast)0, *__atomic_load_ptr)"]));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE112]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE90]], ne<i127b>(read<i127b>(%[[VALUE91]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i127b>(61251098386268815852902382804483910638) [c="typeof((cast)0, *__atomic_load_ptr)"]));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE90]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE114:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE92:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_ptr_2:[0-9]+]] __atomic_compare_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_tmp_2:[0-9]+]] __atomic_compare_exchange_tmp: i127b [storage=automatic] = widen<i127b, reason=assign>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"] [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE115:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_2]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_2]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<bool>(%[[VALUE114]], read<bool>(%[[VALUE115]]));
+// DEFAULT-NEXT:             let %[[VALUE93:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_2]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_2]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<bool>(%[[VALUE92]], read<bool>(%[[VALUE93]]));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if not<bool>(read<bool>(%[[VALUE114]]))
+// DEFAULT-NEXT:         if not<bool>(read<bool>(%[[VALUE92]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE116:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE94:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE_count]]), const<i127b>(61251098386268815852902382804483910638))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE116]], const<bool>(true));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE94]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE117:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE95:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_6:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_6:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_6]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_6]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i127b>(%[[VALUE117]], read<i127b>(%[[VALUE___atomic_load_tmp_6]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i127b>(%[[VALUE95]], read<i127b>(%[[VALUE___atomic_load_tmp_6]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE116]], ne<i127b>(read<i127b>(%[[VALUE117]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE116]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE94]], ne<i127b>(read<i127b>(%[[VALUE95]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE94]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], widen<i127b, reason=assign>(neg<i122b, overflow=ub>(const<i122b>(2166613183393424891717146518563613668))));
-// DEFAULT-NEXT:         let %[[VALUE118:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE96:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_ptr_3:[0-9]+]] __atomic_compare_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_tmp_3:[0-9]+]] __atomic_compare_exchange_tmp: i127b [storage=automatic] = const<i127b>(73949932022761409003352953944661689416) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"] [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE119:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=relaxed>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_3]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_3]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<bool>(%[[VALUE118]], read<bool>(%[[VALUE119]]));
+// DEFAULT-NEXT:             let %[[VALUE97:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=relaxed>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_3]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_3]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<bool>(%[[VALUE96]], read<bool>(%[[VALUE97]]));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE118]])
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE96]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE120:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE98:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE120]], const<bool>(true));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE98]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE121:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE99:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_7:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_7:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_7]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_7]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i127b>(%[[VALUE121]], read<i127b>(%[[VALUE___atomic_load_tmp_7]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i127b>(%[[VALUE99]], read<i127b>(%[[VALUE___atomic_load_tmp_7]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE120]], ne<i127b>(read<i127b>(%[[VALUE121]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE120]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE98]], ne<i127b>(read<i127b>(%[[VALUE99]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE98]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE122:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE100:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_ptr_4:[0-9]+]] __atomic_compare_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_compare_exchange_tmp_4:[0-9]+]] __atomic_compare_exchange_tmp: i127b [storage=automatic] = const<i127b>(73949932022761409003352953944661689416) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"] [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"];
-// DEFAULT-NEXT:             let %[[VALUE123:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_4]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_4]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
-// DEFAULT-NEXT:             write<bool>(%[[VALUE122]], read<bool>(%[[VALUE123]]));
+// DEFAULT-NEXT:             let %[[VALUE101:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=false, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_4]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_4]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<bool>(%[[VALUE100]], read<bool>(%[[VALUE101]]));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if not<bool>(read<bool>(%[[VALUE122]]))
+// DEFAULT-NEXT:         if not<bool>(read<bool>(%[[VALUE100]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE124:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE102:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE_count]]), widen<i127b, reason=usual_arith>(neg<i126b, overflow=ub>(const<i126b>(36677332297536901313774263310237646448))))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE124]], const<bool>(true));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE102]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE125:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE103:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_8:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_8:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_8]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_8]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i127b>(%[[VALUE125]], read<i127b>(%[[VALUE___atomic_load_tmp_8]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i127b>(%[[VALUE103]], read<i127b>(%[[VALUE___atomic_load_tmp_8]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<bool>(%[[VALUE124]], ne<i127b>(read<i127b>(%[[VALUE125]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i127b>(73949932022761409003352953944661689416) [c="typeof((cast)0, *__atomic_load_ptr)"]));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE124]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE102]], ne<i127b>(read<i127b>(%[[VALUE103]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i127b>(73949932022761409003352953944661689416) [c="typeof((cast)0, *__atomic_load_ptr)"]));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE102]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE126:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE104:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_9:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_9:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_9]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_9]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i127b>(%[[VALUE126]], read<i127b>(%[[VALUE___atomic_load_tmp_9]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i127b>(%[[VALUE104]], read<i127b>(%[[VALUE___atomic_load_tmp_9]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE126]]));
-// DEFAULT-NEXT:         do %[[VALUE127:[0-9]+]]
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE104]]));
+// DEFAULT-NEXT:         do %[[VALUE105:[0-9]+]]
 // DEFAULT-NEXT:             write<i127b>(%[[VALUE_res]], add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), neg<i127b, overflow=ub>(const<i127b>(82256758205518164043596305502815392646))));
 // DEFAULT-NEXT:         while {
-// DEFAULT-NEXT:             let %[[VALUE128:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE106:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_compare_exchange_ptr_5:[0-9]+]] __atomic_compare_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_compare_exchange_tmp_5:[0-9]+]] __atomic_compare_exchange_tmp: i127b [storage=automatic] = read<i127b>(%[[VALUE_res]]) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"] [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"];
-// DEFAULT-NEXT:                 let %[[VALUE129:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=true, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_5]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_5]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE128]], read<bool>(%[[VALUE129]]));
+// DEFAULT-NEXT:                 let %[[VALUE107:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=true, success=seq_cst, failure=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_5]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_5]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE106]], read<bool>(%[[VALUE107]]));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             yield not<bool>(read<bool>(%[[VALUE128]]));
+// DEFAULT-NEXT:             yield not<bool>(read<bool>(%[[VALUE106]]));
 // DEFAULT-NEXT:         };
-// DEFAULT-NEXT:         let %[[VALUE130:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE108:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_10:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_10:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_10]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_10]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i127b>(%[[VALUE130]], read<i127b>(%[[VALUE___atomic_load_tmp_10]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i127b>(%[[VALUE108]], read<i127b>(%[[VALUE___atomic_load_tmp_10]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE130]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i124b, overflow=ub>(const<i124b>(8306826182756755040243351558153703230))) [c="typeof((cast)0, *__atomic_load_ptr)"])
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE108]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(neg<i124b, overflow=ub>(const<i124b>(8306826182756755040243351558153703230))) [c="typeof((cast)0, *__atomic_load_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE131:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE109:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_11:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_11:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_11]])), read<i127b, atomic=acquire>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_11]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i127b>(%[[VALUE131]], read<i127b>(%[[VALUE___atomic_load_tmp_11]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i127b>(%[[VALUE109]], read<i127b>(%[[VALUE___atomic_load_tmp_11]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE131]]));
-// DEFAULT-NEXT:         do %[[VALUE132:[0-9]+]]
+// DEFAULT-NEXT:         write<i127b>(%[[VALUE_count]], read<i127b>(%[[VALUE109]]));
+// DEFAULT-NEXT:         do %[[VALUE110:[0-9]+]]
 // DEFAULT-NEXT:             write<i127b>(%[[VALUE_res]], add<i127b, overflow=ub>(read<i127b>(%[[VALUE_count]]), const<i127b>(48855144829609538366772317026461909818)));
 // DEFAULT-NEXT:         while {
-// DEFAULT-NEXT:             let %[[VALUE133:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE111:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_compare_exchange_ptr_6:[0-9]+]] __atomic_compare_exchange_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_compare_exchange_tmp_6:[0-9]+]] __atomic_compare_exchange_tmp: i127b [storage=automatic] = read<i127b>(%[[VALUE_res]]) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"] [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"];
-// DEFAULT-NEXT:                 let %[[VALUE134:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=true, success=relaxed, failure=relaxed>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_6]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_6]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
-// DEFAULT-NEXT:                 write<bool>(%[[VALUE133]], read<bool>(%[[VALUE134]]));
+// DEFAULT-NEXT:                 let %[[VALUE112:[0-9]+]]: bool [synthetic] = compare_exchange<i127b, form=write_back, weak=true, success=relaxed, failure=relaxed>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_compare_exchange_ptr_6]])), addr_of<ptr<i127b>>(%[[VALUE_count]]), read<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_compare_exchange_tmp_6]]))) [c="typeof((cast)0, *__atomic_compare_exchange_ptr)"]);
+// DEFAULT-NEXT:                 write<bool>(%[[VALUE111]], read<bool>(%[[VALUE112]]));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             yield not<bool>(read<bool>(%[[VALUE133]]));
+// DEFAULT-NEXT:             yield not<bool>(read<bool>(%[[VALUE111]]));
 // DEFAULT-NEXT:         };
-// DEFAULT-NEXT:         let %[[VALUE135:[0-9]+]]: i127b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE113:[0-9]+]]: i127b [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_12:[0-9]+]] __atomic_load_ptr: ptr<atomic i127b> [storage=automatic] = addr_of<ptr<atomic i127b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_12:[0-9]+]] __atomic_load_tmp: i127b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i127b>(deref(addr_of<ptr<i127b>>(%[[VALUE___atomic_load_tmp_12]])), read<i127b, atomic=seq_cst>(deref(read<ptr<atomic i127b>>(%[[VALUE___atomic_load_ptr_12]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i127b>(%[[VALUE135]], read<i127b>(%[[VALUE___atomic_load_tmp_12]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i127b>(%[[VALUE113]], read<i127b>(%[[VALUE___atomic_load_tmp_12]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE135]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(const<i126b>(40548318646852783326528965468308206588)) [c="typeof((cast)0, *__atomic_load_ptr)"])
+// DEFAULT-NEXT:         if ne<i127b>(read<i127b>(%[[VALUE113]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i127b, reason=usual_arith>(const<i126b>(40548318646852783326528965468308206588)) [c="typeof((cast)0, *__atomic_load_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

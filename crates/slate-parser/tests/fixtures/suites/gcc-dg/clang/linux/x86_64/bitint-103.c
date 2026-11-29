@@ -48,9 +48,7 @@ foo (void)
 // DEFAULT-NEXT:     global %[[VALUE_s:[0-9]+]] s: @type[[TYPE_S]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i1225b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i1225b [synthetic] = read<i1225b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i1225b [synthetic] = xor<i1225b>(read<i1225b>(%[[VALUE0]]), reinterpret<i1225b, reason=usual_arith, fits=unknown>(widen<u1225b, reason=usual_arith>(reinterpret<u1025b, reason=explicit, fits=unknown>(truncate<i1025b, reason=explicit, fits=unknown>(read<i1225b>(bitfield1<unit=0, bytes=0..76, bits=98..607>(%[[VALUE_s]])))))));
-// DEFAULT-NEXT:         write<i1225b>(%[[VALUE_a]], read<i1225b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i1225b, result=new>(%[[VALUE_a]], xor<i1225b>(old<i1225b>, reinterpret<i1225b, reason=usual_arith, fits=unknown>(widen<u1225b, reason=usual_arith>(reinterpret<u1025b, reason=explicit, fits=unknown>(truncate<i1025b, reason=explicit, fits=unknown>(read<i1225b>(bitfield1<unit=0, bytes=0..76, bits=98..607>(%[[VALUE_s]]))))))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

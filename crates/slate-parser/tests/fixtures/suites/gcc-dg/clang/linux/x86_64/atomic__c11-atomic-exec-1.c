@@ -2206,21 +2206,19 @@ main (void)
 // DEFAULT-NEXT:                 let %[[VALUE_j:[0-9]+]] j: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j]]), const<i32>(1024))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE268:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE269:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE268]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE269]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 write<i16>(deref(ptr_offset<ptr<i16>, subtract=false, element=i16, overflow=ub>(array_decay<ptr<i16>, length=Some(1024)>(field0(%[[VALUE_init]])), read<i32>(%[[VALUE_j]]))), truncate<i16, reason=assign, fits=unknown>(read<i32>(%[[VALUE_j]])));
-// DEFAULT-NEXT:         let %[[VALUE270:[0-9]+]]: @type[[TYPE_s]] [synthetic] = copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]]>(%[[VALUE_init]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s1]], read<@type[[TYPE_s]]>(%[[VALUE270]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_s]]>(%[[VALUE_copy]], copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]]>(%[[VALUE270]])));
+// DEFAULT-NEXT:         let %[[VALUE268:[0-9]+]]: @type[[TYPE_s]] [synthetic] = copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]]>(%[[VALUE_init]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s1]], read<@type[[TYPE_s]]>(%[[VALUE268]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_s]]>(%[[VALUE_copy]], copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]]>(%[[VALUE268]])));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<const void>, ptr<const void>, u64) -> i32>(%[[VALUE_memcmp]], pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_s]]>>(%[[VALUE_init]])), pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_s]]>>(%[[VALUE_copy]])), size_of<u64, @type[[TYPE_s]]>(2048) [c="__size_t"]), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE271:[0-9]+]]: @type[[TYPE_s]] [synthetic] = copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s1]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s2]], read<@type[[TYPE_s]]>(%[[VALUE271]]));
-// DEFAULT-NEXT:         write<@type[[TYPE_s]]>(%[[VALUE_copy]], copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]]>(%[[VALUE271]])));
+// DEFAULT-NEXT:         let %[[VALUE269:[0-9]+]]: @type[[TYPE_s]] [synthetic] = copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s1]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s2]], read<@type[[TYPE_s]]>(%[[VALUE269]]));
+// DEFAULT-NEXT:         write<@type[[TYPE_s]]>(%[[VALUE_copy]], copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]]>(%[[VALUE269]])));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<const void>, ptr<const void>, u64) -> i32>(%[[VALUE_memcmp]], pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_s]]>>(%[[VALUE_init]])), pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_s]]>>(%[[VALUE_copy]])), size_of<u64, @type[[TYPE_s]]>(2048) [c="__size_t"]), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<@type[[TYPE_s]]>(%[[VALUE_copy]], copy<@type[[TYPE_s]], reason=assign>(read<@type[[TYPE_s]], atomic=seq_cst>(%[[VALUE_s1]])));

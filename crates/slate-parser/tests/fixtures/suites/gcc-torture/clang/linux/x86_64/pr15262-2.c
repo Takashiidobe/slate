@@ -72,9 +72,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_X:[0-9]+]] X: f32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_b:[0-9]+]] b: @type[[TYPE_B]], %[[VALUE_q:[0-9]+]] q: ptr<@type[[TYPE_A]]>, %[[VALUE_h:[0-9]+]] h: ptr<f32>) -> i32 [linkage=external] [abi=sysv64(native_c, scalar, scalar) -> scalar] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_X]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: f32 [synthetic] = add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(read<f32>(%[[VALUE0]]), read<f32>(deref(read<ptr<f32>>(%[[VALUE_h]]))));
-// DEFAULT-NEXT:         write<f32>(%[[VALUE_X]], read<f32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<f32, result=new>(%[[VALUE_X]], add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(old<f32>, read<f32>(deref(read<ptr<f32>>(%[[VALUE_h]])))));
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(field0(%[[VALUE_b]]))), const<i32>(3));
 // DEFAULT-NEXT:         write<i32>(field0(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE_q]]))), const<i32>(2));
 // DEFAULT-NEXT:         return read<i32>(deref(read<ptr<i32>>(field0(%[[VALUE_b]]))));

@@ -171,16 +171,12 @@ main (int argc, char **argv)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(2000))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_undef6]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE3]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_undef6]], read<u32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_undef6]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:                     call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_external_function5]], null<ptr<void>>, const<i32>(0), pointer_cast<ptr<void>, reason=explicit>(addr_of<ptr<@type[[TYPE_undeffoo]]>>(%[[VALUE_foo]])));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
@@ -194,14 +190,12 @@ main (int argc, char **argv)
 // DEFAULT-NEXT:             return const<i32>(1);
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_fn10]]), const<i32>(0))
 // DEFAULT-NEXT:             return const<i32>(1);
-// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_u]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_u]])), read<u32>(%[[VALUE_undef6]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_u]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_u]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_u]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -246,19 +240,19 @@ main (int argc, char **argv)
 // DEFAULT-NEXT:             return const<i32>(1);
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_external_function]], const<i32>(1)), const<i32>(0))
 // DEFAULT-NEXT:             return const<i32>(1);
-// DEFAULT-NEXT:         while %[[VALUE8:[0-9]+]] {
-// DEFAULT-NEXT:             let %[[VALUE9:[0-9]+]]: i32 [synthetic] = call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_getopt_long]], read<i32>(%[[VALUE_argc]]), read<ptr<ptr<i8>>>(%[[VALUE_argv]]), null<ptr<void>>, null<ptr<void>>, null<ptr<void>>);
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_optc]], read<i32>(%[[VALUE9]]));
-// DEFAULT-NEXT:             yield ne<i32>(read<i32>(%[[VALUE9]]), neg<i32, overflow=ub>(const<i32>(1)));
+// DEFAULT-NEXT:         while %[[VALUE2:[0-9]+]] {
+// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_getopt_long]], read<i32>(%[[VALUE_argc]]), read<ptr<ptr<i8>>>(%[[VALUE_argv]]), null<ptr<void>>, null<ptr<void>>, null<ptr<void>>);
+// DEFAULT-NEXT:             write<i32>(%[[VALUE_optc]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             yield ne<i32>(read<i32>(%[[VALUE3]]), neg<i32, overflow=ub>(const<i32>(1)));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 switch %[[VALUE10:[0-9]+]] read<i32>(%[[VALUE_optc]])
+// DEFAULT-NEXT:                 switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_optc]])
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         case %[[VALUE10]] const<i32>(0):
-// DEFAULT-NEXT:                             break %[[VALUE10]];
-// DEFAULT-NEXT:                         case %[[VALUE10]] const<i32>(70):
+// DEFAULT-NEXT:                         case %[[VALUE4]] const<i32>(0):
+// DEFAULT-NEXT:                             break %[[VALUE4]];
+// DEFAULT-NEXT:                         case %[[VALUE4]] const<i32>(70):
 // DEFAULT-NEXT:                             call<i32, signature=fn(unprototyped) -> i32>(%[[VALUE_external_function]], const<i32>(1));
-// DEFAULT-NEXT:                         default %[[VALUE10]]:
+// DEFAULT-NEXT:                         default %[[VALUE4]]:
 // DEFAULT-NEXT:                             return const<i32>(1);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:             }

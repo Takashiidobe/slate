@@ -59,12 +59,8 @@ int main(int argc, char *argv[]) {
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_b]], sub<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(0)), mul<u32, overflow=wrap>(read<u32>(%[[VALUE_a]]), read<u32>(%[[VALUE_mod]]))));
 // DEFAULT-NEXT:         if gt<u32>(read<u32>(%[[VALUE_b]]), read<u32>(%[[VALUE_mod]]))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_a]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_a]], read<u32>(%[[VALUE2]]));
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: u32 [synthetic] = sub<u32, overflow=wrap>(read<u32>(%[[VALUE3]]), read<u32>(%[[VALUE_mod]]));
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_b]], read<u32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_a]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_b]], sub<u32, overflow=wrap>(old<u32>, read<u32>(%[[VALUE_mod]])));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return read<u32>(%[[VALUE_b]]);
 // DEFAULT-NEXT:     }

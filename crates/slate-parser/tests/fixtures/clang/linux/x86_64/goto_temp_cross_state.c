@@ -96,13 +96,9 @@ int main(void) {
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 goto %[[VALUE_second:[0-9]+]];
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_acc]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(100));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_acc]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_acc]], add<i32, overflow=ub>(old<i32>, const<i32>(100)));
 // DEFAULT-NEXT:         label %[[VALUE_second]] second:
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_acc]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), read<i32>(field2(deref(read<ptr<const @type[[TYPE0]]>>(%[[VALUE_q]])))));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_acc]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_acc]], add<i32, overflow=ub>(old<i32>, read<i32>(field2(deref(read<ptr<const @type[[TYPE0]]>>(%[[VALUE_q]]))))));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_acc]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

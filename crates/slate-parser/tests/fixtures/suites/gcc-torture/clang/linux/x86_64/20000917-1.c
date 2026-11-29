@@ -84,16 +84,17 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: @type[[TYPE_int3]] [storage=automatic] [c="int3"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: @type[[TYPE_int3]] [synthetic] = copy<@type[[TYPE_int3]], reason=assign>(call<@type[[TYPE_int3]], signature=fn() -> @type[[TYPE_int3]], abi=sysv64() -> native_c>(%[[VALUE_zero]]) [c="int3"]) [c="int3"] [c="int3"];
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic];
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 call<@type[[TYPE_int3]], signature=fn() -> @type[[TYPE_int3]], abi=sysv64() -> native_c>(%[[VALUE_one]]) [c="int3"];
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]], addr_of<ptr<@type[[TYPE_int3]]>>(%[[VALUE_a]]) [c="int3 *"]);
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_int3]]>>(%[[VALUE5]], addr_of<ptr<@type[[TYPE_int3]]>>(%[[VALUE_a]]) [c="int3 *"]);
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<ptr<@type[[TYPE_int3]]>>(%[[VALUE3]], read<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]]) [c="int3 *"]);
+// DEFAULT-NEXT:             write<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]], read<ptr<@type[[TYPE_int3]]>>(%[[VALUE5]]) [c="int3 *"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<@type[[TYPE_int3]]>(deref(read<ptr<@type[[TYPE_int3]]>>(%[[VALUE3]])), copy<@type[[TYPE_int3]], reason=assign>(call<@type[[TYPE_int3]], signature=fn() -> @type[[TYPE_int3]], abi=sysv64() -> native_c>(%[[VALUE_zero]]) [c="int3"]) [c="int3"]) [c="int3"];
+// DEFAULT-NEXT:         write<@type[[TYPE_int3]]>(deref(read<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]])), read<@type[[TYPE_int3]]>(%[[VALUE3]]) [c="int3"]) [c="int3"];
 // DEFAULT-NEXT:         if logical_and<bool>(logical_and<bool>(ne<i32>(read<i32>(field0(%[[VALUE_a]])), const<i32>(0)), ne<i32>(read<i32>(field1(%[[VALUE_a]])), const<i32>(0))), ne<i32>(read<i32>(field2(%[[VALUE_a]])), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

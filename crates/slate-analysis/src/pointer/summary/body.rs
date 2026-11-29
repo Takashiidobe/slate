@@ -106,6 +106,9 @@ impl Walker<'_, '_> {
                 ordering,
                 ..
             } => {
+                if ordering.is_none() {
+                    self.place(place, Use::Read);
+                }
                 self.value(computation);
                 self.place(place, Use::Write);
                 if ordering.is_some() || place.access.atomic {

@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-NEXT:     let mut total: i32 = maybe_apply(op, 4i32);
 // CHECK-NEXT:     op = Some(bump);
 // CHECK-NEXT:     if op != None {
-// CHECK-NEXT:         total += maybe_apply(op, 5i32);
+// CHECK-NEXT:         total = total + maybe_apply(op, 5i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if op == None {
 // CHECK-NEXT:         return 2;

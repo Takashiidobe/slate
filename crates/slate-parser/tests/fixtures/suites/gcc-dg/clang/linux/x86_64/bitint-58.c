@@ -63,18 +63,14 @@ baz (void)
 // DEFAULT-NEXT:     global %[[VALUE_e:[0-9]+]] e: i1085b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_f:[0-9]+]] f: i4096b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i3b [synthetic] = read<i3b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i3b [synthetic] = truncate<i3b, reason=assign, fits=unknown>(sub<i4097b, overflow=ub>(widen<i4097b, reason=usual_arith>(read<i3b>(%[[VALUE0]])), shr<i4097b, amount_out_of_range=ub, fill=sign_extend>(widen<i4097b, reason=explicit>(read<i513b>(%[[VALUE_d]])), read<i8b>(%[[VALUE_b]]))));
-// DEFAULT-NEXT:         write<i3b>(%[[VALUE_a]], read<i3b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i3b, result=new>(%[[VALUE_a]], truncate<i3b, reason=assign, fits=unknown>(sub<i4097b, overflow=ub>(widen<i4097b, reason=usual_arith>(old<i3b>), shr<i4097b, amount_out_of_range=ub, fill=sign_extend>(widen<i4097b, reason=explicit>(read<i513b>(%[[VALUE_d]])), read<i8b>(%[[VALUE_b]])))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         overflow_sub<bool>(shr<i767b, amount_out_of_range=ub, fill=sign_extend>(widen<i767b, reason=explicit>(read<i495b>(%[[VALUE_c]])), read<i1085b>(%[[VALUE_e]])), const<i32>(0), deref(addr_of<ptr<i3b>>(%[[VALUE_a]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_baz:[0-9]+]] @baz() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: i768b [storage=automatic] = widen<i768b, reason=assign>(truncate<i257b, reason=explicit, fits=unknown>(read<i4096b>(%[[VALUE_f]])));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i8b [synthetic] = read<i8b>(%[[VALUE_b]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i8b [synthetic] = truncate<i8b, reason=assign, fits=unknown>(div<i768b, by_zero=ub, min_by_neg_one=ub>(widen<i768b, reason=usual_arith>(read<i8b>(%[[VALUE2]])), shr<i768b, amount_out_of_range=ub, fill=sign_extend>(read<i768b>(%[[VALUE_x]]), div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(0), const<i32>(0)))));
-// DEFAULT-NEXT:         write<i8b>(%[[VALUE_b]], read<i8b>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i8b, result=new>(%[[VALUE_b]], truncate<i8b, reason=assign, fits=unknown>(div<i768b, by_zero=ub, min_by_neg_one=ub>(widen<i768b, reason=usual_arith>(old<i8b>), shr<i768b, amount_out_of_range=ub, fill=sign_extend>(read<i768b>(%[[VALUE_x]]), div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(0), const<i32>(0))))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

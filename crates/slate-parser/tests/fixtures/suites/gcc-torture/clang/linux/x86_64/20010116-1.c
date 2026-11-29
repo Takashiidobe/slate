@@ -72,9 +72,7 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], truncate<i32, reason=assign, fits=unknown>(shr<i64, amount_out_of_range=ub, fill=sign_extend>(ptr_diff<i64, element=@type[[TYPE0]], same_array=required, overflow=ub>(read<ptr<@type[[TYPE0]]>>(%[[VALUE_last]]) [c="Data *"], read<ptr<@type[[TYPE0]]>>(%[[VALUE_first]]) [c="Data *"]) [c="__ptrdiff_t"], const<i32>(2)) [c="__ptrdiff_t"]));
 // DEFAULT-NEXT:             condition: gt<i32>(read<i32>(%[[VALUE_i_2]]), const<i32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

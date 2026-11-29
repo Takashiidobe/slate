@@ -73,48 +73,30 @@ int main(void) {
 // CHECK-NEXT:                                 {
 // CHECK-NEXT:                                     if lt<i32>(read<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V_S]])))), const<i32>(2))
 // CHECK-NEXT:                                         break %[[V0]];
-// CHECK-NEXT:                                     let %[[V6:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:                                     let %[[V7:[0-9]+]]: i32 [synthetic] = read<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V6]]))));
-// CHECK-NEXT:                                     let %[[V8:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V7]]), const<i32>(2));
-// CHECK-NEXT:                                     write<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V6]]))), read<i32>(%[[V8]]));
+// CHECK-NEXT:                                     update<i32, result=new>(field1(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), sub<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// CHECK-NEXT:                         let %[[V9:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:                         let %[[V10:[0-9]+]]: i32 [synthetic] = read<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V9]]))));
-// CHECK-NEXT:                         let %[[V11:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V10]]), const<i32>(1));
-// CHECK-NEXT:                         write<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V9]]))), read<i32>(%[[V11]]));
+// CHECK-NEXT:                         update<i32, result=new>(field2(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:                         write<@type[[T2]]>(field0(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), int_to_enum<@type[[T2]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(16181))));
 // CHECK-NEXT:                         case %[[V4]] const<u32>(16181):
-// CHECK-NEXT:                             do %[[V12:[0-9]+]]
+// CHECK-NEXT:                             do %[[V6:[0-9]+]]
 // CHECK-NEXT:                                 {
 // CHECK-NEXT:                                     if lt<i32>(read<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V_S]])))), const<i32>(1))
 // CHECK-NEXT:                                         break %[[V0]];
-// CHECK-NEXT:                                     let %[[V13:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:                                     let %[[V14:[0-9]+]]: i32 [synthetic] = read<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V13]]))));
-// CHECK-NEXT:                                     let %[[V15:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V14]]), const<i32>(1));
-// CHECK-NEXT:                                     write<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V13]]))), read<i32>(%[[V15]]));
+// CHECK-NEXT:                                     update<i32, result=new>(field1(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// CHECK-NEXT:                         let %[[V16:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:                         let %[[V17:[0-9]+]]: i32 [synthetic] = read<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V16]]))));
-// CHECK-NEXT:                         let %[[V18:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V17]]), const<i32>(10));
-// CHECK-NEXT:                         write<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V16]]))), read<i32>(%[[V18]]));
+// CHECK-NEXT:                         update<i32, result=new>(field2(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), add<i32, overflow=ub>(old<i32>, const<i32>(10)));
 // CHECK-NEXT:                         write<@type[[T2]]>(field0(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), int_to_enum<@type[[T2]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(16182))));
 // CHECK-NEXT:                         case %[[V4]] const<u32>(16182):
-// CHECK-NEXT:                             do %[[V19:[0-9]+]]
+// CHECK-NEXT:                             do %[[V7:[0-9]+]]
 // CHECK-NEXT:                                 {
 // CHECK-NEXT:                                     if lt<i32>(read<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V_S]])))), const<i32>(3))
 // CHECK-NEXT:                                         break %[[V0]];
-// CHECK-NEXT:                                     let %[[V20:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:                                     let %[[V21:[0-9]+]]: i32 [synthetic] = read<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V20]]))));
-// CHECK-NEXT:                                     let %[[V22:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V21]]), const<i32>(3));
-// CHECK-NEXT:                                     write<i32>(field1(deref(read<ptr<@type[[T3]]>>(%[[V20]]))), read<i32>(%[[V22]]));
+// CHECK-NEXT:                                     update<i32, result=new>(field1(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), sub<i32, overflow=ub>(old<i32>, const<i32>(3)));
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// CHECK-NEXT:                         let %[[V23:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:                         let %[[V24:[0-9]+]]: i32 [synthetic] = read<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V23]]))));
-// CHECK-NEXT:                         let %[[V25:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V24]]), const<i32>(100));
-// CHECK-NEXT:                         write<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V23]]))), read<i32>(%[[V25]]));
+// CHECK-NEXT:                         update<i32, result=new>(field2(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), add<i32, overflow=ub>(old<i32>, const<i32>(100)));
 // CHECK-NEXT:                         write<@type[[T2]]>(field0(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), int_to_enum<@type[[T2]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(16183))));
 // CHECK-NEXT:                         break %[[V4]];
 // CHECK-NEXT:                         case %[[V4]] const<u32>(16183):
@@ -127,10 +109,7 @@ int main(void) {
 // CHECK-NEXT:                             return neg<i32, overflow=ub>(const<i32>(2));
 // CHECK-NEXT:                     }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let %[[V26:[0-9]+]]: ptr<@type[[T3]]> [synthetic] = read<ptr<@type[[T3]]>>(%[[V_S]]);
-// CHECK-NEXT:     let %[[V27:[0-9]+]]: i32 [synthetic] = read<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V26]]))));
-// CHECK-NEXT:     let %[[V28:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[V27]]), const<i32>(2));
-// CHECK-NEXT:     write<i32>(field2(deref(read<ptr<@type[[T3]]>>(%[[V26]]))), read<i32>(%[[V28]]));
+// CHECK-NEXT:     update<i32, result=new>(field2(deref(read<ptr<@type[[T3]]>>(%[[V_S]]))), mul<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // CHECK-NEXT:     return read<i32>(%[[V_RET]]);
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

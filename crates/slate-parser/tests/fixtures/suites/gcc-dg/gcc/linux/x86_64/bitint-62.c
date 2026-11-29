@@ -60,9 +60,7 @@ baz (int x, _BitInt(6928) y)
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: i8b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: i55b [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_c:[0-9]+]] c: u1b, %[[VALUE_d:[0-9]+]] d: i401b) -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u1b [synthetic] = read<u1b>(%[[VALUE_c]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u1b [synthetic] = reinterpret<u1b, reason=assign, fits=unknown>(truncate<i1b, reason=assign, fits=unknown>(div<i401b, by_zero=ub, min_by_neg_one=ub>(reinterpret<i401b, reason=usual_arith, fits=unknown>(widen<u401b, reason=usual_arith>(read<u1b>(%[[VALUE0]]))), shl<i401b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i401b>(%[[VALUE_d]]), read<i55b>(%[[VALUE_b]])))));
-// DEFAULT-NEXT:         write<u1b>(%[[VALUE_c]], read<u1b>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<u1b, result=new>(%[[VALUE_c]], reinterpret<u1b, reason=assign, fits=unknown>(truncate<i1b, reason=assign, fits=unknown>(div<i401b, by_zero=ub, min_by_neg_one=ub>(reinterpret<i401b, reason=usual_arith, fits=unknown>(widen<u401b, reason=usual_arith>(old<u1b>)), shl<i401b, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i401b>(%[[VALUE_d]]), read<i55b>(%[[VALUE_b]]))))));
 // DEFAULT-NEXT:         write<i8b>(%[[VALUE_a]], reinterpret<i8b, reason=assign, fits=unknown>(widen<u8b, reason=assign>(read<u1b>(%[[VALUE_c]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar() -> void [linkage=external] [fallthrough=ret_void] {

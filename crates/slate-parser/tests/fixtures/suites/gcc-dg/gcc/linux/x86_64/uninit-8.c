@@ -66,18 +66,10 @@ add_bignums (int *out, int *x, int *y)
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: ne<i32>(read<i32>(deref(read<ptr<i32>>(%[[VALUE_x]]))), const<i32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_x]], read<ptr<i32>>(%[[VALUE2]]));
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_y]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_y]], read<ptr<i32>>(%[[VALUE4]]));
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_out]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_out]], read<ptr<i32>>(%[[VALUE6]]));
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_p]], read<i32>(%[[VALUE8]]));
+// DEFAULT-NEXT:                 update<ptr<i32>, result=new>(%[[VALUE_x]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
+// DEFAULT-NEXT:                 update<ptr<i32>, result=new>(%[[VALUE_y]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
+// DEFAULT-NEXT:                 update<ptr<i32>, result=new>(%[[VALUE_out]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_p]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -89,9 +81,7 @@ add_bignums (int *out, int *x, int *y)
 // DEFAULT-NEXT:                     if lt<i32>(read<i32>(%[[VALUE_sum]]), const<i32>(0))
 // DEFAULT-NEXT:                         {
 // DEFAULT-NEXT:                             write<i32>(%[[VALUE_carry]], const<i32>(1));
-// DEFAULT-NEXT:                             let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_sum]]);
-// DEFAULT-NEXT:                             let %[[VALUE10:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(2147483647));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_sum]], read<i32>(%[[VALUE10]]));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_sum]], sub<i32, overflow=ub>(old<i32>, const<i32>(2147483647)));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     else
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_carry]], const<i32>(0));

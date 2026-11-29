@@ -68,13 +68,8 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_s:[0-9]+]] s: ptr<@type[[TYPE_S]]>) -> i64 [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: i64 [storage=automatic] = widen<i64, reason=assign>(const<i32>(1));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = div<i64, by_zero=ub, min_by_neg_one=ub>(read<i64>(%[[VALUE0]]), widen<i64, reason=usual_arith>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(field4(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_s]]))))))));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_a]], read<i64>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<i64> [synthetic] = ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(read<ptr<i64>>(field5(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_s]])))), read<i64>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i64 [synthetic] = read<i64>(deref(read<ptr<i64>>(%[[VALUE2]])));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic] = sub<i64, overflow=ub>(read<i64>(%[[VALUE3]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(deref(read<ptr<i64>>(%[[VALUE2]])), read<i64>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_a]], div<i64, by_zero=ub, min_by_neg_one=ub>(old<i64>, widen<i64, reason=usual_arith>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(field4(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_s]])))))))));
+// DEFAULT-NEXT:         update<i64, result=new>(deref(ptr_offset<ptr<i64>, subtract=false, element=i64, overflow=ub>(read<ptr<i64>>(field5(deref(read<ptr<@type[[TYPE_S]]>>(%[[VALUE_s]])))), read<i64>(%[[VALUE_a]]))), sub<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:         return read<i64>(%[[VALUE_a]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

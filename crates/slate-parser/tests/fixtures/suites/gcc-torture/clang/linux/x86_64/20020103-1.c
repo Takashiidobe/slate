@@ -62,10 +62,7 @@ void bar (struct A *x)
 // DEFAULT-NEXT:             write<i32>(%[[VALUE_e]], const<i32>(1));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_f]], div<i32, by_zero=ub, min_by_neg_one=ub>(add<i32, overflow=ub>(read<i32>(field0(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE_x]])))), read<i32>(field2(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE_x]]))))), read<i32>(%[[VALUE_e]])));
 // DEFAULT-NEXT:         if lt<i32>(read<i32>(%[[VALUE_f]]), read<i32>(field3(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE_x]])))))
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: ptr<@type[[TYPE_A]]> [synthetic] = read<ptr<@type[[TYPE_A]]>>(%[[VALUE_x]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(field3(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE0]]))));
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE1]]), div<i32, by_zero=ub, min_by_neg_one=ub>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i32>(1), const<i32>(16)), const<i32>(8)));
-// DEFAULT-NEXT:             write<i32>(field3(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE0]]))), read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<i32, result=new>(field3(deref(read<ptr<@type[[TYPE_A]]>>(%[[VALUE_x]]))), sub<i32, overflow=ub>(old<i32>, div<i32, by_zero=ub, min_by_neg_one=ub>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(const<i32>(1), const<i32>(16)), const<i32>(8))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

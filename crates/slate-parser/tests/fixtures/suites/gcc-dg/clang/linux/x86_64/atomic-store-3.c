@@ -96,20 +96,18 @@ main ()
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_count]], read<i32>(%[[VALUE5]]));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_v]]), read<i32>(%[[VALUE5]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_count]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:         write<i32, atomic=relaxed>(deref(addr_of<ptr<i32>>(%[[VALUE_v]])), read<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_count]]);
 // DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_count]], read<i32>(%[[VALUE7]]));
-// DEFAULT-NEXT:         write<i32, atomic=relaxed>(deref(addr_of<ptr<i32>>(%[[VALUE_v]])), read<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_count]]))));
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_v]]), read<i32>(%[[VALUE6]]))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         write<i32, atomic=release>(deref(addr_of<ptr<i32>>(%[[VALUE_v]])), read<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_count]]);
 // DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(1));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_count]], read<i32>(%[[VALUE9]]));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_v]]), read<i32>(%[[VALUE8]]))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         write<i32, atomic=release>(deref(addr_of<ptr<i32>>(%[[VALUE_v]])), read<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_count]]))));
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE10]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_count]], read<i32>(%[[VALUE11]]));
-// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_v]]), read<i32>(%[[VALUE10]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         write<i32, atomic=seq_cst>(deref(addr_of<ptr<i32>>(%[[VALUE_v]])), read<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_v]]), read<i32>(%[[VALUE_count]]))

@@ -51,10 +51,7 @@ int main() {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     type @type[[TYPE_T:[0-9]+]] T = u128;
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_x:[0-9]+]] x: ptr<u128> [c="T *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(T *)"] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<u128> [synthetic] = read<ptr<u128>>(%[[VALUE_x]]) [c="T *"] [c="T *"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u128 [synthetic] = read<u128>(deref(read<ptr<u128>>(%[[VALUE0]]))) [c="T"] [c="T"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u128 [synthetic] = add<u128, overflow=wrap>(read<u128>(%[[VALUE1]]) [c="T"], shl<u128, overflow=wrap, amount_out_of_range=ub>(reinterpret<u128, reason=explicit, fits=unknown>(widen<i128, reason=explicit>(const<i32>(1))) [c="T"], add<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(mul<i32, overflow=ub>(const<i32>(16), const<i32>(8)), const<i32>(2)), const<i32>(1))) [c="T"]) [c="T"] [c="T"];
-// DEFAULT-NEXT:         write<u128>(deref(read<ptr<u128>>(%[[VALUE0]])), read<u128>(%[[VALUE2]]) [c="T"]) [c="T"] [c="T"];
+// DEFAULT-NEXT:         update<u128, result=new>(deref(read<ptr<u128>>(%[[VALUE_x]])), add<u128, overflow=wrap>(old<u128> [c="T"], shl<u128, overflow=wrap, amount_out_of_range=ub>(reinterpret<u128, reason=explicit, fits=unknown>(widen<i128, reason=explicit>(const<i32>(1))) [c="T"], add<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(mul<i32, overflow=ub>(const<i32>(16), const<i32>(8)), const<i32>(2)), const<i32>(1))) [c="T"]) [c="T"]) [c="T"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
@@ -63,10 +60,8 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE_n:[0-9]+]] n: u128 [storage=automatic] [c="T"];
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<u128>) -> void>(%[[VALUE_foo]], addr_of<ptr<u128>>(%[[VALUE_b]]) [c="T *"]);
 // DEFAULT-NEXT:         write<u128>(%[[VALUE_n]], read<u128>(%[[VALUE_b]]) [c="T"]) [c="T"];
-// DEFAULT-NEXT:         while %[[VALUE3:[0-9]+]] ge<u128>(read<u128>(%[[VALUE_n]]) [c="T"], read<u128>(%[[VALUE_a]]) [c="T"])
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_n]]) [c="T"] [c="T"];
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: u128 [synthetic] = sub<u128, overflow=wrap>(read<u128>(%[[VALUE4]]) [c="T"], read<u128>(%[[VALUE_a]]) [c="T"]) [c="T"] [c="T"];
-// DEFAULT-NEXT:             write<u128>(%[[VALUE_n]], read<u128>(%[[VALUE5]]) [c="T"]) [c="T"] [c="T"];
+// DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ge<u128>(read<u128>(%[[VALUE_n]]) [c="T"], read<u128>(%[[VALUE_a]]) [c="T"])
+// DEFAULT-NEXT:             update<u128, result=new>(%[[VALUE_n]], sub<u128, overflow=wrap>(old<u128> [c="T"], read<u128>(%[[VALUE_a]]) [c="T"]) [c="T"]) [c="T"];
 // DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=unknown>(shr<u128, amount_out_of_range=ub, fill=zero_extend>(read<u128>(%[[VALUE_n]]) [c="T"], div<i32, by_zero=ub, min_by_neg_one=ub>(mul<i32, overflow=ub>(const<i32>(16), const<i32>(8)), const<i32>(2))) [c="T"])), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

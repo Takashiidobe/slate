@@ -63,12 +63,8 @@ int main(void) {
 // DEFAULT-NEXT:                 let %[[VALUE_z:[0-9]+]] z: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0)));
 // DEFAULT-NEXT:                 do %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_z]]);
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = sub<u64, overflow=wrap>(read<u64>(%[[VALUE2]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(16384))));
-// DEFAULT-NEXT:                         write<u64>(%[[VALUE_z]], read<u64>(%[[VALUE3]]));
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                         update<u64, result=new>(%[[VALUE_z]], sub<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(16384)))));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         if gt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(262144))
 // DEFAULT-NEXT:                             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     }
@@ -79,14 +75,10 @@ int main(void) {
 // DEFAULT-NEXT:             if eq<u64>(size_of<u64, u32>(4) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(4))) [c="__size_t"]) [folded=true]
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE_z_2:[0-9]+]] z: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0));
-// DEFAULT-NEXT:                     do %[[VALUE6:[0-9]+]]
+// DEFAULT-NEXT:                     do %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             let %[[VALUE7:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_z_2]]);
-// DEFAULT-NEXT:                             let %[[VALUE8:[0-9]+]]: u32 [synthetic] = sub<u32, overflow=wrap>(read<u32>(%[[VALUE7]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(16384)));
-// DEFAULT-NEXT:                             write<u32>(%[[VALUE_z_2]], read<u32>(%[[VALUE8]]));
-// DEFAULT-NEXT:                             let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                             let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE10]]));
+// DEFAULT-NEXT:                             update<u32, result=new>(%[[VALUE_z_2]], sub<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(16384))));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                             if gt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(262144))
 // DEFAULT-NEXT:                                 call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                         }

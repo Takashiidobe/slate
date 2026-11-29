@@ -57,11 +57,13 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_BM_tab:[0-9]+]] BM_tab: ptr<i32>, %[[VALUE_j:[0-9]+]] j: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_BM_tab_base:[0-9]+]] BM_tab_base: ptr<i32> [storage=automatic];
 // DEFAULT-NEXT:         write<ptr<i32>>(%[[VALUE_BM_tab_base]], read<ptr<i32>>(%[[VALUE_BM_tab]]));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_BM_tab]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE0]]), const<i32>(256));
-// DEFAULT-NEXT:         write<ptr<i32>>(%[[VALUE_BM_tab]], read<ptr<i32>>(%[[VALUE1]]));
-// DEFAULT-NEXT:         while %[[VALUE2:[0-9]+]] ne<ptr<i32>>(read<ptr<i32>>(%[[VALUE_BM_tab_base]]), read<ptr<i32>>(%[[VALUE_BM_tab]]))
+// DEFAULT-NEXT:         update<ptr<i32>, result=new>(%[[VALUE_BM_tab]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(256)));
+// DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<ptr<i32>>(read<ptr<i32>>(%[[VALUE_BM_tab_base]]), read<ptr<i32>>(%[[VALUE_BM_tab]]))
 // DEFAULT-NEXT:             {
+// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_BM_tab]]);
+// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=true, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE1]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_BM_tab]], read<ptr<i32>>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 write<i32>(deref(read<ptr<i32>>(%[[VALUE2]])), read<i32>(%[[VALUE_j]]));
 // DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_BM_tab]]);
 // DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=true, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE3]]), const<i32>(1));
 // DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_BM_tab]], read<ptr<i32>>(%[[VALUE4]]));
@@ -74,10 +76,6 @@ int main() {
 // DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=true, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE7]]), const<i32>(1));
 // DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_BM_tab]], read<ptr<i32>>(%[[VALUE8]]));
 // DEFAULT-NEXT:                 write<i32>(deref(read<ptr<i32>>(%[[VALUE8]])), read<i32>(%[[VALUE_j]]));
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_BM_tab]]);
-// DEFAULT-NEXT:                 let %[[VALUE10:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=true, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_BM_tab]], read<ptr<i32>>(%[[VALUE10]]));
-// DEFAULT-NEXT:                 write<i32>(deref(read<ptr<i32>>(%[[VALUE10]])), read<i32>(%[[VALUE_j]]));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -230,21 +230,13 @@ _Sat _Accum saturating_compound(_Sat _Accum a, int n) {
 // IR-NEXT:         return from_bool<i32, reason=return>(logical_and<bool>(not<bool>(ne<fixed<i32, 15>>(read<fixed<i32, 15>>(%[[VALUE_b_8]]), const<fixed<i32, 15>>(0))), ne<fixed<i32, 15>>(read<fixed<i32, 15>>(%[[VALUE_a_18]]), const<fixed<i32, 15>>(0))));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compound:[0-9]+]] @compound(%[[VALUE_a_19:[0-9]+]] a: fixed<i32, 15>) -> fixed<i32, 15> [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE0:[0-9]+]]: fixed<i32, 15> [synthetic] = read<fixed<i32, 15>>(%[[VALUE_a_19]]);
-// IR-NEXT:         let %[[VALUE1:[0-9]+]]: fixed<i32, 15> [synthetic] = add<fixed<i32, 15>, overflow=ub, rounding=toward_zero>(read<fixed<i32, 15>>(%[[VALUE0]]), int_to_fixed<fixed<i32, 15>, reason=usual_arith, overflow=ub, rounding=toward_zero>(const<i32>(2)));
-// IR-NEXT:         write<fixed<i32, 15>>(%[[VALUE_a_19]], read<fixed<i32, 15>>(%[[VALUE1]]));
-// IR-NEXT:         let %[[VALUE2:[0-9]+]]: fixed<i32, 15> [synthetic] = read<fixed<i32, 15>>(%[[VALUE_a_19]]);
-// IR-NEXT:         let %[[VALUE3:[0-9]+]]: fixed<i32, 15> [synthetic] = mul<fixed<i32, 15>, overflow=ub, rounding=toward_zero>(read<fixed<i32, 15>>(%[[VALUE2]]), read<fixed<i32, 15>>(%[[VALUE_a_19]]));
-// IR-NEXT:         write<fixed<i32, 15>>(%[[VALUE_a_19]], read<fixed<i32, 15>>(%[[VALUE3]]));
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: fixed<i32, 15> [synthetic] = read<fixed<i32, 15>>(%[[VALUE_a_19]]);
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: fixed<i32, 15> [synthetic] = sub<fixed<i32, 15>, overflow=ub, rounding=toward_zero>(read<fixed<i32, 15>>(%[[VALUE4]]), read<fixed<i32, 15>>(%[[VALUE_a_19]]));
-// IR-NEXT:         write<fixed<i32, 15>>(%[[VALUE_a_19]], read<fixed<i32, 15>>(%[[VALUE5]]));
+// IR-NEXT:         update<fixed<i32, 15>, result=new>(%[[VALUE_a_19]], add<fixed<i32, 15>, overflow=ub, rounding=toward_zero>(old<fixed<i32, 15>>, int_to_fixed<fixed<i32, 15>, reason=usual_arith, overflow=ub, rounding=toward_zero>(const<i32>(2))));
+// IR-NEXT:         update<fixed<i32, 15>, result=new>(%[[VALUE_a_19]], mul<fixed<i32, 15>, overflow=ub, rounding=toward_zero>(old<fixed<i32, 15>>, read<fixed<i32, 15>>(%[[VALUE_a_19]])));
+// IR-NEXT:         update<fixed<i32, 15>, result=new>(%[[VALUE_a_19]], sub<fixed<i32, 15>, overflow=ub, rounding=toward_zero>(old<fixed<i32, 15>>, read<fixed<i32, 15>>(%[[VALUE_a_19]])));
 // IR-NEXT:         return read<fixed<i32, 15>>(%[[VALUE_a_19]]);
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_saturating_compound:[0-9]+]] @saturating_compound(%[[VALUE_a_20:[0-9]+]] a: sat_fixed<i32, 15>, %[[VALUE_n_5:[0-9]+]] n: i32) -> sat_fixed<i32, 15> [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: sat_fixed<i32, 15> [synthetic] = read<sat_fixed<i32, 15>>(%[[VALUE_a_20]]);
-// IR-NEXT:         let %[[VALUE7:[0-9]+]]: sat_fixed<i32, 15> [synthetic] = div<sat_fixed<i32, 15>, overflow=saturate, rounding=toward_zero, by_zero=ub>(read<sat_fixed<i32, 15>>(%[[VALUE6]]), int_to_fixed<sat_fixed<i32, 15>, reason=usual_arith, overflow=saturate, rounding=toward_zero>(read<i32>(%[[VALUE_n_5]])));
-// IR-NEXT:         write<sat_fixed<i32, 15>>(%[[VALUE_a_20]], read<sat_fixed<i32, 15>>(%[[VALUE7]]));
+// IR-NEXT:         update<sat_fixed<i32, 15>, result=new>(%[[VALUE_a_20]], div<sat_fixed<i32, 15>, overflow=saturate, rounding=toward_zero, by_zero=ub>(old<sat_fixed<i32, 15>>, int_to_fixed<sat_fixed<i32, 15>, reason=usual_arith, overflow=saturate, rounding=toward_zero>(read<i32>(%[[VALUE_n_5]]))));
 // IR-NEXT:         return read<sat_fixed<i32, 15>>(%[[VALUE_a_20]]);
 // IR-NEXT:     }
 // IR-NEXT: }

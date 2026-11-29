@@ -229,9 +229,8 @@ int main(void) {
 // CHECK-NEXT:     __slate_capture_1: *mut point,
 // CHECK-NEXT:     __slate_capture_2: *mut *mut i32,
 // CHECK-NEXT: ) {
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i32 = unsafe { (*__slate_capture_0).as_mut_ptr().add(3) };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_1]] += (*__slate_capture_1).x;
+// CHECK-NEXT:         (*__slate_capture_0)[3] += (*__slate_capture_1).x;
 // CHECK-NEXT:         (*__slate_capture_1).y *= 2;
 // CHECK-NEXT:         *__slate_capture_2 = (*__slate_capture_2).add(1);
 // CHECK-NEXT:         *(*__slate_capture_2) += 100;
@@ -239,10 +238,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum_vla(mut n: i32) -> i32 {
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: u64 = n as u64;
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u64 = n as u64;
 // CHECK-NEXT:     let mut data: Vec<i32> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<i32> = Vec::with_capacity([[V_2]] as usize);
-// CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_2]] as usize) };
+// CHECK-NEXT:         let mut __slate_vla: Vec<i32> = Vec::with_capacity([[V_1]] as usize);
+// CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_1]] as usize) };
 // CHECK-NEXT:         __slate_vla
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: i32 = 0;
@@ -372,8 +371,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", counter(1i32));
 // CHECK-NEXT:     println!("{}", grandparent(1i32));
-// CHECK-NEXT:     let [[V_2]]: i32 = parity(5i32);
-// CHECK-NEXT:     println!("{} {}", parity(4i32), [[V_2]]);
+// CHECK-NEXT:     let [[V_1]]: i32 = parity(5i32);
+// CHECK-NEXT:     println!("{} {}", parity(4i32), [[V_1]]);
 // CHECK-NEXT:     println!("{}", aggregates());
 // CHECK-NEXT:     println!("{}", sum_vla(5i32));
 // CHECK-NEXT:     println!("{}", with_goto(4i32));

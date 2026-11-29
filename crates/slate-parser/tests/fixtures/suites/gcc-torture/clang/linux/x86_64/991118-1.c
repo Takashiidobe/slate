@@ -117,27 +117,19 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_sub:[0-9]+]] @sub(%[[VALUE_tmp_2:[0-9]+]] tmp: @type[[TYPE_tmp]]) -> @type[[TYPE_tmp]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(bitfield1<unit=0, bytes=0..8, bits=12..64>(%[[VALUE_tmp_2]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic] = xor<i64>(read<i64>(%[[VALUE1]]), const<i64>(2381903268435576));
-// DEFAULT-NEXT:         write<i64>(bitfield1<unit=0, bytes=0..8, bits=12..64>(%[[VALUE_tmp_2]]), read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i64, result=new>(bitfield1<unit=0, bytes=0..8, bits=12..64>(%[[VALUE_tmp_2]]), xor<i64>(old<i64>, const<i64>(2381903268435576)));
 // DEFAULT-NEXT:         return copy<@type[[TYPE_tmp]], reason=return>(read<@type[[TYPE_tmp]]>(%[[VALUE_tmp_2]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_sub2:[0-9]+]] @sub2(%[[VALUE_tmp2_2:[0-9]+]] tmp2: @type[[TYPE_tmp2]]) -> @type[[TYPE_tmp2]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i64 [synthetic] = read<i64>(bitfield0<unit=0, bytes=0..8, bits=0..52>(%[[VALUE_tmp2_2]]));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic] = xor<i64>(read<i64>(%[[VALUE3]]), const<i64>(2381903268435576));
-// DEFAULT-NEXT:         write<i64>(bitfield0<unit=0, bytes=0..8, bits=0..52>(%[[VALUE_tmp2_2]]), read<i64>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<i64, result=new>(bitfield0<unit=0, bytes=0..8, bits=0..52>(%[[VALUE_tmp2_2]]), xor<i64>(old<i64>, const<i64>(2381903268435576)));
 // DEFAULT-NEXT:         return copy<@type[[TYPE_tmp2]], reason=return>(read<@type[[TYPE_tmp2]]>(%[[VALUE_tmp2_2]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_sub3:[0-9]+]] @sub3(%[[VALUE_tmp3_2:[0-9]+]] tmp3: @type[[TYPE_tmp3]]) -> @type[[TYPE_tmp3]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i64 [synthetic] = read<i64>(bitfield1<unit=0, bytes=0..8, bits=11..64>(%[[VALUE_tmp3_2]]));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i64 [synthetic] = xor<i64>(read<i64>(%[[VALUE5]]), const<i64>(6885502895806072));
-// DEFAULT-NEXT:         write<i64>(bitfield1<unit=0, bytes=0..8, bits=11..64>(%[[VALUE_tmp3_2]]), read<i64>(%[[VALUE6]]));
+// DEFAULT-NEXT:         update<i64, result=new>(bitfield1<unit=0, bytes=0..8, bits=11..64>(%[[VALUE_tmp3_2]]), xor<i64>(old<i64>, const<i64>(6885502895806072)));
 // DEFAULT-NEXT:         return copy<@type[[TYPE_tmp3]], reason=return>(read<@type[[TYPE_tmp3]]>(%[[VALUE_tmp3_2]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_sub4:[0-9]+]] @sub4(%[[VALUE_tmp4_2:[0-9]+]] tmp4: @type[[TYPE_tmp4]]) -> @type[[TYPE_tmp4]] [linkage=external] [abi=sysv64(native_c) -> native_c] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i64 [synthetic] = read<i64>(bitfield0<unit=0, bytes=0..8, bits=0..53>(%[[VALUE_tmp4_2]]));
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i64 [synthetic] = xor<i64>(read<i64>(%[[VALUE7]]), const<i64>(6885502895806072));
-// DEFAULT-NEXT:         write<i64>(bitfield0<unit=0, bytes=0..8, bits=0..53>(%[[VALUE_tmp4_2]]), read<i64>(%[[VALUE8]]));
+// DEFAULT-NEXT:         update<i64, result=new>(bitfield0<unit=0, bytes=0..8, bits=0..53>(%[[VALUE_tmp4_2]]), xor<i64>(old<i64>, const<i64>(6885502895806072)));
 // DEFAULT-NEXT:         return copy<@type[[TYPE_tmp4]], reason=return>(read<@type[[TYPE_tmp4]]>(%[[VALUE_tmp4_2]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

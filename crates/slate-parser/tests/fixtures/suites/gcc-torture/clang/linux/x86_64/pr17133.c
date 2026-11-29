@@ -58,9 +58,7 @@ int main() {
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<ptr<void>>(%[[VALUE_res]], int_to_ptr<ptr<void>, reason=explicit>(and<u32>(ptr_to_int<u32, reason=explicit>(ptr_offset<ptr<void>, subtract=false, element=void, overflow=ub>(read<ptr<void>>(%[[VALUE_bar]]), read<i32>(%[[VALUE_foo]]))), reinterpret<u32, reason=usual_arith, fits=unknown>(not<i32>(const<i32>(1))))));
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_foo]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(2));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_foo]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_foo]], add<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:                 if lt<u32>(reinterpret<u32, reason=usual_arith, fits=unknown>(read<i32>(%[[VALUE_foo]])), read<u32>(%[[VALUE_baz]]))
 // DEFAULT-NEXT:                     return read<ptr<void>>(%[[VALUE_res]]);
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_foo]], const<i32>(0));

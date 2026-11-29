@@ -143,7 +143,7 @@ int main(void) {
 // CHECK-NEXT:     scale(unsafe { core::ptr::addr_of_mut!((*local.link).weight) }, 8.0f64);
 // CHECK-NEXT:     let slot: *mut i32 = pick(core::ptr::addr_of_mut!(local), 3i32);
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *slot *= 2;
+// CHECK-NEXT:         *slot = *slot * 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = pick(core::ptr::addr_of_mut!(local), 0i32);
 // CHECK-NEXT:     unsafe {

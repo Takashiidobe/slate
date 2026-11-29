@@ -71,7 +71,13 @@ fn select_fixture(source: &Path) -> Result<(), String> {
         .map_err(|e| format!("write output: {e}"))?;
     std::fs::write(dir.join(format!("{stem}.runtime-ok")), b"")
         .map_err(|e| format!("write marker: {e}"))?;
-    filecheck::check_generated_rust(&text, &checked, TRIPLE, &dir.join("filecheck").join(&stem))
+    filecheck::check_generated_rust(
+        source,
+        &text,
+        &checked,
+        TRIPLE,
+        &dir.join("filecheck").join(&stem),
+    )
 }
 
 #[test]

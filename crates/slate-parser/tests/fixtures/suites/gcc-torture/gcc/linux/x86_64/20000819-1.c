@@ -52,17 +52,13 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE_p:[0-9]+]] p: ptr<i32> [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_top:[0-9]+]] top: ptr<i32> [storage=automatic];
 // DEFAULT-NEXT:         write<ptr<i32>>(%[[VALUE_top]], read<ptr<i32>>(%[[VALUE_sp]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_sp]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=true, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE1]]), read<i32>(%[[VALUE_cnt]]));
-// DEFAULT-NEXT:         write<ptr<i32>>(%[[VALUE_sp]], read<ptr<i32>>(%[[VALUE2]]));
-// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:         update<ptr<i32>, result=new>(%[[VALUE_sp]], ptr_offset<ptr<i32>, subtract=true, element=i32, overflow=ub>(old<ptr<i32>>, read<i32>(%[[VALUE_cnt]])));
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_p]], read<ptr<i32>>(%[[VALUE_sp]]));
 // DEFAULT-NEXT:             condition: le<ptr<i32>>(read<ptr<i32>>(%[[VALUE_p]]), read<ptr<i32>>(%[[VALUE_top]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_p]], read<ptr<i32>>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<ptr<i32>, result=new>(%[[VALUE_p]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

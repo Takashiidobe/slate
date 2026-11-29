@@ -69,18 +69,14 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(256))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 if logical_and<bool>(ge<i32>(read<i32>(%[[VALUE_i]]), const<i32>(128)), lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(256)))
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         call<void, signature=fn(i8) -> void>(%[[VALUE_dummy]], read<i8, volatile>(deref(ptr_offset<ptr<volatile i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<volatile i8>, length=Some(3)>(deref(ptr_offset<ptr<volatile array<i8, 3>>, subtract=false, element=array<i8, 3>, overflow=ub>(array_decay<ptr<volatile array<i8, 3>>, length=Some(256)>(%[[VALUE_s]]), sub<i32, overflow=ub>(read<i32>(%[[VALUE_i]]), const<i32>(128))))), const<i32>(0)))));
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_j]]);
 // DEFAULT-NEXT:     }

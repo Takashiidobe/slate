@@ -145,9 +145,7 @@ void bar_2(int *interp, Pcc_cell *c) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(100))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -155,17 +153,11 @@ void bar_2(int *interp, Pcc_cell *c) {
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar_1:[0-9]+]] @bar_1(%[[VALUE_interp_4:[0-9]+]] interp: ptr<i32>, %[[VALUE_c_3:[0-9]+]] c: ptr<@type[[TYPE_Pcc_cell]]> [c="Pcc_cell *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(int *, Pcc_cell *)"] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_Pcc_cell]]> [synthetic] = read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_3]]) [c="Pcc_cell *"] [c="Pcc_cell *"];
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic] = read<i64>(field1(deref(read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE3]]))));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE4]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(field1(deref(read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE3]]))), read<i64>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<i64, result=new>(field1(deref(read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_3]]))), add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<i32>, ptr<@type[[TYPE_Pcc_cell]]>) -> void>(%[[VALUE_mark_cell]], read<ptr<i32>>(%[[VALUE_interp_4]]), read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_3]]) [c="Pcc_cell *"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar_2:[0-9]+]] @bar_2(%[[VALUE_interp_5:[0-9]+]] interp: ptr<i32>, %[[VALUE_c_4:[0-9]+]] c: ptr<@type[[TYPE_Pcc_cell]]> [c="Pcc_cell *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(int *, Pcc_cell *)"] {
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: ptr<@type[[TYPE_Pcc_cell]]> [synthetic] = read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_4]]) [c="Pcc_cell *"] [c="Pcc_cell *"];
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i64 [synthetic] = read<i64>(field1(deref(read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE6]]))));
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE7]]), widen<i64, reason=usual_arith>(const<i32>(2)));
-// DEFAULT-NEXT:         write<i64>(field1(deref(read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE6]]))), read<i64>(%[[VALUE8]]));
+// DEFAULT-NEXT:         update<i64, result=new>(field1(deref(read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_4]]))), add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(2))));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<i32>, ptr<@type[[TYPE_Pcc_cell]]>) -> void>(%[[VALUE_mark_cell]], read<ptr<i32>>(%[[VALUE_interp_5]]), read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_4]]) [c="Pcc_cell *"]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

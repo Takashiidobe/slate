@@ -52,19 +52,17 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(6))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<f64> [synthetic] = read<ptr<f64>>(%[[VALUE_d]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<f64> [synthetic] = ptr_offset<ptr<f64>, subtract=false, element=f64, overflow=ub>(read<ptr<f64>>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<f64>>(%[[VALUE_d]], read<ptr<f64>>(%[[VALUE4]]));
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<complex<f64>> [synthetic] = read<ptr<complex<f64>>>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<complex<f64>> [synthetic] = ptr_offset<ptr<complex<f64>>, subtract=false, element=complex<f64>, overflow=ub>(read<ptr<complex<f64>>>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<complex<f64>>>(%[[VALUE_c]], read<ptr<complex<f64>>>(%[[VALUE6]]));
-// DEFAULT-NEXT:                 write<complex<f64>>(deref(read<ptr<complex<f64>>>(%[[VALUE5]])), mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<f64>(deref(read<ptr<f64>>(%[[VALUE3]]))), read<complex<f64>>(%[[VALUE_s]])));
+// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: ptr<f64> [synthetic] = read<ptr<f64>>(%[[VALUE_d]]);
+// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<f64> [synthetic] = ptr_offset<ptr<f64>, subtract=false, element=f64, overflow=ub>(read<ptr<f64>>(%[[VALUE1]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<ptr<f64>>(%[[VALUE_d]], read<ptr<f64>>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<complex<f64>> [synthetic] = read<ptr<complex<f64>>>(%[[VALUE_c]]);
+// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<complex<f64>> [synthetic] = ptr_offset<ptr<complex<f64>>, subtract=false, element=complex<f64>, overflow=ub>(read<ptr<complex<f64>>>(%[[VALUE3]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<ptr<complex<f64>>>(%[[VALUE_c]], read<ptr<complex<f64>>>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 write<complex<f64>>(deref(read<ptr<complex<f64>>>(%[[VALUE3]])), mul<complex<f64>, complex=true, rounding=nearest_even, exceptions=observable, range=full>(read<f64>(deref(read<ptr<f64>>(%[[VALUE1]]))), read<complex<f64>>(%[[VALUE_s]])));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<ptr<complex<f64>>>(read<ptr<complex<f64>>>(%[[VALUE_c]]), ptr_offset<ptr<complex<f64>>, subtract=false, element=complex<f64>, overflow=ub>(array_decay<ptr<complex<f64>>, length=Some(12)>(%[[VALUE_a]]), const<i32>(6))), ne<ptr<f64>>(read<ptr<f64>>(%[[VALUE_d]]), ptr_offset<ptr<f64>, subtract=false, element=f64, overflow=ub>(array_decay<ptr<f64>, length=Some(12)>(%[[VALUE_b]]), const<i32>(6))))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

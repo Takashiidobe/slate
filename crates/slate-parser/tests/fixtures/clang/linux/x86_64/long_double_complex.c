@@ -221,21 +221,13 @@ int main(void) {
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i8>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>) -> void>(%[[VALUE_print_lc]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str_5]])), div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE_a_2]]), read<complex<f80>>(%[[VALUE_b_2]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i8>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>) -> void>(%[[VALUE_print_lc]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str_6]])), neg<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE_a_2]])));
 // DEFAULT-NEXT:         let %[[VALUE_c_2:[0-9]+]] c: complex<f80> [storage=automatic] = read<complex<f80>>(%[[VALUE_a_2]]);
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_c_2]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: complex<f80> [synthetic] = add<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE0]]), read<complex<f80>>(%[[VALUE_b_2]]));
-// DEFAULT-NEXT:         write<complex<f80>>(%[[VALUE_c_2]], read<complex<f80>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<complex<f80>, result=new>(%[[VALUE_c_2]], add<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_2]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i8>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>) -> void>(%[[VALUE_print_lc]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(11)>(%[[VALUE_str_7]])), read<complex<f80>>(%[[VALUE_c_2]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_c_2]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: complex<f80> [synthetic] = sub<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE2]]), read<complex<f80>>(%[[VALUE_b_2]]));
-// DEFAULT-NEXT:         write<complex<f80>>(%[[VALUE_c_2]], read<complex<f80>>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<complex<f80>, result=new>(%[[VALUE_c_2]], sub<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_2]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i8>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>) -> void>(%[[VALUE_print_lc]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(11)>(%[[VALUE_str_8]])), read<complex<f80>>(%[[VALUE_c_2]]));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_c_2]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: complex<f80> [synthetic] = mul<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE4]]), read<complex<f80>>(%[[VALUE_b_2]]));
-// DEFAULT-NEXT:         write<complex<f80>>(%[[VALUE_c_2]], read<complex<f80>>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<complex<f80>, result=new>(%[[VALUE_c_2]], mul<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_2]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i8>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>) -> void>(%[[VALUE_print_lc]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(11)>(%[[VALUE_str_9]])), read<complex<f80>>(%[[VALUE_c_2]]));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: complex<f80> [synthetic] = read<complex<f80>>(%[[VALUE_c_2]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: complex<f80> [synthetic] = div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(read<complex<f80>>(%[[VALUE6]]), read<complex<f80>>(%[[VALUE_b_2]]));
-// DEFAULT-NEXT:         write<complex<f80>>(%[[VALUE_c_2]], read<complex<f80>>(%[[VALUE7]]));
+// DEFAULT-NEXT:         update<complex<f80>, result=new>(%[[VALUE_c_2]], div<complex<f80>, complex=true, rounding=nearest_even, exceptions=ignore, range=full>(old<complex<f80>>, read<complex<f80>>(%[[VALUE_b_2]])));
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<const i8>, complex<f80>) -> void, abi=sysv64(scalar, byval<align=16>) -> void>(%[[VALUE_print_lc]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(11)>(%[[VALUE_str_10]])), read<complex<f80>>(%[[VALUE_c_2]]));
 // DEFAULT-NEXT:         if not<bool>(eq<complex<f80>, exceptions=ignore>(read<complex<f80>>(%[[VALUE_a_2]]), read<complex<f80>>(%[[VALUE_a_2]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

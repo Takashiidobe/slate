@@ -56,10 +56,9 @@ int main(void) {
 // CHECK-NEXT:     let mut k: u32 = 0;
 // CHECK-NEXT:     k = 0;
 // CHECK-NEXT:     while (k as i32) < len {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: *mut u8 = unsafe { blk.add(k as usize) };
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *[[V_0]] = ((*[[V_0]] as i32) ^ ((k.wrapping_mul(7).wrapping_add(1) as u8) as i32))
-// CHECK-NEXT:                 as u8;
+// CHECK-NEXT:             *blk.add(k as usize) = ((*blk.add(k as usize) as i32)
+// CHECK-NEXT:                 ^ ((k.wrapping_mul(7).wrapping_add(1) as u8) as i32)) as u8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         k = k.wrapping_add(1);
 // CHECK-NEXT:     }
@@ -81,10 +80,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *s.offset((i as i32) as isize) = *s.offset((j as i32) as isize);
 // CHECK-NEXT:             *s.offset((j as i32) as isize) = tmp;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: *mut u8 = unsafe { blk.add(k as usize) };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *[[V_0]] = ((*[[V_0]] as i32)
+// CHECK-NEXT:             *blk.add(k as usize) = ((*blk.add(k as usize) as i32)
 // CHECK-NEXT:                 ^ (*s
 // CHECK-NEXT:                     .offset(
 // CHECK-NEXT:                         ((*s.offset((i as i32) as isize) as i32)

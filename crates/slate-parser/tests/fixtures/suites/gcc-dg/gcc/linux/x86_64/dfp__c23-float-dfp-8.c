@@ -85,39 +85,27 @@ main (void)
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE3:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         call<i32, signature=fn(i32) -> i32>(%[[VALUE_feclearexcept]], or<i32>(or<i32>(or<i32>(or<i32>(const<i32>(32), const<i32>(4)), const<i32>(16)), const<i32>(8)), const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: d32 [synthetic] = read<d32, volatile>(%[[VALUE_d32]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: d32 [synthetic] = add<d32, rounding=nearest_even, exceptions=observable, contract=off>(read<d32>(%[[VALUE4]]), read<d32, volatile>(%[[VALUE_d32]]));
-// DEFAULT-NEXT:         write<d32, volatile>(%[[VALUE_d32]], read<d32>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<d32, result=new, volatile>(%[[VALUE_d32]], add<d32, rounding=nearest_even, exceptions=observable, contract=off>(old<d32>, read<d32, volatile>(%[[VALUE_d32]])));
 // DEFAULT-NEXT:         if not<bool>(ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<i32, signature=fn(i32) -> i32>(%[[VALUE_feclearexcept]], or<i32>(or<i32>(or<i32>(or<i32>(const<i32>(32), const<i32>(4)), const<i32>(16)), const<i32>(8)), const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: d32 [synthetic] = read<d32, volatile>(%[[VALUE_d32]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: d32 [synthetic] = add<d32, rounding=nearest_even, exceptions=observable, contract=off>(read<d32>(%[[VALUE6]]), read<d32, volatile>(%[[VALUE_d32]]));
-// DEFAULT-NEXT:         write<d32, volatile>(%[[VALUE_d32]], read<d32>(%[[VALUE7]]));
+// DEFAULT-NEXT:         update<d32, result=new, volatile>(%[[VALUE_d32]], add<d32, rounding=nearest_even, exceptions=observable, contract=off>(old<d32>, read<d32, volatile>(%[[VALUE_d32]])));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<i32, signature=fn(i32) -> i32>(%[[VALUE_feclearexcept]], or<i32>(or<i32>(or<i32>(or<i32>(const<i32>(32), const<i32>(4)), const<i32>(16)), const<i32>(8)), const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: d64 [synthetic] = read<d64, volatile>(%[[VALUE_d64]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: d64 [synthetic] = add<d64, rounding=nearest_even, exceptions=observable, contract=off>(read<d64>(%[[VALUE8]]), read<d64, volatile>(%[[VALUE_d64]]));
-// DEFAULT-NEXT:         write<d64, volatile>(%[[VALUE_d64]], read<d64>(%[[VALUE9]]));
+// DEFAULT-NEXT:         update<d64, result=new, volatile>(%[[VALUE_d64]], add<d64, rounding=nearest_even, exceptions=observable, contract=off>(old<d64>, read<d64, volatile>(%[[VALUE_d64]])));
 // DEFAULT-NEXT:         if not<bool>(ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<i32, signature=fn(i32) -> i32>(%[[VALUE_feclearexcept]], or<i32>(or<i32>(or<i32>(or<i32>(const<i32>(32), const<i32>(4)), const<i32>(16)), const<i32>(8)), const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: d64 [synthetic] = read<d64, volatile>(%[[VALUE_d64]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: d64 [synthetic] = add<d64, rounding=nearest_even, exceptions=observable, contract=off>(read<d64>(%[[VALUE10]]), read<d64, volatile>(%[[VALUE_d64]]));
-// DEFAULT-NEXT:         write<d64, volatile>(%[[VALUE_d64]], read<d64>(%[[VALUE11]]));
+// DEFAULT-NEXT:         update<d64, result=new, volatile>(%[[VALUE_d64]], add<d64, rounding=nearest_even, exceptions=observable, contract=off>(old<d64>, read<d64, volatile>(%[[VALUE_d64]])));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<i32, signature=fn(i32) -> i32>(%[[VALUE_feclearexcept]], or<i32>(or<i32>(or<i32>(or<i32>(const<i32>(32), const<i32>(4)), const<i32>(16)), const<i32>(8)), const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: d128 [synthetic] = read<d128, volatile>(%[[VALUE_d128]]);
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: d128 [synthetic] = add<d128, rounding=nearest_even, exceptions=observable, contract=off>(read<d128>(%[[VALUE12]]), read<d128, volatile>(%[[VALUE_d128]]));
-// DEFAULT-NEXT:         write<d128, volatile>(%[[VALUE_d128]], read<d128>(%[[VALUE13]]));
+// DEFAULT-NEXT:         update<d128, result=new, volatile>(%[[VALUE_d128]], add<d128, rounding=nearest_even, exceptions=observable, contract=off>(old<d128>, read<d128, volatile>(%[[VALUE_d128]])));
 // DEFAULT-NEXT:         if not<bool>(ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<i32, signature=fn(i32) -> i32>(%[[VALUE_feclearexcept]], or<i32>(or<i32>(or<i32>(or<i32>(const<i32>(32), const<i32>(4)), const<i32>(16)), const<i32>(8)), const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: d128 [synthetic] = read<d128, volatile>(%[[VALUE_d128]]);
-// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: d128 [synthetic] = add<d128, rounding=nearest_even, exceptions=observable, contract=off>(read<d128>(%[[VALUE14]]), read<d128, volatile>(%[[VALUE_d128]]));
-// DEFAULT-NEXT:         write<d128, volatile>(%[[VALUE_d128]], read<d128>(%[[VALUE15]]));
+// DEFAULT-NEXT:         update<d128, result=new, volatile>(%[[VALUE_d128]], add<d128, rounding=nearest_even, exceptions=observable, contract=off>(old<d128>, read<d128, volatile>(%[[VALUE_d128]])));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

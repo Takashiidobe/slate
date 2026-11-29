@@ -60,11 +60,8 @@ int tagged(struct T **item, const char *name) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn tagged(item: &*mut T, name: &core::ffi::CStr) -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = unsafe {
-// CHECK-NEXT:         (core::ptr::addr_of_mut!(table.0) as *mut i32).add(0)
-// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_0]] += 1;
+// CHECK-NEXT:         table.0[0] += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (unsafe { (*(*item)).value + table.0[0] }) + ((name.count_bytes() as u64) as i32)
 // CHECK-NEXT: }

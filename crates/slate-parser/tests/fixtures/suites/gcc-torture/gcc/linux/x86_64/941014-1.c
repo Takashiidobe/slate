@@ -51,9 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_addr1:[0-9]+]] addr1: u64 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_addr2:[0-9]+]] addr2: u64 [storage=automatic];
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_addr1]], ptr_to_int<u64, reason=explicit>(addr_of<ptr<fn(i32, i32) -> i32>>(%[[VALUE_f]])));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_addr1]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE1]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(5))));
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_addr1]], read<u64>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_addr1]], add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(5)))));
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_addr2]], add<u64, overflow=wrap>(reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(5))), ptr_to_int<u64, reason=explicit>(addr_of<ptr<fn(i32, i32) -> i32>>(%[[VALUE_f]]))));
 // DEFAULT-NEXT:         if ne<u64>(read<u64>(%[[VALUE_addr1]]), read<u64>(%[[VALUE_addr2]]))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

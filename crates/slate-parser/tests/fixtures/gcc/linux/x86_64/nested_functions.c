@@ -83,12 +83,8 @@ int shadowed(int x) {
 // IR-NEXT:     fn %[[VALUE_outer:[0-9]+]] @outer(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_acc:[0-9]+]] acc: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:         nested_fn %[[VALUE_inner_2:[0-9]+]] @inner(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [captures=%[[VALUE_acc]]: i32] {
-// IR-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_calls]]);
-// IR-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// IR-NEXT:             write<i32>(%[[VALUE_calls]], read<i32>(%[[VALUE1]]));
-// IR-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_acc]]);
-// IR-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE2]]), read<i32>(%[[VALUE_x_2]]));
-// IR-NEXT:             write<i32>(%[[VALUE_acc]], read<i32>(%[[VALUE3]]));
+// IR-NEXT:             update<i32, result=new>(%[[VALUE_calls]], add<i32>(old<i32>, const<i32>(1)));
+// IR-NEXT:             update<i32, result=new>(%[[VALUE_acc]], add<i32>(old<i32>, read<i32>(%[[VALUE_x_2]])));
 // IR-NEXT:             return read<i32>(%[[VALUE_acc]]);
 // IR-NEXT:         }
 // IR-NEXT:         nested_fn %[[VALUE_twice:[0-9]+]] @twice(%[[VALUE_x_3:[0-9]+]] x: i32) -> i32 [captures=%[[VALUE_acc]]: i32] {
@@ -118,23 +114,21 @@ int shadowed(int x) {
 // IR-NEXT:     fn %[[VALUE_mutual:[0-9]+]] @mutual(%[[VALUE_n_3:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_depth:[0-9]+]] depth: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:         nested_fn %[[VALUE_even:[0-9]+]] @even(%[[VALUE_k_2:[0-9]+]] k: i32) -> i32 [captures=%[[VALUE_depth]]: i32] {
-// IR-NEXT:             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_depth]]);
-// IR-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// IR-NEXT:             write<i32>(%[[VALUE_depth]], read<i32>(%[[VALUE5]]));
-// IR-NEXT:             let %[[VALUE6:[0-9]+]]: i32 [synthetic];
+// IR-NEXT:             update<i32, result=new>(%[[VALUE_depth]], add<i32>(old<i32>, const<i32>(1)));
+// IR-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic];
 // IR-NEXT:             if eq<i32>(read<i32>(%[[VALUE_k_2]]), const<i32>(0))
-// IR-NEXT:                 write<i32>(%[[VALUE6]], const<i32>(1));
+// IR-NEXT:                 write<i32>(%[[VALUE0]], const<i32>(1));
 // IR-NEXT:             else
-// IR-NEXT:                 write<i32>(%[[VALUE6]], call<i32>(%[[VALUE_odd:[0-9]+]], sub<i32>(read<i32>(%[[VALUE_k_2]]), const<i32>(1))));
-// IR-NEXT:             return read<i32>(%[[VALUE6]]);
+// IR-NEXT:                 write<i32>(%[[VALUE0]], call<i32>(%[[VALUE_odd:[0-9]+]], sub<i32>(read<i32>(%[[VALUE_k_2]]), const<i32>(1))));
+// IR-NEXT:             return read<i32>(%[[VALUE0]]);
 // IR-NEXT:         }
 // IR-NEXT:         nested_fn %[[VALUE_odd]] @odd(%[[VALUE_k_3:[0-9]+]] k: i32) -> i32 [captures=%[[VALUE_depth]]: i32] {
-// IR-NEXT:             let %[[VALUE7:[0-9]+]]: i32 [synthetic];
+// IR-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic];
 // IR-NEXT:             if eq<i32>(read<i32>(%[[VALUE_k_3]]), const<i32>(0))
-// IR-NEXT:                 write<i32>(%[[VALUE7]], const<i32>(0));
+// IR-NEXT:                 write<i32>(%[[VALUE1]], const<i32>(0));
 // IR-NEXT:             else
-// IR-NEXT:                 write<i32>(%[[VALUE7]], call<i32>(%[[VALUE_even]], sub<i32>(read<i32>(%[[VALUE_k_3]]), const<i32>(1))));
-// IR-NEXT:             return read<i32>(%[[VALUE7]]);
+// IR-NEXT:                 write<i32>(%[[VALUE1]], call<i32>(%[[VALUE_even]], sub<i32>(read<i32>(%[[VALUE_k_3]]), const<i32>(1))));
+// IR-NEXT:             return read<i32>(%[[VALUE1]]);
 // IR-NEXT:         }
 // IR-NEXT:         return add<i32>(call<i32>(%[[VALUE_even]], read<i32>(%[[VALUE_n_3]])), read<i32>(%[[VALUE_depth]]));
 // IR-NEXT:     }

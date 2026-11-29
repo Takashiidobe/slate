@@ -1,3 +1,5 @@
+use super::evaluation_order::{EvaluationOrder, Operator};
+use super::footprint::{Footprint, Footprints};
 use super::numeric::{ResolveError, conversion, integer_fits};
 use crate::ast::Span;
 use crate::ir::*;
@@ -5,6 +7,10 @@ use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 
 pub(super) fn has_effects(value: &Value) -> bool {
     Hoister::new(0, 0, HashMap::new(), HashSet::new()).effects(value)
+}
+
+pub(super) fn place_has_effects(place: &Place) -> bool {
+    Hoister::new(0, 0, HashMap::new(), HashSet::new()).place_effects(place)
 }
 
 fn is_constant(value: &Value) -> bool {
@@ -43,7 +49,60 @@ fn null_comparison_outcome(condition: &Value) -> Option<bool> {
     }
 }
 
-fn promoted_store(value: Value) -> Value {
+fn volatile_address(place: &Place) -> bool {
+    match &place.kind {
+        PlaceKind::Binding(_) => false,
+        PlaceKind::Deref(value)
+        | PlaceKind::CompoundLiteral {
+            initializer: value, ..
+        }
+        | PlaceKind::Temporary {
+            initializer: value, ..
+        } => !repeatable(value),
+        PlaceKind::ComplexPart { base, .. }
+        | PlaceKind::Field { base, .. }
+        | PlaceKind::Swizzle { base, .. } => volatile_address(base),
+        PlaceKind::Index { base, index } => !repeatable(base) || !repeatable(index),
+        PlaceKind::Lane { base, index } => volatile_address(base) || !repeatable(index),
+    }
+}
+
+fn repeatable(value: &Value) -> bool {
+    match &value.node.value {
+        ValueKind::Constant(_) | ValueKind::LayoutQuery { .. } | ValueKind::Null => true,
+        ValueKind::Read {
+            place,
+            ordering: None,
+        } => !place.access.volatile && !place.access.atomic && !volatile_address(place),
+        ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. } => {
+            !volatile_address(place)
+        }
+        ValueKind::Copy { operand, .. }
+        | ValueKind::Unary { operand, .. }
+        | ValueKind::Convert { operand, .. } => repeatable(operand),
+        ValueKind::Arith { left, right, .. }
+        | ValueKind::PointerOffset {
+            pointer: left,
+            amount: right,
+            ..
+        } => repeatable(left) && repeatable(right),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "any other address is saved in a temporary, which only costs the temporary"
+        )]
+        _ => false,
+    }
+}
+
+fn captures_update(value: &Value) -> bool {
+    matches!(
+        &value.node.value,
+        ValueKind::Capture { value, .. }
+            if matches!(value.node.value, ValueKind::Update { ordering: None, .. })
+    )
+}
+
+fn promoted_assignment(value: Value) -> Value {
     let mut inner = &value;
     while let ValueKind::Convert {
         operand,
@@ -54,7 +113,8 @@ fn promoted_store(value: Value) -> Value {
         inner = operand;
     }
     match inner.node.value {
-        ValueKind::Store { .. } => inner.clone(),
+        ValueKind::Store { .. } | ValueKind::Update { ordering: None, .. } => inner.clone(),
+        _ if captures_update(inner) => inner.clone(),
         _ => value,
     }
 }
@@ -98,9 +158,10 @@ pub(super) struct Hoister {
     pub(super) next_id: u32,
     old: Vec<Value>,
     unsequenced: bool,
-    pub(super) arguments_reversed: bool,
+    pub(super) evaluation_order: EvaluationOrder,
     pub(super) source_ordered_builtins: HashSet<BindingId>,
     pub(super) access: HashMap<BindingId, Access>,
+    pub(super) shared: HashSet<BindingId>,
     effect_free: HashSet<BindingId>,
     inlined: HashMap<BindingId, Value>,
     pub(super) c_nodes: HashMap<crate::ast::NodeId, super::ctype::QualType>,
@@ -121,9 +182,10 @@ impl Hoister {
             next_id,
             old: Vec::new(),
             unsequenced: false,
-            arguments_reversed: false,
+            evaluation_order: EvaluationOrder::default(),
             source_ordered_builtins: HashSet::new(),
             access,
+            shared: HashSet::new(),
             effect_free,
             inlined: HashMap::new(),
             c_nodes: HashMap::new(),
@@ -168,17 +230,76 @@ impl Hoister {
             let mut hoisted = Vec::new();
             let value = self.value(operand, &mut hoisted)?;
             if !hoisted.is_empty() {
-                for earlier in &mut lowered {
-                    if self.effects(earlier) {
-                        let spilled = self.temporary(earlier.clone(), out);
-                        *earlier = spilled;
-                    }
+                let later = self.footprints().of_statements(&hoisted);
+                let pending: Vec<_> = lowered
+                    .iter()
+                    .map(|earlier| self.footprints().of_value(earlier))
+                    .collect();
+                let mut spilled = vec![false; lowered.len()];
+                for index in (0..lowered.len()).rev() {
+                    spilled[index] = self.effects(&lowered[index])
+                        || pending[index].conflicts(&later)
+                        || (index + 1..lowered.len()).any(|after| {
+                            spilled[after] && pending[index].conflicts(&pending[after])
+                        });
                 }
+                self.spill(&mut lowered, &spilled, out);
             }
             out.append(&mut hoisted);
             lowered.push(value);
         }
         Ok(lowered)
+    }
+
+    fn footprints(&self) -> Footprints<'_> {
+        Footprints {
+            shared: &self.shared,
+            effect_free: &self.effect_free,
+        }
+    }
+
+    fn spill(
+        &mut self,
+        operands: &mut [Value],
+        spilled: &[bool],
+        out: &mut Vec<Span<Statement>>,
+    ) {
+        for (operand, spilled) in operands.iter_mut().zip(spilled) {
+            if *spilled {
+                *operand = self.temporary(operand.clone(), out);
+            }
+        }
+    }
+
+    fn evaluated_in(
+        &mut self,
+        operands: Vec<Value>,
+        order: &[usize],
+        out: &mut Vec<Span<Statement>>,
+    ) -> Result<Vec<Value>, ResolveError> {
+        const LOST: ResolveError = ResolveError::Internal("evaluation order lost an operand");
+        let mut slots: Vec<Option<Value>> = operands.into_iter().map(Some).collect();
+        let operands = order
+            .iter()
+            .map(|index| slots.get_mut(*index).and_then(Option::take).ok_or(LOST))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut lowered = self.sequenced(operands, out)?;
+        let footprints: Vec<_> = lowered
+            .iter()
+            .map(|operand| self.footprints().of_value(operand))
+            .collect();
+        let mut spilled = vec![false; lowered.len()];
+        for index in (0..lowered.len()).rev() {
+            spilled[index] = (index + 1..lowered.len()).any(|after| {
+                (spilled[after] || order[after] < order[index])
+                    && footprints[index].conflicts(&footprints[after])
+            });
+        }
+        self.spill(&mut lowered, &spilled, out);
+        for (index, operand) in order.iter().zip(lowered) {
+            *slots.get_mut(*index).ok_or(LOST)? = Some(operand);
+        }
+        slots.into_iter().map(|slot| slot.ok_or(LOST)).collect()
     }
 
     fn sequenced_pair(
@@ -192,6 +313,115 @@ impl Hoister {
             (Some(left), Some(right)) => Ok((left, right)),
             _ => Err(ResolveError::Internal("sequenced pair lost an operand")),
         }
+    }
+
+    fn operator_pair(
+        &mut self,
+        operator: Operator,
+        left: Value,
+        right: Value,
+        out: &mut Vec<Span<Statement>>,
+    ) -> Result<(Value, Value), ResolveError> {
+        if !self
+            .evaluation_order
+            .right_first(operator, &left, &right)
+        {
+            return self.sequenced_pair(left, right, out);
+        }
+        let later = self.footprints().of_value(&right);
+        let left = self.settled_operands(left, &later, out)?;
+        let mut lowered = self
+            .evaluated_in(vec![left, right], &[1, 0], out)?
+            .into_iter();
+        match (lowered.next(), lowered.next()) {
+            (Some(left), Some(right)) => Ok((left, right)),
+            _ => Err(ResolveError::Internal("operator pair lost an operand")),
+        }
+    }
+
+    fn settled_operands(
+        &mut self,
+        value: Value,
+        later: &Footprint,
+        out: &mut Vec<Span<Statement>>,
+    ) -> Result<Value, ResolveError> {
+        let ty = value.ty;
+        let source = value.node.erased();
+        let kind = match value.node.value {
+            ValueKind::Copy { operand, reason } => ValueKind::Copy {
+                operand: Box::new(self.settled_operands(*operand, later, out)?),
+                reason,
+            },
+            ValueKind::Convert {
+                kind,
+                operand,
+                reason,
+                semantics,
+            } => ValueKind::Convert {
+                kind,
+                operand: Box::new(self.settled_operands(*operand, later, out)?),
+                reason,
+                semantics,
+            },
+            ValueKind::Read { place, ordering }
+                if self.footprints().of_address(&place).conflicts(later) =>
+            {
+                ValueKind::Read {
+                    place: self.stable_place(place, out)?,
+                    ordering,
+                }
+            }
+            kind @ ValueKind::Call { .. } => {
+                let call = self.value(
+                    Value {
+                        ty: ty.clone(),
+                        node: source.with_value(kind),
+                    },
+                    out,
+                )?;
+                return Ok(self.settled_arguments(call, later, out));
+            }
+            kind => kind,
+        };
+        Ok(Value {
+            ty,
+            node: source.with_value(kind),
+        })
+    }
+
+    fn settled_arguments(
+        &mut self,
+        mut call: Value,
+        later: &Footprint,
+        out: &mut Vec<Span<Statement>>,
+    ) -> Value {
+        if let ValueKind::Call {
+            callee, arguments, ..
+        } = &mut call.node.value
+        {
+            let mut operands: Vec<&mut Value> = match callee {
+                Callee::Indirect(callee) => vec![callee],
+                Callee::Direct(_) => Vec::new(),
+            };
+            operands.extend(arguments);
+            let footprints: Vec<_> = operands
+                .iter()
+                .map(|operand| self.footprints().of_value(operand))
+                .collect();
+            let mut spilled = vec![false; operands.len()];
+            for index in (0..operands.len()).rev() {
+                spilled[index] = footprints[index].conflicts(later)
+                    || (index + 1..operands.len()).any(|after| {
+                        spilled[after] && footprints[index].conflicts(&footprints[after])
+                    });
+            }
+            for (operand, spilled) in operands.into_iter().zip(spilled) {
+                if spilled {
+                    *operand = self.temporary(operand.clone(), out);
+                }
+            }
+        }
+        call
     }
 
     fn inherit_c_type(&mut self, from: crate::ast::NodeId, to: crate::ast::NodeId) {
@@ -234,7 +464,12 @@ impl Hoister {
         self.discard_value(value, span, out)?;
         if let Some(expansions) = expansions {
             let intact = out.len() == before + 1
-                && matches!(&out[before].value, Statement::Expression(value) if value.node.id == root);
+                && matches!(
+                    &out[before].value,
+                    Statement::Expression(value)
+                        if value.node.id == root
+                            && !matches!(value.node.value, ValueKind::Update { .. })
+                );
             if !intact {
                 self.split_expansions.extend(expansions);
             }
@@ -248,17 +483,87 @@ impl Hoister {
         span: Option<Span<()>>,
         out: &mut Vec<Span<Statement>>,
     ) -> Result<(), ResolveError> {
-        let value = promoted_store(value);
+        let value = promoted_assignment(value);
         let source = value.node.derive(());
-        if let ValueKind::Store {
-            place,
-            value: stored,
-            ordering,
-        } = value.node.value
-        {
-            self.store(source, place, *stored, ordering, false, out)?;
-            return Ok(());
-        }
+        let node = value.node.erased();
+        let ty = value.ty;
+        let value = match value.node.value {
+            ValueKind::Store {
+                place,
+                value: stored,
+                ordering,
+            } => {
+                self.store(source, place, *stored, ordering, false, out)?;
+                return Ok(());
+            }
+            ValueKind::Capture {
+                id,
+                extent,
+                value: update,
+            } if matches!(update.node.value, ValueKind::Update { ordering: None, .. }) => {
+                let update = self.capture_operand(&source, id, *extent, *update, out)?;
+                return self.discard_value(update, span, out);
+            }
+            ValueKind::Update {
+                place,
+                computation,
+                ordering: None,
+                ..
+            } if !self.unsequenced
+                && !self.effects(&computation)
+                && !super::sequencing::assignment(&place, &computation) =>
+            {
+                let place = if self.place_effects(&place) || volatile_address(&place) {
+                    self.stable_place(place, out)?
+                } else {
+                    self.place(place, out)?
+                };
+                let old = source.derive(ValueKind::OldValue);
+                self.inherit_c_type(node.id, old.id);
+                self.old.push(Value {
+                    ty: place.ty.clone(),
+                    node: old,
+                });
+                let computation = self.value(*computation, out);
+                self.old.pop();
+                let update = Value {
+                    ty,
+                    node: node.with_value(ValueKind::Update {
+                        place,
+                        computation: Box::new(computation?),
+                        postfix: false,
+                        ordering: None,
+                    }),
+                };
+                let span = span.unwrap_or(source);
+                out.push(span.with_value(Statement::Expression(update)));
+                return Ok(());
+            }
+            ValueKind::Sequence { left, right } if !self.macro_roots.contains_key(&node.id) => {
+                self.discard(*left, None, out)?;
+                if matches!(right.node.value, ValueKind::Void) || repeatable(&right) {
+                    return Ok(());
+                }
+                return self.discard(*right, span, out);
+            }
+            ValueKind::Conditional {
+                condition,
+                then_value,
+                else_value,
+            } if self.effects(&then_value) || self.effects(&else_value) => {
+                let condition = self.value(*condition, out)?;
+                let discarded = Value {
+                    ty: Type::Void,
+                    node: source.with_value(ValueKind::Void),
+                };
+                self.branch(&discarded, condition, *then_value, *else_value, out)?;
+                return Ok(());
+            }
+            kind => Value {
+                ty,
+                node: node.with_value(kind),
+            },
+        };
         let had_effects = self.effects(&value);
         let value = self.value(value, out)?;
         if !(had_effects && !self.effects(&value)) {
@@ -266,6 +571,45 @@ impl Hoister {
             out.push(span.with_value(Statement::Expression(value)));
         }
         Ok(())
+    }
+
+    fn capture_operand(
+        &mut self,
+        source: &Span<()>,
+        id: BindingId,
+        operand: Value,
+        mut update: Value,
+        out: &mut Vec<Span<Statement>>,
+    ) -> Result<Value, ResolveError> {
+        let effects = self.effects(&operand);
+        let mut captured = effects;
+        if let ValueKind::Update {
+            place,
+            ordering: None,
+            ..
+        } = &mut update.node.value
+            && self
+                .footprints()
+                .of_address(place)
+                .conflicts(&self.footprints().of_value(&operand))
+        {
+            captured |= self.evaluation_order.compound_reads_operand_first();
+            if effects && self.evaluation_order.compound_place_first() {
+                *place = self.stable_place(place.clone(), out)?;
+            }
+        }
+        if !captured {
+            self.inlined.insert(id, operand);
+            return Ok(update);
+        }
+        let operand = self.value(operand, out)?;
+        out.push(source.derive(Statement::Temporary {
+            id,
+            ty: operand.ty.clone(),
+            initializer: Some(operand),
+            unsequenced: false,
+        }));
+        Ok(update)
     }
 
     pub(super) fn place(
@@ -455,7 +799,7 @@ impl Hoister {
                     ordering: None,
                     unsequenced: false,
                 }));
-            } else {
+            } else if !repeatable(&value) {
                 self.discard(value, None, &mut body)?;
             }
             branches.push(body);
@@ -674,11 +1018,10 @@ impl Hoister {
                 return self.value(*right, out);
             }
             ValueKind::Capture { id, extent, value }
-                if matches!(value.node.value, ValueKind::Update { .. })
-                    && !self.effects(&extent) =>
+                if matches!(value.node.value, ValueKind::Update { .. }) =>
             {
-                self.inlined.insert(id, *extent);
-                return self.value(*value, out);
+                let update = self.capture_operand(&source, id, *extent, *value, out)?;
+                return self.value(update, out);
             }
             ValueKind::Capture { id, extent, value } => {
                 let extent = self.value(*extent, out)?;
@@ -739,8 +1082,8 @@ impl Hoister {
                 group.extend(arguments.iter());
                 let conflict = super::sequencing::unsequenced(&group);
                 drop(group);
-                let reversed = self.arguments_reversed
-                    && !matches!(&callee, Callee::Direct(id) if self.source_ordered_builtins.contains(id));
+                let reversed = self.evaluation_order.arguments_reversed()
+                    &&!matches!(&callee, Callee::Direct(id) if self.source_ordered_builtins.contains(id));
                 let (callee, lowered) = self.grouped(conflict, |this| {
                     let mut operands = Vec::with_capacity(arguments.len() + 1);
                     let indirect = match callee {
@@ -752,19 +1095,11 @@ impl Hoister {
                     };
                     let first = operands.len();
                     operands.extend(arguments);
+                    let mut order: Vec<_> = (0..operands.len()).collect();
                     if reversed {
-                        operands[first..].reverse();
+                        order[first..].reverse();
                     }
-                    let mut lowered = this.sequenced(operands, out)?;
-                    if reversed {
-                        let last = lowered.iter().rposition(|value| this.effects(value));
-                        for operand in lowered.iter_mut().take(last.unwrap_or(0)) {
-                            if this.effects(operand) {
-                                *operand = this.temporary(operand.clone(), out);
-                            }
-                        }
-                        lowered[first..].reverse();
-                    }
+                    let mut lowered = this.evaluated_in(operands, &order, out)?;
                     let callee = match indirect {
                         Err(id) => Callee::Direct(id),
                         Ok(()) => Callee::Indirect(Box::new(lowered.remove(0))),
@@ -786,7 +1121,9 @@ impl Hoister {
             } => {
                 let conflict = super::sequencing::unsequenced(&[&left, &right]);
                 let (left, right) =
-                    self.grouped(conflict, |this| this.sequenced_pair(*left, *right, out))?;
+                    self.grouped(conflict, |this| {
+                        this.operator_pair(Operator::Arith(op), *left, *right, out)
+                    })?;
                 ValueKind::Arith {
                     op,
                     left: Box::new(left),
@@ -812,7 +1149,8 @@ impl Hoister {
                 exceptions,
                 reason,
             } => {
-                let (left, right) = self.sequenced_pair(*left, *right, out)?;
+                let (left, right) =
+                    self.operator_pair(Operator::Compare, *left, *right, out)?;
                 ValueKind::Compare {
                     op,
                     left: Box::new(left),
@@ -993,11 +1331,8 @@ impl Hoister {
     ) -> Result<Value, ResolveError> {
         let conflict = super::sequencing::assignment(&place, &value);
         let (value, place, ordering) = self.grouped(conflict, |this| {
-            Ok::<_, ResolveError>((
-                this.value(value, out)?,
-                this.place(place, out)?,
-                this.ordering(ordering, out)?,
-            ))
+            let (value, place) = this.assignment_operands(value, place, out)?;
+            Ok::<_, ResolveError>((value, place, this.ordering(ordering, out)?))
         })?;
         let value = if keep_result && !is_constant(&value) {
             self.temporary(value, out)
@@ -1012,6 +1347,36 @@ impl Hoister {
             unsequenced: conflict || self.unsequenced,
         }));
         Ok(result)
+    }
+
+    fn assignment_operands(
+        &mut self,
+        value: Value,
+        place: Place,
+        out: &mut Vec<Span<Statement>>,
+    ) -> Result<(Value, Place), ResolveError> {
+        let address = self.footprints().of_address(&place);
+        if self.evaluation_order.assigned_after_place(&value)
+            && address.conflicts(&self.footprints().of_value(&value))
+        {
+            let value = self.settled_operands(value, &address, out)?;
+            let place = self.stable_place(place, out)?;
+            return Ok((self.value(value, out)?, place));
+        }
+        let value = self.value(value, out)?;
+        let mut hoisted = Vec::new();
+        let place = self.place(place, &mut hoisted)?;
+        let value = if self
+            .footprints()
+            .of_statements(&hoisted)
+            .conflicts(&self.footprints().of_value(&value))
+        {
+            self.temporary(value, out)
+        } else {
+            value
+        };
+        out.append(&mut hoisted);
+        Ok((value, place))
     }
 
     fn place_effects(&self, place: &Place) -> bool {

@@ -20,8 +20,8 @@ loop:
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     let mut sum: i32 = 0;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         sum += i;
-// CHECK-NEXT:         i += 1;
+// CHECK-NEXT:         sum = sum + i;
+// CHECK-NEXT:         i = i + 1;
 // CHECK-NEXT:         if i >= 5 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }

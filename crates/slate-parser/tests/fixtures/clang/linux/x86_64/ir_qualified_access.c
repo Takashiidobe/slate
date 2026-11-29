@@ -74,9 +74,7 @@ int poll(volatile int *p, struct regs *r, vu *u, int a[restrict volatile 4]) {
 // IR-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_n]]))
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// IR-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
@@ -84,8 +82,8 @@ int poll(volatile int *p, struct regs *r, vu *u, int a[restrict volatile 4]) {
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_bump:[0-9]+]] @bump() -> void [linkage=external] [fallthrough=ret_void] {
 // IR-NEXT:         write<i32, atomic=seq_cst>(%[[VALUE_counter]], const<i32>(1));
-// IR-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = update<i32, result=new, atomic=seq_cst>(%[[VALUE_counter]], add<i32, overflow=ub>(old<i32>, const<i32>(2)));
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = update<i32, result=old, atomic=seq_cst>(%[[VALUE_counter]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// IR-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = update<i32, result=new, atomic=seq_cst>(%[[VALUE_counter]], add<i32, overflow=ub>(old<i32>, const<i32>(2)));
+// IR-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = update<i32, result=old, atomic=seq_cst>(%[[VALUE_counter]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // IR-NEXT:         write<i64, atomic=seq_cst>(%[[VALUE_total]], widen<i64, reason=assign>(read<i32, atomic=seq_cst>(%[[VALUE_counter]])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_poll:[0-9]+]] @poll(%[[VALUE_p:[0-9]+]] p: ptr<volatile i32>, %[[VALUE_r:[0-9]+]] r: ptr<@type[[TYPE_regs]]>, %[[VALUE_u:[0-9]+]] u: ptr<volatile u32> [c="vu *"], %[[VALUE_a:[0-9]+]] a: volatile ptr<i32> [restrict] [array=4]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(volatile int *, struct regs *, vu *, int[4])"] {
@@ -98,10 +96,10 @@ int poll(volatile int *p, struct regs *r, vu *u, int a[restrict volatile 4]) {
 // IR-NEXT:         write<i32, volatile>(deref(ptr_offset<ptr<volatile i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<volatile i32>, length=Some(2)>(%[[VALUE_arr]]), const<i32>(1))), const<i32>(5));
 // IR-NEXT:         let %[[VALUE_q:[0-9]+]] q: ptr<i32> [storage=automatic] [restrict] = addr_of<ptr<i32>>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>, volatile>(%[[VALUE_a]]), const<i32>(0))));
 // IR-NEXT:         let %[[VALUE_x:[0-9]+]] x: i32 [storage=automatic];
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32, volatile>(%[[VALUE_g]]);
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// IR-NEXT:         write<i32, volatile>(%[[VALUE_g]], read<i32>(%[[VALUE6]]));
-// IR-NEXT:         write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE5]]));
+// IR-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32, volatile>(%[[VALUE_g]]);
+// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(1));
+// IR-NEXT:         write<i32, volatile>(%[[VALUE_g]], read<i32>(%[[VALUE4]]));
+// IR-NEXT:         write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
 // IR-NEXT:         return add<i32, overflow=ub>(add<i32, overflow=ub>(add<i32, overflow=ub>(add<i32, overflow=ub>(read<i32, volatile>(deref(read<ptr<volatile i32>>(%[[VALUE_p]]))), read<i32, volatile>(field0(deref(read<ptr<@type[[TYPE_regs]]>>(%[[VALUE_r]]))))), read<i32, volatile>(deref(ptr_offset<ptr<volatile i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<volatile i32>, length=Some(2)>(%[[VALUE_arr]]), const<i32>(0))))), read<i32>(deref(read<ptr<i32>>(%[[VALUE_q]])))), read<i32>(%[[VALUE_x]]));
 // IR-NEXT:     }
 // IR-NEXT: }

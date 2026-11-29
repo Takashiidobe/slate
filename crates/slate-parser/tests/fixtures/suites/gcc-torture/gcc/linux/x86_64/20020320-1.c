@@ -65,9 +65,7 @@ foo (void)
 // DEFAULT-NEXT:             yield ne<ptr<fn() -> void>>(read<ptr<fn() -> void>>(%[[VALUE3]]) [c="T"], null<ptr<fn() -> void>>);
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<ptr<fn() -> void>> [synthetic] = read<ptr<ptr<fn() -> void>>>(%[[VALUE_p]]) [c="T *"] [c="T *"];
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: ptr<ptr<fn() -> void>> [synthetic] = ptr_offset<ptr<ptr<fn() -> void>>, subtract=false, element=ptr<fn() -> void>, overflow=ub>(read<ptr<ptr<fn() -> void>>>(%[[VALUE4]]) [c="T *"], const<i32>(1)) [c="T *"] [c="T *"];
-// DEFAULT-NEXT:                 write<ptr<ptr<fn() -> void>>>(%[[VALUE_p]], read<ptr<ptr<fn() -> void>>>(%[[VALUE5]]) [c="T *"]) [c="T *"] [c="T *"];
+// DEFAULT-NEXT:                 update<ptr<ptr<fn() -> void>>, result=new>(%[[VALUE_p]], ptr_offset<ptr<ptr<fn() -> void>>, subtract=false, element=ptr<fn() -> void>, overflow=ub>(old<ptr<ptr<fn() -> void>>> [c="T *"], const<i32>(1)) [c="T *"]) [c="T *"];
 // DEFAULT-NEXT:                 call<void, signature=fn() -> void>(read<ptr<fn() -> void>>(%[[VALUE_f]]) [c="T"]);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         write<bool>(%[[VALUE_a]], ne<i32, reason=assign>(const<i32>(1), const<i32>(0)));

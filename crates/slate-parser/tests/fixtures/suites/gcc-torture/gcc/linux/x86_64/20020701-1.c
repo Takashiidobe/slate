@@ -136,37 +136,29 @@ f (const char* p1, const char* p2, char p3)
 // DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v3]], call<ptr<i8>, signature=fn(ptr<const i8>, i32) -> ptr<i8>>(%[[VALUE_strchr]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v2]])), const<i32>(44)));
 // DEFAULT-NEXT:         write<ptr<i8>>(%[[VALUE_v6]], call<ptr<i8>, signature=fn(ptr<const i8>, i32) -> ptr<i8>>(%[[VALUE_strchr]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v5]])), const<i32>(44)));
 // DEFAULT-NEXT:         while %[[VALUE13:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_a]]))))))))), const<i32>(4)), const<i32>(0))
-// DEFAULT-NEXT:             let %[[VALUE14:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_a]]);
-// DEFAULT-NEXT:             let %[[VALUE15:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE14]]), const<i32>(1));
-// DEFAULT-NEXT:             write<ptr<i8>>(%[[VALUE_a]], read<ptr<i8>>(%[[VALUE15]]));
-// DEFAULT-NEXT:         while %[[VALUE16:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_e]]))))))))), const<i32>(4)), const<i32>(0))
-// DEFAULT-NEXT:             let %[[VALUE17:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_e]]);
-// DEFAULT-NEXT:             let %[[VALUE18:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE17]]), const<i32>(1));
-// DEFAULT-NEXT:             write<ptr<i8>>(%[[VALUE_e]], read<ptr<i8>>(%[[VALUE18]]));
+// DEFAULT-NEXT:             update<ptr<i8>, result=new>(%[[VALUE_a]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
+// DEFAULT-NEXT:         while %[[VALUE14:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_e]]))))))))), const<i32>(4)), const<i32>(0))
+// DEFAULT-NEXT:             update<ptr<i8>, result=new>(%[[VALUE_e]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:         if logical_and<bool>(eq<ptr<i8>>(read<ptr<i8>>(%[[VALUE_a]]), read<ptr<i8>>(%[[VALUE_v3]])), eq<ptr<i8>>(read<ptr<i8>>(%[[VALUE_e]]), read<ptr<i8>>(%[[VALUE_v6]])))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 if ne<i8>(read<i8>(%[[VALUE_p3]]), const<i8>(0))
 // DEFAULT-NEXT:                     write<@type[[TYPE0]]>(%[[VALUE_r]], int_to_enum<@type[[TYPE0]], reason=assign>(reinterpret<u32, reason=assign, fits=unknown>(conditional<i32>(lt<i32>(call<i32, signature=fn(ptr<const i8>) -> i32>(%[[VALUE_atoi]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v5]]))), call<i32, signature=fn(ptr<const i8>) -> i32>(%[[VALUE_atoi]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v2]])))), const<i32>(1), const<i32>(0)))) [c="t1"]) [c="t1"];
 // DEFAULT-NEXT:                 else
 // DEFAULT-NEXT:                     write<@type[[TYPE0]]>(%[[VALUE_r]], int_to_enum<@type[[TYPE0]], reason=assign>(reinterpret<u32, reason=assign, fits=unknown>(conditional<i32>(gt<i32>(call<i32, signature=fn(ptr<const i8>) -> i32>(%[[VALUE_atoi]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v5]]))), call<i32, signature=fn(ptr<const i8>) -> i32>(%[[VALUE_atoi]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v2]])))), const<i32>(1), const<i32>(0)))) [c="t1"]) [c="t1"];
-// DEFAULT-NEXT:                 let %[[VALUE19:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_a]]);
-// DEFAULT-NEXT:                 let %[[VALUE20:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE19]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_a]], read<ptr<i8>>(%[[VALUE20]]));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_v2]], read<ptr<i8>>(%[[VALUE20]]));
-// DEFAULT-NEXT:                 let %[[VALUE21:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_e]]);
-// DEFAULT-NEXT:                 let %[[VALUE22:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE21]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_e]], read<ptr<i8>>(%[[VALUE22]]));
-// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_v5]], read<ptr<i8>>(%[[VALUE22]]));
+// DEFAULT-NEXT:                 let %[[VALUE15:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_a]]);
+// DEFAULT-NEXT:                 let %[[VALUE16:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE15]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_a]], read<ptr<i8>>(%[[VALUE16]]));
+// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_v2]], read<ptr<i8>>(%[[VALUE16]]));
+// DEFAULT-NEXT:                 let %[[VALUE17:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_e]]);
+// DEFAULT-NEXT:                 let %[[VALUE18:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE17]]), const<i32>(1));
+// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_e]], read<ptr<i8>>(%[[VALUE18]]));
+// DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_v5]], read<ptr<i8>>(%[[VALUE18]]));
 // DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_v3]], call<ptr<i8>, signature=fn(ptr<const i8>, i32) -> ptr<i8>>(%[[VALUE_strchr]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v2]])), const<i32>(44)));
 // DEFAULT-NEXT:                 write<ptr<i8>>(%[[VALUE_v6]], call<ptr<i8>, signature=fn(ptr<const i8>, i32) -> ptr<i8>>(%[[VALUE_strchr]], pointer_cast<ptr<const i8>, reason=arg>(read<ptr<i8>>(%[[VALUE_v5]])), const<i32>(44)));
-// DEFAULT-NEXT:                 while %[[VALUE23:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_a]]))))))))), const<i32>(4)), const<i32>(0))
-// DEFAULT-NEXT:                     let %[[VALUE24:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_a]]);
-// DEFAULT-NEXT:                     let %[[VALUE25:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE24]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_a]], read<ptr<i8>>(%[[VALUE25]]));
-// DEFAULT-NEXT:                 while %[[VALUE26:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_e]]))))))))), const<i32>(4)), const<i32>(0))
-// DEFAULT-NEXT:                     let %[[VALUE27:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_e]]);
-// DEFAULT-NEXT:                     let %[[VALUE28:[0-9]+]]: ptr<i8> [synthetic] = ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(read<ptr<i8>>(%[[VALUE27]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<i8>>(%[[VALUE_e]], read<ptr<i8>>(%[[VALUE28]]));
+// DEFAULT-NEXT:                 while %[[VALUE19:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_a]]))))))))), const<i32>(4)), const<i32>(0))
+// DEFAULT-NEXT:                     update<ptr<i8>, result=new>(%[[VALUE_a]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
+// DEFAULT-NEXT:                 while %[[VALUE20:[0-9]+]] ne<i32>(and<i32>(widen<i32, reason=promotion>(read<i8>(deref(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<const i8>, length=None>(%[[VALUE__v]]), const<i32>(1)), reinterpret<u32, reason=explicit, fits=unknown>(widen<i32, reason=explicit>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_e]]))))))))), const<i32>(4)), const<i32>(0))
+// DEFAULT-NEXT:                     update<ptr<i8>, result=new>(%[[VALUE_e]], ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(old<ptr<i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                 if logical_and<bool>(eq<ptr<i8>>(read<ptr<i8>>(%[[VALUE_a]]), read<ptr<i8>>(%[[VALUE_v3]])), eq<ptr<i8>>(read<ptr<i8>>(%[[VALUE_e]]), read<ptr<i8>>(%[[VALUE_v6]])))
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         if eq<u32>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE0]]>(%[[VALUE_r]]) [c="t1"]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)))

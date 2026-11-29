@@ -62,7 +62,8 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         result = 11;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", [[V_0]], result);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = result;
+// CHECK-NEXT:     println!("{} {}", [[V_0]], [[V_1]]);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

@@ -419,6 +419,7 @@ fn release_build_differential() {
                     .map_err(|e| format!("read {}: {e}", generated.display()))?;
                 let stem = source.file_stem().unwrap().to_string_lossy();
                 support::filecheck::check_generated_rust(
+                    source,
                     &fixture,
                     &rust,
                     &target,

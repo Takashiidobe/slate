@@ -49,9 +49,7 @@ int main ()
 // DEFAULT-NEXT:                 write<ptr<f64>>(%[[VALUE_p]], addr_of<ptr<f64>>(deref(ptr_offset<ptr<f64>, subtract=false, element=f64, overflow=ub>(array_decay<ptr<f64>, length=Some(81)>(%[[VALUE_thrtest]]), const<i32>(0)))));
 // DEFAULT-NEXT:             condition: lt<ptr<f64>>(read<ptr<f64>>(%[[VALUE_p]]), read<ptr<f64>>(%[[VALUE_e]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: ptr<f64> [synthetic] = read<ptr<f64>>(%[[VALUE_p]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<f64> [synthetic] = ptr_offset<ptr<f64>, subtract=false, element=f64, overflow=ub>(read<ptr<f64>>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<ptr<f64>>(%[[VALUE_p]], read<ptr<f64>>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<ptr<f64>, result=new>(%[[VALUE_p]], ptr_offset<ptr<f64>, subtract=false, element=f64, overflow=ub>(old<ptr<f64>>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

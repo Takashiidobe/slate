@@ -50,12 +50,8 @@ foo (signed char c)
 // DEFAULT-NEXT:             increment: omitted
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE1:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i8 [synthetic] = reinterpret<i8, reason=assign, fits=unknown>(truncate<u8, reason=assign, fits=unknown>(rem<u512b, by_zero=ub>(reinterpret<u512b, reason=usual_arith, fits=unknown>(widen<i512b, reason=usual_arith>(widen<i32, reason=promotion>(read<i8>(%[[VALUE1]])))), reinterpret<u512b, reason=explicit, fits=unknown>(widen<i512b, reason=explicit>(const<i32>(0))))));
-// DEFAULT-NEXT:                     write<i8>(%[[VALUE_c]], read<i8>(%[[VALUE2]]));
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_f]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: f32 [synthetic] = div<f32, rounding=nearest_even, exceptions=ignore, contract=on>(read<f32>(%[[VALUE3]]), int_to_float<f32, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(from_bool<i32, reason=promotion>(ge<i255b>(read<i255b>(%[[VALUE_b]]), widen<i255b, reason=usual_arith>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])))))));
-// DEFAULT-NEXT:                     write<f32>(%[[VALUE_f]], read<f32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<i8, result=new>(%[[VALUE_c]], reinterpret<i8, reason=assign, fits=unknown>(truncate<u8, reason=assign, fits=unknown>(rem<u512b, by_zero=ub>(reinterpret<u512b, reason=usual_arith, fits=unknown>(widen<i512b, reason=usual_arith>(widen<i32, reason=promotion>(old<i8>))), reinterpret<u512b, reason=explicit, fits=unknown>(widen<i512b, reason=explicit>(const<i32>(0)))))));
+// DEFAULT-NEXT:                     update<f32, result=new>(%[[VALUE_f]], div<f32, rounding=nearest_even, exceptions=ignore, contract=on>(old<f32>, int_to_float<f32, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=ignore>(from_bool<i32, reason=promotion>(ge<i255b>(read<i255b>(%[[VALUE_b]]), widen<i255b, reason=usual_arith>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]]))))))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

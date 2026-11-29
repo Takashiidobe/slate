@@ -131,18 +131,18 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut joined: i32 = 0;
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = if created == 0 {
+// CHECK-NEXT:     let [[V_0]]: i32 = if created == 0 {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(worker_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     joined = [[V_2]];
+// CHECK-NEXT:     joined = [[V_0]];
 // CHECK-NEXT:     let c: i32 = step(1i32);
 // CHECK-NEXT:     println!("{} {} {} {} {} {}", a, b, c, worker_result, created, joined);
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = unsafe { *pair_a().add(0) + *pair_b().add(1) };
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = unsafe { (*point()).y };
-// CHECK-NEXT:     let [[V_0]]: i32 = unsafe { (*point()).x };
-// CHECK-NEXT:     println!("{} {} {} {}", unsafe { *counter() }, [[V_0]], [[V_4]], [[V_3]]);
+// CHECK-NEXT:     let [[V_1]]: i32 = unsafe { *pair_a().add(0) + *pair_b().add(1) };
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = unsafe { (*point()).y };
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = unsafe { (*point()).x };
+// CHECK-NEXT:     println!("{} {} {} {}", unsafe { *counter() }, [[V_3]], [[V_2]], [[V_1]]);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

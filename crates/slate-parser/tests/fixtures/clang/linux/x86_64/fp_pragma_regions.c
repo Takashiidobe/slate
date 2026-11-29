@@ -94,26 +94,18 @@ double popped(double a, double b) { return a / b; }
 // DEFAULT-NEXT:     fn %[[VALUE_fenv_nested:[0-9]+]] @fenv_nested(%[[VALUE_a_2:[0-9]+]] a: f64, %[[VALUE_b_2:[0-9]+]] b: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_outer:[0-9]+]] outer: f64 [storage=automatic] = div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]]));
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_outer]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: f64 [synthetic] = add<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE0]]), div<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]])));
-// DEFAULT-NEXT:             write<f64>(%[[VALUE_outer]], read<f64>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<f64, result=new>(%[[VALUE_outer]], add<f64, rounding=environment, exceptions=observable, contract=on>(old<f64>, div<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]]))));
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_outer]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: f64 [synthetic] = add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE2]]), div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]])));
-// DEFAULT-NEXT:                 write<f64>(%[[VALUE_outer]], read<f64>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<f64, result=new>(%[[VALUE_outer]], add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(old<f64>, div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]]))));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_outer]]);
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: f64 [synthetic] = add<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE4]]), div<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]])));
-// DEFAULT-NEXT:             write<f64>(%[[VALUE_outer]], read<f64>(%[[VALUE5]]));
+// DEFAULT-NEXT:             update<f64, result=new>(%[[VALUE_outer]], add<f64, rounding=environment, exceptions=observable, contract=on>(old<f64>, div<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]]))));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_outer]]), div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_2]]), read<f64>(%[[VALUE_b_2]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_contract:[0-9]+]] @contract(%[[VALUE_a_3:[0-9]+]] a: f64, %[[VALUE_b_3:[0-9]+]] b: f64, %[[VALUE_c:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_off:[0-9]+]] off: f64 [storage=automatic] = add<f64, rounding=nearest_even, exceptions=ignore, contract=off>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=off>(read<f64>(%[[VALUE_a_3]]), read<f64>(%[[VALUE_b_3]])), read<f64>(%[[VALUE_c]]));
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE6:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_off]]);
-// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: f64 [synthetic] = add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE6]]), add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_3]]), read<f64>(%[[VALUE_b_3]])), read<f64>(%[[VALUE_c]])));
-// DEFAULT-NEXT:             write<f64>(%[[VALUE_off]], read<f64>(%[[VALUE7]]));
+// DEFAULT-NEXT:             update<f64, result=new>(%[[VALUE_off]], add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(old<f64>, add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(mul<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_3]]), read<f64>(%[[VALUE_b_3]])), read<f64>(%[[VALUE_c]]))));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return read<f64>(%[[VALUE_off]]);
 // DEFAULT-NEXT:     }
@@ -125,11 +117,11 @@ double popped(double a, double b) { return a / b; }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_statement_expression:[0-9]+]] @statement_expression(%[[VALUE_a_5:[0-9]+]] a: f64, %[[VALUE_b_5:[0-9]+]] b: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_inside:[0-9]+]] inside: f64 [storage=automatic];
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: f64 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: f64 [synthetic];
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             write<f64>(%[[VALUE8]], div<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a_5]]), read<f64>(%[[VALUE_b_5]])));
+// DEFAULT-NEXT:             write<f64>(%[[VALUE0]], div<f64, rounding=environment, exceptions=observable, contract=on>(read<f64>(%[[VALUE_a_5]]), read<f64>(%[[VALUE_b_5]])));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<f64>(%[[VALUE_inside]], read<f64>(%[[VALUE8]]));
+// DEFAULT-NEXT:         write<f64>(%[[VALUE_inside]], read<f64>(%[[VALUE0]]));
 // DEFAULT-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_inside]]), div<f64, rounding=nearest_even, exceptions=ignore, contract=on>(read<f64>(%[[VALUE_a_5]]), read<f64>(%[[VALUE_b_5]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_float_control:[0-9]+]] @float_control(%[[VALUE_a_6:[0-9]+]] a: f64, %[[VALUE_b_6:[0-9]+]] b: f64, %[[VALUE_c_2:[0-9]+]] c: f64) -> f64 [linkage=external] [fallthrough=ub_if_used] {

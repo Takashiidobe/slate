@@ -111,9 +111,7 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_spec]], read<i8>(deref(read<ptr<const i8>>(%[[VALUE6]]))));
 // DEFAULT-NEXT:                 goto *read<ptr<const void>>(deref(ptr_offset<ptr<ptr<const void>>, subtract=false, element=ptr<const void>, overflow=ub>(array_decay<ptr<ptr<const void>>, length=Some(3)>(%[[VALUE_step0_jumps]]), const<i32>(2))));
 // DEFAULT-NEXT:                 label %[[VALUE_do_precision]] do_precision:
-// DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_f]]);
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<const i8>>(%[[VALUE_f]], read<ptr<const i8>>(%[[VALUE8]]));
+// DEFAULT-NEXT:                     update<ptr<const i8>, result=new>(%[[VALUE_f]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, const<i32>(1)));
 // DEFAULT-NEXT:                 va_arg<i32>(%[[VALUE_ap]]);
 // DEFAULT-NEXT:                 write<i8>(%[[VALUE_spec]], read<i8>(deref(read<ptr<const i8>>(%[[VALUE_f]]))));
 // DEFAULT-NEXT:                 goto *read<ptr<const void>>(deref(ptr_offset<ptr<ptr<const void>>, subtract=false, element=ptr<const void>, overflow=ub>(array_decay<ptr<ptr<const void>>, length=Some(3)>(%[[VALUE_step0_jumps]]), const<i32>(2))));
@@ -124,9 +122,7 @@ int main(void) {
 // DEFAULT-NEXT:                     write<ptr<const i8>>(%[[VALUE_string]], va_arg<ptr<const i8>>(%[[VALUE_ap]]));
 // DEFAULT-NEXT:                 call<ptr<i8>, signature=fn(ptr<i8>, ptr<const i8>) -> ptr<i8>>(%[[VALUE_strcpy]], read<ptr<i8>>(%[[VALUE_s]]), read<ptr<const i8>>(%[[VALUE_string]]));
 // DEFAULT-NEXT:                 label %[[VALUE_end]] end:
-// DEFAULT-NEXT:                     let %[[VALUE9:[0-9]+]]: ptr<const i8> [synthetic] = read<ptr<const i8>>(%[[VALUE_f]]);
-// DEFAULT-NEXT:                     let %[[VALUE10:[0-9]+]]: ptr<const i8> [synthetic] = ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(read<ptr<const i8>>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<const i8>>(%[[VALUE_f]], read<ptr<const i8>>(%[[VALUE10]]));
+// DEFAULT-NEXT:                     update<ptr<const i8>, result=new>(%[[VALUE_f]], ptr_offset<ptr<const i8>, subtract=false, element=i8, overflow=ub>(old<ptr<const i8>>, const<i32>(1)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<const i8>>(%[[VALUE_f]])))), const<i32>(0));
 // DEFAULT-NEXT:         label %[[VALUE_all_done]] all_done:

@@ -48,9 +48,7 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_a:[0-9]+]] a: ptr<i16>, %[[VALUE_b:[0-9]+]] b: i32, %[[VALUE_d:[0-9]+]] d: ptr<i32>) -> ptr<i16> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_c:[0-9]+]] c: i16 [storage=automatic] = read<i16>(deref(read<ptr<i16>>(%[[VALUE_a]])));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<i16> [synthetic] = read<ptr<i16>>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i16> [synthetic] = ptr_offset<ptr<i16>, subtract=false, element=i16, overflow=ub>(read<ptr<i16>>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<i16>>(%[[VALUE_a]], read<ptr<i16>>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<ptr<i16>, result=new>(%[[VALUE_a]], ptr_offset<ptr<i16>, subtract=false, element=i16, overflow=ub>(old<ptr<i16>>, const<i32>(1)));
 // DEFAULT-NEXT:         write<i16>(%[[VALUE_c]], truncate<i16, reason=assign, fits=unknown>(shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i32>(%[[VALUE_b]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE_c]])))));
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE_d]])), widen<i32, reason=assign>(read<i16>(%[[VALUE_c]])));
 // DEFAULT-NEXT:         return read<ptr<i16>>(%[[VALUE_a]]);

@@ -55,16 +55,18 @@ int zip(void)
 // DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_outcnt]]);
 // DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE0]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
 // DEFAULT-NEXT:             write<u32>(%[[VALUE_outcnt]], read<u32>(%[[VALUE1]]));
-// DEFAULT-NEXT:             write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=None>(%[[VALUE_outbuf]]), read<u32>(%[[VALUE0]]))), reinterpret<u8, reason=explicit, fits=unknown>(read<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str]]), const<i32>(0))))) [c="uch"]) [c="uch"];
+// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=None>(%[[VALUE_outbuf]]) [c="uch *"], read<u32>(%[[VALUE0]])) [c="uch *"] [c="uch *"];
+// DEFAULT-NEXT:             write<u8>(deref(read<ptr<u8>>(%[[VALUE2]])), reinterpret<u8, reason=explicit, fits=unknown>(read<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str]]), const<i32>(0))))) [c="uch"]) [c="uch"];
 // DEFAULT-NEXT:             if eq<u32>(read<u32>(%[[VALUE_outcnt]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(16384)))
 // DEFAULT-NEXT:                 call<void, signature=fn() -> void>(%[[VALUE_flush_outbuf]]);
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         ;
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_outcnt]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE2]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:             write<u32>(%[[VALUE_outcnt]], read<u32>(%[[VALUE3]]));
-// DEFAULT-NEXT:             write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=None>(%[[VALUE_outbuf]]), read<u32>(%[[VALUE2]]))), reinterpret<u8, reason=explicit, fits=unknown>(read<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str_2]]), const<i32>(1))))) [c="uch"]) [c="uch"];
+// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_outcnt]]);
+// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE3]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
+// DEFAULT-NEXT:             write<u32>(%[[VALUE_outcnt]], read<u32>(%[[VALUE4]]));
+// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: ptr<u8> [synthetic] = ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=None>(%[[VALUE_outbuf]]) [c="uch *"], read<u32>(%[[VALUE3]])) [c="uch *"] [c="uch *"];
+// DEFAULT-NEXT:             write<u8>(deref(read<ptr<u8>>(%[[VALUE5]])), reinterpret<u8, reason=explicit, fits=unknown>(read<i8>(deref(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(array_decay<ptr<i8>, length=Some(3)>(%[[VALUE_str_2]]), const<i32>(1))))) [c="uch"]) [c="uch"];
 // DEFAULT-NEXT:             if eq<u32>(read<u32>(%[[VALUE_outcnt]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(16384)))
 // DEFAULT-NEXT:                 call<void, signature=fn() -> void>(%[[VALUE_flush_outbuf]]);
 // DEFAULT-NEXT:         }

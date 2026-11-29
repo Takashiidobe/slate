@@ -61,12 +61,8 @@ int main(void) {
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 if gt<f64, exceptions=ignore>(float_widen<f64, reason=usual_arith>(read<f32>(%[[VALUE_x]])), const<f64>(0.0))
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: f32 [synthetic] = add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(read<f32>(%[[VALUE2]]), read<f32>(%[[VALUE_TWO23]]));
-// DEFAULT-NEXT:                         write<f32>(%[[VALUE_x]], read<f32>(%[[VALUE3]]));
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: f32 [synthetic] = sub<f32, rounding=nearest_even, exceptions=ignore, contract=on>(read<f32>(%[[VALUE4]]), read<f32>(%[[VALUE_TWO23]]));
-// DEFAULT-NEXT:                         write<f32>(%[[VALUE_x]], read<f32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                         update<f32, result=new>(%[[VALUE_x]], add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(old<f32>, read<f32>(%[[VALUE_TWO23]])));
+// DEFAULT-NEXT:                         update<f32, result=new>(%[[VALUE_x]], sub<f32, rounding=nearest_even, exceptions=ignore, contract=on>(old<f32>, read<f32>(%[[VALUE_TWO23]])));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 else
 // DEFAULT-NEXT:                     if lt<f64, exceptions=ignore>(float_widen<f64, reason=usual_arith>(read<f32>(%[[VALUE_x]])), const<f64>(0.0))

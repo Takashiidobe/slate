@@ -50,24 +50,22 @@ int main() {
 // DEFAULT-NEXT:                 let %[[VALUE_b:[0-9]+]] b: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_b]]), const<i32>(4))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_b]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_b]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE___builtin_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])), read<i32>(%[[VALUE_b]]), read<i32>(%[[VALUE_e]]));
-// DEFAULT-NEXT:                     while %[[VALUE4:[0-9]+]] {
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:                     while %[[VALUE2:[0-9]+]] {
+// DEFAULT-NEXT:                         let %[[VALUE3:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:                         if ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0))
-// DEFAULT-NEXT:                             let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                             let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE7]]));
-// DEFAULT-NEXT:                             write<bool>(%[[VALUE5]], ne<i32>(read<i32>(%[[VALUE6]]), const<i32>(0)));
+// DEFAULT-NEXT:                             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
+// DEFAULT-NEXT:                             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
+// DEFAULT-NEXT:                             write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                             write<bool>(%[[VALUE3]], ne<i32>(read<i32>(%[[VALUE4]]), const<i32>(0)));
 // DEFAULT-NEXT:                         else
-// DEFAULT-NEXT:                             write<bool>(%[[VALUE5]], const<bool>(false));
-// DEFAULT-NEXT:                         yield read<bool>(%[[VALUE5]]);
+// DEFAULT-NEXT:                             write<bool>(%[[VALUE3]], const<bool>(false));
+// DEFAULT-NEXT:                         yield read<bool>(%[[VALUE3]]);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                         write<i32>(%[[VALUE_e]], read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(8)>(deref(ptr_offset<ptr<array<i32, 8>>, subtract=false, element=array<i32, 8>, overflow=ub>(array_decay<ptr<array<i32, 8>>, length=Some(0)>(%[[VALUE_d]]), const<i64>(300000000000000000)))), const<i32>(0)))));
 // DEFAULT-NEXT:                 }

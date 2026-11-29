@@ -401,9 +401,7 @@ int main() {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(eq<i32>(read<i32>(%[[VALUE_arrindex]]), read<i32>(%[[VALUE_j_10]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_getptr:[0-9]+]] @getptr(%[[VALUE_p_11:[0-9]+]] p: ptr<i32>) -> ptr<i32> [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE38:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_getptrcnt]]);
-// DEFAULT-NEXT:         let %[[VALUE39:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE38]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_getptrcnt]], read<i32>(%[[VALUE39]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_getptrcnt]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE_p_11]]), const<i32>(1));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_funccall_arg_ptr:[0-9]+]] @funccall_arg_ptr(%[[VALUE_p_12:[0-9]+]] p: ptr<i32>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -411,9 +409,7 @@ int main() {
 // DEFAULT-NEXT:         return from_bool<i32, reason=return>(eq<i32>(read<i32>(%[[VALUE_getptrcnt]]), const<i32>(1)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_getint:[0-9]+]] @getint(%[[VALUE_i_6:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE40:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_getintcnt]]);
-// DEFAULT-NEXT:         let %[[VALUE41:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE40]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_getintcnt]], read<i32>(%[[VALUE41]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_getintcnt]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return add<i32, overflow=ub>(read<i32>(%[[VALUE_i_6]]), const<i32>(1));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_funccall_arg_idx:[0-9]+]] @funccall_arg_idx(%[[VALUE_p_13:[0-9]+]] p: ptr<i32>, %[[VALUE_i_7:[0-9]+]] i: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

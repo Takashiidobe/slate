@@ -116,9 +116,7 @@ int outer(int x) {
 // VALID-NEXT:         switch %[[VALUE1:[0-9]+]] read<i32>(%[[VALUE_x]])
 // VALID-NEXT:             {
 // VALID-NEXT:                 case %[[VALUE1]] const<i32>(1):
-// VALID-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// VALID-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// VALID-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE3]]));
+// VALID-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // VALID-NEXT:                 ;
 // VALID-NEXT:                 default %[[VALUE1]]:
 // VALID-NEXT:                     break %[[VALUE1]];

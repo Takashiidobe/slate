@@ -53,22 +53,19 @@ foo(void *h, unsigned int l)
 // DEFAULT-NEXT:         return reinterpret<u32, reason=return, fits=unknown>(read<i32>(%[[VALUE0]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_baz:[0-9]+]] @baz(%[[VALUE_x:[0-9]+]] x: ptr<u32>) -> void [linkage=internal] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<u32> [synthetic] = read<ptr<u32>>(%[[VALUE_x]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u32 [synthetic] = read<u32>(deref(read<ptr<u32>>(%[[VALUE2]])));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE3]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:         write<u32>(deref(read<ptr<u32>>(%[[VALUE2]])), read<u32>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<u32, result=new>(deref(read<ptr<u32>>(%[[VALUE_x]])), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_h_2:[0-9]+]] h: ptr<void>, %[[VALUE_l:[0-9]+]] l: u32) -> i64 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_n_2:[0-9]+]] n: u32 [storage=automatic];
 // DEFAULT-NEXT:         let %[[VALUE_m:[0-9]+]] m: i64 [storage=automatic];
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_n_2]], call<u32, signature=fn(ptr<void>, u32) -> u32>(%[[VALUE_bar]], read<ptr<void>>(%[[VALUE_h_2]]), reinterpret<u32, reason=arg, fits=always>(const<i32>(0))));
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_n_2]], call<u32, signature=fn(ptr<void>, u32) -> u32>(%[[VALUE_bar]], read<ptr<void>>(%[[VALUE_h_2]]), read<u32>(%[[VALUE_n_2]])));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             call<void, signature=fn(ptr<u32>) -> void>(%[[VALUE_baz]], addr_of<ptr<u32>>(%[[VALUE_n_2]]));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE5]], const<i32>(21));
+// DEFAULT-NEXT:             write<i32>(%[[VALUE2]], const<i32>(21));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_m]], widen<i64, reason=assign>(read<i32>(%[[VALUE5]])));
+// DEFAULT-NEXT:         write<i64>(%[[VALUE_m]], widen<i64, reason=assign>(read<i32>(%[[VALUE2]])));
 // DEFAULT-NEXT:         return read<i64>(%[[VALUE_m]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

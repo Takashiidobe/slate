@@ -222,36 +222,19 @@ int main() {
 // DEFAULT-NEXT:             write<u32>(%[[VALUE_start_bit]], mul<u32, overflow=wrap>(read<u32>(field2(deref(read<ptr<@type[[TYPE_bitmap_element_def]]>>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]))))))), mul<u32, overflow=wrap>(div<u32, by_zero=ub>(sub<u32, overflow=wrap>(add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(128)), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1))), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1)))));
 // DEFAULT-NEXT:         write<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]))), rem<u32, by_zero=ub>(div<u32, by_zero=ub>(read<u32>(%[[VALUE_start_bit]]), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1))), div<u32, by_zero=ub>(sub<u32, overflow=wrap>(add<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(128)), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1)))));
 // DEFAULT-NEXT:         write<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]))), read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(field3(deref(read<ptr<@type[[TYPE_bitmap_element_def]]>>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]))))))), read<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]))))))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]) [c="bitmap_iterator *"] [c="bitmap_iterator *"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE1]])))) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE2]]) [c="BITMAP_WORD"], rem<u32, by_zero=ub>(read<u32>(%[[VALUE_start_bit]]), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1)))) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         write<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE1]]))), read<u64>(%[[VALUE3]]) [c="BITMAP_WORD"]) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_start_bit]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE4]]), reinterpret<u32, reason=usual_arith, fits=always>(from_bool<i32, reason=promotion>(not<bool>(ne<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]])))) [c="BITMAP_WORD"], const<u64>(0))))));
-// DEFAULT-NEXT:         write<u32>(%[[VALUE_start_bit]], read<u32>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<u64, result=new>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]]))), shr<u64, amount_out_of_range=ub, fill=zero_extend>(old<u64> [c="BITMAP_WORD"], rem<u32, by_zero=ub>(read<u32>(%[[VALUE_start_bit]]), mul<u32, overflow=wrap>(reinterpret<u32, reason=usual_arith, fits=unknown>(mul<i32, overflow=ub>(const<i32>(8), const<i32>(8))), const<u32>(1)))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"];
+// DEFAULT-NEXT:         update<u32, result=new>(%[[VALUE_start_bit]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(from_bool<i32, reason=promotion>(not<bool>(ne<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi]])))) [c="BITMAP_WORD"], const<u64>(0)))))));
 // DEFAULT-NEXT:         write<u32>(deref(read<ptr<u32>>(%[[VALUE_bit_no]])), read<u32>(%[[VALUE_start_bit]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bmp_iter_next:[0-9]+]] @bmp_iter_next(%[[VALUE_bi_2:[0-9]+]] bi: ptr<@type[[TYPE0]]> [c="bitmap_iterator *"], %[[VALUE_bit_no_2:[0-9]+]] bit_no: ptr<u32>) -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(bitmap_iterator *, unsigned int *)"] {
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_2]]) [c="bitmap_iterator *"] [c="bitmap_iterator *"];
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE6]])))) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: u64 [synthetic] = shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE7]]) [c="BITMAP_WORD"], const<i32>(1)) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         write<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE6]]))), read<u64>(%[[VALUE8]]) [c="BITMAP_WORD"]) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<u32> [synthetic] = read<ptr<u32>>(%[[VALUE_bit_no_2]]);
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: u32 [synthetic] = read<u32>(deref(read<ptr<u32>>(%[[VALUE9]])));
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE10]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:         write<u32>(deref(read<ptr<u32>>(%[[VALUE9]])), read<u32>(%[[VALUE11]]));
+// DEFAULT-NEXT:         update<u64, result=new>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_2]]))), shr<u64, amount_out_of_range=ub, fill=zero_extend>(old<u64> [c="BITMAP_WORD"], const<i32>(1)) [c="BITMAP_WORD"]) [c="BITMAP_WORD"];
+// DEFAULT-NEXT:         update<u32, result=new>(deref(read<ptr<u32>>(%[[VALUE_bit_no_2]])), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bmp_iter_set_tail:[0-9]+]] @bmp_iter_set_tail(%[[VALUE_bi_3:[0-9]+]] bi: ptr<@type[[TYPE0]]> [c="bitmap_iterator *"], %[[VALUE_bit_no_3:[0-9]+]] bit_no: ptr<u32>) -> u8 [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="unsigned char(bitmap_iterator *, unsigned int *)"] {
-// DEFAULT-NEXT:         while %[[VALUE12:[0-9]+]] not<bool>(ne<u64>(and<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_3]])))) [c="BITMAP_WORD"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"], const<u64>(0)))
+// DEFAULT-NEXT:         while %[[VALUE1:[0-9]+]] not<bool>(ne<u64>(and<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_3]])))) [c="BITMAP_WORD"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"], const<u64>(0)))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE13:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_3]]) [c="bitmap_iterator *"] [c="bitmap_iterator *"];
-// DEFAULT-NEXT:                 let %[[VALUE14:[0-9]+]]: u64 [synthetic] = read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE13]])))) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:                 let %[[VALUE15:[0-9]+]]: u64 [synthetic] = shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE14]]) [c="BITMAP_WORD"], const<i32>(1)) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:                 write<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE13]]))), read<u64>(%[[VALUE15]]) [c="BITMAP_WORD"]) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:                 let %[[VALUE16:[0-9]+]]: ptr<u32> [synthetic] = read<ptr<u32>>(%[[VALUE_bit_no_3]]);
-// DEFAULT-NEXT:                 let %[[VALUE17:[0-9]+]]: u32 [synthetic] = read<u32>(deref(read<ptr<u32>>(%[[VALUE16]])));
-// DEFAULT-NEXT:                 let %[[VALUE18:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE17]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<u32>(deref(read<ptr<u32>>(%[[VALUE16]])), read<u32>(%[[VALUE18]]));
+// DEFAULT-NEXT:                 update<u64, result=new>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_3]]))), shr<u64, amount_out_of_range=ub, fill=zero_extend>(old<u64> [c="BITMAP_WORD"], const<i32>(1)) [c="BITMAP_WORD"]) [c="BITMAP_WORD"];
+// DEFAULT-NEXT:                 update<u32, result=new>(deref(read<ptr<u32>>(%[[VALUE_bit_no_3]])), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return reinterpret<u8, reason=return, fits=unknown>(truncate<i8, reason=return, fits=always>(const<i32>(1)));
 // DEFAULT-NEXT:     }
@@ -261,27 +244,20 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE_elt1:[0-9]+]] elt1: ptr<@type[[TYPE_bitmap_element_def]]> [storage=automatic] [c="bitmap_element *"];
 // DEFAULT-NEXT:         if ne<u64>(read<u64>(%[[VALUE_bits]]) [c="BITMAP_WORD"], const<u64>(0))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 while %[[VALUE19:[0-9]+]] not<bool>(ne<u64>(and<u64>(read<u64>(%[[VALUE_bits]]) [c="BITMAP_WORD"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"], const<u64>(0)))
+// DEFAULT-NEXT:                 while %[[VALUE2:[0-9]+]] not<bool>(ne<u64>(and<u64>(read<u64>(%[[VALUE_bits]]) [c="BITMAP_WORD"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"], const<u64>(0)))
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE20:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_bits]]) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:                         let %[[VALUE21:[0-9]+]]: u64 [synthetic] = shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE20]]) [c="BITMAP_WORD"], const<i32>(1)) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:                         write<u64>(%[[VALUE_bits]], read<u64>(%[[VALUE21]]) [c="BITMAP_WORD"]) [c="BITMAP_WORD"] [c="BITMAP_WORD"];
-// DEFAULT-NEXT:                         let %[[VALUE22:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_bno]]);
-// DEFAULT-NEXT:                         let %[[VALUE23:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE22]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                         write<u32>(%[[VALUE_bno]], read<u32>(%[[VALUE23]]));
+// DEFAULT-NEXT:                         update<u64, result=new>(%[[VALUE_bits]], shr<u64, amount_out_of_range=ub, fill=zero_extend>(old<u64> [c="BITMAP_WORD"], const<i32>(1)) [c="BITMAP_WORD"]) [c="BITMAP_WORD"];
+// DEFAULT-NEXT:                         update<u32, result=new>(%[[VALUE_bno]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 write<u32>(deref(read<ptr<u32>>(%[[VALUE_bit_no_4]])), read<u32>(%[[VALUE_bno]]));
 // DEFAULT-NEXT:                 return reinterpret<u8, reason=return, fits=unknown>(truncate<i8, reason=return, fits=always>(const<i32>(1)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         write<u32>(deref(read<ptr<u32>>(%[[VALUE_bit_no_4]])), mul<u32, overflow=wrap>(div<u32, by_zero=ub>(sub<u32, overflow=wrap>(add<u32, overflow=wrap>(read<u32>(%[[VALUE_bno]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(64))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(64))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(64))));
-// DEFAULT-NEXT:         let %[[VALUE24:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]) [c="bitmap_iterator *"] [c="bitmap_iterator *"];
-// DEFAULT-NEXT:         let %[[VALUE25:[0-9]+]]: u32 [synthetic] = read<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE24]]))));
-// DEFAULT-NEXT:         let %[[VALUE26:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE25]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:         write<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE24]]))), read<u32>(%[[VALUE26]]));
+// DEFAULT-NEXT:         update<u32, result=new>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]))), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE_bitmap_element_def]]>>(%[[VALUE_elt1]], read<ptr<@type[[TYPE_bitmap_element_def]]>>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]])))) [c="bitmap_element *"]) [c="bitmap_element *"];
-// DEFAULT-NEXT:         while %[[VALUE27:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
+// DEFAULT-NEXT:         while %[[VALUE3:[0-9]+]] ne<i32>(const<i32>(1), const<i32>(0))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 while %[[VALUE28:[0-9]+]] ne<u32>(read<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]])))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2)))
+// DEFAULT-NEXT:                 while %[[VALUE4:[0-9]+]] ne<u32>(read<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]])))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2)))
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         write<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]))), read<u64>(deref(ptr_offset<ptr<u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<u64>, length=Some(2)>(field3(deref(read<ptr<@type[[TYPE_bitmap_element_def]]>>(%[[VALUE_elt1]])))), read<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]))))))) [c="BITMAP_WORD"]) [c="BITMAP_WORD"];
 // DEFAULT-NEXT:                         if ne<u64>(read<u64>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]])))) [c="BITMAP_WORD"], const<u64>(0))
@@ -289,14 +265,8 @@ int main() {
 // DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_bitmap_element_def]]>>(field0(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]))), read<ptr<@type[[TYPE_bitmap_element_def]]>>(%[[VALUE_elt1]]) [c="bitmap_element *"]) [c="bitmap_element *"];
 // DEFAULT-NEXT:                                 return call<u8, signature=fn(ptr<@type[[TYPE0]]>, ptr<u32>) -> u8>(%[[VALUE_bmp_iter_set_tail]], read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]) [c="bitmap_iterator *"], read<ptr<u32>>(%[[VALUE_bit_no_4]]));
 // DEFAULT-NEXT:                             }
-// DEFAULT-NEXT:                         let %[[VALUE29:[0-9]+]]: ptr<u32> [synthetic] = read<ptr<u32>>(%[[VALUE_bit_no_4]]);
-// DEFAULT-NEXT:                         let %[[VALUE30:[0-9]+]]: u32 [synthetic] = read<u32>(deref(read<ptr<u32>>(%[[VALUE29]])));
-// DEFAULT-NEXT:                         let %[[VALUE31:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE30]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(64)));
-// DEFAULT-NEXT:                         write<u32>(deref(read<ptr<u32>>(%[[VALUE29]])), read<u32>(%[[VALUE31]]));
-// DEFAULT-NEXT:                         let %[[VALUE32:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]) [c="bitmap_iterator *"] [c="bitmap_iterator *"];
-// DEFAULT-NEXT:                         let %[[VALUE33:[0-9]+]]: u32 [synthetic] = read<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE32]]))));
-// DEFAULT-NEXT:                         let %[[VALUE34:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE33]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                         write<u32>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE32]]))), read<u32>(%[[VALUE34]]));
+// DEFAULT-NEXT:                         update<u32, result=new>(deref(read<ptr<u32>>(%[[VALUE_bit_no_4]])), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(64))));
+// DEFAULT-NEXT:                         update<u32, result=new>(field2(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_bi_4]]))), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 write<ptr<@type[[TYPE_bitmap_element_def]]>>(%[[VALUE_elt1]], read<ptr<@type[[TYPE_bitmap_element_def]]>>(field0(deref(read<ptr<@type[[TYPE_bitmap_element_def]]>>(%[[VALUE_elt1]])))) [c="bitmap_element *"]) [c="bitmap_element *"];
 // DEFAULT-NEXT:                 if not<bool>(ne<ptr<@type[[TYPE_bitmap_element_def]]>>(read<ptr<@type[[TYPE_bitmap_element_def]]>>(%[[VALUE_elt1]]) [c="bitmap_element *"], null<ptr<@type[[TYPE_bitmap_element_def]]>>))
@@ -316,7 +286,7 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE_foobar:[0-9]+]] @foobar(%[[VALUE_chain:[0-9]+]] chain: ptr<@type[[TYPE_bitmap_head_def]]> [c="bitmap_head *"]) -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(bitmap_head *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_rsi:[0-9]+]] rsi: @type[[TYPE0]] [storage=automatic] [c="bitmap_iterator"];
 // DEFAULT-NEXT:         let %[[VALUE_regno:[0-9]+]] regno: u32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE35:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 call<void, signature=fn(ptr<@type[[TYPE0]]>, ptr<const @type[[TYPE_bitmap_head_def]]>, u32, ptr<u32>) -> void>(%[[VALUE_bmp_iter_set_init]], addr_of<ptr<@type[[TYPE0]]>>(%[[VALUE_rsi]]) [c="bitmap_iterator *"], pointer_cast<ptr<const @type[[TYPE_bitmap_head_def]]>, reason=arg>(read<ptr<@type[[TYPE_bitmap_head_def]]>>(%[[VALUE_chain]]) [c="bitmap_head *"]) [c="const_bitmap"], reinterpret<u32, reason=arg, fits=always>(const<i32>(0)), addr_of<ptr<u32>>(%[[VALUE_regno]]));
 // DEFAULT-NEXT:             condition: ne<u8>(call<u8, signature=fn(ptr<@type[[TYPE0]]>, ptr<u32>) -> u8>(%[[VALUE_bmp_iter_set]], addr_of<ptr<@type[[TYPE0]]>>(%[[VALUE_rsi]]) [c="bitmap_iterator *"], addr_of<ptr<u32>>(%[[VALUE_regno]])), const<u8>(0))

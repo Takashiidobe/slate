@@ -47,9 +47,7 @@ int f(int x)
 // DEFAULT-NEXT:         label %[[VALUE_b]] b:
 // DEFAULT-NEXT:             goto %[[VALUE_a]];
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(3));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_i]], mul<i32, overflow=ub>(old<i32>, const<i32>(3)));
 // DEFAULT-NEXT:             label %[[VALUE_c]] c:
 // DEFAULT-NEXT:                 ;
 // DEFAULT-NEXT:         }

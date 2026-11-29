@@ -61,10 +61,7 @@ register STR **strp;
 // DEFAULT-NEXT:             write<i32>(%[[VALUE_size]], read<i32>(%[[VALUE2]]));
 // DEFAULT-NEXT:             yield ne<i32>(read<i32>(%[[VALUE1]]), const<i32>(0));
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_string]]> [synthetic] = read<ptr<@type[[TYPE_string]]>>(deref(read<ptr<ptr<@type[[TYPE_string]]>>>(%[[VALUE_strp]]))) [c="STR *"] [c="STR *"];
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: u8 [synthetic] = read<u8>(field0(deref(read<ptr<@type[[TYPE_string]]>>(%[[VALUE3]]))));
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(and<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE4]]))), not<i32>(const<i32>(128)))));
-// DEFAULT-NEXT:             write<u8>(field0(deref(read<ptr<@type[[TYPE_string]]>>(%[[VALUE3]]))), read<u8>(%[[VALUE5]]));
+// DEFAULT-NEXT:             update<u8, result=new>(field0(deref(read<ptr<@type[[TYPE_string]]>>(deref(read<ptr<ptr<@type[[TYPE_string]]>>>(%[[VALUE_strp]]))))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(and<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8>)), not<i32>(const<i32>(128))))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

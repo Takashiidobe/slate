@@ -47,9 +47,7 @@ int switches(short x) {
 // IR-NEXT:                     {
 // IR-NEXT:                         case %[[VALUE1]] const<i32>(0):
 // IR-NEXT:                             case %[[VALUE1]] const<i32>(1):
-// IR-NEXT:                                 let %[[VALUE2:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x]]);
-// IR-NEXT:                                 let %[[VALUE3:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE2]])), const<i32>(1)));
-// IR-NEXT:                                 write<i16>(%[[VALUE_x]], read<i16>(%[[VALUE3]]));
+// IR-NEXT:                                 update<i16, result=new>(%[[VALUE_x]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // IR-NEXT:                         case %[[VALUE1]] const<i32>(2) ... const<i32>(4):
 // IR-NEXT:                             continue %[[VALUE0]];
 // IR-NEXT:                         default %[[VALUE1]]:
@@ -57,27 +55,23 @@ int switches(short x) {
 // IR-NEXT:                     }
 // IR-NEXT:                 break %[[VALUE0]];
 // IR-NEXT:             }
-// IR-NEXT:         switch %[[VALUE4:[0-9]+]] widen<i32, reason=promotion>(read<i16>(%[[VALUE_x]]))
+// IR-NEXT:         switch %[[VALUE2:[0-9]+]] widen<i32, reason=promotion>(read<i16>(%[[VALUE_x]]))
 // IR-NEXT:             {
-// IR-NEXT:                 case %[[VALUE4]] const<i32>(2):
-// IR-NEXT:                     do %[[VALUE5:[0-9]+]]
+// IR-NEXT:                 case %[[VALUE2]] const<i32>(2):
+// IR-NEXT:                     do %[[VALUE3:[0-9]+]]
 // IR-NEXT:                         {
-// IR-NEXT:                             let %[[VALUE6:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x]]);
-// IR-NEXT:                             let %[[VALUE7:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE6]])), const<i32>(1)));
-// IR-NEXT:                             write<i16>(%[[VALUE_x]], read<i16>(%[[VALUE7]]));
-// IR-NEXT:                             case %[[VALUE4]] const<i32>(5):
-// IR-NEXT:                                 let %[[VALUE8:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_x]]);
-// IR-NEXT:                                 let %[[VALUE9:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE8]])), const<i32>(1)));
-// IR-NEXT:                                 write<i16>(%[[VALUE_x]], read<i16>(%[[VALUE9]]));
+// IR-NEXT:                             update<i16, result=new>(%[[VALUE_x]], truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
+// IR-NEXT:                             case %[[VALUE2]] const<i32>(5):
+// IR-NEXT:                                 update<i16, result=new>(%[[VALUE_x]], truncate<i16, reason=assign, fits=unknown>(sub<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // IR-NEXT:                         }
 // IR-NEXT:                     while ne<i16>(read<i16>(%[[VALUE_x]]), const<i16>(0));
-// IR-NEXT:                 default %[[VALUE4]]:
-// IR-NEXT:                     switch %[[VALUE10:[0-9]+]] widen<i32, reason=promotion>(read<i16>(%[[VALUE_x]]))
+// IR-NEXT:                 default %[[VALUE2]]:
+// IR-NEXT:                     switch %[[VALUE4:[0-9]+]] widen<i32, reason=promotion>(read<i16>(%[[VALUE_x]]))
 // IR-NEXT:                         {
-// IR-NEXT:                             case %[[VALUE10]] const<i32>(2):
-// IR-NEXT:                                 break %[[VALUE10]];
-// IR-NEXT:                             default %[[VALUE10]]:
-// IR-NEXT:                                 break %[[VALUE10]];
+// IR-NEXT:                             case %[[VALUE4]] const<i32>(2):
+// IR-NEXT:                                 break %[[VALUE4]];
+// IR-NEXT:                             default %[[VALUE4]]:
+// IR-NEXT:                                 break %[[VALUE4]];
 // IR-NEXT:                         }
 // IR-NEXT:             }
 // IR-NEXT:         return widen<i32, reason=return>(read<i16>(%[[VALUE_x]]));

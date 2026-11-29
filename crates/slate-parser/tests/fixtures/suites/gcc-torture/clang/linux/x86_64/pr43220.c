@@ -64,19 +64,15 @@ lab:;
 // DEFAULT-NEXT:             write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(%[[VALUE_x]]), const<i32>(0))), const<i32>(1));
 // DEFAULT-NEXT:             write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(%[[VALUE_x]]), rem<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_n]]), const<i32>(1000)))), const<i32>(2));
 // DEFAULT-NEXT:             write<ptr<void>, volatile>(%[[VALUE_p]], pointer_cast<ptr<void>, reason=assign>(array_decay<ptr<i32>, length=None>(%[[VALUE_x]])));
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n]]);
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_n]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_n]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(add<i32, overflow=ub>(rem<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_n]]), const<i32>(1000)), const<i32>(1)))) [c="__size_t"];
-// DEFAULT-NEXT:             let %[[VALUE_x_2:[0-9]+]] x: vla<i32, %[[VALUE3]]> [storage=automatic];
+// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(add<i32, overflow=ub>(rem<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_n]]), const<i32>(1000)), const<i32>(1)))) [c="__size_t"];
+// DEFAULT-NEXT:             let %[[VALUE_x_2:[0-9]+]] x: vla<i32, %[[VALUE1]]> [storage=automatic];
 // DEFAULT-NEXT:             write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(%[[VALUE_x_2]]), const<i32>(0))), const<i32>(1));
 // DEFAULT-NEXT:             write<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(%[[VALUE_x_2]]), rem<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE_n]]), const<i32>(1000)))), const<i32>(2));
 // DEFAULT-NEXT:             write<ptr<void>, volatile>(%[[VALUE_p]], pointer_cast<ptr<void>, reason=assign>(array_decay<ptr<i32>, length=None>(%[[VALUE_x_2]])));
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n]]);
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_n]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_n]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if lt<i32>(read<i32>(%[[VALUE_n]]), const<i32>(1000000))
 // DEFAULT-NEXT:             goto %[[VALUE_lab]];

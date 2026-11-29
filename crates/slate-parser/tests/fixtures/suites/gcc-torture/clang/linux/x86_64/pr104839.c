@@ -64,9 +64,7 @@ int main() {
 // DEFAULT-NEXT:         let %[[VALUE_s:[0-9]+]] s: volatile i64 [storage=automatic] = widen<i64, reason=assign>(const<i32>(300));
 // DEFAULT-NEXT:         if lt<i64>(read<i64>(%[[VALUE_k]]), widen<i64, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE0:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_k]]);
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE0]]), read<i64, volatile>(%[[VALUE_s]]));
-// DEFAULT-NEXT:                 write<i64>(%[[VALUE_k]], read<i64>(%[[VALUE1]]));
+// DEFAULT-NEXT:                 update<i64, result=new>(%[[VALUE_k]], add<i64, overflow=ub>(old<i64>, read<i64, volatile>(%[[VALUE_s]])));
 // DEFAULT-NEXT:                 if lt<i64>(read<i64>(%[[VALUE_k]]), widen<i64, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:             }

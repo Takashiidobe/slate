@@ -131,6 +131,9 @@ impl Visitor for Survey<'_> {
     }
 
     fn value_kind(&mut self, kind: &ValueKind) {
+        if matches!(kind, ValueKind::Update { place, .. } if writes_bit_field(place)) {
+            self.reject_open("bit_field_write");
+        }
         if matches!(kind, ValueKind::LabelAddress(_) | ValueKind::Seh(_)) {
             self.reject_open("control_transfer");
         }

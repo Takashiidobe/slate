@@ -108,74 +108,46 @@ int main() {
 // DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: i8 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_v:[0-9]+]] v: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_f1:[0-9]+]] @f1() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0)))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f2:[0-9]+]] @f2() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0)))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f3:[0-9]+]] @f3() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0)))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f4:[0-9]+]] @f4() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE6]]), from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0)))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f5:[0-9]+]] @f5() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE9]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f6:[0-9]+]] @f6() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE10]]), sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE11]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f7:[0-9]+]] @f7() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE12]]), sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE13]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f8:[0-9]+]] @f8() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE14]]), sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE15]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, sub<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(26))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f9:[0-9]+]] @f9() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE16:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE17:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE16]]), add<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE17]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, add<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f10:[0-9]+]] @f10() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE19:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE18]]), add<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE19]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, add<i32, overflow=ub>(from_bool<i32, reason=promotion>(ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f11:[0-9]+]] @f11() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE20:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE21:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE20]]), add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE21]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f12:[0-9]+]] @f12() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE22:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE23:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE22]]), add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42)));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE23]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), const<i32>(42))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f13:[0-9]+]] @f13(%[[VALUE_z:[0-9]+]] z: i32) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE24:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE25:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE24]]), add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), read<i32>(%[[VALUE_z]])));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE25]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], add<i32, overflow=ub>(old<i32>, add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), read<i32>(%[[VALUE_z]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f14:[0-9]+]] @f14(%[[VALUE_z_2:[0-9]+]] z: i32) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE26:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_v]]);
-// DEFAULT-NEXT:         let %[[VALUE27:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE26]]), add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), read<i32>(%[[VALUE_z_2]])));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_v]], read<i32>(%[[VALUE27]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_v]], sub<i32, overflow=ub>(old<i32>, add<i32, overflow=ub>(from_bool<i32, reason=promotion>(eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_c]])), const<i32>(0))), read<i32>(%[[VALUE_z_2]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f15:[0-9]+]] @f15(%[[VALUE_n:[0-9]+]] n: u32) -> u32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return reinterpret<u32, reason=return, fits=unknown>(conditional<i32>(ne<u32>(read<u32>(%[[VALUE_n]]), const<u32>(0)), const<i32>(2), const<i32>(1)));
@@ -183,14 +155,12 @@ int main() {
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE28:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE0:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(2))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE29:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE30:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE29]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE30]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -247,17 +217,17 @@ int main() {
 // DEFAULT-NEXT:                     if ne<i32>(read<i32>(%[[VALUE_v]]), const<i32>(15))
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:         let %[[VALUE31:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<u32>(call<u32, signature=fn(u32) -> u32>(%[[VALUE_f15]], reinterpret<u32, reason=arg, fits=always>(const<i32>(0))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE31]], const<bool>(true));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE1]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE31]], ne<u32>(call<u32, signature=fn(u32) -> u32>(%[[VALUE_f15]], reinterpret<u32, reason=arg, fits=always>(const<i32>(1))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2))));
-// DEFAULT-NEXT:         let %[[VALUE32:[0-9]+]]: bool [synthetic];
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE31]])
-// DEFAULT-NEXT:             write<bool>(%[[VALUE32]], const<bool>(true));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE1]], ne<u32>(call<u32, signature=fn(u32) -> u32>(%[[VALUE_f15]], reinterpret<u32, reason=arg, fits=always>(const<i32>(1))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2))));
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE1]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE32]], ne<u32>(call<u32, signature=fn(u32) -> u32>(%[[VALUE_f15]], reinterpret<u32, reason=arg, fits=always>(const<i32>(371))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2))));
-// DEFAULT-NEXT:         if read<bool>(%[[VALUE32]])
+// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], ne<u32>(call<u32, signature=fn(u32) -> u32>(%[[VALUE_f15]], reinterpret<u32, reason=arg, fits=always>(const<i32>(371))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(2))));
+// DEFAULT-NEXT:         if read<bool>(%[[VALUE2]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

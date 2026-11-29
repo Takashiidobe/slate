@@ -86,21 +86,15 @@ __attribute__((noinline)) int foo(S *ptr) {
 // DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_b]]) [c="u16"])), const<i32>(0))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_lo]], const<i32>(1));
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_ptr]])))));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_c]], add<i32, overflow=ub>(old<i32>, read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_ptr]]))))));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         write<u16>(%[[VALUE_b]], reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=unknown>(shr<i32, amount_out_of_range=ub, fill=sign_extend>(read<i32>(%[[VALUE_a]]), const<i32>(16)))) [c="u16"]) [c="u16"];
 // DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u16>(%[[VALUE_b]]) [c="u16"])), const<i32>(0))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_hi]], const<i32>(1));
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_ptr]])))));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_c]], add<i32, overflow=ub>(old<i32>, read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_ptr]]))))));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_c]]);
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_ptr]])))));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_c]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_c]], add<i32, overflow=ub>(old<i32>, read<i32>(field1(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_ptr]]))))));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_c]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {

@@ -151,27 +151,17 @@ main ()
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_u32:[0-9]+]] u32: volatile @type[[TYPE_U32]] [storage=automatic];
 // DEFAULT-NEXT:         write<d32, volatile>(field0(%[[VALUE_u32]]), const<d32>(0.9999999e+27));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32, volatile>(field1(%[[VALUE_u32]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE0]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:         write<u32, volatile>(field1(%[[VALUE_u32]]), read<u32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<u32, result=new, volatile>(field1(%[[VALUE_u32]]), add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:         let %[[VALUE_u64:[0-9]+]] u64: volatile @type[[TYPE_U64]] [storage=automatic];
 // DEFAULT-NEXT:         write<d64, volatile>(field0(%[[VALUE_u64]]), const<d64>(0.9999999999999999e+90));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = read<u64, volatile>(field1(%[[VALUE_u64]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE2]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:         write<u64, volatile>(field1(%[[VALUE_u64]]), read<u64>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<u64, result=new, volatile>(field1(%[[VALUE_u64]]), add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:         let %[[VALUE_u128:[0-9]+]] u128: volatile @type[[TYPE_U128]] [storage=automatic];
 // DEFAULT-NEXT:         write<d128, volatile>(field0(%[[VALUE_u128]]), const<d128>(0.9999999999999999999999999999999999e+39));
 // DEFAULT-NEXT:         if eq<u64>(read<u64, volatile>(deref(ptr_offset<ptr<volatile u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<volatile u64>, length=Some(2)>(field1(%[[VALUE_u128]])), const<i32>(0)))), const<u64>(4003012203950112767))
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: ptr<volatile u64> [synthetic] = ptr_offset<ptr<volatile u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<volatile u64>, length=Some(2)>(field1(%[[VALUE_u128]])), const<i32>(0));
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: u64 [synthetic] = read<u64, volatile>(deref(read<ptr<volatile u64>>(%[[VALUE4]])));
-// DEFAULT-NEXT:             let %[[VALUE6:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE5]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:             write<u64, volatile>(deref(read<ptr<volatile u64>>(%[[VALUE4]])), read<u64>(%[[VALUE6]]));
+// DEFAULT-NEXT:             update<u64, result=new, volatile>(deref(ptr_offset<ptr<volatile u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<volatile u64>, length=Some(2)>(field1(%[[VALUE_u128]])), const<i32>(0))), add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             if eq<u64>(read<u64, volatile>(deref(ptr_offset<ptr<volatile u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<volatile u64>, length=Some(2)>(field1(%[[VALUE_u128]])), const<i32>(1)))), const<u64>(4003012203950112767))
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<volatile u64> [synthetic] = ptr_offset<ptr<volatile u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<volatile u64>, length=Some(2)>(field1(%[[VALUE_u128]])), const<i32>(1));
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: u64 [synthetic] = read<u64, volatile>(deref(read<ptr<volatile u64>>(%[[VALUE7]])));
-// DEFAULT-NEXT:                 let %[[VALUE9:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE8]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:                 write<u64, volatile>(deref(read<ptr<volatile u64>>(%[[VALUE7]])), read<u64>(%[[VALUE9]]));
+// DEFAULT-NEXT:                 update<u64, result=new, volatile>(deref(ptr_offset<ptr<volatile u64>, subtract=false, element=u64, overflow=ub>(array_decay<ptr<volatile u64>, length=Some(2)>(field1(%[[VALUE_u128]])), const<i32>(1))), add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:             else
 // DEFAULT-NEXT:                 write<d128, volatile>(field0(%[[VALUE_u128]]), const<d128>(0.));
 // DEFAULT-NEXT:         if logical_or<bool>(logical_or<bool>(logical_or<bool>(logical_or<bool>(logical_or<bool>(ne<i192b>(float_to_int<i192b, reason=explicit, out_of_range=ub, exceptions=observable>(read<d32, volatile>(field0(%[[VALUE_u32]]))), widen<i192b, reason=usual_arith>(const<i2b>(0))), ne<u192b>(float_to_int<u192b, reason=explicit, out_of_range=ub, exceptions=observable>(read<d32, volatile>(field0(%[[VALUE_u32]]))), widen<u192b, reason=usual_arith>(const<u1b>(0)))), ne<i192b>(float_to_int<i192b, reason=explicit, out_of_range=ub, exceptions=observable>(read<d64, volatile>(field0(%[[VALUE_u64]]))), widen<i192b, reason=usual_arith>(const<i2b>(0)))), ne<u192b>(float_to_int<u192b, reason=explicit, out_of_range=ub, exceptions=observable>(read<d64, volatile>(field0(%[[VALUE_u64]]))), widen<u192b, reason=usual_arith>(const<u1b>(0)))), ne<i192b>(float_to_int<i192b, reason=explicit, out_of_range=ub, exceptions=observable>(read<d128, volatile>(field0(%[[VALUE_u128]]))), widen<i192b, reason=usual_arith>(const<i2b>(0)))), ne<u192b>(float_to_int<u192b, reason=explicit, out_of_range=ub, exceptions=observable>(read<d128, volatile>(field0(%[[VALUE_u128]]))), widen<u192b, reason=usual_arith>(const<u1b>(0))))

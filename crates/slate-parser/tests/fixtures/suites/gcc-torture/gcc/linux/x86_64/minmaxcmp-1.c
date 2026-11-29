@@ -163,91 +163,87 @@ funcs(funcs1)
 // DEFAULT-NEXT:                 let %[[VALUE_x_25:[0-9]+]] x: i32 [storage=automatic] = neg<i32, overflow=ub>(const<i32>(10));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_x_25]]), const<i32>(10))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_25]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_x_25]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_x_25]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
-// DEFAULT-NEXT:                 for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:                 for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:                     init:
 // DEFAULT-NEXT:                         let %[[VALUE_y:[0-9]+]] y: i32 [storage=automatic] = neg<i32, overflow=ub>(const<i32>(10));
 // DEFAULT-NEXT:                     condition: lt<i32>(read<i32>(%[[VALUE_y]]), const<i32>(10))
 // DEFAULT-NEXT:                     increment: {
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_y]]);
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_y]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_y]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         yield void;
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     body:
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             do %[[VALUE6:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_lt_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_lt_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_lt_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_lt_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE8:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE4:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_gt_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_gt_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE9:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_gt_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_gt_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE10:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_le_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_le_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE11:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_le_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_le_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE12:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE8:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_ge_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_ge_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE13:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE9:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_ge_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_ge_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE14:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE10:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_ne_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_ne_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE15:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE11:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_ne_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_ne_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE16:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE12:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_eq_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_min_eq_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:                                 }
 // DEFAULT-NEXT:                             while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                             do %[[VALUE17:[0-9]+]]
+// DEFAULT-NEXT:                             do %[[VALUE13:[0-9]+]]
 // DEFAULT-NEXT:                                 {
 // DEFAULT-NEXT:                                     if ne<i32>(from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_eq_]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))), from_bool<i32, reason=promotion>(call<bool, signature=fn(i32, i32) -> bool>(%[[VALUE_max_eq_volatile]], read<i32>(%[[VALUE_x_25]]), read<i32>(%[[VALUE_y]]))))
 // DEFAULT-NEXT:                                         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);

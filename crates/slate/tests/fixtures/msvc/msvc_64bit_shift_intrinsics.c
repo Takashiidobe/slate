@@ -47,12 +47,12 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn check(count: i32, left: u64, signed_right: i64, unsigned_right: u64) -> i32 {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check(count: i32, left: u64, signed_right: i64, unsigned_right: u64) -> i32 {
-// X86_64-PC-WINDOWS-MSVC-NEXT:     (0x8000000000000001u64 << (count & 63) != left
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || -16i64 >> (count & 63) != signed_right
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || 0x8000000000000000u64 >> (count & 63) != unsigned_right) as i32
-// I686-PC-WINDOWS-MSVC-NEXT:     (0x8000000000000001u64 << (count & 31) != left
-// I686-PC-WINDOWS-MSVC-NEXT:         || -16i64 >> (count & 31) != signed_right
-// I686-PC-WINDOWS-MSVC-NEXT:         || 0x8000000000000000u64 >> (count & 31) != unsigned_right) as i32
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let [[V_0:__v[0-9]+]]: bool = 0x8000000000000001u64 << (count & 63) != left
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || -16i64 >> (count & 63) != signed_right;
+// X86_64-PC-WINDOWS-MSVC-NEXT:     ([[V_0]] || 0x8000000000000000u64 >> (count & 63) != unsigned_right) as i32
+// I686-PC-WINDOWS-MSVC-NEXT:     let [[V_0:__v[0-9]+]]: bool = 0x8000000000000001u64 << (count & 31) != left
+// I686-PC-WINDOWS-MSVC-NEXT:         || -16i64 >> (count & 31) != signed_right;
+// I686-PC-WINDOWS-MSVC-NEXT:     ([[V_0]] || 0x8000000000000000u64 >> (count & 31) != unsigned_right) as i32
 // X86_64-PC-WINDOWS-MSVC-NEXT: }
 // I686-PC-WINDOWS-MSVC-NEXT: }
 // X86_64-PC-WINDOWS-MSVC-EMPTY:

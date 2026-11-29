@@ -62,9 +62,7 @@ main (void)
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: f32 [synthetic] = read<f32, volatile>(%[[VALUE_f]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: f32 [synthetic] = add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(read<f32>(%[[VALUE1]]), read<f32, volatile>(%[[VALUE_f]]));
-// DEFAULT-NEXT:         write<f32, volatile>(%[[VALUE_f]], read<f32>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<f32, result=new, volatile>(%[[VALUE_f]], add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(old<f32>, read<f32, volatile>(%[[VALUE_f]])));
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_fetestexcept]], const<i32>(1)), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

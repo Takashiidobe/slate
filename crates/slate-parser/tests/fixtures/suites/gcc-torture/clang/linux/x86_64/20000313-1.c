@@ -52,10 +52,7 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_borrow:[0-9]+]] borrow: u32 [storage=automatic];
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_accu]], neg<u32, overflow=wrap>(read<u32>(deref(read<ptr<u32>>(%[[VALUE_param]])))));
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_borrow]], reinterpret<u32, reason=assign, fits=unknown>(neg<i32, overflow=ub>(from_bool<i32, reason=promotion>(gt<u32>(read<u32>(%[[VALUE_accu]]), read<u32>(%[[VALUE_zero]]))))));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<u32> [synthetic] = read<ptr<u32>>(%[[VALUE_param]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(deref(read<ptr<u32>>(%[[VALUE0]])));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]), read<u32>(%[[VALUE_accu]]));
-// DEFAULT-NEXT:         write<u32>(deref(read<ptr<u32>>(%[[VALUE0]])), read<u32>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<u32, result=new>(deref(read<ptr<u32>>(%[[VALUE_param]])), add<u32, overflow=wrap>(old<u32>, read<u32>(%[[VALUE_accu]])));
 // DEFAULT-NEXT:         return read<u32>(%[[VALUE_borrow]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

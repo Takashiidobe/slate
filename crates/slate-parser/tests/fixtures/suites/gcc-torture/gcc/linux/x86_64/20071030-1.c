@@ -144,31 +144,21 @@ int main(void) {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(64))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE5]]));
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: ptr<@type[[TYPE2]]> [synthetic] = read<ptr<@type[[TYPE2]]>>(%[[VALUE_frame]]) [c="client_frame_t *"] [c="client_frame_t *"];
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: ptr<@type[[TYPE2]]> [synthetic] = ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(read<ptr<@type[[TYPE2]]>>(%[[VALUE6]]) [c="client_frame_t *"], const<i32>(1)) [c="client_frame_t *"] [c="client_frame_t *"];
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE2]]>>(%[[VALUE_frame]], read<ptr<@type[[TYPE2]]>>(%[[VALUE7]]) [c="client_frame_t *"]) [c="client_frame_t *"] [c="client_frame_t *"];
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                 update<ptr<@type[[TYPE2]]>, result=new>(%[[VALUE_frame]], ptr_offset<ptr<@type[[TYPE2]]>, subtract=false, element=@type[[TYPE2]], overflow=ub>(old<ptr<@type[[TYPE2]]>> [c="client_frame_t *"], const<i32>(1)) [c="client_frame_t *"]) [c="client_frame_t *"];
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     if gt<f32, exceptions=observable>(read<f32>(field1(deref(read<ptr<@type[[TYPE2]]>>(%[[VALUE_frame]])))), int_to_float<f32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(const<i32>(0)))
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             let %[[VALUE8:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_ping]]);
-// DEFAULT-NEXT:                             let %[[VALUE9:[0-9]+]]: f32 [synthetic] = add<f32, rounding=nearest_even, exceptions=observable, contract=fast>(read<f32>(%[[VALUE8]]), read<f32>(field1(deref(read<ptr<@type[[TYPE2]]>>(%[[VALUE_frame]])))));
-// DEFAULT-NEXT:                             write<f32>(%[[VALUE_ping]], read<f32>(%[[VALUE9]]));
-// DEFAULT-NEXT:                             let %[[VALUE10:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_count]]);
-// DEFAULT-NEXT:                             let %[[VALUE11:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE10]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_count]], read<i32>(%[[VALUE11]]));
+// DEFAULT-NEXT:                             update<f32, result=new>(%[[VALUE_ping]], add<f32, rounding=nearest_even, exceptions=observable, contract=fast>(old<f32>, read<f32>(field1(deref(read<ptr<@type[[TYPE2]]>>(%[[VALUE_frame]]))))));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_count]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         if not<bool>(ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(0)))
 // DEFAULT-NEXT:             return const<i32>(9999);
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_ping]]);
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: f32 [synthetic] = div<f32, rounding=nearest_even, exceptions=observable, contract=fast>(read<f32>(%[[VALUE12]]), int_to_float<f32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(read<i32>(%[[VALUE_count]])));
-// DEFAULT-NEXT:         write<f32>(%[[VALUE_ping]], read<f32>(%[[VALUE13]]));
+// DEFAULT-NEXT:         update<f32, result=new>(%[[VALUE_ping]], div<f32, rounding=nearest_even, exceptions=observable, contract=fast>(old<f32>, int_to_float<f32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(read<i32>(%[[VALUE_count]]))));
 // DEFAULT-NEXT:         return float_to_int<i32, reason=return, out_of_range=ub, exceptions=observable>(mul<f32, rounding=nearest_even, exceptions=observable, contract=fast>(read<f32>(%[[VALUE_ping]]), int_to_float<f32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(const<i32>(1000))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

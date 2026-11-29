@@ -39,12 +39,8 @@ void foo()
 // DEFAULT-NEXT:     global %[[VALUE_d:[0-9]+]] d: volatile d32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_i:[0-9]+]] i: volatile i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: d32 [synthetic] = read<d32, volatile>(%[[VALUE_d]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: d32 [synthetic] = add<d32, rounding=nearest_even, exceptions=observable, contract=fast>(read<d32>(%[[VALUE0]]), int_to_float<d32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(read<i32, volatile>(%[[VALUE_i]])));
-// DEFAULT-NEXT:         write<d32, volatile>(%[[VALUE_d]], read<d32>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: d32 [synthetic] = read<d32, volatile>(%[[VALUE_d]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: d32 [synthetic] = add<d32, rounding=nearest_even, exceptions=observable, contract=fast>(read<d32>(%[[VALUE2]]), int_to_float<d32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(read<i32, volatile>(%[[VALUE_i]])));
-// DEFAULT-NEXT:         write<d32, volatile>(%[[VALUE_d]], read<d32>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<d32, result=new, volatile>(%[[VALUE_d]], add<d32, rounding=nearest_even, exceptions=observable, contract=fast>(old<d32>, int_to_float<d32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(read<i32, volatile>(%[[VALUE_i]]))));
+// DEFAULT-NEXT:         update<d32, result=new, volatile>(%[[VALUE_d]], add<d32, rounding=nearest_even, exceptions=observable, contract=fast>(old<d32>, int_to_float<d32, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=observable>(read<i32, volatile>(%[[VALUE_i]]))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

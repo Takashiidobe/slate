@@ -62,16 +62,10 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_pi:[0-9]+]] pi: ptr<i32> [storage=automatic] = addr_of<ptr<i32>>(%[[VALUE_i]]);
 // DEFAULT-NEXT:         write<i8>(deref(read<ptr<i8>>(%[[VALUE_pc2]])), truncate<i8, reason=assign, fits=always>(const<i32>(1)));
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE_pi]])), const<i32>(1));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_pc2]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i8 [synthetic] = read<i8>(deref(read<ptr<i8>>(%[[VALUE1]])));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE2]])), read<i32>(deref(read<ptr<i32>>(%[[VALUE_pi]])))));
-// DEFAULT-NEXT:         write<i8>(deref(read<ptr<i8>>(%[[VALUE1]])), read<i8>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i8, result=new>(deref(read<ptr<i8>>(%[[VALUE_pc2]])), truncate<i8, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(old<i8>), read<i32>(deref(read<ptr<i32>>(%[[VALUE_pi]]))))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<i8>) -> i32>(%[[VALUE_f]], read<ptr<i8>>(%[[VALUE_pc2]]));
 // DEFAULT-NEXT:         write<i8>(deref(read<ptr<i8>>(%[[VALUE_pc2]])), truncate<i8, reason=assign, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: ptr<i8> [synthetic] = read<ptr<i8>>(%[[VALUE_pc2]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i8 [synthetic] = read<i8>(deref(read<ptr<i8>>(%[[VALUE4]])));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE5]])), read<i32>(deref(read<ptr<i32>>(%[[VALUE_pi]])))));
-// DEFAULT-NEXT:         write<i8>(deref(read<ptr<i8>>(%[[VALUE4]])), read<i8>(%[[VALUE6]]));
+// DEFAULT-NEXT:         update<i8, result=new>(deref(read<ptr<i8>>(%[[VALUE_pc2]])), truncate<i8, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(old<i8>), read<i32>(deref(read<ptr<i32>>(%[[VALUE_pi]]))))));
 // DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i8>(deref(read<ptr<i8>>(%[[VALUE_pc2]])))), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

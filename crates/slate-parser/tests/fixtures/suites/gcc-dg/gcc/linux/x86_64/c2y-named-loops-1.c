@@ -182,9 +182,7 @@ foo (int w)
 // DEFAULT-NEXT:                             let %[[VALUE_x:[0-9]+]] x: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                         condition: lt<i32>(read<i32>(%[[VALUE_x]]), const<i32>(32))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// DEFAULT-NEXT:                             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:
@@ -204,46 +202,42 @@ foo (int w)
 // DEFAULT-NEXT:         let %[[VALUE_y:[0-9]+]] y: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         label %[[VALUE_g:[0-9]+]] g:
 // DEFAULT-NEXT:             label %[[VALUE_h:[0-9]+]] h:
-// DEFAULT-NEXT:                 while %[[VALUE3:[0-9]+]] lt<i32>(read<i32>(%[[VALUE_y]]), const<i32>(16))
+// DEFAULT-NEXT:                 while %[[VALUE1:[0-9]+]] lt<i32>(read<i32>(%[[VALUE_y]]), const<i32>(16))
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_y]]);
-// DEFAULT-NEXT:                         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_y]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_y]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                         if eq<i32>(read<i32>(%[[VALUE_y]]), const<i32>(12))
-// DEFAULT-NEXT:                             continue %[[VALUE3]];
+// DEFAULT-NEXT:                             continue %[[VALUE1]];
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if eq<i32>(read<i32>(%[[VALUE_y]]), const<i32>(13))
-// DEFAULT-NEXT:                                 continue %[[VALUE3]];
+// DEFAULT-NEXT:                                 continue %[[VALUE1]];
 // DEFAULT-NEXT:                             else
 // DEFAULT-NEXT:                                 if eq<i32>(read<i32>(%[[VALUE_y]]), const<i32>(14))
-// DEFAULT-NEXT:                                     break %[[VALUE3]];
+// DEFAULT-NEXT:                                     break %[[VALUE1]];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:         label %[[VALUE_i:[0-9]+]] i:
 // DEFAULT-NEXT:             label %[[VALUE_j:[0-9]+]] j:
 // DEFAULT-NEXT:                 ;
 // DEFAULT-NEXT:         label %[[VALUE_k:[0-9]+]] k:
 // DEFAULT-NEXT:             label %[[VALUE_l:[0-9]+]] l:
-// DEFAULT-NEXT:                 switch %[[VALUE6:[0-9]+]] read<i32>(%[[VALUE_y]])
+// DEFAULT-NEXT:                 switch %[[VALUE2:[0-9]+]] read<i32>(%[[VALUE_y]])
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         case %[[VALUE6]] const<i32>(6):
-// DEFAULT-NEXT:                             break %[[VALUE6]];
-// DEFAULT-NEXT:                         case %[[VALUE6]] const<i32>(7):
-// DEFAULT-NEXT:                             break %[[VALUE6]];
-// DEFAULT-NEXT:                         case %[[VALUE6]] const<i32>(8):
-// DEFAULT-NEXT:                             break %[[VALUE6]];
+// DEFAULT-NEXT:                         case %[[VALUE2]] const<i32>(6):
+// DEFAULT-NEXT:                             break %[[VALUE2]];
+// DEFAULT-NEXT:                         case %[[VALUE2]] const<i32>(7):
+// DEFAULT-NEXT:                             break %[[VALUE2]];
+// DEFAULT-NEXT:                         case %[[VALUE2]] const<i32>(8):
+// DEFAULT-NEXT:                             break %[[VALUE2]];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:         label %[[VALUE_m:[0-9]+]] m:
 // DEFAULT-NEXT:             label %[[VALUE_n:[0-9]+]] n:
 // DEFAULT-NEXT:                 label %[[VALUE_o:[0-9]+]] o:
 // DEFAULT-NEXT:                     label %[[VALUE_p:[0-9]+]] p:
-// DEFAULT-NEXT:                         for %[[VALUE7:[0-9]+]]
+// DEFAULT-NEXT:                         for %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:                             init:
 // DEFAULT-NEXT:                                 let %[[VALUE_x_2:[0-9]+]] x: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                             condition: lt<i32>(read<i32>(%[[VALUE_x_2]]), const<i32>(2))
 // DEFAULT-NEXT:                             increment: {
-// DEFAULT-NEXT:                                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:                                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                                 write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE9]]));
+// DEFAULT-NEXT:                                 update<i32, result=new>(%[[VALUE_x_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                 yield void;
 // DEFAULT-NEXT:                             }
 // DEFAULT-NEXT:                             body:
@@ -251,159 +245,151 @@ foo (int w)
 // DEFAULT-NEXT:                                     label %[[VALUE_r:[0-9]+]] r:
 // DEFAULT-NEXT:                                         label %[[VALUE_s:[0-9]+]] s:
 // DEFAULT-NEXT:                                             label %[[VALUE_t:[0-9]+]] t:
-// DEFAULT-NEXT:                                                 switch %[[VALUE10:[0-9]+]] read<i32>(%[[VALUE_x_2]])
+// DEFAULT-NEXT:                                                 switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_x_2]])
 // DEFAULT-NEXT:                                                     {
-// DEFAULT-NEXT:                                                         case %[[VALUE10]] const<i32>(0):
+// DEFAULT-NEXT:                                                         case %[[VALUE4]] const<i32>(0):
 // DEFAULT-NEXT:                                                             label %[[VALUE_u:[0-9]+]] u:
 // DEFAULT-NEXT:                                                                 label %[[VALUE_v:[0-9]+]] v:
-// DEFAULT-NEXT:                                                                     case %[[VALUE10]] const<i32>(3):
+// DEFAULT-NEXT:                                                                     case %[[VALUE4]] const<i32>(3):
 // DEFAULT-NEXT:                                                                         label %[[VALUE_w_2:[0-9]+]] w:
 // DEFAULT-NEXT:                                                                             label %[[VALUE_x_3:[0-9]+]] x:
-// DEFAULT-NEXT:                                                                                 for %[[VALUE11:[0-9]+]]
+// DEFAULT-NEXT:                                                                                 for %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:                                                                                     init:
 // DEFAULT-NEXT:                                                                                         let %[[VALUE_y_2:[0-9]+]] y: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                                                                                     condition: lt<i32>(read<i32>(%[[VALUE_y_2]]), const<i32>(2))
 // DEFAULT-NEXT:                                                                                     increment: {
-// DEFAULT-NEXT:                                                                                         let %[[VALUE12:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_y_2]]);
-// DEFAULT-NEXT:                                                                                         let %[[VALUE13:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE12]]), const<i32>(1));
-// DEFAULT-NEXT:                                                                                         write<i32>(%[[VALUE_y_2]], read<i32>(%[[VALUE13]]));
+// DEFAULT-NEXT:                                                                                         update<i32, result=new>(%[[VALUE_y_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                                                                         yield void;
 // DEFAULT-NEXT:                                                                                     }
 // DEFAULT-NEXT:                                                                                     body:
 // DEFAULT-NEXT:                                                                                         label %[[VALUE_y_3:[0-9]+]] y:
 // DEFAULT-NEXT:                                                                                             label %[[VALUE_z:[0-9]+]] z:
-// DEFAULT-NEXT:                                                                                                 for %[[VALUE14:[0-9]+]]
+// DEFAULT-NEXT:                                                                                                 for %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:                                                                                                     init:
 // DEFAULT-NEXT:                                                                                                         let %[[VALUE_z_2:[0-9]+]] z: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                                                                                                     condition: lt<i32>(read<i32>(%[[VALUE_z_2]]), const<i32>(2))
 // DEFAULT-NEXT:                                                                                                     increment: {
-// DEFAULT-NEXT:                                                                                                         let %[[VALUE15:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_z_2]]);
-// DEFAULT-NEXT:                                                                                                         let %[[VALUE16:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE15]]), const<i32>(1));
-// DEFAULT-NEXT:                                                                                                         write<i32>(%[[VALUE_z_2]], read<i32>(%[[VALUE16]]));
+// DEFAULT-NEXT:                                                                                                         update<i32, result=new>(%[[VALUE_z_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                                                                                         yield void;
 // DEFAULT-NEXT:                                                                                                     }
 // DEFAULT-NEXT:                                                                                                     body:
 // DEFAULT-NEXT:                                                                                                         label %[[VALUE_aa:[0-9]+]] aa:
 // DEFAULT-NEXT:                                                                                                             label %[[VALUE_ab:[0-9]+]] ab:
 // DEFAULT-NEXT:                                                                                                                 label %[[VALUE_ac:[0-9]+]] ac:
-// DEFAULT-NEXT:                                                                                                                     for %[[VALUE17:[0-9]+]]
+// DEFAULT-NEXT:                                                                                                                     for %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:                                                                                                                         init:
 // DEFAULT-NEXT:                                                                                                                             let %[[VALUE_a_2:[0-9]+]] a: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                                                                                                                         condition: lt<i32>(read<i32>(%[[VALUE_a_2]]), const<i32>(2))
 // DEFAULT-NEXT:                                                                                                                         increment: {
-// DEFAULT-NEXT:                                                                                                                             let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_a_2]]);
-// DEFAULT-NEXT:                                                                                                                             let %[[VALUE19:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE18]]), const<i32>(1));
-// DEFAULT-NEXT:                                                                                                                             write<i32>(%[[VALUE_a_2]], read<i32>(%[[VALUE19]]));
+// DEFAULT-NEXT:                                                                                                                             update<i32, result=new>(%[[VALUE_a_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                                                                                                             yield void;
 // DEFAULT-NEXT:                                                                                                                         }
 // DEFAULT-NEXT:                                                                                                                         body:
 // DEFAULT-NEXT:                                                                                                                             label %[[VALUE_ad:[0-9]+]] ad:
 // DEFAULT-NEXT:                                                                                                                                 label %[[VALUE_ae:[0-9]+]] ae:
 // DEFAULT-NEXT:                                                                                                                                     label %[[VALUE_af:[0-9]+]] af:
-// DEFAULT-NEXT:                                                                                                                                         switch %[[VALUE20:[0-9]+]] read<i32>(%[[VALUE_a_2]])
+// DEFAULT-NEXT:                                                                                                                                         switch %[[VALUE8:[0-9]+]] read<i32>(%[[VALUE_a_2]])
 // DEFAULT-NEXT:                                                                                                                                             {
-// DEFAULT-NEXT:                                                                                                                                                 case %[[VALUE20]] const<i32>(0):
+// DEFAULT-NEXT:                                                                                                                                                 case %[[VALUE8]] const<i32>(0):
 // DEFAULT-NEXT:                                                                                                                                                     if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(0))
-// DEFAULT-NEXT:                                                                                                                                                         break %[[VALUE20]];
+// DEFAULT-NEXT:                                                                                                                                                         break %[[VALUE8]];
 // DEFAULT-NEXT:                                                                                                                                                     else
 // DEFAULT-NEXT:                                                                                                                                                         if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(1))
-// DEFAULT-NEXT:                                                                                                                                                             break %[[VALUE17]];
+// DEFAULT-NEXT:                                                                                                                                                             break %[[VALUE7]];
 // DEFAULT-NEXT:                                                                                                                                                         else
 // DEFAULT-NEXT:                                                                                                                                                             if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(2))
-// DEFAULT-NEXT:                                                                                                                                                                 break %[[VALUE14]];
+// DEFAULT-NEXT:                                                                                                                                                                 break %[[VALUE6]];
 // DEFAULT-NEXT:                                                                                                                                                             else
 // DEFAULT-NEXT:                                                                                                                                                                 if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(3))
-// DEFAULT-NEXT:                                                                                                                                                                     break %[[VALUE11]];
+// DEFAULT-NEXT:                                                                                                                                                                     break %[[VALUE5]];
 // DEFAULT-NEXT:                                                                                                                                                                 else
 // DEFAULT-NEXT:                                                                                                                                                                     if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(4))
-// DEFAULT-NEXT:                                                                                                                                                                         break %[[VALUE10]];
+// DEFAULT-NEXT:                                                                                                                                                                         break %[[VALUE4]];
 // DEFAULT-NEXT:                                                                                                                                                                     else
 // DEFAULT-NEXT:                                                                                                                                                                         if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(5))
-// DEFAULT-NEXT:                                                                                                                                                                             break %[[VALUE7]];
+// DEFAULT-NEXT:                                                                                                                                                                             break %[[VALUE3]];
 // DEFAULT-NEXT:                                                                                                                                                                         else
 // DEFAULT-NEXT:                                                                                                                                                                             if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(6))
-// DEFAULT-NEXT:                                                                                                                                                                                 break %[[VALUE20]];
+// DEFAULT-NEXT:                                                                                                                                                                                 break %[[VALUE8]];
 // DEFAULT-NEXT:                                                                                                                                                                             else
 // DEFAULT-NEXT:                                                                                                                                                                                 if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(7))
-// DEFAULT-NEXT:                                                                                                                                                                                     continue %[[VALUE17]];
+// DEFAULT-NEXT:                                                                                                                                                                                     continue %[[VALUE7]];
 // DEFAULT-NEXT:                                                                                                                                                                                 else
 // DEFAULT-NEXT:                                                                                                                                                                                     if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(8))
-// DEFAULT-NEXT:                                                                                                                                                                                         continue %[[VALUE14]];
+// DEFAULT-NEXT:                                                                                                                                                                                         continue %[[VALUE6]];
 // DEFAULT-NEXT:                                                                                                                                                                                     else
 // DEFAULT-NEXT:                                                                                                                                                                                         if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(9))
-// DEFAULT-NEXT:                                                                                                                                                                                             continue %[[VALUE11]];
+// DEFAULT-NEXT:                                                                                                                                                                                             continue %[[VALUE5]];
 // DEFAULT-NEXT:                                                                                                                                                                                         else
 // DEFAULT-NEXT:                                                                                                                                                                                             if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(10))
-// DEFAULT-NEXT:                                                                                                                                                                                                 continue %[[VALUE7]];
+// DEFAULT-NEXT:                                                                                                                                                                                                 continue %[[VALUE3]];
 // DEFAULT-NEXT:                                                                                                                                                 label %[[VALUE_ag:[0-9]+]] ag:
 // DEFAULT-NEXT:                                                                                                                                                     label %[[VALUE_ah:[0-9]+]] ah:
-// DEFAULT-NEXT:                                                                                                                                                         do %[[VALUE21:[0-9]+]]
+// DEFAULT-NEXT:                                                                                                                                                         do %[[VALUE9:[0-9]+]]
 // DEFAULT-NEXT:                                                                                                                                                             {
 // DEFAULT-NEXT:                                                                                                                                                                 if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(11))
-// DEFAULT-NEXT:                                                                                                                                                                     break %[[VALUE21]];
+// DEFAULT-NEXT:                                                                                                                                                                     break %[[VALUE9]];
 // DEFAULT-NEXT:                                                                                                                                                                 else
-// DEFAULT-NEXT:                                                                                                                                                                     continue %[[VALUE21]];
+// DEFAULT-NEXT:                                                                                                                                                                     continue %[[VALUE9]];
 // DEFAULT-NEXT:                                                                                                                                                             }
 // DEFAULT-NEXT:                                                                                                                                                         while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:                                                                                                                                                 break %[[VALUE20]];
-// DEFAULT-NEXT:                                                                                                                                                 default %[[VALUE20]]:
-// DEFAULT-NEXT:                                                                                                                                                     break %[[VALUE20]];
+// DEFAULT-NEXT:                                                                                                                                                 break %[[VALUE8]];
+// DEFAULT-NEXT:                                                                                                                                                 default %[[VALUE8]]:
+// DEFAULT-NEXT:                                                                                                                                                     break %[[VALUE8]];
 // DEFAULT-NEXT:                                                                                                                                             }
-// DEFAULT-NEXT:                                                         break %[[VALUE10]];
-// DEFAULT-NEXT:                                                         default %[[VALUE10]]:
-// DEFAULT-NEXT:                                                             break %[[VALUE10]];
+// DEFAULT-NEXT:                                                         break %[[VALUE4]];
+// DEFAULT-NEXT:                                                         default %[[VALUE4]]:
+// DEFAULT-NEXT:                                                             break %[[VALUE4]];
 // DEFAULT-NEXT:                                                     }
 // DEFAULT-NEXT:         label %[[VALUE_ai:[0-9]+]] ai:
 // DEFAULT-NEXT:             label %[[VALUE_aj:[0-9]+]] aj:
 // DEFAULT-NEXT:                 label %[[VALUE_ak:[0-9]+]] ak:
-// DEFAULT-NEXT:                     for %[[VALUE22:[0-9]+]]
+// DEFAULT-NEXT:                     for %[[VALUE10:[0-9]+]]
 // DEFAULT-NEXT:                         init:
 // DEFAULT-NEXT:                             let %[[VALUE_x_4:[0-9]+]] x: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:                         condition: lt<i32>(read<i32>(%[[VALUE_x_4]]), const<i32>(32))
 // DEFAULT-NEXT:                         increment: {
-// DEFAULT-NEXT:                             let %[[VALUE23:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_4]]);
-// DEFAULT-NEXT:                             let %[[VALUE24:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE23]]), const<i32>(1));
-// DEFAULT-NEXT:                             write<i32>(%[[VALUE_x_4]], read<i32>(%[[VALUE24]]));
+// DEFAULT-NEXT:                             update<i32, result=new>(%[[VALUE_x_4]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                             yield void;
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                         body:
 // DEFAULT-NEXT:                             if eq<i32>(read<i32>(%[[VALUE_x_4]]), const<i32>(31))
-// DEFAULT-NEXT:                                 break %[[VALUE22]];
+// DEFAULT-NEXT:                                 break %[[VALUE10]];
 // DEFAULT-NEXT:                             else
 // DEFAULT-NEXT:                                 if eq<i32>(read<i32>(%[[VALUE_x_4]]), const<i32>(30))
-// DEFAULT-NEXT:                                     break %[[VALUE22]];
+// DEFAULT-NEXT:                                     break %[[VALUE10]];
 // DEFAULT-NEXT:                                 else
 // DEFAULT-NEXT:                                     if eq<i32>(read<i32>(%[[VALUE_x_4]]), const<i32>(29))
-// DEFAULT-NEXT:                                         continue %[[VALUE22]];
+// DEFAULT-NEXT:                                         continue %[[VALUE10]];
 // DEFAULT-NEXT:         label %[[VALUE_al:[0-9]+]] al:
 // DEFAULT-NEXT:             label %[[VALUE_am:[0-9]+]] am:
-// DEFAULT-NEXT:                 do %[[VALUE25:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE11:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(42))
-// DEFAULT-NEXT:                             continue %[[VALUE25]];
+// DEFAULT-NEXT:                             continue %[[VALUE11]];
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(41))
-// DEFAULT-NEXT:                                 break %[[VALUE25]];
+// DEFAULT-NEXT:                                 break %[[VALUE11]];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 while ne<i32>(const<i32>(1), const<i32>(0));
 // DEFAULT-NEXT:         label %[[VALUE_an:[0-9]+]] an:
 // DEFAULT-NEXT:             label %[[VALUE_ao:[0-9]+]] ao:
-// DEFAULT-NEXT:                 while %[[VALUE26:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_w]]), const<i32>(0))
+// DEFAULT-NEXT:                 while %[[VALUE12:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_w]]), const<i32>(0))
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(40))
-// DEFAULT-NEXT:                             break %[[VALUE26]];
+// DEFAULT-NEXT:                             break %[[VALUE12]];
 // DEFAULT-NEXT:                         else
 // DEFAULT-NEXT:                             if eq<i32>(read<i32>(%[[VALUE_w]]), const<i32>(39))
-// DEFAULT-NEXT:                                 continue %[[VALUE26]];
+// DEFAULT-NEXT:                                 continue %[[VALUE12]];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:         label %[[VALUE_ap:[0-9]+]] ap:
 // DEFAULT-NEXT:             label %[[VALUE_aq:[0-9]+]] aq:
-// DEFAULT-NEXT:                 switch %[[VALUE27:[0-9]+]] read<i32>(%[[VALUE_w]])
+// DEFAULT-NEXT:                 switch %[[VALUE13:[0-9]+]] read<i32>(%[[VALUE_w]])
 // DEFAULT-NEXT:                     {
-// DEFAULT-NEXT:                         case %[[VALUE27]] const<i32>(42):
-// DEFAULT-NEXT:                             break %[[VALUE27]];
-// DEFAULT-NEXT:                         default %[[VALUE27]]:
-// DEFAULT-NEXT:                             break %[[VALUE27]];
+// DEFAULT-NEXT:                         case %[[VALUE13]] const<i32>(42):
+// DEFAULT-NEXT:                             break %[[VALUE13]];
+// DEFAULT-NEXT:                         default %[[VALUE13]]:
+// DEFAULT-NEXT:                             break %[[VALUE13]];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

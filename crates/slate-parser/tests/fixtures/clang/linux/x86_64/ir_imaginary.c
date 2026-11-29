@@ -235,10 +235,7 @@ void assign(double _Imaginary *out, double _Imaginary y) {
 // IR-NEXT:         return conditional<complex<f64>>(ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0)), imaginary_to_complex<complex<f64>, reason=usual_arith>(read<imaginary<f64>>(%[[VALUE_y_18]])), real_to_complex<complex<f64>, reason=usual_arith>(read<f64>(%[[VALUE_x_7]])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_assign:[0-9]+]] @assign(%[[VALUE_out:[0-9]+]] out: ptr<imaginary<f64>>, %[[VALUE_y_19:[0-9]+]] y: imaginary<f64>) -> void [linkage=external] [fallthrough=ret_void] {
-// IR-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<imaginary<f64>> [synthetic] = read<ptr<imaginary<f64>>>(%[[VALUE_out]]);
-// IR-NEXT:         let %[[VALUE1:[0-9]+]]: imaginary<f64> [synthetic] = read<imaginary<f64>>(deref(read<ptr<imaginary<f64>>>(%[[VALUE0]])));
-// IR-NEXT:         let %[[VALUE2:[0-9]+]]: imaginary<f64> [synthetic] = mul<imaginary<f64>, rounding=nearest_even, exceptions=ignore, contract=on>(read<imaginary<f64>>(%[[VALUE1]]), const<f64>(2.0));
-// IR-NEXT:         write<imaginary<f64>>(deref(read<ptr<imaginary<f64>>>(%[[VALUE0]])), read<imaginary<f64>>(%[[VALUE2]]));
+// IR-NEXT:         update<imaginary<f64>, result=new>(deref(read<ptr<imaginary<f64>>>(%[[VALUE_out]])), mul<imaginary<f64>, rounding=nearest_even, exceptions=ignore, contract=on>(old<imaginary<f64>>, const<f64>(2.0)));
 // IR-NEXT:         write<imaginary<f64>>(deref(read<ptr<imaginary<f64>>>(%[[VALUE_out]])), read<imaginary<f64>>(%[[VALUE_y_19]]));
 // IR-NEXT:     }
 // IR-NEXT: }

@@ -55,9 +55,7 @@ L2:
 // DEFAULT-NEXT:             write<i32>(%[[VALUE_e]], read<i32>(%[[VALUE_d]]));
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0))
 // DEFAULT-NEXT:             goto %[[VALUE_L1]];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_g]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_g]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_g]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = truncate<i32, reason=assign, fits=unknown>(shr<i64, amount_out_of_range=ub, fill=sign_extend>(read<i64>(%[[VALUE_c]]), not<i32>(or<i32>(not<i32>(read<i32>(%[[VALUE_e]])), not<i32>(read<i32>(%[[VALUE_g]]))))));
 // DEFAULT-NEXT:         label %[[VALUE_L2:[0-9]+]] L2:
 // DEFAULT-NEXT:             write<i64>(%[[VALUE_c]], mul<i64, overflow=ub>(rem<i64, by_zero=ub, min_by_neg_one=ub>(widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_b]])), read<i64>(%[[VALUE_c]])), widen<i64, reason=usual_arith>(read<i32>(%[[VALUE_i]]))));

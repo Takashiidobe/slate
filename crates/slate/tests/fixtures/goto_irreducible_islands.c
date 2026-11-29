@@ -53,7 +53,7 @@ done:
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             4 => {
-// CHECK-NEXT:                 x += 2;
+// CHECK-NEXT:                 x = x + 2;
 // CHECK-NEXT:                 if x < 4 {
 // CHECK-NEXT:                     __slate_state = 5;
 // CHECK-NEXT:                 } else {
@@ -61,7 +61,7 @@ done:
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:             _ => {
-// CHECK-NEXT:                 x += 1;
+// CHECK-NEXT:                 x = x + 1;
 // CHECK-NEXT:                 if x < 3 {
 // CHECK-NEXT:                     __slate_state = 4;
 // CHECK-NEXT:                 } else {
@@ -78,7 +78,7 @@ done:
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             1 => {
-// CHECK-NEXT:                 y += 5;
+// CHECK-NEXT:                 y = y + 5;
 // CHECK-NEXT:                 if y < 11 {
 // CHECK-NEXT:                     __slate_state = 2;
 // CHECK-NEXT:                 } else {
@@ -86,7 +86,7 @@ done:
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:             _ => {
-// CHECK-NEXT:                 y += 3;
+// CHECK-NEXT:                 y = y + 3;
 // CHECK-NEXT:                 if y < 9 {
 // CHECK-NEXT:                     __slate_state = 1;
 // CHECK-NEXT:                 } else {

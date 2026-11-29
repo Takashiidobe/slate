@@ -148,12 +148,7 @@ int main(void) {
 // CHECK-NEXT:         counter.0 += 10;
 // CHECK-NEXT:         values.0[1] = 50;
 // CHECK-NEXT:         *values_tail = (*values_tail).wrapping_add(600);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut f64 = unsafe {
-// CHECK-NEXT:         (core::ptr::addr_of_mut!(weights.0) as *mut f64).add(0)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_0]] *= 4.0f64;
+// CHECK-NEXT:         weights.0[0] *= 4.0f64;
 // CHECK-NEXT:         origin.0.y = 80;
 // CHECK-NEXT:         (*origin_ptr).x += 1;
 // CHECK-NEXT:         page.0[3] = b'p' as i8;

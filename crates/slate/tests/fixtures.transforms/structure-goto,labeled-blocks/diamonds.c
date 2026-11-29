@@ -143,21 +143,17 @@ done:
 // CHECK-NEXT:             let %[[V_I:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // CHECK-NEXT:         condition: lt<i32>(read<i32>(%[[V_I]]), read<i32>(%[[V_N:[0-9]+]]))
 // CHECK-NEXT:         increment: {
-// CHECK-NEXT:             let %[[V1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_I]]);
-// CHECK-NEXT:             let %[[V2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V1]]), const<i32>(1));
-// CHECK-NEXT:             write<i32>(%[[V_I]], read<i32>(%[[V2]]));
+// CHECK-NEXT:             update<i32, result=new>(%[[V_I]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:             yield void;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         body:
 // CHECK-NEXT:             {
-// CHECK-NEXT:                 let %[[V3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_SUM]]);
-// CHECK-NEXT:                 let %[[V4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V3]]), read<i32>(%[[V_I]]));
-// CHECK-NEXT:                 write<i32>(%[[V_SUM]], read<i32>(%[[V4]]));
+// CHECK-NEXT:                 update<i32, result=new>(%[[V_SUM]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[V_I]])));
 // CHECK-NEXT:                 if gt<i32>(read<i32>(%[[V_SUM]]), const<i32>(100))
-// CHECK-NEXT:                     call<void, signature=fn(i32) -> void>(%[[V5:[0-9]+]], neg<i32, overflow=ub>(const<i32>(1)));
+// CHECK-NEXT:                     call<void, signature=fn(i32) -> void>(%[[V1:[0-9]+]], neg<i32, overflow=ub>(const<i32>(1)));
 // CHECK-NEXT:                     return const<i32>(1);
 // CHECK-NEXT:             }
-// CHECK-NEXT:     call<void, signature=fn(i32) -> void>(%[[V5]], read<i32>(%[[V_SUM]]));
+// CHECK-NEXT:     call<void, signature=fn(i32) -> void>(%[[V1]], read<i32>(%[[V_SUM]]));
 // CHECK-NEXT:     return const<i32>(0);
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @shadowed(%{{[0-9]+}} c: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {

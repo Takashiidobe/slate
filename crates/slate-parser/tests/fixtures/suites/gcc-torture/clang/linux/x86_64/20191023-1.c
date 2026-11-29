@@ -161,29 +161,17 @@ int main(void) {
 // DEFAULT-NEXT:                 if eq<i64>(read<i64>(%[[VALUE_f]]), widen<i64, reason=usual_arith>(const<i32>(0)))
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_see_me_here]]);
 // DEFAULT-NEXT:                 if ge<i64>(read<i64>(%[[VALUE_ao]]), widen<i64, reason=usual_arith>(const<i32>(0)))
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_am]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE2]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                     write<i64>(%[[VALUE_am]], read<i64>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     update<i64, result=new>(%[[VALUE_am]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:                 else
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE_error]]);
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_j]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE4]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i8>(%[[VALUE_j]], read<i8>(%[[VALUE5]]));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_k]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE6]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i8>(%[[VALUE_k]], read<i8>(%[[VALUE7]]));
-// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_i]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE8]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_i]], read<i64>(%[[VALUE9]]));
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_g]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE10]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i8>(%[[VALUE_g]], read<i8>(%[[VALUE11]]));
-// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_h]]);
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE12]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i8>(%[[VALUE_h]], read<i8>(%[[VALUE13]]));
+// DEFAULT-NEXT:         update<i8, result=new>(%[[VALUE_j]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
+// DEFAULT-NEXT:         update<i8, result=new>(%[[VALUE_k]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_i]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         update<i8, result=new>(%[[VALUE_g]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
+// DEFAULT-NEXT:         update<i8, result=new>(%[[VALUE_h]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
 // DEFAULT-NEXT:         write<i64>(%[[VALUE_e]], widen<i64, reason=assign>(const<i32>(1)));
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_a]]);
 // DEFAULT-NEXT:         return const<i32>(0);

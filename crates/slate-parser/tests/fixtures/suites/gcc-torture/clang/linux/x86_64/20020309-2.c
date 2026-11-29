@@ -50,9 +50,7 @@ foo (A x, A **y, A z)
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: ne<ptr<@type[[TYPE0]]>>(read<ptr<@type[[TYPE0]]>>(deref(read<ptr<ptr<@type[[TYPE0]]>>>(%[[VALUE_y]]))) [c="A *"], null<ptr<@type[[TYPE0]]>>)
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: ptr<ptr<@type[[TYPE0]]>> [synthetic] = read<ptr<ptr<@type[[TYPE0]]>>>(%[[VALUE_y]]) [c="A **"] [c="A **"];
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: ptr<ptr<@type[[TYPE0]]>> [synthetic] = ptr_offset<ptr<ptr<@type[[TYPE0]]>>, subtract=false, element=ptr<@type[[TYPE0]]>, overflow=ub>(read<ptr<ptr<@type[[TYPE0]]>>>(%[[VALUE1]]) [c="A **"], const<i32>(1)) [c="A **"] [c="A **"];
-// DEFAULT-NEXT:                 write<ptr<ptr<@type[[TYPE0]]>>>(%[[VALUE_y]], read<ptr<ptr<@type[[TYPE0]]>>>(%[[VALUE2]]) [c="A **"]) [c="A **"] [c="A **"];
+// DEFAULT-NEXT:                 update<ptr<ptr<@type[[TYPE0]]>>, result=new>(%[[VALUE_y]], ptr_offset<ptr<ptr<@type[[TYPE0]]>>, subtract=false, element=ptr<@type[[TYPE0]]>, overflow=ub>(old<ptr<ptr<@type[[TYPE0]]>>> [c="A **"], const<i32>(1)) [c="A **"]) [c="A **"];
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

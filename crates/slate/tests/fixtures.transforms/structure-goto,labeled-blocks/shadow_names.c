@@ -103,9 +103,7 @@ tail:
 // CHECK-NEXT:                 if eq<i32>(read<i32>(%[[V_G]]), const<i32>(5))
 // CHECK-NEXT:                     write<i32>(%[[V1:[0-9]+]], const<i32>(1));
 // CHECK-NEXT:                     return neg<i32, overflow=ub>(const<i32>(1));
-// CHECK-NEXT:                 let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_G]]);
-// CHECK-NEXT:                 let %[[V3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(1));
-// CHECK-NEXT:                 write<i32>(%[[V_G]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                 update<i32, result=new>(%[[V_G]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:             }
 // CHECK-NEXT:         return read<i32>(%[[V_G]]);
 // CHECK-NEXT:     }
@@ -118,9 +116,7 @@ tail:
 // CHECK-NEXT:                 if eq<i32>(read<i32>(%[[V_V_2]]), const<i32>(5))
 // CHECK-NEXT:                     write<i32>(%[[V1:[0-9]+]], const<i32>(1));
 // CHECK-NEXT:                     return neg<i32, overflow=ub>(const<i32>(1));
-// CHECK-NEXT:                 let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_V_2]]);
-// CHECK-NEXT:                 let %[[V3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(1));
-// CHECK-NEXT:                 write<i32>(%[[V_V_2]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                 update<i32, result=new>(%[[V_V_2]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:             }
 // CHECK-NEXT:         return read<i32>(%[[V_V_2]]);
 // CHECK-NEXT:     }
@@ -136,9 +132,7 @@ tail:
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 if eq<i32>(read<i32>(%[[V_V_2]]), const<i32>(5))
 // CHECK-NEXT:                     return neg<i32, overflow=ub>(const<i32>(1));
-// CHECK-NEXT:                 let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_V_2]]);
-// CHECK-NEXT:                 let %[[V3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(1));
-// CHECK-NEXT:                 write<i32>(%[[V_V_2]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                 update<i32, result=new>(%[[V_V_2]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:             }
 // CHECK-NEXT:         return read<i32>(%[[V_V_2]]);
 // CHECK-NEXT:     }
@@ -152,9 +146,7 @@ tail:
 // CHECK-NEXT:                 {
 // CHECK-NEXT:                     if eq<i32>(read<i32>(%[[V_V_2]]), const<i32>(5))
 // CHECK-NEXT:                         break %[[V0]];
-// CHECK-NEXT:                     let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_V_2]]);
-// CHECK-NEXT:                     let %[[V3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(1));
-// CHECK-NEXT:                     write<i32>(%[[V_V_2]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                     update<i32, result=new>(%[[V_V_2]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             return read<i32>(%[[V_V_2]]);
 // CHECK-NEXT:         }
@@ -169,14 +161,12 @@ tail:
 // CHECK-NEXT:                 {
 // CHECK-NEXT:                     if eq<i32>(read<i32>(%[[V_G]]), const<i32>(5))
 // CHECK-NEXT:                         break %[[V0]];
-// CHECK-NEXT:                     let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_G]]);
-// CHECK-NEXT:                     let %[[V3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(1));
-// CHECK-NEXT:                     write<i32>(%[[V_G]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                     update<i32, result=new>(%[[V_G]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             return read<i32>(%[[V_G]]);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     write<i32>(%[[V4:[0-9]+]], const<i32>(1));
+// CHECK-NEXT:     write<i32>(%[[V2:[0-9]+]], const<i32>(1));
 // CHECK-NEXT:     return neg<i32, overflow=ub>(const<i32>(1));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @outer_call(%{{[0-9]+}} c: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -187,13 +177,11 @@ tail:
 // CHECK-NEXT:                 {
 // CHECK-NEXT:                     if eq<i32>(read<i32>(%[[V_HELPER]]), const<i32>(5))
 // CHECK-NEXT:                         break %[[V0]];
-// CHECK-NEXT:                     let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_HELPER]]);
-// CHECK-NEXT:                     let %[[V3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(1));
-// CHECK-NEXT:                     write<i32>(%[[V_HELPER]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                     update<i32, result=new>(%[[V_HELPER]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             return read<i32>(%[[V_HELPER]]);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     return call<i32, signature=fn() -> i32>(%[[V4:[0-9]+]]);
+// CHECK-NEXT:     return call<i32, signature=fn() -> i32>(%[[V2:[0-9]+]]);
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

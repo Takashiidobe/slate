@@ -81,9 +81,7 @@ int main() {
 // DEFAULT-NEXT:                     if ge<i32>(read<i32>(%[[VALUE_x]]), read<i32>(%[[VALUE_a]]))
 // DEFAULT-NEXT:                         return const<i32>(1);
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_a]], read<i32>(%[[VALUE_x]]));
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_st]]> [synthetic] = read<ptr<@type[[TYPE_st]]>>(%[[VALUE_item]]) [c="ST *"] [c="ST *"];
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_st]]> [synthetic] = ptr_offset<ptr<@type[[TYPE_st]]>, subtract=false, element=@type[[TYPE_st]], overflow=ub>(read<ptr<@type[[TYPE_st]]>>(%[[VALUE3]]) [c="ST *"], const<i32>(1)) [c="ST *"] [c="ST *"];
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_st]]>>(%[[VALUE_item]], read<ptr<@type[[TYPE_st]]>>(%[[VALUE4]]) [c="ST *"]) [c="ST *"] [c="ST *"];
+// DEFAULT-NEXT:                 update<ptr<@type[[TYPE_st]]>, result=new>(%[[VALUE_item]], ptr_offset<ptr<@type[[TYPE_st]]>, subtract=false, element=@type[[TYPE_st]], overflow=ub>(old<ptr<@type[[TYPE_st]]>> [c="ST *"], const<i32>(1)) [c="ST *"]) [c="ST *"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

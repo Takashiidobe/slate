@@ -94,14 +94,10 @@ int main(void) {
 // DEFAULT-NEXT:                     call<void, signature=fn(i8, ptr<i8>, ptr<i32>) -> void>(%[[VALUE_fixnum_neg]], read<i8>(%[[VALUE_x_3]]), addr_of<ptr<i8>>(%[[VALUE_y_2]]), addr_of<ptr<i32>>(%[[VALUE_v_2]]));
 // DEFAULT-NEXT:                     call<void, signature=fn(i32, i32, i32) -> void>(%[[VALUE_foo]], widen<i32, reason=explicit>(read<i8>(%[[VALUE_x_3]])), widen<i32, reason=explicit>(read<i8>(%[[VALUE_y_2]])), read<i32>(%[[VALUE_v_2]]));
 // DEFAULT-NEXT:                     if logical_or<bool>(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_v_2]]), const<i32>(0)), ne<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_x_3]])), neg<i32, overflow=ub>(const<i32>(128)))), logical_and<bool>(not<bool>(ne<i32>(read<i32>(%[[VALUE_v_2]]), const<i32>(0))), eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_x_3]])), neg<i32, overflow=ub>(const<i32>(128)))))
-// DEFAULT-NEXT:                         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_err]]);
-// DEFAULT-NEXT:                         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                         write<i32>(%[[VALUE_err]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                         update<i32, result=new>(%[[VALUE_err]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                     if eq<i32>(widen<i32, reason=promotion>(read<i8>(%[[VALUE_x_3]])), const<i32>(127))
 // DEFAULT-NEXT:                         break %[[VALUE0]];
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i8 [synthetic] = read<i8>(%[[VALUE_x_3]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i8 [synthetic] = truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i8>(%[[VALUE3]])), const<i32>(1)));
-// DEFAULT-NEXT:                     write<i8>(%[[VALUE_x_3]], read<i8>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<i8, result=new>(%[[VALUE_x_3]], truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i8>), const<i32>(1))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_err]]);
 // DEFAULT-NEXT:     }

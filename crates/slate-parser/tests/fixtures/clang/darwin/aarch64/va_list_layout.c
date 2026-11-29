@@ -46,16 +46,12 @@ int sum(int count, ...) {
 // IR-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // IR-NEXT:             increment: {
-// IR-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// IR-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
 // IR-NEXT:             }
 // IR-NEXT:             body:
-// IR-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = va_arg<i32>(%[[VALUE_ap]]);
-// IR-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// IR-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), read<i32>(%[[VALUE3]]));
-// IR-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE5]]));
+// IR-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = va_arg<i32>(%[[VALUE_ap]]);
+// IR-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[VALUE1]])));
 // IR-NEXT:         va_end(%[[VALUE_ap]]);
 // IR-NEXT:         return read<i32>(%[[VALUE_total]]);
 // IR-NEXT:     }

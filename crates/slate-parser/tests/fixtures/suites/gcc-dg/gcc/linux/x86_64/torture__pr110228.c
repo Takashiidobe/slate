@@ -68,9 +68,7 @@ int main()
 // DEFAULT-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_n]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -85,9 +83,7 @@ int main()
 // DEFAULT-NEXT:                             write<bool>(%[[VALUE_LookupFlags]], ne<i32, reason=assign>(const<i32>(1), const<i32>(0)));
 // DEFAULT-NEXT:                     if read<bool>(%[[VALUE_LookupFlags]])
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             let %[[VALUE3:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_tt]]);
-// DEFAULT-NEXT:                             let %[[VALUE4:[0-9]+]]: u32 [synthetic] = or<u32>(read<u32>(%[[VALUE3]]), const<u32>(3));
-// DEFAULT-NEXT:                             write<u32>(%[[VALUE_tt]], read<u32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                             update<u32, result=new>(%[[VALUE_tt]], or<u32>(old<u32>, const<u32>(3)));
 // DEFAULT-NEXT:                             write<bool>(%[[VALUE_LookupFlags]], ne<i32, reason=assign>(const<i32>(0), const<i32>(0)));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     asm "movq $-1, %q1" [dialect=att] [options=pure,nomem,nostack] {
@@ -97,7 +93,7 @@ int main()
 // DEFAULT-NEXT:                     write<u32>(deref(read<ptr<u32>>(%[[VALUE_p]])), read<u32>(%[[VALUE_tt]]));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_printf:[0-9]+]] @__builtin_printf(%[[VALUE5:[0-9]+]] <unnamed>: ptr<const i8>, ...) -> i32 [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_printf:[0-9]+]] @__builtin_printf(%[[VALUE1:[0-9]+]] <unnamed>: ptr<const i8>, ...) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_r:[0-9]+]] r: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(42));

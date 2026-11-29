@@ -62,15 +62,11 @@ int sum(const int *values, int count) {
 // OPENMP-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // OPENMP-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // OPENMP-NEXT:             increment: {
-// OPENMP-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// OPENMP-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// OPENMP-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // OPENMP-NEXT:                 yield void;
 // OPENMP-NEXT:             }
 // OPENMP-NEXT:             body:
-// OPENMP-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// OPENMP-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// OPENMP-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // OPENMP-NEXT:         return read<i32>(%[[VALUE_total]]);
 // OPENMP-NEXT:     }
 // OPENMP-NEXT: }
@@ -105,15 +101,11 @@ int sum(const int *values, int count) {
 // NEGATED-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // NEGATED-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // NEGATED-NEXT:             increment: {
-// NEGATED-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// NEGATED-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// NEGATED-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// NEGATED-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // NEGATED-NEXT:                 yield void;
 // NEGATED-NEXT:             }
 // NEGATED-NEXT:             body:
-// NEGATED-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// NEGATED-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// NEGATED-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// NEGATED-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // NEGATED-NEXT:         return read<i32>(%[[VALUE_total]]);
 // NEGATED-NEXT:     }
 // NEGATED-NEXT: }
@@ -148,15 +140,11 @@ int sum(const int *values, int count) {
 // SIMD-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // SIMD-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // SIMD-NEXT:             increment: {
-// SIMD-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// SIMD-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// SIMD-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// SIMD-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // SIMD-NEXT:                 yield void;
 // SIMD-NEXT:             }
 // SIMD-NEXT:             body:
-// SIMD-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// SIMD-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// SIMD-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// SIMD-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // SIMD-NEXT:         return read<i32>(%[[VALUE_total]]);
 // SIMD-NEXT:     }
 // SIMD-NEXT: }
@@ -192,15 +180,11 @@ int sum(const int *values, int count) {
 // VERSION-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // VERSION-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // VERSION-NEXT:             increment: {
-// VERSION-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// VERSION-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// VERSION-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// VERSION-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // VERSION-NEXT:                 yield void;
 // VERSION-NEXT:             }
 // VERSION-NEXT:             body:
-// VERSION-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// VERSION-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// VERSION-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// VERSION-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // VERSION-NEXT:         return read<i32>(%[[VALUE_total]]);
 // VERSION-NEXT:     }
 // VERSION-NEXT: }
@@ -236,15 +220,11 @@ int sum(const int *values, int count) {
 // UNKNOWN_VERSION-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // UNKNOWN_VERSION-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // UNKNOWN_VERSION-NEXT:             increment: {
-// UNKNOWN_VERSION-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// UNKNOWN_VERSION-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// UNKNOWN_VERSION-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// UNKNOWN_VERSION-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // UNKNOWN_VERSION-NEXT:                 yield void;
 // UNKNOWN_VERSION-NEXT:             }
 // UNKNOWN_VERSION-NEXT:             body:
-// UNKNOWN_VERSION-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// UNKNOWN_VERSION-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// UNKNOWN_VERSION-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// UNKNOWN_VERSION-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // UNKNOWN_VERSION-NEXT:         return read<i32>(%[[VALUE_total]]);
 // UNKNOWN_VERSION-NEXT:     }
 // UNKNOWN_VERSION-NEXT: }
@@ -279,15 +259,11 @@ int sum(const int *values, int count) {
 // LIBGOMP-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // LIBGOMP-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // LIBGOMP-NEXT:             increment: {
-// LIBGOMP-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// LIBGOMP-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// LIBGOMP-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// LIBGOMP-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // LIBGOMP-NEXT:                 yield void;
 // LIBGOMP-NEXT:             }
 // LIBGOMP-NEXT:             body:
-// LIBGOMP-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// LIBGOMP-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// LIBGOMP-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// LIBGOMP-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // LIBGOMP-NEXT:         return read<i32>(%[[VALUE_total]]);
 // LIBGOMP-NEXT:     }
 // LIBGOMP-NEXT: }
@@ -322,15 +298,11 @@ int sum(const int *values, int count) {
 // LIBGOMP_THEN_OPENMP-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // LIBGOMP_THEN_OPENMP-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // LIBGOMP_THEN_OPENMP-NEXT:             increment: {
-// LIBGOMP_THEN_OPENMP-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// LIBGOMP_THEN_OPENMP-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// LIBGOMP_THEN_OPENMP-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// LIBGOMP_THEN_OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // LIBGOMP_THEN_OPENMP-NEXT:                 yield void;
 // LIBGOMP_THEN_OPENMP-NEXT:             }
 // LIBGOMP_THEN_OPENMP-NEXT:             body:
-// LIBGOMP_THEN_OPENMP-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// LIBGOMP_THEN_OPENMP-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// LIBGOMP_THEN_OPENMP-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// LIBGOMP_THEN_OPENMP-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // LIBGOMP_THEN_OPENMP-NEXT:         return read<i32>(%[[VALUE_total]]);
 // LIBGOMP_THEN_OPENMP-NEXT:     }
 // LIBGOMP_THEN_OPENMP-NEXT: }
@@ -366,15 +338,11 @@ int sum(const int *values, int count) {
 // LIBIOMP5-NEXT:                 let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // LIBIOMP5-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), read<i32>(%[[VALUE_count]]))
 // LIBIOMP5-NEXT:             increment: {
-// LIBIOMP5-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// LIBIOMP5-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// LIBIOMP5-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// LIBIOMP5-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32>(old<i32>, const<i32>(1)));
 // LIBIOMP5-NEXT:                 yield void;
 // LIBIOMP5-NEXT:             }
 // LIBIOMP5-NEXT:             body:
-// LIBIOMP5-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_total]]);
-// LIBIOMP5-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE3]]), read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]])))));
-// LIBIOMP5-NEXT:                 write<i32>(%[[VALUE_total]], read<i32>(%[[VALUE4]]));
+// LIBIOMP5-NEXT:                 update<i32, result=new>(%[[VALUE_total]], add<i32>(old<i32>, read<i32>(deref(ptr_offset<ptr<const i32>, subtract=false>(read<ptr<const i32>>(%[[VALUE_values]]), read<i32>(%[[VALUE_i]]))))));
 // LIBIOMP5-NEXT:         return read<i32>(%[[VALUE_total]]);
 // LIBIOMP5-NEXT:     }
 // LIBIOMP5-NEXT: }

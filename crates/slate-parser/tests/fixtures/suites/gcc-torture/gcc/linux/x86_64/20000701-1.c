@@ -55,6 +55,7 @@ dr106_2(const void *pcv, volatile void *pvv, int i)
 // DEFAULT-NEXT:         read<void, volatile>(deref(read<ptr<volatile void>>(%[[VALUE_pvv]])));
 // DEFAULT-NEXT:         conditional<void>(ne<i32>(read<i32>(%[[VALUE_i_2]]), const<i32>(0)), read<void, volatile>(deref(read<ptr<volatile void>>(%[[VALUE_pvv]]))), read<void, volatile>(deref(read<ptr<volatile void>>(%[[VALUE_pvv]]))));
 // DEFAULT-NEXT:         read<void, volatile>(deref(read<ptr<volatile void>>(%[[VALUE_pvv]])));
+// DEFAULT-NEXT:         read<void, volatile>(deref(read<ptr<volatile void>>(%[[VALUE_pvv]])));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

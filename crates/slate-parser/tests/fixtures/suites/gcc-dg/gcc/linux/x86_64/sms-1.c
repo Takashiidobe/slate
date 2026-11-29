@@ -78,9 +78,7 @@ main ()
 // DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = shr<i32, amount_out_of_range=ub, fill=sign_extend>(read<i32>(%[[VALUE1]]), const<i32>(1));
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_sh]], read<i32>(%[[VALUE2]]));
 // DEFAULT-NEXT:                 write<ptr<void>>(deref(ptr_offset<ptr<ptr<void>>, subtract=false, element=ptr<void>, overflow=ub>(array_decay<ptr<ptr<void>>, length=Some(255)>(%[[VALUE_a]]), read<i32>(%[[VALUE2]]))), pointer_cast<ptr<void>, reason=assign>(ptr_offset<ptr<i8>, subtract=false, element=i8, overflow=ub>(pointer_cast<ptr<i8>, reason=explicit>(array_decay<ptr<ptr<void>>, length=Some(255)>(%[[VALUE_a]])), shl<u32, overflow=wrap, amount_out_of_range=ub>(reinterpret<u32, reason=explicit, fits=unknown>(read<i32>(%[[VALUE_i]])), const<i32>(3)))));
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE3]]), const<i32>(4));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE4]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(4)));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         while lt<i32>(read<i32>(%[[VALUE_i]]), add<i32, overflow=ub>(add<i32, overflow=ub>(div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(2147483647), const<i32>(2)), const<i32>(1)), mul<i32, overflow=ub>(const<i32>(4), const<i32>(4))));
 // DEFAULT-NEXT:     }

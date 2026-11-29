@@ -16,12 +16,16 @@ fn block_targets(fixture: &str) -> Option<Vec<&str>> {
 }
 
 pub fn check_generated_rust(
+    fixture_path: &Path,
     fixture: &str,
     generated: &str,
     target: &str,
     work_dir: &Path,
 ) -> Result<(), String> {
-    let regenerate = format!("crates/slate/tools/update_filecheck.py --target {target}");
+    let regenerate = format!(
+        "python3 crates/slate/tools/update_filecheck.py --target {target} {}",
+        fixture_path.display()
+    );
     let Some(targets) = block_targets(fixture) else {
         return Err(format!(
             "FileCheck failed: fixture has no SLATE-FILECHECK block; generate one with {regenerate}"
@@ -36,10 +40,12 @@ pub fn check_generated_rust(
         return Ok(());
     }
     let prefixes = prefixes_for_target(target);
-    let groups = check_groups(fixture, &prefixes)?;
+    let groups = check_groups(fixture, &prefixes).map_err(|error| {
+        format!("{error}\nTo regenerate checks, run from the workspace root:\n  {regenerate}")
+    })?;
     if groups.is_empty() {
         return Err(format!(
-            "FileCheck failed: the SLATE-FILECHECK block has no checks for {target}"
+            "FileCheck failed: the SLATE-FILECHECK block has no checks for {target}; regenerate it with {regenerate}"
         ));
     }
     if let Some((number, line)) = generated
@@ -48,8 +54,8 @@ pub fn check_generated_rust(
         .find(|(_, line)| directive(line, &prefixes).is_some())
     {
         return Err(format!(
-            "FileCheck failed: generated Rust line {} carries a check directive: {line}",
-            number + 1
+            "FileCheck failed: generated Rust line {} carries a check directive: {line}\nTo regenerate checks, run from the workspace root:\n  {regenerate}",
+            number + 1,
         ));
     }
     std::fs::create_dir_all(work_dir)
@@ -61,7 +67,9 @@ pub fn check_generated_rust(
         let spec = work_dir.join(format!("checks-{index}.txt"));
         std::fs::write(&spec, group.join("\n") + "\n")
             .map_err(|error| format!("write {}: {error}", spec.display()))?;
-        run_filecheck(&spec, &input)?;
+        run_filecheck(&spec, &input).map_err(|error| {
+            format!("{error}\nTo regenerate checks, run from the workspace root:\n  {regenerate}")
+        })?;
     }
     Ok(())
 }

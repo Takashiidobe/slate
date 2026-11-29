@@ -59,13 +59,9 @@ void kallsyms_expand_symbol(int *result)
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_len]]), const<i32>(0))
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 write<ptr<i32>>(%[[VALUE_tptr]], addr_of<ptr<i32>>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(%[[VALUE_kallsyms_token_table]]), read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(%[[VALUE_kallsyms_token_index]]), read<i32>(deref(read<ptr<i32>>(%[[VALUE_result]]))))))))));
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_len]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_len]], read<i32>(%[[VALUE2]]));
-// DEFAULT-NEXT:                 while %[[VALUE3:[0-9]+]] ne<i32>(read<i32>(deref(read<ptr<i32>>(%[[VALUE_tptr]]))), const<i32>(0))
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_tptr]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<i32>>(%[[VALUE_tptr]], read<ptr<i32>>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_len]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:                 while %[[VALUE1:[0-9]+]] ne<i32>(read<i32>(deref(read<ptr<i32>>(%[[VALUE_tptr]]))), const<i32>(0))
+// DEFAULT-NEXT:                     update<ptr<i32>, result=new>(%[[VALUE_tptr]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
 // DEFAULT-NEXT:                 write<i32>(deref(read<ptr<i32>>(%[[VALUE_tptr]])), const<i32>(1));
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE_result]])), const<i32>(0));

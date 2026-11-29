@@ -71,19 +71,17 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_completed_count:[0-9]+]] completed_count: i32 [storage=static] = const<i32>(1) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_increment:[0-9]+]] @increment(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_next:[0-9]+]] next: volatile i32 [storage=automatic] = add<i32, overflow=ub>(read<i32>(%[[VALUE_value]]), const<i32>(1));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_completed_count]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(%[[VALUE_completed_count]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_completed_count]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         return read<i32, volatile>(%[[VALUE_next]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_holder:[0-9]+]] holder: @type[[TYPE_Holder]] [storage=automatic] = aggregate<@type[[TYPE_Holder]], zero_fill=false>(field0 = int_to_enum<@type[[TYPE_Mode]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(1))));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: bool [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if eq<u32>(enum_to_int<u32, reason=promotion>(read<@type[[TYPE_Mode]]>(field0(%[[VALUE_holder]]))), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)))
-// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], eq<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_increment]], const<i32>(1)), const<i32>(2)));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE0]], eq<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_increment]], const<i32>(1)), const<i32>(2)));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<bool>(%[[VALUE2]], const<bool>(false));
-// DEFAULT-NEXT:         return conditional<i32>(logical_and<bool>(read<bool>(%[[VALUE2]]), eq<i32>(read<i32>(%[[VALUE_completed_count]]), const<i32>(2))), const<i32>(0), const<i32>(1));
+// DEFAULT-NEXT:             write<bool>(%[[VALUE0]], const<bool>(false));
+// DEFAULT-NEXT:         return conditional<i32>(logical_and<bool>(read<bool>(%[[VALUE0]]), eq<i32>(read<i32>(%[[VALUE_completed_count]]), const<i32>(2))), const<i32>(0), const<i32>(1));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

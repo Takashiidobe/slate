@@ -42,9 +42,7 @@ main ()
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: d64 [storage=automatic] = int_to_float<d64, reason=assign, exact=true, rounding=nearest_even, exceptions=observable>(neg<i32, overflow=ub>(const<i32>(1)));
 // DEFAULT-NEXT:         while %[[VALUE0:[0-9]+]] ne<d64, exceptions=observable>(read<d64>(%[[VALUE_x]]), int_to_float<d64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=observable>(const<i32>(0)))
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: d64 [synthetic] = read<d64>(%[[VALUE_x]]);
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: d64 [synthetic] = div<d64, rounding=nearest_even, exceptions=observable, contract=fast>(read<d64>(%[[VALUE1]]), int_to_float<d64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=observable>(const<i32>(10)));
-// DEFAULT-NEXT:             write<d64>(%[[VALUE_x]], read<d64>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<d64, result=new>(%[[VALUE_x]], div<d64, rounding=nearest_even, exceptions=observable, contract=fast>(old<d64>, int_to_float<d64, reason=usual_arith, exact=true, rounding=nearest_even, exceptions=observable>(const<i32>(10))));
 // DEFAULT-NEXT:         let %[[VALUE_d:[0-9]+]] d: f64 [storage=automatic] = float_convert<f64, reason=assign, rounding=nearest_even, exceptions=observable>(read<d64>(%[[VALUE_x]]));
 // DEFAULT-NEXT:         if not<bool>(float_class<bool, test=sign_bit>(read<f64>(%[[VALUE_d]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);

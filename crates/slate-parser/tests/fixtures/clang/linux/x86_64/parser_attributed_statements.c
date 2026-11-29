@@ -46,35 +46,27 @@ int attributed(int x) {
 // AST-NEXT:             return const<i32>(2);
 // AST-NEXT:         while %[[VALUE0:[0-9]+]] ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // AST-NEXT:             {
-// AST-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// AST-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// AST-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE2]]));
+// AST-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // AST-NEXT:             }
-// AST-NEXT:         for %[[VALUE3:[0-9]+]]
+// AST-NEXT:         for %[[VALUE1:[0-9]+]]
 // AST-NEXT:             init:
 // AST-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_x]]), const<i32>(0))
 // AST-NEXT:             increment: {
-// AST-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// AST-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// AST-NEXT:                 write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE5]]));
+// AST-NEXT:                 update<i32, result=new>(%[[VALUE_x]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // AST-NEXT:                 yield void;
 // AST-NEXT:             }
 // AST-NEXT:             body:
 // AST-NEXT:                 ;
 // AST-NEXT:         goto %[[VALUE_done:[0-9]+]];
 // AST-NEXT:         label %[[VALUE_done]] done:
-// AST-NEXT:             let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// AST-NEXT:             let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// AST-NEXT:             write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE7]]));
-// AST-NEXT:         switch %[[VALUE8:[0-9]+]] read<i32>(%[[VALUE_x]])
+// AST-NEXT:             update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// AST-NEXT:         switch %[[VALUE2:[0-9]+]] read<i32>(%[[VALUE_x]])
 // AST-NEXT:             {
-// AST-NEXT:                 case %[[VALUE8]] const<i32>(1):
-// AST-NEXT:                     let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x]]);
-// AST-NEXT:                     let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// AST-NEXT:                     write<i32>(%[[VALUE_x]], read<i32>(%[[VALUE10]]));
+// AST-NEXT:                 case %[[VALUE2]] const<i32>(1):
+// AST-NEXT:                     update<i32, result=new>(%[[VALUE_x]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // AST-NEXT:                 ;
-// AST-NEXT:                 default %[[VALUE8]]:
-// AST-NEXT:                     break %[[VALUE8]];
+// AST-NEXT:                 default %[[VALUE2]]:
+// AST-NEXT:                     break %[[VALUE2]];
 // AST-NEXT:             }
 // AST-NEXT:         let %[[VALUE_local:[0-9]+]] local: i32 [storage=automatic] = read<i32>(%[[VALUE_x]]);
 // AST-NEXT:         return read<i32>(%[[VALUE_local]]);

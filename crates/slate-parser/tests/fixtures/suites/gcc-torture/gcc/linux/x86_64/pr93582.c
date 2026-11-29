@@ -48,9 +48,7 @@ int main() {
 // DEFAULT-NEXT:     global %[[VALUE_c:[0-9]+]] c: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_b]], read<i32>(%[[VALUE_c]]));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(read<i16>(%[[VALUE0]])), const<i32>(7)));
-// DEFAULT-NEXT:         write<i16>(%[[VALUE_a]], read<i16>(%[[VALUE1]]));
+// DEFAULT-NEXT:         update<i16, result=new>(%[[VALUE_a]], truncate<i16, reason=assign, fits=unknown>(and<i32>(widen<i32, reason=promotion>(old<i16>), const<i32>(7))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

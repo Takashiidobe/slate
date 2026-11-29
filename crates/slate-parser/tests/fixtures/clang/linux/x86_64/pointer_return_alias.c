@@ -71,10 +71,7 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_first_2:[0-9]+]] first: i32 [storage=automatic] = const<i32>(20);
 // DEFAULT-NEXT:         let %[[VALUE_second_2:[0-9]+]] second: i32 [storage=automatic] = const<i32>(22);
 // DEFAULT-NEXT:         let %[[VALUE_alias:[0-9]+]] alias: ptr<i32> [storage=automatic] = call<ptr<i32>, signature=fn(ptr<i32>) -> ptr<i32>>(%[[VALUE_forward_mut]], addr_of<ptr<i32>>(%[[VALUE_first_2]]));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_alias]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%[[VALUE0]])));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(2));
-// DEFAULT-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE0]])), read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i32, result=new>(deref(read<ptr<i32>>(%[[VALUE_alias]])), add<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // DEFAULT-NEXT:         let %[[VALUE_read_alias:[0-9]+]] read_alias: ptr<const i32> [storage=automatic] = call<ptr<const i32>, signature=fn(ptr<const i32>) -> ptr<const i32>>(%[[VALUE_identity_const]], pointer_cast<ptr<const i32>, reason=arg>(addr_of<ptr<i32>>(%[[VALUE_second_2]])));
 // DEFAULT-NEXT:         let %[[VALUE_ambiguous:[0-9]+]] ambiguous: ptr<i32> [storage=automatic] = call<ptr<i32>, signature=fn(ptr<i32>, ptr<i32>, i32) -> ptr<i32>>(%[[VALUE_choose_value]], addr_of<ptr<i32>>(%[[VALUE_first_2]]), addr_of<ptr<i32>>(%[[VALUE_second_2]]), const<i32>(1));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str]])), read<i32>(%[[VALUE_first_2]]), read<i32>(deref(read<ptr<const i32>>(%[[VALUE_read_alias]]))), read<i32>(deref(read<ptr<i32>>(%[[VALUE_ambiguous]]))));

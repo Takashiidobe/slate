@@ -10,6 +10,7 @@
   - [Nested functions](#nested-functions)
   - [Materialized function ends](#materialized-function-ends)
 - [Side-effect hoisting](#side-effect-hoisting)
+  - [Evaluation order per compiler](#evaluation-order-per-compiler)
   - [Statement expressions](#statement-expressions)
   - [Block literals](#block-literals)
 - [Unsequenced effects follow clang](#unsequenced-effects-follow-clang)
@@ -101,9 +102,9 @@ index's initializer and the condition's bound. The `init`, `condition` and
 - `end` is built from constants, conversions, arithmetic and plain reads of
   parameters or automatic locals that pass the same address and qualifier checks
   as the index. A global bound is not counted, since any call can change it.
-- The increment, after substituting its hoisted temporaries, writes
-  `add(read i, 1)` to the index and does nothing else (`i++`, `++i`, `i += 1`,
-  `i = i + 1`).
+- The increment, after substituting any hoisted temporaries, is an update of the
+  index by `add(old, 1)` (`i++`, `++i`, `i += 1`) or a write of `add(read i, 1)`
+  (`i = i + 1`), and does nothing else.
 - The body writes neither the index nor any binding `end` reads, and contains no
   label, no `case` or `default` of a switch outside the body, no asm, no SEH
   `__try`, and no OpenMP region.
@@ -251,8 +252,13 @@ locals it uses, each with its object type. Captures are always by reference.
 Rust has no compact form for C's embedded effects, so a final sema pass
 (`src/sema/effects.rs`) pulls them into statements:
 
-- `a = b`, compound assignment, and `++`/`--` become `Statement::Write` on a
-  place. As a statement only the write remains. Where the result is used, a
+- `a = b` becomes `Statement::Write` on a place. A discarded non-atomic
+  compound assignment, `++` or `--` stays one `update` expression statement
+  (`result=new`, the old value as `old<T>`). Its place is evaluated once: an
+  address with effects, or one that is not safe to repeat, is saved first. It
+  still expands into temporaries and a `Write` where the result is used, where
+  the computation has effects, and where its effects are unsequenced
+  (`ir_update_statements.c`). Where the result is used, a
   non-constant stored value is bound to a `[synthetic]` temporary first, so
   `x = y = f()` calls `f` once and `b = (i = i + 1)` does not recompute `i + 1`
   after the write; `x = y = 0` chains the constant without re-reading `y`. A
@@ -262,19 +268,26 @@ Rust has no compact form for C's embedded effects, so a final sema pass
 - Postfix forms snapshot the old value in a `[synthetic]` temporary; the write
   targets the once-evaluated place. `f(i++)` always snapshots; removing unneeded
   temporaries is the analysis pass's job.
-- Calls stay values. Arguments evaluate left to right. When an operand hoists
-  statements, an earlier sibling that still has effects (a call) is first spilled
-  to a `[synthetic]` temporary, so `plain(p) + (g = 1)` calls `plain` before
-  the write, as clang does. This applies to arithmetic, comparisons, call
-  arguments and indirect callees, pointer offsets and differences, aggregates,
-  and intrinsics (`ir_effects_call_before_hoisted.c`).
+- Calls stay values. When an operand hoists statements, an earlier sibling is
+  first spilled to a `[synthetic]` temporary if it has effects (a call) or reads
+  something those statements can change. `sema/footprint.rs` decides that from
+  what each side reads and writes: a call can change pointed-to memory, globals
+  and locals whose address escapes, but not private locals. So
+  `plain(p) + (g = 1)` calls `plain` before the write, and clang's
+  `g + (k = f())` reads `g` before calling `f`. This applies to arithmetic,
+  comparisons, call arguments and indirect callees, pointer offsets and
+  differences, aggregates, and intrinsics (`ir_effects_call_before_hoisted.c`).
+- Operands are otherwise left to right. Where that differs from the compiler,
+  `sema/evaluation_order.rs` picks the order
+  ([evaluation order per compiler](#evaluation-order-per-compiler)).
 - `--flavor=gcc` on x86 (x86_64, i686) evaluates call arguments right to left
   after the callee, as gcc does at every `-O` level: `pair(a(), b())` calls `b`
   first. With more than one effectful operand, all but the last one evaluated
   are spilled in that order. gcc on aarch64 and arm, clang, and MSVC keep left
   to right. `__builtin_stdc_*` calls also keep source order, because gcc
-  expands them in its parser rather than emitting a call. Binary operands and
-  initializers are left to right for every flavor
+  expands them in its parser rather than emitting a call. Plain reads follow
+  the same order, so `pair(f(), g)` reads `g` first. cl.exe is not really left
+  to right (`slate-5exy.20`). Initializers are left to right for every flavor
   (`gcc/linux/{x86_64,aarch64}/ir_effects_call_argument_order.c`,
   slate `fixtures/gcc/call_argument_evaluation_order.c`).
 - `&&`, `||`, `?:` with effectful operands become `Statement::If` writing a
@@ -289,6 +302,41 @@ Rust has no compact form for C's embedded effects, so a final sema pass
 - Synthetic temporaries print `let %id: ty [synthetic] = ...` and never enter
   name resolution.
 - Fixtures: `ir_side_effects_hoisted.c`, `ir_effects_sequencing.c`.
+
+### Evaluation order per compiler
+
+C leaves most operand order unspecified, but each compiler picks one, and slate
+follows the selected flavor. `EvaluationOrder` holds the rules. A value is saved
+in a temporary only when the order can change the result.
+
+| Case | clang | gcc | cl.exe `/Od` |
+| --- | --- | --- | --- |
+| `g + f()`, `g < f()` | `g` first | `f` first | `f` first |
+| `g - f()` | `g` first | `g` first | `f` first |
+| `*p + f()` | `*p` first | `*p` first | `f` first |
+| `-g + f()` | `g` first | `f` first | `g` first |
+| `2 * g + 1 + f()` (`int`) | `g` first | `g` first | `f` first |
+| `*w() = g` | `g` first | `w` first | `w` first |
+| `*w() = f()` | `f` first | `w` first | `f` first |
+| `*w() += g` | `g` first | `w` first | `w` first |
+| `*w() += f()` | `f` first | `f` first | `w` first |
+
+- gcc swaps the operands of commutative operators and comparisons when the left
+  is a variable or address and the right is neither that nor a constant. A cast
+  that changes the mode blocks the swap. Integer `*` and wrapping `+` ignore a
+  constant factor or term on the left, and `-a + b` runs as `b - a`.
+- cl.exe reads a bare load on the left after the right operand. For `+` it does
+  the same when the left fits one x86 address: a named variable scaled by 1, 2,
+  4 or 8 plus a constant, 32-bit, or 64-bit on x64.
+- clang's order did not change with the optimization level. gcc's changed only
+  under `-Ofast`, through associative math.
+- Known mismatches: gcc associative math and `if (g - f())` (`slate-5exy.19`);
+  cl.exe call arguments, and effects on the right of an operator
+  (`slate-5exy.20`); cl.exe with `/Og`, where the order depends on the
+  surrounding code and slate uses the `/Od` rules (`slate-5exy.21`).
+- Fixtures: `{clang/linux,gcc/linux,msvc/windows}/x86_64/ir_evaluation_order.c`,
+  slate `fixtures/evaluation_order.c`, `gcc/evaluation_order_gcc.c`,
+  `msvc/evaluation_order_msvc.c`.
 
 ### Statement expressions
 
@@ -332,11 +380,11 @@ order to reproduce and the oracles disagree. With `i = 1`, `f(i++, i++)` where
 | MSVC 19.51 | 11     | `f(1, 1)` |
 | slate      | 12     | `f(1, 2)`; 21 under `--flavor=gcc` on x86 |
 
-- slate hoists left to right, like clang and like Rust's argument order.
-  The one per-flavor order is gcc's right-to-left call arguments on x86 (see
-  side-effect hoisting above). gcc applies that order consistently on x86, so
-  it is a rule to follow, not an accident of one build. It also decides `f(i++, i++)` there. Other
-  codegen differences are not emulated.
+- slate hoists left to right, like clang and like Rust's argument order, except
+  where the flavor's order rules above say otherwise. Those rules are for code
+  with an unspecified order, but they also decide some unsequenced cases, such as
+  `f(i++, i++)` under gcc on x86. Nothing else about unsequenced code is
+  emulated.
 - Statements committing to the arbitrary order are marked, as other UB is:
   `let %18: i32 [synthetic, unsequenced] = ...`, `write<i32, unsequenced>(..)`.
 - `sema/sequencing.rs` decides it. A location is a binding (or the object a

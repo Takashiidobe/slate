@@ -101,9 +101,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     write<i32>(%[[V_VALUE]], const<i32>(3));
-// CHECK-NEXT:     let %[[V1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_RESULT]]);
-// CHECK-NEXT:     let %[[V2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V1]]), read<i32>(%[[V_VALUE]]));
-// CHECK-NEXT:     write<i32>(%[[V_RESULT]], read<i32>(%[[V2]]));
+// CHECK-NEXT:     update<i32, result=new>(%[[V_RESULT]], add<i32, overflow=ub>(old<i32>, read<i32>(%[[V_VALUE]])));
 // CHECK-NEXT:     return read<i32>(%[[V_RESULT]]);
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @into_then(%{{[0-9]+}} a: i32, %{{[0-9]+}} b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -114,21 +112,15 @@ int main(void) {
 // CHECK-NEXT:                 break %[[V1]];
 // CHECK-NEXT:             if gt<i32>(read<i32>(%[[V_A:[0-9]+]]), const<i32>(2))
 // CHECK-NEXT:                 {
-// CHECK-NEXT:                     let %[[V2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_TOTAL]]);
-// CHECK-NEXT:                     let %[[V3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V2]]), const<i32>(10));
-// CHECK-NEXT:                     write<i32>(%[[V_TOTAL]], read<i32>(%[[V3]]));
+// CHECK-NEXT:                     update<i32, result=new>(%[[V_TOTAL]], add<i32, overflow=ub>(old<i32>, const<i32>(10)));
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             else
 // CHECK-NEXT:                 {
-// CHECK-NEXT:                     let %[[V4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_TOTAL]]);
-// CHECK-NEXT:                     let %[[V5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V4]]), const<i32>(100));
-// CHECK-NEXT:                     write<i32>(%[[V_TOTAL]], read<i32>(%[[V5]]));
+// CHECK-NEXT:                     update<i32, result=new>(%[[V_TOTAL]], add<i32, overflow=ub>(old<i32>, const<i32>(100)));
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 break %[[V0]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let %[[V6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_TOTAL]]);
-// CHECK-NEXT:         let %[[V7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V6]]), const<i32>(1));
-// CHECK-NEXT:         write<i32>(%[[V_TOTAL]], read<i32>(%[[V7]]));
+// CHECK-NEXT:         update<i32, result=new>(%[[V_TOTAL]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     return read<i32>(%[[V_TOTAL]]);
 // CHECK: {{^}}}
@@ -138,9 +130,7 @@ int main(void) {
 // CHECK-NEXT:         if eq<i32>(read<i32>(%[[V_X:[0-9]+]]), const<i32>(1))
 // CHECK-NEXT:             break %[[V0]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let %[[V1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_HITS]]);
-// CHECK-NEXT:     let %[[V2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V1]]), const<i32>(1));
-// CHECK-NEXT:     write<i32>(%[[V_HITS]], read<i32>(%[[V2]]));
+// CHECK-NEXT:     update<i32, result=new>(%[[V_HITS]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // CHECK-NEXT:     return read<i32>(%[[V_HITS]]);
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @into_returning_arm(%{{[0-9]+}} a: i32, %{{[0-9]+}} b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
@@ -179,9 +169,7 @@ int main(void) {
 // CHECK-NEXT:     block %[[V0:[0-9]+]] {
 // CHECK-NEXT:         if ne<i32>(read<i32>(%[[V_A:[0-9]+]]), const<i32>(0))
 // CHECK-NEXT:             break %[[V0]];
-// CHECK-NEXT:         let %[[V1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_A]]);
-// CHECK-NEXT:         let %[[V2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[V1]]), const<i32>(5));
-// CHECK-NEXT:         write<i32>(%[[V_A]], read<i32>(%[[V2]]));
+// CHECK-NEXT:         update<i32, result=new>(%[[V_A]], add<i32, overflow=ub>(old<i32>, const<i32>(5)));
 // CHECK-NEXT:         break %[[V0]];
 // CHECK-NEXT:         break %[[V0]];
 // CHECK-NEXT:     }

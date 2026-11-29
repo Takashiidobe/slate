@@ -83,34 +83,38 @@ main ()
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         write<i16, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], truncate<i16, reason=assign, fits=always>(const<i32>(0)));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE0]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE1]]));
-// DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i16, atomic=relaxed>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]])))), widen<i32, reason=promotion>(read<i16>(%[[VALUE0]])))
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = widen<i32, reason=promotion>(read<i16, atomic=relaxed>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]]))));
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
+// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE1]])), const<i32>(1)));
+// DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE2]]));
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE0]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE1]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE3]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE4]]));
-// DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i16, atomic=acquire>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]])))), widen<i32, reason=promotion>(read<i16>(%[[VALUE3]])))
+// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = widen<i32, reason=promotion>(read<i16, atomic=acquire>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]]))));
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE5]])), const<i32>(1)));
+// DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE6]]));
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE4]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE5]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE6]])), const<i32>(1)));
-// DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE7]]));
-// DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i16, atomic=consume>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]])))), widen<i32, reason=promotion>(read<i16>(%[[VALUE6]])))
-// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE8:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
+// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic] = widen<i32, reason=promotion>(read<i16, atomic=consume>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]]))));
 // DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
 // DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE9]])), const<i32>(1)));
 // DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE10]]));
-// DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i16, atomic=seq_cst>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]])))), widen<i32, reason=promotion>(read<i16>(%[[VALUE9]])))
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE8]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE9]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         else
 // DEFAULT-NEXT:             let %[[VALUE11:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
+// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: i32 [synthetic] = widen<i32, reason=promotion>(read<i16, atomic=seq_cst>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]]))));
+// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: i16 [synthetic] = read<i16>(%[[VALUE_count]]);
+// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: i16 [synthetic] = truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(read<i16>(%[[VALUE13]])), const<i32>(1)));
+// DEFAULT-NEXT:         write<i16>(%[[VALUE_count]], read<i16>(%[[VALUE14]]));
+// DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE12]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE13]])))
+// DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
+// DEFAULT-NEXT:         else
+// DEFAULT-NEXT:             let %[[VALUE15:[0-9]+]]: i16 [synthetic] = update<i16, result=old, atomic=seq_cst>(%[[VALUE_v]], truncate<i16, reason=assign, fits=unknown>(add<i32, overflow=ub>(widen<i32, reason=promotion>(old<i16>), const<i32>(1))));
 // DEFAULT-NEXT:         if ne<i32>(widen<i32, reason=promotion>(read<i16, atomic=seq_cst>(deref(addr_of<ptr<atomic i16>>(%[[VALUE_v]])))), widen<i32, reason=promotion>(read<i16>(%[[VALUE_count]])))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

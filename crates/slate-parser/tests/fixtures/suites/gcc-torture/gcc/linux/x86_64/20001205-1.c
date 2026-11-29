@@ -57,12 +57,8 @@ unsigned long osf_getsysinfo(unsigned long flags)
 // DEFAULT-NEXT:         return read<u64>(%[[VALUE_ret]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_swcr_update_status:[0-9]+]] @swcr_update_status(%[[VALUE_swcr:[0-9]+]] swcr: u64, %[[VALUE_fpcr:[0-9]+]] fpcr: u64) -> u64 [linkage=internal] [inline=hint] [definition=emitted] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_swcr]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = and<u64>(read<u64>(%[[VALUE0]]), not<u64>(const<u64>(8257536)));
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_swcr]], read<u64>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_swcr]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE2]]), and<u64>(shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE_fpcr]]), const<i32>(3)), const<u64>(8257536)));
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_swcr]], read<u64>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_swcr]], and<u64>(old<u64>, not<u64>(const<u64>(8257536))));
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_swcr]], or<u64>(old<u64>, and<u64>(shr<u64, amount_out_of_range=ub, fill=zero_extend>(read<u64>(%[[VALUE_fpcr]]), const<i32>(3)), const<u64>(8257536))));
 // DEFAULT-NEXT:         return read<u64>(%[[VALUE_swcr]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_osf_getsysinfo:[0-9]+]] @osf_getsysinfo(%[[VALUE_flags:[0-9]+]] flags: u64) -> u64 [linkage=external] [fallthrough=ub_if_used] {

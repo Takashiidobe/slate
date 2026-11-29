@@ -194,7 +194,7 @@ report.
   `$($name),*`, or `$($name,)*` before a comma. Writes to bit-fields stay
   inline.
 - **Analyses**: IR binding mutability keeps hidden macro place arguments mutable.
-  `inline_temps` will not inline into a template argument. `string_params` and
+  `inline-temps` will not inline into a template argument. `string_params` and
   `pointer_lattice` keep any pointer a template argument names raw, so lifting
   never changes a type a template relies on. `length_lattice` rewrites calls
   inside template arguments. A function named in a template body keeps its C

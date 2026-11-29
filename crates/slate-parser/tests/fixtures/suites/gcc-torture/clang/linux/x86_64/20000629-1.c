@@ -62,37 +62,29 @@ bar (struct a * b)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(1000))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<ptr<@type[[TYPE_a]]>>(field0(deref(read<ptr<@type[[TYPE_a]]>>(%[[VALUE_b]]))), read<ptr<@type[[TYPE_a]]>>(%[[VALUE_b]]));
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_a]]> [synthetic] = read<ptr<@type[[TYPE_a]]>>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_a]]> [synthetic] = ptr_offset<ptr<@type[[TYPE_a]]>, subtract=false, element=@type[[TYPE_a]], overflow=ub>(read<ptr<@type[[TYPE_a]]>>(%[[VALUE3]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_a]]>>(%[[VALUE_b]], read<ptr<@type[[TYPE_a]]>>(%[[VALUE4]]));
+// DEFAULT-NEXT:                     update<ptr<@type[[TYPE_a]]>, result=new>(%[[VALUE_b]], ptr_offset<ptr<@type[[TYPE_a]]>, subtract=false, element=@type[[TYPE_a]], overflow=ub>(old<ptr<@type[[TYPE_a]]>>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_bar:[0-9]+]] @bar(%[[VALUE_b_2:[0-9]+]] b: ptr<@type[[TYPE_a]]>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i_2:[0-9]+]] i: i32 [storage=automatic];
-// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), const<i32>(1000))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     write<ptr<@type[[TYPE_a]]>>(field0(deref(read<ptr<@type[[TYPE_a]]>>(%[[VALUE_b_2]]))), read<ptr<@type[[TYPE_a]]>>(%[[VALUE_b_2]]));
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: ptr<@type[[TYPE_a]]> [synthetic] = read<ptr<@type[[TYPE_a]]>>(%[[VALUE_b_2]]);
-// DEFAULT-NEXT:                     let %[[VALUE9:[0-9]+]]: ptr<@type[[TYPE_a]]> [synthetic] = ptr_offset<ptr<@type[[TYPE_a]]>, subtract=true, element=@type[[TYPE_a]], overflow=ub>(read<ptr<@type[[TYPE_a]]>>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<ptr<@type[[TYPE_a]]>>(%[[VALUE_b_2]], read<ptr<@type[[TYPE_a]]>>(%[[VALUE9]]));
+// DEFAULT-NEXT:                     update<ptr<@type[[TYPE_a]]>, result=new>(%[[VALUE_b_2]], ptr_offset<ptr<@type[[TYPE_a]]>, subtract=true, element=@type[[TYPE_a]], overflow=ub>(old<ptr<@type[[TYPE_a]]>>, const<i32>(1)));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }

@@ -45,16 +45,14 @@ int calls = 7;
 // IR-NEXT:     global %[[VALUE_calls_2:[0-9]+]] calls: i32 [storage=static] [linkage=internal];
 // IR-NEXT:     global %[[VALUE_calls_3:[0-9]+]] calls: i32 [storage=static] = const<i32>(7) [linkage=external];
 // IR-NEXT:     fn %[[VALUE_counter:[0-9]+]] @counter() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_calls]]);
-// IR-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// IR-NEXT:         write<i32>(%[[VALUE_calls]], read<i32>(%[[VALUE1]]));
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_calls]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // IR-NEXT:         return add<i32, overflow=ub>(add<i32, overflow=ub>(read<i32>(%[[VALUE_calls]]), read<i32>(%[[VALUE_zero]])), read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(3)>(%[[VALUE_table]]), const<i32>(1)))));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_other:[0-9]+]] @other() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_calls_2]]);
-// IR-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// IR-NEXT:         write<i32>(%[[VALUE_calls_2]], read<i32>(%[[VALUE3]]));
-// IR-NEXT:         return read<i32>(%[[VALUE3]]);
+// IR-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_calls_2]]);
+// IR-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
+// IR-NEXT:         write<i32>(%[[VALUE_calls_2]], read<i32>(%[[VALUE1]]));
+// IR-NEXT:         return read<i32>(%[[VALUE1]]);
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

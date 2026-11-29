@@ -91,25 +91,23 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j]]), const<i32>(16))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
+// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_k_2]]);
+// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
+// DEFAULT-NEXT:                     write<i32>(%[[VALUE_k_2]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(48)>(field1(deref(read<ptr<@type[[TYPE_vc_data]]>>(field0(deref(ptr_offset<ptr<@type[[TYPE_vc]]>, subtract=false, element=@type[[TYPE_vc]], overflow=ub>(array_decay<ptr<@type[[TYPE_vc]]>, length=Some(63)>(%[[VALUE_vc_cons]]), read<i32>(%[[VALUE_currcons]])))))))), read<i32>(%[[VALUE2]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(16)>(%[[VALUE_default_red]]), read<i32>(%[[VALUE_j]])))))));
 // DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_k_2]]);
 // DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_k_2]], read<i32>(%[[VALUE5]]));
-// DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(48)>(field1(deref(read<ptr<@type[[TYPE_vc_data]]>>(field0(deref(ptr_offset<ptr<@type[[TYPE_vc]]>, subtract=false, element=@type[[TYPE_vc]], overflow=ub>(array_decay<ptr<@type[[TYPE_vc]]>, length=Some(63)>(%[[VALUE_vc_cons]]), read<i32>(%[[VALUE_currcons]])))))))), read<i32>(%[[VALUE4]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(16)>(%[[VALUE_default_red]]), read<i32>(%[[VALUE_j]])))))));
+// DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(48)>(field1(deref(read<ptr<@type[[TYPE_vc_data]]>>(field0(deref(ptr_offset<ptr<@type[[TYPE_vc]]>, subtract=false, element=@type[[TYPE_vc]], overflow=ub>(array_decay<ptr<@type[[TYPE_vc]]>, length=Some(63)>(%[[VALUE_vc_cons]]), read<i32>(%[[VALUE_currcons]])))))))), read<i32>(%[[VALUE4]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(16)>(%[[VALUE_default_grn]]), read<i32>(%[[VALUE_j]])))))));
 // DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_k_2]]);
 // DEFAULT-NEXT:                     let %[[VALUE7:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE6]]), const<i32>(1));
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_k_2]], read<i32>(%[[VALUE7]]));
-// DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(48)>(field1(deref(read<ptr<@type[[TYPE_vc_data]]>>(field0(deref(ptr_offset<ptr<@type[[TYPE_vc]]>, subtract=false, element=@type[[TYPE_vc]], overflow=ub>(array_decay<ptr<@type[[TYPE_vc]]>, length=Some(63)>(%[[VALUE_vc_cons]]), read<i32>(%[[VALUE_currcons]])))))))), read<i32>(%[[VALUE6]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(16)>(%[[VALUE_default_grn]]), read<i32>(%[[VALUE_j]])))))));
-// DEFAULT-NEXT:                     let %[[VALUE8:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_k_2]]);
-// DEFAULT-NEXT:                     let %[[VALUE9:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE8]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_k_2]], read<i32>(%[[VALUE9]]));
-// DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(48)>(field1(deref(read<ptr<@type[[TYPE_vc_data]]>>(field0(deref(ptr_offset<ptr<@type[[TYPE_vc]]>, subtract=false, element=@type[[TYPE_vc]], overflow=ub>(array_decay<ptr<@type[[TYPE_vc]]>, length=Some(63)>(%[[VALUE_vc_cons]]), read<i32>(%[[VALUE_currcons]])))))))), read<i32>(%[[VALUE8]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(16)>(%[[VALUE_default_blu]]), read<i32>(%[[VALUE_j]])))))));
+// DEFAULT-NEXT:                     write<u8>(deref(ptr_offset<ptr<u8>, subtract=false, element=u8, overflow=ub>(array_decay<ptr<u8>, length=Some(48)>(field1(deref(read<ptr<@type[[TYPE_vc_data]]>>(field0(deref(ptr_offset<ptr<@type[[TYPE_vc]]>, subtract=false, element=@type[[TYPE_vc]], overflow=ub>(array_decay<ptr<@type[[TYPE_vc]]>, length=Some(63)>(%[[VALUE_vc_cons]]), read<i32>(%[[VALUE_currcons]])))))))), read<i32>(%[[VALUE6]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(16)>(%[[VALUE_default_blu]]), read<i32>(%[[VALUE_j]])))))));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_bar]], read<i32>(%[[VALUE_k_2]]));
 // DEFAULT-NEXT:     }

@@ -57,21 +57,15 @@ foo (double w[], int x, double y[], double z[])
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: i64 [storage=automatic] = add<i64, overflow=ub>(sub<i64, overflow=ub>(read<i64>(%[[VALUE_x]]), read<i64>(%[[VALUE_w]])), widen<i64, reason=usual_arith>(const<i32>(1)));
 // DEFAULT-NEXT:         let %[[VALUE_b:[0-9]+]] b: i64 [storage=automatic] = add<i64, overflow=ub>(sub<i64, overflow=ub>(read<i64>(%[[VALUE_z]]), read<i64>(%[[VALUE_y]])), widen<i64, reason=usual_arith>(const<i32>(1)));
 // DEFAULT-NEXT:         let %[[VALUE_m:[0-9]+]] m: ptr<ptr<f64>> [storage=automatic] = pointer_cast<ptr<ptr<f64>>, reason=explicit>(call<ptr<void>, signature=fn(u64) -> ptr<void>>(%[[VALUE_baz]], reinterpret<u64, reason=arg>(mul<u64, overflow=wrap>(size_of<u64, ptr<f64>>(8) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(add<i64, overflow=ub>(read<i64>(%[[VALUE_a]]), widen<i64, reason=usual_arith>(const<i32>(1)))) [c="__size_t"]) [c="__size_t"])));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<ptr<f64>> [synthetic] = read<ptr<ptr<f64>>>(%[[VALUE_m]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: ptr<ptr<f64>> [synthetic] = ptr_offset<ptr<ptr<f64>>, subtract=false, element=ptr<f64>, overflow=ub>(read<ptr<ptr<f64>>>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:         write<ptr<ptr<f64>>>(%[[VALUE_m]], read<ptr<ptr<f64>>>(%[[VALUE2]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<ptr<f64>> [synthetic] = read<ptr<ptr<f64>>>(%[[VALUE_m]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: ptr<ptr<f64>> [synthetic] = ptr_offset<ptr<ptr<f64>>, subtract=true, element=ptr<f64>, overflow=ub>(read<ptr<ptr<f64>>>(%[[VALUE3]]), read<i64>(%[[VALUE_w]]));
-// DEFAULT-NEXT:         write<ptr<ptr<f64>>>(%[[VALUE_m]], read<ptr<ptr<f64>>>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<ptr<ptr<f64>>, result=new>(%[[VALUE_m]], ptr_offset<ptr<ptr<f64>>, subtract=false, element=ptr<f64>, overflow=ub>(old<ptr<ptr<f64>>>, const<i32>(1)));
+// DEFAULT-NEXT:         update<ptr<ptr<f64>>, result=new>(%[[VALUE_m]], ptr_offset<ptr<ptr<f64>>, subtract=true, element=ptr<f64>, overflow=ub>(old<ptr<ptr<f64>>>, read<i64>(%[[VALUE_w]])));
 // DEFAULT-NEXT:         write<ptr<f64>>(deref(ptr_offset<ptr<ptr<f64>>, subtract=false, element=ptr<f64>, overflow=ub>(read<ptr<ptr<f64>>>(%[[VALUE_m]]), read<i64>(%[[VALUE_w]]))), pointer_cast<ptr<f64>, reason=explicit>(call<ptr<void>, signature=fn(u64) -> ptr<void>>(%[[VALUE_baz]], reinterpret<u64, reason=arg>(mul<u64, overflow=wrap>(size_of<u64, f64>(8) [c="__size_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(add<i64, overflow=ub>(mul<i64, overflow=ub>(read<i64>(%[[VALUE_a]]), read<i64>(%[[VALUE_b]])), widen<i64, reason=usual_arith>(const<i32>(1)))) [c="__size_t"]) [c="__size_t"]))));
-// DEFAULT-NEXT:         for %[[VALUE5:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i64>(%[[VALUE_i]], add<i64, overflow=ub>(read<i64>(%[[VALUE_w]]), widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:             condition: le<i64>(read<i64>(%[[VALUE_i]]), read<i64>(%[[VALUE_x]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE6]]), widen<i64, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<i64>(%[[VALUE_i]], read<i64>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<i64, result=new>(%[[VALUE_i]], add<i64, overflow=ub>(old<i64>, widen<i64, reason=usual_arith>(const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

@@ -98,12 +98,16 @@ float negf(float v) { return -v; }
 // DEFAULT-NEXT:         return neg<f32>(read<f32>(%[[VALUE_v_2]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
-// DEFAULT-NEXT:         call<void, signature=fn(f64, f64) -> void>(%[[VALUE_expectd]], call<f64, signature=fn(f64) -> f64>(%[[VALUE_negd]], read<f64>(%[[VALUE_zerod]])), read<f64>(%[[VALUE_nzerod]]));
-// DEFAULT-NEXT:         call<void, signature=fn(f32, f32) -> void>(%[[VALUE_expectf]], call<f32, signature=fn(f32) -> f32>(%[[VALUE_negf]], read<f32>(%[[VALUE_zerof]])), read<f32>(%[[VALUE_nzerof]]));
-// DEFAULT-NEXT:         call<void, signature=fn(f64, f64) -> void>(%[[VALUE_expectd]], call<f64, signature=fn(f64) -> f64>(%[[VALUE_negd]], read<f64>(%[[VALUE_nzerod]])), read<f64>(%[[VALUE_zerod]]));
-// DEFAULT-NEXT:         call<void, signature=fn(f32, f32) -> void>(%[[VALUE_expectf]], call<f32, signature=fn(f32) -> f32>(%[[VALUE_negf]], read<f32>(%[[VALUE_nzerof]])), read<f32>(%[[VALUE_zerof]]));
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_nzerod]]);
+// DEFAULT-NEXT:         call<void, signature=fn(f64, f64) -> void>(%[[VALUE_expectd]], call<f64, signature=fn(f64) -> f64>(%[[VALUE_negd]], read<f64>(%[[VALUE_zerod]])), read<f64>(%[[VALUE3]]));
+// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_nzerof]]);
+// DEFAULT-NEXT:         call<void, signature=fn(f32, f32) -> void>(%[[VALUE_expectf]], call<f32, signature=fn(f32) -> f32>(%[[VALUE_negf]], read<f32>(%[[VALUE_zerof]])), read<f32>(%[[VALUE4]]));
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: f64 [synthetic] = read<f64>(%[[VALUE_zerod]]);
+// DEFAULT-NEXT:         call<void, signature=fn(f64, f64) -> void>(%[[VALUE_expectd]], call<f64, signature=fn(f64) -> f64>(%[[VALUE_negd]], read<f64>(%[[VALUE_nzerod]])), read<f64>(%[[VALUE5]]));
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: f32 [synthetic] = read<f32>(%[[VALUE_zerof]]);
+// DEFAULT-NEXT:         call<void, signature=fn(f32, f32) -> void>(%[[VALUE_expectf]], call<f32, signature=fn(f32) -> f32>(%[[VALUE_negf]], read<f32>(%[[VALUE_nzerof]])), read<f32>(%[[VALUE6]]));
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_memcmp]] @__builtin_memcmp(%[[VALUE3:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE4:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE5:[0-9]+]] <unnamed>: u64) -> i32 [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_memcmp]] @__builtin_memcmp(%[[VALUE7:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE8:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE9:[0-9]+]] <unnamed>: u64) -> i32 [linkage=external];
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

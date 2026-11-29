@@ -245,9 +245,7 @@ gfc_trans_omp_parallel_workshare (gfc_code * code)
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_list_2]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_list_2]]), const<i32>(3))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_list_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_list_2]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_list_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -256,12 +254,12 @@ gfc_trans_omp_parallel_workshare (gfc_code * code)
 // DEFAULT-NEXT:                     let %[[VALUE_reduction_code_2:[0-9]+]] reduction_code: @type[[TYPE_tree_code]] [storage=automatic];
 // DEFAULT-NEXT:                     if eq<ptr<@type[[TYPE2]]>>(read<ptr<@type[[TYPE2]]>>(%[[VALUE_n]]) [c="gfc_namelist *"], null<ptr<@type[[TYPE2]]>> [c="gfc_namelist *"])
 // DEFAULT-NEXT:                         continue %[[VALUE1]];
-// DEFAULT-NEXT:                     switch %[[VALUE4:[0-9]+]] read<i32>(%[[VALUE_list_2]])
+// DEFAULT-NEXT:                     switch %[[VALUE2:[0-9]+]] read<i32>(%[[VALUE_list_2]])
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             case %[[VALUE4]] const<i32>(1):
+// DEFAULT-NEXT:                             case %[[VALUE2]] const<i32>(1):
 // DEFAULT-NEXT:                                 write<@type[[TYPE_tree_code]]>(%[[VALUE_reduction_code_2]], int_to_enum<@type[[TYPE_tree_code]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(1))));
-// DEFAULT-NEXT:                             break %[[VALUE4]];
-// DEFAULT-NEXT:                             case %[[VALUE4]] const<i32>(2):
+// DEFAULT-NEXT:                             break %[[VALUE2]];
+// DEFAULT-NEXT:                             case %[[VALUE2]] const<i32>(2):
 // DEFAULT-NEXT:                                 write<@type[[TYPE_tree_code]]>(%[[VALUE_reduction_code_2]], int_to_enum<@type[[TYPE_tree_code]], reason=assign>(reinterpret<u32, reason=assign, fits=always>(const<i32>(0))));
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     call<ptr<@type[[TYPE_tree_node]]>, signature=fn(ptr<@type[[TYPE2]]>, ptr<@type[[TYPE_tree_node]]>, @type[[TYPE_tree_code]], @type[[TYPE1]]) -> ptr<@type[[TYPE_tree_node]]>, abi=sysv64(scalar, scalar, scalar, native_c) -> scalar>(%[[VALUE_gfc_trans_omp_reduction_list]], read<ptr<@type[[TYPE2]]>>(%[[VALUE_n]]) [c="gfc_namelist *"], read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_omp_clauses]]) [c="tree"], read<@type[[TYPE_tree_code]]>(%[[VALUE_reduction_code_2]]), copy<@type[[TYPE1]], reason=arg>(read<@type[[TYPE1]]>(%[[VALUE_where_2]]) [c="locus"]) [c="locus"]) [c="tree"];

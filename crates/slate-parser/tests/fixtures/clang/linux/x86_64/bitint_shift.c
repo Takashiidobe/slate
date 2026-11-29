@@ -93,12 +93,8 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: u129b [storage=automatic] = reinterpret<u129b, reason=assign, fits=unknown>(widen<i129b, reason=assign>(const<i32>(1)));
 // DEFAULT-NEXT:         write<u129b>(%[[VALUE_a]], shl<u129b, overflow=wrap, amount_out_of_range=ub>(read<u129b>(%[[VALUE_a]]), read<i32>(%[[VALUE_i]])));
 // DEFAULT-NEXT:         write<u129b>(%[[VALUE_a]], shr<u129b, amount_out_of_range=ub, fill=zero_extend>(read<u129b>(%[[VALUE_a]]), read<u32>(%[[VALUE_u]])));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u129b [synthetic] = read<u129b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u129b [synthetic] = shl<u129b, overflow=wrap, amount_out_of_range=ub>(read<u129b>(%[[VALUE0]]), read<i64>(%[[VALUE_l]]));
-// DEFAULT-NEXT:         write<u129b>(%[[VALUE_a]], read<u129b>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u129b [synthetic] = read<u129b>(%[[VALUE_a]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u129b [synthetic] = shr<u129b, amount_out_of_range=ub, fill=zero_extend>(read<u129b>(%[[VALUE2]]), widen<i32, reason=promotion>(read<i16>(%[[VALUE_s]])));
-// DEFAULT-NEXT:         write<u129b>(%[[VALUE_a]], read<u129b>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<u129b, result=new>(%[[VALUE_a]], shl<u129b, overflow=wrap, amount_out_of_range=ub>(old<u129b>, read<i64>(%[[VALUE_l]])));
+// DEFAULT-NEXT:         update<u129b, result=new>(%[[VALUE_a]], shr<u129b, amount_out_of_range=ub, fill=zero_extend>(old<u129b>, widen<i32, reason=promotion>(read<i16>(%[[VALUE_s]]))));
 // DEFAULT-NEXT:         write<u129b>(%[[VALUE_a]], shl<u129b, overflow=wrap, amount_out_of_range=ub>(read<u129b>(%[[VALUE_a]]), read<u64>(%[[VALUE_ull]])));
 // DEFAULT-NEXT:         write<u129b>(%[[VALUE_a]], add<u129b, overflow=wrap>(read<u129b>(%[[VALUE_a]]), reinterpret<u129b, reason=explicit, fits=unknown>(widen<i129b, reason=explicit>(read<i32>(%[[VALUE_seed]])))));
 // DEFAULT-NEXT:         return reinterpret<i32, reason=explicit, fits=unknown>(truncate<u32, reason=explicit, fits=unknown>(read<u129b>(%[[VALUE_a]])));

@@ -51,9 +51,7 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_walk:[0-9]+]] @walk(%[[VALUE_position:[0-9]+]] position: ptr<i32>) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         goto *read<ptr<void>>(deref(ptr_offset<ptr<ptr<void>>, subtract=false, element=ptr<void>, overflow=ub>(array_decay<ptr<ptr<void>>, length=Some(2)>(%[[VALUE_labels]]), read<i32>(deref(read<ptr<i32>>(%[[VALUE_position]]))))));
 // DEFAULT-NEXT:         label %[[VALUE_again]] again:
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: ptr<i32> [synthetic] = read<ptr<i32>>(%[[VALUE_position]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:             write<ptr<i32>>(%[[VALUE_position]], read<ptr<i32>>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<ptr<i32>, result=new>(%[[VALUE_position]], ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(old<ptr<i32>>, const<i32>(1)));
 // DEFAULT-NEXT:         goto *read<ptr<void>>(deref(ptr_offset<ptr<ptr<void>>, subtract=false, element=ptr<void>, overflow=ub>(array_decay<ptr<ptr<void>>, length=Some(2)>(%[[VALUE_labels]]), read<i32>(deref(read<ptr<i32>>(%[[VALUE_position]]))))));
 // DEFAULT-NEXT:         label %[[VALUE_done]] done:
 // DEFAULT-NEXT:             return;

@@ -114,9 +114,7 @@ void asm_arm_pruned(int n) {
 // O0-NEXT:             {
 // O0-NEXT:                 if not<bool>(logical_and<bool>(ne<i32>(const<i32>(0), const<i32>(0)), ge<i32>(read<i32>(%[[VALUE_len]]), const<i32>(0)))) [folded=true]
 // O0-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE___compiletime_assert_1]]);
-// O0-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_len]]);
-// O0-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(3));
-// O0-NEXT:                 write<i32>(%[[VALUE_len]], read<i32>(%[[VALUE2]]));
+// O0-NEXT:                 update<i32, result=new>(%[[VALUE_len]], sub<i32, overflow=ub>(old<i32>, const<i32>(3)));
 // O0-NEXT:                 call<void, signature=fn(i32) -> void>(%[[VALUE_mark]], const<i32>(1));
 // O0-NEXT:             }
 // O0-NEXT:         return read<i32>(%[[VALUE_len]]);
@@ -181,9 +179,7 @@ void asm_arm_pruned(int n) {
 // O2-NEXT:             {
 // O2-NEXT:                 if not<bool>(logical_and<bool>(intrinsic<bool, llvm.is.constant>(ge<i32>(read<i32>(%[[VALUE_len]]), const<i32>(0))), ge<i32>(read<i32>(%[[VALUE_len]]), const<i32>(0))))
 // O2-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE___compiletime_assert_1]]);
-// O2-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_len]]);
-// O2-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(3));
-// O2-NEXT:                 write<i32>(%[[VALUE_len]], read<i32>(%[[VALUE2]]));
+// O2-NEXT:                 update<i32, result=new>(%[[VALUE_len]], sub<i32, overflow=ub>(old<i32>, const<i32>(3)));
 // O2-NEXT:                 call<void, signature=fn(i32) -> void>(%[[VALUE_mark__const1:[0-9]+]], const<i32>(1));
 // O2-NEXT:             }
 // O2-NEXT:         return read<i32>(%[[VALUE_len]]);

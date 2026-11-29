@@ -52,10 +52,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([37, 117, 32, 37, 117, 32, 37, 117, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
 // DEFAULT-NEXT:     fn %[[VALUE_update:[0-9]+]] @update(%[[VALUE_items:[0-9]+]] items: ptr<u32> [c="uint32_t *"]) -> u32 [linkage=internal] [fallthrough=ub_if_used] [c="uint32_t(uint32_t *)"] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<u32> [synthetic] = ptr_offset<ptr<u32>, subtract=false, element=u32, overflow=ub>(read<ptr<u32>>(%[[VALUE_items]]) [c="uint32_t *"], const<i32>(0)) [c="uint32_t *"] [c="uint32_t *"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(deref(read<ptr<u32>>(%[[VALUE0]]))) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]) [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(10)) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
-// DEFAULT-NEXT:         write<u32>(deref(read<ptr<u32>>(%[[VALUE0]])), read<u32>(%[[VALUE2]]) [c="uint32_t"]) [c="uint32_t"] [c="uint32_t"];
+// DEFAULT-NEXT:         update<u32, result=new>(deref(ptr_offset<ptr<u32>, subtract=false, element=u32, overflow=ub>(read<ptr<u32>>(%[[VALUE_items]]), const<i32>(0))), add<u32, overflow=wrap>(old<u32> [c="uint32_t"], reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(10)) [c="uint32_t"]) [c="uint32_t"]) [c="uint32_t"];
 // DEFAULT-NEXT:         return add<u32, overflow=wrap>(read<u32>(deref(ptr_offset<ptr<u32>, subtract=false, element=u32, overflow=ub>(read<ptr<u32>>(%[[VALUE_items]]), const<i32>(0)))) [c="uint32_t"], read<u32>(deref(ptr_offset<ptr<u32>, subtract=false, element=u32, overflow=ub>(read<ptr<u32>>(%[[VALUE_items]]), const<i32>(2)))) [c="uint32_t"]) [c="uint32_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_middle:[0-9]+]] @middle(%[[VALUE_items_2:[0-9]+]] items: ptr<array<u32, 3>> [c="uint32_t (*)[3]"]) -> u32 [linkage=internal] [fallthrough=ub_if_used] [c="uint32_t(uint32_t (*)[3])"] {

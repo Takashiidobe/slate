@@ -175,6 +175,12 @@ int main(void) {
 // CHECK-NEXT:                 .offset(i as isize) = (97 + i) as i8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u32 = checksum(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             (&raw mut (*(x.as_mut_ptr() as *mut S)).tail as *mut [i8; 0]) as *const ()
+// CHECK-NEXT:         },
+// CHECK-NEXT:         n as u64,
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -185,11 +191,7 @@ int main(void) {
 // CHECK-NEXT:             (*(x.as_mut_ptr() as *mut S)).head,
 // CHECK-NEXT:             n,
 // CHECK-NEXT:             (&raw mut (*(x.as_mut_ptr() as *mut S)).tail as *mut [i8; 0]) as *mut i8,
-// CHECK-NEXT:             checksum(
-// CHECK-NEXT:                 (&raw mut (*(x.as_mut_ptr() as *mut S)).tail as *mut [i8; 0])
-// CHECK-NEXT:                     as *const (),
-// CHECK-NEXT:                 n as u64,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_1]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -201,11 +203,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn grid(rows: i32, cols: i32) {
 // CHECK-NEXT:     let [[V_0]]: u64 = rows as u64;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u64 = cols as u64;
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: u64 = cols as u64;
 // CHECK-NEXT:     let mut g: Vec<u32> = {
 // CHECK-NEXT:         let mut __slate_vla: Vec<u32> = Vec::with_capacity(
 // CHECK-NEXT:             (7usize
-// CHECK-NEXT:                 + (((([[V_0]] as usize) * ([[V_1]] as usize) * core::mem::size_of::<i32>())
+// CHECK-NEXT:                 + (((([[V_0]] as usize) * ([[V_2]] as usize) * core::mem::size_of::<i32>())
 // CHECK-NEXT:                     as isize) as usize)) / 4usize,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         unsafe {
@@ -214,7 +216,7 @@ int main(void) {
 // CHECK-NEXT:                 .write_bytes(
 // CHECK-NEXT:                     0u8,
 // CHECK-NEXT:                     (7usize
-// CHECK-NEXT:                         + (((([[V_0]] as usize) * ([[V_1]] as usize)
+// CHECK-NEXT:                         + (((([[V_0]] as usize) * ([[V_2]] as usize)
 // CHECK-NEXT:                             * core::mem::size_of::<i32>()) as isize) as usize)) / 4usize,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:         };
@@ -232,7 +234,7 @@ int main(void) {
 // CHECK-NEXT:                             as *mut {{\[\[}}i32; 0]; 0]) as *mut [i32; 0])
 // CHECK-NEXT:                         .byte_offset(
 // CHECK-NEXT:                             (r as isize)
-// CHECK-NEXT:                                 * ((([[V_1]] as usize) * core::mem::size_of::<i32>()) as isize),
+// CHECK-NEXT:                                 * ((([[V_2]] as usize) * core::mem::size_of::<i32>()) as isize),
 // CHECK-NEXT:                         ) as *mut i32)
 // CHECK-NEXT:                     .offset(c as isize) = r * 100 + c;
 // CHECK-NEXT:             }
@@ -247,7 +249,7 @@ int main(void) {
 // CHECK-NEXT:                             as *mut {{\[\[}}i32; 0]; 0]) as *mut [i32; 0])
 // CHECK-NEXT:                         .byte_offset(
 // CHECK-NEXT:                             (r as isize)
-// CHECK-NEXT:                                 * ((([[V_1]] as usize) * core::mem::size_of::<i32>()) as isize),
+// CHECK-NEXT:                                 * ((([[V_2]] as usize) * core::mem::size_of::<i32>()) as isize),
 // CHECK-NEXT:                         ) as *mut i32)
 // CHECK-NEXT:                     .offset(c as isize)
 // CHECK-NEXT:             };
@@ -259,7 +261,7 @@ int main(void) {
 // CHECK-NEXT:             c"grid %dx%d: size %zu tag %d total %d last %d\n".as_ptr(),
 // CHECK-NEXT:             rows,
 // CHECK-NEXT:             cols,
-// CHECK-NEXT:             (7u64.wrapping_add([[V_0]].wrapping_mul([[V_1]].wrapping_mul(4))) / 4)
+// CHECK-NEXT:             (7u64.wrapping_add([[V_0]].wrapping_mul([[V_2]].wrapping_mul(4))) / 4)
 // CHECK-NEXT:                 .wrapping_mul(4),
 // CHECK-NEXT:             (*(g.as_mut_ptr() as *mut __SlateRecord_vla_record_members_c_25)).tag as i32,
 // CHECK-NEXT:             total,
@@ -268,7 +270,7 @@ int main(void) {
 // CHECK-NEXT:                         as *mut {{\[\[}}i32; 0]; 0]) as *mut [i32; 0])
 // CHECK-NEXT:                     .byte_offset(
 // CHECK-NEXT:                         ((rows - 1) as isize)
-// CHECK-NEXT:                             * ((([[V_1]] as usize) * core::mem::size_of::<i32>()) as isize),
+// CHECK-NEXT:                             * ((([[V_2]] as usize) * core::mem::size_of::<i32>()) as isize),
 // CHECK-NEXT:                     ) as *mut i32)
 // CHECK-NEXT:                 .offset((cols - 1) as isize),
 // CHECK-NEXT:         )

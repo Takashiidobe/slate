@@ -46,9 +46,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_a:[0-9]+]] a: u64 [storage=static] [linkage=external] [c="u64"];
 // DEFAULT-NEXT:     global %[[VALUE_b:[0-9]+]] b: u32 [storage=static] [linkage=external] [c="u32"];
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_d:[0-9]+]] d: u32 [c="u32"]) -> u64 [linkage=external] [fallthrough=ub_if_used] [c="u64(u32)"] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_a]]) [c="u64"] [c="u64"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] = sub<u64, overflow=wrap>(read<u64>(%[[VALUE0]]) [c="u64"], conditional<u64>(ne<u32>(read<u32>(%[[VALUE_d]]) [c="u32"], const<u32>(0)), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0))) [c="u64"], not<u64>(read<u64>(%[[VALUE_a]]) [c="u64"]) [c="u64"]) [c="u64"]) [c="u64"] [c="u64"];
-// DEFAULT-NEXT:         write<u64>(%[[VALUE_a]], read<u64>(%[[VALUE1]]) [c="u64"]) [c="u64"] [c="u64"];
+// DEFAULT-NEXT:         update<u64, result=new>(%[[VALUE_a]], sub<u64, overflow=wrap>(old<u64> [c="u64"], conditional<u64>(ne<u32>(read<u32>(%[[VALUE_d]]) [c="u32"], const<u32>(0)), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0))) [c="u64"], not<u64>(read<u64>(%[[VALUE_a]]) [c="u64"]) [c="u64"]) [c="u64"]) [c="u64"]) [c="u64"];
 // DEFAULT-NEXT:         return add<u64, overflow=wrap>(read<u64>(%[[VALUE_a]]) [c="u64"], widen<u64, reason=usual_arith>(read<u32>(%[[VALUE_b]]) [c="u32"]) [c="u64"]) [c="u64"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];

@@ -623,6 +623,18 @@ pub fn walk_module_ref(module: &Module, visitor: &mut impl ReadVisitor) {
     }
 }
 
+pub fn walk_statements_ref(body: &[Span<Statement>], visitor: &mut impl ReadVisitor) {
+    ReadWalker { visitor }.statements(body);
+}
+
+pub fn walk_place_ref(place: &Place, visitor: &mut impl ReadVisitor) {
+    ReadWalker { visitor }.place(place);
+}
+
+pub fn walk_value_ref(value: &Value, visitor: &mut impl ReadVisitor) {
+    ReadWalker { visitor }.value(value);
+}
+
 pub fn for_each_function_ref(module: &Module, mut each: impl FnMut(&Function, &[BlockCapture])) {
     struct Functions<'a, F>(&'a mut F);
 

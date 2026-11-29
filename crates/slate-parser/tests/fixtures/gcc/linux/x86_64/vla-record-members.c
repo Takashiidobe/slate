@@ -78,9 +78,7 @@ void cast(char *a, unsigned l) {
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_declared_first:[0-9]+]] @declared_first(%[[VALUE_n_2:[0-9]+]] n: i32) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE2]]: u64 [synthetic] = reinterpret<u64>(widen<i64>(read<i32>(%[[VALUE_n_2]]))) [c="__size_t"];
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_n_2]]);
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// IR-NEXT:         write<i32>(%[[VALUE_n_2]], read<i32>(%[[VALUE6]]));
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_n_2]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:         let %[[VALUE_value:[0-9]+]] value: @type[[TYPE_D]] [storage=automatic];
 // IR-NEXT:         call<void>(%[[VALUE_consume]], pointer_cast<ptr<void>>(addr_of<ptr<@type[[TYPE_D]]>>(%[[VALUE_value]])));
 // IR-NEXT:         return reinterpret<u64>(mul<u64>(div<u64>(add<u64>(const<u64>(7) [c="__size_t"], mul<u64>(read<u64>(%[[VALUE2]]) [c="__size_t"], const<u64>(8) [c="__size_t"])), const<u64>(8) [c="__size_t"]), const<u64>(8) [c="__size_t"]) [c="__size_t"]);

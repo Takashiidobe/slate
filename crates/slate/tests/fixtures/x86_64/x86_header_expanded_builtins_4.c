@@ -947,99 +947,120 @@ int main(void) {
 // CHECK-NEXT:     CLASSES_PD!(b, m as u8);
 // CHECK-NEXT:     CLASSES_PD!(c, ((m as i32) >> 8i32) as u8);
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: core::simd::Simd<f32, 4> = unsafe { _mm512_castps512_ps128(a) };
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: core::simd::Simd<f32, 8> = unsafe { _mm512_castps512_ps256(a) };
-// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: core::simd::Simd<f64, 2> = unsafe { _mm512_castpd512_pd128(c) };
-// CHECK-NEXT:     let [[V_7:__v[0-9]+]]: core::simd::Simd<f64, 4> = unsafe { _mm512_castpd512_pd256(b) };
+// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = ((core::simd::cmp::SimdPartialOrd::simd_lt(
+// CHECK-NEXT:             <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                     (unsafe {
+// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:                             [[V_4]],
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                     }) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                     core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .to_simd()
+// CHECK-NEXT:                 | <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                         (unsafe {
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:                                 [[V_4]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                         }) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                         core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                     .to_simd()
+// CHECK-NEXT:                     & <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                             (unsafe {
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:                                     [[V_4]],
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                             }) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                             core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:             core::simd::Simd::<i32, 4>::default(),
+// CHECK-NEXT:         )
+// CHECK-NEXT:         .to_bitmask() as u8) as u8) as i32;
+// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: core::simd::Simd<f32, 8> = unsafe { _mm512_castps512_ps256(a) };
+// CHECK-NEXT:     let [[V_7:__v[0-9]+]]: i32 = (((core::simd::cmp::SimdPartialOrd::simd_lt(
+// CHECK-NEXT:             <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                     unsafe {
+// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                             [[V_6]],
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                     core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .to_simd()
+// CHECK-NEXT:                 | <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                         unsafe {
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                                 [[V_6]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                         },
+// CHECK-NEXT:                         core::simd::Simd::splat(2147483648u32),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                     .to_simd()
+// CHECK-NEXT:                 | <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                         (unsafe {
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                                 [[V_6]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                         }) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                         core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                     .to_simd()
+// CHECK-NEXT:                     & <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                             (unsafe {
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                                     [[V_6]],
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                             }) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                             core::simd::Simd::splat(8388608u32),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:             core::simd::Simd::<i32, 8>::default(),
+// CHECK-NEXT:         )
+// CHECK-NEXT:         .to_bitmask() as u8) & (m as u8)) as u8) as i32;
+// CHECK-NEXT:     let [[V_8:__v[0-9]+]]: core::simd::Simd<f64, 2> = unsafe { _mm512_castpd512_pd128(c) };
+// CHECK-NEXT:     let [[V_9:__v[0-9]+]]: i32 = ((core::simd::cmp::SimdPartialOrd::simd_lt(
+// CHECK-NEXT:             <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                     unsafe {
+// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
+// CHECK-NEXT:                             [[V_8]],
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                     core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .to_simd()
+// CHECK-NEXT:                 | <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                         unsafe {
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
+// CHECK-NEXT:                                 [[V_8]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                         },
+// CHECK-NEXT:                         core::simd::Simd::splat(18442240474082181120u64),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                     .to_simd(),
+// CHECK-NEXT:             core::simd::Simd::<i64, 2>::default(),
+// CHECK-NEXT:         )
+// CHECK-NEXT:         .to_bitmask() as u8) as u8) as i32;
+// CHECK-NEXT:     let [[V_10:__v[0-9]+]]: core::simd::Simd<f64, 4> = unsafe { _mm512_castpd512_pd256(b) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"ps128 %x ps256 %x pd128 %x pd256 %x\n".as_ptr(),
-// CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_ge(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
-// CHECK-NEXT:                                 [[V_4]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32),
-// CHECK-NEXT:                             core::simd::Simd::splat(2143289344u32),
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
-// CHECK-NEXT:                                     [[V_4]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
-// CHECK-NEXT:                                 core::simd::Simd::splat(2139095040u32),
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                             & <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
-// CHECK-NEXT:                                         [[V_4]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
-// CHECK-NEXT:                                     core::simd::Simd::splat(2143289344u32),
-// CHECK-NEXT:                                 )
-// CHECK-NEXT:                                 .to_simd(),
-// CHECK-NEXT:                     core::simd::Simd::<i32, 4>::default(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u8) as u8) as i32,
-// CHECK-NEXT:             (((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                                 [[V_5]],
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                             core::simd::Simd::splat(0u32),
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                                     [[V_5]],
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                                 core::simd::Simd::splat(2147483648u32),
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                         | <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                                     [[V_5]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
-// CHECK-NEXT:                                 core::simd::Simd::splat(0u32),
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                             & <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                                         [[V_5]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
-// CHECK-NEXT:                                     core::simd::Simd::splat(8388608u32),
-// CHECK-NEXT:                                 )
-// CHECK-NEXT:                                 .to_simd(),
-// CHECK-NEXT:                     core::simd::Simd::<i32, 8>::default(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u8) & (m as u8)) as u8) as i32,
-// CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
-// CHECK-NEXT:                                 [[V_6]],
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                             core::simd::Simd::splat(9218868437227405312u64),
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
-// CHECK-NEXT:                                     [[V_6]],
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                                 core::simd::Simd::splat(18442240474082181120u64),
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd(),
-// CHECK-NEXT:                     core::simd::Simd::<i64, 2>::default(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u8) as u8) as i32,
+// CHECK-NEXT:             [[V_5]],
+// CHECK-NEXT:             [[V_7]],
+// CHECK-NEXT:             [[V_9]],
 // CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
 // CHECK-NEXT:                     <core::simd::Simd<u64, 4> as core::simd::cmp::SimdPartialEq>::simd_eq(
 // CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<u64, 4>>(
-// CHECK-NEXT:                                 [[V_7]],
+// CHECK-NEXT:                                 [[V_10]],
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                             core::simd::Simd::splat(0u64),
 // CHECK-NEXT:                         )
 // CHECK-NEXT:                         .to_simd()
 // CHECK-NEXT:                         | <core::simd::Simd<u64, 4> as core::simd::cmp::SimdPartialEq>::simd_eq(
 // CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<u64, 4>>(
-// CHECK-NEXT:                                     [[V_7]],
+// CHECK-NEXT:                                     [[V_10]],
 // CHECK-NEXT:                                 ),
 // CHECK-NEXT:                                 core::simd::Simd::splat(9223372036854775808u64),
 // CHECK-NEXT:                             )

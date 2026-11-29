@@ -402,6 +402,29 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_f64(passed)
+// CHECK-NEXT:             / __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
+// CHECK-NEXT:         )
+// CHECK-NEXT:             * __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             )
+// CHECK-NEXT:             / __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_f64(t)
+// CHECK-NEXT:             / __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -415,30 +438,14 @@ int main(void) {
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64(t)
-// CHECK-NEXT:                     / __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64(core::ptr::read_volatile(core::ptr::addr_of!(huge)))
-// CHECK-NEXT:                     * __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     / __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64(passed)
-// CHECK-NEXT:                     / __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_2]],
+// CHECK-NEXT:             [[V_1]],
+// CHECK-NEXT:             [[V_0]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: f64 = (h - unsafe { core::ptr::read_volatile(core::ptr::addr_of!(f)) })
+// CHECK-NEXT:         as f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -446,10 +453,18 @@ int main(void) {
 // CHECK-NEXT:             (core::ptr::read_volatile(core::ptr::addr_of!(f))
 // CHECK-NEXT:                 + core::ptr::read_volatile(core::ptr::addr_of!(fone))
 // CHECK-NEXT:                 - core::ptr::read_volatile(core::ptr::addr_of!(f))) as f64,
-// CHECK-NEXT:             (h - core::ptr::read_volatile(core::ptr::addr_of!(f))) as f64,
+// CHECK-NEXT:             [[V_3]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = (__slate_f80_from_f64(
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
+// CHECK-NEXT:     )
+// CHECK-NEXT:         * __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:         ) > LongDouble([0, 0, 69, 94, 47, 156, 103, 142, 254, 67])) as i32;
+// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = (y == unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) })
+// CHECK-NEXT:         as i32;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "cmp {} {} {}",
 // CHECK-NEXT:         (__slate_f80_from_f64(
@@ -461,13 +476,8 @@ int main(void) {
 // CHECK-NEXT:             == __slate_f80_from_f64(
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) },
 // CHECK-NEXT:             )) as i32,
-// CHECK-NEXT:         (y == unsafe { core::ptr::read_volatile(core::ptr::addr_of!(one)) }) as i32,
-// CHECK-NEXT:         (__slate_f80_from_f64(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
-// CHECK-NEXT:         )
-// CHECK-NEXT:             * __slate_f80_from_f64(
-// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
-// CHECK-NEXT:             ) > LongDouble([0, 0, 69, 94, 47, 156, 103, 142, 254, 67])) as i32
+// CHECK-NEXT:         [[V_5]],
+// CHECK-NEXT:         [[V_4]]
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "cond {}",
@@ -507,7 +517,29 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         -(__slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
+// CHECK-NEXT:         )
+// CHECK-NEXT:             * __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ))
+// CHECK-NEXT:             / __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { core::ptr::read_volatile(core::ptr::addr_of!(yes)) };
+// CHECK-NEXT:     let [[V_7:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
+// CHECK-NEXT:         )
+// CHECK-NEXT:             * __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             )
+// CHECK-NEXT:             / __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -529,31 +561,13 @@ int main(void) {
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64(core::ptr::read_volatile(core::ptr::addr_of!(huge)))
-// CHECK-NEXT:                     * __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     / __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 -(__slate_f80_from_f64(
-// CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(huge)),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                     * __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ))
-// CHECK-NEXT:                     / __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_7]],
+// CHECK-NEXT:             [[V_6]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: LongDouble;
-// CHECK-NEXT:     [[V_0]] = __slate_f80_from_f64(
+// CHECK-NEXT:     let mut [[V_8:__v[0-9]+]]: LongDouble;
+// CHECK-NEXT:     [[V_8]] = __slate_f80_from_f64(
 // CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
 // CHECK-NEXT:     )
 // CHECK-NEXT:         * __slate_f80_from_f64(
@@ -564,7 +578,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"stmt %g\n".as_ptr(),
 // CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 [[V_0]]
+// CHECK-NEXT:                 [[V_8]]
 // CHECK-NEXT:                     / __slate_f80_from_f64(
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
 // CHECK-NEXT:                     ),
@@ -572,6 +586,18 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_9:__v[0-9]+]]: LongDouble = __slate_f80_from_f32(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(fhuge))
+// CHECK-NEXT:                 * core::ptr::read_volatile(core::ptr::addr_of!(fhuge))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let [[V_10:__v[0-9]+]]: LongDouble = __slate_f80_from_f64(
+// CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
+// CHECK-NEXT:     )
+// CHECK-NEXT:         * __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:         );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_printf__ri32_pi8_i32_f80_f80(
@@ -588,18 +614,12 @@ int main(void) {
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(tiny)),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_from_f64(core::ptr::read_volatile(core::ptr::addr_of!(huge)))
-// CHECK-NEXT:                 * __slate_f80_from_f64(
-// CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             __slate_f80_from_f32(
-// CHECK-NEXT:                 core::ptr::read_volatile(core::ptr::addr_of!(fhuge))
-// CHECK-NEXT:                     * core::ptr::read_volatile(core::ptr::addr_of!(fhuge)),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_10]],
+// CHECK-NEXT:             [[V_9]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:     let [[V_11:__v[0-9]+]]: f64 = __slate_f80_to_f64(
 // CHECK-NEXT:         __slate_f80_from_f64(
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
 // CHECK-NEXT:         )
@@ -607,7 +627,7 @@ int main(void) {
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
 // CHECK-NEXT:             ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     assigned = [[V_1]];
+// CHECK-NEXT:     assigned = [[V_11]];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -615,7 +635,7 @@ int main(void) {
 // CHECK-NEXT:             compound,
 // CHECK-NEXT:             stored,
 // CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64([[V_1]])
+// CHECK-NEXT:                 __slate_f80_from_f64([[V_11]])
 // CHECK-NEXT:                     / __slate_f80_from_f64(
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
 // CHECK-NEXT:                     ),
@@ -623,27 +643,43 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_12:__v[0-9]+]]: i32 = unsafe {
+// CHECK-NEXT:         (((core::ptr::read_volatile(core::ptr::addr_of!(dr1)) as f32) as f64)
+// CHECK-NEXT:             == core::ptr::read_volatile(core::ptr::addr_of!(dr1))) as i32
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let [[V_13:__v[0-9]+]]: i32 = unsafe {
+// CHECK-NEXT:         (((core::ptr::read_volatile(core::ptr::addr_of!(dr1)) as f32) as f64)
+// CHECK-NEXT:             == core::ptr::read_volatile(core::ptr::addr_of!(dr1))) as i32
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let [[V_14:__v[0-9]+]]: f64 = __slate_f80_to_f32(
+// CHECK-NEXT:         __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
+// CHECK-NEXT:         )
+// CHECK-NEXT:             * __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             )
+// CHECK-NEXT:             / __slate_f80_from_f64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     ) as f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"narrow %g %g %d %d\n".as_ptr(),
 // CHECK-NEXT:             (core::ptr::read_volatile(core::ptr::addr_of!(huge)) as f32) as f64,
-// CHECK-NEXT:             __slate_f80_to_f32(
-// CHECK-NEXT:                 __slate_f80_from_f64(core::ptr::read_volatile(core::ptr::addr_of!(huge)))
-// CHECK-NEXT:                     * __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     / __slate_f80_from_f64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(ten)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ) as f64,
-// CHECK-NEXT:             (((core::ptr::read_volatile(core::ptr::addr_of!(dr1)) as f32) as f64)
-// CHECK-NEXT:                 == core::ptr::read_volatile(core::ptr::addr_of!(dr1))) as i32,
-// CHECK-NEXT:             (((core::ptr::read_volatile(core::ptr::addr_of!(dr1)) as f32) as f64)
-// CHECK-NEXT:                 == core::ptr::read_volatile(core::ptr::addr_of!(dr1))) as i32,
+// CHECK-NEXT:             [[V_14]],
+// CHECK-NEXT:             [[V_13]],
+// CHECK-NEXT:             [[V_12]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_15:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_f64(
+// CHECK-NEXT:             ((unsafe { core::ptr::read_volatile(core::ptr::addr_of!(fhuge)) }) * 10.0f32)
+// CHECK-NEXT:                 as f64,
+// CHECK-NEXT:         ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
+// CHECK-NEXT:             / __slate_f80_from_f64(10.0f32 as f64),
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -654,13 +690,7 @@ int main(void) {
 // CHECK-NEXT:                         as f64,
 // CHECK-NEXT:                 ) / __slate_f80_from_f64(10.0f32 as f64),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64(
-// CHECK-NEXT:                     (core::ptr::read_volatile(core::ptr::addr_of!(fhuge)) * 10.0f32)
-// CHECK-NEXT:                         as f64,
-// CHECK-NEXT:                 ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
-// CHECK-NEXT:                     / __slate_f80_from_f64(10.0f32 as f64),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_15]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -673,6 +703,26 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_16:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_i64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) },
+// CHECK-NEXT:         )
+// CHECK-NEXT:             - __slate_f80_from_i64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let [[V_17:__v[0-9]+]]: i32 = (__slate_f80_from_f64(as_double)
+// CHECK-NEXT:         == __slate_f80_from_i64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) },
+// CHECK-NEXT:         )) as i32;
+// CHECK-NEXT:     let [[V_18:__v[0-9]+]]: f64 = __slate_f80_to_f64(
+// CHECK-NEXT:         __slate_f80_from_i64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) },
+// CHECK-NEXT:         ) + LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
+// CHECK-NEXT:             - __slate_f80_from_i64(
+// CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) },
+// CHECK-NEXT:             ),
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -681,26 +731,17 @@ int main(void) {
 // CHECK-NEXT:                 == __slate_f80_from_i64(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(big)),
 // CHECK-NEXT:                 )) as i32,
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_i64(core::ptr::read_volatile(core::ptr::addr_of!(big)))
-// CHECK-NEXT:                     + LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
-// CHECK-NEXT:                     - __slate_f80_from_i64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(big)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             (__slate_f80_from_f64(as_double)
-// CHECK-NEXT:                 == __slate_f80_from_i64(
-// CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(big)),
-// CHECK-NEXT:                 )) as i32,
-// CHECK-NEXT:             __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_i64(core::ptr::read_volatile(core::ptr::addr_of!(big)))
-// CHECK-NEXT:                     - __slate_f80_from_i64(
-// CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(big)),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             [[V_18]],
+// CHECK-NEXT:             [[V_17]],
+// CHECK-NEXT:             [[V_16]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let [[V_19:__v[0-9]+]]: f64 = unsafe {
+// CHECK-NEXT:         (core::ptr::read_volatile(core::ptr::addr_of!(fa))
+// CHECK-NEXT:             * core::ptr::read_volatile(core::ptr::addr_of!(fa))
+// CHECK-NEXT:             * core::ptr::read_volatile(core::ptr::addr_of!(fa))) as f64
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -711,9 +752,7 @@ int main(void) {
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(d1)),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             (core::ptr::read_volatile(core::ptr::addr_of!(fa))
-// CHECK-NEXT:                 * core::ptr::read_volatile(core::ptr::addr_of!(fa))
-// CHECK-NEXT:                 * core::ptr::read_volatile(core::ptr::addr_of!(fa))) as f64,
+// CHECK-NEXT:             [[V_19]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

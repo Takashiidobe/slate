@@ -84,9 +84,7 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         if ne<i64>(call<i64, signature=fn(i32) -> i64>(%[[VALUE_sub]], const<i32>(30)), const<i64>(832040))
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: u64 [synthetic] = read<u64>(%[[VALUE_flg]]);
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: u64 [synthetic] = or<u64>(read<u64>(%[[VALUE1]]), reinterpret<u64, reason=usual_arith, fits=always>(const<i64>(256)));
-// DEFAULT-NEXT:             write<u64>(%[[VALUE_flg]], read<u64>(%[[VALUE2]]));
+// DEFAULT-NEXT:             update<u64, result=new>(%[[VALUE_flg]], or<u64>(old<u64>, reinterpret<u64, reason=usual_arith, fits=always>(const<i64>(256))));
 // DEFAULT-NEXT:         if ne<u64>(read<u64>(%[[VALUE_flg]]), const<u64>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         call<void, signature=fn(i32) -> void>(%[[VALUE_exit]], const<i32>(0));

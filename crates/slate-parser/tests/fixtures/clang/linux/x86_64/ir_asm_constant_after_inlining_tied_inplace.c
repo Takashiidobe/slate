@@ -70,9 +70,7 @@ unsigned use(unsigned *p) { return add_imm(40, 2) + add_inplace(1, 5) + counted(
 // O2-NEXT:     }
 // O2-NEXT:     fn %[[VALUE_counted__const3]] @counted__const3(%[[VALUE_n_3:[0-9]+]] n: i32) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
 // O2-NEXT:         let %[[VALUE_out_2:[0-9]+]] out: i32 [storage=automatic];
-// O2-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_calls]]);
-// O2-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// O2-NEXT:         write<i32>(%[[VALUE_calls]], read<i32>(%[[VALUE1]]));
+// O2-NEXT:         update<i32, result=new>(%[[VALUE_calls]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // O2-NEXT:         asm "movl %1, %0" [dialect=att] [options=pure,nomem,nostack] {
 // O2-NEXT:             template: "movl " %1 ", " %0;
 // O2-NEXT:             lateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_out_2]]);
@@ -82,9 +80,7 @@ unsigned use(unsigned *p) { return add_imm(40, 2) + add_inplace(1, 5) + counted(
 // O2-NEXT:     }
 // O2-NEXT:     fn %[[VALUE_counted__const4]] @counted__const4(%[[VALUE_n_3]] n: i32) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
 // O2-NEXT:         let %[[VALUE_out_2]] out: i32 [storage=automatic];
-// O2-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_calls]]);
-// O2-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// O2-NEXT:         write<i32>(%[[VALUE_calls]], read<i32>(%[[VALUE3]]));
+// O2-NEXT:         update<i32, result=new>(%[[VALUE_calls]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // O2-NEXT:         asm "movl %1, %0" [dialect=att] [options=pure,nomem,nostack] {
 // O2-NEXT:             template: "movl " %1 ", " %0;
 // O2-NEXT:             lateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_out_2]]);

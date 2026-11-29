@@ -908,8 +908,10 @@ collapses in one pass and `t2`'s producer summary already includes `a`. The
 lowerer sees no inlinable temporary, so the goto state machine needs no special
 case. The lowering-side gates (`element_view`, `borrow_of`, `c_string_of`)
 were dropped: across 3067 fixtures none ever blocked a candidate. Temporaries
-the lowerer itself makes (`__t<n>`) are not covered (`slate-8ge7.24.2`); the
-engine's `inline_temps::late` still folds those.
+the lowerer itself makes (`__t<n>`) are not covered (`slate-8ge7.24.2`). No
+engine rule folds temporaries afterwards: `inline_temps::late` was deleted
+because it moved a saved read of a static past a call. What it still tidied is
+in `slate-8ge7.24.30` (VLA sizes) and `slate-8ge7.24.31`.
 
 ## param-copies
 

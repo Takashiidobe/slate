@@ -165,9 +165,7 @@ int main() {
 // DEFAULT-NEXT:                                     condition: ne<ptr<ptr<void>>>(read<ptr<ptr<void>>>(%[[VALUE_h]]), null<ptr<ptr<void>>>)
 // DEFAULT-NEXT:                                     increment: {
 // DEFAULT-NEXT:                                         write<ptr<ptr<void>>>(%[[VALUE_h]], pointer_cast<ptr<ptr<void>>, reason=explicit>(read<ptr<void>>(deref(read<ptr<ptr<void>>>(%[[VALUE_h]])))));
-// DEFAULT-NEXT:                                         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// DEFAULT-NEXT:                                         let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:                                         write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE10]]));
+// DEFAULT-NEXT:                                         update<i32, result=new>(%[[VALUE_i_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                                         yield void;
 // DEFAULT-NEXT:                                     }
 // DEFAULT-NEXT:                                     body:

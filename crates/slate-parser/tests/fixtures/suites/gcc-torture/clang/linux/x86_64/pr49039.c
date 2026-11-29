@@ -57,13 +57,9 @@ int main() {
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_minv]], conditional<u32>(lt<u32>(read<u32>(%[[VALUE_x]]), read<u32>(%[[VALUE_y]])), read<u32>(%[[VALUE_x]]), read<u32>(%[[VALUE_y]])));
 // DEFAULT-NEXT:         write<u32>(%[[VALUE_maxv]], conditional<u32>(gt<u32>(read<u32>(%[[VALUE_x]]), read<u32>(%[[VALUE_y]])), read<u32>(%[[VALUE_x]]), read<u32>(%[[VALUE_y]])));
 // DEFAULT-NEXT:         if eq<u32>(read<u32>(%[[VALUE_minv]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)))
-// DEFAULT-NEXT:             let %[[VALUE0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_cnt]]);
-// DEFAULT-NEXT:             let %[[VALUE1:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE0]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_cnt]], read<i32>(%[[VALUE1]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_cnt]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         if eq<u32>(read<u32>(%[[VALUE_maxv]]), neg<u32, overflow=wrap>(const<u32>(2)))
-// DEFAULT-NEXT:             let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_cnt]]);
-// DEFAULT-NEXT:             let %[[VALUE3:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_cnt]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_cnt]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         call<void, signature=fn(u32, u32) -> void>(%[[VALUE_foo]], neg<u32, overflow=wrap>(const<u32>(2)), reinterpret<u32, reason=arg, fits=always>(const<i32>(1)));

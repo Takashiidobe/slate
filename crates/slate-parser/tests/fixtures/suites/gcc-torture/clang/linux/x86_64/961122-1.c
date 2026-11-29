@@ -48,14 +48,10 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_addhi:[0-9]+]] @addhi(%[[VALUE_a:[0-9]+]] a: i16) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_acc]]);
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i64 [synthetic] = add<i64, overflow=ub>(read<i64>(%[[VALUE1]]), shl<i64, overflow=ub, amount_out_of_range=ub, negative_left=ub>(widen<i64, reason=explicit>(read<i16>(%[[VALUE_a]])), const<i32>(32)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_acc]], read<i64>(%[[VALUE2]]));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_acc]], add<i64, overflow=ub>(old<i64>, shl<i64, overflow=ub, amount_out_of_range=ub, negative_left=ub>(widen<i64, reason=explicit>(read<i16>(%[[VALUE_a]])), const<i32>(32))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_subhi:[0-9]+]] @subhi(%[[VALUE_a_2:[0-9]+]] a: i16) -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i64 [synthetic] = read<i64>(%[[VALUE_acc]]);
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: i64 [synthetic] = sub<i64, overflow=ub>(read<i64>(%[[VALUE3]]), shl<i64, overflow=ub, amount_out_of_range=ub, negative_left=ub>(widen<i64, reason=explicit>(read<i16>(%[[VALUE_a_2]])), const<i32>(32)));
-// DEFAULT-NEXT:         write<i64>(%[[VALUE_acc]], read<i64>(%[[VALUE4]]));
+// DEFAULT-NEXT:         update<i64, result=new>(%[[VALUE_acc]], sub<i64, overflow=ub>(old<i64>, shl<i64, overflow=ub, amount_out_of_range=ub, negative_left=ub>(widen<i64, reason=explicit>(read<i16>(%[[VALUE_a_2]])), const<i32>(32))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         write<i64>(%[[VALUE_acc]], const<i64>(281470681743360));

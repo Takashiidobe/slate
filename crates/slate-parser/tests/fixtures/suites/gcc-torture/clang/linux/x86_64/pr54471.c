@@ -63,19 +63,13 @@ int main() {
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:             condition: ne<u32>(read<u32>(%[[VALUE_ctr]]), const<u32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_ctr]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = sub<u32, overflow=wrap>(read<u32>(%[[VALUE1]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_ctr]], read<u32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_ctr]], sub<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_irslt]]);
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: u128 [synthetic] = mul<u128, overflow=wrap>(read<u128>(%[[VALUE3]]), reinterpret<u128, reason=usual_arith, fits=unknown>(read<i128>(%[[VALUE_ix]])));
-// DEFAULT-NEXT:                     write<u128>(%[[VALUE_irslt]], read<u128>(%[[VALUE4]]));
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: i128 [synthetic] = read<i128>(%[[VALUE_ix]]);
-// DEFAULT-NEXT:                     let %[[VALUE6:[0-9]+]]: i128 [synthetic] = mul<i128, overflow=ub>(read<i128>(%[[VALUE5]]), read<i128>(%[[VALUE_ix]]));
-// DEFAULT-NEXT:                     write<i128>(%[[VALUE_ix]], read<i128>(%[[VALUE6]]));
+// DEFAULT-NEXT:                     update<u128, result=new>(%[[VALUE_irslt]], mul<u128, overflow=wrap>(old<u128>, reinterpret<u128, reason=usual_arith, fits=unknown>(read<i128>(%[[VALUE_ix]]))));
+// DEFAULT-NEXT:                     update<i128, result=new>(%[[VALUE_ix]], mul<i128, overflow=ub>(old<i128>, read<i128>(%[[VALUE_ix]])));
 // DEFAULT-NEXT:                 }
 // DEFAULT-NEXT:         if ne<u128>(read<u128>(%[[VALUE_irslt]]), reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(const<i32>(14348907))))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

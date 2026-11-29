@@ -77,10 +77,7 @@ int main (void)
 // DEFAULT-NEXT:         write<u8>(bitfield1<unit=0, bytes=0..1, bits=2..3>(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_b]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))) [c="uint8_t"]) [c="uint8_t"];
 // DEFAULT-NEXT:         write<u8>(bitfield2<unit=0, bytes=0..1, bits=3..4>(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_b]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))) [c="uint8_t"]) [c="uint8_t"];
 // DEFAULT-NEXT:         write<u8>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_b]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))) [c="uint8_t"]) [c="uint8_t"];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<@type[[TYPE0]]> [synthetic] = read<ptr<@type[[TYPE0]]>>(%[[VALUE_b]]) [c="MyType *"] [c="MyType *"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u8 [synthetic] = read<u8>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE0]])))) [c="uint8_t"] [c="uint8_t"];
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u8 [synthetic] = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(%[[VALUE1]]) [c="uint8_t"])), const<i32>(1)))) [c="uint8_t"] [c="uint8_t"];
-// DEFAULT-NEXT:         write<u8>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE0]]))), read<u8>(%[[VALUE2]]) [c="uint8_t"]) [c="uint8_t"] [c="uint8_t"];
+// DEFAULT-NEXT:         update<u8, result=new>(field3(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_b]]))), reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(old<u8> [c="uint8_t"])), const<i32>(1)))) [c="uint8_t"]) [c="uint8_t"];
 // DEFAULT-NEXT:         if ne<i32>(reinterpret<i32, reason=promotion, fits=unknown>(widen<u32, reason=promotion>(read<u8>(bitfield0<unit=0, bytes=0..1, bits=0..2>(deref(read<ptr<@type[[TYPE0]]>>(%[[VALUE_b]])))) [c="uint8_t"])), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         return const<i32>(0);

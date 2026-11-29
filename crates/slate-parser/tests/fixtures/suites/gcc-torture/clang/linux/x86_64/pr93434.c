@@ -79,9 +79,7 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j]]), const<i32>(16))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -89,14 +87,12 @@ int main() {
 // DEFAULT-NEXT:                     write<f64>(field0(deref(ptr_offset<ptr<@type[[TYPE_creal_T]]>, subtract=false, element=@type[[TYPE_creal_T]], overflow=ub>(array_decay<ptr<@type[[TYPE_creal_T]]>, length=Some(16)>(%[[VALUE_t2]]), read<i32>(%[[VALUE_j]])))), int_to_float<f64, reason=assign, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(0)));
 // DEFAULT-NEXT:                     write<f64>(field1(deref(ptr_offset<ptr<@type[[TYPE_creal_T]]>, subtract=false, element=@type[[TYPE_creal_T]], overflow=ub>(array_decay<ptr<@type[[TYPE_creal_T]]>, length=Some(16)>(%[[VALUE_t2]]), read<i32>(%[[VALUE_j]])))), int_to_float<f64, reason=assign, exact=true, rounding=nearest_even, exceptions=ignore>(const<i32>(0)));
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:         for %[[VALUE3:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE1:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_j]]), div<i32, by_zero=ub, min_by_neg_one=ub>(const<i32>(16), const<i32>(4)))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_j]]);
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_j]], read<i32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_j]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -110,14 +106,12 @@ int main() {
 // DEFAULT-NEXT:                     write<@type[[TYPE_creal_T]]>(deref(ptr_offset<ptr<@type[[TYPE_creal_T]]>, subtract=false, element=@type[[TYPE_creal_T]], overflow=ub>(array_decay<ptr<@type[[TYPE_creal_T]]>, length=Some(16)>(%[[VALUE_t2]]), read<i32>(%[[VALUE_i]]))), copy<@type[[TYPE_creal_T]], reason=assign>(read<@type[[TYPE_creal_T]]>(deref(ptr_offset<ptr<@type[[TYPE_creal_T]]>, subtract=false, element=@type[[TYPE_creal_T]], overflow=ub>(array_decay<ptr<@type[[TYPE_creal_T]]>, length=Some(16)>(%[[VALUE_t2]]), read<i32>(%[[VALUE_k]])))) [c="creal_T"]) [c="creal_T"]) [c="creal_T"];
 // DEFAULT-NEXT:                     write<f64>(field0(deref(ptr_offset<ptr<@type[[TYPE_creal_T]]>, subtract=false, element=@type[[TYPE_creal_T]], overflow=ub>(array_decay<ptr<@type[[TYPE_creal_T]]>, length=Some(16)>(%[[VALUE_t2]]), read<i32>(%[[VALUE_k]])))), read<f64>(%[[VALUE_inval]]));
 // DEFAULT-NEXT:                 }
-// DEFAULT-NEXT:         for %[[VALUE6:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i]]), const<i32>(2))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE8]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

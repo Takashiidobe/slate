@@ -2439,7 +2439,10 @@ impl Lowerer {
         mut rhs: Operand,
         postfix: bool,
     ) -> Result<Operand, ResolveError> {
-        let captured = if super::effects::has_effects(&rhs.value) {
+        let place = self.place(target)?;
+        let captured = if super::effects::has_effects(&rhs.value)
+            || super::effects::place_has_effects(&place.place)
+        {
             if rhs.value.ty == Type::Bool && self.types.ir_type(rhs.c) != Type::Bool {
                 rhs.value = self.emit_convert_to(rhs.value, rhs.c, ConversionReason::Promotion)?;
             }
@@ -2462,7 +2465,6 @@ impl Lowerer {
         } else {
             None
         };
-        let place = self.place(target)?;
         self.types.require_modifiable_lvalue(place.c)?;
         if temporary_rooted(&place.place) {
             return Err(ResolveError::Internal("expression is not assignable"));

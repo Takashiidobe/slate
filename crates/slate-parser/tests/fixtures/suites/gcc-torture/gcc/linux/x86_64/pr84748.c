@@ -65,13 +65,9 @@ int main(void) {
 // DEFAULT-NEXT:         write<u64>(%[[VALUE_g1]], read<u64>(%[[VALUE_a1]]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo() -> void [linkage=external] [fallthrough=ret_void] {
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_b]]) [c="u128"] [c="u128"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u128 [synthetic] = add<u128, overflow=wrap>(read<u128>(%[[VALUE0]]) [c="u128"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_a]]))) [c="u128"]) [c="u128"] [c="u128"];
-// DEFAULT-NEXT:         write<u128>(%[[VALUE_b]], read<u128>(%[[VALUE1]]) [c="u128"]) [c="u128"] [c="u128"];
+// DEFAULT-NEXT:         update<u128, result=new>(%[[VALUE_b]], add<u128, overflow=wrap>(old<u128> [c="u128"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_a]]))) [c="u128"]) [c="u128"]) [c="u128"];
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_c]], from_bool<i32, reason=assign>(ne<i32>(read<i32>(%[[VALUE_d]]), const<i32>(84347))));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u128 [synthetic] = read<u128>(%[[VALUE_b]]) [c="u128"] [c="u128"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u128 [synthetic] = div<u128, by_zero=ub>(read<u128>(%[[VALUE2]]) [c="u128"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_c]]))) [c="u128"]) [c="u128"] [c="u128"];
-// DEFAULT-NEXT:         write<u128>(%[[VALUE_b]], read<u128>(%[[VALUE3]]) [c="u128"]) [c="u128"] [c="u128"];
+// DEFAULT-NEXT:         update<u128, result=new>(%[[VALUE_b]], div<u128, by_zero=ub>(old<u128> [c="u128"], reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(read<i32>(%[[VALUE_c]]))) [c="u128"]) [c="u128"]) [c="u128"];
 // DEFAULT-NEXT:         let %[[VALUE_x:[0-9]+]] x: u128 [storage=automatic] = read<u128>(%[[VALUE_b]]) [c="u128"] [c="u128"];
 // DEFAULT-NEXT:         call<void, signature=fn(u64, u64) -> void>(%[[VALUE_store]], truncate<u64, reason=arg, fits=unknown>(shr<u128, amount_out_of_range=ub, fill=zero_extend>(read<u128>(%[[VALUE_x]]) [c="u128"], const<i32>(0)) [c="u128"]), truncate<u64, reason=arg, fits=unknown>(shr<u128, amount_out_of_range=ub, fill=zero_extend>(read<u128>(%[[VALUE_x]]) [c="u128"], const<i32>(64)) [c="u128"]));
 // DEFAULT-NEXT:     }

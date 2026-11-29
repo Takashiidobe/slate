@@ -71,18 +71,14 @@ int main() {
 // DEFAULT-NEXT:                 write<i32>(%[[VALUE_b]], const<i32>(8));
 // DEFAULT-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(0))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_b]]);
-// DEFAULT-NEXT:                 let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_b]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_b]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 if ne<u32>(and<u32>(read<u32>(%[[VALUE_a]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))), const<u32>(0))
 // DEFAULT-NEXT:                     write<u32>(%[[VALUE_a]], xor<u32>(shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE_a]]), const<i32>(1)), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(20000000))));
 // DEFAULT-NEXT:                 else
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_a]]);
-// DEFAULT-NEXT:                     let %[[VALUE5:[0-9]+]]: u32 [synthetic] = shr<u32, amount_out_of_range=ub, fill=zero_extend>(read<u32>(%[[VALUE4]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<u32>(%[[VALUE_a]], read<u32>(%[[VALUE5]]));
+// DEFAULT-NEXT:                     update<u32, result=new>(%[[VALUE_a]], shr<u32, amount_out_of_range=ub, fill=zero_extend>(old<u32>, const<i32>(1)));
 // DEFAULT-NEXT:         write<i32>(%[[VALUE_e]], call<i32, signature=fn(i32) -> i32>(%[[VALUE_foo]], const<i32>(0)));
 // DEFAULT-NEXT:         if logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_e]]), const<i32>(0)), ne<u32>(read<u32>(%[[VALUE_a]]), const<u32>(0)))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);

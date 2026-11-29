@@ -75,33 +75,31 @@ int pointers(int *p) {
 // IR-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE1]]), const<i32>(1));
 // IR-NEXT:         write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE2]]));
 // IR-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<i32> [synthetic] = ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE_p]]), read<i32>(%[[VALUE1]]));
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = read<i32>(deref(read<ptr<i32>>(%[[VALUE3]])));
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE4]]), const<i32>(2));
-// IR-NEXT:         write<i32>(deref(read<ptr<i32>>(%[[VALUE3]])), read<i32>(%[[VALUE5]]));
+// IR-NEXT:         update<i32, result=new>(deref(read<ptr<i32>>(%[[VALUE3]])), add<i32, overflow=ub>(old<i32>, const<i32>(2)));
 // IR-NEXT:         write<i32>(%[[VALUE_i]], const<i32>(0));
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: bool [synthetic];
+// IR-NEXT:         let %[[VALUE4:[0-9]+]]: bool [synthetic];
 // IR-NEXT:         if ne<i32>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(read<ptr<i32>>(%[[VALUE_p]]), read<i32>(%[[VALUE_i]])))), const<i32>(0))
 // IR-NEXT:             write<i32>(%[[VALUE_i]], const<i32>(3));
-// IR-NEXT:             write<bool>(%[[VALUE6]], ne<i32>(const<i32>(3), const<i32>(0)));
+// IR-NEXT:             write<bool>(%[[VALUE4]], ne<i32>(const<i32>(3), const<i32>(0)));
 // IR-NEXT:         else
-// IR-NEXT:             write<bool>(%[[VALUE6]], const<bool>(false));
-// IR-NEXT:         let %[[VALUE7:[0-9]+]]: bool [synthetic];
-// IR-NEXT:         if read<bool>(%[[VALUE6]])
-// IR-NEXT:             write<bool>(%[[VALUE7]], const<bool>(true));
+// IR-NEXT:             write<bool>(%[[VALUE4]], const<bool>(false));
+// IR-NEXT:         let %[[VALUE5:[0-9]+]]: bool [synthetic];
+// IR-NEXT:         if read<bool>(%[[VALUE4]])
+// IR-NEXT:             write<bool>(%[[VALUE5]], const<bool>(true));
 // IR-NEXT:         else
-// IR-NEXT:             let %[[VALUE8:[0-9]+]]: i32 [synthetic];
+// IR-NEXT:             let %[[VALUE6:[0-9]+]]: i32 [synthetic];
 // IR-NEXT:             if ne<i32>(read<i32>(%[[VALUE_i]]), const<i32>(0))
-// IR-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// IR-NEXT:                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE10]]));
-// IR-NEXT:                 write<i32>(%[[VALUE8]], read<i32>(%[[VALUE10]]));
+// IR-NEXT:                 let %[[VALUE7:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
+// IR-NEXT:                 let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE7]]), const<i32>(1));
+// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE8]]));
+// IR-NEXT:                 write<i32>(%[[VALUE6]], read<i32>(%[[VALUE8]]));
 // IR-NEXT:             else
-// IR-NEXT:                 let %[[VALUE11:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
-// IR-NEXT:                 let %[[VALUE12:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE11]]), const<i32>(1));
-// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE12]]));
-// IR-NEXT:                 write<i32>(%[[VALUE8]], read<i32>(%[[VALUE11]]));
-// IR-NEXT:             write<bool>(%[[VALUE7]], ne<i32>(read<i32>(%[[VALUE8]]), const<i32>(0)));
-// IR-NEXT:         return from_bool<i32, reason=return>(read<bool>(%[[VALUE7]]));
+// IR-NEXT:                 let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i]]);
+// IR-NEXT:                 let %[[VALUE10:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
+// IR-NEXT:                 write<i32>(%[[VALUE_i]], read<i32>(%[[VALUE10]]));
+// IR-NEXT:                 write<i32>(%[[VALUE6]], read<i32>(%[[VALUE9]]));
+// IR-NEXT:             write<bool>(%[[VALUE5]], ne<i32>(read<i32>(%[[VALUE6]]), const<i32>(0)));
+// IR-NEXT:         return from_bool<i32, reason=return>(read<bool>(%[[VALUE5]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_fields:[0-9]+]] @fields(%[[VALUE_p_2:[0-9]+]] p: ptr<@type[[TYPE_Pair]]>, %[[VALUE_q:[0-9]+]] q: @type[[TYPE_Pair]]) -> i32 [linkage=external] [abi=sysv64(scalar, native_c) -> scalar] [fallthrough=ub_if_used] {
 // IR-NEXT:         write<i16>(field0(deref(read<ptr<@type[[TYPE_Pair]]>>(%[[VALUE_p_2]]))), truncate<i16, reason=assign, fits=unknown>(read<i32>(field1(%[[VALUE_q]]))));

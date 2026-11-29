@@ -190,23 +190,21 @@ int main(void) {
 // DEFAULT-NEXT:                 write<u32>(%[[VALUE_i]], reinterpret<u32, reason=assign, fits=always>(const<i32>(0)));
 // DEFAULT-NEXT:             condition: lt<u32>(read<u32>(%[[VALUE_i]]), read<u32>(%[[VALUE_y_4]]))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE7:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE6]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_i]], read<u32>(%[[VALUE7]]));
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_i]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
 // DEFAULT-NEXT:                     let %[[VALUE_c:[0-9]+]] c: ptr<@type[[TYPE_V]]> [storage=automatic];
 // DEFAULT-NEXT:                     write<u32>(%[[VALUE_j]], read<u32>(deref(read<ptr<u32>>(%[[VALUE_x_6]]))));
-// DEFAULT-NEXT:                     switch %[[VALUE8:[0-9]+]] read<u32>(%[[VALUE_j]])
+// DEFAULT-NEXT:                     switch %[[VALUE6:[0-9]+]] read<u32>(%[[VALUE_j]])
 // DEFAULT-NEXT:                         {
-// DEFAULT-NEXT:                             case %[[VALUE8]] const<u32>(1):
+// DEFAULT-NEXT:                             case %[[VALUE6]] const<u32>(1):
 // DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_V]]>>(%[[VALUE_c]], call<ptr<@type[[TYPE_V]]>, signature=fn(u32, ptr<void>) -> ptr<@type[[TYPE_V]]>>(%[[VALUE_bar]], read<u32>(%[[VALUE_j]]), pointer_cast<ptr<void>, reason=arg>(read<ptr<u32>>(%[[VALUE_x_6]]))));
-// DEFAULT-NEXT:                             break %[[VALUE8]];
-// DEFAULT-NEXT:                             default %[[VALUE8]]:
+// DEFAULT-NEXT:                             break %[[VALUE6]];
+// DEFAULT-NEXT:                             default %[[VALUE6]]:
 // DEFAULT-NEXT:                                 write<ptr<@type[[TYPE_V]]>>(%[[VALUE_c]], null<ptr<@type[[TYPE_V]]>>);
-// DEFAULT-NEXT:                             break %[[VALUE8]];
+// DEFAULT-NEXT:                             break %[[VALUE6]];
 // DEFAULT-NEXT:                         }
 // DEFAULT-NEXT:                     if ne<ptr<@type[[TYPE_V]]>>(read<ptr<@type[[TYPE_V]]>>(%[[VALUE_c]]), null<ptr<@type[[TYPE_V]]>>)
 // DEFAULT-NEXT:                         write<ptr<void>>(%[[VALUE_v_3]], call<ptr<void>, signature=fn(ptr<void>, ptr<void>) -> ptr<void>>(%[[VALUE_dummy2]], read<ptr<void>>(%[[VALUE_v_3]]), pointer_cast<ptr<void>, reason=arg>(read<ptr<@type[[TYPE_V]]>>(%[[VALUE_c]]))));

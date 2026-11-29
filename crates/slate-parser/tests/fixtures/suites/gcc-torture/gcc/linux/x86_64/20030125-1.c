@@ -68,9 +68,7 @@
 // DEFAULT-NEXT:                             continue %[[VALUE0]];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 if not<bool>(ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(0)))
-// DEFAULT-NEXT:                     let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_count]]);
-// DEFAULT-NEXT:                     let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE_count]], read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:                     update<i32, result=new>(%[[VALUE_count]], sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 break %[[VALUE0]];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_val]]);

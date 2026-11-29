@@ -99,12 +99,8 @@ int main(void) {
 // DEFAULT-NEXT:         write<i32>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]]), const<i32>(20));
 // DEFAULT-NEXT:         write<u32>(bitfield2<unit=0, bytes=0..3, bits=8..9>(%[[VALUE_s]]), reinterpret<u32, reason=assign, fits=always>(const<i32>(3)));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str_2]])), reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(bitfield0<unit=0, bytes=0..3, bits=0..3>(%[[VALUE_s]]))), read<i32>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]])), reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(bitfield2<unit=0, bytes=0..3, bits=8..9>(%[[VALUE_s]]))));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: u32 [synthetic] = read<u32>(bitfield0<unit=0, bytes=0..3, bits=0..3>(%[[VALUE_s]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u32 [synthetic] = reinterpret<u32, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(%[[VALUE0]])), const<i32>(4)));
-// DEFAULT-NEXT:         write<u32>(bitfield0<unit=0, bytes=0..3, bits=0..3>(%[[VALUE_s]]), read<u32>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: i32 [synthetic] = read<i32>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE2]]), const<i32>(1));
-// DEFAULT-NEXT:         write<i32>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]]), read<i32>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<u32, result=new>(bitfield0<unit=0, bytes=0..3, bits=0..3>(%[[VALUE_s]]), reinterpret<u32, reason=assign, fits=unknown>(add<i32, overflow=ub>(reinterpret<i32, reason=promotion, fits=unknown>(old<u32>), const<i32>(4))));
+// DEFAULT-NEXT:         update<i32, result=new>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]]), sub<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(7)>(%[[VALUE_str_3]])), reinterpret<i32, reason=promotion, fits=unknown>(read<u32>(bitfield0<unit=0, bytes=0..3, bits=0..3>(%[[VALUE_s]]))), read<i32>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]])));
 // DEFAULT-NEXT:         write<u32>(bitfield0<unit=0, bytes=0..3, bits=0..3>(%[[VALUE_s]]), reinterpret<u32, reason=assign, fits=always>(const<i32>(7)));
 // DEFAULT-NEXT:         write<i32>(bitfield1<unit=0, bytes=0..3, bits=3..8>(%[[VALUE_s]]), const<i32>(15));
@@ -115,9 +111,7 @@ int main(void) {
 // DEFAULT-NEXT:         write<u64>(bitfield0<unit=0, bytes=0..5, bits=0..40>(%[[VALUE_w]]), const<u64>(1099511627775));
 // DEFAULT-NEXT:         write<i64>(bitfield1<unit=1, bytes=8..13, bits=0..40>(%[[VALUE_w]]), widen<i64, reason=assign>(neg<i32, overflow=ub>(const<i32>(500000))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(11)>(%[[VALUE_str_5]])), read<u64>(bitfield0<unit=0, bytes=0..5, bits=0..40>(%[[VALUE_w]])), read<i64>(bitfield1<unit=1, bytes=8..13, bits=0..40>(%[[VALUE_w]])));
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: u64 [synthetic] = read<u64>(bitfield0<unit=0, bytes=0..5, bits=0..40>(%[[VALUE_w]]));
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: u64 [synthetic] = add<u64, overflow=wrap>(read<u64>(%[[VALUE4]]), reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1))));
-// DEFAULT-NEXT:         write<u64>(bitfield0<unit=0, bytes=0..5, bits=0..40>(%[[VALUE_w]]), read<u64>(%[[VALUE5]]));
+// DEFAULT-NEXT:         update<u64, result=new>(bitfield0<unit=0, bytes=0..5, bits=0..40>(%[[VALUE_w]]), add<u64, overflow=wrap>(old<u64>, reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(1)))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(6)>(%[[VALUE_str_6]])), read<u64>(bitfield0<unit=0, bytes=0..5, bits=0..40>(%[[VALUE_w]])));
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }

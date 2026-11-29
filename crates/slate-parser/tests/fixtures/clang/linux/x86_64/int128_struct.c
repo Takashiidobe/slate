@@ -68,12 +68,8 @@ int main(void) {
 // DEFAULT-NEXT:         write<i32>(field0(%[[VALUE_w]]), const<i32>(7));
 // DEFAULT-NEXT:         write<i128>(field1(%[[VALUE_w]]), widen<i128, reason=assign>(neg<i64, overflow=ub>(const<i64>(1234567890123456789))));
 // DEFAULT-NEXT:         write<u128>(field2(%[[VALUE_w]]), widen<u128, reason=assign>(const<u64>(12345678901234567890)));
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i128 [synthetic] = read<i128>(field1(%[[VALUE_w]]));
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i128 [synthetic] = add<i128, overflow=ub>(read<i128>(%[[VALUE0]]), widen<i128, reason=usual_arith>(const<i32>(1)));
-// DEFAULT-NEXT:         write<i128>(field1(%[[VALUE_w]]), read<i128>(%[[VALUE1]]));
-// DEFAULT-NEXT:         let %[[VALUE2:[0-9]+]]: u128 [synthetic] = read<u128>(field2(%[[VALUE_w]]));
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: u128 [synthetic] = mul<u128, overflow=wrap>(read<u128>(%[[VALUE2]]), reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(const<i32>(2))));
-// DEFAULT-NEXT:         write<u128>(field2(%[[VALUE_w]]), read<u128>(%[[VALUE3]]));
+// DEFAULT-NEXT:         update<i128, result=new>(field1(%[[VALUE_w]]), add<i128, overflow=ub>(old<i128>, widen<i128, reason=usual_arith>(const<i32>(1))));
+// DEFAULT-NEXT:         update<u128, result=new>(field2(%[[VALUE_w]]), mul<u128, overflow=wrap>(old<u128>, reinterpret<u128, reason=usual_arith, fits=unknown>(widen<i128, reason=usual_arith>(const<i32>(2)))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(4)>(%[[VALUE_str]])), read<i32>(field0(%[[VALUE_w]])));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(6)>(%[[VALUE_str_2]])), reinterpret<u64, reason=explicit, fits=unknown>(truncate<i64, reason=explicit, fits=unknown>(shr<i128, amount_out_of_range=ub, fill=sign_extend>(read<i128>(field1(%[[VALUE_w]])), const<i32>(64)))));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<const i8>, ...) -> i32>(%[[VALUE_printf]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(6)>(%[[VALUE_str_3]])), reinterpret<u64, reason=explicit, fits=unknown>(truncate<i64, reason=explicit, fits=unknown>(read<i128>(field1(%[[VALUE_w]])))));

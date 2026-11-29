@@ -87,9 +87,7 @@ int main(void) {
 // DEFAULT-NEXT:                 let %[[VALUE_i:[0-9]+]] i: u32 [storage=automatic] = reinterpret<u32, reason=assign, fits=always>(const<i32>(0));
 // DEFAULT-NEXT:             condition: lt<u64>(widen<u64, reason=usual_arith>(read<u32>(%[[VALUE_i]])) [c="__size_t"], size_of<u64, array<i8, 1024>>(1024) [c="__size_t"])
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE1:[0-9]+]]: u32 [synthetic] = read<u32>(%[[VALUE_i]]);
-// DEFAULT-NEXT:                 let %[[VALUE2:[0-9]+]]: u32 [synthetic] = add<u32, overflow=wrap>(read<u32>(%[[VALUE1]]), reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1)));
-// DEFAULT-NEXT:                 write<u32>(%[[VALUE_i]], read<u32>(%[[VALUE2]]));
+// DEFAULT-NEXT:                 update<u32, result=new>(%[[VALUE_i]], add<u32, overflow=wrap>(old<u32>, reinterpret<u32, reason=usual_arith, fits=always>(const<i32>(1))));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:
@@ -103,9 +101,9 @@ int main(void) {
 // DEFAULT-NEXT:         if ne<i64>(read<i64>(%[[VALUE_g2]]), const<i64>(0))
 // DEFAULT-NEXT:             goto %[[VALUE_lbl_br1]];
 // DEFAULT-NEXT:         label %[[VALUE_lbl_b5:[0-9]+]] lbl_b5:
-// DEFAULT-NEXT:             switch %[[VALUE3:[0-9]+]] read<i64>(%[[VALUE_g12]])
-// DEFAULT-NEXT:                 case %[[VALUE3]] const<i64>(4):
-// DEFAULT-NEXT:                     case %[[VALUE3]] const<i64>(0):
+// DEFAULT-NEXT:             switch %[[VALUE1:[0-9]+]] read<i64>(%[[VALUE_g12]])
+// DEFAULT-NEXT:                 case %[[VALUE1]] const<i64>(4):
+// DEFAULT-NEXT:                     case %[[VALUE1]] const<i64>(0):
 // DEFAULT-NEXT:                         goto %[[VALUE_lbl_sw8:[0-9]+]];
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:         label %[[VALUE_lbl_sw8]] lbl_sw8:
@@ -116,14 +114,12 @@ int main(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_dirty_stack]]);
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_f31]]);
-// DEFAULT-NEXT:         for %[[VALUE4:[0-9]+]]
+// DEFAULT-NEXT:         for %[[VALUE2:[0-9]+]]
 // DEFAULT-NEXT:             init:
 // DEFAULT-NEXT:                 let %[[VALUE_i_2:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), const<i32>(16))
 // DEFAULT-NEXT:             increment: {
-// DEFAULT-NEXT:                 let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_i_2]]);
-// DEFAULT-NEXT:                 let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:                 write<i32>(%[[VALUE_i_2]], read<i32>(%[[VALUE6]]));
+// DEFAULT-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:                 yield void;
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             body:

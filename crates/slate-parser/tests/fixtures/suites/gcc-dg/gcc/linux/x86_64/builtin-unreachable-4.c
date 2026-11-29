@@ -43,19 +43,13 @@ g (int a, int b, int c, int d)
 // DEFAULT-NEXT:     fn %[[VALUE_g:[0-9]+]] @g(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: i32, %[[VALUE_c:[0-9]+]] c: i32, %[[VALUE_d:[0-9]+]] d: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_d]]), const<i32>(0))
 // DEFAULT-NEXT:             {
-// DEFAULT-NEXT:                 let %[[VALUE0:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:                 if not<bool>(logical_and<bool>(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0)), ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(0))), ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0))))
 // DEFAULT-NEXT:                     call<void, signature=fn() -> void>(%[[VALUE___builtin_unreachable]]);
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE0]], const<i32>(0));
 // DEFAULT-NEXT:                 else
-// DEFAULT-NEXT:                     write<i32>(%[[VALUE0]], const<i32>(0));
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic];
 // DEFAULT-NEXT:         if not<bool>(logical_and<bool>(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(0)), ne<i32>(read<i32>(%[[VALUE_b]]), const<i32>(0))), ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0))))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE___builtin_unreachable]]);
-// DEFAULT-NEXT:             write<i32>(%[[VALUE1]], const<i32>(0));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             write<i32>(%[[VALUE1]], const<i32>(0));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

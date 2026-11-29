@@ -185,20 +185,12 @@ int main ()
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE_ab:[0-9]+]] ab: i32 [storage=automatic] = const<i32>(1);
 // DEFAULT-NEXT:             let %[[VALUE_a:[0-9]+]] a: i32 [storage=automatic] = const<i32>(1);
-// DEFAULT-NEXT:             let %[[VALUE5:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_ab]]);
-// DEFAULT-NEXT:             let %[[VALUE6:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE5]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_ab]], read<i32>(%[[VALUE6]]));
-// DEFAULT-NEXT:             let %[[VALUE7:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_ab]]);
-// DEFAULT-NEXT:             let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE7]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_ab]], read<i32>(%[[VALUE8]]));
-// DEFAULT-NEXT:             let %[[VALUE9:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_a]]);
-// DEFAULT-NEXT:             let %[[VALUE10:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE9]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_a]], read<i32>(%[[VALUE10]]));
-// DEFAULT-NEXT:             let %[[VALUE11:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_a]]);
-// DEFAULT-NEXT:             let %[[VALUE12:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE11]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_a]], read<i32>(%[[VALUE12]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_ab]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_ab]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_a]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_a]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:             if logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_a]]), const<i32>(3)), ne<i32>(read<i32>(%[[VALUE_ab]]), const<i32>(3)))
-// DEFAULT-NEXT:                 do %[[VALUE13:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE5:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
@@ -209,7 +201,7 @@ int main ()
 // DEFAULT-NEXT:             let %[[VALUE_EMPTY1:[0-9]+]] EMPTY1: i32 [storage=automatic] = const<i32>(123);
 // DEFAULT-NEXT:             let %[[VALUE_TEMPTY:[0-9]+]] TEMPTY: i32 [storage=automatic] = const<i32>(123);
 // DEFAULT-NEXT:             if logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_EMPTY1]]), const<i32>(123)), ne<i32>(read<i32>(%[[VALUE_TEMPTY]]), const<i32>(123)))
-// DEFAULT-NEXT:                 do %[[VALUE14:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE6:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
@@ -223,65 +215,45 @@ int main ()
 // DEFAULT-NEXT:             let %[[VALUE_array:[0-9]+]] array: array<i32, 1> [storage=automatic] = aggregate<array<i32, 1>, zero_fill=false>(index0 = const<i32>(1));
 // DEFAULT-NEXT:             let %[[VALUE_x_2:[0-9]+]] x: i32 [storage=automatic] = const<i32>(4);
 // DEFAULT-NEXT:             if ne<i32>(read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_array]]), const<i32>(0)))), const<i32>(1))
-// DEFAULT-NEXT:                 do %[[VALUE15:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 while ne<i32>(const<i32>(0), const<i32>(0));
-// DEFAULT-NEXT:             let %[[VALUE16:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE17:[0-9]+]]: i32 [synthetic] = shr<i32, amount_out_of_range=ub, fill=sign_extend>(read<i32>(%[[VALUE16]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE17]]));
-// DEFAULT-NEXT:             let %[[VALUE18:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE19:[0-9]+]]: i32 [synthetic] = shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(read<i32>(%[[VALUE18]]), const<i32>(1));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE19]]));
-// DEFAULT-NEXT:             let %[[VALUE20:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE21:[0-9]+]]: i32 [synthetic] = mul<i32, overflow=ub>(read<i32>(%[[VALUE20]]), const<i32>(2));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE21]]));
-// DEFAULT-NEXT:             let %[[VALUE22:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE23:[0-9]+]]: i32 [synthetic] = add<i32, overflow=ub>(read<i32>(%[[VALUE22]]), const<i32>(100));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE23]]));
-// DEFAULT-NEXT:             let %[[VALUE24:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE25:[0-9]+]]: i32 [synthetic] = sub<i32, overflow=ub>(read<i32>(%[[VALUE24]]), const<i32>(50));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE25]]));
-// DEFAULT-NEXT:             let %[[VALUE26:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE27:[0-9]+]]: i32 [synthetic] = div<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE26]]), const<i32>(2));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE27]]));
-// DEFAULT-NEXT:             let %[[VALUE28:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE29:[0-9]+]]: i32 [synthetic] = rem<i32, by_zero=ub, min_by_neg_one=ub>(read<i32>(%[[VALUE28]]), const<i32>(20));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE29]]));
-// DEFAULT-NEXT:             let %[[VALUE30:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE31:[0-9]+]]: i32 [synthetic] = and<i32>(read<i32>(%[[VALUE30]]), const<i32>(254));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE31]]));
-// DEFAULT-NEXT:             let %[[VALUE32:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE33:[0-9]+]]: i32 [synthetic] = or<i32>(read<i32>(%[[VALUE32]]), const<i32>(16));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE33]]));
-// DEFAULT-NEXT:             let %[[VALUE34:[0-9]+]]: i32 [synthetic] = read<i32>(%[[VALUE_x_2]]);
-// DEFAULT-NEXT:             let %[[VALUE35:[0-9]+]]: i32 [synthetic] = xor<i32>(read<i32>(%[[VALUE34]]), const<i32>(18));
-// DEFAULT-NEXT:             write<i32>(%[[VALUE_x_2]], read<i32>(%[[VALUE35]]));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], shr<i32, amount_out_of_range=ub, fill=sign_extend>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], shl<i32, overflow=ub, amount_out_of_range=ub, negative_left=ub>(old<i32>, const<i32>(1)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], mul<i32, overflow=ub>(old<i32>, const<i32>(2)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], add<i32, overflow=ub>(old<i32>, const<i32>(100)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], sub<i32, overflow=ub>(old<i32>, const<i32>(50)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], div<i32, by_zero=ub, min_by_neg_one=ub>(old<i32>, const<i32>(2)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], rem<i32, by_zero=ub, min_by_neg_one=ub>(old<i32>, const<i32>(20)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], and<i32>(old<i32>, const<i32>(254)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], or<i32>(old<i32>, const<i32>(16)));
+// DEFAULT-NEXT:             update<i32, result=new>(%[[VALUE_x_2]], xor<i32>(old<i32>, const<i32>(18)));
 // DEFAULT-NEXT:             if logical_or<bool>(logical_or<bool>(ne<i32>(read<i32>(%[[VALUE_x_2]]), const<i32>(10)), ge<i32>(const<i32>(0), const<i32>(1))), le<i32>(const<i32>(1), const<i32>(0)))
-// DEFAULT-NEXT:                 do %[[VALUE36:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE8:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:             if ne<i32>(call<i32, signature=fn(ptr<const i8>, ptr<const i8>) -> i32>(%[[VALUE_strcmp]], read<ptr<const i8>>(%[[VALUE_hh]]), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(5)>(%[[VALUE_str_3]]))), const<i32>(0))
-// DEFAULT-NEXT:                 do %[[VALUE37:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE9:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:             if ne<f64, exceptions=observable>(const<f64>(0.1), const<f64>(0.1)) [folded=false]
-// DEFAULT-NEXT:                 do %[[VALUE38:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE10:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                 while ne<i32>(const<i32>(0), const<i32>(0));
 // DEFAULT-NEXT:             if ne<f64, exceptions=observable>(const<f64>(10.0), const<f64>(10.0)) [folded=false]
-// DEFAULT-NEXT:                 do %[[VALUE39:[0-9]+]]
+// DEFAULT-NEXT:                 do %[[VALUE11:[0-9]+]]
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         ;
 // DEFAULT-NEXT:                         call<void, signature=fn() -> void>(%[[VALUE_abort]]);
