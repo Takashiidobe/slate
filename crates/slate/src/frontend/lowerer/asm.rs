@@ -2611,8 +2611,7 @@ impl FunctionLowerer<'_, '_> {
                 }
                 ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. } => {
                     let ty = self.asm_scratch_type(operand)?;
-                    let direct = if labels == 0
-                        && writebacks.is_empty()
+                    let direct = if writebacks.is_empty()
                         && reserved.is_none()
                         && (!explicit_class || pinned.is_some())
                     {

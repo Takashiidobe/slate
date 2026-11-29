@@ -96,19 +96,15 @@ int main(void) {
 // CHECK-NEXT: fn asm_to_c(mut value: i32) -> i32 {
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: u32 = 0;
 // CHECK-NEXT:     let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "mov eax, [{0}]\ncmp eax, 10\njg {1}",
-// CHECK-NEXT:                 in(reg) core::ptr::addr_of!(value),
-// CHECK-NEXT:                 label {
-// CHECK-NEXT:                     __slate_asm_target = true;
-// CHECK-NEXT:                 },
-// CHECK-NEXT:                 out("ax") [[T_0]],
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[V_0]] = unsafe { core::mem::transmute::<u32, u32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "mov eax, [{0}]\ncmp eax, 10\njg {1}",
+// CHECK-NEXT:             in(reg) core::ptr::addr_of!(value),
+// CHECK-NEXT:             label {
+// CHECK-NEXT:                 __slate_asm_target = true;
+// CHECK-NEXT:             },
+// CHECK-NEXT:             out("ax") [[V_0]],
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if __slate_asm_target {
 // CHECK-NEXT:         return value + 1000;
@@ -158,40 +154,32 @@ int main(void) {
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
 // CHECK-NEXT:         if value > 0 {
 // CHECK-NEXT:             let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[T_1:__t[0-9]+]]: u32;
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::asm!(
-// CHECK-NEXT:                         "jmp 2f\nmov dword ptr [{0}], 5\n2:\nadd dword ptr [{0}], 7\ncmp dword ptr [{1}], 50\njg {2}",
-// CHECK-NEXT:                         in(reg) core::ptr::addr_of_mut!(result),
-// CHECK-NEXT:                         in(reg) core::ptr::addr_of!(value),
-// CHECK-NEXT:                         label {
-// CHECK-NEXT:                             __slate_asm_target = true;
-// CHECK-NEXT:                         },
-// CHECK-NEXT:                         lateout("ax") [[T_1]],
-// CHECK-NEXT:                     );
-// CHECK-NEXT:                 }
-// CHECK-NEXT:                 [[V_0]] = unsafe { core::mem::transmute::<u32, u32>([[T_1]] as u32) };
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::asm!(
+// CHECK-NEXT:                     "jmp 2f\nmov dword ptr [{0}], 5\n2:\nadd dword ptr [{0}], 7\ncmp dword ptr [{1}], 50\njg {2}",
+// CHECK-NEXT:                     in(reg) core::ptr::addr_of_mut!(result),
+// CHECK-NEXT:                     in(reg) core::ptr::addr_of!(value),
+// CHECK-NEXT:                     label {
+// CHECK-NEXT:                         __slate_asm_target = true;
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                     lateout("ax") [[V_0]],
+// CHECK-NEXT:                 );
 // CHECK-NEXT:             }
 // CHECK-NEXT:             if __slate_asm_target {
 // CHECK-NEXT:                 break '[[JOIN_0]];
 // CHECK-NEXT:             }
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             let mut __slate_asm_target: bool = false;
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[T_0]]: u32;
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::asm!(
-// CHECK-NEXT:                         "mov dword ptr [{0}], 5\n2:\nadd dword ptr [{0}], 7\ncmp dword ptr [{1}], 50\njg {2}",
-// CHECK-NEXT:                         in(reg) core::ptr::addr_of_mut!(result),
-// CHECK-NEXT:                         in(reg) core::ptr::addr_of!(value),
-// CHECK-NEXT:                         label {
-// CHECK-NEXT:                             __slate_asm_target = true;
-// CHECK-NEXT:                         },
-// CHECK-NEXT:                         lateout("ax") [[T_0]],
-// CHECK-NEXT:                     );
-// CHECK-NEXT:                 }
-// CHECK-NEXT:                 [[V_0]] = unsafe { core::mem::transmute::<u32, u32>([[T_0]] as u32) };
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::asm!(
+// CHECK-NEXT:                     "mov dword ptr [{0}], 5\n2:\nadd dword ptr [{0}], 7\ncmp dword ptr [{1}], 50\njg {2}",
+// CHECK-NEXT:                     in(reg) core::ptr::addr_of_mut!(result),
+// CHECK-NEXT:                     in(reg) core::ptr::addr_of!(value),
+// CHECK-NEXT:                     label {
+// CHECK-NEXT:                         __slate_asm_target = true;
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                     lateout("ax") [[V_0]],
+// CHECK-NEXT:                 );
 // CHECK-NEXT:             }
 // CHECK-NEXT:             if __slate_asm_target {
 // CHECK-NEXT:                 break '[[JOIN_0]];
