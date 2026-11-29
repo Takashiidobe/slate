@@ -207,11 +207,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn vla_sum(mut n: i32) -> i32 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = n as u64;
-// CHECK-NEXT:     let mut values: Vec<i32> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<i32> = Vec::with_capacity([[V_0]] as usize);
-// CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_0]] as usize) };
-// CHECK-NEXT:         __slate_vla
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut values: Vec<i32> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let __slate_omp_1 = core::ptr::addr_of_mut!(n);
 // CHECK-NEXT:     let __slate_omp_2 = values.as_mut_ptr() as *mut [i32; 0];

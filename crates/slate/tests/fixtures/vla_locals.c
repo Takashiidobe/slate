@@ -64,6 +64,16 @@ static int per_iteration(int rounds) {
   return total;
 }
 
+static double half_steps(int count) {
+  double steps[count];
+  float  halves[count];
+  for (int i = 0; i < count; i++) {
+    halves[i] = (float)i / 2;
+    steps[i]  = halves[i] + 1;
+  }
+  return steps[count - 1];
+}
+
 static int sum_row(int n, int (*values)[n]) {
   int total = 0;
   for (int i = 0; i < n; i++) {
@@ -83,6 +93,7 @@ int main(void) {
   printf("%d\n", const_bound());
   printf("%d\n", matrix(3, 4));
   printf("%d\n", per_iteration(6));
+  printf("%.1f\n", half_steps(4));
   printf("%d\n", sum_row(length, &values));
   return 0;
 }
@@ -159,11 +170,7 @@ int main(void) {
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[V_0]]: u64 = (length + 1) as u64;
-// CHECK-NEXT:     let mut buf: Vec<i8> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<i8> = Vec::with_capacity([[V_0]] as usize);
-// CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_0]] as usize) };
-// CHECK-NEXT:         __slate_vla
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         snprintf(
 // CHECK-NEXT:             ((buf.as_mut_ptr() as *mut [i8; 0]) as *mut i8) as *mut core::ffi::c_char,
@@ -182,11 +189,7 @@ int main(void) {
 // CHECK-NEXT: fn const_bound() -> i32 {
 // CHECK-NEXT:     let bufflen: i32 = 16;
 // CHECK-NEXT:     let [[V_0]]: u64 = bufflen as u64;
-// CHECK-NEXT:     let mut buf: Vec<i8> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<i8> = Vec::with_capacity([[V_0]] as usize);
-// CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_0]] as usize) };
-// CHECK-NEXT:         __slate_vla
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             (((buf.as_mut_ptr() as *mut [i8; 0]) as *mut ()) as *mut core::ffi::c_void)
@@ -272,13 +275,9 @@ int main(void) {
 // CHECK-NEXT: fn per_iteration(rounds: i32) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let mut i: i32 = 1;
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: while i <= rounds {
+// CHECK-NEXT:     while i <= rounds {
 // CHECK-NEXT:         let [[V_0]]: u64 = i as u64;
-// CHECK-NEXT:         let mut scratch: Vec<i32> = {
-// CHECK-NEXT:             let mut __slate_vla: Vec<i32> = Vec::with_capacity([[V_0]] as usize);
-// CHECK-NEXT:             unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_0]] as usize) };
-// CHECK-NEXT:             __slate_vla
-// CHECK-NEXT:         };
+// CHECK-NEXT:         let mut scratch: Vec<i32> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:         for k in 0..i {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 *((scratch.as_mut_ptr() as *mut [i32; 0]) as *mut i32)
@@ -294,6 +293,25 @@ int main(void) {
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: fn half_steps(count: i32) -> f64 {
+// CHECK-NEXT:     let [[V_0]]: u64 = count as u64;
+// CHECK-NEXT:     let mut steps: Vec<f64> = vec![0.0; [[V_0]] as usize];
+// CHECK-NEXT:     let [[V_1]]: u64 = count as u64;
+// CHECK-NEXT:     let mut halves: Vec<f32> = vec![0.0; [[V_1]] as usize];
+// CHECK-NEXT:     for i in 0..count {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *((halves.as_mut_ptr() as *mut [f32; 0]) as *mut f32).offset(i as isize) = (i
+// CHECK-NEXT:                 as f32) / (2i32 as f32);
+// CHECK-NEXT:             *((steps.as_mut_ptr() as *mut [f64; 0]) as *mut f64).offset(i as isize) = (*((halves
+// CHECK-NEXT:                     .as_mut_ptr() as *mut [f32; 0]) as *mut f32)
+// CHECK-NEXT:                 .offset(i as isize) + (1i32 as f32)) as f64;
+// CHECK-NEXT:         }
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         *((steps.as_mut_ptr() as *mut [f64; 0]) as *mut f64).offset((count - 1) as isize)
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn sum_row(n: i32, values: *mut [i32; 0]) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     for i in 0..n {
@@ -305,11 +323,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let length: i32 = 5;
 // CHECK-NEXT:     let [[V_0]]: u64 = length as u64;
-// CHECK-NEXT:     let mut values: Vec<i32> = {
-// CHECK-NEXT:         let mut __slate_vla: Vec<i32> = Vec::with_capacity([[V_0]] as usize);
-// CHECK-NEXT:         unsafe { __slate_vla.as_mut_ptr().write_bytes(0u8, [[V_0]] as usize) };
-// CHECK-NEXT:         __slate_vla
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut values: Vec<i32> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     for i in 0..length {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *((values.as_mut_ptr() as *mut [i32; 0]) as *mut i32).offset(i as isize) = i
@@ -323,6 +337,8 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", const_bound());
 // CHECK-NEXT:     println!("{}", matrix(3i32, 4i32));
 // CHECK-NEXT:     println!("{}", per_iteration(6i32));
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%.1f\n".as_ptr(), half_steps(4i32)) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let __slate_printf_arg0 = sum_row(
 // CHECK-NEXT:         length,
 // CHECK-NEXT:         ((values.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0]) as *mut [i32; 0],

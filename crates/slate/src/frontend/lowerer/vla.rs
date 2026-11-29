@@ -63,6 +63,29 @@ fn product(factors: Vec<Expr>) -> Expr {
         .unwrap_or_else(|| usize_value(1))
 }
 
+fn numeric_zero(element: &rust::Type) -> Option<rust::RustValue> {
+    let rust::Type::Prim(prim) = element else {
+        return None;
+    };
+    match prim {
+        Prim::Bool => None,
+        Prim::F16 | Prim::F32 | Prim::F64 | Prim::F128 => Some(rust::RustValue::Float(0.0.into())),
+        Prim::I8
+        | Prim::I16
+        | Prim::I32
+        | Prim::I64
+        | Prim::I128
+        | Prim::Isize
+        | Prim::U8
+        | Prim::U16
+        | Prim::U32
+        | Prim::U64
+        | Prim::U128
+        | Prim::Usize
+        | Prim::Named(_) => Some(rust::RustValue::I64(0)),
+    }
+}
+
 impl FunctionLowerer<'_, '_> {
     fn vla_layout(&mut self, ty: &ir::Type, factors: &mut Vec<Expr>) -> Result<rust::Type> {
         let tables = self.tables;
@@ -188,18 +211,32 @@ impl FunctionLowerer<'_, '_> {
         {
             return Err(unsupported_value(initializer));
         }
-        let (element, count) = match self.record_buffer_layout(&variable.ty)? {
-            Some(layout) => layout,
+        let (element, count, zero) = match self.record_buffer_layout(&variable.ty)? {
+            Some((unit, count)) => (unit, count, None),
             None => {
                 let mut factors = Vec::new();
                 let element = self.vla_layout(&variable.ty, &mut factors)?;
-                (element, product(factors))
+                let zero = if fill_byte == 0 && factors.len() == 1 {
+                    numeric_zero(&element)
+                } else {
+                    None
+                };
+                (element, product(factors), zero)
             }
         };
         let storage = rust::Type::Generic {
             name: "Vec".into(),
             args: vec![element],
         };
+        if let Some(zero) = zero {
+            return Ok((
+                storage,
+                Expr::VecRepeat {
+                    elem: Box::new(Expr::Value(zero)),
+                    len: Box::new(count),
+                },
+            ));
+        }
         let buffer = "__slate_vla";
         Ok((
             storage.clone(),
