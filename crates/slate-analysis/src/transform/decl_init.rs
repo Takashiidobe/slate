@@ -70,11 +70,28 @@ fn first_write(body: &[Span<Statement>], variable: &Variable) -> Option<usize> {
             Statement::Expression(_)
             | Statement::Temporary { .. }
             | Statement::Write { .. }
+            | Statement::Assert {
+                condition: Some(_), ..
+            }
             | Statement::Null => {}
             _ => return None,
         }
     }
     None
+}
+
+fn leading_asserts(body: &[Span<Statement>]) -> usize {
+    body.iter()
+        .take_while(|statement| {
+            matches!(
+                statement.value,
+                Statement::Assert {
+                    condition: Some(_),
+                    ..
+                }
+            )
+        })
+        .count()
 }
 
 fn branch_writes(statement: &Span<Statement>, variable: &Variable) -> bool {
@@ -109,7 +126,14 @@ fn branch_writes(statement: &Span<Statement>, variable: &Variable) -> bool {
                     Statement::Let(variable) if scalar_local(variable)
                 ) || matches!(
                     statement.value,
-                    Statement::Expression(_) | Statement::Temporary { .. } | Statement::Null
+                    Statement::Expression(_)
+                        | Statement::Temporary { .. }
+                        | Statement::Assert {
+                            condition: Some(_),
+                            ..
+                        }
+                        | Statement::Comment(_)
+                        | Statement::Null
                 )
             }))
         .then_some(body.len() + blocks)
@@ -198,11 +222,14 @@ impl Visitor for DeclInit<'_> {
             {
                 continue;
             }
+            let asserts = leading_asserts(&body[index + 1..]);
+            let branch = index + 1 + asserts;
             if body
-                .get(index + 1)
+                .get(branch)
                 .is_some_and(|next| branch_writes(next, variable))
+                && !DefUse::of(&body[index + 1..branch]).mentions(variable.id)
             {
-                targets.insert(index, index + 1);
+                targets.insert(index, branch);
             } else if let Some(offset) = first_write(&body[index + 1..], variable) {
                 targets.insert(index, index + 1 + offset);
             }

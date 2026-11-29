@@ -76,7 +76,7 @@ int main(void) {
 // CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file Cargo.toml profiles
 // CHECK-NEXT: [profile.dev.package."<crate>"]
-// CHECK-NEXT: rustflags = ["-Zstack-protector=all", "-Clink-arg=-Wl,-z,nostart-stop-gc", "--cfg", "slate_profile_default", "--check-cfg=cfg(slate_profile_default, slate_profile_i686_unknown_linux_gnu)"]
+// CHECK-NEXT: rustflags = ["-Zub-checks=no", "-Zstack-protector=all", "-Clink-arg=-Wl,-z,nostart-stop-gc", "--cfg", "slate_profile_default", "--check-cfg=cfg(slate_profile_default, slate_profile_i686_unknown_linux_gnu)"]
 // CHECK-NEXT: [profile.i686-unknown-linux-gnu]
 // CHECK-NEXT: inherits = "release"
 // CHECK-EMPTY:

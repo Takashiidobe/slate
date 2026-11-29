@@ -163,9 +163,12 @@
   still follow the C declaration.
 - A [library assert](ir/control-flow.md#library-asserts) lowers to
   `assert!(condition)` or `assert!(condition, "message")`, and one that always
-  fails to `panic!("message")`. Braces in the message are doubled. A failed
+  fails to `panic!("message")`. Under `NDEBUG` they lower to `debug_assert!`
+  and `debug_assert!(false, "message")`. Braces in the message are doubled. A failed
   assert panics instead of calling the libc failure function, so its stderr text
-  differs from C's.
+  differs from C's. Generated crates build `dev` with `debug-assertions = true`,
+  `overflow-checks = false` and `-Zub-checks=no`: `debug_assert!` fires, but
+  Rust's alignment and pointer-precondition checks do not.
 - Source: `crates/slate/src/frontend/lowerer/control_flow.rs`.
 - Input: slate-parser structured statements and resolved binding/loop/switch
   IDs.

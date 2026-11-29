@@ -27,6 +27,7 @@ struct IndexedStatement {
 
 struct NodeIndex<'i> {
     ranges: &'i HashMap<NodeId, TokenRange>,
+    discarded: &'i HashMap<NodeId, DiscardedAssert>,
     nodes: HashMap<TokenRange, (NodeId, NodeKind)>,
     statements: HashMap<usize, IndexedStatement>,
     callees: HashSet<NodeId>,
@@ -68,6 +69,11 @@ impl Visitor for NodeIndex<'_> {
 
     fn visit_expr(&mut self, expr: &Expr) -> Result<(), Infallible> {
         self.record(expr.id, NodeKind::Expr);
+        if let Some(assert) = self.discarded.get(&expr.id)
+            && let Some(condition) = &assert.condition
+        {
+            self.visit_expr(condition)?;
+        }
         if let ExprKind::Call { callee, .. } = &expr.value {
             if let (Some(&(_, open)), Some(&(_, close))) =
                 (self.ranges.get(&callee.id), self.ranges.get(&expr.id))
@@ -96,6 +102,7 @@ pub(super) fn map_macro_nodes(
     let ranges = input.node_ranges();
     let mut index = NodeIndex {
         ranges: &ranges,
+        discarded: &unit.discarded_asserts,
         nodes: HashMap::new(),
         statements: HashMap::new(),
         callees: HashSet::new(),
@@ -110,6 +117,19 @@ pub(super) fn map_macro_nodes(
         types: &types,
     };
     let mut runs = token_runs(&input.tokens);
+    let mut conditions: Vec<TokenRange> = unit
+        .discarded_asserts
+        .values()
+        .filter_map(|assert| ranges.get(&assert.condition.as_ref()?.id).copied())
+        .collect();
+    conditions.sort_unstable();
+    let in_condition = |(start, end): TokenRange| {
+        let next = conditions.partition_point(|condition| condition.0 <= start);
+        next > 0 && end <= conditions[next - 1].1
+    };
+    runs.retain(|(key, range)| {
+        range.0 < input.code_end || (key.argument.is_some() && in_condition(*range))
+    });
     runs.sort_by_key(|(key, (start, _))| (key.argument, *start));
     let type_names = input.type_names();
     let mut type_arguments = Vec::new();

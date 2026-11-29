@@ -6,7 +6,7 @@ use crate::const_expr;
 use crate::diagnostics::{DiagnosticContext, Warning};
 use crate::error::ParseError;
 use crate::lexer::{Keyword, Token, TokenSpanExt};
-use crate::pp::{DirectiveDiagnostic, PPError};
+use crate::pp::{DirectiveDiagnostic, DiscardedCondition, PPError};
 use crate::reachability::filter_translation_unit;
 use crate::target_info::TargetOs;
 use std::rc::Rc;
@@ -334,6 +334,7 @@ impl Parser {
         mut input: ParserInput,
         root_file: FileId,
         mut macros: MacroInvocations,
+        discarded: Vec<DiscardedCondition>,
     ) -> Result<TranslationUnit, ParseError> {
         if self.flavor().is_msvc()
             && !self.features().dollars_in_identifiers
@@ -352,11 +353,14 @@ impl Parser {
         if self.flavor().is_gcc() {
             input.drop_c23_va_start_extra_arguments();
         }
+        input.append_discarded(discarded);
         self.tags.borrow_mut().clear();
+        self.discarded_asserts.borrow_mut().clear();
         self.input = Rc::new(input);
         let input = self.input.clone();
         let mut position = 0;
-        let mut decls = self.parse_decls(&input.tokens, &mut position, false)?;
+        let code = &input.tokens[..input.code_end];
+        let mut decls = self.parse_decls(code, &mut position, false)?;
         for annotation in input.take_remaining() {
             decls.push(self.declaration_annotation(annotation)?);
         }
@@ -366,6 +370,7 @@ impl Parser {
             tags: self.tags.take(),
             macros: MacroInvocations::default(),
             macro_type_arguments: Vec::new(),
+            discarded_asserts: self.discarded_asserts.take(),
         };
         let unit = if self.all_declarations {
             unit

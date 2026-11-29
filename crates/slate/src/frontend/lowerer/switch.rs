@@ -167,7 +167,9 @@ pub(super) fn ends_in_jump(statement: &ir::Statement) -> bool {
         | ir::Statement::Continue(_)
         | ir::Statement::Return(_)
         | ir::Statement::Assert {
-            condition: None, ..
+            condition: None,
+            debug_only: false,
+            ..
         } => true,
         ir::Statement::Block(body) | ir::Statement::MacroExpansion { body, .. } => body
             .iter()

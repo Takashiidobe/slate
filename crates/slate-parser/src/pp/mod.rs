@@ -34,6 +34,7 @@ use expand::{PPToken, Piece, Stream};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use hide_set::HideSets;
 use include::read_source;
+pub(crate) use invocations::DiscardedCondition;
 pub use lexed::reuse_lexed_sources;
 use miette::Severity;
 pub use print::{write_preprocessed, write_trace};

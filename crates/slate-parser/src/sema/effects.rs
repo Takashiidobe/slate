@@ -163,6 +163,7 @@ pub(super) struct Hoister {
     pub(super) access: HashMap<BindingId, Access>,
     pub(super) shared: HashSet<BindingId>,
     effect_free: HashSet<BindingId>,
+    calls_without_effects: bool,
     inlined: HashMap<BindingId, Value>,
     pub(super) c_nodes: HashMap<crate::ast::NodeId, super::ctype::QualType>,
     pub(super) c_bindings: HashMap<BindingId, super::ctype::QualType>,
@@ -187,6 +188,7 @@ impl Hoister {
             access,
             shared: HashSet::new(),
             effect_free,
+            calls_without_effects: false,
             inlined: HashMap::new(),
             c_nodes: HashMap::new(),
             c_bindings: HashMap::new(),
@@ -480,6 +482,7 @@ impl Hoister {
         let node = value.node.erased();
         let ty = value.ty;
         let value = match value.node.value {
+            ValueKind::Void if !self.macro_roots.contains_key(&node.id) => return Ok(()),
             ValueKind::Store {
                 place,
                 value: stored,
@@ -934,15 +937,12 @@ impl Hoister {
                     node: source.derive(ValueKind::Void),
                 });
             }
-            ValueKind::Assert { condition, message } => {
-                let condition = condition
-                    .map(|condition| self.value(*condition, out))
-                    .transpose()?;
-                out.push(
-                    source
-                        .clone()
-                        .with_value(Statement::Assert { condition, message }),
-                );
+            ValueKind::Assert {
+                condition,
+                message,
+                debug_only,
+            } => {
+                self.assert(&source, condition, message, debug_only, out)?;
                 return Ok(Value {
                     ty,
                     node: source.derive(ValueKind::Void),
@@ -1321,6 +1321,33 @@ impl Hoister {
         })
     }
 
+    pub(super) fn assert(
+        &mut self,
+        source: &Span<()>,
+        condition: Option<Box<Value>>,
+        message: Option<String>,
+        debug_only: bool,
+        out: &mut Vec<Span<Statement>>,
+    ) -> Result<(), ResolveError> {
+        let mut hoisted = Vec::new();
+        let outer = std::mem::replace(&mut self.calls_without_effects, debug_only);
+        let condition = condition
+            .map(|condition| self.value(*condition, &mut hoisted))
+            .transpose();
+        self.calls_without_effects = outer;
+        let condition = condition?;
+        if debug_only && !hoisted.is_empty() {
+            return Ok(());
+        }
+        out.append(&mut hoisted);
+        out.push(source.clone().with_value(Statement::Assert {
+            condition,
+            message,
+            debug_only,
+        }));
+        Ok(())
+    }
+
     fn store(
         &mut self,
         source: Span<()>,
@@ -1405,7 +1432,7 @@ impl Hoister {
                 callee: Callee::Direct(id),
                 arguments,
                 ..
-            } if self.effect_free.contains(id) => {
+            } if self.calls_without_effects || self.effect_free.contains(id) => {
                 arguments.iter().any(|argument| self.effects(argument))
             }
             ValueKind::Store { .. }

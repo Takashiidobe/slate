@@ -483,10 +483,16 @@ impl<'c, 'a> Scan<'c, 'a> {
             }
             | Statement::Assert {
                 condition: Some(value),
+                debug_only: false,
                 ..
             } => {
                 self.value(value);
             }
+            Statement::Assert {
+                condition: Some(value),
+                debug_only: true,
+                ..
+            } => self.conditionally(|scan| scan.value(value)),
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "every other statement has no value evaluated once before its nested statements"
@@ -533,7 +539,11 @@ impl<'c, 'a> Scan<'c, 'a> {
                     self.value(value);
                 }
             }
-            Statement::Assert { condition, .. } => self.asserted(condition.as_ref()),
+            Statement::Assert {
+                condition,
+                debug_only,
+                ..
+            } => self.asserted(condition.as_ref(), *debug_only),
             Statement::Block(body) | Statement::LabeledBlock { body, .. } => self.statements(body),
             Statement::If {
                 condition,
@@ -602,10 +612,12 @@ impl<'c, 'a> Scan<'c, 'a> {
         }
     }
 
-    fn asserted(&mut self, condition: Option<&Value>) {
+    fn asserted(&mut self, condition: Option<&Value>, debug_only: bool) {
         let before = self.found;
-        if let Some(condition) = condition {
-            self.value(condition);
+        match condition {
+            Some(condition) if debug_only => self.conditionally(|scan| scan.value(condition)),
+            Some(condition) => self.value(condition),
+            None => {}
         }
         self.effect_unless_ancestor(before);
     }
@@ -907,7 +919,11 @@ impl<'c, 'a> Scan<'c, 'a> {
                     }
                 }
             }
-            ValueKind::Assert { condition, .. } => self.asserted(condition.as_deref()),
+            ValueKind::Assert {
+                condition,
+                debug_only,
+                ..
+            } => self.asserted(condition.as_deref(), *debug_only),
             ValueKind::Fence { .. } | ValueKind::Seh(_) => self.summary.effects = true,
             ValueKind::OldValue
             | ValueKind::Constant(_)

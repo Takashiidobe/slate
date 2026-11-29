@@ -217,12 +217,6 @@ pub struct Profile {
     pub package: BTreeMap<String, Profile>,
 }
 
-impl Profile {
-    pub fn uses_rustflags(&self) -> bool {
-        !self.rustflags.is_empty() || self.package.values().any(Profile::uses_rustflags)
-    }
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Panic {

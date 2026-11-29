@@ -80,8 +80,8 @@ was.
 
 ### Library asserts
 
-An enabled standard-library `assert` is `Statement::Assert { condition,
-message }`, whatever its libc expands to. `sema/library_assert.rs` builds it
+A standard-library `assert` is `Statement::Assert { condition, message,
+debug_only }`, whatever its libc expands to. `debug_only` is set under `NDEBUG`. `sema/library_assert.rs` builds it
 from the `asserted` text of a
 [macro expansion](../preprocessor.md#macro-invocations), never from the
 expansion's shape. A project's own `assert` macro is ordinary code.
@@ -97,8 +97,27 @@ expansion's shape. A project's own `assert` macro is ordinary code.
   not split or folded, so one macro body fits every call. The `parent` links
   decide this, not macro structure, so the IR is the same with and without
   structure (`--merge` checks that).
-- `NDEBUG` asserts have no condition to evaluate and lower as written.
-- Fixtures: `library_assert.c` for Linux (glibc and musl), macOS, FreeBSD,
+- A condition that folds to false under `NDEBUG` is
+  `debug_assert(false, "...")`, which does complete.
+- Under `NDEBUG` the expansion drops the argument. The preprocessor keeps its
+  macro-expanded tokens (`pp/invocations.rs`), the parser parses them after the
+  end of the file's tokens (`parser/discarded.rs`) into
+  `TranslationUnit::discarded_asserts`, keyed by the `(void)0` node, and name
+  resolution and the checker visit them where the assert is. Their errors and
+  diagnostics are discarded.
+- An `NDEBUG` assert emits nothing when its condition:
+  - doesn't parse or type-check, or names something not visible there (an
+    undeclared `__builtin_` function is allowed);
+  - uses `__COUNTER__`, writes, declares a tag, or contains a statement
+    expression, block, compound literal, `va_arg` or label address;
+  - needs a hoisted statement. Direct calls don't: the hoister treats them as
+    effect-free here, so `p && valid(p)` stays one expression;
+  - is inside an OpenMP region.
+- Sema keeps conditions whose calls or volatile reads may have effects. The
+  slate-analysis [debug-asserts](../slate-analysis.md#debug-asserts) pass drops
+  them.
+- Reads in a kept condition are ordinary reads for every analysis.
+- Fixtures: `library_assert.c` and `library_assert_ndebug.c` for Linux (glibc and musl), macOS, FreeBSD,
   Android and MSVC.
 
 ### Counted loops

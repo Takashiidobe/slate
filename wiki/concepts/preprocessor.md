@@ -207,7 +207,10 @@ and which has no argument ranges.
   holds the call, or failing that the one whose argument is being prescanned.
 - `MacroExpansion.asserted`: the argument as `#expr` spells it, set when the
   macro is named `assert`, takes one argument and is defined in a system
-  header called `assert.h`. It is also set under `NDEBUG`. Sema builds
+  header called `assert.h`. It is also set under `NDEBUG`, where the argument's
+  expanded tokens are kept as a `DiscardedCondition`, unless expanding them
+  fails or uses `__COUNTER__`. Expanding them leaves the counter, diagnostics
+  and trace unchanged and records no expansions. Sema builds
   [library asserts](ir/control-flow.md#library-asserts) from it. `--show-macros`
   prints it as `[asserts="..."]`.
 - `SpelledCall`: `site` (the name through the closing paren) and `arguments`

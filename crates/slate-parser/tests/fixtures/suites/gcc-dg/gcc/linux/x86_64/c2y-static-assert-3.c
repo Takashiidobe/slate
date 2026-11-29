@@ -121,8 +121,6 @@ g2 ()
 // DEFAULT-NEXT:         do %[[VALUE3:[0-9]+]]
 // DEFAULT-NEXT:         while const<bool>(false);
 // DEFAULT-NEXT:         switch %[[VALUE4:[0-9]+]] const<i32>(16) [folded=16]
-// DEFAULT-NEXT:         void;
-// DEFAULT-NEXT:         void;
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_g2:[0-9]+]] @g2() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         const<i32>(0);
@@ -139,8 +137,6 @@ g2 ()
 // DEFAULT-NEXT:         do %[[VALUE7:[0-9]+]]
 // DEFAULT-NEXT:         while const<bool>(false);
 // DEFAULT-NEXT:         switch %[[VALUE8:[0-9]+]] const<i32>(16) [folded=16]
-// DEFAULT-NEXT:         void;
-// DEFAULT-NEXT:         void;
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT: }
 // SLATE-FILECHECK-END DEFAULT

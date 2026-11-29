@@ -368,7 +368,7 @@ impl<'m> Program<'m> {
     }
 }
 
-fn has_known_body(function: &ir::Function) -> bool {
+pub(crate) fn has_known_body(function: &ir::Function) -> bool {
     let symbol = &function.symbol;
     function.body.is_some()
         && !function.semantics.inline_only

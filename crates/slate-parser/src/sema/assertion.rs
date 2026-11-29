@@ -1973,7 +1973,35 @@ impl Checker<'_> {
         }
     }
 
+    fn discarded_assert(&mut self, node: NodeId) {
+        let names = self.names;
+        let Some(condition) = names
+            .discarded_asserts
+            .get(&node)
+            .and_then(|assert| assert.condition.as_ref())
+        else {
+            return;
+        };
+        let errors = self.errors.len();
+        let diagnostics = self.types.diagnostics.len();
+        let division = self.unpromoted_division.clone();
+        let divisions = self.unpromoted_divisions;
+        self.condition(condition);
+        let rejected = self.errors.len() != errors
+            || self.types.diagnostics[diagnostics..]
+                .iter()
+                .any(|diagnostic| diagnostic.severity == Severity::Error);
+        self.errors.truncate(errors);
+        self.types.diagnostics.truncate(diagnostics);
+        self.unpromoted_division = division;
+        self.unpromoted_divisions = divisions;
+        if !rejected {
+            self.types.checked_discarded_asserts.insert(node);
+        }
+    }
+
     fn expression(&mut self, expr: &Expr) {
+        self.discarded_assert(expr.id);
         self.subexpressions(expr);
         self.types.rejected_at = None;
         if let Err(rejection) = self.types.typed(expr)

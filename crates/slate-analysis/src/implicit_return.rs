@@ -61,7 +61,9 @@ impl Exits {
             | Statement::Goto(_)
             | Statement::ComputedGoto(_)
             | Statement::Assert {
-                condition: None, ..
+                condition: None,
+                debug_only: false,
+                ..
             }
             | Statement::SehLeave(_) => false,
             Statement::Block(body) | Statement::MacroExpansion { body, .. } => {
@@ -113,9 +115,7 @@ impl Exits {
             | Statement::Let(_)
             | Statement::Write { .. }
             | Statement::Fence { .. }
-            | Statement::Assert {
-                condition: Some(_), ..
-            }
+            | Statement::Assert { .. }
             | Statement::Expression(_)
             | Statement::NestedFunction(_) => reached,
         }

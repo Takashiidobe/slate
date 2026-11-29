@@ -14,6 +14,7 @@ pub fn filter_translation_unit(
     reachability.mark_macro_comments(macros);
     TranslationUnit {
         macro_type_arguments: tu.macro_type_arguments.clone(),
+        discarded_asserts: tu.discarded_asserts.clone(),
         dialect: tu.dialect.clone(),
         decls: tu
             .decls
@@ -454,6 +455,11 @@ impl<'a> Reachability<'a> {
     }
 
     fn mark_expr(&mut self, expr: &Expr) {
+        if let Some(assert) = self.tu.discarded_asserts.get(&expr.id)
+            && let Some(condition) = &assert.condition
+        {
+            self.mark_expr(condition);
+        }
         match &expr.value {
             ExprKind::Identifier(name) => self.mark_name(name),
             ExprKind::Generic {

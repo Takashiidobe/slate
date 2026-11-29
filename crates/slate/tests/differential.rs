@@ -196,6 +196,7 @@ fn run_batch(
                     .collect(),
                 filecheck_target,
                 assert_failures: support::fixture_assert_failures(&f.path),
+                debug_assert_failures: support::fixture_debug_assert_failures(&f.path),
                 cc: (f.flavor == Flavor::Gcc).then(|| "gcc".to_string()),
                 ..support::RunConfig::default()
             };

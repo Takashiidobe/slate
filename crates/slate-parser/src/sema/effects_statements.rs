@@ -148,10 +148,15 @@ impl Hoister {
                     self.discard(store, None, &mut out)?;
                     continue;
                 }
-                Statement::Assert { condition, message } => Statement::Assert {
-                    condition: condition.map(|v| self.value(v, &mut out)).transpose()?,
+                Statement::Assert {
+                    condition,
                     message,
-                },
+                    debug_only,
+                } => {
+                    let condition = condition.map(Box::new);
+                    self.assert(&span, condition, message, debug_only, &mut out)?;
+                    continue;
+                }
                 Statement::Return(value) => {
                     Statement::Return(value.map(|v| self.value(v, &mut out)).transpose()?)
                 }

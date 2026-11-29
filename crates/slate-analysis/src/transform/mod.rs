@@ -1,6 +1,7 @@
 mod block_flatten;
 mod const_fold;
 mod dead_temporaries;
+mod debug_asserts;
 mod decl_init;
 mod do_while_zero;
 mod inline_temporaries;
@@ -47,6 +48,12 @@ impl PassContext<'_> {
 }
 
 pub static PASSES: &[Pass] = &[
+    Pass {
+        name: "debug-asserts",
+        slots: &[Slot::BeforeMacroKeep],
+        decls: Some(debug_asserts::transform),
+        function: None,
+    },
     Pass {
         name: "structure-goto",
         slots: &[Slot::AfterMacroStrip],

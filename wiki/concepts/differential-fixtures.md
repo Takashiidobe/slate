@@ -231,6 +231,20 @@ one argument, in which an assert must fail on both sides:
 Runs are skipped where the oracle does not run (build-only targets, and MSVC
 without wine). See `assert_fires.c` and `msvc/assert_fires.c`.
 
+`// SLATE-DEBUG-ASSERT-FAILS: <argument>: <panic message>` does the same for an
+`NDEBUG` assert, which must become a `debug_assert!` that fires. `NDEBUG` must
+come from `dg-options` (`-DNDEBUG`, or `/DNDEBUG` for MSVC), not a `#define`,
+and must only affect asserts:
+
+1. With debug assertions off, each argument must exit 0 in C built with
+   `NDEBUG`, and Rust must match it.
+2. The same Rust is built again with `debug-assertions = true` and
+   `-Zub-checks=no`, and compared with C built without `NDEBUG`. The run without
+   arguments must match, and each argument must fail an assert on both sides
+   under the rules above.
+
+See `debug_assert_fires.c` and `msvc/debug_assert_fires.c`.
+
 ## FileCheck
 
 Every `tests/fixtures/` fixture (including the arch directories) pins the Rust

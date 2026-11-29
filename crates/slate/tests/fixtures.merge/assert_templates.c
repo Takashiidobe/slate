@@ -74,14 +74,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn checked(n: i32) -> i32 {
-// CHECK-NEXT:     0i32;
-// CHECK-NEXT:     HEADER_CHECK!();
+// CHECK-NEXT:     debug_assert!(n > 0);
+// CHECK-NEXT:     HEADER_CHECK!(n);
 // CHECK-NEXT:     n + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! HEADER_CHECK {
-// CHECK-NEXT:     () => {
-// CHECK-NEXT:         0i32;
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         debug_assert!(($x) > 0);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-NEXT: file main.rs
@@ -158,7 +158,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn checked(n: i32) -> i32 {
 // CHECK-NEXT:     assert!(n > 0);
-// CHECK-NEXT:     HEADER_CHECK__2!(n);
+// CHECK-NEXT:     HEADER_CHECK!(n);
 // CHECK-NEXT:     n + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -192,7 +192,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! HEADER_CHECK__2 {
+// CHECK-NEXT: macro_rules! HEADER_CHECK {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         assert!(($x) > 0);
 // CHECK-NEXT:     };

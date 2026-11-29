@@ -136,6 +136,54 @@ struct Resolver {
     next_id: u32,
     errors: Vec<ResolveError>,
     omp_regions: Vec<OmpRegionFrame>,
+    discarded_asserts: HashMap<crate::ast::NodeId, crate::ast::DiscardedAssert>,
+}
+
+struct OnlyVisibleNames<'r>(&'r Resolver);
+
+impl OnlyVisibleNames<'_> {
+    fn calls_builtin(&self, callee: &Expr) -> bool {
+        matches!(&callee.value, ExprKind::Identifier(name)
+            if name.starts_with("__builtin_")
+                && self.0.lookup_ordinary(name).is_none()
+                && super::builtins::clang_builtin(name, &self.0.dialect).is_some())
+    }
+}
+
+impl Visitor for OnlyVisibleNames<'_> {
+    type Error = ();
+
+    fn visit_expr(&mut self, expr: &Expr) -> Result<(), ()> {
+        match &expr.value {
+            ExprKind::Identifier(name) if self.0.lookup_ordinary(name).is_none() => Err(()),
+            ExprKind::Call { callee, arguments } if self.calls_builtin(callee) => arguments
+                .iter()
+                .try_for_each(|argument| self.visit_expr(argument)),
+            _ => crate::visit::walk_expr(self, expr),
+        }
+    }
+
+    fn visit_type_specifier(&mut self, ty: &TypeSpecifier) -> Result<(), ()> {
+        match ty {
+            TypeSpecifier::Named(name) if self.0.lookup_ordinary(&name.value).is_none() => Err(()),
+            TypeSpecifier::Tag(TagSpecifier::Reference { name, .. })
+                if self.0.tags.lookup(&name.value).is_none() =>
+            {
+                Err(())
+            }
+            TypeSpecifier::Tag(TagSpecifier::Definition(_)) => Err(()),
+            _ => crate::visit::walk_type_specifier(self, ty),
+        }
+    }
+
+    fn visit_declarator(&mut self, declarator: &Declarator) -> Result<(), ()> {
+        match declarator {
+            Declarator::Function { parameters, .. } if !parameters.parameters().is_empty() => {
+                Err(())
+            }
+            _ => crate::visit::walk_declarator(self, declarator),
+        }
+    }
 }
 
 struct OmpRegionFrame {
@@ -171,7 +219,33 @@ impl Resolver {
             next_id: 0,
             errors: Vec::new(),
             omp_regions: Vec::new(),
+            discarded_asserts: unit.discarded_asserts.clone(),
         }
+    }
+
+    fn discarded_assert(&mut self, node: crate::ast::NodeId) -> Result<(), ResolveError> {
+        if self.collecting_labels || !self.omp_regions.is_empty() {
+            return Ok(());
+        }
+        let Some(assert) = self.discarded_asserts.remove(&node) else {
+            return Ok(());
+        };
+        let Some(condition) = &assert.condition else {
+            return Ok(());
+        };
+        if OnlyVisibleNames(self).visit_expr(condition).is_err() {
+            return Ok(());
+        }
+        let errors = self.errors.len();
+        let references = self.resolution.references.len();
+        let resolved = self.visit_expr(condition);
+        if resolved.is_err() || self.errors.len() != errors {
+            self.errors.truncate(errors);
+            self.resolution.references.truncate(references);
+        } else {
+            self.resolution.discarded_asserts.insert(node, assert);
+        }
+        Ok(())
     }
 
     fn declaration_node(&mut self, declaration: &Decl) -> Result<(), ResolveError> {
@@ -520,6 +594,7 @@ impl Resolver {
     }
 
     fn expr(&mut self, expr: &Expr) -> Result<(), ResolveError> {
+        self.discarded_assert(expr.id)?;
         match &expr.value {
             ExprKind::Identifier(name) => self.reference_ordinary(name, expr),
             ExprKind::Cast { ty, value }

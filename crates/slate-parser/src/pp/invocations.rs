@@ -2,16 +2,23 @@ use super::expand::PPToken;
 use super::{MacroDef, Preprocessor, stringized_source, tokens_source};
 use crate::ast::{
     self, Loc, MacroDefinition, MacroDefinitionId, MacroExpansion, MacroExpansionId,
-    MacroInvocations, MacroNesting, Provenance,
+    MacroInvocations, MacroNesting, Provenance, Span,
 };
-use crate::lexer::TokenSpanExt;
+use crate::lexer::{Token, TokenSpanExt};
 use foldhash::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+#[derive(Debug, Clone, Hash)]
+pub(crate) struct DiscardedCondition {
+    pub expansion: MacroExpansionId,
+    pub tokens: Vec<Span<Token>>,
+}
+
 #[derive(Default)]
 pub(super) struct InvocationRecorder {
     table: MacroInvocations,
+    discarded_conditions: Vec<DiscardedCondition>,
     definitions: HashMap<*const MacroDef, (MacroDefinitionId, Rc<MacroDef>)>,
     pub(super) in_directive: bool,
     open_arguments: Vec<MacroExpansionId>,
@@ -57,6 +64,10 @@ impl SpelledCall<'_> {
 impl Preprocessor<'_> {
     pub(crate) fn take_macro_invocations(&mut self) -> MacroInvocations {
         std::mem::take(&mut self.invocations.table)
+    }
+
+    pub(crate) fn take_discarded_conditions(&mut self) -> Vec<DiscardedCondition> {
+        std::mem::take(&mut self.invocations.discarded_conditions)
     }
 
     fn asserted_condition(&self, call: &SpelledCall, recorded: &Recorded) -> Option<String> {
@@ -156,6 +167,53 @@ impl Preprocessor<'_> {
             argument: None,
             enclosing,
         })
+    }
+
+    pub(super) fn record_discarded_condition(
+        &mut self,
+        expansion: MacroExpansionId,
+        definition: &MacroDef,
+        arguments: &[Vec<PPToken>],
+    ) {
+        let [condition] = arguments else {
+            return;
+        };
+        let parameters = definition.parameters.as_deref().unwrap_or_default();
+        let uses_argument = definition.replacement.iter().any(|token| {
+            matches!(&token.value, Token::Ident(name)
+                if name == "__VA_ARGS__" || parameters.iter().any(|parameter| parameter == name))
+        });
+        let asserts = self
+            .invocations
+            .table
+            .expansion(expansion)
+            .asserted
+            .is_some();
+        if uses_argument || !asserts {
+            return;
+        }
+        let counter = self.counter.get();
+        let diagnostics = self.directive_diagnostics.len();
+        let trace = self.trace.take();
+        let was_in_directive = std::mem::replace(&mut self.invocations.in_directive, true);
+        let expanded = self.expand_isolated(condition.clone());
+        self.invocations.in_directive = was_in_directive;
+        self.trace = trace;
+        self.directive_diagnostics.truncate(diagnostics);
+        let used_counter = self.counter.replace(counter) != counter;
+        let tokens = match expanded {
+            Ok(expanded) if !used_counter => expanded
+                .into_iter()
+                .map(|PPToken { token, .. }| {
+                    let provenance = self.provenance(token.expansion);
+                    self.classify_keyword(token).with_provenance(provenance)
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
+        self.invocations
+            .discarded_conditions
+            .push(DiscardedCondition { expansion, tokens });
     }
 
     pub(super) fn mark_expansion_empty(&mut self, id: MacroExpansionId) {

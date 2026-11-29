@@ -708,16 +708,21 @@ impl FunctionLowerer<'_, '_> {
                     })
                 })?)
             }
-            ir::Statement::Assert { condition, message } => {
-                let condition = condition
-                    .as_ref()
-                    .map(|condition| self.lower_condition(condition))
-                    .transpose()?;
+            ir::Statement::Assert {
+                condition,
+                message,
+                debug_only,
+            } => {
+                let condition = match condition {
+                    Some(condition) => Some(self.lower_condition(condition)?),
+                    None => debug_only.then(|| Expr::Value(false.into())),
+                };
                 let message = message
                     .as_ref()
                     .map(|message| Expr::Str(message.replace('{', "{{").replace('}', "}}")));
                 Stmt::Expr(Expr::Macro {
                     name: match condition {
+                        Some(_) if *debug_only => "debug_assert",
                         Some(_) => "assert",
                         None => "panic",
                     }

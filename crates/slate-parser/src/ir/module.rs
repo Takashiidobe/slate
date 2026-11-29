@@ -457,6 +457,7 @@ pub enum Statement {
     Assert {
         condition: Option<Value>,
         message: Option<String>,
+        debug_only: bool,
     },
     Expression(Value),
     Return(Option<Value>),

@@ -331,6 +331,7 @@ impl Preprocessor<'_> {
                 },
             )
         {
+            self.record_discarded_condition(nesting.expansion, &definition, arguments);
             stamp.recorded = Some(nesting.expansion);
             stamp.nesting = Some(nesting);
         }

@@ -74,6 +74,7 @@ fn resolve_module(
         crate::ir::MachineCodegen::from_options(&types.dialect().options().codegen, &module.target);
     module.linker_options = types.pragmas.linker_options().to_vec();
     let defined_symbols = defined_symbols(unit, &names);
+    let library_asserts = LibraryAsserts::of(unit, &names, &types.checked_discarded_asserts);
     let mut lower = Lowerer {
         types,
         module,
@@ -99,7 +100,7 @@ fn resolve_module(
         floating_pragmas: FloatingPragmas::new(unit.dialect.flavor(), context.region),
         compound_start: false,
         macro_structure,
-        library_asserts: LibraryAsserts::of(unit),
+        library_asserts,
         open_macros: Vec::new(),
         macro_value_hole: None,
         reserved_extents: HashMap::new(),

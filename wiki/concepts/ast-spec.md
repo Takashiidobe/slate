@@ -130,6 +130,7 @@ TranslationUnit {
     tags: Vec<Span<TagDefinition>>, // sorted by TagId, gaps after pruning; look up with `tag(id)`
     macros: MacroInvocations,      // not printed by AST dumps
     macro_type_arguments: Vec<MacroTypeArgument>, // parsed type of each type argument, not printed
+    discarded_asserts: HashMap<NodeId, DiscardedAssert>, // NDEBUG assert conditions by the node they expanded to, not printed
 }
 
 Decl = Span<DeclKind>

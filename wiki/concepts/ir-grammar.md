@@ -451,8 +451,8 @@ simple     = "let" binding ":" type "[synthetic" [ ", unsequenced" ] "]"
              place ", " value ")"
            | "fence<scope=" ( "thread" | "signal" ) ", order=" order
              [ sync_scope ] ">"
-           | "assert(" value [ ", " string ] ")"
-           | "assert(false, " string ")"
+           | ( "assert(" | "debug_assert(" ) value [ ", " string ] ")"
+           | ( "assert(false, " | "debug_assert(false, " ) string ")"
            | value
            | "return" [ value ]
            | "break" binding | "continue" binding
@@ -472,7 +472,9 @@ evaluation = value | "{" { statement } "yield" value ";" "}" ;
 - Statement order and the absence of `break` express fallthrough.
 - `assert(value)` is a standard-library assert. `assert(false, "...")` has no
   condition: it always fails and never completes
-  ([library asserts](ir/control-flow.md#library-asserts)).
+  ([library asserts](ir/control-flow.md#library-asserts)). `debug_assert` is an
+  `NDEBUG` assert; it is checked only in debug builds, so it always completes
+  for control flow.
 - An `asm` with no operand sections prints as a single `;` statement; that is
   basic asm, whose template is emitted verbatim. The quoted string after the
   qualifiers is always the raw source template; `template:` is the same text

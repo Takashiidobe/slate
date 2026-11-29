@@ -267,7 +267,16 @@ fn strip(expr: &mut Expr) {
 }
 
 const FORMAT_MACROS: &[&str] = &[
-    "print", "println", "eprint", "eprintln", "format", "write", "writeln", "panic", "assert",
+    "print",
+    "println",
+    "eprint",
+    "eprintln",
+    "format",
+    "write",
+    "writeln",
+    "panic",
+    "assert",
+    "debug_assert",
 ];
 
 #[derive(Clone, Copy, PartialEq)]

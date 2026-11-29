@@ -821,12 +821,18 @@ fn crate_manifest(package: &str, lib_crate_types: Option<&[String]>) -> cargo_to
             "unused_dependencies".to_string(),
             cargo_toml::LintLevel::Allow,
         );
+    manifest
+        .cargo_features
+        .push(cargo_toml::CargoFeature::ProfileRustflags);
     let dev = manifest.profile_mut("dev");
     dev.overflow_checks = Some(false);
-    dev.debug_assertions = Some(false);
+    dev.debug_assertions = Some(true);
+    dev.rustflags = vec![NO_UB_CHECKS.to_string()];
     dev.codegen_units = Some(256);
     manifest
 }
+
+const NO_UB_CHECKS: &str = "-Zub-checks=no";
 
 fn make_manifest_freestanding(manifest: &mut cargo_toml::Manifest) {
     if let Some(support) = manifest.dependencies.remove("slate-support") {
@@ -862,10 +868,12 @@ fn add_manifest_rustflags(
     let default = package_profile(default_rustflags);
     if !default.rustflags.is_empty() {
         for profile in ["dev", "release"] {
-            manifest
-                .profile_mut(profile)
-                .package
-                .insert(package.clone(), default.clone());
+            let profile = manifest.profile_mut(profile);
+            let mut package_default = default.clone();
+            package_default
+                .rustflags
+                .splice(0..0, profile.rustflags.iter().cloned());
+            profile.package.insert(package.clone(), package_default);
         }
     }
     for target in target_profiles {
@@ -874,15 +882,6 @@ fn add_manifest_rustflags(
         profile
             .package
             .insert(package.clone(), package_profile(&target.rustflags));
-    }
-    if manifest
-        .profile
-        .values()
-        .any(cargo_toml::Profile::uses_rustflags)
-    {
-        manifest
-            .cargo_features
-            .push(cargo_toml::CargoFeature::ProfileRustflags);
     }
 }
 

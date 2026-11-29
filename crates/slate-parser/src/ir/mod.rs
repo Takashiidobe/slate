@@ -151,6 +151,7 @@ pub enum ValueKind {
     Assert {
         condition: Option<Box<Value>>,
         message: Option<String>,
+        debug_only: bool,
     },
     OldValue,
     PointerOffset {
@@ -510,8 +511,16 @@ impl Value {
                 ordering.order.display_mode(compact),
                 atomic::SyncScopeAttribute(&ordering.scope, compact)
             ),
-            ValueKind::Assert { condition, message } => {
-                f.write_str("assert(")?;
+            ValueKind::Assert {
+                condition,
+                message,
+                debug_only,
+            } => {
+                f.write_str(if *debug_only {
+                    "debug_assert("
+                } else {
+                    "assert("
+                })?;
                 match condition {
                     Some(condition) => write!(
                         f,

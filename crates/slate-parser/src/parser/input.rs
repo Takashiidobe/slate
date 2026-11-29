@@ -1,3 +1,4 @@
+use super::discarded::DiscardedRegions;
 use super::undo::UndoLog;
 use crate::ast::{Comment, CommentAttach, CommentGroup, NodeId, Span, SpanRangeIndex, TypeName};
 use crate::lexer::Token;
@@ -17,6 +18,8 @@ pub(super) type Annotations = BTreeMap<usize, Vec<Span<Annotation>>>;
 #[derive(Default)]
 pub(super) struct ParserInput {
     pub tokens: Vec<Span<Token>>,
+    pub(super) code_end: usize,
+    pub(super) discarded: DiscardedRegions,
     pub(super) annotations: RefCell<Annotations>,
     annotation_undo: RefCell<UndoLog<(usize, Vec<Span<Annotation>>)>>,
     span_ranges: SpanRangeIndex,
@@ -157,7 +160,7 @@ impl ParserInput {
         self.position(tokens, 0).is_some()
     }
 
-    fn position(&self, tokens: &[Span<Token>], index: usize) -> Option<usize> {
+    pub(super) fn position(&self, tokens: &[Span<Token>], index: usize) -> Option<usize> {
         // macro-expanded tokens can share node ids, so locate the borrowed buffer instead.
         let address = tokens.as_ptr() as usize;
         let base = self.tokens.as_ptr() as usize;
@@ -275,6 +278,10 @@ impl ParserInput {
                 .extend(entries);
         }
         self.tokens = tokens;
+        self.reindex();
+    }
+
+    pub(super) fn reindex(&mut self) {
         self.span_ranges = SpanRangeIndex::new(&self.tokens);
     }
 

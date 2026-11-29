@@ -497,50 +497,51 @@ void project(int n) { assert(n); }
 // NDEBUG-NEXT:         storage d64 [size=8, align=8];
 // NDEBUG-NEXT:         storage d128 [size=16, align=16];
 // NDEBUG-NEXT:     }
+// NDEBUG-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
+// NDEBUG-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
+// NDEBUG-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
 // NDEBUG-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // NDEBUG-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_text:[0-9]+]] text: ptr<const i8>, %[[VALUE_d:[0-9]+]] d: f64) -> void [linkage=external] [fallthrough=ret_void] {
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
+// NDEBUG-NEXT:         debug_assert(ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0)));
+// NDEBUG-NEXT:         debug_assert(ne<ptr<const i8>>(read<ptr<const i8>>(%[[VALUE_text]]), null<ptr<const i8>>));
+// NDEBUG-NEXT:         debug_assert(ne<f64>(read<f64>(%[[VALUE_d]]), const<f64>(0.0)));
+// NDEBUG-NEXT:         debug_assert(logical_and<bool>(ne<i32>(call<i32>(%[[VALUE_next]]), const<i32>(0)), ne<i32>(call<i32>(%[[VALUE_next]]), const<i32>(0))));
 // NDEBUG-NEXT:     }
 // NDEBUG-NEXT:     fn %[[VALUE_messages:[0-9]+]] @messages(%[[VALUE_n_2:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
+// NDEBUG-NEXT:         debug_assert(ne<i32>(read<i32>(%[[VALUE_n_2]]), const<i32>(0)), "message {n}");
+// NDEBUG-NEXT:         debug_assert(ne<i32>(read<i32>(%[[VALUE_n_2]]), const<i32>(0)), "first");
+// NDEBUG-NEXT:         debug_assert(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_n_2]]), const<i32>(0)), ne<ptr<i32>>(array_decay<ptr<i32>, length=Some(5)>(%[[VALUE_str]]), null<ptr<i32>>)));
+// NDEBUG-NEXT:         debug_assert(gt<i32>(read<i32>(%[[VALUE_n_2]]), const<i32>(1)), "parenthesized pieces");
 // NDEBUG-NEXT:     }
 // NDEBUG-NEXT:     fn %[[VALUE_never_returns:[0-9]+]] @never_returns(%[[VALUE_n_3:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // NDEBUG-NEXT:         if ne<i32>(read<i32>(%[[VALUE_n_3]]), const<i32>(0))
-// NDEBUG-NEXT:             const<i32>(0);
+// NDEBUG-NEXT:             debug_assert(false, "not a kind");
 // NDEBUG-NEXT:         if gt<i32>(read<i32>(%[[VALUE_n_3]]), const<i32>(1))
-// NDEBUG-NEXT:             const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
+// NDEBUG-NEXT:             debug_assert(false, "unknown kind");
+// NDEBUG-NEXT:         debug_assert(false, "assertion failed: 0");
 // NDEBUG-NEXT:     }
 // NDEBUG-NEXT:     fn %[[VALUE_operands:[0-9]+]] @operands(%[[VALUE_n_4:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // NDEBUG-NEXT:         if ne<i32>(read<i32>(%[[VALUE_n_4]]), const<i32>(0))
-// NDEBUG-NEXT:             const<i32>(0);
+// NDEBUG-NEXT:             debug_assert(gt<i32>(read<i32>(%[[VALUE_n_4]]), const<i32>(1)));
 // NDEBUG-NEXT:         else
 // NDEBUG-NEXT:             const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
+// NDEBUG-NEXT:         debug_assert(ne<i32>(read<i32>(%[[VALUE_n_4]]), const<i32>(0)));
 // NDEBUG-NEXT:         for %[[VALUE0:[0-9]+]]
 // NDEBUG-NEXT:             init:
 // NDEBUG-NEXT:             condition: ne<i32>(read<i32>(%[[VALUE_n_4]]), const<i32>(0))
 // NDEBUG-NEXT:             increment: {
-// NDEBUG-NEXT:                 const<i32>(0);
+// NDEBUG-NEXT:                 debug_assert(ne<i32>(read<i32>(%[[VALUE_n_4]]), const<i32>(0)));
 // NDEBUG-NEXT:                 yield void;
 // NDEBUG-NEXT:             }
 // NDEBUG-NEXT:             body:
 // NDEBUG-NEXT:                 update<i32, result=new>(%[[VALUE_n_4]], sub<i32>(old<i32>, const<i32>(1)));
 // NDEBUG-NEXT:     }
 // NDEBUG-NEXT:     fn %[[VALUE_macros:[0-9]+]] @macros(%[[VALUE_n_5:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
-// NDEBUG-NEXT:         const<i32>(0);
+// NDEBUG-NEXT:         debug_assert(gt<i32>(read<i32>(%[[VALUE_n_5]]), const<i32>(0)));
+// NDEBUG-NEXT:         debug_assert(gt<i32>(read<i32>(%[[VALUE_n_5]]), const<i32>(1)));
+// NDEBUG-NEXT:         debug_assert(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_n_5]]), const<i32>(0)), ne<ptr<i8>>(array_decay<ptr<i8>, length=Some(10)>(%[[VALUE_str_2]]), null<ptr<i8>>)));
+// NDEBUG-NEXT:         debug_assert(ne<i32>(const<i32>(0), const<i32>(0)));
+// NDEBUG-NEXT:         debug_assert(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_n_5]]), const<i32>(0)), ne<ptr<i8>>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_3]]), null<ptr<i8>>)));
 // NDEBUG-NEXT:     }
 // NDEBUG-NEXT:     fn %[[VALUE_project:[0-9]+]] @project(%[[VALUE_n_6:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // NDEBUG-NEXT:         if ne<i32>(read<i32>(%[[VALUE_n_6]]), const<i32>(0))

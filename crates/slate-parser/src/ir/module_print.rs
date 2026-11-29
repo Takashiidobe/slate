@@ -735,8 +735,16 @@ impl Printer<'_> {
                     ordering.order.display_mode(self.compact),
                     super::atomic::SyncScopeAttribute(&ordering.scope, self.compact)
                 )?,
-                Statement::Assert { condition, message } => {
-                    f.write_str("assert(")?;
+                Statement::Assert {
+                    condition,
+                    message,
+                    debug_only,
+                } => {
+                    f.write_str(if *debug_only {
+                        "debug_assert("
+                    } else {
+                        "assert("
+                    })?;
                     match condition {
                         Some(condition) => write!(
                             f,

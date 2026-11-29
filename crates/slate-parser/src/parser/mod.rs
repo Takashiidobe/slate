@@ -3,6 +3,7 @@ mod attributes;
 mod context;
 mod decl;
 mod declarator;
+mod discarded;
 mod input;
 mod macro_nodes;
 mod ms_asm;
@@ -18,8 +19,8 @@ use crate::error::{FrontendError, ParseError};
 use crate::files::{Files, SearchPaths, decode_source_bytes, display_path};
 use crate::lexer::Token;
 use crate::pp::{
-    DirectiveDiagnostic, MacroEntry, MacroOption, PPNode, PPNodeKind, PreprocessTrace,
-    Preprocessor, PreprocessorInputs,
+    DirectiveDiagnostic, DiscardedCondition, MacroEntry, MacroOption, PPNode, PPNodeKind,
+    PreprocessTrace, Preprocessor, PreprocessorInputs,
 };
 use crate::standard_features::StandardFeatures;
 pub(crate) use context::ParseContext;
@@ -128,6 +129,7 @@ pub struct Parser {
     tags: Rc<RefCell<Vec<Span<TagDefinition>>>>,
     line_starts: HashMap<FileId, Vec<usize>>,
     nesting: Cell<u32>,
+    discarded_asserts: RefCell<HashMap<NodeId, DiscardedAssert>>,
 }
 
 #[derive(Clone, Copy)]
@@ -275,6 +277,7 @@ pub struct Preprocessed {
     files: Files,
     root_file: FileId,
     macros: MacroInvocations,
+    discarded: Vec<DiscardedCondition>,
 }
 
 impl Preprocessed {
@@ -380,6 +383,7 @@ impl Parser {
             tags: Rc::default(),
             line_starts: HashMap::new(),
             nesting: Cell::new(0),
+            discarded_asserts: RefCell::default(),
         }
     }
 
@@ -466,7 +470,8 @@ impl Parser {
             ))
         })?;
         let macros = pp.take_macro_invocations();
-        self.parse_input(ParserInput::new(nodes), root_file, macros)
+        let discarded = pp.take_discarded_conditions();
+        self.parse_input(ParserInput::new(nodes), root_file, macros, discarded)
             .map_err(FrontendError::Parse)
     }
 
@@ -551,12 +556,14 @@ impl Parser {
         })?;
         let trace = pp.take_trace();
         let macros = pp.take_macro_invocations();
+        let discarded = pp.take_discarded_conditions();
         Ok((
             Preprocessed {
                 nodes,
                 files: pp.files,
                 root_file,
                 macros,
+                discarded,
             },
             trace,
         ))
@@ -571,8 +578,9 @@ impl Parser {
             files,
             root_file,
             macros,
+            discarded,
         } = preprocessed;
-        self.parse_input(ParserInput::new(nodes), root_file, macros)
+        self.parse_input(ParserInput::new(nodes), root_file, macros, discarded)
             .map(|ast| (ast, files))
             .map_err(FrontendError::Parse)
     }
@@ -581,6 +589,7 @@ impl Parser {
         let mut hasher = DefaultHasher::new();
         preprocessed.nodes.hash(&mut hasher);
         preprocessed.macros.hash(&mut hasher);
+        preprocessed.discarded.hash(&mut hasher);
         preprocessed
             .files
             .paths()

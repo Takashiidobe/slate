@@ -127,6 +127,7 @@ pub struct TypeResolver {
     pub(super) unsupported_declarations: HashMap<crate::ast::NodeId, ResolveError>,
     pub(super) external_overloads: HashSet<BindingId>,
     pub(super) overload_errors: HashMap<crate::ast::NodeId, ResolveError>,
+    pub(super) checked_discarded_asserts: HashSet<crate::ast::NodeId>,
 }
 
 impl TypeResolver {
@@ -267,6 +268,7 @@ impl TypeResolver {
             unsupported_declarations: HashMap::new(),
             external_overloads: HashSet::new(),
             overload_errors: HashMap::new(),
+            checked_discarded_asserts: HashSet::new(),
         }
     }
 

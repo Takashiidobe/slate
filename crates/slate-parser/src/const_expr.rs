@@ -1691,7 +1691,12 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_cast(&mut self) -> Result<Expr, ConstExprError> {
-        self.nested(Self::cast_expression)
+        let start = self.position;
+        let expression = self.nested(Self::cast_expression)?;
+        if let Some(parser) = self.context.parser() {
+            parser.parse_discarded_condition(&expression, self.tokens, start, self.position);
+        }
+        Ok(expression)
     }
 
     fn cast_expression(&mut self) -> Result<Expr, ConstExprError> {

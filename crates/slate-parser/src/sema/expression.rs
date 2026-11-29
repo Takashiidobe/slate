@@ -2876,6 +2876,9 @@ impl Lowerer {
         if let Some(assert) = self.library_asserts.at(e.id) {
             return self.library_assert(e, &assert);
         }
+        if let Some(assert) = self.library_asserts.discarded_at(e.id) {
+            return Ok(self.discarded_assert(e, assert.as_deref()));
+        }
         if let ExprKind::Call { callee, arguments } = &e.value {
             if self.in_constant_initializer
                 && let ExprKind::Identifier(name) = &callee.value

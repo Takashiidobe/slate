@@ -336,7 +336,11 @@ fn support_crate_path(name: &str, project: &Path) -> Result<PathBuf, String> {
     Ok(dest)
 }
 
-fn generated_crate_manifest(name: &str, project: &Path) -> Result<String, String> {
+fn generated_crate_manifest(
+    name: &str,
+    project: &Path,
+    debug_assertions: bool,
+) -> Result<String, String> {
     support_crate_path("num-traits", project)?;
     support_crate_path("libc", project)?;
     support_crate_path("mach2", project)?;
@@ -361,10 +365,16 @@ fn generated_crate_manifest(name: &str, project: &Path) -> Result<String, String
     manifest
         .build_dependencies
         .insert("cc".to_string(), cargo_toml::Dependency::version("1"));
+    if debug_assertions {
+        manifest
+            .cargo_features
+            .push(cargo_toml::CargoFeature::ProfileRustflags);
+        manifest.profile_mut("dev").rustflags = vec!["-Zub-checks=no".to_string()];
+    }
     let dev = manifest.profile_mut("dev");
     dev.debug = Some(false);
     dev.overflow_checks = Some(false);
-    dev.debug_assertions = Some(false);
+    dev.debug_assertions = Some(debug_assertions);
     dev.panic = Some(cargo_toml::Panic::Unwind);
     dev.codegen_units = Some(256);
     cargo_toml::render_manifest(&manifest)
@@ -856,6 +866,7 @@ pub struct RunConfig {
     pub extra_files_dir: PathBuf,
     pub filecheck_target: Option<String>,
     pub assert_failures: Vec<AssertFailure>,
+    pub debug_assert_failures: Vec<AssertFailure>,
 }
 
 #[derive(Clone)]
@@ -879,6 +890,7 @@ impl Default for RunConfig {
             extra_files_dir: PathBuf::from("src/functional"),
             filecheck_target: None,
             assert_failures: Vec::new(),
+            debug_assert_failures: Vec::new(),
         }
     }
 }
@@ -928,6 +940,28 @@ pub fn compare_batch_with_jobs_for_target(
         .collect();
 
     let batch_bins = build_batch(&rust_cases, &project, &bin_dir, jobs, cross);
+    let debug_cases: Vec<RustCase> = cases
+        .iter()
+        .filter(|case| !case.config.debug_assert_failures.is_empty())
+        .map(|case| RustCase {
+            name: case.name.clone(),
+            rs_src: case.rs_src.clone(),
+        })
+        .collect();
+    let debug_bins = (!debug_cases.is_empty()).then(|| {
+        let project = work_dir.join("batch_cargo_debug_assertions");
+        let bin_dir = project.join("src/bin");
+        let target_dir = test_target_dir_for_project(&project);
+        build_batch_with(
+            &debug_cases,
+            &project,
+            &bin_dir,
+            jobs,
+            cross,
+            &target_dir,
+            true,
+        )
+    });
 
     parallel_map_with_jobs(cases, jobs, |case| {
         let runtime_ok = runtime_ok_marker(&case.rs_src);
@@ -946,16 +980,21 @@ pub fn compare_batch_with_jobs_for_target(
                 "{bn}_c{}",
                 if msvc_arch.is_some() { ".exe" } else { "" }
             ));
-            if let Some(arch) = msvc_arch {
-                compile_c_msvc(&case.c_src, &c_bin, &case.config.c_args, arch)?;
-            } else if !self_check {
-                compile_c_with_args_for_target(
-                    &case.c_src,
-                    &c_bin,
-                    &case.config.c_args,
-                    case.config.cc.as_deref(),
-                    cross,
-                )?;
+            let compile_c = |c_bin: &Path, c_args: &[String]| {
+                if let Some(arch) = msvc_arch {
+                    compile_c_msvc(&case.c_src, c_bin, c_args, arch)
+                } else {
+                    compile_c_with_args_for_target(
+                        &case.c_src,
+                        c_bin,
+                        c_args,
+                        case.config.cc.as_deref(),
+                        cross,
+                    )
+                }
+            };
+            if !self_check {
+                compile_c(&c_bin, &case.config.c_args)?;
             }
             let run_dir = work_dir.join("runs").join(&bn);
             if run_dir.exists() {
@@ -982,12 +1021,18 @@ pub fn compare_batch_with_jobs_for_target(
                 std::fs::copy(extra, dest_dir.join(name))
                     .map_err(|e| format!("stage {}: {e}", extra.display()))?;
             }
-            let run_c = |config: &RunConfig| {
+            let run_c = |c_bin: &Path, config: &RunConfig| {
                 if msvc_arch.is_some() {
-                    run_with_emulator(&c_bin, config, &run_dir, Some(("wine", &[])))
+                    run_with_emulator(c_bin, config, &run_dir, Some(("wine", &[])))
                 } else {
-                    run_with_config_for_target(&c_bin, config, &run_dir, cross)
+                    run_with_config_for_target(c_bin, config, &run_dir, cross)
                 }
+            };
+            let run_rs =
+                |config: &RunConfig| run_with_config_for_target(&rs_bin, config, &run_dir, cross);
+            let with_argument = |failure: &AssertFailure| RunConfig {
+                args: vec![failure.arg.clone()],
+                ..case.config.clone()
             };
             let expected = if self_check {
                 Run {
@@ -997,25 +1042,75 @@ pub fn compare_batch_with_jobs_for_target(
                     signal: None,
                 }
             } else {
-                run_c(&case.config)?
+                run_c(&c_bin, &case.config)?
             };
             compare_runs(
                 &expected,
-                &run_with_config_for_target(&rs_bin, &case.config, &run_dir, cross)?,
+                &run_rs(&case.config)?,
                 case.config.compare_stderr,
             )?;
             for failure in case.config.assert_failures.iter().filter(|_| !self_check) {
-                let config = RunConfig {
-                    args: vec![failure.arg.clone()],
-                    ..case.config.clone()
-                };
+                let config = with_argument(failure);
                 compare_assert_failure(
-                    &run_c(&config)?,
-                    &run_with_config_for_target(&rs_bin, &config, &run_dir, cross)?,
+                    &run_c(&c_bin, &config)?,
+                    &run_rs(&config)?,
                     failure,
                     case.config.msvc,
                 )
                 .map_err(|error| format!("with argument {:?}: {error}", failure.arg))?;
+            }
+            if let Some(debug_bins) = &debug_bins
+                && !case.config.debug_assert_failures.is_empty()
+                && !self_check
+            {
+                for failure in &case.config.debug_assert_failures {
+                    let config = with_argument(failure);
+                    let c = run_c(&c_bin, &config)?;
+                    if c.exit != Some(0) {
+                        return Err(format!(
+                            "C built with NDEBUG and argument {:?}: exit={:?} signal={:?}",
+                            failure.arg, c.exit, c.signal
+                        ));
+                    }
+                    compare_runs(&c, &run_rs(&config)?, case.config.compare_stderr).map_err(
+                        |error| format!("NDEBUG with argument {:?}: {error}", failure.arg),
+                    )?;
+                }
+                let c_args = without_ndebug(&case.config.c_args)?;
+                let debug_c = c_bin.with_file_name(format!(
+                    "{bn}_debug_c{}",
+                    if msvc_arch.is_some() { ".exe" } else { "" }
+                ));
+                compile_c(&debug_c, &c_args)?;
+                let debug_rs = debug_bins
+                    .as_ref()
+                    .map_err(|error| format!("debug assertions build failed:\n{error}"))?
+                    .executable(&bn)
+                    .map_err(|error| format!("debug assertions build failed:\n{error}"))?;
+                let run_debug_rs = |config: &RunConfig| {
+                    run_with_config_for_target(&debug_rs, config, &run_dir, cross)
+                };
+                compare_runs(
+                    &run_c(&debug_c, &case.config)?,
+                    &run_debug_rs(&case.config)?,
+                    case.config.compare_stderr,
+                )
+                .map_err(|error| format!("with debug assertions: {error}"))?;
+                for failure in &case.config.debug_assert_failures {
+                    let config = with_argument(failure);
+                    compare_assert_failure(
+                        &run_c(&debug_c, &config)?,
+                        &run_debug_rs(&config)?,
+                        failure,
+                        case.config.msvc,
+                    )
+                    .map_err(|error| {
+                        format!(
+                            "with debug assertions and argument {:?}: {error}",
+                            failure.arg
+                        )
+                    })?;
+                }
             }
             std::fs::write(&runtime_ok, b"")
                 .map_err(|e| format!("write {}: {e}", runtime_ok.display()))?;
@@ -1047,10 +1142,22 @@ pub fn build_batch_in(
     cross: Option<&CrossTarget>,
     target_dir: &Path,
 ) -> Result<BatchBuild, String> {
+    build_batch_with(cases, project, bin_dir, jobs, cross, target_dir, false)
+}
+
+fn build_batch_with(
+    cases: &[RustCase],
+    project: &Path,
+    bin_dir: &Path,
+    jobs: usize,
+    cross: Option<&CrossTarget>,
+    target_dir: &Path,
+    debug_assertions: bool,
+) -> Result<BatchBuild, String> {
     std::fs::create_dir_all(bin_dir).map_err(|e| format!("create {}: {e}", bin_dir.display()))?;
     write_if_changed(
         project.join("Cargo.toml"),
-        generated_crate_manifest("slate_batch", project)?.as_bytes(),
+        generated_crate_manifest("slate_batch", project, debug_assertions)?.as_bytes(),
     )
     .map_err(|e| format!("write Cargo.toml: {e}"))?;
 
@@ -1285,7 +1392,7 @@ pub fn build_multi_bin_batch(cases: &[MultiBinCase], project: &Path) -> Result<B
     std::fs::create_dir_all(&bin_dir).map_err(|e| format!("create {}: {e}", bin_dir.display()))?;
     write_if_changed(
         project.join("Cargo.toml"),
-        generated_crate_manifest("slate_multi_batch", project)?.as_bytes(),
+        generated_crate_manifest("slate_multi_batch", project, false)?.as_bytes(),
     )
     .map_err(|e| format!("write Cargo.toml: {e}"))?;
 
@@ -1387,15 +1494,36 @@ fn compare_assert_failure(
     compare_stdout(c, r)
 }
 
+fn without_ndebug(c_args: &[String]) -> Result<Vec<String>, String> {
+    let kept: Vec<String> = c_args
+        .iter()
+        .filter(|arg| !matches!(arg.as_str(), "-DNDEBUG" | "/DNDEBUG"))
+        .cloned()
+        .collect();
+    if kept.len() == c_args.len() {
+        return Err("SLATE-DEBUG-ASSERT-FAILS needs -DNDEBUG in dg-options".to_string());
+    }
+    Ok(kept)
+}
+
 pub fn fixture_assert_failures(path: &Path) -> Vec<AssertFailure> {
+    assert_failures(path, "SLATE-ASSERT-FAILS")
+}
+
+pub fn fixture_debug_assert_failures(path: &Path) -> Vec<AssertFailure> {
+    assert_failures(path, "SLATE-DEBUG-ASSERT-FAILS")
+}
+
+fn assert_failures(path: &Path, directive: &str) -> Vec<AssertFailure> {
+    let prefix = format!("// {directive}: ");
     std::fs::read_to_string(path)
         .unwrap_or_default()
         .lines()
-        .filter_map(|line| line.strip_prefix("// SLATE-ASSERT-FAILS: "))
+        .filter_map(|line| line.strip_prefix(&prefix))
         .map(|failure| {
             let (arg, panic_message) = failure
                 .split_once(": ")
-                .expect("SLATE-ASSERT-FAILS takes `<argument>: <panic message>`");
+                .unwrap_or_else(|| panic!("{directive} takes `<argument>: <panic message>`"));
             AssertFailure {
                 arg: arg.to_string(),
                 panic_message: panic_message.to_string(),

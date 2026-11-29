@@ -26,10 +26,10 @@ them is the default; inlining one is a fallback, never a transform's goal.
   template. `truth_canonicalize` is the
   reference: `if (!IS_EMPTY(q))` stays `!IS_EMPTY!(q)`.
 - **Required transforms record why.** A pass lowering needs for correctness
-  (`structure_goto`, `labeled_blocks`, `do_while_zero`) that must change a
+  (`debug_asserts`, `structure_goto`, `labeled_blocks`, `do_while_zero`) that must change a
   region records a `Module::macro_rejections` reason for the expansion, as
-  `effects_statements::normalize` does with `hoist_split_region`. Today none
-  has to: `structure_goto` never enters a region, and `do_while_zero`,
+  `effects_statements::normalize` does with `hoist_split_region`. Only
+  `debug_asserts` does today: `structure_goto` never enters a region, and `do_while_zero`,
   `block_flatten` and `labeled_blocks` rewrite inside one body without moving
   a node across its boundary (below).
 - **Node identity.** A rebuild of the same node keeps its `NodeId`
@@ -76,6 +76,7 @@ expansion.
 
 | Pass | Slot | Root/body | Hole | Outside | Complies |
 | --- | --- | --- | --- | --- | --- |
+| debug-asserts | before keep | removes an effectful `NDEBUG` assert; an expansion that loses a wrapped node or whose body becomes empty is rejected (`effectful_debug_assert`) | same | removes | yes |
 | structure-goto | after strip | not entered (`children` skips `MacroExpansion`); a goto in a macro makes keep reject it (`control_transfer`) | not entered | restructures; moves regions whole | yes |
 | truth-canonicalize | after strip | blocked (expansion depth) | blocked (hole depth) | rewrites; keeps a protected macro value and negates around it | yes |
 | inline-temps | before keep, after strip | inlines a temp whose definition and use are in the same body (`expansion_body`, `TemplateBlocks`); a temp read in a nested region or hole is not inlined (`nested_depth`) | moved whole, never entered | inlines | yes |

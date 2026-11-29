@@ -6,6 +6,7 @@
   - [Dead code](#dead-code)
 - [Transform stage](#transform-stage)
   - [Pass scopes](#pass-scopes)
+  - [Debug asserts](#debug-asserts)
   - [Const-fold](#const-fold)
   - [Truth canonicalization](#truth-canonicalization)
   - [Truth locals](#truth-locals)
@@ -107,8 +108,8 @@ Generated Rust stays close to 1:1 with the C (`slate-8ge7.24.25`):
   can't know yet. `dead_store::eliminate` is limited to synthetic `let`s.
 
 `(void)0` has no marker in the IR and prints as `0i32;`. C `assert` is handled
-separately: `slate-gbgp.19` (`assert!`) and `slate-gbgp.20` (`debug_assert!`
-under `NDEBUG`).
+separately: it becomes `assert!`, or `debug_assert!` under `NDEBUG`
+([library asserts](ir/control-flow.md#library-asserts)).
 
 Fixtures: `fixtures/dead_code_preserved.c` and
 `fixtures.transforms/dead-temporaries/discard.c`.
@@ -180,6 +181,28 @@ names the passes, the C is the input, and the generated block checks every
 function body with `CHECK-LABEL`. Test: `transform_filecheck` in the `slate`
 profile; regenerate with `crates/slate/tools/update_filecheck.py`, which turns
 binding and type numbers into FileCheck variables.
+
+### Debug asserts
+
+`debug-asserts` (`transform/debug_asserts.rs`, `slate-gbgp.20`) runs first in
+`Slot::BeforeMacroKeep` and removes each `NDEBUG` assert whose condition may
+have an effect. The C build never evaluates that condition. It uses the `decls`
+hook because it reads callee bodies, which `PassContext` does not have.
+
+- A condition has an effect if it has a volatile or atomic access, an indirect
+  call, an intrinsic, or a call to a function not shown to be effect-free.
+- A function is effect-free if it is marked `[memory=none]` or `[memory=read]`,
+  or if its body in this unit (`program::has_known_body`) writes only its own
+  automatic locals, has none of the above, and has no asm, fence, enabled assert,
+  inner function, OpenMP or SEH. Every function it calls must be effect-free
+  too. Recursion is allowed. A `noreturn` function never qualifies.
+- Bodies in other units are not read, so a call to one is an effect.
+- An expansion that loses a wrapped node, or whose body becomes empty, gets the
+  `effectful_debug_assert` rejection.
+- An effect-free condition can still fail or read invalid memory in a debug
+  build.
+
+Fixture: `fixtures.transforms/debug-asserts/effects.c`.
 
 ### Const-fold
 
@@ -905,6 +928,8 @@ benchmark showed no analysis that SSA would make asymptotically cheaper.
 - `decl-init` also folds an adjacent uninitialized scalar or pointer
   declaration and two branches ending in a single write into a conditional initializer.
   The condition and the branch prefixes must leave the binding untouched.
+  Asserts that don't use the binding may come between the declaration and its
+  first write or the `if`, and asserts and comments may be in branch prefixes.
   Branch prefixes stay inside their arm's statement expression. The pointer
   analysis looks inside statement expressions, so `lower_borrow` and
   `lower_optional` must too: borrowing the raw result instead turns a null

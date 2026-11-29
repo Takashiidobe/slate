@@ -2271,6 +2271,13 @@ pub struct TranslationUnit {
     pub tags: Vec<Span<TagDefinition>>,
     pub macros: MacroInvocations,
     pub macro_type_arguments: Vec<MacroTypeArgument>,
+    pub discarded_asserts: foldhash::HashMap<NodeId, DiscardedAssert>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DiscardedAssert {
+    pub expansion: MacroExpansionId,
+    pub condition: Option<Expr>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
