@@ -25,17 +25,13 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn add_via_x(a: f64, b: f64) -> f64 {
 // CHECK-NEXT:     let mut result: f64 = 0 as f64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "addsd {1}, {0}",
-// CHECK-NEXT:                 inlateout(xmm_reg) a.to_bits() => [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) b.to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "addsd {1}, {0}",
+// CHECK-NEXT:             inlateout(xmm_reg) a => result,
+// CHECK-NEXT:             in(xmm_reg) b,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}

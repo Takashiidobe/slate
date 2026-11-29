@@ -29,51 +29,39 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn lit() -> f64 {
 // CHECK-NEXT:     let mut r: f64 = 0 as f64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "movapd {1}, {0}\n\taddsd {2}, {0}",
-// CHECK-NEXT:                 out(xmm_reg) [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) 1.5f64.to_bits(),
-// CHECK-NEXT:                 in(xmm_reg) (-2.0f64).to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         r = f64::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "movapd {1}, {0}\n\taddsd {2}, {0}",
+// CHECK-NEXT:             out(xmm_reg) r,
+// CHECK-NEXT:             in(xmm_reg) 1.5f64,
+// CHECK-NEXT:             in(xmm_reg) -2.0f64,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     r
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn neg(a: f32) -> f32 {
 // CHECK-NEXT:     let mut r: f32 = 0 as f32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "movaps {1}, {0}",
-// CHECK-NEXT:                 lateout(xmm_reg) [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) (-a).to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         r = f32::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "movaps {1}, {0}",
+// CHECK-NEXT:             lateout(xmm_reg) r,
+// CHECK-NEXT:             in(xmm_reg) -a,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     r
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum(mut a: f32, b: f32) -> f32 {
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "addss {1}, {0}",
-// CHECK-NEXT:                 inlateout(xmm_reg) a.to_bits() => [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) (a + b).to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         a = f32::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "addss {1}, {0}",
+// CHECK-NEXT:             inlateout(xmm_reg) a => a,
+// CHECK-NEXT:             in(xmm_reg) a + b,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     a
 // CHECK-NEXT: }

@@ -94,34 +94,26 @@ int main(void) {
 // CHECK-NEXT: fn pinned_single(value: f32) -> f32 {
 // CHECK-NEXT:     let r#in: f32 = value;
 // CHECK-NEXT:     let mut result: f32 = 0 as f32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "vadd.f32 {0}, s3, s3",
-// CHECK-NEXT:                 lateout(sreg) [[T_0]],
-// CHECK-NEXT:                 in("s3") r#in.to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "vadd.f32 {0}, s3, s3",
+// CHECK-NEXT:             lateout(sreg) result,
+// CHECK-NEXT:             in("s3") r#in,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn double_register(value: f64) -> f64 {
 // CHECK-NEXT:     let mut result: f64 = 0 as f64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "vadd.f64 {0}, {1}, {1}",
-// CHECK-NEXT:                 lateout(dreg_low16) [[T_0]],
-// CHECK-NEXT:                 in(dreg_low16) value.to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "vadd.f64 {0}, {1}, {1}",
+// CHECK-NEXT:             lateout(dreg_low16) result,
+// CHECK-NEXT:             in(dreg_low16) value,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -187,8 +179,8 @@ int main(void) {
 // CHECK-NEXT:             "mov {0}, {1}\n@ {2}\n@ {3}\n@ {4}\n@ {5}",
 // CHECK-NEXT:             lateout(reg) result,
 // CHECK-NEXT:             in(reg) value as u32,
-// CHECK-NEXT:             in(sreg) f.to_bits(),
-// CHECK-NEXT:             in(dreg_low16) d.to_bits(),
+// CHECK-NEXT:             in(sreg) f,
+// CHECK-NEXT:             in(dreg_low16) d,
 // CHECK-NEXT:             in(reg) core::ptr::addr_of!(value),
 // CHECK-NEXT:             const 3i32,
 // CHECK-NEXT:             options(pure, readonly, nostack, preserves_flags),

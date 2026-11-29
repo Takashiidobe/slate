@@ -95,16 +95,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn double_d3(a: f64) -> f64 {
 // CHECK-NEXT:     let mut d: f64 = a;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "fadd d3, d3, d3",
-// CHECK-NEXT:                 inlateout("v3") d.to_bits() => [[T_0]],
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         d = f64::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "fadd d3, d3, d3",
+// CHECK-NEXT:             inlateout("v3") d => d,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     d
 // CHECK-NEXT: }

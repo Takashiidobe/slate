@@ -424,7 +424,15 @@ operands there, bound like a statement asm's; labels are impossible.
   `asm!`.
 - Core support: x86-64 `reg`/`reg_abcd`, integer `const` operands, and register
   clobbers.
-- Vector classes `xmm_reg`/`ymm_reg`/`zmm_reg`/`kreg`: values of up to 4 bytes
+- A scalar `f32`, `f64` or `f128` in a float or vector register (x86 xmm, ymm
+  and zmm, AArch64 `vreg`, Arm `sreg` and `dreg`, or an explicit `v`, `s` or `d`
+  register) is passed as that type, and its output can be written straight to a
+  local. Every type on the operand must lower to the same Rust float type. A
+  tied input of another type, `_Float16`, and floats in general-purpose
+  registers (including register pairs) still go through integer bits
+  (`asm_float_registers.c` on x86_64 and i686, `asm_aarch64_float_registers.c`,
+  `gcc/i686/asm_float128_register.c`, `gcc/x86_64/asm_tied_float_integer.c`).
+- Other values in `xmm_reg`/`ymm_reg`/`zmm_reg`/`kreg`: values of up to 4 bytes
   ride in a `u32` scratch (Rust's xmm classes take no 8/16-bit types), 8-byte
   values in `u64`, and 16/32/64-byte values (GNU vectors, `__m128`) transmute to
   `core::arch::x86_64::__m{128,256,512}i`. `kreg` keeps the exact width.
@@ -437,8 +445,9 @@ operands there, bound like a statement asm's; labels are impossible.
 - Register type bridges use unsigned 16/32/64-bit scratch operands. Bytes widen
   to 32 bits; tied operands use the larger storage width and outputs truncate
   before writeback.
-- Integer/enum and raw pointer inputs cast; floats, nullable function pointers,
-  and small aggregates transmute through their storage-sized integer. `_Bool`
+- Integer/enum and raw pointer inputs cast; floats that are not passed directly
+  use `to_bits`/`from_bits`; nullable function pointers and small aggregates
+  transmute through their storage-sized integer. `_Bool`
   inputs cast to a byte; outputs test the byte against zero, matching Clang's
   asm storage/load behavior.
 - Aggregates of any field shape transmute whole: Slate records spell padding as

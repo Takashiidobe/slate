@@ -28,17 +28,13 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN aarch64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn copy_via_w(value: f32) -> f32 {
 // CHECK-NEXT:     let mut result: f32 = 0 as f32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "fmov {0:s}, {1:s}",
-// CHECK-NEXT:                 lateout(vreg) [[T_0]],
-// CHECK-NEXT:                 in(vreg) value.to_bits(),
-// CHECK-NEXT:                 options(nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "fmov {0:s}, {1:s}",
+// CHECK-NEXT:             lateout(vreg) result,
+// CHECK-NEXT:             in(vreg) value,
+// CHECK-NEXT:             options(nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}

@@ -106,6 +106,10 @@ fn written_object(place: &ir::Place) -> Option<BindingId> {
     }
 }
 
+fn is_register_float(ty: &rust::Type) -> bool {
+    matches!(ty, rust::Type::Prim(Prim::F32 | Prim::F64 | Prim::F128))
+}
+
 fn unsupported_asm(detail: impl Into<String>) -> Failure {
     Construct::Statement {
         kind: "Asm".into(),
@@ -1553,7 +1557,7 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn asm_vector_scratch_type(
-        &self,
+        &mut self,
         operand: &ir::AsmOperand,
         class: ir::AsmRegisterClass,
     ) -> Result<rust::Type> {
@@ -1565,6 +1569,18 @@ impl FunctionLowerer<'_, '_> {
                 .collect(),
             _ => return Err(unsupported_asm("non-value vector register operand")),
         };
+        if class != ir::AsmRegisterClass::KReg
+            && let Some((first, rest)) = types.split_first()
+        {
+            let float = self.lower_type(first)?;
+            let mut same = is_register_float(&float);
+            for ty in rest {
+                same = same && self.lower_type(ty)? == float;
+            }
+            if same {
+                return Ok(float);
+            }
+        }
         let mut widest = None;
         for ty in types {
             let bits = self.asm_bits_type(ty)?;
@@ -1608,7 +1624,7 @@ impl FunctionLowerer<'_, '_> {
         }
     }
 
-    fn asm_scratch_type(&self, operand: &ir::AsmOperand) -> Result<rust::Type> {
+    fn asm_scratch_type(&mut self, operand: &ir::AsmOperand) -> Result<rust::Type> {
         if let Some(ir::AsmOperandClass::Register(
             class @ (ir::AsmRegisterClass::XmmReg
             | ir::AsmRegisterClass::YmmReg
@@ -1670,7 +1686,7 @@ impl FunctionLowerer<'_, '_> {
         }))
     }
 
-    fn asm_rbx_scratch(&self, asm: &ir::InlineAsm) -> Result<Option<rust::Type>> {
+    fn asm_rbx_scratch(&mut self, asm: &ir::InlineAsm) -> Result<Option<rust::Type>> {
         if self.tables.target.family != TargetFamily::X86_64 {
             return Ok(None);
         }
@@ -1702,6 +1718,7 @@ impl FunctionLowerer<'_, '_> {
             || self.tables.statics.contains(&binding)
             || self.tables.support_globals.contains_key(&binding)
             || matches!(reg, rust::AsmReg::Class(class) if !matches!(class.as_str(), "reg" | "reg_abcd")
+                && !is_register_float(scratch)
                 && !(class == "reg_byte" && *scratch == rust::Type::Prim(Prim::U8)))
         {
             return Ok(None);
@@ -1715,6 +1732,7 @@ impl FunctionLowerer<'_, '_> {
             rust::Type::Ptr { .. } | rust::Type::Prim(Prim::Isize | Prim::Usize) => {
                 self.asm_bits_type(&place.ty)?
             }
+            ty if is_register_float(&ty) => ty,
             _ => return Ok(None),
         };
         if bits != *scratch
@@ -1837,6 +1855,9 @@ impl FunctionLowerer<'_, '_> {
     fn asm_encode(&mut self, value: Expr, ty: &ir::Type, scratch: &rust::Type) -> Result<Expr> {
         let bits = self.asm_bits_type(ty)?;
         let source = self.lower_type(ty)?;
+        if source == *scratch && is_register_float(scratch) {
+            return Ok(value);
+        }
         let value = if matches!(source, rust::Type::Prim(Prim::F16 | Prim::F32 | Prim::F64)) {
             Expr::MethodCall {
                 recv: Box::new(value),
@@ -1870,6 +1891,9 @@ impl FunctionLowerer<'_, '_> {
     fn asm_decode(&mut self, value: Expr, scratch: &rust::Type, ty: &ir::Type) -> Result<Expr> {
         let bits = self.asm_bits_type(ty)?;
         let target = self.lower_type(ty)?;
+        if target == *scratch && is_register_float(scratch) {
+            return Ok(value);
+        }
         if let rust::Type::Prim(prim) = target
             && !matches!(
                 prim.resolved(),

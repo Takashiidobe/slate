@@ -164,18 +164,16 @@ int main(void) {
 // CHECK-NEXT: fn double_from_pair(value: f64) -> f64 {
 // CHECK-NEXT:     let mut result: f64 = 0 as f64;
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u64;
-// CHECK-NEXT:         let [[T_1]]: u64 = value.to_bits();
+// CHECK-NEXT:         let [[T_0]]: u64 = value.to_bits();
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "vmov {0}, r0, r1",
-// CHECK-NEXT:                 lateout(dreg_low16) [[T_0]],
-// CHECK-NEXT:                 in("r0") [[T_1]] as u32,
-// CHECK-NEXT:                 in("r1") ([[T_1]] >> 32) as u32,
+// CHECK-NEXT:                 lateout(dreg_low16) result,
+// CHECK-NEXT:                 in("r0") [[T_0]] as u32,
+// CHECK-NEXT:                 in("r1") ([[T_0]] >> 32) as u32,
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }

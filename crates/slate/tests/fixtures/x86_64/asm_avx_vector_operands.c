@@ -68,17 +68,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sqrt_via_x(value: f32) -> f32 {
 // CHECK-NEXT:     let mut result: f32 = 0 as f32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "sqrtss {1}, {0}",
-// CHECK-NEXT:                 lateout(xmm_reg) [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) value.to_bits(),
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "sqrtss {1}, {0}",
+// CHECK-NEXT:             lateout(xmm_reg) result,
+// CHECK-NEXT:             in(xmm_reg) value,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -111,7 +107,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut result: core::simd::Simd<f32, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: core::arch::x86_64::__m256i;
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: core::arch::x86_64::__m256i;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "vaddps {2}, {1}, {0}",

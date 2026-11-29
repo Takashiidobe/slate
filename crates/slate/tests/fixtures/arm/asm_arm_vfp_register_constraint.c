@@ -32,49 +32,37 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN armv7-unknown-linux-gnueabihf
 // CHECK-LABEL: {{^}}fn copy_via_t(value: f32) -> f32 {
 // CHECK-NEXT:     let mut result: f32 = 0 as f32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "vmov.f32 {0}, {1}",
-// CHECK-NEXT:                 lateout(sreg) [[T_0]],
-// CHECK-NEXT:                 in(sreg) value.to_bits(),
-// CHECK-NEXT:                 options(nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "vmov.f32 {0}, {1}",
+// CHECK-NEXT:             lateout(sreg) result,
+// CHECK-NEXT:             in(sreg) value,
+// CHECK-NEXT:             options(nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn copy_via_w(value: f64) -> f64 {
 // CHECK-NEXT:     let mut result: f64 = 0 as f64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "fcpyd {0}, {1}",
-// CHECK-NEXT:                 lateout(dreg_low16) [[T_0]],
-// CHECK-NEXT:                 in(dreg_low16) value.to_bits(),
-// CHECK-NEXT:                 options(nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "fcpyd {0}, {1}",
+// CHECK-NEXT:             lateout(dreg_low16) result,
+// CHECK-NEXT:             in(dreg_low16) value,
+// CHECK-NEXT:             options(nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn copy_via_x(value: f64) -> f64 {
 // CHECK-NEXT:     let mut result: f64 = 0 as f64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "fcpyd {0}, {1}",
-// CHECK-NEXT:                 lateout(dreg_low8) [[T_0]],
-// CHECK-NEXT:                 in(dreg_low8) value.to_bits(),
-// CHECK-NEXT:                 options(nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "fcpyd {0}, {1}",
+// CHECK-NEXT:             lateout(dreg_low8) result,
+// CHECK-NEXT:             in(dreg_low8) value,
+// CHECK-NEXT:             options(nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
