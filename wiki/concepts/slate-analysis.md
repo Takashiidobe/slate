@@ -935,7 +935,7 @@ were dropped: across 3067 fixtures none ever blocked a candidate. Temporaries
 the lowerer itself makes (`__t<n>`) are not covered (`slate-8ge7.24.2`). No
 engine rule folds temporaries afterwards: `inline_temps::late` was deleted
 because it moved a saved read of a static past a call. What it still tidied is
-in `slate-8ge7.24.31`; `unused-extents` covers the VLA sizes.
+in `slate-gbgp.15` to `.17`; `unused-extents` covers the VLA sizes.
 
 ### Unused extents
 
