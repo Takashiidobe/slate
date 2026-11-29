@@ -471,8 +471,11 @@ impl Flow {
             let Some(node) = summary.returned else {
                 continue;
             };
+            let string = summary.nodes[(parameter - base[function]) as usize].byte_elements
+                && self.flags(self.class_of(parameter)) & STRING != 0;
             liftable[function] = immutable(base[function] + node)
                 && immutable(parameter)
+                && !string
                 && incoming[function].iter().all(|&(caller, site)| {
                     let Some(caller_summary) = &summaries[caller] else {
                         return false;

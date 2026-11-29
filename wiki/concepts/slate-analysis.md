@@ -450,6 +450,12 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   part proof also needs the parameter's class to have no `offset`: C lets a
   field pointer reach its enclosing object (`container_of`), which a Rust
   borrow of the field cannot. Union fields borrow inside `unsafe`.
+- A byte pointer with `STRING` is emitted raw or as `&CStr`, never as a
+  reference. A proof that asks whether such a node is borrowed must use its real
+  `byte_elements`, because `capability` ignores `STRING` without it. A string
+  argument keeps a param with `OFFSET` raw, since it has no length for the
+  slice; a return does not borrow from a string param (`slate-8ge7.26.26`).
+  Fixture: `pointer_lift_string_to_slice`.
 - Taking the address of a flexible or zero-length array member escapes the
   struct pointer it was reached through (`escape.flexible_array`), so neither
   it nor the callers' pointers become references: a Rust reference to the

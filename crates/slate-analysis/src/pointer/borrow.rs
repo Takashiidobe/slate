@@ -78,6 +78,10 @@ pub(super) fn unproven(
                 let global = offset + node;
                 let item = &summary.nodes[node as usize];
                 let class = flow.class_of(global);
+                let Some(&parameter) = parameters[callee].get(&index) else {
+                    continue;
+                };
+                let target = flow.class_of(parameter);
                 let lowered_raw = if owned.contains_key(&global) {
                     site.parts.contains(&index)
                 } else {
@@ -86,9 +90,11 @@ pub(super) fn unproven(
                         || matches!(item.kind, NodeKind::Temporary | NodeKind::Return)
                         || (item.kind == NodeKind::Local
                             && class_borrow(flow.flags(class)).is_none_or(|borrow| borrow.mutable))
+                        || (flow.flags(target) & OFFSET != 0
+                            && flow.borrow(global, item.byte_elements).is_none())
                 };
-                if lowered_raw && let Some(&parameter) = parameters[callee].get(&index) {
-                    mark(flow.class_of(parameter), Reason::RawArgument);
+                if lowered_raw {
+                    mark(target, Reason::RawArgument);
                 }
             }
         }
