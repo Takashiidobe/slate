@@ -76,7 +76,8 @@ wine, as a separate batch. wine on an x86_64 host cannot run ARM64 PE binaries,
 so aarch64 is build-only: cl.exe compiles the C, the Rust builds and is
 FileChecked, and nothing runs. `msvc/aarch64/` fixtures check at compile time
 instead (`#error`, and `_Static_assert` with `/std:c11`). Without that toolchain
-or rustup target they translate for the linux triple. Each passes
+or rustup target they translate for the linux triple. armv7 has no MSVC target
+or oracle, so it skips `msvc/`, including in the `.unsupported` tree. Each passes
 `/Zc:preprocessor` in `dg-options`, because cl.exe's default is the traditional
 preprocessor, which slate never emulates. They also check themselves, calling
 `abort()` on a mismatch: when wine or msvc-wine is missing, the Rust must exit 0

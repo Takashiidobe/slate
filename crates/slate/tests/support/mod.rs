@@ -203,10 +203,14 @@ impl CrossTarget {
         }
     }
 
+    pub fn has_msvc_target(arch: &str) -> bool {
+        matches!(arch, "x86_64" | "i686" | "aarch64")
+    }
+
     pub fn windows_msvc(arch: &str) -> Option<Self> {
         static AVAILABLE: std::sync::Mutex<BTreeMap<String, bool>> =
             std::sync::Mutex::new(BTreeMap::new());
-        if !matches!(arch, "x86_64" | "i686" | "aarch64") {
+        if !Self::has_msvc_target(arch) {
             return None;
         }
         let root = msvc_wine_root()?;

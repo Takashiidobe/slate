@@ -94,8 +94,11 @@ fn selected_flavor() -> Option<Flavor> {
 fn target_fixtures(root: &Path, triple: &str) -> Vec<Fixture> {
     let selected = std::env::var("SLATE_DIFF_FIXTURE").ok();
     let flavor = selected_flavor();
-    let runs = |candidate: Flavor| flavor.is_none_or(|flavor| flavor == candidate);
     let arch = support::CrossTarget::fixture_arch(triple);
+    let runs = |candidate: Flavor| {
+        flavor.is_none_or(|flavor| flavor == candidate)
+            && (candidate != Flavor::Msvc || support::CrossTarget::has_msvc_target(arch))
+    };
     let mut fixtures = Vec::new();
     if runs(Flavor::Clang) {
         collect_fixtures(root, Path::new(""), &selected, &mut fixtures);
