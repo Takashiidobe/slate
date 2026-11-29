@@ -44,6 +44,7 @@ pub(super) fn part_address(value: &Value) -> bool {
                 PlaceKind::Field { .. } | PlaceKind::ComplexPart { .. }
             ) || array_element(value).is_some()
         }
+        ValueKind::ArrayDecay { place, .. } => matches!(place.kind, PlaceKind::Field { .. }),
         ValueKind::PointerOffset { .. } => array_element(value).is_some(),
         ValueKind::Conditional {
             then_value,
@@ -52,7 +53,7 @@ pub(super) fn part_address(value: &Value) -> bool {
         } => part_address(then_value) || part_address(else_value),
         #[expect(
             slate::sensitive_wildcard,
-            reason = "only addresses of fields, complex parts and array elements are borrows of a part of their object"
+            reason = "only fields, complex parts and array elements are borrows of a part of their object"
         )]
         _ => false,
     }

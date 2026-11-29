@@ -437,10 +437,16 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
 - `&x.a.b` and `&__real__ x` prove a borrow like `&x` when every field on the
   path is a non-bit-field member that the IR layout does not mark
   `underaligned` ([ir/types](ir/types.md#records)); the leak check
-  uses the root object `x`; the alias check compares byte ranges (below). A `char` in a packed
-  record lifts; an `int` under `packed` or `#pragma pack(2)` stays raw. An
-  in-bounds constant element of an automatic array (`&a[1]`, `a + 1`) is also
-  a part proof, unless a length parameter already covers the argument. A
+  uses the root object `x`; the alias check compares byte ranges (below). A
+  `char` in a packed record lifts; an `int` under `packed` or
+  `#pragma pack(2)` stays raw. An in-bounds constant element of an automatic
+  array (`&a[1]`, `a + 1`) is also a part proof, unless a length parameter
+  already covers the argument. So is the decay of a non-empty array field
+  (`x.buf`), which borrows element 0. The path may also start at a tracked
+  pointer (`&p->f`, `p->buf`, `slate-8ge7.26.15`): `p` is an ordinary argument
+  source, so `raw_argument` and the argument edges keep the parameter raw
+  unless `p` lifts. A `Vec`-owned `p` is refused, because two borrows through
+  `IndexMut` conflict. Fixture: `pointer_lift_part_args`. A
   part proof also needs the parameter's class to have no `offset`: C lets a
   field pointer reach its enclosing object (`container_of`), which a Rust
   borrow of the field cannot. Union fields borrow inside `unsafe`.
@@ -454,6 +460,11 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   constant object proves a length only for a parameter that is never written
   through: `&mut [T]` to read-only data is invalid even if no write runs
   (`slate-8ge7.26.20`).
+- Decay of a const array proves a borrow of the whole array, slices included,
+  for a parameter that is never written through (`CallSite::read_only`). The
+  array must be a defined, static, non-volatile const object with internal or
+  external linkage; string literals are left to `c_string`. A mutable global
+  never proves one, because the callee can reach it by name.
 - `raw` is per binding and flows forward along copies: a binding assigned a
   moved pointer (`p + 1`, `&p->f`), an opaque value (call to an unresolved
   function, a load from memory), or a non-candidate parameter cannot be a

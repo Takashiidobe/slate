@@ -194,6 +194,31 @@ impl Walker<'_, '_> {
         Some((read_binding(peel_conversions(count))?, element.clone()))
     }
 
+    fn read_only_array(&self, value: &Value) -> bool {
+        matches!(
+            &value.node.value,
+            ValueKind::ArrayDecay {
+                place: Place {
+                    kind: PlaceKind::Binding(array),
+                    ..
+                },
+                length: Some(1..),
+            } if self.tables.contains(&ProgramBinding {
+                unit: self.unit,
+                binding: *array,
+            })
+        )
+    }
+
+    fn reads_constant(&self, argument: &Value) -> bool {
+        self.sources(argument).objects.iter().any(|&binding| {
+            self.constants.contains(&ProgramBinding {
+                unit: self.unit,
+                binding,
+            })
+        })
+    }
+
     pub(super) fn proven(&self, value: &Value) -> bool {
         if null_like(value) {
             return true;
@@ -223,7 +248,15 @@ impl Walker<'_, '_> {
                     kind: PlaceKind::ComplexPart { .. } | PlaceKind::Field { .. },
                     ..
                 },
-            ) => self.aligned_local_part(place),
+            )
+            | ValueKind::ArrayDecay {
+                place:
+                    place @ Place {
+                        kind: PlaceKind::Field { .. },
+                        ..
+                    },
+                length: Some(1..),
+            } => self.aligned_part(place),
             ValueKind::AddressOf(Place {
                 kind: PlaceKind::Binding(binding),
                 ..
@@ -235,7 +268,7 @@ impl Walker<'_, '_> {
                         ..
                     },
                 length: Some(_),
-            } => self.automatic.contains(binding),
+            } => self.automatic.contains(binding) || self.read_only_array(value),
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "only reads of tracked bindings and addresses of automatic objects and their elements lower to a borrow"
@@ -271,6 +304,7 @@ impl Walker<'_, '_> {
                 unproven: Vec::new(),
                 nulls: Vec::new(),
                 parts: Vec::new(),
+                read_only: Vec::new(),
                 pinned: self.macro_depth > 0,
                 shapes: arguments
                     .iter()
@@ -297,8 +331,13 @@ impl Walker<'_, '_> {
                 if tracked_pointer(&argument.ty).is_some() {
                     if !self.proven(argument) {
                         site.unproven.push(index);
-                    } else if part_address(argument) {
-                        site.parts.push(index);
+                    } else {
+                        if part_address(argument) {
+                            site.parts.push(index);
+                        }
+                        if self.reads_constant(argument) {
+                            site.read_only.push(index);
+                        }
                     }
                 }
                 let sources = self.sources(argument);

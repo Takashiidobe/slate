@@ -140,8 +140,8 @@ int main(void) {
 // CHECK-NEXT:     crc
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn read_mutable(table: *mut i32, index: i32) -> i32 {
-// CHECK-NEXT:     unsafe { *table.offset(index as isize) }
+// CHECK-NEXT: fn read_mutable(table: &[i32], index: i32) -> i32 {
+// CHECK-NEXT:     table[index as usize]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -179,11 +179,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { fflush(core::ptr::null_mut()) };
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         read_mutable(core::ptr::addr_of!(exported_table) as *mut i32, 2i32),
-// CHECK-NEXT:         exported_table[0]
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{} {}", read_mutable(exported_table.as_slice(), 2i32), exported_table[0]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %zu %s\n".as_ptr(),

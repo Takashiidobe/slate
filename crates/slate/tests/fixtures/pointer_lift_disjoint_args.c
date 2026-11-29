@@ -225,14 +225,14 @@ int main(void) {
 // CHECK-NEXT:     *x = 1;
 // CHECK-NEXT:     *y = 2;
 // CHECK: {{^}}}
-// CHECK-LABEL: {{^}}fn set_through(x: *mut i32, y: *mut i32) {
+// CHECK-LABEL: {{^}}fn set_through(x: &mut i32, y: &mut i32) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *x += 3;
 // CHECK-NEXT:         *y += 4;
 // CHECK-NEXT:     }
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn through(p: &mut G) {
-// CHECK-NEXT:     set_through(core::ptr::addr_of_mut!((*p).a), core::ptr::addr_of_mut!((*p).b));
+// CHECK-NEXT:     set_through(&mut (*p).a, &mut (*p).b);
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn set_elements(x: &mut R, y: &mut R) {
 // CHECK-NEXT:     (*x).min = -180i32 as f64;

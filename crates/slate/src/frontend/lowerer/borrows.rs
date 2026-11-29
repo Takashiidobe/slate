@@ -566,6 +566,27 @@ impl FunctionLowerer<'_, '_> {
                     first_element(target.mutable, array)
                 })
             }
+            ValueKind::ArrayDecay {
+                place:
+                    place @ ir::Place {
+                        kind: PlaceKind::Field { .. },
+                        ..
+                    },
+                length: Some(1..),
+            } if !target.many => {
+                if self.misaligned_in_rust(place) {
+                    return Err(Construct::Place {
+                        ir: place.to_string(),
+                    }
+                    .into());
+                }
+                let element = first_element(target.mutable, self.lower_place(place)?);
+                Ok(if self.through_union(place) {
+                    unsafe_op(element)
+                } else {
+                    element
+                })
+            }
             ValueKind::AddressOf(
                 place @ ir::Place {
                     kind: PlaceKind::Deref(_),

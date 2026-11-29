@@ -9,6 +9,7 @@ const STACK_GROWTH: usize = 16 << 20;
 use super::ownership::Owned;
 use super::{ESCAPE, MACRO, NULLABLE, OFFSET, Reason, SHARED, WRITE};
 use crate::def_use::DefUse;
+use crate::heap_ir::plain_read;
 use crate::identity::FunctionIdentity;
 use crate::program::{ExportPin, FunctionId, Program, ProgramBinding, UnitId};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
@@ -91,6 +92,7 @@ pub(super) struct CallSite {
     pub(super) unproven: Vec<usize>,
     pub(super) nulls: Vec<usize>,
     pub(super) parts: Vec<usize>,
+    pub(super) read_only: Vec<usize>,
     pub(super) pinned: bool,
     pub(super) shapes: Vec<Shape>,
     pub(super) literals: Vec<bool>,
@@ -137,6 +139,7 @@ pub(super) struct Inputs<'a, 'm> {
     constants: HashSet<ProgramBinding>,
     pub(super) mutable_statics: HashSet<ProgramBinding>,
     strings: HashSet<ProgramBinding>,
+    tables: HashSet<ProgramBinding>,
 }
 
 impl<'a, 'm> Inputs<'a, 'm> {
@@ -158,6 +161,7 @@ impl<'a, 'm> Inputs<'a, 'm> {
         let mut constants = HashSet::new();
         let mut mutable_statics = HashSet::new();
         let mut strings = HashSet::new();
+        let mut tables = HashSet::new();
         for (unit, entry) in program.units() {
             for global in &entry.module.globals {
                 let binding = ProgramBinding {
@@ -174,6 +178,18 @@ impl<'a, 'm> Inputs<'a, 'm> {
                 {
                     mutable_statics.insert(binding);
                 }
+                if global.definition
+                    && global.variable.is_const
+                    && !global.variable.name.starts_with('.')
+                    && global.variable.access.is_plain()
+                    && matches!(global.variable.storage, ir::StorageDuration::Static)
+                    && matches!(
+                        global.linkage,
+                        ir::Linkage::Internal | ir::Linkage::External
+                    )
+                {
+                    tables.insert(binding);
+                }
                 if literal.is_some_and(|units| units.iter().all(|unit| (1..=255).contains(unit))) {
                     strings.insert(binding);
                 }
@@ -187,6 +203,7 @@ impl<'a, 'm> Inputs<'a, 'm> {
             constants,
             mutable_statics,
             strings,
+            tables,
         }
     }
 }
@@ -387,6 +404,7 @@ struct Walker<'a, 'm> {
     constants: &'a HashSet<ProgramBinding>,
     mutable_statics: &'a HashSet<ProgramBinding>,
     strings: &'a HashSet<ProgramBinding>,
+    tables: &'a HashSet<ProgramBinding>,
     unit: UnitId,
     nodes: Vec<Node>,
     index: HashMap<BindingId, u32>,
@@ -569,22 +587,25 @@ impl Walker<'_, '_> {
         }
     }
 
-    fn aligned_local_part(&self, place: &Place) -> bool {
+    fn aligned_part(&self, place: &Place) -> bool {
         place.access.align.is_none()
             && match &place.kind {
                 PlaceKind::Binding(binding) => self.automatic.contains(binding),
-                PlaceKind::ComplexPart { base, .. } => self.aligned_local_part(base),
+                PlaceKind::Deref(pointer) => {
+                    plain_read(pointer).is_some_and(|binding| self.node(binding).is_some())
+                }
+                PlaceKind::ComplexPart { base, .. } => self.aligned_part(base),
                 PlaceKind::Field {
                     base,
                     index,
                     bits: None,
                 } => {
                     self.program.field_aligned(self.unit, &base.ty, *index)
-                        && self.aligned_local_part(base)
+                        && self.aligned_part(base)
                 }
                 #[expect(
                     slate::sensitive_wildcard,
-                    reason = "a borrow of a part is proven only along fields and complex parts of an automatic object"
+                    reason = "a borrow of a part is proven only along fields and complex parts of an automatic object or a tracked pointer's pointee"
                 )]
                 _ => false,
             }
@@ -720,6 +741,7 @@ fn summarize(inputs: &Inputs<'_, '_>, function: FunctionId) -> Option<Summary> {
         constants,
         mutable_statics,
         strings,
+        tables,
     } = inputs;
     let entry = program.function(function)?;
     let mut walker = Walker {
@@ -729,6 +751,7 @@ fn summarize(inputs: &Inputs<'_, '_>, function: FunctionId) -> Option<Summary> {
         constants,
         mutable_statics,
         strings,
+        tables,
         derived: Vec::new(),
         opaque: false,
         unit: entry.unit,

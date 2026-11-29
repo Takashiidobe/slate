@@ -44,14 +44,14 @@ int main(void) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn run_extensions(
 // CHECK-NEXT:     value: *mut i32,
-// CHECK-NEXT:     tbl: *const Option<unsafe extern "C" fn(*mut i32, *mut ()) -> i32>,
+// CHECK-NEXT:     tbl: Option<&[Option<unsafe extern "C" fn(*mut i32, *mut ()) -> i32>]>,
 // CHECK-NEXT:     count: u32,
 // CHECK-NEXT:     data: *mut (),
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     if tbl.is_null() {
+// CHECK-NEXT:     let Some(tbl) = tbl else {
 // CHECK-NEXT:         return -(count as i32) - 1;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { (*tbl.add(0)).unwrap()(value, data) }
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { tbl[0].unwrap()(value, data) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -61,19 +61,16 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d\n".as_ptr(),
-// CHECK-NEXT:             run_extensions(
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(value),
-// CHECK-NEXT:                 core::ptr::addr_of!(table.0)
-// CHECK-NEXT:                     as *const Option<unsafe extern "C" fn(*mut i32, *mut ()) -> i32>,
-// CHECK-NEXT:                 1u32,
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(step) as *mut (),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             run_extensions(
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(value),
-// CHECK-NEXT:                 core::ptr::null::<Option<unsafe extern "C" fn(*mut i32, *mut ()) -> i32>>(),
-// CHECK-NEXT:                 0u32,
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(step) as *mut (),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = core::ptr::addr_of_mut!(value);
+// CHECK-NEXT:                 let [[T_1:__t[0-9]+]] = core::ptr::addr_of_mut!(step) as *mut ();
+// CHECK-NEXT:                 run_extensions([[T_0]], Some(table.0.as_slice()), 1u32, [[T_1]])
+// CHECK-NEXT:             },
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let [[T_2:__t[0-9]+]] = core::ptr::addr_of_mut!(value);
+// CHECK-NEXT:                 let [[T_3:__t[0-9]+]] = core::ptr::addr_of_mut!(step) as *mut ();
+// CHECK-NEXT:                 run_extensions([[T_2]], None, 0u32, [[T_3]])
+// CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     0

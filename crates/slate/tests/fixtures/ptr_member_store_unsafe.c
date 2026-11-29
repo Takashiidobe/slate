@@ -44,17 +44,15 @@ int main(void) {
 // CHECK-NEXT:     error: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn bump(p: *mut i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *p += 10;
-// CHECK-NEXT:     }
+// CHECK-NEXT: fn bump(p: &mut i32) {
+// CHECK-NEXT:     *p += 10;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn init(o: &mut outer) {
 // CHECK-NEXT:     (*o).buf.start = 1;
 // CHECK-NEXT:     (*o).buf.end = 2;
 // CHECK-NEXT:     (*o).error = 0;
-// CHECK-NEXT:     bump(core::ptr::addr_of_mut!((*o).buf.start));
+// CHECK-NEXT:     bump(&mut (*o).buf.start);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

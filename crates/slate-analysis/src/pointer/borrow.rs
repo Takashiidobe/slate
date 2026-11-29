@@ -1,7 +1,7 @@
 use super::flow::{Flow, capability};
 use super::ownership::OwnershipFacts;
 use super::summary::{NodeKind, Summaries};
-use super::{OFFSET, Origin, Reason};
+use super::{OFFSET, Origin, Reason, WRITE};
 use foldhash::HashSet;
 
 pub(super) fn unproven(
@@ -67,6 +67,8 @@ pub(super) fn unproven(
                     mark(class, Reason::UnprovenArgument);
                 } else if site.parts.contains(index) && flow.flags(class) & OFFSET != 0 {
                     mark(class, Reason::PartOffset);
+                } else if site.read_only.contains(index) && flow.flags(class) & WRITE != 0 {
+                    mark(class, Reason::UnprovenArgument);
                 }
             }
             for &(index, node) in &site.arguments {
@@ -76,13 +78,15 @@ pub(super) fn unproven(
                 let global = offset + node;
                 let item = &summary.nodes[node as usize];
                 let class = flow.class_of(global);
-                let lowered_raw = !owned.contains_key(&global)
-                    && (flow.raw(global)
+                let lowered_raw = if owned.contains_key(&global) {
+                    site.parts.contains(&index)
+                } else {
+                    flow.raw(global)
                         || item.opaque_pointee
                         || matches!(item.kind, NodeKind::Temporary | NodeKind::Return)
                         || (item.kind == NodeKind::Local
-                            && class_borrow(flow.flags(class))
-                                .is_none_or(|borrow| borrow.mutable)));
+                            && class_borrow(flow.flags(class)).is_none_or(|borrow| borrow.mutable))
+                };
                 if lowered_raw && let Some(&parameter) = parameters[callee].get(&index) {
                     mark(flow.class_of(parameter), Reason::RawArgument);
                 }
