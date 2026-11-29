@@ -266,6 +266,7 @@ struct FunctionLowerer<'a, 'm> {
     views: HashMap<BindingId, (BindingId, ir::Value, ir::Value)>,
     array_aliases: HashMap<BindingId, ir::Value>,
     erased_copy: Option<(*const ir::Place, String)>,
+    asm_captures: Option<asm::Captures>,
     const_layout: bool,
 }
 

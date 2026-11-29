@@ -453,6 +453,14 @@ operands there, bound like a statement asm's; labels are impossible.
 - Outputs use scratch temporaries, then ordinary place writeback (including
   volatile stores). Tied inputs retain their input expression; directions come
   from `AsmOperand::direction()`.
+- An output place is evaluated before the asm runs. Its writeback comes after
+  it, so `asm_writeback` copies each `Read` inside the place that could have
+  changed into a temporary before the asm (`let __t1 = i;`, then
+  `t[__t1 as usize] = __t0`). A read can change when an earlier output, a memory
+  output or a `"memory"` clobber writes its object. A write through a pointer or
+  a clobber only reaches globals and locals whose address may escape
+  (`BindingMutability::exposed`). A read through a pointer can change after any
+  write (`asm_output_place_operands.c`).
 - Register placeholders use the reference view or operand width. Literal braces
   escape; percent pieces become `%`; ordinary AT&T constants and symbols receive
   `$`.

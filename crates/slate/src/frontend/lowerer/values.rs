@@ -734,6 +734,9 @@ impl FunctionLowerer<'_, '_> {
         if let Some(promoted) = self.lower_promoted_hole(value) {
             return promoted;
         }
+        if let Some(captured) = self.capture_asm_read(value)? {
+            return Ok(captured);
+        }
         if let Some(stream) = self.lower_stdio_stream(value) {
             return Ok(stream);
         }

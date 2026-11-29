@@ -77,6 +77,7 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             views: HashMap::new(),
             array_aliases: HashMap::new(),
             erased_copy: None,
+            asm_captures: None,
             const_layout: false,
         }
     }

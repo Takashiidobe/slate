@@ -31,6 +31,7 @@ pub struct BorrowArgument {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BindingMutability {
     pub required: bool,
+    pub exposed: bool,
     pub arguments: Vec<BorrowArgument>,
 }
 
@@ -165,17 +166,22 @@ impl DefUse {
     }
 
     fn mutability_of(uses: &[(u32, Access)]) -> BindingMutability {
+        let exposed = uses
+            .iter()
+            .any(|(_, access)| matches!(access, Access::Escape | Access::Argument(_)));
         if uses
             .iter()
             .any(|(_, access)| matches!(access, Access::Write | Access::Escape))
         {
             return BindingMutability {
                 required: true,
+                exposed,
                 arguments: Vec::new(),
             };
         }
         BindingMutability {
             required: false,
+            exposed,
             arguments: uses
                 .iter()
                 .filter_map(|(_, access)| match access {

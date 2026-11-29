@@ -11,25 +11,87 @@ use slate_parser::target_info::TargetFamily;
 use std::borrow::Cow;
 
 #[derive(Default)]
-struct Writebacks {
-    stmts: Vec<Stmt>,
+struct WrittenObjects {
     objects: HashSet<BindingId>,
-    unknown_object: bool,
+    unknown: bool,
 }
 
-impl Writebacks {
-    fn push(&mut self, place: &ir::Place, stmt: Stmt) {
+impl WrittenObjects {
+    fn insert(&mut self, place: &ir::Place) {
         match written_object(place) {
             Some(object) => {
                 self.objects.insert(object);
             }
-            None => self.unknown_object = true,
+            None => self.unknown = true,
         }
-        self.stmts.push(stmt);
+    }
+
+    fn by_memory(asm: &ir::InlineAsm) -> Self {
+        let mut written = Self {
+            unknown: asm
+                .clobbers
+                .iter()
+                .any(|clobber| matches!(clobber, ir::AsmClobber::Memory)),
+            ..Self::default()
+        };
+        for operand in &asm.operands {
+            match &operand.kind {
+                ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. }
+                    if matches!(operand.selected, Some(ir::AsmOperandClass::Memory)) =>
+                {
+                    written.insert(place);
+                }
+                ir::AsmOperandKind::Memory { place, access } if *access != ir::AsmAccess::Read => {
+                    written.insert(place);
+                }
+                _ => {}
+            }
+        }
+        written
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Captures {
+    written: WrittenObjects,
+    temps: HashMap<slate_parser::ast::NodeId, String>,
+    stmts: Vec<Stmt>,
+}
+
+struct Writebacks {
+    stmts: Vec<Stmt>,
+    staged: WrittenObjects,
+    captures: Captures,
+}
+
+impl Writebacks {
+    fn new(asm: &ir::InlineAsm) -> Self {
+        Self {
+            stmts: Vec::new(),
+            staged: WrittenObjects::default(),
+            captures: Captures {
+                written: WrittenObjects::by_memory(asm),
+                ..Captures::default()
+            },
+        }
     }
 
     fn conflicts_with(&self, object: BindingId) -> bool {
-        self.unknown_object || self.objects.contains(&object)
+        self.staged.unknown || self.staged.objects.contains(&object)
+    }
+}
+
+fn root_object(place: &ir::Place) -> Option<BindingId> {
+    match &place.kind {
+        PlaceKind::Binding(binding) => Some(*binding),
+        PlaceKind::Field { base, .. }
+        | PlaceKind::ComplexPart { base, .. }
+        | PlaceKind::Lane { base, .. }
+        | PlaceKind::Swizzle { base, .. } => root_object(base),
+        PlaceKind::Deref(_)
+        | PlaceKind::Index { .. }
+        | PlaceKind::CompoundLiteral { .. }
+        | PlaceKind::Temporary { .. } => None,
     }
 }
 
@@ -1675,6 +1737,74 @@ impl FunctionLowerer<'_, '_> {
         .then_some(output))
     }
 
+    fn asm_read_may_change(&self, place: &ir::Place, written: &WrittenObjects) -> bool {
+        match root_object(place) {
+            Some(object) => {
+                written.objects.contains(&object)
+                    || written.unknown
+                        && self
+                            .tables
+                            .facts
+                            .binding(object)
+                            .and_then(|facts| facts.mutability.as_ref())
+                            .is_none_or(|fact| fact.exposed)
+            }
+            None => written.unknown || !written.objects.is_empty(),
+        }
+    }
+
+    pub(super) fn capture_asm_read(&mut self, value: &ir::Value) -> Result<Option<Expr>> {
+        let ValueKind::Read { place, .. } = &value.node.value else {
+            return Ok(None);
+        };
+        let Some(captures) = &self.asm_captures else {
+            return Ok(None);
+        };
+        if let Some(temp) = captures.temps.get(&value.node.id) {
+            return Ok(Some(Expr::var(temp.as_str().into())));
+        }
+        if !self.asm_read_may_change(place, &captures.written) {
+            return Ok(None);
+        }
+        let captures = self.asm_captures.take();
+        let init = self.lower_value(value);
+        self.asm_captures = captures;
+        let init = init?;
+        let temp = self.next_temp();
+        if let Some(captures) = &mut self.asm_captures {
+            captures.temps.insert(value.node.id, temp.clone());
+            captures.stmts.push(Stmt::Let {
+                origin: rust::LocalOrigin::Synthetic,
+                name: temp.clone(),
+                mutable: false,
+                ty: None,
+                init: Some(init),
+            });
+        }
+        Ok(Some(Expr::var(temp.into())))
+    }
+
+    fn asm_writeback(
+        &mut self,
+        place: &ir::Place,
+        value: Expr,
+        prefix: &mut Vec<Stmt>,
+        writebacks: &mut Writebacks,
+    ) -> Result<()> {
+        let outer = self
+            .asm_captures
+            .replace(std::mem::take(&mut writebacks.captures));
+        let assignment = self.lower_assignment(place, value);
+        if let Some(captures) = std::mem::replace(&mut self.asm_captures, outer) {
+            writebacks.captures = captures;
+        }
+        writebacks.stmts.push(assignment?);
+        prefix.append(&mut writebacks.captures.stmts);
+        writebacks.staged.insert(place);
+        writebacks.captures.written.insert(place);
+        Ok(())
+    }
+
     fn asm_output(
         &mut self,
         place: &ir::Place,
@@ -1687,6 +1817,7 @@ impl FunctionLowerer<'_, '_> {
         if let Some(output @ Expr::Var { name, .. }) = direct
             && direct_outputs.insert(name)
         {
+            writebacks.captures.written.insert(place);
             return Ok(output);
         }
         let temp = self.next_temp();
@@ -1699,7 +1830,7 @@ impl FunctionLowerer<'_, '_> {
             ty: Some(scratch),
             init: None,
         });
-        writebacks.push(place, self.lower_assignment(place, decoded)?);
+        self.asm_writeback(place, decoded, prefix, writebacks)?;
         Ok(output)
     }
 
@@ -2066,7 +2197,7 @@ impl FunctionLowerer<'_, '_> {
                 } else {
                     cast(combined, &self.asm_wide_integer(&place.ty)?)
                 };
-                writebacks.push(place, self.lower_assignment(place, decoded)?);
+                self.asm_writeback(place, decoded, prefix, writebacks)?;
                 Some([low_value, high_value])
             }
             _ => None,
@@ -2181,10 +2312,7 @@ impl FunctionLowerer<'_, '_> {
         let store = match output {
             Some(place) => {
                 let (store, temp) = spill(self, &place.ty, zeroed(), true)?;
-                writebacks.push(
-                    place,
-                    self.lower_assignment(place, Expr::var(temp.as_str().into()))?,
-                );
+                self.asm_writeback(place, Expr::var(temp.as_str().into()), prefix, writebacks)?;
                 Some(store)
             }
             None => None,
@@ -2274,7 +2402,7 @@ impl FunctionLowerer<'_, '_> {
         let mut loads = Vec::new();
         let mut stores = Vec::new();
         let mut prefix = Vec::new();
-        let mut writebacks = Writebacks::default();
+        let mut writebacks = Writebacks::new(asm);
         for (index, operand) in asm.operands.iter().enumerate() {
             let explicit_class = matches!(operand.selected, Some(ir::AsmOperandClass::Explicit(_)));
             let fixed = match &operand.kind {

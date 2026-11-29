@@ -837,6 +837,9 @@ benchmark showed no analysis that SSA would make asymptotically cheaper.
   Lowering resolves those arguments against the selected parameter
   representation. A shared borrow can use an immutable binding, and a write
   through a pointer can leave the pointer binding immutable.
+- `BindingMutability::exposed` is set when the binding has an opaque place use
+  or a direct address or array argument, so a write through a pointer may reach
+  it. Plain writes do not set it. Asm outputs count as opaque uses.
 - Mutability collection uses `for_each_function_ref` to build one `DefUse`
   per scope. By-value block captures get facts scoped to their invoke function.
   A by-reference capture loads an immutable pointer binding to writable storage.
