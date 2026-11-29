@@ -524,9 +524,17 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   when it is itself a macro place (`raw.macro_place`: `NEXT(p)`, `AT(a, i)`).
   `raw.macro_argument` keeps the destination or the return raw, not the
   source, when a macro body assigns or returns an argument, or when a function
-  returns an offset from one (`return ID(a) + 1`). A call inside a macro expansion is still
-  pinned (`slate-8ge7.26.22`). `MACRO` itself only blocks `&CStr` and heap
-  lifts. Fixture: `pointer_lift_macro_argument`.
+  returns an offset from one (`return ID(a) + 1`). `MACRO` itself only blocks
+  `&CStr` and heap lifts. Fixture: `pointer_lift_macro_argument`.
+- A call inside a macro expansion can pass a borrow (`slate-8ge7.26.22`). The
+  argument hole stays a raw pointer and the body reborrows it
+  (`set(&mut (*$p), __t)`, or `(($p) as *mut R).as_mut()` for `Option`).
+  Lowering a borrow must check `inside_macro_wrap` before matching the value's
+  shape (`borrow_raw`), or the body names the caller's variable. A hole has no
+  length, so a param with `OFFSET` stays raw (`unproven.macro_call_site`), and
+  such a call never proves a length or a `&CStr`. Functions named in a template
+  keep the C ABI in closed projects. Fixtures: `pointer_lift_macro_call`,
+  `cross_unit_macro_call`.
 - `&T` covers only `size_of::<T>()` bytes, so the analysis tracks how many bytes
   each pointer needs (`Node::span`, `slate-8ge7.26.23`). Each dereference counts
   its whole pointee. `mem*` calls count a constant length; any other length, and

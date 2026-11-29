@@ -198,8 +198,12 @@ impl FunctionLowerer<'_, '_> {
             ir::Callee::Indirect(_) => Vec::new(),
         };
         let mut borrowed = Vec::new();
+        let mut holes = Vec::new();
         let mut kept: Vec<usize> = (0..args.len()).collect();
         for (index, argument) in arguments.iter().enumerate() {
+            if self.macro_template_check && self.through_macro_wrap(argument) {
+                holes.push(args.len());
+            }
             if matches!(self.tables.resolve_type(&argument.ty), ir::Type::Pointer { pointee, .. } if matches!(**pointee, ir::Type::Function { .. }))
             {
                 kept.push(args.len());
@@ -263,7 +267,10 @@ impl FunctionLowerer<'_, '_> {
             };
             let trivial: Vec<bool> = args
                 .iter()
-                .map(|arg| independent_argument(arg, &unborrowed))
+                .enumerate()
+                .map(|(index, arg)| {
+                    !holes.contains(&index) && independent_argument(arg, &unborrowed)
+                })
                 .collect();
             for (index, arg) in args.iter_mut().enumerate() {
                 let trivial = trivial[index];

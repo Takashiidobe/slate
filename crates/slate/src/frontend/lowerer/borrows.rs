@@ -478,7 +478,65 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
+    pub(super) fn borrow_raw(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
+        let rust::Type::Ptr { mutable, inner } = self.lower_type(&value.ty)? else {
+            return Err(Invariant::UnprovenBorrow(value.to_string()).into());
+        };
+        if target.many {
+            return Err(Invariant::UnprovenBorrow(value.to_string()).into());
+        }
+        let mut raw = self.lower_value(value)?;
+        if target.nullable || (target.mutable && !mutable) {
+            raw = Expr::Cast {
+                expr: Box::new(raw),
+                ty: rust::Type::Ptr {
+                    mutable: target.mutable,
+                    inner,
+                },
+            };
+        }
+        Ok(if target.nullable {
+            unsafe_op(optional::method(
+                raw,
+                if target.mutable { "as_mut" } else { "as_ref" },
+                Vec::new(),
+            ))
+        } else {
+            Expr::Ref {
+                mutable: target.mutable,
+                expr: Box::new(Expr::Unary {
+                    op: rust::UnaryOp::Deref(rust::Pointee::Raw),
+                    expr: Box::new(raw),
+                }),
+            }
+        })
+    }
+
+    pub(super) fn through_macro_wrap(&self, mut value: &ir::Value) -> bool {
+        loop {
+            if self.inside_macro_wrap(value.node.id) {
+                return true;
+            }
+            value = match &value.node.value {
+                ValueKind::Copy { operand, .. } | ValueKind::Convert { operand, .. } => operand,
+                ValueKind::PointerOffset { pointer, .. } => pointer,
+                ValueKind::AddressOf(ir::Place {
+                    kind: PlaceKind::Deref(pointer),
+                    ..
+                }) => pointer,
+                #[expect(
+                    slate::sensitive_wildcard,
+                    reason = "a fixed array position is an array decay under copies, conversions, offsets and element addresses"
+                )]
+                _ => return false,
+            };
+        }
+    }
+
     fn lower_borrow_node(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
+        if self.inside_macro_wrap(value.node.id) {
+            return self.borrow_raw(value, target);
+        }
         if target.nullable {
             return self.lower_optional(value, target);
         }
@@ -648,6 +706,7 @@ impl FunctionLowerer<'_, '_> {
                 && let Some((place, extent, offset)) =
                     slate_analysis::fixed_array_position(value)
                 && offset < extent
+                && !self.through_macro_wrap(value)
                 && !self.place_is_unsafe(place) =>
             {
                 Ok(Expr::Ref {
@@ -658,17 +717,7 @@ impl FunctionLowerer<'_, '_> {
                     }),
                 })
             }
-            _ if !target.many => {
-                let raw = self.lower_value(value)?;
-                Ok(Expr::Ref {
-                    mutable: target.mutable,
-                    expr: Box::new(Expr::Unary {
-                        op: rust::UnaryOp::Deref(rust::Pointee::Raw),
-                        expr: Box::new(raw),
-                    }),
-                })
-            }
-            _ => Err(Invariant::UnprovenBorrow(value.to_string()).into()),
+            _ => self.borrow_raw(value, target),
         }
     }
 }

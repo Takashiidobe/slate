@@ -119,10 +119,7 @@ int main(void) {
 // CHECK-NEXT:     ASSERT!(a == b, c"a and b differ".as_ptr() as *mut c_char);
 // CHECK-NEXT:     ASSERT!(a + 1 == b + 1, c"still differ".as_ptr() as *mut c_char);
 // CHECK-NEXT:     ASSERT!((1i32 << 3i32) - 1 == 7, c"folded".as_ptr() as *mut c_char);
-// CHECK-NEXT:     ASSERT!(
-// CHECK-NEXT:         next_id(core::ptr::addr_of_mut!(state)) == 1,
-// CHECK-NEXT:         c"side effect".as_ptr() as *mut c_char
-// CHECK-NEXT:     );
+// CHECK-NEXT:     ASSERT!(next_id(&mut state) == 1, c"side effect".as_ptr() as *mut c_char);
 // CHECK-NEXT:     TRACE!(c"a %d b %d\n".as_ptr() as *mut c_char, a, b);
 // CHECK-NEXT:     NOTE!(a != 0, c"nonzero %d\n".as_ptr() as *mut c_char, a);
 // CHECK-NEXT:     BUMP!(a, count);
@@ -147,11 +144,11 @@ int main(void) {
 // CHECK-NEXT:     (a != b) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn next_id(state: *mut i32) -> i32 {
+// CHECK-NEXT: fn next_id(state: &mut i32) -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *state += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { *state }
+// CHECK-NEXT:     *state
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn report(message: *const c_char) {

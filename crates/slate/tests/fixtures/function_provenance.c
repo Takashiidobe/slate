@@ -305,28 +305,28 @@ int main(void) {
 // CHECK-NEXT:     (if !s.is_null() { 5i32 } else { 0i32 }) as u64
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strcpy(dst: *mut i8, src: *const i8) -> *mut i8 {
-// CHECK-NEXT:     if !src.is_null() { dst } else { core::ptr::null_mut::<i8>() }
+// CHECK-NEXT: fn strcpy(dst: *mut i8, src: &i8) -> *mut i8 {
+// CHECK-NEXT:     if true { dst } else { core::ptr::null_mut::<i8>() }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strcat(dst: *mut i8, src: *const i8) -> *mut i8 {
-// CHECK-NEXT:     if !src.is_null() { dst } else { core::ptr::null_mut::<i8>() }
+// CHECK-NEXT: fn strcat(dst: *mut i8, src: &i8) -> *mut i8 {
+// CHECK-NEXT:     if true { dst } else { core::ptr::null_mut::<i8>() }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strncpy(dst: *mut i8, src: *const i8, count: u64) -> *mut i8 {
-// CHECK-NEXT:     if !src.is_null() && count != 0 { dst } else { core::ptr::null_mut::<i8>() }
+// CHECK-NEXT: fn strncpy(dst: *mut i8, src: &i8, count: u64) -> *mut i8 {
+// CHECK-NEXT:     if true && count != 0 { dst } else { core::ptr::null_mut::<i8>() }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strncat(dst: *mut i8, src: *const i8, count: u64) -> *mut i8 {
-// CHECK-NEXT:     if !src.is_null() && count != 0 { dst } else { core::ptr::null_mut::<i8>() }
+// CHECK-NEXT: fn strncat(dst: *mut i8, src: &i8, count: u64) -> *mut i8 {
+// CHECK-NEXT:     if true && count != 0 { dst } else { core::ptr::null_mut::<i8>() }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strcmp(lhs: *const i8, rhs: *const i8) -> i32 {
-// CHECK-NEXT:     if !lhs.is_null() && !rhs.is_null() { 11 } else { 0 }
+// CHECK-NEXT: fn strcmp(lhs: *const i8, rhs: &i8) -> i32 {
+// CHECK-NEXT:     if !lhs.is_null() && true { 11 } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strncmp(lhs: *const i8, rhs: *const i8, count: u64) -> i32 {
-// CHECK-NEXT:     if !lhs.is_null() && !rhs.is_null() && count != 0 { 12 } else { 0 }
+// CHECK-NEXT: fn strncmp(lhs: *const i8, rhs: &i8, count: u64) -> i32 {
+// CHECK-NEXT:     if !lhs.is_null() && true && count != 0 { 12 } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn memcmp(lhs: *const (), rhs: *const (), count: u64) -> i32 {
@@ -349,28 +349,20 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strstr(s: *const i8, needle: *const i8) -> *mut i8 {
-// CHECK-NEXT:     if !s.is_null() && !needle.is_null() {
-// CHECK-NEXT:         32i32 as *mut i8
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         core::ptr::null_mut::<i8>()
-// CHECK-NEXT:     }
+// CHECK-NEXT: fn strstr(s: *const i8, needle: &i8) -> *mut i8 {
+// CHECK-NEXT:     if !s.is_null() && true { 32i32 as *mut i8 } else { core::ptr::null_mut::<i8>() }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strpbrk(s: *const i8, accept: *const i8) -> *mut i8 {
-// CHECK-NEXT:     if !s.is_null() && !accept.is_null() {
-// CHECK-NEXT:         32i32 as *mut i8
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         core::ptr::null_mut::<i8>()
-// CHECK-NEXT:     }
+// CHECK-NEXT: fn strpbrk(s: *const i8, accept: &i8) -> *mut i8 {
+// CHECK-NEXT:     if !s.is_null() && true { 32i32 as *mut i8 } else { core::ptr::null_mut::<i8>() }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strspn(s: *const i8, accept: *const i8) -> u64 {
-// CHECK-NEXT:     (if !s.is_null() && !accept.is_null() { 31i32 } else { 0i32 }) as u64
+// CHECK-NEXT: fn strspn(s: *const i8, accept: &i8) -> u64 {
+// CHECK-NEXT:     (if !s.is_null() && true { 31i32 } else { 0i32 }) as u64
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strcspn(s: *const i8, reject: *const i8) -> u64 {
-// CHECK-NEXT:     (if !s.is_null() && !reject.is_null() { 32i32 } else { 0i32 }) as u64
+// CHECK-NEXT: fn strcspn(s: *const i8, reject: &i8) -> u64 {
+// CHECK-NEXT:     (if !s.is_null() && true { 32i32 } else { 0i32 }) as u64
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn atoi(s: *const i8) -> i32 {
@@ -381,16 +373,16 @@ int main(void) {
 // CHECK-NEXT:     (if !s.is_null() { 42i32 } else { 0i32 }) as i64
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strtol(s: *const i8, end: *mut *mut i8, base: i32) -> i64 {
-// CHECK-NEXT:     (if !s.is_null() && !end.is_null() && base != 0 { 43i32 } else { 0i32 }) as i64
+// CHECK-NEXT: fn strtol(s: *const i8, end: &*mut i8, base: i32) -> i64 {
+// CHECK-NEXT:     (if !s.is_null() && true && base != 0 { 43i32 } else { 0i32 }) as i64
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strtoul(s: *const i8, end: *mut *mut i8, base: i32) -> u64 {
-// CHECK-NEXT:     (if !s.is_null() && !end.is_null() && base != 0 { 44i32 } else { 0i32 }) as u64
+// CHECK-NEXT: fn strtoul(s: *const i8, end: &*mut i8, base: i32) -> u64 {
+// CHECK-NEXT:     (if !s.is_null() && true && base != 0 { 44i32 } else { 0i32 }) as u64
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn strtod(s: *const i8, end: *mut *mut i8) -> f64 {
-// CHECK-NEXT:     if !s.is_null() && !end.is_null() { 45.0f64 } else { 0.0f64 }
+// CHECK-NEXT: fn strtod(s: *const i8, end: &*mut i8) -> f64 {
+// CHECK-NEXT:     if !s.is_null() && true { 45.0f64 } else { 0.0f64 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn printf(format: *const i8) -> i32 {
@@ -506,20 +498,16 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pthread_create(
-// CHECK-NEXT:     thread: *mut u64,
+// CHECK-NEXT:     thread: &u64,
 // CHECK-NEXT:     attr: *const (),
 // CHECK-NEXT:     start: Option<unsafe extern "C-unwind" fn(*mut ()) -> *mut ()>,
 // CHECK-NEXT:     arg: *mut (),
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     if !thread.is_null() && attr.is_null() && start != None && !arg.is_null() {
-// CHECK-NEXT:         78
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         0
-// CHECK-NEXT:     }
+// CHECK-NEXT:     if true && attr.is_null() && start != None && !arg.is_null() { 78 } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn pthread_join(thread: u64, result: *mut *mut ()) -> i32 {
-// CHECK-NEXT:     if thread != 0 && !result.is_null() { 79 } else { 0 }
+// CHECK-NEXT: fn pthread_join(thread: u64, result: &*mut ()) -> i32 {
+// CHECK-NEXT:     if thread != 0 && true { 79 } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.compare")]
@@ -570,15 +558,15 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut a: [i8; 8] = [97, 0, 0, 0, 0, 0, 0, 0];
 // CHECK-NEXT:     let mut b: [i8; 8] = [98, 0, 0, 0, 0, 0, 0, 0];
-// CHECK-NEXT:     let mut end: *mut i8 = a.as_mut_ptr();
+// CHECK-NEXT:     let end: *mut i8 = a.as_mut_ptr();
 // CHECK-NEXT:     let count: u64 = 1;
 // CHECK-NEXT:     let number: i32 = 1;
 // CHECK-NEXT:     let real: f64 = 1.0f64;
-// CHECK-NEXT:     let mut thread: u64 = 1;
+// CHECK-NEXT:     let thread: u64 = 1;
 // CHECK-NEXT:     let strlen_call: Option<unsafe extern "C-unwind" fn(*const i8) -> u64> = Some(
 // CHECK-NEXT:         strlen,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut ptr: *mut () = malloc(
+// CHECK-NEXT:     let ptr: *mut () = malloc(
 // CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(ptr, 16i32 as *mut (), 2i32);
@@ -643,37 +631,54 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         CHECK__2!(strlen_call.unwrap()(a.as_mut_ptr() as *const i8), 5i32, 10i32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     CHECK!(strcpy(a.as_mut_ptr(), b.as_mut_ptr() as *const i8), a.as_mut_ptr(), 11i32);
-// CHECK-NEXT:     CHECK!(strcat(a.as_mut_ptr(), b.as_mut_ptr() as *const i8), a.as_mut_ptr(), 12i32);
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strncpy(
-// CHECK-NEXT:             a.as_mut_ptr(),
-// CHECK-NEXT:             b.as_mut_ptr() as *const i8,
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) },
-// CHECK-NEXT:         ),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = a.as_mut_ptr();
+// CHECK-NEXT:             strcpy([[T_0]], &b[0usize])
+// CHECK-NEXT:         },
+// CHECK-NEXT:         a.as_mut_ptr(),
+// CHECK-NEXT:         11i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     CHECK!(
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = a.as_mut_ptr();
+// CHECK-NEXT:             strcat([[T_1]], &b[0usize])
+// CHECK-NEXT:         },
+// CHECK-NEXT:         a.as_mut_ptr(),
+// CHECK-NEXT:         12i32
+// CHECK-NEXT:     );
+// CHECK-NEXT:     CHECK!(
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = a.as_mut_ptr();
+// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
+// CHECK-NEXT:             strncpy([[T_2]], &b[0usize], [[T_3]])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         a.as_mut_ptr(),
 // CHECK-NEXT:         13i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strncat(
-// CHECK-NEXT:             a.as_mut_ptr(),
-// CHECK-NEXT:             b.as_mut_ptr() as *const i8,
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) },
-// CHECK-NEXT:         ),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = a.as_mut_ptr();
+// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
+// CHECK-NEXT:             strncat([[T_4]], &b[0usize], [[T_5]])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         a.as_mut_ptr(),
 // CHECK-NEXT:         14i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strcmp(a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_6:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             strcmp([[T_6]], &b[0usize])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         11i32,
 // CHECK-NEXT:         15i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strncmp(
-// CHECK-NEXT:             a.as_mut_ptr() as *const i8,
-// CHECK-NEXT:             b.as_mut_ptr() as *const i8,
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) },
-// CHECK-NEXT:         ),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_7:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             let [[T_8:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(count)) };
+// CHECK-NEXT:             strncmp([[T_7]], &b[0usize], [[T_8]])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         12i32,
 // CHECK-NEXT:         16i32
 // CHECK-NEXT:     );
@@ -703,55 +708,70 @@ int main(void) {
 // CHECK-NEXT:         19i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strstr(a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_9:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             strstr([[T_9]], &b[0usize])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         32i32 as *mut i8,
 // CHECK-NEXT:         20i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strpbrk(a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_10:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             strpbrk([[T_10]], &b[0usize])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         32i32 as *mut i8,
 // CHECK-NEXT:         21i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK__2!(
-// CHECK-NEXT:         strspn(a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_11:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             strspn([[T_11]], &b[0usize])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         31i32,
 // CHECK-NEXT:         22i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK__2!(
-// CHECK-NEXT:         strcspn(a.as_mut_ptr() as *const i8, b.as_mut_ptr() as *const i8),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_12:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             strcspn([[T_12]], &b[0usize])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         32i32,
 // CHECK-NEXT:         23i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(atoi(a.as_mut_ptr() as *const i8), 41i32, 24i32);
 // CHECK-NEXT:     CHECK__3!(atol(a.as_mut_ptr() as *const i8), 42i32, 25i32);
 // CHECK-NEXT:     CHECK__3!(
-// CHECK-NEXT:         strtol(
-// CHECK-NEXT:             a.as_mut_ptr() as *const i8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(end),
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) },
-// CHECK-NEXT:         ),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_13:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             let [[T_14:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) };
+// CHECK-NEXT:             strtol([[T_13]], &end, [[T_14]])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         43i32,
 // CHECK-NEXT:         26i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK__2!(
-// CHECK-NEXT:         strtoul(
-// CHECK-NEXT:             a.as_mut_ptr() as *const i8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(end),
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) },
-// CHECK-NEXT:         ),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_15:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             let [[T_16:__t[0-9]+]] = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(number)) };
+// CHECK-NEXT:             strtoul([[T_15]], &end, [[T_16]])
+// CHECK-NEXT:         },
 // CHECK-NEXT:         44i32,
 // CHECK-NEXT:         27i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         strtod(a.as_mut_ptr() as *const i8, core::ptr::addr_of_mut!(end)),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_17:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:             strtod([[T_17]], &end)
+// CHECK-NEXT:         },
 // CHECK-NEXT:         45.0f64,
 // CHECK-NEXT:         28i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(printf(a.as_mut_ptr() as *const i8), 51i32, 29i32);
 // CHECK-NEXT:     CHECK!(puts(a.as_mut_ptr() as *const i8), 52i32, 30i32);
 // CHECK-NEXT:     let stream: *mut () = {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
-// CHECK-NEXT:         fopen([[T_0]], &b[0usize])
+// CHECK-NEXT:         let [[T_18:__t[0-9]+]] = a.as_mut_ptr() as *const i8;
+// CHECK-NEXT:         fopen([[T_18]], &b[0usize])
 // CHECK-NEXT:     };
 // CHECK-NEXT:     CHECK!(stream, 48i32 as *mut (), 31i32);
 // CHECK-NEXT:     CHECK!(fputs(a.as_mut_ptr() as *const i8, stream), 54i32, 32i32);
@@ -875,16 +895,14 @@ int main(void) {
 // CHECK-NEXT:         53i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     CHECK!(
-// CHECK-NEXT:         pthread_create(
-// CHECK-NEXT:             core::ptr::addr_of_mut!(thread),
-// CHECK-NEXT:             core::ptr::null::<()>(),
-// CHECK-NEXT:             Some(start),
-// CHECK-NEXT:             ptr,
-// CHECK-NEXT:         ),
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_19:__t[0-9]+]] = core::ptr::null::<()>();
+// CHECK-NEXT:             pthread_create(&thread, [[T_19]], Some(start), ptr)
+// CHECK-NEXT:         },
 // CHECK-NEXT:         78i32,
 // CHECK-NEXT:         54i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!(pthread_join(thread, core::ptr::addr_of_mut!(ptr)), 79i32, 55i32);
+// CHECK-NEXT:     CHECK!(pthread_join(thread, &ptr), 79i32, 55i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
 // CHECK-NEXT:             a.as_mut_ptr() as *mut (),

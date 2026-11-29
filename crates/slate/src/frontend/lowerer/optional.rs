@@ -226,6 +226,9 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn lower_optional_node(&mut self, value: &ir::Value, target: Borrow) -> Result<Expr> {
+        if self.inside_macro_wrap(value.node.id) {
+            return self.borrow_raw(value, target);
+        }
         match &value.node.value {
             ValueKind::Copy { operand, .. } => return self.lower_optional(operand, target),
             ValueKind::Convert {

@@ -241,7 +241,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             .map(|ty| (ty.value.id, &ty.kind))
             .collect();
         for_each_function_ref(module, |function, captures| {
-            let Some(uses) = DefUse::for_mutability(function, &types) else {
+            let Some(uses) = DefUse::for_mutability(function, &types, &module.macro_values) else {
                 return;
             };
             guarded_heap::analyze(

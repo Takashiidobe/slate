@@ -1,5 +1,5 @@
 use foldhash::HashMap;
-use slate_parser::ast::Span;
+use slate_parser::ast::{MacroExpansionId, Span};
 use slate_parser::ir::*;
 use std::ops::Range;
 
@@ -56,9 +56,11 @@ impl DefUse {
     pub fn for_mutability(
         function: &Function,
         types: &HashMap<TypeId, &TypeDefinitionKind>,
+        macro_values: &MacroValues,
     ) -> Option<Self> {
         let mut walker = Walker {
             types: Some(types),
+            macro_values: Some(macro_values),
             ..Walker::default()
         };
         walker.statements(function.body.as_deref()?);
@@ -221,9 +223,27 @@ struct Walker<'a> {
     def_use: DefUse,
     position: u32,
     types: Option<&'a HashMap<TypeId, &'a TypeDefinitionKind>>,
+    macro_values: Option<&'a MacroValues>,
 }
 
 impl Walker<'_> {
+    fn fills_hole(&self, value: &Value, inlined: &mut Vec<MacroExpansionId>) -> bool {
+        let wraps = self
+            .macro_values
+            .and_then(|macro_values| macro_values.get(&value.node.id));
+        for wrap in wraps.into_iter().flatten().rev() {
+            let expansion = wrap.expansion();
+            if inlined.contains(&expansion) {
+                continue;
+            }
+            match wrap {
+                MacroWrap::Value(_) => inlined.push(expansion),
+                MacroWrap::Argument { .. } => return true,
+            }
+        }
+        false
+    }
+
     fn record(&mut self, binding: BindingId, access: Access) {
         self.def_use
             .uses
@@ -552,6 +572,11 @@ impl Walker<'_> {
     }
 
     fn argument(&mut self, argument: &Value, callee: BindingId, index: usize) {
+        let mut inlined = Vec::new();
+        if self.fills_hole(argument, &mut inlined) {
+            self.value(argument);
+            return;
+        }
         let mut value = argument;
         while let ValueKind::Copy { operand, .. }
         | ValueKind::Convert {
@@ -563,6 +588,10 @@ impl Walker<'_> {
         {
             self.captures(&value.ty);
             value = operand;
+            if self.fills_hole(value, &mut inlined) {
+                self.value(value);
+                return;
+            }
         }
         let (place, array) = match &value.node.value {
             ValueKind::AddressOf(place) => (place, false),

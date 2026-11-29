@@ -144,13 +144,17 @@ impl FunctionLowerer<'_, '_> {
         id: NodeId,
         lower: impl FnOnce(&mut Self) -> T,
     ) -> T {
-        let expansions: Vec<MacroExpansionId> = self
-            .remaining_macro_wraps(id)
-            .iter()
-            .filter(|wrap| matches!(wrap, ir::MacroWrap::Value(_)))
-            .map(|wrap| wrap.expansion())
-            .filter(|expansion| !self.inlined_expansions.contains(expansion))
-            .collect();
+        let mut expansions: Vec<MacroExpansionId> = Vec::new();
+        for wrap in self.remaining_macro_wraps(id).iter().rev() {
+            let expansion = wrap.expansion();
+            if self.inlined_expansions.contains(&expansion) || expansions.contains(&expansion) {
+                continue;
+            }
+            match wrap {
+                ir::MacroWrap::Value(_) => expansions.push(expansion),
+                ir::MacroWrap::Argument { .. } => break,
+            }
+        }
         self.inlined_expansions.extend(&expansions);
         let lowered = lower(self);
         for expansion in &expansions {

@@ -59,7 +59,7 @@ pub(super) fn unproven(
             }
             for (index, &parameter) in &parameters[callee] {
                 let class = flow.class_of(parameter);
-                if site.pinned {
+                if site.pinned && flow.flags(class) & OFFSET != 0 {
                     mark(class, Reason::MacroCallSite);
                 } else if covered.contains(&(callee, *index)) {
                     continue;
