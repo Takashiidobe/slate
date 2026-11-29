@@ -109,9 +109,7 @@ int main(void) {
 // CHECK-NEXT: fn store_then_check(out: &mut i32, value: i32) {
 // CHECK-NEXT:     *out = value;
 // CHECK-NEXT:     if true {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *out += 1;
-// CHECK-NEXT:         }
+// CHECK-NEXT:         *out += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

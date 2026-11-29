@@ -53,8 +53,12 @@ int main(void) {
 // CHECK-NEXT:     let mut spins: i32 = 0;
 // CHECK-NEXT:     while (unsafe { core::ptr::read_volatile(flag as *mut i32) }) < target {
 // CHECK-NEXT:         unsafe { __slate_intrinsic_cf7232a07549d448() };
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: *mut i32 = flag as *mut i32;
-// CHECK-NEXT:         unsafe { core::ptr::write_volatile([[V_0]], core::ptr::read_volatile([[V_0]]) + 1) };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::write_volatile(
+// CHECK-NEXT:                 flag as *mut i32,
+// CHECK-NEXT:                 core::ptr::read_volatile(flag as *mut i32) + 1,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
 // CHECK-NEXT:         spins += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     spins

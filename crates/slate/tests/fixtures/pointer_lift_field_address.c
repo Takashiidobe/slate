@@ -94,14 +94,10 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn bump(p: &mut i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *p += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *p += 1;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn scale(p: &mut f64) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *p *= 2.0f64;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *p *= 2.0f64;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn mark(p: &mut i8) {
 // CHECK-NEXT:     *p = b'w' as i8;
@@ -117,9 +113,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn bump_union(p: &mut i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *p += 30;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *p += 30;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn owner_tag(d: *mut f64) -> i8 {
 // CHECK-NEXT:     let owner: *mut inner = unsafe {

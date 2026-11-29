@@ -68,31 +68,21 @@ int main(void) {
 // CHECK-NEXT:         i = [[V_0]] + 1;
 // CHECK-NEXT:         match choose([[V_0]]) {
 // CHECK-NEXT:             0 => {
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *total += 3;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 *total += 3;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             1 => {
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *total += 5;
-// CHECK-NEXT:                     *total += 7;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 *total += 5;
+// CHECK-NEXT:                 *total += 7;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             2 => {
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *total += 7;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 *total += 7;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             _ => {
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *total -= 2;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 *total -= 2;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *total += calls;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *total += unsafe { calls };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn classify(mut s: *const i8) -> i32 {

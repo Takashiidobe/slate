@@ -484,9 +484,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump(r: &mut R) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*r).n += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*r).n += 1;
 // CHECK-NEXT:     SET!(r as *mut R, GET!(r as *mut R) + (*r).m);
 // CHECK-NEXT:     set(r);
 // CHECK-NEXT: }

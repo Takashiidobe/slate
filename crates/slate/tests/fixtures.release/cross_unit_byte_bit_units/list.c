@@ -58,18 +58,16 @@ int wide_bump(struct wide *wide, const char *name) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn wide_bump(wide: &mut wide, name: &core::ffi::CStr) -> i32 {
-// CHECK-NEXT:     let [[T_0]] = unsafe {
-// CHECK-NEXT:         (*wide).__slate_bits_0
-// CHECK-NEXT:             .__get_value()
-// CHECK-NEXT:             .wrapping_add(
-// CHECK-NEXT:                 <bitint::BUint<200, 4, 32, bitint::A8>>::from_bint(
-// CHECK-NEXT:                     <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(1 as i128),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { (*wide).__slate_bits_0.__set_value([[T_0]]) };
-// CHECK-NEXT:     let [[T_1]] = ((unsafe { (*wide).__slate_bits_0.__get_tag() as i32 }) + 1) as u32;
-// CHECK-NEXT:     unsafe { (*wide).__slate_bits_0.__set_tag([[T_1]]) };
+// CHECK-NEXT:     let [[T_0]] = (*wide).__slate_bits_0
+// CHECK-NEXT:         .__get_value()
+// CHECK-NEXT:         .wrapping_add(
+// CHECK-NEXT:             <bitint::BUint<200, 4, 32, bitint::A8>>::from_bint(
+// CHECK-NEXT:                 <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(1 as i128),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         );
+// CHECK-NEXT:     (*wide).__slate_bits_0.__set_value([[T_0]]);
+// CHECK-NEXT:     let [[T_1]] = (((*wide).__slate_bits_0.__get_tag() as i32) + 1) as u32;
+// CHECK-NEXT:     (*wide).__slate_bits_0.__set_tag([[T_1]]);
 // CHECK-NEXT:     ((name.count_bytes() as u64) as i32) + (*wide).id
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}

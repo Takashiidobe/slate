@@ -229,9 +229,7 @@ int main(void) {
 // CHECK-NEXT:             if false {
 // CHECK-NEXT:                 break;
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *slot += 1;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 *slot += 1;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }

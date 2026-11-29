@@ -339,9 +339,7 @@ int main(void) {
 // CHECK-NEXT:     let Some(r) = r.as_deref_mut() else {
 // CHECK-NEXT:         return -2;
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*(r as *mut R)).n += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*r).n += 1;
 // CHECK-NEXT:     (*r).n
 // CHECK-NEXT: }
 // CHECK-EMPTY:

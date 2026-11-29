@@ -26,6 +26,7 @@
   - [Binding mutability](#binding-mutability)
   - [Counted loops](#counted-loops)
   - [Inline temporaries](#inline-temporaries)
+- [param-copies](#param-copies)
 - [Shadow mode](#shadow-mode)
 - [Related](#related)
 <!-- /toc -->
@@ -895,6 +896,33 @@ case. The lowering-side gates (`element_view`, `borrow_of`, `c_string_of`)
 were dropped: across 3067 fixtures none ever blocked a candidate. Temporaries
 the lowerer itself makes (`__t<n>`) are not covered (`slate-8ge7.24.2`); the
 engine's `inline_temps::late` still folds those.
+
+## param-copies
+
+`param-copies` (`transform/param_copies.rs`, `slate-8ge7.24.16`) runs in
+`Slot::AfterMacroStrip`, after `inline-temps`. Sema binds a pointer or vector
+operand it reads more than once (`*p += 1`, the x86 header builtins), and
+`inline-temps` moves only single-read temporaries. When such a temporary is a
+plain copy of a parameter, this pass replaces its reads with reads of the
+parameter and deletes it. All of these must hold:
+
+- every use of the parameter in the function is a read (`never_changes`): no
+  write, address, or block or type capture, so it has one value throughout and
+  the copy needs no ordering check;
+- the temporary has an initializer that is exactly a plain read of the
+  parameter, with the same type, is not `unsequenced`, and is only read
+  (`only_read`);
+- neither is captured by a record field type, and the copy and its uses are
+  outside kept macro regions.
+
+A copy of a local stays: running its declaration again can give it a new value
+while an older copy is still in use. A copy that saves an old value (`n++`)
+stays because the parameter is written.
+
+The pointer analysis then sees the parameter used directly, so `*p += 1` on a
+lifted `p: &mut i32` needs no `unsafe`. The Rust rule `raw_ptr_alias::elide`
+still handles synthetic copies of locals and globals, which need its proof
+that the source is stable up to the last use.
 
 ## Shadow mode
 

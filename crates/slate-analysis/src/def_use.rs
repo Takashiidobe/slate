@@ -102,6 +102,19 @@ impl DefUse {
         )
     }
 
+    pub fn only_read(&self, binding: BindingId) -> bool {
+        self.uses
+            .get(&binding)
+            .is_some_and(|uses| uses.iter().all(|(_, access)| *access == Access::Read))
+    }
+
+    pub fn never_changes(&self, binding: BindingId) -> bool {
+        self.uses.get(&binding).is_none_or(|uses| {
+            uses.iter()
+                .all(|(_, access)| matches!(access, Access::Read | Access::ReadProjection))
+        })
+    }
+
     pub fn mentions(&self, binding: BindingId) -> bool {
         self.uses.contains_key(&binding)
     }

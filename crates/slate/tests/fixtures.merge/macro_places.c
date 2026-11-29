@@ -491,9 +491,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pushes(stack: &mut [i32], top: &mut i32) {
 // CHECK-NEXT:     stack[*top as usize] = 4;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *top += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *top += 1;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn reads_only(value: i32) -> i32 {
@@ -516,9 +514,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn writes_through(out: &mut i32) {
 // CHECK-NEXT:     WRITE_DEREF!(out as *mut i32);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *out += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *out += 1;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! ADD {

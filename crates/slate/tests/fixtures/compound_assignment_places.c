@@ -67,19 +67,14 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn through_pointer(p: &mut [i32], n__0: i32) -> i32 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = next();
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i32 = p.as_mut_ptr();
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_1]] *= [[V_0]];
-// CHECK-NEXT:     }
+// CHECK-NEXT:     p[0usize] *= [[V_0]];
 // CHECK-NEXT:     p[n__0 as usize] -= 2;
 // CHECK-NEXT:     p[0usize] + p[n__0 as usize]
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn fields(c: &mut counter) -> u32 {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*c).hits += 4;
-// CHECK-NEXT:         (*c).flags |= 1u32 << 3i32;
-// CHECK-NEXT:         (*c).flags >>= 1i32;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*c).hits += 4;
+// CHECK-NEXT:     (*c).flags |= 1u32 << 3i32;
+// CHECK-NEXT:     (*c).flags >>= 1i32;
 // CHECK-NEXT:     ((*c).hits as u32).wrapping_add((*c).flags)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn promoted(mut c: i8, mut s: i16) -> i32 {

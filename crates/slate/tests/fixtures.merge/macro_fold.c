@@ -613,9 +613,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn next_id(state: &mut i32) -> i32 {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *state += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *state += 1;
 // CHECK-NEXT:     *state
 // CHECK-NEXT: }
 // CHECK-EMPTY:

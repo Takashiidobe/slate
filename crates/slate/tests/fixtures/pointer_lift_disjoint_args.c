@@ -226,10 +226,8 @@ int main(void) {
 // CHECK-NEXT:     *y = 2;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn set_through(x: &mut i32, y: &mut i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *x += 3;
-// CHECK-NEXT:         *y += 4;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *x += 3;
+// CHECK-NEXT:     *y += 4;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn through(p: &mut G) {
 // CHECK-NEXT:     set_through(&mut (*p).a, &mut (*p).b);

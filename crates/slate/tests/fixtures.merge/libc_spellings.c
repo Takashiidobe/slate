@@ -408,11 +408,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(target_env = "musl"))]
 // CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = unsafe { *position };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *position = [[V_1]] + 1;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     ((unsafe { slate_support::isgraph(*text.offset([[V_1]] as isize) as i32) }) != 0) as i32
+// CHECK-NEXT:     let [[V_0]]: i32 = *position;
+// CHECK-NEXT:     *position = [[V_0]] + 1;
+// CHECK-NEXT:     ((unsafe { slate_support::isgraph(*text.offset([[V_0]] as isize) as i32) }) != 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "musl")]
@@ -423,17 +421,13 @@ int main(void) {
 // CHECK-NEXT: #[cfg(target_env = "musl")]
 // CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
 // CHECK-NEXT:     let [[V_0]]: i32 = if false {
-// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: i32 = unsafe { *position };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *position = [[V_2]] + 1;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe { slate_support::isgraph(*text.offset([[V_2]] as isize) as i32) }
+// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:         *position = [[V_1]] + 1;
+// CHECK-NEXT:         unsafe { slate_support::isgraph(*text.offset([[V_1]] as isize) as i32) }
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         let [[V_3:__v[0-9]+]]: i32 = unsafe { *position };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *position = [[V_3]] + 1;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         ((unsafe { (*text.offset([[V_3]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
+// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:         *position = [[V_2]] + 1;
+// CHECK-NEXT:         ((unsafe { (*text.offset([[V_2]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
 // CHECK-NEXT:             as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     ([[V_0]] != 0) as i32

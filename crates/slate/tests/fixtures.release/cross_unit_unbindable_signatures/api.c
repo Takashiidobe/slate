@@ -113,10 +113,8 @@ int plain_span(const int *values) { return values[1] - values[0]; }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn meter_bump(meter: &mut meter, total: &mut i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*meter).count += 1;
-// CHECK-NEXT:         *total += (*meter).count as i32;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*meter).count += 1;
+// CHECK-NEXT:     *total += (*meter).count as i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn local_item() -> i32 {

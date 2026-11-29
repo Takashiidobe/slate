@@ -83,17 +83,13 @@ int main(void) {
 // CHECK-NEXT:             false
 // CHECK-NEXT:         };
 // CHECK-NEXT:         if [[V_0]] {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *slot += 1;
-// CHECK-NEXT:             }
+// CHECK-NEXT:             *slot += 1;
 // CHECK-NEXT:             continue;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         break;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if tries != 1 {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *slot += 100;
-// CHECK-NEXT:         }
+// CHECK-NEXT:         *slot += 100;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     *slot + tries
 // CHECK-NEXT: }

@@ -52,9 +52,7 @@ int main(void) {
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn lock_ctx__2(lock: &mut mutex) {
 // CHECK-NEXT:     (*lock).owner = 7;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*lock).depth += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*lock).depth += 1;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]

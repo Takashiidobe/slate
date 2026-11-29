@@ -42,9 +42,7 @@ int item_sum(const int *values, int count) {
 // CHECK-NEXT:     let Some(p) = p.as_deref_mut() else {
 // CHECK-NEXT:         return -1;
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*(p as *mut item)).k += 1;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*p).k += 1;
 // CHECK-NEXT:     (*p).k
 // CHECK-NEXT: }
 // CHECK-EMPTY:

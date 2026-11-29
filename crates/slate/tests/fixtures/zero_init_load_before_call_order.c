@@ -51,9 +51,7 @@ int main(void) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn change_flags(d: &mut dev, flags: u32) -> i32 {
 // CHECK-NEXT:     (*d).flags = flags;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*d).gflags = (((*d).gflags as i32) ^ 2) as u16;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     (*d).gflags = (((*d).gflags as i32) ^ 2) as u16;
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

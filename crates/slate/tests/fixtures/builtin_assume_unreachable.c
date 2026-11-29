@@ -76,10 +76,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump(counter: &mut i32) -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = (unsafe { *counter }) + 1;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *counter = [[V_0]];
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = *counter + 1;
+// CHECK-NEXT:     *counter = [[V_0]];
 // CHECK-NEXT:     [[V_0]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:

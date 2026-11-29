@@ -800,18 +800,17 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "avx512f")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn _mm512_reduce_add_ps(__W: core::simd::Simd<f32, 16>) -> f32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::simd::Simd<f32, 16> = __W;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<f32, 8> = core::simd::simd_swizzle!(
-// CHECK-NEXT:         [[V_0]],
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::simd::Simd<f32, 8> = core::simd::simd_swizzle!(
+// CHECK-NEXT:         __W,
 // CHECK-NEXT:         [0, 1, 2, 3, 4, 5, 6, 7]
-// CHECK-NEXT:     ) + core::simd::simd_swizzle!([[V_0]], [8, 9, 10, 11, 12, 13, 14, 15]);
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: core::simd::Simd<f32, 4> = core::simd::simd_swizzle!([[V_1]], [0, 1, 2, 3])
-// CHECK-NEXT:         + core::simd::simd_swizzle!([[V_1]], [4, 5, 6, 7]);
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: core::simd::Simd<f32, 2> = core::simd::simd_swizzle!([[V_2]], [0, 1])
-// CHECK-NEXT:         + core::simd::simd_swizzle!([[V_2]], [2, 3]);
+// CHECK-NEXT:     ) + core::simd::simd_swizzle!(__W, [8, 9, 10, 11, 12, 13, 14, 15]);
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<f32, 4> = core::simd::simd_swizzle!([[V_0]], [0, 1, 2, 3])
+// CHECK-NEXT:         + core::simd::simd_swizzle!([[V_0]], [4, 5, 6, 7]);
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: core::simd::Simd<f32, 2> = core::simd::simd_swizzle!([[V_1]], [0, 1])
+// CHECK-NEXT:         + core::simd::simd_swizzle!([[V_1]], [2, 3]);
 // CHECK-NEXT:     -0.0f32
-// CHECK-NEXT:         + (core::simd::simd_swizzle!([[V_3]], [0])
-// CHECK-NEXT:             + core::simd::simd_swizzle!([[V_3]], [1]))[0]
+// CHECK-NEXT:         + (core::simd::simd_swizzle!([[V_2]], [0])
+// CHECK-NEXT:             + core::simd::simd_swizzle!([[V_2]], [1]))[0]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512vpopcntdq")]

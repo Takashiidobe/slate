@@ -384,9 +384,7 @@ int main(void) {
 // CHECK-NEXT:     set_union(unsafe { &mut (*p).u.f });
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn set_macro(x: &mut i32) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *x += 16;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     *x += 16;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn macro_field(p: &mut G) {
 // CHECK-NEXT:     set_macro(&mut (*p).ms.n);
