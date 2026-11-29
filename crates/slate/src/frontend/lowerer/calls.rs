@@ -22,6 +22,46 @@ fn independent_argument(arg: &Expr, unborrowed: &dyn Fn(&rust::Ident) -> bool) -
     }
 }
 
+fn borrowed_element(arg: &mut Expr) -> Option<&mut Expr> {
+    match arg {
+        Expr::Ref { expr, .. } if matches!(**expr, Expr::Index { .. }) => Some(expr),
+        Expr::Call {
+            args,
+            binding: CallBinding::Generated,
+            ..
+        } => match args.as_mut_slice() {
+            [arg] => borrowed_element(arg),
+            _ => None,
+        },
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only a reference to an indexed element, possibly wrapped in Some, borrows its whole array"
+        )]
+        _ => None,
+    }
+}
+
+fn separate_elements(args: &mut [Expr], borrowed: &[(usize, bool)]) {
+    if borrowed.len() < 2 || !borrowed.iter().any(|&(_, mutable)| mutable) {
+        return;
+    }
+    let mut arrays: Vec<(usize, Expr)> = Vec::new();
+    for &(index, _) in borrowed {
+        if let Some(Expr::Index { base, .. }) = borrowed_element(&mut args[index]) {
+            arrays.push((index, (**base).clone()));
+        }
+    }
+    for (index, array) in &arrays {
+        if arrays
+            .iter()
+            .any(|(other, base)| other != index && base == array)
+            && let Some(element) = borrowed_element(&mut args[*index])
+        {
+            *element = through_raw_pointer(element.clone());
+        }
+    }
+}
+
 pub(super) fn static_va_list(list: Expr, target: rust::Type) -> Expr {
     unsafe_op(Expr::Call {
         func: Box::new(Expr::GenericPath {
@@ -211,6 +251,7 @@ impl FunctionLowerer<'_, '_> {
             }
             args.push(lowered);
         }
+        separate_elements(&mut args, &borrowed);
         let mut evaluated = Vec::new();
         if !borrowed.is_empty() {
             let exclusive = borrowed.iter().any(|&(_, mutable)| mutable);

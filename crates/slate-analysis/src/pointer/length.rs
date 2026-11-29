@@ -27,7 +27,7 @@ pub(super) fn prove(
     mutable_statics: &HashSet<ProgramBinding>,
     counted_loops: &[HashMap<BindingId, CountedLoop>],
 ) -> (Lengths, Vec<Option<Origin>>) {
-    let mut active = candidate_pairs(index);
+    let mut active = candidate_pairs(index, flow);
     let effects = StaticArrays::new(program, index, mutable_statics, flow);
 
     let mut bounded = HashMap::new();
@@ -68,7 +68,7 @@ pub(super) fn prove(
     }
 }
 
-fn candidate_pairs(index: &Summaries) -> Pairs {
+fn candidate_pairs(index: &Summaries, flow: &Flow) -> Pairs {
     let Summaries {
         functions: summaries,
         candidates,
@@ -88,7 +88,10 @@ fn candidate_pairs(index: &Summaries) -> Pairs {
         }
         let unwritten = |index: usize| !summary.written.contains(&summary.parameters[index]);
         for pointer in 0..summary.parameters.len() {
-            if !parameters[function].contains_key(&pointer) || !unwritten(pointer) {
+            if !parameters[function].contains_key(&pointer)
+                || !unwritten(pointer)
+                || flow.needs_disjoint_arguments(function, pointer)
+            {
                 continue;
             }
             for (length, &integer) in summary.lengths.iter().enumerate() {

@@ -1,6 +1,8 @@
 use super::super::{FREE, OFFSET, STRING, WRITE};
 use super::heap::Release;
-use super::sources::{part_address, peel_argument, pointee, same_pointee};
+use super::sources::{
+    array_element, has_effects, part_address, peel_argument, pointee, same_pointee,
+};
 use super::{CallSite, ESCAPE, NodeKind, Reason, Shape, Walker, tracked_pointer};
 use crate::heap_ir::{peel_conversions, read_binding, touches};
 use crate::identity::{FunctionIdentity, Known};
@@ -236,9 +238,11 @@ impl Walker<'_, '_> {
             } => self.automatic.contains(binding),
             #[expect(
                 slate::sensitive_wildcard,
-                reason = "only reads of tracked bindings and addresses of automatic objects lower to a borrow"
+                reason = "only reads of tracked bindings and addresses of automatic objects and their elements lower to a borrow"
             )]
-            _ => false,
+            _ => array_element(value).is_some_and(|place| {
+                matches!(place.kind, PlaceKind::Binding(array) if self.automatic.contains(&array))
+            }),
         }
     }
 
@@ -255,8 +259,13 @@ impl Walker<'_, '_> {
                 self.results.push((node, target));
                 self.call_results.insert(node);
             }
+            let stable = !arguments.iter().any(has_effects);
             let mut site = CallSite {
                 callee: target,
+                positions: arguments
+                    .iter()
+                    .map(|argument| self.position(argument).filter(|_| stable))
+                    .collect(),
                 arguments: Vec::new(),
                 objects: Vec::new(),
                 unproven: Vec::new(),

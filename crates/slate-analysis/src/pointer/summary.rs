@@ -62,8 +62,30 @@ pub(super) enum Shape {
     Other,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Root {
+    Node(u32),
+    Object(BindingId),
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Position {
+    pub(super) root: Root,
+    pub(super) offset: u64,
+}
+
+impl Position {
+    fn advance(self, bytes: u64) -> Option<Self> {
+        Some(Self {
+            offset: self.offset.checked_add(bytes)?,
+            ..self
+        })
+    }
+}
+
 pub(super) struct CallSite {
     pub(super) callee: FunctionId,
+    pub(super) positions: Vec<Option<Position>>,
     pub(super) arguments: Vec<(usize, u32)>,
     pub(super) objects: Vec<(usize, BindingId)>,
     pub(super) unproven: Vec<usize>,

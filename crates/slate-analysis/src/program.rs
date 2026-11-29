@@ -314,6 +314,17 @@ impl<'m> Program<'m> {
         }
     }
 
+    pub fn is_union(&self, unit: UnitId, record: &ir::Type) -> bool {
+        matches!(
+            self.definition(unit, record)
+                .map(|definition| &definition.kind),
+            Some(ir::TypeDefinitionKind::Record {
+                kind: ir::RecordKind::Union,
+                ..
+            })
+        )
+    }
+
     fn resolve<'t>(&'t self, unit: UnitId, mut ty: &'t ir::Type) -> &'t ir::Type {
         while let ir::Type::Defined(id) = ty
             && let Some(definition) = self.type_definition(unit, *id)

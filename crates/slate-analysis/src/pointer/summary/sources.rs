@@ -1,15 +1,50 @@
-use super::{NULLABLE, NodeKind, OFFSET, Reason, STACK_GROWTH, STACK_RED_ZONE, Sources, Walker};
+use super::{
+    NULLABLE, NodeKind, OFFSET, Position, Reason, Root, STACK_GROWTH, STACK_RED_ZONE, Sources,
+    Walker,
+};
 use crate::counted_loops::integer_constant;
-use crate::heap_ir::read_binding;
+use crate::heap_ir::{plain_read, read_binding};
 use crate::program::ProgramBinding;
-use slate_parser::ir::{ConversionKind, Place, PlaceKind, Type, Value, ValueKind};
+use slate_parser::ir::{self, ConversionKind, Place, PlaceKind, Type, Value, ValueKind, Visitor};
+
+struct Effects(bool);
+
+impl Visitor for Effects {
+    fn value_kind(&mut self, kind: &ValueKind) {
+        self.0 |= matches!(
+            kind,
+            ValueKind::Call { .. }
+                | ValueKind::Store { .. }
+                | ValueKind::Update { .. }
+                | ValueKind::CompareExchange { .. }
+                | ValueKind::Overflow { .. }
+                | ValueKind::StatementExpression(_)
+                | ValueKind::VaArg { .. }
+                | ValueKind::Intrinsic { .. }
+        );
+    }
+}
+
+pub(super) fn has_effects(value: &Value) -> bool {
+    let mut effects = Effects(false);
+    ir::walk_value(&mut value.clone(), &mut effects);
+    effects.0
+}
+
+pub(super) fn array_element(value: &Value) -> Option<&Place> {
+    let (place, extent, offset) = fixed_array_position(value)?;
+    (offset < extent).then_some(place)
+}
 
 pub(super) fn part_address(value: &Value) -> bool {
     match &peel_argument(value).node.value {
-        ValueKind::AddressOf(place) => matches!(
-            place.kind,
-            PlaceKind::Field { .. } | PlaceKind::ComplexPart { .. }
-        ),
+        ValueKind::AddressOf(place) => {
+            matches!(
+                place.kind,
+                PlaceKind::Field { .. } | PlaceKind::ComplexPart { .. }
+            ) || array_element(value).is_some()
+        }
+        ValueKind::PointerOffset { .. } => array_element(value).is_some(),
         ValueKind::Conditional {
             then_value,
             else_value,
@@ -17,7 +52,7 @@ pub(super) fn part_address(value: &Value) -> bool {
         } => part_address(then_value) || part_address(else_value),
         #[expect(
             slate::sensitive_wildcard,
-            reason = "only addresses of fields and complex parts are borrows of a part of their object"
+            reason = "only addresses of fields, complex parts and array elements are borrows of a part of their object"
         )]
         _ => false,
     }
@@ -348,6 +383,66 @@ impl Walker<'_, '_> {
             | PlaceKind::Temporary { .. }
             | PlaceKind::Lane { .. }
             | PlaceKind::Swizzle { .. } => 0,
+        }
+    }
+
+    pub(super) fn position(&self, value: &Value) -> Option<Position> {
+        let value = peel_argument(value);
+        match &value.node.value {
+            ValueKind::Read { .. } => Some(Position {
+                root: Root::Node(self.node(plain_read(value)?)?),
+                offset: 0,
+            }),
+            ValueKind::AddressOf(place)
+            | ValueKind::ArrayDecay {
+                place,
+                length: Some(_),
+            } => self.place_position(place),
+            ValueKind::PointerOffset {
+                pointer,
+                amount,
+                subtract: false,
+                ..
+            } if same_pointee(&pointer.ty, &value.ty)
+                && matches!(
+                    peel_argument(pointer).node.value,
+                    ValueKind::ArrayDecay { .. }
+                ) =>
+            {
+                let size = self.program.size_of(self.unit, pointee(&value.ty)?)?;
+                let amount = u64::try_from(integer_constant(amount)?).ok()?;
+                self.position(pointer)?.advance(size.checked_mul(amount)?)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only reads, addresses and constant array elements have a constant distance from their root"
+            )]
+            _ => None,
+        }
+    }
+
+    fn place_position(&self, place: &Place) -> Option<Position> {
+        match &place.kind {
+            PlaceKind::Binding(binding) => Some(Position {
+                root: Root::Object(*binding),
+                offset: 0,
+            }),
+            PlaceKind::Deref(pointer) => self.position(pointer),
+            PlaceKind::Field {
+                base,
+                index,
+                bits: None,
+            } if !self.program.is_union(self.unit, &base.ty) => {
+                let offset = self.program.field_offset(self.unit, &base.ty, *index)?;
+                self.place_position(base)?.advance(offset)
+            }
+            PlaceKind::Field { .. }
+            | PlaceKind::ComplexPart { .. }
+            | PlaceKind::Index { .. }
+            | PlaceKind::CompoundLiteral { .. }
+            | PlaceKind::Temporary { .. }
+            | PlaceKind::Lane { .. }
+            | PlaceKind::Swizzle { .. } => None,
         }
     }
 

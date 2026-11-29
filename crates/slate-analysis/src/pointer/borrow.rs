@@ -61,7 +61,9 @@ pub(super) fn unproven(
                 let class = flow.class_of(parameter);
                 if site.pinned {
                     mark(class, Reason::MacroCallSite);
-                } else if site.unproven.contains(index) && !covered.contains(&(callee, *index)) {
+                } else if covered.contains(&(callee, *index)) {
+                    continue;
+                } else if site.unproven.contains(index) {
                     mark(class, Reason::UnprovenArgument);
                 } else if site.parts.contains(index) && flow.flags(class) & OFFSET != 0 {
                     mark(class, Reason::PartOffset);

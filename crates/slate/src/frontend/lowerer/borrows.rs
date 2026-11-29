@@ -623,6 +623,20 @@ impl FunctionLowerer<'_, '_> {
                     (false, true) => one_element_slice(false, binding),
                 })
             }
+            _ if !target.many
+                && let Some((place, extent, offset)) =
+                    slate_analysis::fixed_array_position(value)
+                && offset < extent
+                && !self.place_is_unsafe(place) =>
+            {
+                Ok(Expr::Ref {
+                    mutable: target.mutable,
+                    expr: Box::new(Expr::Index {
+                        base: Box::new(self.lower_place(place)?),
+                        index: Box::new(libc_calls::usize_lit(offset)),
+                    }),
+                })
+            }
             _ if !target.many => {
                 let raw = self.lower_value(value)?;
                 Ok(Expr::Ref {

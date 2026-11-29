@@ -16,6 +16,7 @@ pub(super) struct Flow {
     returned: Vec<bool>,
     liftable: Vec<bool>,
     pinned: Vec<u32>,
+    disjoint: HashSet<(usize, usize)>,
     pub(super) leaked_statics: HashSet<ProgramBinding>,
     edges: ValueEdges,
 }
@@ -47,6 +48,9 @@ impl Flow {
     }
     pub(super) fn pinned(&self) -> &[u32] {
         &self.pinned
+    }
+    pub(super) fn needs_disjoint_arguments(&self, function: usize, parameter: usize) -> bool {
+        self.disjoint.contains(&(function, parameter))
     }
     pub(super) fn classes(&self) -> impl Iterator<Item = u32> + '_ {
         self.class_of.iter().copied()
@@ -102,6 +106,18 @@ impl ValueEdges {
     }
 }
 
+struct Gap {
+    lower: u32,
+    extent: u64,
+    bytes: u64,
+}
+
+struct Alias {
+    classes: (u32, u32),
+    parameters: [(usize, usize); 2],
+    gap: Option<Gap>,
+}
+
 type ReturnLifetime = Option<(usize, u32)>;
 
 pub(super) fn solve(
@@ -114,7 +130,7 @@ pub(super) fn solve(
     let aliases = flow.connect_arguments(index);
     let mut forward = flow.forward_edges();
     flow.widen(index, &forward);
-    let mut backward = flow.propagate_uses(&forward, &aliases);
+    let mut backward = flow.propagate_uses(&forward, aliases);
     flow.liftable = flow.liftable_returns(index, &lifetimes);
     flow.finish_returns(index, &lifetimes, &mut backward);
     flow.record_object_leaks(program, index);
@@ -186,6 +202,7 @@ impl Flow {
             returned: vec![false; total],
             liftable: vec![false; index.functions.len()],
             pinned: Vec::new(),
+            disjoint: HashSet::new(),
             leaked_statics,
         }
     }
@@ -247,7 +264,7 @@ impl Flow {
         lifetimes
     }
 
-    fn connect_arguments(&mut self, index: &Summaries) -> Vec<(u32, u32)> {
+    fn connect_arguments(&mut self, index: &Summaries) -> Vec<Alias> {
         let Summaries {
             functions: summaries,
             base,
@@ -261,6 +278,13 @@ impl Flow {
             let offset = base[function];
             for site in &summary.calls {
                 let callee = site.callee.0 as usize;
+                let extent = |parameter: u32| {
+                    let node = (parameter - base[callee]) as usize;
+                    summaries[callee]
+                        .as_ref()
+                        .and_then(|summary| summary.nodes[node].size)
+                        .unwrap_or(u64::MAX)
+                };
                 let mut objects = Vec::new();
                 for &(index, node) in &site.arguments {
                     let caller = self.class_of(offset + node);
@@ -288,12 +312,36 @@ impl Flow {
                 }
                 objects.sort_unstable();
                 objects.dedup();
-                for pair in objects.windows(2) {
-                    if pair[0].0 == pair[1].0
-                        && let Some(&left) = parameters[callee].get(&pair[0].1)
-                        && let Some(&right) = parameters[callee].get(&pair[1].1)
-                    {
-                        aliased.push((self.class_of(left), self.class_of(right)));
+                for group in objects.chunk_by(|left, right| left.0 == right.0) {
+                    for (first, &(_, left)) in group.iter().enumerate() {
+                        for &(_, right) in &group[first + 1..] {
+                            let (Some(&left_node), Some(&right_node)) = (
+                                parameters[callee].get(&left),
+                                parameters[callee].get(&right),
+                            ) else {
+                                continue;
+                            };
+                            let gap = match (site.positions[left], site.positions[right]) {
+                                (Some(near), Some(far)) if near.root == far.root => {
+                                    let lower = if near.offset <= far.offset {
+                                        left_node
+                                    } else {
+                                        right_node
+                                    };
+                                    Some(Gap {
+                                        lower: self.class_of(lower),
+                                        extent: extent(lower),
+                                        bytes: near.offset.abs_diff(far.offset),
+                                    })
+                                }
+                                _ => None,
+                            };
+                            aliased.push(Alias {
+                                classes: (self.class_of(left_node), self.class_of(right_node)),
+                                parameters: [(callee, left), (callee, right)],
+                                gap,
+                            });
+                        }
                     }
                 }
             }
@@ -337,37 +385,59 @@ impl Flow {
         }
     }
 
-    fn propagate_uses(
-        &mut self,
-        forward: &[(u32, u32)],
-        aliased: &[(u32, u32)],
-    ) -> Vec<(u32, u32)> {
+    fn propagate_uses(&mut self, forward: &[(u32, u32)], aliases: Vec<Alias>) -> Vec<(u32, u32)> {
         let mut backward: Vec<(u32, u32)> = forward.iter().map(|&(from, to)| (to, from)).collect();
-        for &(left, right) in aliased {
-            backward.push((left, right));
-            backward.push((right, left));
-        }
-        for flag in [WRITE, OFFSET, FREE, STRING, SHARED] {
-            propagate(&mut self.class_flags, flag, &mut backward);
-        }
-        for &(left, right) in aliased {
-            if (self.class_flags[left as usize] | self.class_flags[right as usize]) & WRITE != 0 {
-                self.escape(left, Reason::AliasedWrittenArguments);
-                self.escape(right, Reason::AliasedWrittenArguments);
+        let (mut disjoint, mut overlapping): (Vec<Alias>, Vec<Alias>) =
+            aliases.into_iter().partition(|alias| {
+                alias.gap.as_ref().is_some_and(|gap| {
+                    gap.extent.max(self.class_span[gap.lower as usize]) <= gap.bytes
+                })
+            });
+        let mut aliased = Vec::new();
+        loop {
+            for alias in overlapping {
+                let (left, right) = alias.classes;
+                aliased.push((left, right));
+                backward.push((left, right));
+                backward.push((right, left));
+            }
+            for flag in [WRITE, OFFSET, FREE, STRING, SHARED] {
+                propagate(&mut self.class_flags, flag, &mut backward);
+            }
+            for &(left, right) in &aliased {
+                if (self.flags(left) | self.flags(right)) & WRITE != 0 {
+                    self.escape(left, Reason::AliasedWrittenArguments);
+                    self.escape(right, Reason::AliasedWrittenArguments);
+                }
+            }
+            for (flags, escape) in self.class_flags.iter().zip(&mut self.escape) {
+                if flags & ESCAPE != 0 {
+                    escape.get_or_insert(Origin::local(Reason::Unlabeled));
+                }
+            }
+            reach_labeled(self.class_of.len(), &mut backward, &mut self.escape);
+            for (flags, escape) in self.class_flags.iter_mut().zip(&self.escape) {
+                if escape.is_some() {
+                    *flags |= ESCAPE;
+                }
+            }
+            (overlapping, disjoint) = disjoint
+                .into_iter()
+                .partition(|alias| self.alias_flags(alias) & (OFFSET | FREE | ESCAPE) != 0);
+            if overlapping.is_empty() {
+                break;
             }
         }
-        for (flags, escape) in self.class_flags.iter().zip(&mut self.escape) {
-            if flags & ESCAPE != 0 {
-                escape.get_or_insert(Origin::local(Reason::Unlabeled));
-            }
-        }
-        reach_labeled(self.class_of.len(), &mut backward, &mut self.escape);
-        for (flags, escape) in self.class_flags.iter_mut().zip(&self.escape) {
-            if escape.is_some() {
-                *flags |= ESCAPE;
-            }
-        }
+        self.disjoint = disjoint
+            .iter()
+            .filter(|alias| self.alias_flags(alias) & WRITE != 0)
+            .flat_map(|alias| alias.parameters)
+            .collect();
         backward
+    }
+
+    fn alias_flags(&self, alias: &Alias) -> u8 {
+        self.flags(alias.classes.0) | self.flags(alias.classes.1)
     }
 
     fn escape(&mut self, class: u32, reason: Reason) {

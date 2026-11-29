@@ -436,9 +436,11 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   static can be reached by name during the call (`slate-8ge7.16`).
 - `&x.a.b` and `&__real__ x` prove a borrow like `&x` when every field on the
   path is a non-bit-field member that the IR layout does not mark
-  `underaligned` ([ir/types](ir/types.md#records)); the leak and alias checks
-  use the root object `x`, so `f(&s.a, &s.b)` aliases. A `char` in a packed
-  record lifts; an `int` under `packed` or `#pragma pack(2)` stays raw. A
+  `underaligned` ([ir/types](ir/types.md#records)); the leak check
+  uses the root object `x`; the alias check compares byte ranges (below). A `char` in a packed
+  record lifts; an `int` under `packed` or `#pragma pack(2)` stays raw. An
+  in-bounds constant element of an automatic array (`&a[1]`, `a + 1`) is also
+  a part proof, unless a length parameter already covers the argument. A
   part proof also needs the parameter's class to have no `offset`: C lets a
   field pointer reach its enclosing object (`container_of`), which a Rust
   borrow of the field cannot. Union fields borrow inside `unsafe`.
@@ -520,7 +522,21 @@ and `string_params` passes and the `SLATE_IR_POINTERS` gate were deleted in
   is safe. A new access that does not go through `Deref` must call
   `Walker::access`. Fixture: `pointer_lift_wide_access`.
 - Two arguments of one call that share a class or the same `&local` object
-  alias; if either parameter is written, both escape.
+  alias; if either parameter is written, both escape. They do not alias when
+  their byte ranges are disjoint (`slate-8ge7.26.14`): both have a constant
+  offset (`CallSite::positions`) from the same object or the same pointer
+  binding, and the lower parameter's extent, the larger of its pointee size
+  and `class_span`, ends at or before the higher offset. Neither parameter may
+  have `OFFSET`, `FREE` or `ESCAPE`, since each can reach outside its range
+  (`container_of`, freeing the whole object). Flags grow as alias edges are
+  added, so `propagate_uses` repeats until no pair changes. A path through a
+  union has no offset, because rustc rejects borrows of two union members, and
+  no argument of the call may have side effects. A parameter that depends on
+  disjointness never pairs with a length: its slice would cover `count`
+  elements, not its extent. rustc treats `&mut a[0]` and `&mut a[1]` as
+  overlapping, so `separate_elements` borrows both through
+  `&mut *addr_of_mut!(a[i])`; `as_mut_ptr()` would reborrow the whole array.
+  Fixture: `pointer_lift_disjoint_args`.
 - Libc calls use the declaration's identity: `free` frees, `mem*`/`str*cpy`
   write argument 0, `str*` reads mark string and offset, other known
   functions escape.
