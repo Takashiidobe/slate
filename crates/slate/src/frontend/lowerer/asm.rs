@@ -10,6 +10,40 @@ use slate_parser::target::isa::TargetIsa;
 use slate_parser::target_info::TargetFamily;
 use std::borrow::Cow;
 
+#[derive(Default)]
+struct Writebacks {
+    stmts: Vec<Stmt>,
+    objects: HashSet<BindingId>,
+    unknown_object: bool,
+}
+
+impl Writebacks {
+    fn push(&mut self, place: &ir::Place, stmt: Stmt) {
+        match written_object(place) {
+            Some(object) => {
+                self.objects.insert(object);
+            }
+            None => self.unknown_object = true,
+        }
+        self.stmts.push(stmt);
+    }
+
+    fn conflicts_with(&self, object: BindingId) -> bool {
+        self.unknown_object || self.objects.contains(&object)
+    }
+}
+
+fn written_object(place: &ir::Place) -> Option<BindingId> {
+    if place.access.volatile || place.implicit_ordering().is_some() {
+        return None;
+    }
+    match &place.kind {
+        PlaceKind::Binding(binding) => Some(*binding),
+        PlaceKind::Field { base, .. } => written_object(base),
+        _ => None,
+    }
+}
+
 fn unsupported_asm(detail: impl Into<String>) -> Failure {
     Construct::Statement {
         kind: "Asm".into(),
@@ -1596,11 +1630,13 @@ impl FunctionLowerer<'_, '_> {
         place: &ir::Place,
         reg: &rust::AsmReg,
         scratch: &rust::Type,
+        writebacks: &Writebacks,
     ) -> Result<Option<Expr>> {
         let PlaceKind::Binding(binding) = place.kind else {
             return Ok(None);
         };
         if place.access.volatile
+            || writebacks.conflicts_with(binding)
             || self.tables.statics.contains(&binding)
             || self.tables.support_globals.contains_key(&binding)
             || matches!(reg, rust::AsmReg::Class(class) if !matches!(class.as_str(), "reg" | "reg_abcd")
@@ -1646,7 +1682,7 @@ impl FunctionLowerer<'_, '_> {
         scratch: rust::Type,
         direct_outputs: &mut BTreeSet<rust::Ident>,
         prefix: &mut Vec<Stmt>,
-        writebacks: &mut Vec<Stmt>,
+        writebacks: &mut Writebacks,
     ) -> Result<Expr> {
         if let Some(output @ Expr::Var { name, .. }) = direct
             && direct_outputs.insert(name)
@@ -1663,7 +1699,7 @@ impl FunctionLowerer<'_, '_> {
             ty: Some(scratch),
             init: None,
         });
-        writebacks.push(self.lower_assignment(place, decoded)?);
+        writebacks.push(place, self.lower_assignment(place, decoded)?);
         Ok(output)
     }
 
@@ -1945,7 +1981,7 @@ impl FunctionLowerer<'_, '_> {
         operand: &ir::AsmOperand,
         [low, high]: [&'static str; 2],
         prefix: &mut Vec<Stmt>,
-        writebacks: &mut Vec<Stmt>,
+        writebacks: &mut Writebacks,
     ) -> Result<Vec<rust::AsmOperand>> {
         let narrow = self.asm_narrow_pair();
         let (wide, half, bits) = if narrow {
@@ -2030,7 +2066,7 @@ impl FunctionLowerer<'_, '_> {
                 } else {
                     cast(combined, &self.asm_wide_integer(&place.ty)?)
                 };
-                writebacks.push(self.lower_assignment(place, decoded)?);
+                writebacks.push(place, self.lower_assignment(place, decoded)?);
                 Some([low_value, high_value])
             }
             _ => None,
@@ -2092,7 +2128,7 @@ impl FunctionLowerer<'_, '_> {
         register: SpillRegister,
         operands: &mut Vec<rust::AsmOperand>,
         prefix: &mut Vec<Stmt>,
-        writebacks: &mut Vec<Stmt>,
+        writebacks: &mut Writebacks,
     ) -> Result<[Option<Spill>; 2]> {
         let input = match &operand.kind {
             ir::AsmOperandKind::In(value)
@@ -2145,7 +2181,10 @@ impl FunctionLowerer<'_, '_> {
         let store = match output {
             Some(place) => {
                 let (store, temp) = spill(self, &place.ty, zeroed(), true)?;
-                writebacks.push(self.lower_assignment(place, Expr::var(temp.as_str().into()))?);
+                writebacks.push(
+                    place,
+                    self.lower_assignment(place, Expr::var(temp.as_str().into()))?,
+                );
                 Some(store)
             }
             None => None,
@@ -2235,7 +2274,7 @@ impl FunctionLowerer<'_, '_> {
         let mut loads = Vec::new();
         let mut stores = Vec::new();
         let mut prefix = Vec::new();
-        let mut writebacks = Vec::new();
+        let mut writebacks = Writebacks::default();
         for (index, operand) in asm.operands.iter().enumerate() {
             let explicit_class = matches!(operand.selected, Some(ir::AsmOperandClass::Explicit(_)));
             let fixed = match &operand.kind {
@@ -2349,11 +2388,7 @@ impl FunctionLowerer<'_, '_> {
                     };
                     let scratch = rust::Type::Prim(if x86 { Prim::U8 } else { Prim::U32 });
                     let reg = rust::AsmReg::Class(if x86 { "reg_byte" } else { "reg" }.into());
-                    let direct = if writebacks.is_empty() {
-                        self.asm_direct_output(place, &reg, &scratch)?
-                    } else {
-                        None
-                    };
+                    let direct = self.asm_direct_output(place, &reg, &scratch, &writebacks)?;
                     let output = self.asm_output(
                         place,
                         direct,
@@ -2692,11 +2727,8 @@ impl FunctionLowerer<'_, '_> {
                     }
                 }
                 ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. } => {
-                    let direct = if writebacks.is_empty()
-                        && reserved.is_none()
-                        && (!explicit_class || pinned.is_some())
-                    {
-                        self.asm_direct_output(place, &reg, &scratch)?
+                    let direct = if reserved.is_none() && (!explicit_class || pinned.is_some()) {
+                        self.asm_direct_output(place, &reg, &scratch, &writebacks)?
                     } else {
                         None
                     };
@@ -3102,7 +3134,7 @@ impl FunctionLowerer<'_, '_> {
             options,
             kind: rust::AsmKind::Statement,
         }));
-        prefix.extend(writebacks);
+        prefix.extend(writebacks.stmts);
         Ok(Stmt::Block(rust::Block {
             stmts: prefix,
             tail: None,

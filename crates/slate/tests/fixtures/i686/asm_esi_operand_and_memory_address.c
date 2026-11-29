@@ -50,23 +50,19 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
 // CHECK-NEXT:         let [[T_1:__t[0-9]+]]: u32;
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: u32;
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "mov %esi, {2:e}\nmov {1:e}, %esi\ntest %ecx, %ecx\n\trepe cmpsb\n\tsetnz {0:l}\nmov %esi, {1:e}\nmov {2:e}, %esi",
 // CHECK-NEXT:                 lateout(reg_abcd) [[T_0]],
-// CHECK-NEXT:                 inout(reg) s2 as u32 => [[T_2]],
+// CHECK-NEXT:                 inout(reg) s2 as u32 => [[T_1]],
 // CHECK-NEXT:                 out(reg) _,
-// CHECK-NEXT:                 inlateout("di") s1 as u32 => [[T_1]],
-// CHECK-NEXT:                 inlateout("cx") len as u32 => [[T_3]],
+// CHECK-NEXT:                 inlateout("di") s1 => s1,
+// CHECK-NEXT:                 inlateout("cx") len => len,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:         diff = ([[T_0]] as u8) != 0;
-// CHECK-NEXT:         s1 = unsafe { core::mem::transmute::<u32, *const ()>([[T_1]]) };
-// CHECK-NEXT:         s2 = unsafe { core::mem::transmute::<u32, *const ()>([[T_2]]) };
-// CHECK-NEXT:         len = [[T_3]];
+// CHECK-NEXT:         s2 = unsafe { core::mem::transmute::<u32, *const ()>([[T_1]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     diff as i32
 // CHECK-NEXT: }
