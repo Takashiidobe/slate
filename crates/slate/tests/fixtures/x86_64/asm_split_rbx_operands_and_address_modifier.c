@@ -60,18 +60,14 @@ int main(void) {
 // CHECK-NEXT: fn swap_through_rbx(r#in: u64, out_rcx: &mut u64) -> u64 {
 // CHECK-NEXT:     let mut rbx: u64 = 0;
 // CHECK-NEXT:     let mut rcx: u64 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "xchg %rbx, {0:r}\nxchgq %rbx, %rcx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 inout(reg) r#in as u64 => [[T_0]],
-// CHECK-NEXT:                 lateout("cx") rcx,
-// CHECK-NEXT:                 in("cx") r#in.wrapping_add(1u64) as u64,
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         rbx = [[T_0]];
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "xchg %rbx, {0:r}\nxchgq %rbx, %rcx\nxchg %rbx, {0:r}",
+// CHECK-NEXT:             inout(reg) r#in as u64 => rbx,
+// CHECK-NEXT:             lateout("cx") rcx,
+// CHECK-NEXT:             in("cx") r#in.wrapping_add(1u64) as u64,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     *out_rcx = rcx;
 // CHECK-NEXT:     rbx

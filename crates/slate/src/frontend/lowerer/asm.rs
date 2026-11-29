@@ -2727,11 +2727,7 @@ impl FunctionLowerer<'_, '_> {
                     }
                 }
                 ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. } => {
-                    let direct = if reserved.is_none() && (!explicit_class || pinned.is_some()) {
-                        self.asm_direct_output(place, &reg, &scratch, &writebacks)?
-                    } else {
-                        None
-                    };
+                    let direct = self.asm_direct_output(place, &reg, &scratch, &writebacks)?;
                     let output = self.asm_output(
                         place,
                         direct,

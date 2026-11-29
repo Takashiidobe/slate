@@ -42,16 +42,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn wide_output(r#in: u32) -> u64 {
 // CHECK-NEXT:     let mut out: u64 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "xchg %rbx, {0:r}\nmovl %ebx, %ebx\n\taddq $1, %rbx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 inout(reg) (r#in as u32) as u64 => [[T_0]],
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         out = [[T_0]];
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "xchg %rbx, {0:r}\nmovl %ebx, %ebx\n\taddq $1, %rbx\nxchg %rbx, {0:r}",
+// CHECK-NEXT:             inout(reg) (r#in as u32) as u64 => out,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     out
 // CHECK-NEXT: }

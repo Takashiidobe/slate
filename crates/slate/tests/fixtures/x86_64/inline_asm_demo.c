@@ -37,21 +37,17 @@ int main(void) {
 // CHECK-NEXT:     let mut eax: u32 = 0;
 // CHECK-NEXT:     let mut ebx: u32 = 0;
 // CHECK-NEXT:     let mut ecx: u32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 out(reg) [[T_0]],
-// CHECK-NEXT:                 lateout("ax") eax,
-// CHECK-NEXT:                 lateout("cx") ecx,
-// CHECK-NEXT:                 in("ax") 7i32 as u32,
-// CHECK-NEXT:                 in("cx") 0i32 as u32,
-// CHECK-NEXT:                 out("dx") _,
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         ebx = [[T_0]];
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
+// CHECK-NEXT:             out(reg) ebx,
+// CHECK-NEXT:             lateout("ax") eax,
+// CHECK-NEXT:             lateout("cx") ecx,
+// CHECK-NEXT:             in("ax") 7i32 as u32,
+// CHECK-NEXT:             in("cx") 0i32 as u32,
+// CHECK-NEXT:             out("dx") _,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (ebx != 0 || eax != 0 || ecx != 0) as u32
 // CHECK-NEXT: }

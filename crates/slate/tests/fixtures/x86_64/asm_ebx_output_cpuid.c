@@ -15,21 +15,17 @@ int main(void) { return cpuid_leaf7_ebx_nonzero(); }
 // CHECK-NEXT:     let mut f7a: u32 = 0;
 // CHECK-NEXT:     let mut f7b: u32 = 0;
 // CHECK-NEXT:     let mut f7c: u32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 out(reg) [[T_0]],
-// CHECK-NEXT:                 lateout("ax") f7a,
-// CHECK-NEXT:                 lateout("cx") f7c,
-// CHECK-NEXT:                 in("ax") 7i32 as u32,
-// CHECK-NEXT:                 in("cx") 0i32 as u32,
-// CHECK-NEXT:                 out("dx") _,
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         f7b = [[T_0]];
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
+// CHECK-NEXT:             out(reg) f7b,
+// CHECK-NEXT:             lateout("ax") f7a,
+// CHECK-NEXT:             lateout("cx") f7c,
+// CHECK-NEXT:             in("ax") 7i32 as u32,
+// CHECK-NEXT:             in("cx") 0i32 as u32,
+// CHECK-NEXT:             out("dx") _,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (f7b != 0 || f7a != 0 || f7c != 0) as i32
 // CHECK: {{^}}}

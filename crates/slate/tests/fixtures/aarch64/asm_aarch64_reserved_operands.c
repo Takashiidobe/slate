@@ -51,17 +51,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump_x19(value: i64) -> i64 {
 // CHECK-NEXT:     let mut reserved: i64 = value;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "mov {1:x}, x19\nmov x19, {0:x}\nadd x19, x19, #1\nmov {0:x}, x19\nmov x19, {1:x}",
-// CHECK-NEXT:                 inout(reg) reserved as u64 => [[T_0]],
-// CHECK-NEXT:                 out(reg) _,
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         reserved = [[T_0]] as i64;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "mov {1:x}, x19\nmov x19, {0:x}\nadd x19, x19, #1\nmov {0:x}, x19\nmov x19, {1:x}",
+// CHECK-NEXT:             inout(reg) reserved => reserved,
+// CHECK-NEXT:             out(reg) _,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     reserved
 // CHECK-NEXT: }
@@ -84,51 +80,39 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn write_x19() -> i64 {
 // CHECK-NEXT:     let mut reserved: i64 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "mov {1:x}, x19\nmov x19, #7\nmov {0:x}, x19\nmov x19, {1:x}",
-// CHECK-NEXT:                 out(reg) [[T_0]],
-// CHECK-NEXT:                 out(reg) _,
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         reserved = [[T_0]] as i64;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "mov {1:x}, x19\nmov x19, #7\nmov {0:x}, x19\nmov x19, {1:x}",
+// CHECK-NEXT:             out(reg) reserved,
+// CHECK-NEXT:             out(reg) _,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     reserved
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn narrow_w19(value: i32) -> i32 {
 // CHECK-NEXT:     let mut reserved: i32 = value;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "mov {1:x}, x19\nmov x19, {0:x}\nadd w19, w19, #3\nmov {0:x}, x19\nmov x19, {1:x}",
-// CHECK-NEXT:                 inout(reg) reserved as u32 => [[T_0]],
-// CHECK-NEXT:                 out(reg) _,
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         reserved = [[T_0]] as i32;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "mov {1:x}, x19\nmov x19, {0:x}\nadd w19, w19, #3\nmov {0:x}, x19\nmov x19, {1:x}",
+// CHECK-NEXT:             inout(reg) reserved => reserved,
+// CHECK-NEXT:             out(reg) _,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     reserved
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump_x29(value: i64) -> i64 {
 // CHECK-NEXT:     let mut frame: i64 = value;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "mov {1:x}, x29\nmov x29, {0:x}\nadd x29, x29, #1\nmov {0:x}, x29\nmov x29, {1:x}",
-// CHECK-NEXT:                 inout(reg) frame as u64 => [[T_0]],
-// CHECK-NEXT:                 out(reg) _,
-// CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         frame = [[T_0]] as i64;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "mov {1:x}, x29\nmov x29, {0:x}\nadd x29, x29, #1\nmov {0:x}, x29\nmov x29, {1:x}",
+// CHECK-NEXT:             inout(reg) frame => frame,
+// CHECK-NEXT:             out(reg) _,
+// CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     frame
 // CHECK-NEXT: }

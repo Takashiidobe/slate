@@ -41,6 +41,12 @@ static unsigned repeated_destination(void) {
   return value;
 }
 
+static unsigned repeated_after_staged(unsigned long wide) {
+  unsigned value = 0;
+  __asm__("movl $3, %0; movl $4, %1" : "=b"(value), "=r"(value) : "b"(wide));
+  return value;
+}
+
 static unsigned union_member_twice(void) {
   union {
     unsigned word;
@@ -87,7 +93,8 @@ int main(void) {
   unsigned pointed = pointer_then_local(&target);
   printf("%u %u %u %u %u\n", distinct, staged, field_then_local(),
          global_then_local(), staged_then_flag());
-  printf("%u %u\n", repeated_destination(), union_member_twice());
+  printf("%u %u %u\n", repeated_destination(), repeated_after_staged(1),
+         union_member_twice());
   printf("%u %u %u %u %u\n", index, cells[0], cells[1], pointed, target);
   printf("%u %u\n", pointer_alias(), volatile_then_local());
   return 0;
@@ -106,7 +113,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: union __SlateRecord_asm_output_conflicts_c_45 {
+// CHECK-NEXT: union __SlateRecord_asm_output_conflicts_c_51 {
 // CHECK-NEXT:     word: u32,
 // CHECK-NEXT:     bytes: [u8; 4],
 // CHECK-NEXT: }
@@ -192,23 +199,40 @@ int main(void) {
 // CHECK-NEXT:     let mut value: u32 = 0;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "xchg %rbx, {0:r}\nmovl $3, %ebx; movl $4, {1:e}\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 out(reg) [[T_0]],
-// CHECK-NEXT:                 lateout(reg) [[T_1]],
+// CHECK-NEXT:                 out(reg) value,
+// CHECK-NEXT:                 lateout(reg) [[T_0]],
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:         value = [[T_0]];
+// CHECK-NEXT:     }
+// CHECK-NEXT:     value
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn repeated_after_staged(wide: u64) -> u32 {
+// CHECK-NEXT:     let mut value: u32 = 0;
+// CHECK-NEXT:     {
+// CHECK-NEXT:         let [[T_0]]: u64;
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: u32;
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::asm!(
+// CHECK-NEXT:                 "xchg %rbx, {0:r}\nmovl $3, %ebx; movl $4, {1:e}\nxchg %rbx, {0:r}",
+// CHECK-NEXT:                 inout(reg) wide as u64 => [[T_0]],
+// CHECK-NEXT:                 lateout(reg) [[T_1]],
+// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:         value = [[T_0]] as u32;
 // CHECK-NEXT:         value = [[T_1]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn union_member_twice() -> u32 {
-// CHECK-NEXT:     let mut value: __SlateRecord_asm_output_conflicts_c_45 = __SlateRecord_asm_output_conflicts_c_45 {
+// CHECK-NEXT:     let mut value: __SlateRecord_asm_output_conflicts_c_51 = __SlateRecord_asm_output_conflicts_c_51 {
 // CHECK-NEXT:         word: 0,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut later: u32 = 0;
@@ -334,8 +358,9 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%u %u\n".as_ptr(),
+// CHECK-NEXT:             c"%u %u %u\n".as_ptr(),
 // CHECK-NEXT:             repeated_destination(),
+// CHECK-NEXT:             repeated_after_staged(1u64),
 // CHECK-NEXT:             union_member_twice(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
