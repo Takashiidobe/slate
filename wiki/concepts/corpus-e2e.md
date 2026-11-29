@@ -47,6 +47,12 @@ the project to a fixed directory (linux clang:
 `~/slate-translated/slate-python`). `summary.json` holds every stage's status and
 details; each stage writes its own log or report next to it.
 
+Keep a redis `--out` path no longer than the default one. Its tests put Unix
+sockets under `<out>/test-tree-native/tests/tmp/`, and a socket path must be
+under 108 bytes. If it is longer, `redis-server` exits at startup and the runner
+retries forever with "Port ... was already busy"; its `--timeout` does not stop
+this.
+
 ## The comparison rule
 
 A test passes when the translated build behaves like the native build of the
