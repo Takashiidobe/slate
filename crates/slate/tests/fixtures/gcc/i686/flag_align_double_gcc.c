@@ -281,7 +281,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]].c = 2i8;
 // CHECK-NEXT:         [[T_1]].x = LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 255, 63]);
 // CHECK-NEXT:         [[T_1]].z = num_complex::Complex {
-// CHECK-NEXT:             re: __slate_f80_from_i32(0i32),
+// CHECK-NEXT:             re: LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
 // CHECK-NEXT:             im: LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_1]]

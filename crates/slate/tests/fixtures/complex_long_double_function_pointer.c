@@ -272,12 +272,9 @@ int main(void) {
 // CHECK-NEXT: extern "C-unwind" fn twice(
 // CHECK-NEXT:     z: num_complex::Complex<LongDouble>,
 // CHECK-NEXT: ) -> num_complex::Complex<LongDouble> {
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = __slate_f80_from_i32(2i32);
-// CHECK-NEXT:         num_complex::Complex {
-// CHECK-NEXT:             re: z.re * [[T_0]],
-// CHECK-NEXT:             im: z.im * [[T_0]],
-// CHECK-NEXT:         }
+// CHECK-NEXT:     num_complex::Complex {
+// CHECK-NEXT:         re: z.re * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]),
+// CHECK-NEXT:         im: z.im * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]),
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

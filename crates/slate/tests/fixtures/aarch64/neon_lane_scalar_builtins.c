@@ -1325,32 +1325,32 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "rdms {} {}",
-// CHECK-NEXT:         unsafe { rdms(7i32, 1073741824i32, 1073741824i32) },
-// CHECK-NEXT:         unsafe { rdms(-2147483647i32 - 1i32, 2147483647i32, 2147483647i32) }
+// CHECK-NEXT:         unsafe { rdms(7i32, 0x40000000i32, 0x40000000i32) },
+// CHECK-NEXT:         unsafe { rdms(-2147483647i32 - 1i32, 0x7fffffffi32, 0x7fffffffi32) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let a: core::simd::Simd<u32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [1732584193u32, 4023233417u32, 2562383102u32, 271733878u32],
+// CHECK-NEXT:         [0x67452301u32, 0xefcdab89u32, 0x98badcfeu32, 0x10325476u32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let w: core::simd::Simd<u32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [1u32, 3735928559u32, 305419896u32, 4294967295u32],
+// CHECK-NEXT:         [1u32, 0xdeadbeefu32, 0x12345678u32, 0xffffffffu32],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { p32(c"sha1".as_ptr(), sha1(a, 3285377520u32, w)) };
+// CHECK-NEXT:     unsafe { p32(c"sha1".as_ptr(), sha1(a, 0xc3d2e1f0u32, w)) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"sha1h %08x\n".as_ptr(), vsha1h_u32(3285377520u32))
+// CHECK-NEXT:         slate_support::printf(c"sha1h %08x\n".as_ptr(), vsha1h_u32(0xc3d2e1f0u32))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let x: core::simd::Simd<u64, 2> = unsafe {
 // CHECK-NEXT:         xar(
 // CHECK-NEXT:             *{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_2]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [81985529216486895u64, 18364758544493064720u64],
+// CHECK-NEXT:                     [0x123456789abcdefu64, 0xfedcba9876543210u64],
 // CHECK-NEXT:                 );
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
 // CHECK-NEXT:             },
 // CHECK-NEXT:             *{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_3]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [1229782938247303441u64, 9223372036854775809u64],
+// CHECK-NEXT:                     [0x1111111111111111u64, 0x8000000000000001u64],
 // CHECK-NEXT:                 );
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_3]])
 // CHECK-NEXT:             },

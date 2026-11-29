@@ -273,8 +273,14 @@ int main(void) {
 // CHECK-NEXT:         (near != one) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", __slate_f80_to_i32(one + two));
-// CHECK-NEXT:     dump80(c"from_i64".as_ptr(), __slate_f80_from_i64(1234567890123i64));
-// CHECK-NEXT:     println!("{}", __slate_f80_to_i32(__slate_f80_from_i32(123456789i32)));
+// CHECK-NEXT:     dump80(
+// CHECK-NEXT:         c"from_i64".as_ptr(),
+// CHECK-NEXT:         LongDouble([0, 0, 128, 101, 130, 253, 184, 143, 39, 64]),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         __slate_f80_to_i32(LongDouble([0, 0, 0, 0, 160, 162, 121, 235, 25, 64]))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

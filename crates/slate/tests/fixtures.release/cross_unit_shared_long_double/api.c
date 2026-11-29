@@ -197,8 +197,9 @@ int hidden_name(struct hidden *hidden, const char *name) {
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn meter_name(meter: &*mut meter, name: &core::ffi::CStr) -> i32 {
-// CHECK-NEXT:     __slate_f80_to_i32((unsafe { (*(*meter)).scale }) * __slate_f80_from_i32(2i32))
-// CHECK-NEXT:         + ((name.count_bytes() as u64) as i32)
+// CHECK-NEXT:     __slate_f80_to_i32(
+// CHECK-NEXT:         (unsafe { (*(*meter)).scale }) * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]),
+// CHECK-NEXT:     ) + ((name.count_bytes() as u64) as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(export_name = "__slate_ld__meter_scale__rv_px_f80")]
@@ -214,13 +215,14 @@ int hidden_name(struct hidden *hidden, const char *name) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn parse(text: &core::ffi::CStr, out: &mut LongDouble) -> i32 {
-// CHECK-NEXT:     *out = __slate_f80_from_u64(text.count_bytes() as u64) / __slate_f80_from_i32(2i32);
+// CHECK-NEXT:     *out = __slate_f80_from_u64(text.count_bytes() as u64)
+// CHECK-NEXT:         / LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]);
 // CHECK-NEXT:     unsafe { *(text.as_ptr() as *const i8).add(0) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(export_name = "__slate_ld__total__rf80_pf80_i32")]
 // CHECK-NEXT: extern "C-unwind" fn total(values: *const LongDouble, count: i32) -> LongDouble {
-// CHECK-NEXT:     let mut sum: LongDouble = __slate_f80_from_i32(0i32);
+// CHECK-NEXT:     let mut sum: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 // CHECK-NEXT:     for i in 0..count {
 // CHECK-NEXT:         sum += unsafe { *values.offset(i as isize) };
 // CHECK-NEXT:     }
@@ -281,8 +283,9 @@ int hidden_name(struct hidden *hidden, const char *name) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn hidden_name(hidden: *mut hidden, name: &core::ffi::CStr) -> i32 {
-// CHECK-NEXT:     __slate_f80_to_i32((unsafe { (*hidden).value }) * __slate_f80_from_i32(2i32))
-// CHECK-NEXT:         + ((name.count_bytes() as u64) as i32)
+// CHECK-NEXT:     __slate_f80_to_i32(
+// CHECK-NEXT:         (unsafe { (*hidden).value }) * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]),
+// CHECK-NEXT:     ) + ((name.count_bytes() as u64) as i32)
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

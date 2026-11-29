@@ -755,7 +755,7 @@ int main(void) {
 // CHECK-NEXT:     0,
 // CHECK-NEXT: ];
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut u64_buf: [u64; 3] = [18446744073709551615, 5, 9223372036854775808];
+// CHECK-NEXT: static mut u64_buf: [u64; 3] = [18446744073709551615, 5, 0x8000000000000000];
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut shift_counts: [i8; 16] = [
 // CHECK-NEXT:     0, 1, -1, 7, -7, 8, -8, 9, -9, 64, -64, 127, -128, 3, -3, 2,
@@ -1239,7 +1239,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn stores() {
 // CHECK-NEXT:     let mut out: [u8; 80] = [0u8; 80];
-// CHECK-NEXT:     out[0usize..80usize].fill((238i32 as i32) as u8);
+// CHECK-NEXT:     out[0usize..80usize].fill((0xeei32 as i32) as u8);
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut [[V_0]]: core::simd::Simd<f32, 4>;
 // CHECK-NEXT:         let __ret: core::simd::Simd<f32, 4> = unsafe {

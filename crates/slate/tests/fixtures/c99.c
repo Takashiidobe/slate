@@ -351,12 +351,7 @@ int main(void) {
 // CHECK-NEXT:         second: initializer_seed + 1,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let designated_initializer: C99Pair = C99Pair { first: 22, second: 23 };
-// CHECK-NEXT:     let designated_array: [i32; 4] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 27i32;
-// CHECK-NEXT:         [[T_0]][2] = 29i32;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let designated_array: [i32; 4] = [27, 0, 29, 0];
 // CHECK-NEXT:     let const_value: i32 = 31;
 // CHECK-NEXT:     let idempotent_const_value: i32 = const_value;
 // CHECK-NEXT:     let volatile_value: i32 = 37;

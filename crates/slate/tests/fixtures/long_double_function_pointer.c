@@ -226,13 +226,13 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(export_name = "__slate_ld____slate_ldfp_long_double_function_pointer_twice__rf80_f80")]
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.twice")]
 // CHECK-NEXT: extern "C-unwind" fn twice(x: LongDouble) -> LongDouble {
-// CHECK-NEXT:     x * __slate_f80_from_i32(2i32)
+// CHECK-NEXT:     x * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64])
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(export_name = "__slate_ld____slate_ldfp_long_double_function_pointer_halve__rf80_f80")]
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.halve")]
 // CHECK-NEXT: extern "C-unwind" fn halve(x: LongDouble) -> LongDouble {
-// CHECK-NEXT:     x / __slate_f80_from_i32(2i32)
+// CHECK-NEXT:     x / LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64])
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(export_name = "__slate_ld____slate_ldfp_long_double_function_pointer_shift__rf80_f80_i32")]

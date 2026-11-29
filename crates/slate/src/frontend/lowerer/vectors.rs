@@ -52,6 +52,20 @@ pub(super) fn vector_constructor(ty: &rust::Type, method: &str) -> Expr {
     Expr::var(format!("{base}::{method}").into())
 }
 
+fn simd_mask_vector(operand: &rust::Type) -> Option<rust::Type> {
+    let (rust::Type::Prim(lane), lanes) = intrinsics::simd_parts(operand)? else {
+        return None;
+    };
+    let lane = match lane {
+        Prim::I8 | Prim::U8 => Prim::I8,
+        Prim::I16 | Prim::U16 | Prim::F16 => Prim::I16,
+        Prim::I32 | Prim::U32 | Prim::F32 => Prim::I32,
+        Prim::I64 | Prim::U64 | Prim::F64 => Prim::I64,
+        _ => return None,
+    };
+    intrinsics::simd_type(rust::Type::Prim(lane), lanes)
+}
+
 fn map_vector_lanes(ty: &rust::Type, vector: Expr, map: Expr) -> Expr {
     let lanes = Expr::MethodCall {
         recv: Box::new(vector),
@@ -423,6 +437,33 @@ impl FunctionLowerer<'_, '_> {
             .vector_element(&value.ty)
             .ok_or_else(|| unsupported_value(value))?;
         let result = self.lower_type(&value.ty)?;
+        let operand = self.lower_type(&left.ty)?;
+        if operand == self.lower_type(&right.ty)?
+            && simd_mask_vector(&operand).as_ref() == Some(&result)
+        {
+            let (compare, method) = match op {
+                ir::CompareOp::Eq => ("SimdPartialEq", "simd_eq"),
+                ir::CompareOp::Ne => ("SimdPartialEq", "simd_ne"),
+                ir::CompareOp::Lt => ("SimdPartialOrd", "simd_lt"),
+                ir::CompareOp::Le => ("SimdPartialOrd", "simd_le"),
+                ir::CompareOp::Gt => ("SimdPartialOrd", "simd_gt"),
+                ir::CompareOp::Ge => ("SimdPartialOrd", "simd_ge"),
+            };
+            let operand = crate::backend::codegen::type_to_string(&operand);
+            return Ok(Expr::MethodCall {
+                recv: Box::new(Expr::Call {
+                    func: Box::new(Expr::var(
+                        format!("<{operand} as core::simd::cmp::{compare}>::{method}").into(),
+                    )),
+                    args: vec![self.lower_value(left)?, self.lower_value(right)?],
+                    binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                }),
+                method: "to_simd".into(),
+                args: Vec::new(),
+                unsafe_: rust::Unsafe(false),
+            });
+        }
         let lane = self.lower_type(&ir::Type::Numeric(element))?;
         let mut stmts = Vec::new();
         let mut arrays = Vec::new();

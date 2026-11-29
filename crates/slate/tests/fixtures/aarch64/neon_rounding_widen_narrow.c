@@ -1341,9 +1341,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut u32_in: [u32; 4] = [4294967295, 0, 1, 3000000000];
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut s64_in: [i64; 2] = [-9223372036854775807i64 - 1i64, 81985529216486895];
+// CHECK-NEXT: static mut s64_in: [i64; 2] = [-9223372036854775807i64 - 1i64, 0x123456789abcdef];
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut u64_in: [u64; 2] = [18446744073709551615, 9223372043297226753];
+// CHECK-NEXT: static mut u64_in: [u64; 2] = [18446744073709551615, 0x8000000180000001];
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show_bytes(name: *const u8, data: *const (), size: u64) {
 // CHECK-NEXT:     let bytes: *const u8 = data as *const u8;
@@ -1362,7 +1362,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn rounding() {
 // CHECK-NEXT:     let mut nan_bits: [f32; 4] = [0 as f32; 4];
-// CHECK-NEXT:     let mut nan_raw: [u32; 4] = [2143289344, 4290772993, 2139095040, 4286578688];
+// CHECK-NEXT:     let mut nan_raw: [u32; 4] = [0x7fc00000, 0xffc00001, 0x7f800000, 0xff800000];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             ((nan_raw.as_mut_ptr() as *const ()) as *const core::ffi::c_void)

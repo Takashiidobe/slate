@@ -100,538 +100,259 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"pd %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n".as_ptr(),
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let __t: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                             let [[T_0:__t[0-9]+]] = __t.to_array();
-// CHECK-NEXT:                             let [[T_1:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9221120237041090560u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_2:__t[0-9]+]] = [[T_1]].to_array();
-// CHECK-NEXT:                             let [[T_3:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_0]][__lane] >= [[T_2]][__lane]) as i64),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_3]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     $a,
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                 core::simd::Simd::splat(9221120237041090560u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_4:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_5:__t[0-9]+]] = [[T_4]].to_array();
-// CHECK-NEXT:                             let [[T_6:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 0u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_7:__t[0-9]+]] = [[T_6]].to_array();
-// CHECK-NEXT:                             let [[T_8:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_5]][__lane] == [[T_7]][__lane]) as i64),
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_8]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_9:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_10:__t[0-9]+]] = [[T_9]].to_array();
-// CHECK-NEXT:                             let [[T_11:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9223372036854775808u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_12:__t[0-9]+]] = [[T_11]].to_array();
-// CHECK-NEXT:                             let [[T_13:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_10]][__lane] == [[T_12]][__lane]) as i64),
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_13]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_14:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_15:__t[0-9]+]] = [[T_14]].to_array();
-// CHECK-NEXT:                             let [[T_16:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9218868437227405312u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_17:__t[0-9]+]] = [[T_16]].to_array();
-// CHECK-NEXT:                             let [[T_18:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_15]][__lane] == [[T_17]][__lane]) as i64),
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_18]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_19:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_20:__t[0-9]+]] = [[T_19]].to_array();
-// CHECK-NEXT:                             let [[T_21:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 18442240474082181120u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_22:__t[0-9]+]] = [[T_21]].to_array();
-// CHECK-NEXT:                             let [[T_23:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_20]][__lane] == [[T_22]][__lane]) as i64),
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_23]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(18442240474082181120u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_24:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 __v,
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                             let [[T_25:__t[0-9]+]] = [[T_24]].to_array();
-// CHECK-NEXT:                             let [[T_26:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 0u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_27:__t[0-9]+]] = [[T_26]].to_array();
-// CHECK-NEXT:                             let [[T_28:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_25]][__lane] != [[T_27]][__lane]) as i64),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_28]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_29:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                     __v,
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_30:__t[0-9]+]] = [[T_29]].to_array();
-// CHECK-NEXT:                                 let [[T_31:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     4503599627370496u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_32:__t[0-9]+]] = [[T_31]].to_array();
-// CHECK-NEXT:                                 let [[T_33:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_30]][__lane] < [[T_32]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_33]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                 core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         __v,
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(4503599627370496u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_34:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 [[V_0]],
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_35:__t[0-9]+]] = [[T_34]].to_array();
-// CHECK-NEXT:                             let [[T_36:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9223372036854775808u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_37:__t[0-9]+]] = [[T_36]].to_array();
-// CHECK-NEXT:                             let [[T_38:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_35]][__lane] >= [[T_37]][__lane]) as i64),
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     [[V_0]],
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_38]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_39:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_0]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_40:__t[0-9]+]] = [[T_39]].to_array();
-// CHECK-NEXT:                                 let [[T_41:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9218868437227405312u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_42:__t[0-9]+]] = [[T_41]].to_array();
-// CHECK-NEXT:                                 let [[T_43:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_40]][__lane] < [[T_42]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_43]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_44:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_0]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_45:__t[0-9]+]] = [[T_44]].to_array();
-// CHECK-NEXT:                                 let [[T_46:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_47:__t[0-9]+]] = [[T_46]].to_array();
-// CHECK-NEXT:                                 let [[T_48:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_45]][__lane] != [[T_47]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_48]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_49:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 [[V_1]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                             let [[T_50:__t[0-9]+]] = [[T_49]].to_array();
-// CHECK-NEXT:                             let [[T_51:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9218868437227405312u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_52:__t[0-9]+]] = [[T_51]].to_array();
-// CHECK-NEXT:                             let [[T_53:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_50]][__lane] > [[T_52]][__lane]) as i64),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_53]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_54:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                     [[V_1]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_55:__t[0-9]+]] = [[T_54]].to_array();
-// CHECK-NEXT:                                 let [[T_56:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9221120237041090560u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_57:__t[0-9]+]] = [[T_56]].to_array();
-// CHECK-NEXT:                                 let [[T_58:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_55]][__lane] < [[T_57]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_58]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                 core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_1]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(9221120237041090560u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_59:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 [[V_2]],
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_60:__t[0-9]+]] = [[T_59]].to_array();
-// CHECK-NEXT:                             let [[T_61:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 0u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_62:__t[0-9]+]] = [[T_61]].to_array();
-// CHECK-NEXT:                             let [[T_63:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_60]][__lane] == [[T_62]][__lane]) as i64),
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     [[V_2]],
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_63]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_64:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_2]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_65:__t[0-9]+]] = [[T_64]].to_array();
-// CHECK-NEXT:                                 let [[T_66:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9223372036854775808u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_67:__t[0-9]+]] = [[T_66]].to_array();
-// CHECK-NEXT:                                 let [[T_68:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_65]][__lane] == [[T_67]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_68]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_69:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_2]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_70:__t[0-9]+]] = [[T_69]].to_array();
-// CHECK-NEXT:                                 let [[T_71:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_72:__t[0-9]+]] = [[T_71]].to_array();
-// CHECK-NEXT:                                 let [[T_73:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_70]][__lane] != [[T_72]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_73]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_74:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                 core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                         [[V_2]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_75:__t[0-9]+]] = [[T_74]].to_array();
-// CHECK-NEXT:                                     let [[T_76:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         4503599627370496u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_77:__t[0-9]+]] = [[T_76]].to_array();
-// CHECK-NEXT:                                     let [[T_78:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_75]][__lane] < [[T_77]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_78]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_79:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_2]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_80:__t[0-9]+]] = [[T_79]].to_array();
-// CHECK-NEXT:                                 let [[T_81:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9223372036854775808u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_82:__t[0-9]+]] = [[T_81]].to_array();
-// CHECK-NEXT:                                 let [[T_83:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_80]][__lane] >= [[T_82]][__lane]) as i64),
 // CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_83]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_84:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                         [[V_2]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_85:__t[0-9]+]] = [[T_84]].to_array();
-// CHECK-NEXT:                                     let [[T_86:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         9218868437227405312u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_87:__t[0-9]+]] = [[T_86]].to_array();
-// CHECK-NEXT:                                     let [[T_88:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_85]][__lane] < [[T_87]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_88]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_89:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_2]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(4503599627370496u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                         [[V_2]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_90:__t[0-9]+]] = [[T_89]].to_array();
-// CHECK-NEXT:                                     let [[T_91:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         0u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_92:__t[0-9]+]] = [[T_91]].to_array();
-// CHECK-NEXT:                                     let [[T_93:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_90]][__lane] != [[T_92]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_93]]
-// CHECK-NEXT:                                 },
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_2]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_2]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:                 (((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_94:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                 [[V_3]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                             let [[T_95:__t[0-9]+]] = [[T_94]].to_array();
-// CHECK-NEXT:                             let [[T_96:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9221120237041090560u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_97:__t[0-9]+]] = [[T_96]].to_array();
-// CHECK-NEXT:                             let [[T_98:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_95]][__lane] >= [[T_97]][__lane]) as i64),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_98]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_99:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_100:__t[0-9]+]] = [[T_99]].to_array();
-// CHECK-NEXT:                                 let [[T_101:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_102:__t[0-9]+]] = [[T_101]].to_array();
-// CHECK-NEXT:                                 let [[T_103:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_100]][__lane] == [[T_102]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_103]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_104:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_105:__t[0-9]+]] = [[T_104]].to_array();
-// CHECK-NEXT:                                 let [[T_106:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9223372036854775808u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_107:__t[0-9]+]] = [[T_106]].to_array();
-// CHECK-NEXT:                                 let [[T_108:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_105]][__lane] == [[T_107]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_108]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_109:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_110:__t[0-9]+]] = [[T_109]].to_array();
-// CHECK-NEXT:                                 let [[T_111:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9218868437227405312u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_112:__t[0-9]+]] = [[T_111]].to_array();
-// CHECK-NEXT:                                 let [[T_113:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_110]][__lane] == [[T_112]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_113]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_114:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_115:__t[0-9]+]] = [[T_114]].to_array();
-// CHECK-NEXT:                                 let [[T_116:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     18442240474082181120u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_117:__t[0-9]+]] = [[T_116]].to_array();
-// CHECK-NEXT:                                 let [[T_118:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_115]][__lane] == [[T_117]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_118]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_119:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_120:__t[0-9]+]] = [[T_119]].to_array();
-// CHECK-NEXT:                                 let [[T_121:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_122:__t[0-9]+]] = [[T_121]].to_array();
-// CHECK-NEXT:                                 let [[T_123:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_120]][__lane] != [[T_122]][__lane]) as i64),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_123]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_124:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                 core::simd::Simd::splat(9221120237041090560u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_125:__t[0-9]+]] = [[T_124]].to_array();
-// CHECK-NEXT:                                     let [[T_126:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         4503599627370496u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_127:__t[0-9]+]] = [[T_126]].to_array();
-// CHECK-NEXT:                                     let [[T_128:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_125]][__lane] < [[T_127]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_128]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_129:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_130:__t[0-9]+]] = [[T_129]].to_array();
-// CHECK-NEXT:                                 let [[T_131:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9223372036854775808u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_132:__t[0-9]+]] = [[T_131]].to_array();
-// CHECK-NEXT:                                 let [[T_133:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_130]][__lane] >= [[T_132]][__lane]) as i64),
 // CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_133]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_134:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_135:__t[0-9]+]] = [[T_134]].to_array();
-// CHECK-NEXT:                                     let [[T_136:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         9218868437227405312u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_137:__t[0-9]+]] = [[T_136]].to_array();
-// CHECK-NEXT:                                     let [[T_138:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_135]][__lane] < [[T_137]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_138]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_139:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_140:__t[0-9]+]] = [[T_139]].to_array();
-// CHECK-NEXT:                                     let [[T_141:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         0u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_142:__t[0-9]+]] = [[T_141]].to_array();
-// CHECK-NEXT:                                     let [[T_143:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_140]][__lane] != [[T_142]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_143]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_144:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                 let [[T_145:__t[0-9]+]] = [[T_144]].to_array();
-// CHECK-NEXT:                                 let [[T_146:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     9218868437227405312u64,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_147:__t[0-9]+]] = [[T_146]].to_array();
-// CHECK-NEXT:                                 let [[T_148:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_145]][__lane] > [[T_147]][__lane]) as i64),
 // CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_148]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_149:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                     core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
 // CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64);
-// CHECK-NEXT:                                     let [[T_150:__t[0-9]+]] = [[T_149]].to_array();
-// CHECK-NEXT:                                     let [[T_151:__t[0-9]+]]: core::simd::Simd<u64, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         9221120237041090560u64,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_152:__t[0-9]+]] = [[T_151]].to_array();
-// CHECK-NEXT:                                     let [[T_153:__t[0-9]+]]: core::simd::Simd<i64, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_150]][__lane] < [[T_152]][__lane]) as i64),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_153]]
-// CHECK-NEXT:                                 },
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(18442240474082181120u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(4503599627370496u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                     core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u64, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f64, 8>, core::simd::Simd<u64, 8>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(9223372036854775807u64),
+// CHECK-NEXT:                                         core::simd::Simd::splat(9221120237041090560u64),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i64, 8>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u8) & (($m) as u8)) as u8) as i32,
@@ -653,506 +374,245 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"ps %04x %04x %04x %04x %04x %04x %04x %04x %04x %04x\n".as_ptr(),
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let __t: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_0]] = __t.to_array();
-// CHECK-NEXT:                             let [[T_1]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2143289344u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_2]] = [[T_1]].to_array();
-// CHECK-NEXT:                             let [[T_3]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_0]][__lane] >= [[T_2]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_3]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     $a,
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_4]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_5]] = [[T_4]].to_array();
-// CHECK-NEXT:                             let [[T_6]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 0u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_7]] = [[T_6]].to_array();
-// CHECK-NEXT:                             let [[T_8]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_5]][__lane] == [[T_7]][__lane]) as i32),
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_8]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_9]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_10]] = [[T_9]].to_array();
-// CHECK-NEXT:                             let [[T_11]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2147483648u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_12]] = [[T_11]].to_array();
-// CHECK-NEXT:                             let [[T_13]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_10]][__lane] == [[T_12]][__lane]) as i32),
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_13]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(2147483648u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_14]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_15]] = [[T_14]].to_array();
-// CHECK-NEXT:                             let [[T_16]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2139095040u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_17]] = [[T_16]].to_array();
-// CHECK-NEXT:                             let [[T_18]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_15]][__lane] == [[T_17]][__lane]) as i32),
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_18]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         {
-// CHECK-NEXT:                             let [[T_19]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 $a,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_20]] = [[T_19]].to_array();
-// CHECK-NEXT:                             let [[T_21]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 4286578688u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_22]] = [[T_21]].to_array();
-// CHECK-NEXT:                             let [[T_23]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_20]][__lane] == [[T_22]][__lane]) as i32),
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     $a,
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_23]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(4286578688u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_24]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 __v,
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_25]] = [[T_24]].to_array();
-// CHECK-NEXT:                             let [[T_26]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 0u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_27]] = [[T_26]].to_array();
-// CHECK-NEXT:                             let [[T_28]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_25]][__lane] != [[T_27]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_28]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_29]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                     __v,
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_30]] = [[T_29]].to_array();
-// CHECK-NEXT:                                 let [[T_31]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     8388608u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_32]] = [[T_31]].to_array();
-// CHECK-NEXT:                                 let [[T_33]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_30]][__lane] < [[T_32]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_33]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         __v,
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(8388608u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_34]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 [[V_0]],
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_35]] = [[T_34]].to_array();
-// CHECK-NEXT:                             let [[T_36]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2147483648u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_37]] = [[T_36]].to_array();
-// CHECK-NEXT:                             let [[T_38]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_35]][__lane] >= [[T_37]][__lane]) as i32),
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     [[V_0]],
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_38]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_39]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_0]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_40]] = [[T_39]].to_array();
-// CHECK-NEXT:                                 let [[T_41]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2139095040u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_42]] = [[T_41]].to_array();
-// CHECK-NEXT:                                 let [[T_43]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_40]][__lane] < [[T_42]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_43]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_44]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_0]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_45]] = [[T_44]].to_array();
-// CHECK-NEXT:                                 let [[T_46]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_47]] = [[T_46]].to_array();
-// CHECK-NEXT:                                 let [[T_48]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_45]][__lane] != [[T_47]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_48]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 core::simd::Simd::splat(2147483648u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_49]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 [[V_1]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_50]] = [[T_49]].to_array();
-// CHECK-NEXT:                             let [[T_51]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2139095040u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_52]] = [[T_51]].to_array();
-// CHECK-NEXT:                             let [[T_53]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_50]][__lane] > [[T_52]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_53]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_54]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                     [[V_1]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_55]] = [[T_54]].to_array();
-// CHECK-NEXT:                                 let [[T_56]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2143289344u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_57]] = [[T_56]].to_array();
-// CHECK-NEXT:                                 let [[T_58]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_55]][__lane] < [[T_57]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_58]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_1]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_59]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 [[V_2]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_60]] = [[T_59]].to_array();
-// CHECK-NEXT:                             let [[T_61]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2143289344u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_62]] = [[T_61]].to_array();
-// CHECK-NEXT:                             let [[T_63]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_60]][__lane] >= [[T_62]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_63]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_64]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                     [[V_2]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_65]] = [[T_64]].to_array();
-// CHECK-NEXT:                                 let [[T_66]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2139095040u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_67]] = [[T_66]].to_array();
-// CHECK-NEXT:                                 let [[T_68]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_65]][__lane] == [[T_67]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_68]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_69]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_2]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_70]] = [[T_69]].to_array();
-// CHECK-NEXT:                                 let [[T_71]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     4286578688u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_72]] = [[T_71]].to_array();
-// CHECK-NEXT:                                 let [[T_73]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_70]][__lane] == [[T_72]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_73]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_74]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_2]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_75]] = [[T_74]].to_array();
-// CHECK-NEXT:                                 let [[T_76]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2139095040u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_77]] = [[T_76]].to_array();
-// CHECK-NEXT:                                 let [[T_78]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_75]][__lane] > [[T_77]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_78]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_79]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                         [[V_2]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                     let [[T_80]] = [[T_79]].to_array();
-// CHECK-NEXT:                                     let [[T_81]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         2143289344u32,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_82]] = [[T_81]].to_array();
-// CHECK-NEXT:                                     let [[T_83]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_80]][__lane] < [[T_82]][__lane]) as i32),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_83]]
-// CHECK-NEXT:                                 },
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_2]],
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(4286578688u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_2]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                             [[V_2]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                         core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) as u16) as i32,
 // CHECK-NEXT:                 (((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                         ({
-// CHECK-NEXT:                             let [[T_84]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                 [[V_3]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_85]] = [[T_84]].to_array();
-// CHECK-NEXT:                             let [[T_86]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2143289344u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_87]] = [[T_86]].to_array();
-// CHECK-NEXT:                             let [[T_88]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_85]][__lane] >= [[T_87]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_88]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_89]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                         <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_90]] = [[T_89]].to_array();
-// CHECK-NEXT:                                 let [[T_91]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_92]] = [[T_91]].to_array();
-// CHECK-NEXT:                                 let [[T_93]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_90]][__lane] == [[T_92]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_93]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_94]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_95]] = [[T_94]].to_array();
-// CHECK-NEXT:                                 let [[T_96]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2147483648u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_97]] = [[T_96]].to_array();
-// CHECK-NEXT:                                 let [[T_98]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_95]][__lane] == [[T_97]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_98]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_99]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_100]] = [[T_99]].to_array();
-// CHECK-NEXT:                                 let [[T_101]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2139095040u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_102]] = [[T_101]].to_array();
-// CHECK-NEXT:                                 let [[T_103]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_100]][__lane] == [[T_102]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_103]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | {
-// CHECK-NEXT:                                 let [[T_104]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_105]] = [[T_104]].to_array();
-// CHECK-NEXT:                                 let [[T_106]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     4286578688u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_107]] = [[T_106]].to_array();
-// CHECK-NEXT:                                 let [[T_108]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_105]][__lane] == [[T_107]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_108]]
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_109]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_110]] = [[T_109]].to_array();
-// CHECK-NEXT:                                 let [[T_111]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     0u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_112]] = [[T_111]].to_array();
-// CHECK-NEXT:                                 let [[T_113]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_110]][__lane] != [[T_112]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_113]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_114]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                     let [[T_115]] = [[T_114]].to_array();
-// CHECK-NEXT:                                     let [[T_116]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         8388608u32,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_117]] = [[T_116]].to_array();
-// CHECK-NEXT:                                     let [[T_118]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_115]][__lane] < [[T_117]][__lane]) as i32),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_118]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_119]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_120]] = [[T_119]].to_array();
-// CHECK-NEXT:                                 let [[T_121]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2147483648u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_122]] = [[T_121]].to_array();
-// CHECK-NEXT:                                 let [[T_123]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_120]][__lane] >= [[T_122]][__lane]) as i32),
 // CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_123]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_124]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                     let [[T_125]] = [[T_124]].to_array();
-// CHECK-NEXT:                                     let [[T_126]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         2139095040u32,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_127]] = [[T_126]].to_array();
-// CHECK-NEXT:                                     let [[T_128]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_125]][__lane] < [[T_127]][__lane]) as i32),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_128]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_129]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                     let [[T_130]] = [[T_129]].to_array();
-// CHECK-NEXT:                                     let [[T_131]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         0u32,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_132]] = [[T_131]].to_array();
-// CHECK-NEXT:                                     let [[T_133]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_130]][__lane] != [[T_132]][__lane]) as i32),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_133]]
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                             | ({
-// CHECK-NEXT:                                 let [[T_134]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
-// CHECK-NEXT:                                     [[V_3]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_135]] = [[T_134]].to_array();
-// CHECK-NEXT:                                 let [[T_136]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2139095040u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_137]] = [[T_136]].to_array();
-// CHECK-NEXT:                                 let [[T_138]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_135]][__lane] > [[T_137]][__lane]) as i32),
 // CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_138]]
-// CHECK-NEXT:                             })
-// CHECK-NEXT:                                 & {
-// CHECK-NEXT:                                     let [[T_139]]: core::simd::Simd<u32, 16> = core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                     core::simd::Simd::splat(2147483648u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
 // CHECK-NEXT:                                         [[V_3]],
-// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                     let [[T_140]] = [[T_139]].to_array();
-// CHECK-NEXT:                                     let [[T_141]]: core::simd::Simd<u32, 16> = core::simd::Simd::splat(
-// CHECK-NEXT:                                         2143289344u32,
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     let [[T_142]] = [[T_141]].to_array();
-// CHECK-NEXT:                                     let [[T_143]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                         core::array::from_fn(
-// CHECK-NEXT:                                             |__lane| -(([[T_140]][__lane] < [[T_142]][__lane]) as i32),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     );
-// CHECK-NEXT:                                     [[T_143]]
-// CHECK-NEXT:                                 },
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(4286578688u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                         core::simd::Simd::splat(8388608u32),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2147483648u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                         core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                         core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                         [[V_3]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<u32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<f32, 16>, core::simd::Simd<u32, 16>>(
+// CHECK-NEXT:                                             [[V_3]],
+// CHECK-NEXT:                                         ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                         core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd(),
 // CHECK-NEXT:                         core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .to_bitmask() as u16) & (($m) as u16)) as u16) as i32,
@@ -1495,194 +955,95 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"ps128 %x ps256 %x pd128 %x pd256 %x\n".as_ptr(),
 // CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     ({
-// CHECK-NEXT:                         let [[T_154:__t[0-9]+]]: core::simd::Simd<u32, 4> = core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
-// CHECK-NEXT:                             [[V_4]],
-// CHECK-NEXT:                         ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                         let [[T_155:__t[0-9]+]] = [[T_154]].to_array();
-// CHECK-NEXT:                         let [[T_156:__t[0-9]+]]: core::simd::Simd<u32, 4> = core::simd::Simd::splat(
-// CHECK-NEXT:                             2143289344u32,
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_157:__t[0-9]+]] = [[T_156]].to_array();
-// CHECK-NEXT:                         let [[T_158:__t[0-9]+]]: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:                             core::array::from_fn(
-// CHECK-NEXT:                                 |__lane| -(([[T_155]][__lane] >= [[T_157]][__lane]) as i32),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         [[T_158]]
-// CHECK-NEXT:                     })
-// CHECK-NEXT:                         | ({
-// CHECK-NEXT:                             let [[T_159:__t[0-9]+]]: core::simd::Simd<u32, 4> = core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:                     <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
 // CHECK-NEXT:                                 [[V_4]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_160:__t[0-9]+]] = [[T_159]].to_array();
-// CHECK-NEXT:                             let [[T_161:__t[0-9]+]]: core::simd::Simd<u32, 4> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2139095040u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_162:__t[0-9]+]] = [[T_161]].to_array();
-// CHECK-NEXT:                             let [[T_163:__t[0-9]+]]: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_160]][__lane] > [[T_162]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_163]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_164:__t[0-9]+]]: core::simd::Simd<u32, 4> = core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                             core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd()
+// CHECK-NEXT:                         | <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
 // CHECK-NEXT:                                     [[V_4]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_165:__t[0-9]+]] = [[T_164]].to_array();
-// CHECK-NEXT:                                 let [[T_166:__t[0-9]+]]: core::simd::Simd<u32, 4> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     2143289344u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_167:__t[0-9]+]] = [[T_166]].to_array();
-// CHECK-NEXT:                                 let [[T_168:__t[0-9]+]]: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_165]][__lane] < [[T_167]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_168]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(2139095040u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u32, 4> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:                                         [[V_4]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(2143289344u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                     core::simd::Simd::<i32, 4>::default(),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:             (((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     ({
-// CHECK-NEXT:                         let [[T_169:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                             [[V_5]],
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_170:__t[0-9]+]] = [[T_169]].to_array();
-// CHECK-NEXT:                         let [[T_171:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                             0u32,
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_172:__t[0-9]+]] = [[T_171]].to_array();
-// CHECK-NEXT:                         let [[T_173:__t[0-9]+]]: core::simd::Simd<i32, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                             core::array::from_fn(
-// CHECK-NEXT:                                 |__lane| -(([[T_170]][__lane] == [[T_172]][__lane]) as i32),
+// CHECK-NEXT:                     <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                                 [[V_5]],
 // CHECK-NEXT:                             ),
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         [[T_173]]
-// CHECK-NEXT:                     })
-// CHECK-NEXT:                         | {
-// CHECK-NEXT:                             let [[T_174:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                                 [[V_5]],
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_175:__t[0-9]+]] = [[T_174]].to_array();
-// CHECK-NEXT:                             let [[T_176:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 2147483648u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_177:__t[0-9]+]] = [[T_176]].to_array();
-// CHECK-NEXT:                             let [[T_178:__t[0-9]+]]: core::simd::Simd<i32, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_175]][__lane] == [[T_177]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_178]]
-// CHECK-NEXT:                         }
-// CHECK-NEXT:                         | ({
-// CHECK-NEXT:                             let [[T_179:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
-// CHECK-NEXT:                                 [[V_5]],
-// CHECK-NEXT:                             ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                             let [[T_180:__t[0-9]+]] = [[T_179]].to_array();
-// CHECK-NEXT:                             let [[T_181:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 0u32,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_182:__t[0-9]+]] = [[T_181]].to_array();
-// CHECK-NEXT:                             let [[T_183:__t[0-9]+]]: core::simd::Simd<i32, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_180]][__lane] != [[T_182]][__lane]) as i32),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_183]]
-// CHECK-NEXT:                         })
-// CHECK-NEXT:                             & {
-// CHECK-NEXT:                                 let [[T_184:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                             core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd()
+// CHECK-NEXT:                         | <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
 // CHECK-NEXT:                                     [[V_5]],
-// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32);
-// CHECK-NEXT:                                 let [[T_185:__t[0-9]+]] = [[T_184]].to_array();
-// CHECK-NEXT:                                 let [[T_186:__t[0-9]+]]: core::simd::Simd<u32, 8> = core::simd::Simd::splat(
-// CHECK-NEXT:                                     8388608u32,
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 let [[T_187:__t[0-9]+]] = [[T_186]].to_array();
-// CHECK-NEXT:                                 let [[T_188:__t[0-9]+]]: core::simd::Simd<i32, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                     core::array::from_fn(
-// CHECK-NEXT:                                         |__lane| -(([[T_185]][__lane] < [[T_187]][__lane]) as i32),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 );
-// CHECK-NEXT:                                 [[T_188]]
-// CHECK-NEXT:                             },
+// CHECK-NEXT:                                 ),
+// CHECK-NEXT:                                 core::simd::Simd::splat(2147483648u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                         | <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                                     [[V_5]],
+// CHECK-NEXT:                                 ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                 core::simd::Simd::splat(0u32),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<u32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::simd::Simd<u32, 8>>(
+// CHECK-NEXT:                                         [[V_5]],
+// CHECK-NEXT:                                     ) & core::simd::Simd::splat(2147483647u32),
+// CHECK-NEXT:                                     core::simd::Simd::splat(8388608u32),
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
 // CHECK-NEXT:                     core::simd::Simd::<i32, 8>::default(),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .to_bitmask() as u8) & (m as u8)) as u8) as i32,
 // CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     ({
-// CHECK-NEXT:                         let [[T_189:__t[0-9]+]]: core::simd::Simd<u64, 2> = core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
-// CHECK-NEXT:                             [[V_6]],
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_190:__t[0-9]+]] = [[T_189]].to_array();
-// CHECK-NEXT:                         let [[T_191:__t[0-9]+]]: core::simd::Simd<u64, 2> = core::simd::Simd::splat(
-// CHECK-NEXT:                             9218868437227405312u64,
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_192:__t[0-9]+]] = [[T_191]].to_array();
-// CHECK-NEXT:                         let [[T_193:__t[0-9]+]]: core::simd::Simd<i64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:                             core::array::from_fn(
-// CHECK-NEXT:                                 |__lane| -(([[T_190]][__lane] == [[T_192]][__lane]) as i64),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         [[T_193]]
-// CHECK-NEXT:                     })
-// CHECK-NEXT:                         | {
-// CHECK-NEXT:                             let [[T_194:__t[0-9]+]]: core::simd::Simd<u64, 2> = core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
+// CHECK-NEXT:                     <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
 // CHECK-NEXT:                                 [[V_6]],
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_195:__t[0-9]+]] = [[T_194]].to_array();
-// CHECK-NEXT:                             let [[T_196:__t[0-9]+]]: core::simd::Simd<u64, 2> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 18442240474082181120u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_197:__t[0-9]+]] = [[T_196]].to_array();
-// CHECK-NEXT:                             let [[T_198:__t[0-9]+]]: core::simd::Simd<i64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_195]][__lane] == [[T_197]][__lane]) as i64),
+// CHECK-NEXT:                             ),
+// CHECK-NEXT:                             core::simd::Simd::splat(9218868437227405312u64),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd()
+// CHECK-NEXT:                         | <core::simd::Simd<u64, 2> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<u64, 2>>(
+// CHECK-NEXT:                                     [[V_6]],
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_198]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(18442240474082181120u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                     core::simd::Simd::<i64, 2>::default(),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .to_bitmask() as u8) as u8) as i32,
 // CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     ({
-// CHECK-NEXT:                         let [[T_199:__t[0-9]+]]: core::simd::Simd<u64, 4> = core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<u64, 4>>(
-// CHECK-NEXT:                             [[V_7]],
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_200:__t[0-9]+]] = [[T_199]].to_array();
-// CHECK-NEXT:                         let [[T_201:__t[0-9]+]]: core::simd::Simd<u64, 4> = core::simd::Simd::splat(
-// CHECK-NEXT:                             0u64,
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         let [[T_202:__t[0-9]+]] = [[T_201]].to_array();
-// CHECK-NEXT:                         let [[T_203:__t[0-9]+]]: core::simd::Simd<i64, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:                             core::array::from_fn(
-// CHECK-NEXT:                                 |__lane| -(([[T_200]][__lane] == [[T_202]][__lane]) as i64),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         [[T_203]]
-// CHECK-NEXT:                     })
-// CHECK-NEXT:                         | {
-// CHECK-NEXT:                             let [[T_204:__t[0-9]+]]: core::simd::Simd<u64, 4> = core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<u64, 4>>(
+// CHECK-NEXT:                     <core::simd::Simd<u64, 4> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<u64, 4>>(
 // CHECK-NEXT:                                 [[V_7]],
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_205:__t[0-9]+]] = [[T_204]].to_array();
-// CHECK-NEXT:                             let [[T_206:__t[0-9]+]]: core::simd::Simd<u64, 4> = core::simd::Simd::splat(
-// CHECK-NEXT:                                 9223372036854775808u64,
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             let [[T_207:__t[0-9]+]] = [[T_206]].to_array();
-// CHECK-NEXT:                             let [[T_208:__t[0-9]+]]: core::simd::Simd<i64, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:                                 core::array::from_fn(
-// CHECK-NEXT:                                     |__lane| -(([[T_205]][__lane] == [[T_207]][__lane]) as i64),
+// CHECK-NEXT:                             ),
+// CHECK-NEXT:                             core::simd::Simd::splat(0u64),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd()
+// CHECK-NEXT:                         | <core::simd::Simd<u64, 4> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<u64, 4>>(
+// CHECK-NEXT:                                     [[V_7]],
 // CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             );
-// CHECK-NEXT:                             [[T_208]]
-// CHECK-NEXT:                         },
+// CHECK-NEXT:                                 core::simd::Simd::splat(9223372036854775808u64),
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd(),
 // CHECK-NEXT:                     core::simd::Simd::<i64, 4>::default(),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .to_bitmask() as u8) as u8) as i32,
@@ -1865,33 +1226,33 @@ int main(void) {
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("avx512dq")
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("avx512vl") {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_209:__t[0-9]+]] = table.0.as_mut_ptr();
+// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 avx512(
 // CHECK-NEXT:                     fs.0.as_slice(),
 // CHECK-NEXT:                     ds.0.as_slice(),
-// CHECK-NEXT:                     [[T_209]],
+// CHECK-NEXT:                     [[T_0]],
 // CHECK-NEXT:                     index.0.as_slice(),
 // CHECK-NEXT:                     65535u16,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_210:__t[0-9]+]] = table.0.as_mut_ptr();
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 avx512(
 // CHECK-NEXT:                     fs.0.as_slice(),
 // CHECK-NEXT:                     ds.0.as_slice(),
-// CHECK-NEXT:                     [[T_210]],
+// CHECK-NEXT:                     [[T_1]],
 // CHECK-NEXT:                     index.0.as_slice(),
 // CHECK-NEXT:                     42435u16,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = table.0.as_mut_ptr();
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = table.0.as_mut_ptr();
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_0]], index.0.as_slice(), 0u16)
+// CHECK-NEXT:                 avx512(fs.0.as_slice(), ds.0.as_slice(), [[T_2]], index.0.as_slice(), 0u16)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }

@@ -289,7 +289,7 @@ int main(void) {
 // CHECK-NEXT:     mut __va_args: core::ffi::VaList<'static>,
 // CHECK-NEXT: ) -> LongDouble {
 // CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut total: LongDouble = __slate_f80_from_i32(0i32);
+// CHECK-NEXT:     let mut total: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 // CHECK-NEXT:     for pass in 0i32..2i32 {
 // CHECK-NEXT:         ap = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(

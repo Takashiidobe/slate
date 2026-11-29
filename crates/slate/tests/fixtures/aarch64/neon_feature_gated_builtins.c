@@ -1690,7 +1690,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn crc(a: u32, b: u8) -> u32 {
-// CHECK-NEXT:     unsafe { __crc32b(a, b) ^ __crc32cd(a, 78187493520u64) }
+// CHECK-NEXT:     unsafe { __crc32b(a, b) ^ __crc32cd(a, 0x1234567890u64) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
@@ -1849,9 +1849,9 @@ int main(void) {
 // CHECK-NEXT:         let mut __ret: i32 = 0;
 // CHECK-NEXT:         let __s0: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:             rdm(
-// CHECK-NEXT:                 vdupq_n_s32(2147483392i32),
-// CHECK-NEXT:                 vdupq_n_s32(1073741824i32),
-// CHECK-NEXT:                 vdupq_n_s32(1073741824i32),
+// CHECK-NEXT:                 vdupq_n_s32(0x7fffff00i32),
+// CHECK-NEXT:                 vdupq_n_s32(0x40000000i32),
+// CHECK-NEXT:                 vdupq_n_s32(0x40000000i32),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         __ret = unsafe {
@@ -1865,7 +1865,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut __ret: i16 = 0;
 // CHECK-NEXT:         let __s0: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:             rdms(vdup_n_s16(5i16), vdup_n_s16(16384i16), vdup_n_s16(16384i16))
+// CHECK-NEXT:             rdms(vdup_n_s16(5i16), vdup_n_s16(0x4000i16), vdup_n_s16(0x4000i16))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         __ret = unsafe {
 // CHECK-NEXT:             (core::mem::transmute::<core::simd::Simd<i16, 4>, core::simd::Simd<i16, 4>>(
@@ -1936,7 +1936,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(c"%08x %08x %08x %08x\n".as_ptr(), [[V_5]], [[V_6]], [[V_7]], [[V_8]])
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let k: core::simd::Simd<u8, 16> = unsafe { vdupq_n_u8(90u8) };
+// CHECK-NEXT:     let k: core::simd::Simd<u8, 16> = unsafe { vdupq_n_u8(0x5au8) };
 // CHECK-NEXT:     let p: core::simd::Simd<u8, 16> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8,
@@ -2110,16 +2110,16 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%08x %08x\n".as_ptr(),
-// CHECK-NEXT:             crc(4294967295u32, 97u8),
-// CHECK-NEXT:             crcs(305419896u32, 48879u16, 3735928559u32, 81985529216486895u64),
+// CHECK-NEXT:             crc(0xffffffffu32, 0x61u8),
+// CHECK-NEXT:             crcs(0x12345678u32, 48879u16, 0xdeadbeefu32, 0x123456789abcdefu64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let u: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [81985529216486895u64, 18364758544493064720u64],
+// CHECK-NEXT:         [0x123456789abcdefu64, 0xfedcba9876543210u64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let v: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [3u64, 9223372036854775809u64],
+// CHECK-NEXT:         [3u64, 0x8000000000000001u64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let w5: core::simd::Simd<u64, 2> = unsafe { sha512(u, v, u) };
 // CHECK-NEXT:     let ra: core::simd::Simd<u64, 2> = unsafe { rax(u, v) };
@@ -2235,9 +2235,9 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let e3: core::simd::Simd<u8, 16> = unsafe { eor3(p, k, vdupq_n_u8(15u8)) };
+// CHECK-NEXT:     let e3: core::simd::Simd<u8, 16> = unsafe { eor3(p, k, vdupq_n_u8(0xfu8)) };
 // CHECK-NEXT:     let e4: core::simd::Simd<i16, 8> = unsafe {
-// CHECK-NEXT:         eor3s(vdupq_n_s16(-1i16), vdupq_n_s16(4660i16), vdupq_n_s16(255i16))
+// CHECK-NEXT:         eor3s(vdupq_n_s16(-1i16), vdupq_n_s16(0x1234i16), vdupq_n_s16(0xffi16))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_30:__v[0-9]+]]: u8;
 // CHECK-NEXT:     {

@@ -200,12 +200,13 @@ int main(void) {
 // CHECK-NEXT:     let scaled: f64 = __slate_f80_to_f64(
 // CHECK-NEXT:         __slate_f80_from_f64(
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) },
-// CHECK-NEXT:         ) * __slate_f80_from_i32(10i32) / __slate_f80_from_i32(10i32),
+// CHECK-NEXT:         ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 2, 64])
+// CHECK-NEXT:             / LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 2, 64]),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let f: f32 = 16777216.0f32;
 // CHECK-NEXT:     let g: f32 = __slate_f80_to_f32(
 // CHECK-NEXT:         __slate_f80_from_f32(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(f)) })
-// CHECK-NEXT:             + __slate_f80_from_f32(1.0f32)
+// CHECK-NEXT:             + LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
 // CHECK-NEXT:             - __slate_f80_from_f32(
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(f)) },
 // CHECK-NEXT:             ),

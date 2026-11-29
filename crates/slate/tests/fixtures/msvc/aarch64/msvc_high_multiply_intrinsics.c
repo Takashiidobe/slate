@@ -38,8 +38,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     (signed_high(-9223372036854775807i64 - 1i64, 3i64) != -2
-// CHECK-NEXT:         || unsigned_high(18446744073709551615u64, 18446744073709551615u64)
-// CHECK-NEXT:             != 18446744073709551615u64.wrapping_sub(1u64)) as i32
+// CHECK-NEXT:         || unsigned_high(0xffffffffffffffffu64, 0xffffffffffffffffu64)
+// CHECK-NEXT:             != 0xffffffffffffffffu64.wrapping_sub(1u64)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

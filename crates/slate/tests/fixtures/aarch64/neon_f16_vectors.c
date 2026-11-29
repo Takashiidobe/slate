@@ -124,16 +124,11 @@ int main(void) {
 // CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<u16, 8> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let [[T_0:__t[0-9]+]] = __p0.to_array();
-// CHECK-NEXT:                 let [[T_1:__t[0-9]+]] = __p1.to_array();
-// CHECK-NEXT:                 let [[T_2:__t[0-9]+]]: core::simd::Simd<i16, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:                     core::array::from_fn(
-// CHECK-NEXT:                         |__lane| -(([[T_0]][__lane] > [[T_1]][__lane]) as i16),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 );
-// CHECK-NEXT:                 [[T_2]]
-// CHECK-NEXT:             },
+// CHECK-NEXT:             <core::simd::Simd<f16, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                     __p0,
+// CHECK-NEXT:                     __p1,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .to_simd(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     return __ret;

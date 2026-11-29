@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:             predicate_of(
 // CHECK-NEXT:                 *{
 // CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                         [255u8, 15u8, 240u8, 85u8, 170u8, 1u8, 128u8, 60u8],
+// CHECK-NEXT:                         [255u8, 0xfu8, 240u8, 0x55u8, 170u8, 0x1u8, 128u8, 0x3cu8],
 // CHECK-NEXT:                     );
 // CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:                 },
@@ -115,16 +115,11 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let scaled: core::simd::Simd<i32, 16> = unsafe { scale(h.vector, 3i32) };
 // CHECK-NEXT:     let plain: core::simd::Simd<i32, 16> = unsafe { as_gnu(scaled) };
-// CHECK-NEXT:     let mask: core::simd::Simd<i32, 16> = {
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = scaled.to_array();
-// CHECK-NEXT:         let [[T_2:__t[0-9]+]]: core::simd::Simd<i32, 16> = (unsafe { counters })
-// CHECK-NEXT:             * core::simd::Simd::splat(3i32);
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]] = [[T_2]].to_array();
-// CHECK-NEXT:         let [[T_4:__t[0-9]+]]: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
-// CHECK-NEXT:             core::array::from_fn(|__lane| -(([[T_1]][__lane] > [[T_3]][__lane]) as i32)),
-// CHECK-NEXT:         );
-// CHECK-NEXT:         [[T_4]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mask: core::simd::Simd<i32, 16> = <core::simd::Simd<i32, 16> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:             scaled,
+// CHECK-NEXT:             (unsafe { counters }) * core::simd::Simd::splat(3i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:         .to_simd();
 // CHECK-NEXT:     let doubles: core::simd::Simd<f64, 8> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [1.0f64, 3.0f64, 5.0f64, 7.0f64, 9.0f64, 11.0f64, 13.0f64, 15.0f64],
 // CHECK-NEXT:     );

@@ -202,6 +202,27 @@ impl Tables<'_> {
         }
     }
 
+    pub(super) fn exact_long_double_constant(&self, value: &ir::Value) -> Option<u128> {
+        if self.macro_values.contains_key(&value.node.id) {
+            return None;
+        }
+        let ValueKind::Constant(number) = &value.node.value else {
+            return None;
+        };
+        let folded: IeeeFloat<X87DoubleExtendedS> = match (number, self.float_kind(&value.ty)) {
+            (ir::Number::FloatBits(_), Some(ir::FloatType::F32 | ir::FloatType::F64)) => {
+                self.fold_float_as(value)?
+            }
+            (ir::Number::Integer(_) | ir::Number::SignedInteger(_), None) => {
+                let integer = self.fold_integer(value)?;
+                u64::try_from(integer.unsigned_abs()).ok()?;
+                IeeeFloat::from_i128(integer).value
+            }
+            _ => return None,
+        };
+        (!folded.is_nan()).then(|| folded.to_bits())
+    }
+
     fn fold_float_as<S: FoldSemantics>(&self, value: &ir::Value) -> Option<IeeeFloat<S>> {
         Some(match self.float_kind(&value.ty)? {
             ir::FloatType::BF16 => convert(self.fold_float::<BFloatS>(value)?),

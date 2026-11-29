@@ -324,7 +324,8 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:                     }
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 },
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 num_complex::Complex {
-// I686-UNKNOWN-LINUX-GNU-NEXT:                     re: __slate_f80_from_f64(3.0f64) + __slate_f80_from_f64(0.0f64),
+// I686-UNKNOWN-LINUX-GNU-NEXT:                     re: LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 0, 64])
+// I686-UNKNOWN-LINUX-GNU-NEXT:                         + __slate_f80_from_f64(0.0f64),
 // I686-UNKNOWN-LINUX-GNU-NEXT:                     im: __slate_f80_from_f64(4.0f64),
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 },
 // I686-UNKNOWN-LINUX-GNU-NEXT:             );
@@ -372,7 +373,8 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:                     }
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 },
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 num_complex::Complex {
-// I686-UNKNOWN-LINUX-GNU-NEXT:                     re: __slate_f80_from_f64(4.0f64) + __slate_f80_from_f64(0.0f64),
+// I686-UNKNOWN-LINUX-GNU-NEXT:                     re: LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 1, 64])
+// I686-UNKNOWN-LINUX-GNU-NEXT:                         + __slate_f80_from_f64(0.0f64),
 // I686-UNKNOWN-LINUX-GNU-NEXT:                     im: __slate_f80_from_f64(3.0f64),
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 },
 // I686-UNKNOWN-LINUX-GNU-NEXT:             );
@@ -420,7 +422,8 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:                     }
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 },
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 num_complex::Complex {
-// I686-UNKNOWN-LINUX-GNU-NEXT:                     re: __slate_f80_from_f64(3.0f64) - __slate_f80_from_f64(0.0f64),
+// I686-UNKNOWN-LINUX-GNU-NEXT:                     re: LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 0, 64])
+// I686-UNKNOWN-LINUX-GNU-NEXT:                         - __slate_f80_from_f64(0.0f64),
 // I686-UNKNOWN-LINUX-GNU-NEXT:                     im: -__slate_f80_from_f64(3.0f64),
 // I686-UNKNOWN-LINUX-GNU-NEXT:                 },
 // I686-UNKNOWN-LINUX-GNU-NEXT:             );

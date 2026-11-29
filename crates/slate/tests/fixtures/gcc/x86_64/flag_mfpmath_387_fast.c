@@ -480,7 +480,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:             * __slate_f80_from_f64(
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
-// CHECK-NEXT:             ) > __slate_f80_from_f64(1e308f64)) as i32
+// CHECK-NEXT:             ) > LongDouble([0, 0, 69, 94, 47, 156, 103, 142, 254, 67])) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "cond {}",
@@ -664,12 +664,14 @@ int main(void) {
 // CHECK-NEXT:             __slate_f80_to_f64(
 // CHECK-NEXT:                 __slate_f80_from_f32(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(fhuge)),
-// CHECK-NEXT:                 ) * __slate_f80_from_f32(10.0f32) / __slate_f80_from_f64(10.0f32 as f64),
+// CHECK-NEXT:                 ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 2, 64])
+// CHECK-NEXT:                     / __slate_f80_from_f64(10.0f32 as f64),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             __slate_f80_to_f64(
 // CHECK-NEXT:                 __slate_f80_from_f32(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(fhuge)),
-// CHECK-NEXT:                 ) * __slate_f80_from_f32(10.0f32) * __slate_f80_from_i32(1i32)
+// CHECK-NEXT:                 ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 2, 64])
+// CHECK-NEXT:                     * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
 // CHECK-NEXT:                     / __slate_f80_from_f64(10.0f32 as f64),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
@@ -700,7 +702,7 @@ int main(void) {
 // CHECK-NEXT:                 )) as i32,
 // CHECK-NEXT:             __slate_f80_to_f64(
 // CHECK-NEXT:                 __slate_f80_from_i64(core::ptr::read_volatile(core::ptr::addr_of!(big)))
-// CHECK-NEXT:                     + __slate_f80_from_f64(1.0f64)
+// CHECK-NEXT:                     + LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
 // CHECK-NEXT:                     - __slate_f80_from_i64(
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(big)),
 // CHECK-NEXT:                     ),
@@ -740,25 +742,27 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let z: num_complex::Complex<f64> = {
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = __slate_f80_from_f64(1e308f64);
-// CHECK-NEXT:         num_complex::Complex {
-// CHECK-NEXT:             re: __slate_f80_to_f64(
-// CHECK-NEXT:                 __slate_f80_from_f64(1e308f64) + [[T_1]] * __slate_f80_from_f64(0.0f64),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             im: __slate_f80_to_f64([[T_1]] * __slate_f80_from_f64(1.0f64)),
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let z: num_complex::Complex<f64> = num_complex::Complex {
+// CHECK-NEXT:         re: __slate_f80_to_f64(
+// CHECK-NEXT:             LongDouble([0, 0, 69, 94, 47, 156, 103, 142, 254, 67])
+// CHECK-NEXT:                 + LongDouble([0, 0, 69, 94, 47, 156, 103, 142, 254, 67])
+// CHECK-NEXT:                     * __slate_f80_from_f64(0.0f64),
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         im: __slate_f80_to_f64(
+// CHECK-NEXT:             LongDouble([0, 0, 69, 94, 47, 156, 103, 142, 254, 67])
+// CHECK-NEXT:                 * __slate_f80_from_f64(1.0f64),
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let zz: num_complex::Complex<f64> = {
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = __slate_f80_from_f64(
+// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         let [[T_2:__t[0-9]+]] = __slate_f80_from_f64(
 // CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]] = __slate_f80_from_f64(
-// CHECK-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
-// CHECK-NEXT:         );
 // CHECK-NEXT:         num_complex::Complex {
-// CHECK-NEXT:             re: __slate_f80_to_f64(__slate_f80_from_f64(z.re) * [[T_2]] / [[T_3]]),
-// CHECK-NEXT:             im: __slate_f80_to_f64(__slate_f80_from_f64(z.im) * [[T_2]] / [[T_3]]),
+// CHECK-NEXT:             re: __slate_f80_to_f64(__slate_f80_from_f64(z.re) * [[T_1]] / [[T_2]]),
+// CHECK-NEXT:             im: __slate_f80_to_f64(__slate_f80_from_f64(z.im) * [[T_1]] / [[T_2]]),
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

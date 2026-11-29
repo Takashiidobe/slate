@@ -124,8 +124,8 @@ int main(void) {
 // CHECK-NEXT:             c"%d %llx %u %d\n".as_ptr(),
 // CHECK-NEXT:             implicit_return(21i32),
 // CHECK-NEXT:             implicit_return64(),
-// CHECK-NEXT:             narrow(511i32) as i32,
-// CHECK-NEXT:             narrow16(32767i32) as i32,
+// CHECK-NEXT:             narrow(0x1ffi32) as i32,
+// CHECK-NEXT:             narrow16(0x7fffi32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

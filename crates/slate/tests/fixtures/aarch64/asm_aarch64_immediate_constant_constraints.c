@@ -43,7 +43,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "and {0:w}, {0:w}, {1}",
 // CHECK-NEXT:             inlateout(reg) value => value,
-// CHECK-NEXT:             const 255i32,
+// CHECK-NEXT:             const 0xffi32,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "and {0:x}, {0:x}, {1}",
 // CHECK-NEXT:             inlateout(reg) value => value,
-// CHECK-NEXT:             const 255i64,
+// CHECK-NEXT:             const 0xffi64,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

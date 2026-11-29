@@ -307,7 +307,7 @@ int main(void) {
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: fn half(p: &LongDouble) -> LongDouble {
-// CHECK-NEXT:     *p / __slate_f80_from_i32(2i32)
+// CHECK-NEXT:     *p / LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64])
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -358,7 +358,7 @@ int main(void) {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(gp.l) as *mut LongDouble)
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 (core::ptr::addr_of!(gp.l) as *const LongDouble).read_unaligned()
-// CHECK-NEXT:                     * __slate_f80_from_i32(3i32),
+// CHECK-NEXT:                     * LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 0, 64]),
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut copy: LongDouble = unsafe { core::mem::zeroed() };

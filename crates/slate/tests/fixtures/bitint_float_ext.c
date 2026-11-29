@@ -352,7 +352,7 @@ int main(void) {
 // CHECK-NEXT:             values[i as usize].0,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let u: bitint::BUint<200, 4, 32, bitint::A8> = <bitint::BUint<200, 4, 32, bitint::A8>>::from_f80_bytes(
-// CHECK-NEXT:             if values[i as usize] < __slate_f80_from_i32(0i32) {
+// CHECK-NEXT:             if values[i as usize] < LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) {
 // CHECK-NEXT:                 -values[i as usize]
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 values[i as usize]

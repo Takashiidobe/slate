@@ -306,7 +306,7 @@ int main(void) {
 // CHECK-NEXT:         if len < 5 {
 // CHECK-NEXT:             return 0;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         if value > __slate_f80_from_i32(0i32) {
+// CHECK-NEXT:         if value > LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                     ((b"inf\0".as_ptr() as *const ()) as *const core::ffi::c_void)

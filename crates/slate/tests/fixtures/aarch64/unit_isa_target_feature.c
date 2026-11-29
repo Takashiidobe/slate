@@ -135,7 +135,7 @@ int main(void) {
 // CHECK-NEXT:     let r: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         dot(vdupq_n_s32(1i32), vdupq_n_s8(2i8), vdupq_n_s8(-3i8))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut c: u32 = 4294967295;
+// CHECK-NEXT:     let mut c: u32 = 0xffffffff;
 // CHECK-NEXT:     let mut v: u8 = 1;
 // CHECK-NEXT:     while (v as i32) < 5 {
 // CHECK-NEXT:         c = unsafe { pick().unwrap()(c, v) };

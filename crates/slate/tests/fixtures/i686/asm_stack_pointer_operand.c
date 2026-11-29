@@ -75,8 +75,8 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %u %u %d\n".as_ptr(),
 // CHECK-NEXT:             helper_value,
-// CHECK-NEXT:             count(255u32),
-// CHECK-NEXT:             count(65537u32),
+// CHECK-NEXT:             count(0xffu32),
+// CHECK-NEXT:             count(0x10001u32),
 // CHECK-NEXT:             stack_aligned(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

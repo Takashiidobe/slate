@@ -276,7 +276,7 @@ int main(void) {
 // CHECK-NEXT: extern "C-unwind" fn make(value: LongDouble, tag: i32) -> tagged {
 // CHECK-NEXT:     let t: tagged = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: tagged = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].value = value / __slate_f80_from_i32(3i32);
+// CHECK-NEXT:         [[T_0]].value = value / LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 0, 64]);
 // CHECK-NEXT:         [[T_0]].tag = tag + 1;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
@@ -303,7 +303,7 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.halve")]
 // CHECK-NEXT: extern "C-unwind" fn halve(o: one, t: tagged) -> one {
 // CHECK-NEXT:     let r: one = one {
-// CHECK-NEXT:         value: o.value / __slate_f80_from_i32(2i32)
+// CHECK-NEXT:         value: o.value / LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64])
 // CHECK-NEXT:             + t.value * __slate_f80_from_i32(t.tag),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     return r;

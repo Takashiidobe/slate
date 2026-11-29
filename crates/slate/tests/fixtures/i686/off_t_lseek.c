@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT:             path,
 // CHECK-NEXT:             (slate_support::O_RDWR as i32) | (slate_support::O_CREAT as i32)
 // CHECK-NEXT:                 | (slate_support::O_TRUNC as i32),
-// CHECK-NEXT:             384i32,
+// CHECK-NEXT:             0o600i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     if fd < 0 {

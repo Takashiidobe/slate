@@ -684,14 +684,15 @@ int main(void) {
 // CHECK-NEXT:                     __slate_f80_to_f64(
 // CHECK-NEXT:                         __slate_f80_from_f32(
 // CHECK-NEXT:                             core::ptr::read_volatile(core::ptr::addr_of!(fhuge)),
-// CHECK-NEXT:                         ) * __slate_f80_from_f32(10.0f32),
+// CHECK-NEXT:                         ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 2, 64]),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ) / __slate_f80_from_f64(10.0f32 as f64),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             __slate_f80_to_f64(
 // CHECK-NEXT:                 __slate_f80_from_f32(
 // CHECK-NEXT:                     core::ptr::read_volatile(core::ptr::addr_of!(fhuge)),
-// CHECK-NEXT:                 ) * __slate_f80_from_f32(10.0f32) * __slate_f80_from_f64(1i32 as f64)
+// CHECK-NEXT:                 ) * LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 2, 64])
+// CHECK-NEXT:                     * __slate_f80_from_f64(1i32 as f64)
 // CHECK-NEXT:                     / __slate_f80_from_f64(10.0f32 as f64),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
@@ -724,7 +725,7 @@ int main(void) {
 // CHECK-NEXT:                 )) as i32,
 // CHECK-NEXT:             __slate_f80_to_f64(
 // CHECK-NEXT:                 __slate_f80_from_i64(core::ptr::read_volatile(core::ptr::addr_of!(big)))
-// CHECK-NEXT:                     + __slate_f80_from_f64(1.0f64)
+// CHECK-NEXT:                     + LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63])
 // CHECK-NEXT:                     - __slate_f80_from_i64(
 // CHECK-NEXT:                         core::ptr::read_volatile(core::ptr::addr_of!(big)),
 // CHECK-NEXT:                     ),

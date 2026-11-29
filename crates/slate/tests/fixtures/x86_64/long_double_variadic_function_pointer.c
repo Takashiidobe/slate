@@ -224,11 +224,11 @@ int main(void) {
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut total: LongDouble = __slate_f80_from_i32(0i32);
+// CHECK-NEXT:     let mut total: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 // CHECK-NEXT:     for i in 0..count {
 // CHECK-NEXT:         total += unsafe { __slate_f80_va_arg(core::ptr::addr_of_mut!(ap)) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     __slate_f80_to_i32(total * __slate_f80_from_i32(4i32))
+// CHECK-NEXT:     __slate_f80_to_i32(total * LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 1, 64]))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -247,7 +247,7 @@ int main(void) {
 // CHECK-NEXT:             c"%Lg %d %Lg\n".as_ptr(),
 // CHECK-NEXT:             x,
 // CHECK-NEXT:             7i32,
-// CHECK-NEXT:             x * __slate_f80_from_i32(3i32),
+// CHECK-NEXT:             x * LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 0, 64]),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

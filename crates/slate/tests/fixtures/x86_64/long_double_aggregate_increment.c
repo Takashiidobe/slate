@@ -235,7 +235,7 @@ int main(void) {
 // CHECK-NEXT:         v: LongDouble([120, 111, 94, 77, 60, 43, 26, 137, 59, 64]),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump80(c"before".as_ptr(), b.v);
-// CHECK-NEXT:     b.v += __slate_f80_from_i32(1i32);
+// CHECK-NEXT:     b.v += LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 63]);
 // CHECK-NEXT:     dump80(c"after".as_ptr(), b.v);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

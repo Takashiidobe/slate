@@ -221,7 +221,7 @@ int main(void) {
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_qgcvt__rpi8_f80_i32_pi8(
-// CHECK-NEXT:             -value / __slate_f80_from_i32(4i32),
+// CHECK-NEXT:             -value / LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 1, 64]),
 // CHECK-NEXT:             8i32,
 // CHECK-NEXT:             buffer.0.as_mut_ptr(),
 // CHECK-NEXT:         )

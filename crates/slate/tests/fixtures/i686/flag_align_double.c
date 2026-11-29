@@ -188,14 +188,24 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_bits {
-// CHECK-NEXT:     #[bitfields::bitfield([u8; 6], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+// CHECK-NEXT:     #[derive(Clone, Copy)]
 // CHECK-NEXT:     pub struct __SlateBits5U0 {
-// CHECK-NEXT:         #[bits(5)]
-// CHECK-NEXT:         pub b: i64,
-// CHECK-NEXT:         #[bits(40)]
-// CHECK-NEXT:         pub rest: i64,
-// CHECK-NEXT:         #[bits(3, access = na)]
-// CHECK-NEXT:         pub __slate_pad_2: u8,
+// CHECK-NEXT:         pub bytes: [u8; 6],
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __slate_bits::__SlateBits5U0 {
+// CHECK-NEXT:     const fn __get_b(&self) -> i64 {
+// CHECK-NEXT:         bitint::load_bits_signed(&self.bytes, 0, 5) as i64
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_b(&mut self, value: i64) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 0, 5, value as u128)
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __get_rest(&self) -> i64 {
+// CHECK-NEXT:         bitint::load_bits_signed(&self.bytes, 5, 40) as i64
+// CHECK-NEXT:     }
+// CHECK-NEXT:     const fn __set_rest(&mut self, value: i64) {
+// CHECK-NEXT:         bitint::store_bits(&mut self.bytes, 5, 40, value as u128)
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -272,7 +282,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(image) as *mut ()) as *mut u8,
-// CHECK-NEXT:             170u8,
+// CHECK-NEXT:             0xaau8,
 // CHECK-NEXT:             (core::mem::size_of::<wide>() as u32) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -298,7 +308,7 @@ int main(void) {
 // CHECK-NEXT:     n.inner.d = w.d;
 // CHECK-NEXT:     n.inner.i = w.i;
 // CHECK-NEXT:     n.inner.l = w.l;
-// CHECK-NEXT:     n.u = 72623859790382856;
+// CHECK-NEXT:     n.u = 0x102030405060708;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         printf(
 // CHECK-NEXT:             c"nested %zu %zu %u %u %u\n".as_ptr(),
@@ -327,7 +337,7 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: arrays = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]].s = 7i16;
 // CHECK-NEXT:         [[T_1]].d = [1.0f64, -2.0f64];
-// CHECK-NEXT:         [[T_1]].tail = 122i8;
+// CHECK-NEXT:         [[T_1]].tail = b'z' as i8;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {

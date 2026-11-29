@@ -209,8 +209,13 @@ impl FunctionLowerer<'_, '_> {
         operand: &ir::Value,
         ty: &ir::Type,
     ) -> Result<Expr> {
-        let lowered = self.lower_value(operand)?;
         self.dependencies.long_double = true;
+        if self.tables.is_long_double(ty)
+            && let Some(bits) = self.tables.exact_long_double_constant(operand)
+        {
+            return Ok(long_double_literal(bits));
+        }
+        let lowered = self.lower_value(operand)?;
         let (from, to) = (
             self.tables.is_long_double(&operand.ty),
             self.tables.is_long_double(ty),

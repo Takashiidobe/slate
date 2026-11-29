@@ -200,7 +200,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn half(p: &mut LongDouble) {
-// CHECK-NEXT:     *p /= __slate_f80_from_i32(2i32);
+// CHECK-NEXT:     *p /= LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 64]);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

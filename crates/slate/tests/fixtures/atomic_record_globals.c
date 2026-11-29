@@ -441,7 +441,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", again.values[4]);
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         holder.head = 104;
+// CHECK-NEXT:         holder.head = b'h';
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_libatomic::AtomicGeneric::from_ptr(
@@ -456,7 +456,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         holder.tail = 116;
+// CHECK-NEXT:         holder.tail = b't';
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let inner: Small = unsafe {
 // CHECK-NEXT:         __slate_libatomic::AtomicGeneric::from_ptr(
