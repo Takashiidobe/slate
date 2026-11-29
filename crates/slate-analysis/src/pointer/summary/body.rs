@@ -176,6 +176,11 @@ impl Walker<'_, '_> {
                 self.place(source, Use::Read);
             }
             ValueKind::StatementExpression(evaluation) => self.evaluation(evaluation),
+            ValueKind::Assert { condition, .. } => {
+                if let Some(condition) = condition {
+                    self.value(condition);
+                }
+            }
             ValueKind::Block(literal) => {
                 for capture in &literal.captures {
                     if let Some(node) = self.node(capture.id) {
@@ -400,6 +405,11 @@ impl Walker<'_, '_> {
                 self.store(place, value);
             }
             Statement::Expression(value) => self.value(value),
+            Statement::Assert { condition, .. } => {
+                if let Some(condition) = condition {
+                    self.value(condition);
+                }
+            }
             Statement::ComputedGoto(value) => {
                 self.ownership.jumps = true;
                 self.value(value);

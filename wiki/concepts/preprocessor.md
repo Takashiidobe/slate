@@ -205,6 +205,11 @@ and which has no argument ranges.
 - `MacroExpansion`: `definition`, `parent`, `empty` (the replacement list
   substituted to no tokens) and `spelled`. `parent` is the expansion whose body
   holds the call, or failing that the one whose argument is being prescanned.
+- `MacroExpansion.asserted`: the argument as `#expr` spells it, set when the
+  macro is named `assert`, takes one argument and is defined in a system
+  header called `assert.h`. It is also set under `NDEBUG`. Sema builds
+  [library asserts](ir/control-flow.md#library-asserts) from it. `--show-macros`
+  prints it as `[asserts="..."]`.
 - `SpelledCall`: `site` (the name through the closing paren) and `arguments`
   (one range per actual argument, zero-length when empty). It is set for a call
   written in source and none for a call spelled in a macro body.
@@ -221,7 +226,10 @@ Not recorded:
 - Calls whose name and parens do not all come from one place: a name from a
   macro body (`G` after `#define F G`), or a call whose parens come from a macro
   (`f(x)` in `#define CALL(f, x) f(x)`, `G(1)` in `ID(G)(1)`).
-- A libc macro nested in a user macro, or a user macro nested in a libc one.
+- A libc macro nested in a user macro, except a library `assert`, or a user
+  macro nested in a libc one.
+- A library `assert` whose argument has a top-level comma (a compound literal)
+  is recorded, but without `asserted`.
 
 Nodes join the table by label. `Span.macro_nesting` holds one link per expansion
 containing the token: the `MacroExpansionId` and whether the token is its body

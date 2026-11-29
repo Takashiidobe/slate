@@ -172,7 +172,7 @@ impl MacroStructure {
                     MacroCover::Statements(_) | MacroCover::Decl(_) | MacroCover::Split
                 )
             });
-            if unfit.contains(&id) || !liftable_arguments {
+            if unfit.contains(&id) || !liftable_arguments || expansion.asserted.is_some() {
                 continue;
             }
             let (first, last) = match &expansion.cover {

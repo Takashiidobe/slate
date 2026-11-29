@@ -115,6 +115,7 @@ pub(super) fn children(statement: &mut Statement) -> Vec<&mut Vec<Span<Statement
         | Statement::Comment(_)
         | Statement::Null
         | Statement::Fence { .. }
+        | Statement::Assert { .. }
         | Statement::Temporary { .. }
         | Statement::Let(_)
         | Statement::Write { .. }
@@ -335,6 +336,10 @@ fn own_values(statement: &mut Statement) -> Vec<&mut Value> {
         | Statement::Temporary {
             initializer: Some(value),
             ..
+        }
+        | Statement::Assert {
+            condition: Some(value),
+            ..
         } => vec![value],
         Statement::Write { place, value, .. } => {
             let mut values = vec![value];
@@ -475,6 +480,10 @@ impl<'c, 'a> Scan<'c, 'a> {
             Statement::Temporary {
                 initializer: Some(value),
                 ..
+            }
+            | Statement::Assert {
+                condition: Some(value),
+                ..
             } => {
                 self.value(value);
             }
@@ -524,6 +533,7 @@ impl<'c, 'a> Scan<'c, 'a> {
                     self.value(value);
                 }
             }
+            Statement::Assert { condition, .. } => self.asserted(condition.as_ref()),
             Statement::Block(body) | Statement::LabeledBlock { body, .. } => self.statements(body),
             Statement::If {
                 condition,
@@ -590,6 +600,14 @@ impl<'c, 'a> Scan<'c, 'a> {
         if found_before || !self.found {
             self.summary.effects = true;
         }
+    }
+
+    fn asserted(&mut self, condition: Option<&Value>) {
+        let before = self.found;
+        if let Some(condition) = condition {
+            self.value(condition);
+        }
+        self.effect_unless_ancestor(before);
     }
 
     fn assign(&mut self, place: &Place, value: &Value, atomic: bool) {
@@ -889,6 +907,7 @@ impl<'c, 'a> Scan<'c, 'a> {
                     }
                 }
             }
+            ValueKind::Assert { condition, .. } => self.asserted(condition.as_deref()),
             ValueKind::Fence { .. } | ValueKind::Seh(_) => self.summary.effects = true,
             ValueKind::OldValue
             | ValueKind::Constant(_)

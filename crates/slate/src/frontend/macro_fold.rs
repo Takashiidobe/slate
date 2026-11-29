@@ -226,6 +226,7 @@ impl Visitor for Effects {
             | Statement::Block(_)
             | Statement::If { .. } => {}
             Statement::Fence { .. }
+            | Statement::Assert { .. }
             | Statement::Return(_)
             | Statement::LabeledBlock { .. }
             | Statement::While { .. }
@@ -364,6 +365,10 @@ fn roots(statement: &mut Statement) -> Vec<&mut Value> {
             discriminant: value,
             ..
         }
+        | Statement::Assert {
+            condition: Some(value),
+            ..
+        }
         | Statement::Write { value, .. } => vec![value],
         Statement::Let(variable) => variable.initializer.iter_mut().collect(),
         #[expect(
@@ -387,6 +392,10 @@ fn evaluated_before_bodies(statement: &Statement) -> Vec<Value> {
         }
         | Statement::Switch {
             discriminant: value,
+            ..
+        }
+        | Statement::Assert {
+            condition: Some(value),
             ..
         } => vec![value.clone()],
         Statement::Write { place, value, .. } => vec![

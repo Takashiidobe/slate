@@ -176,6 +176,7 @@ fn unreachable(stmt: &Stmt) -> bool {
 pub(super) fn always_returns(body: &[Stmt]) -> bool {
     body.iter().any(|statement| match statement {
         Stmt::Return(_) => true,
+        Stmt::Expr(Expr::Macro { name, .. }) => name == "panic",
         Stmt::If {
             then_body,
             else_body,

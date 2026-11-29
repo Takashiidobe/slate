@@ -3,6 +3,7 @@
 <!-- toc -->
 - [Function bodies](#function-bodies)
 - [Structured control flow](#structured-control-flow)
+  - [Library asserts](#library-asserts)
   - [Counted loops](#counted-loops)
   - [Structured exception handling](#structured-exception-handling)
   - [OpenMP regions](#openmp-regions)
@@ -76,6 +77,29 @@ was.
   takes the id from `Module::fresh_binding` (`Module::next_binding` is one past
   the largest id sema allocated). Rust lowering emits a labeled block.
 - Fixtures: `ir_control_*.c`.
+
+### Library asserts
+
+An enabled standard-library `assert` is `Statement::Assert { condition,
+message }`, whatever its libc expands to. `sema/library_assert.rs` builds it
+from the `asserted` text of a
+[macro expansion](../preprocessor.md#macro-invocations), never from the
+expansion's shape. A project's own `assert` macro is ordinary code.
+
+- The condition is the evaluated use of the macro's argument. Uses inside
+  `sizeof` and similar operands are skipped. Its effects run once, before the
+  statement.
+- `X && "text"`, `"text" && X` and `!"text"` move the text to `message`. Only
+  8-bit strings are split out. A byte that is not UTF-8 becomes U+FFFD.
+- A condition that folds to false becomes `condition: None`, which never
+  completes. Its message is the text, or `assertion failed: <source>`.
+- A condition or message that is an argument of a macro enclosing the assert is
+  not split or folded, so one macro body fits every call. The `parent` links
+  decide this, not macro structure, so the IR is the same with and without
+  structure (`--merge` checks that).
+- `NDEBUG` asserts have no condition to evaluate and lower as written.
+- Fixtures: `library_assert.c` for Linux (glibc and musl), macOS, FreeBSD,
+  Android and MSVC.
 
 ### Counted loops
 

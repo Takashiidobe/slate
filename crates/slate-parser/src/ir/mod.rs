@@ -148,6 +148,10 @@ pub enum ValueKind {
         ordering: Atomicity,
         scope: FenceScope,
     },
+    Assert {
+        condition: Option<Box<Value>>,
+        message: Option<String>,
+    },
     OldValue,
     PointerOffset {
         pointer: Box<Value>,
@@ -506,6 +510,23 @@ impl Value {
                 ordering.order.display_mode(compact),
                 atomic::SyncScopeAttribute(&ordering.scope, compact)
             ),
+            ValueKind::Assert { condition, message } => {
+                f.write_str("assert(")?;
+                match condition {
+                    Some(condition) => write!(
+                        f,
+                        "{}",
+                        condition
+                            .display_metadata(show_spans, metadata)
+                            .with_compact(compact)
+                    )?,
+                    None => f.write_str("false")?,
+                }
+                if let Some(message) = message {
+                    write!(f, ", {message:?}")?;
+                }
+                f.write_str(")")
+            }
             ValueKind::Conditional {
                 condition,
                 then_value,

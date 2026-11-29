@@ -131,7 +131,9 @@ ranges. `node.macro_nesting` says which expansions produced a node and whether
 it is body or argument code; see
 [macro invocations](../preprocessor.md#macro-invocations). Lowering must not
 depend on it for semantics: it is source context for recovering macros in the
-output. `--show-macros` prints it.
+output. The one exception is a library `assert`, which sema turns into a
+[statement](control-flow.md#library-asserts) and which gets no region or holes
+of its own. `--show-macros` prints the table.
 
 `Sema::with_macro_structure(true)` also puts expansions in the function bodies,
 which `--show-macros` turns on. `sema/macro_structure.rs` decides from the AST

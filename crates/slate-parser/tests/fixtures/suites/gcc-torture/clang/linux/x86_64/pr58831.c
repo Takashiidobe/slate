@@ -68,9 +68,6 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_r:[0-9]+]] r: ptr<i32> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_o:[0-9]+]] o: i16 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_j:[0-9]+]] j: i16 [storage=static] [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 2> [storage=static] = code_units<array<i8, 2>>([114, 0]) [linkage=internal];
-// DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, {{[0-9]+}}> [storage=static] = code_units<array<i8, {{[0-9]+}}>>({{\[[0-9, ]+\]}}) [linkage=internal];
-// DEFAULT-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 23> [storage=static] = code_units<array<i8, 23>>([105, 110, 116, 32, 102, 110, 49, 40, 105, 110, 116, 32, 42, 44, 32, 105, 110, 116, 32, 42, 42, 41, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_fn1:[0-9]+]] @fn1(%[[VALUE_p1:[0-9]+]] p1: ptr<i32>, %[[VALUE_p2:[0-9]+]] p2: ptr<ptr<i32>>) -> i32 [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_e:[0-9]+]] e: ptr<ptr<i32>> [storage=automatic] = addr_of<ptr<ptr<i32>>>(%[[VALUE_b]]);
@@ -86,13 +83,7 @@ int main(void) {
 // DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: ptr<i32> [synthetic] = addr_of<ptr<i32>>(%[[VALUE_d]]);
 // DEFAULT-NEXT:         write<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE_p2]])), read<ptr<i32>>(%[[VALUE1]]));
 // DEFAULT-NEXT:         write<ptr<i32>>(deref(read<ptr<ptr<i32>>>(%[[VALUE_e]])), read<ptr<i32>>(%[[VALUE1]]));
-// DEFAULT-NEXT:         size_of<u64, i32>(4) [c="__size_t"];
-// DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             if ne<ptr<i32>>(read<ptr<i32>>(%[[VALUE_r]]), null<ptr<i32>>)
-// DEFAULT-NEXT:                 ;
-// DEFAULT-NEXT:             else
-// DEFAULT-NEXT:                 call<void, signature=fn(ptr<const i8>, ptr<const i8>, u32, ptr<const i8>) -> void>(%[[VALUE___assert_fail]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(2)>(%[[VALUE_str]])), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some({{[0-9]+}})>(%[[VALUE_str_2]])), reinterpret<u32, reason=arg, fits=always>(const<i32>(12)), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(23)>(%[[VALUE_str_3]])));
-// DEFAULT-NEXT:         }
+// DEFAULT-NEXT:         assert(ne<ptr<i32>>(read<ptr<i32>>(%[[VALUE_r]]), null<ptr<i32>>));
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_c]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_fn2:[0-9]+]] @fn2() -> ptr<ptr<i32>> [linkage=internal] [fallthrough=ub_if_used] {

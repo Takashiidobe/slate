@@ -454,6 +454,10 @@ pub enum Statement {
         ordering: Atomicity,
         scope: FenceScope,
     },
+    Assert {
+        condition: Option<Value>,
+        message: Option<String>,
+    },
     Expression(Value),
     Return(Option<Value>),
     Block(Vec<Span<Statement>>),

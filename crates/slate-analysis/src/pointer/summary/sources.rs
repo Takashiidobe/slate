@@ -179,6 +179,7 @@ impl Walker<'_, '_> {
             | ValueKind::Update { .. }
             | ValueKind::CompareExchange { .. }
             | ValueKind::Fence { .. }
+            | ValueKind::Assert { .. }
             | ValueKind::OldValue
             | ValueKind::PointerDifference { .. }
             | ValueKind::VaArg { .. }

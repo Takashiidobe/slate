@@ -308,6 +308,11 @@ impl Walker<'_> {
             | Statement::SehLeave(_)
             | Statement::Goto(_) => {}
             Statement::ComputedGoto(value) => self.value(value),
+            Statement::Assert { condition, .. } => {
+                if let Some(condition) = condition {
+                    self.value(condition);
+                }
+            }
             Statement::Temporary {
                 id,
                 ty,
@@ -783,6 +788,11 @@ impl Walker<'_> {
             | ValueKind::FloatClass { operand, .. }
             | ValueKind::Convert { operand, .. } => self.value(operand),
             ValueKind::StatementExpression(evaluation) => self.evaluation(evaluation),
+            ValueKind::Assert { condition, .. } => {
+                if let Some(condition) = condition {
+                    self.value(condition);
+                }
+            }
             ValueKind::Block(block) => {
                 for capture in &block.captures {
                     self.capture(capture.id, capture.kind());

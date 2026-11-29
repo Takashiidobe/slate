@@ -200,6 +200,11 @@ fn walk_value(value: &Value, found: &mut Touches) {
         | ValueKind::Unary { operand, .. }
         | ValueKind::FloatClass { operand, .. }
         | ValueKind::Convert { operand, .. } => walk(operand, found),
+        ValueKind::Assert { condition, .. } => {
+            if let Some(condition) = condition {
+                walk(condition, found);
+            }
+        }
         ValueKind::Read { place, .. }
         | ValueKind::AddressOf(place)
         | ValueKind::ArrayDecay { place, .. }

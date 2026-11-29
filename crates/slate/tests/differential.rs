@@ -195,6 +195,7 @@ fn run_batch(
                     .filter(|_| f.flavor == Flavor::Msvc)
                     .collect(),
                 filecheck_target,
+                assert_failures: support::fixture_assert_failures(&f.path),
                 cc: (f.flavor == Flavor::Gcc).then(|| "gcc".to_string()),
                 ..support::RunConfig::default()
             };

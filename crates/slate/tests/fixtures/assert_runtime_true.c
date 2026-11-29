@@ -12,27 +12,9 @@ int main(int argc, char **argv) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __assert_fail([[ARG_0:arg[0-9]+]]: *const i8, [[ARG_1:arg[0-9]+]]: *const i8, [[ARG_2:arg[0-9]+]]: u32, [[ARG_3:arg[0-9]+]]: *const i8);
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     println!("before");
-// CHECK-NEXT:     core::mem::size_of::<bool>() as u64;
-// CHECK-NEXT:     if argc == 1 {
-// CHECK-NEXT:         0i32;
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             __assert_fail(
-// CHECK-NEXT:                 c"argc == 1".as_ptr(),
-// CHECK-NEXT:                 c"{{.*}}tests/fixtures/assert_runtime_true.c"
-// CHECK-NEXT:                     .as_ptr(),
-// CHECK-NEXT:                 6u32,
-// CHECK-NEXT:                 c"int main(int, char **)".as_ptr(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
-// CHECK-NEXT:     }
+// CHECK-NEXT:     assert!(argc == 1);
 // CHECK-NEXT:     println!("after");
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -934,6 +934,20 @@ impl Hoister {
                     node: source.derive(ValueKind::Void),
                 });
             }
+            ValueKind::Assert { condition, message } => {
+                let condition = condition
+                    .map(|condition| self.value(*condition, out))
+                    .transpose()?;
+                out.push(
+                    source
+                        .clone()
+                        .with_value(Statement::Assert { condition, message }),
+                );
+                return Ok(Value {
+                    ty,
+                    node: source.derive(ValueKind::Void),
+                });
+            }
             ValueKind::Update {
                 place,
                 computation,
@@ -1399,6 +1413,7 @@ impl Hoister {
             | ValueKind::CompareExchange { .. }
             | ValueKind::Overflow { .. }
             | ValueKind::Fence { .. }
+            | ValueKind::Assert { .. }
             | ValueKind::Call { .. }
             | ValueKind::VaArg { .. }
             | ValueKind::StatementExpression(_)

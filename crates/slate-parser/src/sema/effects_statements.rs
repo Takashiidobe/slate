@@ -148,6 +148,10 @@ impl Hoister {
                     self.discard(store, None, &mut out)?;
                     continue;
                 }
+                Statement::Assert { condition, message } => Statement::Assert {
+                    condition: condition.map(|v| self.value(v, &mut out)).transpose()?,
+                    message,
+                },
                 Statement::Return(value) => {
                     Statement::Return(value.map(|v| self.value(v, &mut out)).transpose()?)
                 }

@@ -239,6 +239,9 @@ fn macro_table(f: &mut fmt::Formatter<'_>, macros: &MacroInvocations) -> fmt::Re
         if expansion.empty {
             f.write_str(" [empty]")?;
         }
+        if let Some(condition) = &expansion.asserted {
+            write!(f, " [asserts={condition:?}]")?;
+        }
         if let Some(cover) = &expansion.cover {
             write!(f, " [covers={}]", cover.label())?;
         }
@@ -732,6 +735,23 @@ impl Printer<'_> {
                     ordering.order.display_mode(self.compact),
                     super::atomic::SyncScopeAttribute(&ordering.scope, self.compact)
                 )?,
+                Statement::Assert { condition, message } => {
+                    f.write_str("assert(")?;
+                    match condition {
+                        Some(condition) => write!(
+                            f,
+                            "{}",
+                            condition
+                                .display_metadata(false, self.table())
+                                .with_compact(self.compact)
+                        )?,
+                        None => f.write_str("false")?,
+                    }
+                    if let Some(message) = message {
+                        write!(f, ", {message:?}")?;
+                    }
+                    f.write_str(")")?;
+                }
                 Statement::Expression(value) => write!(
                     f,
                     "{}",

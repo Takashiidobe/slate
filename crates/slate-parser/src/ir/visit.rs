@@ -154,6 +154,11 @@ macro_rules! walk_nodes {
                 | Statement::Goto(_)
                 | Statement::SehLeave(_) => {}
                 Statement::Fence { ordering, .. } => self.atomicity(ordering),
+                Statement::Assert { condition, .. } => {
+                    if let Some(condition) = condition {
+                        self.value(condition);
+                    }
+                }
                 Statement::MacroExpansion { expansion, body } => {
                     self.visitor.enter_expansion(*expansion);
                     self.statements(body);
@@ -468,6 +473,11 @@ macro_rules! walk_nodes {
                 ValueKind::StatementExpression(evaluation) => self.evaluation(evaluation),
                 ValueKind::Block(block) => self.block_function(block),
                 ValueKind::Fence { ordering, .. } => self.atomicity(ordering),
+                ValueKind::Assert { condition, .. } => {
+                    if let Some(condition) = condition {
+                        self.value(condition);
+                    }
+                }
                 ValueKind::OldValue
                 | ValueKind::Constant(_)
                 | ValueKind::LayoutQuery { .. }

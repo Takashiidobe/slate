@@ -711,7 +711,10 @@ impl<'a> Graph<'a> {
                 }
                 main
             }
-            ir::Statement::Return(_) => self.push(Node::Statement(statement, None)),
+            ir::Statement::Return(_)
+            | ir::Statement::Assert {
+                condition: None, ..
+            } => self.push(Node::Statement(statement, None)),
             _ => self.push(Node::Statement(statement, Some(next))),
         }
     }

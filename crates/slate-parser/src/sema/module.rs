@@ -3,6 +3,7 @@ use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::initializer::InitializerSource;
+use super::library_assert::LibraryAsserts;
 use super::macro_structure::MacroStructure;
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
@@ -98,6 +99,7 @@ fn resolve_module(
         floating_pragmas: FloatingPragmas::new(unit.dialect.flavor(), context.region),
         compound_start: false,
         macro_structure,
+        library_asserts: LibraryAsserts::of(unit),
         open_macros: Vec::new(),
         macro_value_hole: None,
         reserved_extents: HashMap::new(),

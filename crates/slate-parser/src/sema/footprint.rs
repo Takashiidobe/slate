@@ -175,7 +175,7 @@ impl ReadVisitor for Collector<'_> {
     fn statement(&mut self, statement: &Statement) {
         match statement {
             Statement::Write { place, .. } => self.write(place),
-            Statement::Fence { .. } => self.opaque(),
+            Statement::Fence { .. } | Statement::Assert { .. } => self.opaque(),
             Statement::Asm(asm) => {
                 self.opaque();
                 for operand in &asm.operands {
@@ -230,7 +230,10 @@ impl ReadVisitor for Collector<'_> {
             } if self.context.effect_free.contains(id) => {
                 self.found.reads_memory = true;
             }
-            ValueKind::Call { .. } | ValueKind::Intrinsic { .. } | ValueKind::Fence { .. } => {
+            ValueKind::Call { .. }
+            | ValueKind::Intrinsic { .. }
+            | ValueKind::Fence { .. }
+            | ValueKind::Assert { .. } => {
                 self.opaque();
             }
             ValueKind::Constant(_)

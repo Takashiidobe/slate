@@ -20,6 +20,7 @@ pub struct Run {
     stdout: Vec<u8>,
     stderr: Vec<u8>,
     exit: Option<i32>,
+    signal: Option<i32>,
 }
 
 impl Run {
@@ -854,6 +855,13 @@ pub struct RunConfig {
     pub extra_files: Vec<PathBuf>,
     pub extra_files_dir: PathBuf,
     pub filecheck_target: Option<String>,
+    pub assert_failures: Vec<AssertFailure>,
+}
+
+#[derive(Clone)]
+pub struct AssertFailure {
+    pub arg: String,
+    pub panic_message: String,
 }
 
 impl Default for RunConfig {
@@ -870,6 +878,7 @@ impl Default for RunConfig {
             extra_files: Vec::new(),
             extra_files_dir: PathBuf::from("src/functional"),
             filecheck_target: None,
+            assert_failures: Vec::new(),
         }
     }
 }
@@ -973,22 +982,41 @@ pub fn compare_batch_with_jobs_for_target(
                 std::fs::copy(extra, dest_dir.join(name))
                     .map_err(|e| format!("stage {}: {e}", extra.display()))?;
             }
+            let run_c = |config: &RunConfig| {
+                if msvc_arch.is_some() {
+                    run_with_emulator(&c_bin, config, &run_dir, Some(("wine", &[])))
+                } else {
+                    run_with_config_for_target(&c_bin, config, &run_dir, cross)
+                }
+            };
             let expected = if self_check {
                 Run {
                     stdout: Vec::new(),
                     stderr: Vec::new(),
                     exit: Some(0),
+                    signal: None,
                 }
-            } else if msvc_arch.is_some() {
-                run_with_emulator(&c_bin, &case.config, &run_dir, Some(("wine", &[])))?
             } else {
-                run_with_config_for_target(&c_bin, &case.config, &run_dir, cross)?
+                run_c(&case.config)?
             };
             compare_runs(
                 &expected,
                 &run_with_config_for_target(&rs_bin, &case.config, &run_dir, cross)?,
                 case.config.compare_stderr,
             )?;
+            for failure in case.config.assert_failures.iter().filter(|_| !self_check) {
+                let config = RunConfig {
+                    args: vec![failure.arg.clone()],
+                    ..case.config.clone()
+                };
+                compare_assert_failure(
+                    &run_c(&config)?,
+                    &run_with_config_for_target(&rs_bin, &config, &run_dir, cross)?,
+                    failure,
+                    case.config.msvc,
+                )
+                .map_err(|error| format!("with argument {:?}: {error}", failure.arg))?;
+            }
             std::fs::write(&runtime_ok, b"")
                 .map_err(|e| format!("write {}: {e}", runtime_ok.display()))?;
             match &case.config.filecheck_target {
@@ -1319,6 +1347,62 @@ pub fn build_multi_bin_batch(cases: &[MultiBinCase], project: &Path) -> Result<B
 }
 
 const RUST_UNCAUGHT_PANIC_EXIT: i32 = 101;
+const SIGABRT: i32 = 6;
+
+fn compare_stdout(c: &Run, r: &Run) -> Result<(), String> {
+    if c.stdout == r.stdout {
+        return Ok(());
+    }
+    Err(format!(
+        "stdout differs:\n--- C ---\n{}\n--- Rust ---\n{}",
+        String::from_utf8_lossy(&c.stdout),
+        String::from_utf8_lossy(&r.stdout),
+    ))
+}
+
+fn compare_assert_failure(
+    c: &Run,
+    r: &Run,
+    failure: &AssertFailure,
+    windows: bool,
+) -> Result<(), String> {
+    let aborted = |run: &Run| {
+        run.signal == Some(SIGABRT) || (windows && run.exit.is_some_and(|code| code != 0))
+    };
+    let c_stderr = String::from_utf8_lossy(&c.stderr);
+    if !aborted(c) || !c_stderr.contains("Assertion") {
+        return Err(format!(
+            "C did not fail an assert: exit={:?} signal={:?}\n{c_stderr}",
+            c.exit, c.signal
+        ));
+    }
+    let r_stderr = String::from_utf8_lossy(&r.stderr);
+    let panicked = r_stderr.contains("panicked at") && r_stderr.contains(&failure.panic_message);
+    if !(aborted(r) || r.exit == Some(RUST_UNCAUGHT_PANIC_EXIT)) || !panicked {
+        return Err(format!(
+            "Rust did not panic with {:?}: exit={:?} signal={:?}\n{r_stderr}",
+            failure.panic_message, r.exit, r.signal
+        ));
+    }
+    compare_stdout(c, r)
+}
+
+pub fn fixture_assert_failures(path: &Path) -> Vec<AssertFailure> {
+    std::fs::read_to_string(path)
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|line| line.strip_prefix("// SLATE-ASSERT-FAILS: "))
+        .map(|failure| {
+            let (arg, panic_message) = failure
+                .split_once(": ")
+                .expect("SLATE-ASSERT-FAILS takes `<argument>: <panic message>`");
+            AssertFailure {
+                arg: arg.to_string(),
+                panic_message: panic_message.to_string(),
+            }
+        })
+        .collect()
+}
 
 pub fn compare_runs(c: &Run, r: &Run, compare_stderr: bool) -> Result<(), String> {
     let exit_matches =
@@ -1329,13 +1413,7 @@ pub fn compare_runs(c: &Run, r: &Run, compare_stderr: bool) -> Result<(), String
             c.exit, r.exit
         ));
     }
-    if c.stdout != r.stdout {
-        return Err(format!(
-            "stdout differs:\n--- C ---\n{}\n--- Rust ---\n{}",
-            String::from_utf8_lossy(&c.stdout),
-            String::from_utf8_lossy(&r.stdout),
-        ));
-    }
+    compare_stdout(c, r)?;
     if compare_stderr && c.stderr != r.stderr {
         return Err(format!(
             "stderr differs:\n--- C ---\n{}\n--- Rust ---\n{}",
@@ -1518,6 +1596,7 @@ fn run_with_emulator(
         stdout: o.stdout,
         stderr: o.stderr,
         exit: o.status.code(),
+        signal: std::os::unix::process::ExitStatusExt::signal(&o.status),
     })
 }
 

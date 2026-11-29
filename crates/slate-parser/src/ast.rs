@@ -938,6 +938,7 @@ pub struct MacroExpansion {
     pub parent: Option<MacroExpansionId>,
     pub spelled: Option<SpelledCall>,
     pub empty: bool,
+    pub asserted: Option<String>,
     pub cover: Option<MacroCover>,
     pub argument_uses: Vec<MacroArgumentUse>,
 }

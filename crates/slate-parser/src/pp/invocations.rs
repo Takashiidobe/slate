@@ -1,5 +1,5 @@
 use super::expand::PPToken;
-use super::{MacroDef, Preprocessor, tokens_source};
+use super::{MacroDef, Preprocessor, stringized_source, tokens_source};
 use crate::ast::{
     self, Loc, MacroDefinition, MacroDefinitionId, MacroExpansion, MacroExpansionId,
     MacroInvocations, MacroNesting, Provenance,
@@ -59,6 +59,17 @@ impl Preprocessor<'_> {
         std::mem::take(&mut self.invocations.table)
     }
 
+    fn asserted_condition(&self, call: &SpelledCall, recorded: &Recorded) -> Option<String> {
+        let [condition] = call.arguments else {
+            return None;
+        };
+        let header = self.files.get_path(recorded.provenance.file)?.file_name()?;
+        (recorded.name == "assert"
+            && recorded.provenance.system_header.is_some()
+            && header.eq_ignore_ascii_case("assert.h"))
+        .then(|| stringized_source(condition.iter().map(|token| &token.token), false))
+    }
+
     fn records_invocation_of(&self, name: &PPToken) -> bool {
         !self.invocations.in_directive
             && self.outermost_system_header.is_none()
@@ -78,6 +89,7 @@ impl Preprocessor<'_> {
                     site: name.token.expansion,
                     arguments: Vec::new(),
                 }),
+                None,
             )
         })
     }
@@ -90,6 +102,7 @@ impl Preprocessor<'_> {
     ) -> Option<Arc<MacroNesting>> {
         let site = name.token.expansion;
         let close = call.rparen.token.expansion;
+        let asserted = self.asserted_condition(&call, recorded);
         if self.records_invocation_of(name)
             && call.is_spelled_in_source()
             && site.file == close.file
@@ -98,19 +111,19 @@ impl Preprocessor<'_> {
                 site: site.through(close),
                 arguments: call.argument_ranges(),
             };
-            return Some(self.record_expansion(name, recorded, Some(spelled)));
+            return Some(self.record_expansion(name, recorded, Some(spelled), asserted));
         }
         let origin = name.token.macro_origin.as_ref()?;
         if self.invocations.in_directive
             || self.outermost_system_header.is_some()
             || name.token.provenance.system_header.is_some()
-            || recorded.provenance.system_header.is_some()
+            || (recorded.provenance.system_header.is_some() && asserted.is_none())
             || call.lparen.token.macro_origin.as_ref() != Some(origin)
             || call.rparen.token.macro_origin.as_ref() != Some(origin)
         {
             return None;
         }
-        Some(self.record_expansion(name, recorded, None))
+        Some(self.record_expansion(name, recorded, None, asserted))
     }
 
     fn record_expansion(
@@ -118,6 +131,7 @@ impl Preprocessor<'_> {
         name: &PPToken,
         recorded: &Recorded,
         spelled: Option<ast::SpelledCall>,
+        asserted: Option<String>,
     ) -> Arc<MacroNesting> {
         let enclosing = name.token.macro_nesting.clone();
         let parent = enclosing
@@ -133,6 +147,7 @@ impl Preprocessor<'_> {
             parent,
             spelled,
             empty: false,
+            asserted,
             cover: None,
             argument_uses: Vec::new(),
         });

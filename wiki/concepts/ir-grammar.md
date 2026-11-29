@@ -451,6 +451,8 @@ simple     = "let" binding ":" type "[synthetic" [ ", unsequenced" ] "]"
              place ", " value ")"
            | "fence<scope=" ( "thread" | "signal" ) ", order=" order
              [ sync_scope ] ">"
+           | "assert(" value [ ", " string ] ")"
+           | "assert(false, " string ")"
            | value
            | "return" [ value ]
            | "break" binding | "continue" binding
@@ -468,6 +470,9 @@ evaluation = value | "{" { statement } "yield" value ";" "}" ;
 - `block %N { ... }` is a labeled block that `break %N` leaves. Sema never
   emits it; only slate-analysis transforms do (goto structuring).
 - Statement order and the absence of `break` express fallthrough.
+- `assert(value)` is a standard-library assert. `assert(false, "...")` has no
+  condition: it always fails and never completes
+  ([library asserts](ir/control-flow.md#library-asserts)).
 - An `asm` with no operand sections prints as a single `;` statement; that is
   basic asm, whose template is emitted verbatim. The quoted string after the
   qualifiers is always the raw source template; `template:` is the same text
@@ -718,7 +723,8 @@ reason     = "return" | "assign" | "arg" | "vararg" | "promotion"
   `update` is either an expression statement (its result is discarded, always
   `result=new`) or expanded into temporaries and a `write`. Atomic `update` (one
   read-modify-write) and `compare_exchange` are each kept whole in a synthetic
-  temporary. A fence value becomes a `fence` statement.
+  temporary. A fence value becomes a `fence` statement, and an assert value an
+  `assert` statement.
 - `compare_exchange(place, expected, desired)`: with `form=write_back`,
   `expected` is a pointer that receives the current value on failure and the
   result is whether the exchange happened. With `form=success` and `form=old`
@@ -837,6 +843,7 @@ macro_expansion  = "macro_expansion #" digits " " c_identifier
                    [ " [site=" digits ":" digits "+" digits "]"
                      [ " [arguments=" range { ", " range } "]" ] ]
                    [ " [parent=#" digits "]" ] [ " [empty]" ]
+                   [ " [asserts=" string "]" ]
                    [ " [covers=" macro_cover "]" ]
                    { " [arg" digits "=" macro_cover "]" } ";" ;
 macro_cover      = "expr" | "callee" | "call_arguments" | "statements" | "decl"

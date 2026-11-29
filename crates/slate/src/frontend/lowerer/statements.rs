@@ -708,6 +708,23 @@ impl FunctionLowerer<'_, '_> {
                     })
                 })?)
             }
+            ir::Statement::Assert { condition, message } => {
+                let condition = condition
+                    .as_ref()
+                    .map(|condition| self.lower_condition(condition))
+                    .transpose()?;
+                let message = message
+                    .as_ref()
+                    .map(|message| Expr::Str(message.replace('{', "{{").replace('}', "}}")));
+                Stmt::Expr(Expr::Macro {
+                    name: match condition {
+                        Some(_) => "assert",
+                        None => "panic",
+                    }
+                    .into(),
+                    args: condition.into_iter().chain(message).collect(),
+                })
+            }
             ir::Statement::Asm(asm) => self.lower_asm(statement, asm, 0, None)?,
             ir::Statement::OmpParallel(region) => self.lower_omp_parallel(statement, region)?,
             ir::Statement::Null => Stmt::Block(rust::Block::default()),

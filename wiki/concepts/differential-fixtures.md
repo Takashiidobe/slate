@@ -9,6 +9,7 @@
 - [Workflow](#workflow)
 - [IR mutation testing](#ir-mutation-testing)
 - [Per-fixture compiler flags](#per-fixture-compiler-flags)
+- [Failing asserts](#failing-asserts)
 - [FileCheck](#filecheck)
 <!-- /toc -->
 
@@ -211,6 +212,24 @@ directive.
 - A flag the clang oracle rejects goes in the `gcc/` or `msvc/` directory of the
   compiler that accepts it (`gcc/flag_unsigned_bitfields.c`,
   `msvc/x86_64/flag_msvc_unsigned_char.c`).
+
+## Failing asserts
+
+`generated_differential` runs each program once with no arguments. A
+`// SLATE-ASSERT-FAILS: <argument>: <panic message>` line adds a run with that
+one argument, in which an assert must fail on both sides:
+
+- C must print `Assertion` to stderr and die from SIGABRT.
+- Rust must print `panicked at` and the panic message to stderr, then die from
+  SIGABRT or exit 101. Another panic, such as a bounds check, fails the fixture
+  because its message differs.
+- Under wine, any nonzero exit code counts as an abort, because there is no
+  signal to check. A failed `cl.exe` assert exited with 9.
+- Stdout must match, so print and flush a line before the assert. The rest of
+  stderr is not compared.
+
+Runs are skipped where the oracle does not run (build-only targets, and MSVC
+without wine). See `assert_fires.c` and `msvc/assert_fires.c`.
 
 ## FileCheck
 

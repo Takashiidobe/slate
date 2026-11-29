@@ -23,6 +23,7 @@ enum Projection {
 
 pub(super) struct Lowerer {
     pub macro_structure: super::macro_structure::MacroStructure,
+    pub library_asserts: super::library_assert::LibraryAsserts,
     pub open_macros: Vec<crate::ast::MacroExpansionId>,
     pub macro_value_hole: Option<crate::ast::NodeId>,
     pub context: Context,
@@ -1159,7 +1160,7 @@ impl Lowerer {
         self.promote_truth(value)
     }
 
-    fn constant_condition(&mut self, condition: &Expr) -> Option<bool> {
+    pub(super) fn constant_condition(&mut self, condition: &Expr) -> Option<bool> {
         let mut inner = condition;
         while let ExprKind::Paren(next) = &inner.value {
             inner = next;
@@ -2871,6 +2872,9 @@ impl Lowerer {
     fn lower_expr(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
         if let Some(value) = self.types.constexpr_values.get(&e.id) {
             return Ok(value.clone());
+        }
+        if let Some(assert) = self.library_asserts.at(e.id) {
+            return self.library_assert(e, &assert);
         }
         if let ExprKind::Call { callee, arguments } = &e.value {
             if self.in_constant_initializer
