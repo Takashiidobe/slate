@@ -96,12 +96,9 @@ int main(void) {
 // CHECK-NEXT:         [[SLATE_ANON_0]]: __SlateRecord_anonymous_members_c_5 {
 // CHECK-NEXT:             integer: 6,
 // CHECK-NEXT:         },
-// CHECK-NEXT:         [[SLATE_ANON_1]]: {
-// CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: __SlateRecord_anonymous_members_c_9 = unsafe {
-// CHECK-NEXT:                 core::mem::zeroed()
-// CHECK-NEXT:             };
-// CHECK-NEXT:             [[T_1]].y = 7i32;
-// CHECK-NEXT:             [[T_1]]
+// CHECK-NEXT:         [[SLATE_ANON_1]]: __SlateRecord_anonymous_members_c_9 {
+// CHECK-NEXT:             y: 7,
+// CHECK-NEXT:             ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(

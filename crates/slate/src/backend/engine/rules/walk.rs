@@ -43,7 +43,11 @@ pub(in crate::backend::engine) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
             out.extend(args.iter());
             out
         }
-        Expr::StructLit { fields, .. } => fields.iter().map(|(_, value)| value).collect(),
+        Expr::StructLit { fields, base, .. } => fields
+            .iter()
+            .map(|(_, value)| value)
+            .chain(base.as_deref())
+            .collect(),
         Expr::TupleStructLit { fields, .. } => fields.iter().collect(),
         Expr::ArrayLit(elems) | Expr::VecLit(elems) => elems.iter().collect(),
         Expr::Macro { args, .. } => args.iter().collect(),
@@ -134,7 +138,11 @@ pub(in crate::backend::engine) fn child_exprs_mut(expr: &mut Expr) -> Vec<&mut E
             out.extend(args.iter_mut());
             out
         }
-        Expr::StructLit { fields, .. } => fields.iter_mut().map(|(_, value)| value).collect(),
+        Expr::StructLit { fields, base, .. } => fields
+            .iter_mut()
+            .map(|(_, value)| value)
+            .chain(base.as_deref_mut())
+            .collect(),
         Expr::TupleStructLit { fields, .. } => fields.iter_mut().collect(),
         Expr::ArrayLit(elems) | Expr::VecLit(elems) => elems.iter_mut().collect(),
         Expr::Macro { args, .. } => args.iter_mut().collect(),

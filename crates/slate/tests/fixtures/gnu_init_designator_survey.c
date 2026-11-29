@@ -106,11 +106,7 @@ int main(void) {
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let old_index: [i32; 3] = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: [i32; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_3]][1] = 11i32;
-// CHECK-NEXT:         [[T_3]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let old_index: [i32; 3] = [0, 11, 0];
 // CHECK-NEXT:     let p: Point = Point { x: 1, y: 2 };
 // CHECK-NEXT:     let five: i32 = 5;
 // CHECK-NEXT:     let c: Castable = Castable { i: five };

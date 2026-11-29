@@ -29,13 +29,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let first: *mut () = unsafe { __slate_intrinsic_3b4650fdfadac1ac() };
 // CHECK-NEXT:     let second: *mut () = unsafe { __slate_intrinsic_3b4650fdfadac1ac() };
-// CHECK-NEXT:     let mut buffer: __SlateAlign16<[u8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [u8; 16] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0u8;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut buffer: __SlateAlign16<[u8; 16]> = __SlateAlign16([0u8; 16]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_intrinsic_7eb885185d29c159(
 // CHECK-NEXT:             (buffer.0.as_mut_ptr() as *mut i8) as *mut (),

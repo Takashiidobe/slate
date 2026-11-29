@@ -6,6 +6,7 @@ fn complex_literal(re: Expr, im: Expr) -> Expr {
     Expr::StructLit {
         name: COMPLEX.into(),
         fields: vec![("re".into(), re), ("im".into(), im)],
+        base: None,
     }
 }
 
@@ -36,7 +37,9 @@ fn duplicable(expr: &Expr) -> bool {
         Expr::Cast { expr, .. } | Expr::Unary { expr, .. } | Expr::Field { base: expr, .. } => {
             duplicable(expr)
         }
-        Expr::StructLit { fields, .. } => fields.iter().all(|(_, field)| duplicable(field)),
+        Expr::StructLit { fields, base, .. } => {
+            base.is_none() && fields.iter().all(|(_, field)| duplicable(field))
+        }
         Expr::TupleStructLit { fields, .. } | Expr::ArrayLit(fields) => {
             fields.iter().all(duplicable)
         }
@@ -45,7 +48,7 @@ fn duplicable(expr: &Expr) -> bool {
 }
 
 fn part(base: &Expr, field: &str) -> Expr {
-    if let Expr::StructLit { name, fields } = base
+    if let Expr::StructLit { name, fields, .. } = base
         && name.as_str() == COMPLEX
         && let Some((_, value)) = fields.iter().find(|(name, _)| name.as_str() == field)
     {
@@ -162,12 +165,12 @@ impl FunctionLowerer<'_, '_> {
             init => init,
         };
         let init = match init {
-            Expr::StructLit { name, fields } if name.as_str() == COMPLEX => {
+            Expr::StructLit { name, fields, base } if name.as_str() == COMPLEX => {
                 let fields = fields
                     .into_iter()
                     .map(|(field, value)| (field, self.bind(stmts, value)))
                     .collect();
-                return Expr::StructLit { name, fields };
+                return Expr::StructLit { name, fields, base };
             }
             init => init,
         };

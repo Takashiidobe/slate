@@ -34,17 +34,15 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let full: Triple = Triple { x: 1, y: 2, z: 3 };
-// CHECK-NEXT:     let partial: Triple = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Triple = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].x = 4i32;
-// CHECK-NEXT:         [[T_0]].y = 5i32;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let partial: Triple = Triple {
+// CHECK-NEXT:         x: 4,
+// CHECK-NEXT:         y: 5,
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let designated: Triple = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: Triple = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].x = 7i32;
-// CHECK-NEXT:         [[T_1]].z = 9i32;
-// CHECK-NEXT:         [[T_1]]
+// CHECK-NEXT:     let designated: Triple = Triple {
+// CHECK-NEXT:         x: 7,
+// CHECK-NEXT:         z: 9,
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{} {} {}", full.x, full.y, full.z);
 // CHECK-NEXT:     println!("{} {} {}", partial.x, partial.y, partial.z);

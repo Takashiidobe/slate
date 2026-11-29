@@ -702,29 +702,28 @@ int main(void) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: C11Temporary = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let utf16_character: u16 = 937;
 // CHECK-NEXT:     let utf32_character: u32 = 128578;
-// CHECK-NEXT:     let mut anonymous: C11Anonymous = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: C11Anonymous = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].[[SLATE_ANON_0]] = {
-// CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: __SlateRecord_c11_c_56 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]].integer = 0i32;
-// CHECK-NEXT:             [[T_1]]
-// CHECK-NEXT:         };
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut anonymous: C11Anonymous = C11Anonymous {
+// CHECK-NEXT:         [[SLATE_ANON_0]]: {
+// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: __SlateRecord_c11_c_56 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:             [[T_0]].integer = 0i32;
+// CHECK-NEXT:             [[T_0]]
+// CHECK-NEXT:         },
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut aligned_object: C11OverAligned = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: C11OverAligned = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].value = 0u8;
-// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: C11OverAligned = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_1]].value = 0u8;
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut utf16_state: __SlateRecord___mbstate_t_h_13 = {
+// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_2]].__count = 0i32;
+// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut utf32_state: __SlateRecord___mbstate_t_h_13 = {
 // CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_3]].__count = 0i32;
 // CHECK-NEXT:         [[T_3]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut utf32_state: __SlateRecord___mbstate_t_h_13 = {
-// CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: __SlateRecord___mbstate_t_h_13 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_4]].__count = 0i32;
-// CHECK-NEXT:         [[T_4]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut converted16: u16 = 0;
 // CHECK-NEXT:     let mut converted32: u32 = 0;

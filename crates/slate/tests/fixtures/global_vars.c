@@ -38,14 +38,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut zeroed: i32 = unsafe { core::mem::zeroed() };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut numbers: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 1i32;
-// CHECK-NEXT:         [[T_0]][1] = 2i32;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     },
-// CHECK-NEXT: );
+// CHECK-NEXT: static mut numbers: __SlateAlign16<[i32; 4]> = __SlateAlign16([1i32, 2i32, 0i32, 0i32]);
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]

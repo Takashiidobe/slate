@@ -31,26 +31,14 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut copy: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i8; 16] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i8;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut copy: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     let mut append: __SlateAlign16<[i8; 16]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             102i8, 111i8, 111i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
 // CHECK-NEXT:             0i8, 0i8,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut trunc_copy: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: [i8; 16] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]][0] = 0i8;
-// CHECK-NEXT:             [[T_1]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut trunc_copy: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     let mut trunc_append: __SlateAlign16<[i8; 16]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             112i8, 114i8, 101i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,

@@ -472,12 +472,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut local_array: array_member = array_member {
-// CHECK-NEXT:         text: {
-// CHECK-NEXT:             let mut [[T_1]]: [i8; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]][0] = b'a' as i8;
-// CHECK-NEXT:             [[T_1]][1] = (97 + seed) as i8;
-// CHECK-NEXT:             [[T_1]]
-// CHECK-NEXT:         },
+// CHECK-NEXT:         text: [b'a' as i8, (97 + seed) as i8, 0, 0],
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",

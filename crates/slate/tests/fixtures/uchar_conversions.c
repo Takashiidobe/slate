@@ -76,16 +76,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut converted16: u16 = 0;
 // CHECK-NEXT:     let mut converted32: u32 = 0;
-// CHECK-NEXT:     let mut multibyte16: [i8; 4] = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: [i8; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]][0] = 0i8;
-// CHECK-NEXT:         [[T_2]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut multibyte32: [i8; 4] = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: [i8; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_3]][0] = 0i8;
-// CHECK-NEXT:         [[T_3]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut multibyte16: [i8; 4] = [0i8; 4];
+// CHECK-NEXT:     let mut multibyte32: [i8; 4] = [0i8; 4];
 // CHECK-NEXT:     let read16: u64 = unsafe {
 // CHECK-NEXT:         mbrtoc16(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(converted16),

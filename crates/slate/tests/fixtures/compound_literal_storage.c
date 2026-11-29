@@ -113,10 +113,9 @@ int main(void) {
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let copied: Point = unsafe {
 // CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_1]] = {
-// CHECK-NEXT:                 let mut [[T_0:__t[0-9]+]]: Point = core::mem::zeroed();
-// CHECK-NEXT:                 [[T_0]].y = 7i32;
-// CHECK-NEXT:                 [[T_0]]
+// CHECK-NEXT:             [[SLATE_COMPOUND_1]] = Point {
+// CHECK-NEXT:                 y: 7,
+// CHECK-NEXT:                 ..core::mem::zeroed()
 // CHECK-NEXT:             };
 // CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
 // CHECK-NEXT:         }

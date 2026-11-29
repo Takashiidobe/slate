@@ -66,13 +66,7 @@ int main(void) {
 // CHECK-NEXT:     host: 0x100007fu32,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static values: [i16; 6] = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: [i16; 6] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]][0] = -1i16;
-// CHECK-NEXT:     [[T_0]][3] = (-256i32 | 2i32) as i16;
-// CHECK-NEXT:     [[T_0]][5] = 100i16;
-// CHECK-NEXT:     [[T_0]]
-// CHECK-NEXT: };
+// CHECK-NEXT: static values: [i16; 6] = [-1, 0, 0, (-256i32 | 2i32) as i16, 0, 100];
 // CHECK-EMPTY:
 // CHECK-NEXT: static scales: __SlateAlign16<[f64; 2]> = __SlateAlign16([0.5f64, 3.0f32 as f64]);
 // CHECK-EMPTY:

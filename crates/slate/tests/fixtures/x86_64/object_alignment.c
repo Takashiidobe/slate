@@ -139,13 +139,7 @@ int main(void) {
 // CHECK-NEXT:         [1u64, 2u64, 3u64, depth as u64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let tag2: i8 = tag;
-// CHECK-NEXT:     let mut line: __SlateAlign64<[u8; 8]> = __SlateAlign64(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [u8; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0u8;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut line: __SlateAlign64<[u8; 8]> = __SlateAlign64([0u8; 8]);
 // CHECK-NEXT:     let marker: i16 = 7;
 // CHECK-NEXT:     let mut block: __SlateAlign16<[u8; 32]> = __SlateAlign16([0u8; 32]);
 // CHECK-NEXT:     let mut word: __SlateAlign16<u32> = __SlateAlign16(5u32);

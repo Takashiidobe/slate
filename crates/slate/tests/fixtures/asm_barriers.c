@@ -225,11 +225,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("{}", input_barrier(bytes.as_slice()));
-// CHECK-NEXT:     let zeros: [u8; 4] = {
-// CHECK-NEXT:         let mut [[T_0]]: [u8; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0u8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let zeros: [u8; 4] = [0u8; 4];
 // CHECK-NEXT:     let floats: [f32; 3] = [1.5f32, 2.5f32, 3.0f32];
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",

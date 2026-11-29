@@ -243,20 +243,18 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]].id = 0i32;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut none: zero = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: zero = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].id = 0i32;
-// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:     let mut none: zero = zero {
+// CHECK-NEXT:         id: 0,
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut outer: outer = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: outer = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_3]].id = 0i32;
-// CHECK-NEXT:         [[T_3]]
+// CHECK-NEXT:     let mut outer: outer = outer {
+// CHECK-NEXT:         id: 0,
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut named: named = {
-// CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: named = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_4]].id = 0i32;
-// CHECK-NEXT:         [[T_4]]
+// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: named = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_2]].id = 0i32;
+// CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let fixed: fixed = fixed {
 // CHECK-NEXT:         id: 1,

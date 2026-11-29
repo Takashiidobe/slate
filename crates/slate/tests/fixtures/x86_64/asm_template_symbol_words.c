@@ -83,11 +83,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut src: [i8; 6] = [104, 101, 108, 108, 111, 0];
-// CHECK-NEXT:     let mut dst: [i8; 6] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i8; 6] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0i8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut dst: [i8; 6] = [0i8; 6];
 // CHECK-NEXT:     movsb(
 // CHECK-NEXT:         dst.as_mut_ptr() as *mut (),
 // CHECK-NEXT:         src.as_mut_ptr() as *const (),

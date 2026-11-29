@@ -28,14 +28,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let a: __SlateAlign16<[i32; 5]> = __SlateAlign16([1i32, 2i32, 3i32, 4i32, 5i32]);
-// CHECK-NEXT:     let partial: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 7i32;
-// CHECK-NEXT:             [[T_0]][1] = 8i32;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let partial: __SlateAlign16<[i32; 4]> = __SlateAlign16([7i32, 8i32, 0i32, 0i32]);
 // CHECK-NEXT:     let mut s: [i8; 6] = [104, 101, 108, 108, 111, 0];
 // CHECK-NEXT:     let mut padded: [i8; 8] = [104, 105, 0, 0, 0, 0, 0, 0];
 // CHECK-NEXT:     let mut sum: i32 = 0;

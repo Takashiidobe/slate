@@ -305,13 +305,7 @@ int main(void) {
 // CHECK-NEXT:     core::ptr::addr_of!(table.0) as *const code,
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: static small: [u8; 15] = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: [u8; 15] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]][0] = 1u8;
-// CHECK-NEXT:     [[T_0]][1] = 2u8;
-// CHECK-NEXT:     [[T_0]][2] = 3u8;
-// CHECK-NEXT:     [[T_0]]
-// CHECK-NEXT: };
+// CHECK-NEXT: static small: [u8; 15] = [1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 // CHECK-EMPTY:
 // CHECK-NEXT: static table: __SlateAlignLargeArray<[code; 8]> = __SlateAlignLargeArray(
 // CHECK-NEXT:     [

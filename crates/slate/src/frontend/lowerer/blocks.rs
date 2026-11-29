@@ -380,6 +380,7 @@ impl FunctionLowerer<'_, '_> {
                 Expr::StructLit {
                     name: captures_name,
                     fields: inits,
+                    base: None,
                 },
             ],
         )))

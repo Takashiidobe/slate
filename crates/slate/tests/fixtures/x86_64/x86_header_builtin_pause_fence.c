@@ -66,13 +66,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     let mut data: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i32;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut data: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         data.0[i as usize] = i * 3;
 // CHECK-NEXT:         unsafe { __slate_intrinsic_b2ae1adafd1df521() };

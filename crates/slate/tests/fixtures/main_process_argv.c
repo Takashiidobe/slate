@@ -57,13 +57,7 @@ int main(int argc, char **argv, char **envp) {
 // CHECK-NEXT:             ((if len < 7 { len } else { 7u64 }) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 64]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i8; 64] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i8;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     let fd: i32 = unsafe {
 // CHECK-NEXT:         open(
 // CHECK-NEXT:             c"/proc/self/cmdline".as_ptr() as *const core::ffi::c_char,

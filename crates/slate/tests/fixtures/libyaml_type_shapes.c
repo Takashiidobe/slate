@@ -74,11 +74,7 @@ int main(void) {
 // CHECK-NEXT:             103u8, 44u8, 50u8, 48u8, 48u8, 50u8, 58u8, 115u8, 116u8, 114u8, 0u8,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut buffer: [u8; 4] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [u8; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0u8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut buffer: [u8; 4] = [0u8; 4];
 // CHECK-NEXT:     let mut size_read: u64 = 0;
 // CHECK-NEXT:     let mut parser: __SlateRecord_libyaml_type_shapes_c_7 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()

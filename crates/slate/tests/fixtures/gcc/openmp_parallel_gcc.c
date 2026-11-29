@@ -182,13 +182,7 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: fn team_size(requested: i32) -> i32 {
-// CHECK-NEXT:     let mut sizes: __SlateAlign16<[i32; 8]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i32; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i32;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut sizes: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32; 8]);
 // CHECK-NEXT:     let mut team: i32 = 0;
 // CHECK-NEXT:     let __slate_omp_0 = core::ptr::addr_of_mut!(sizes.0);
 // CHECK-NEXT:     __slate_libgomp::parallel(
@@ -301,13 +295,7 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("goto {}", reached);
-// CHECK-NEXT:     let mut sizes: __SlateAlign16<[i32; 8]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0]]: [i32; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i32;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut sizes: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32; 8]);
 // CHECK-NEXT:     let __slate_omp_2 = core::ptr::addr_of_mut!(sizes.0);
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         0u32,
@@ -348,13 +336,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("if {}", serial);
 // CHECK-NEXT:     let mut p: i32 = 5;
-// CHECK-NEXT:     let mut written: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]][0] = 0i32;
-// CHECK-NEXT:             [[T_1]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut written: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let __slate_omp_6 = core::ptr::addr_of_mut!(written.0);
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         4u32,
@@ -378,13 +360,7 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut f: i32 = 7;
 // CHECK-NEXT:     let mut pr: pair = pair { a: 1, b: 2 };
-// CHECK-NEXT:     let mut seen: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_2]][0] = 0i32;
-// CHECK-NEXT:             [[T_2]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut seen: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let __slate_omp_7 = core::ptr::addr_of_mut!(seen.0);
 // CHECK-NEXT:     let __slate_omp_first_8 = core::ptr::addr_of!(f);
 // CHECK-NEXT:     let __slate_omp_first_9 = core::ptr::addr_of!(pr);

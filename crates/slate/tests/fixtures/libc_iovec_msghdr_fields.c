@@ -87,16 +87,8 @@ int main(void) {
 // CHECK-NEXT:     let mut r#in: __SlateAlign16<[slate_support::iovec; 2]> = __SlateAlign16(
 // CHECK-NEXT:         unsafe { core::mem::zeroed() },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut a: [i8; 8] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i8; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0i8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut b: [i8; 8] = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: [i8; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]][0] = 0i8;
-// CHECK-NEXT:         [[T_1]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut a: [i8; 8] = [0i8; 8];
+// CHECK-NEXT:     let mut b: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     let mut send_message: slate_support::msghdr = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut receive_message: slate_support::msghdr = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut pair: [i32; 2] = [0i32; 2];

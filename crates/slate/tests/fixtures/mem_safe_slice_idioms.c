@@ -56,11 +56,7 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut dst_a: [u8; 8] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [u8; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0u8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut dst_a: [u8; 8] = [0u8; 8];
 // CHECK-NEXT:     let mut src_a: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     dst_a[0usize..4usize].copy_from_slice(&src_a[0usize..4usize]);
 // CHECK-NEXT:     let mut dst_b: [u8; 8] = [9, 9, 9, 9, 9, 9, 9, 9];

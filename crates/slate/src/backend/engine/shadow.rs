@@ -269,9 +269,12 @@ fn walk_expr(expr: &mut Expr, names: &mut impl Names) {
                 walk_expr(arg, names);
             }
         }
-        Expr::StructLit { fields, .. } => {
+        Expr::StructLit { fields, base, .. } => {
             for (_, value) in fields {
                 walk_expr(value, names);
+            }
+            if let Some(base) = base {
+                walk_expr(base, names);
             }
         }
         Expr::TupleStructLit { fields, .. }

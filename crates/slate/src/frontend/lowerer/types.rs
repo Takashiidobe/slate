@@ -158,6 +158,21 @@ impl<'m> Tables<'m> {
         covered.is_none_or(|covered| covered != size)
     }
 
+    pub(super) fn contains_padding(&self, ty: &ir::Type) -> bool {
+        if let ir::Type::Array { element, .. } = self.resolve_type(ty) {
+            return self.contains_padding(element);
+        }
+        match self.record_fields(ty) {
+            Some(fields) => {
+                self.is_union(ty)
+                    || self.has_bit_fields(ty)
+                    || self.has_padding(ty)
+                    || fields.iter().any(|field| self.contains_padding(&field.ty))
+            }
+            None => self.has_padding_bytes(ty),
+        }
+    }
+
     pub(super) fn union_field_fills_every_byte(&self, ty: &ir::Type, index: usize) -> bool {
         if !self.is_union(ty) || self.has_bit_fields(ty) {
             return false;

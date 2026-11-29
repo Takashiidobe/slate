@@ -541,11 +541,7 @@ int main(void) {
 // CHECK-NEXT:         [R { n: 17, m: 19 }, R { n: 23, m: 29 }],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut xs: __SlateAlign16<[i32; 4]> = __SlateAlign16([1i32, 2i32, 3i32, 4i32]);
-// CHECK-NEXT:     let mut ys: [i32; 3] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i32; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0i32;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut ys: [i32; 3] = [0i32; 3];
 // CHECK-NEXT:     println!("{} {} {}", inside(&a), get(&a), check(&a));
 // CHECK-NEXT:     set(&mut a);
 // CHECK-NEXT:     swap(&mut a);

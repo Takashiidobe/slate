@@ -93,11 +93,7 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn offset_copy() -> i32 {
 // CHECK-NEXT:     let mut src: [i8; 6] = [1, 2, 3, 4, 5, 6];
-// CHECK-NEXT:     let mut dst: [i8; 8] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i8; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0i8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut dst: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     dst[2usize..8usize].copy_from_slice(&src[0usize..6usize]);
 // CHECK-NEXT:     sum(dst.as_mut_ptr() as *const i8, 8i32)
 // CHECK: {{^}}}
@@ -108,13 +104,7 @@ int main(void) {
 // CHECK-NEXT:     sum(buf.as_mut_ptr() as *const i8, 8i32)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn runtime_length(n: i32) -> i32 {
-// CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i8; 16] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i8;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     buf.0[1usize..(1usize + (((n as u64) as usize) as usize))].fill((9i32 as i32) as i8);
 // CHECK-NEXT:     sum(buf.0.as_mut_ptr() as *const i8, 16i32)
 // CHECK: {{^}}}

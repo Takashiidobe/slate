@@ -298,11 +298,7 @@ int main(void) {
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let old_array: [i32; 3] = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: [i32; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_3]][1] = 11i32;
-// CHECK-NEXT:         [[T_3]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let old_array: [i32; 3] = [0, 11, 0];
 // CHECK-NEXT:     let old_record: GNUOldInitializer = GNUOldInitializer {
 // CHECK-NEXT:         first: 13,
 // CHECK-NEXT:         second: 17,

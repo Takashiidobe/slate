@@ -6,6 +6,8 @@ use rustc_apfloat::{
 use slate_parser::const_expr::{Encoding, Radix};
 use slate_parser::target_info::TargetFamily;
 
+const MAX_ZERO_PADDED_ELEMENTS: u64 = 16;
+
 pub(super) fn is_small_bit_precise(ty: &ir::Type) -> bool {
     matches!(
         ty,
@@ -2878,6 +2880,84 @@ impl FunctionLowerer<'_, '_> {
         Ok(())
     }
 
+    fn zero_base_preserves_bytes(&self, ty: &ir::Type, members: &[ir::AggregateMember]) -> bool {
+        let tables = self.tables;
+        let (ir::Type::Defined(id), Some(fields)) =
+            (tables.resolve_type(ty), tables.record_fields(ty))
+        else {
+            return false;
+        };
+        let initialized = |index: usize| {
+            members.iter().any(
+                |member| matches!(member.target, ir::AggregateTarget::Field(field) if field == index),
+            )
+        };
+        !members.is_empty()
+            && members.len() < fields.len()
+            && !tables.stdio.file_records.contains(id)
+            && self.support_record_path(*id).is_none()
+            && !tables.is_union(ty)
+            && !tables.has_bit_fields(ty)
+            && !tables.has_padding(ty)
+            && fields
+                .iter()
+                .enumerate()
+                .all(|(index, field)| initialized(index) || !tables.contains_padding(&field.ty))
+    }
+
+    fn zero_padded_array(
+        &mut self,
+        ty: &ir::Type,
+        members: &[ir::AggregateMember],
+    ) -> Result<Option<Expr>> {
+        let ir::Type::Array {
+            element,
+            length: Some(length @ 1..),
+        } = ty
+        else {
+            return Ok(None);
+        };
+        let all_zero = members.iter().all(|member| {
+            slate_analysis::nonnegative_integer_constant(&member.value) == Some(0)
+                && !self.tables.macro_values.contains_key(&member.value.node.id)
+        });
+        if members.is_empty()
+            || !members
+                .iter()
+                .all(|member| matches!(member.target, ir::AggregateTarget::Index(_)))
+            || !(all_zero || *length <= MAX_ZERO_PADDED_ELEMENTS)
+        {
+            return Ok(None);
+        }
+        let zero = match self.lower_type(element)? {
+            rust::Type::Prim(Prim::Bool) => Expr::Value(rust::RustValue::Bool(false)),
+            rust::Type::Prim(Prim::F32) => Expr::HexFloat("0.0f32".into()),
+            rust::Type::Prim(Prim::F64) => Expr::HexFloat("0.0f64".into()),
+            ty @ rust::Type::Prim(_) => Expr::Cast {
+                expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
+                ty,
+            },
+            ty @ rust::Type::Ptr { .. } => optional::null_pointer(&ty),
+            _ => return Ok(None),
+        };
+        if all_zero {
+            return Ok(Some(Expr::ArrayRepeat {
+                elem: Box::new(zero),
+                len: *length as usize,
+            }));
+        }
+        let mut members = members.iter().peekable();
+        (0..*length)
+            .map(|index| {
+                match members.next_if(|member| member.target == ir::AggregateTarget::Index(index)) {
+                    Some(member) => self.lower_value(&member.value),
+                    None => Ok(zero.clone()),
+                }
+            })
+            .collect::<Result<_>>()
+            .map(|elements| Some(Expr::ArrayLit(elements)))
+    }
+
     pub(super) fn lower_aggregate(
         &mut self,
         ty: &ir::Type,
@@ -2962,9 +3042,35 @@ impl FunctionLowerer<'_, '_> {
                         .into_iter()
                         .zip(values)
                         .collect(),
+                    base: None,
                 },
                 _ => Expr::ArrayLit(values),
             });
+        }
+        if zero_fill && erased.is_empty() && !forced_storage {
+            if let rust::Type::Custom(name) = &lowered_ty
+                && self.zero_base_preserves_bytes(ty, members)
+            {
+                let fields = members
+                    .iter()
+                    .map(|member| match member.target {
+                        ir::AggregateTarget::Field(index) => {
+                            Ok((field_name(index)?, self.lower_value(&member.value)?))
+                        }
+                        ir::AggregateTarget::Index(_) | ir::AggregateTarget::Range { .. } => {
+                            Err(unsupported())
+                        }
+                    })
+                    .collect::<Result<_>>()?;
+                return Ok(Expr::StructLit {
+                    name: name.clone(),
+                    fields,
+                    base: Some(Box::new(zeroed())),
+                });
+            }
+            if let Some(literal) = self.zero_padded_array(resolved, members)? {
+                return Ok(literal);
+            }
         }
         if erased.is_empty()
             && !forced_storage
@@ -2975,6 +3081,7 @@ impl FunctionLowerer<'_, '_> {
             return Ok(Expr::StructLit {
                 name: name.clone(),
                 fields: vec![(field_name(index)?, self.lower_value(&member.value)?)],
+                base: None,
             });
         }
         let target = self.next_temp();

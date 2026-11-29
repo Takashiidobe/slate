@@ -1353,13 +1353,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut scattered: __SlateAlign16<[i32; 64]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_29:__t[0-9]+]]: [i32; 64] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_29]][0] = 0i32;
-// CHECK-NEXT:             [[T_29]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut scattered: __SlateAlign16<[i32; 64]> = __SlateAlign16([0i32; 64]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_intrinsic_2be7b50999678ea(
 // CHECK-NEXT:             scattered.0.as_mut_ptr() as *mut (),
@@ -1381,13 +1375,7 @@ int main(void) {
 // CHECK-NEXT:         scattered.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:         core::mem::size_of::<[i32; 64]>() as i32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut stored: __SlateAlign16<[i64; 8]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_30:__t[0-9]+]]: [i64; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_30]][0] = 0i64;
-// CHECK-NEXT:             [[T_30]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut stored: __SlateAlign16<[i64; 8]> = __SlateAlign16([0i64; 8]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm512_mask_storeu_epi64(
 // CHECK-NEXT:             stored.0.as_mut_ptr() as *mut (),
@@ -1400,13 +1388,7 @@ int main(void) {
 // CHECK-NEXT:         stored.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:         core::mem::size_of::<[i64; 8]>() as i32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut stored8: __SlateAlign16<[i8; 64]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_31:__t[0-9]+]]: [i8; 64] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_31]][0] = 0i8;
-// CHECK-NEXT:             [[T_31]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut stored8: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm512_mask_storeu_epi8(
 // CHECK-NEXT:             stored8.0.as_mut_ptr() as *mut (),
@@ -1419,13 +1401,7 @@ int main(void) {
 // CHECK-NEXT:         stored8.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:         core::mem::size_of::<[i8; 64]>() as i32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut stored32: __SlateAlign16<[i32; 8]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_32:__t[0-9]+]]: [i32; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_32]][0] = 0i32;
-// CHECK-NEXT:             [[T_32]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut stored32: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32; 8]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm256_mask_storeu_epi32(
 // CHECK-NEXT:             stored32.0.as_mut_ptr() as *mut (),

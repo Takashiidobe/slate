@@ -77,8 +77,8 @@ fn is_movable_pure_expr(expr: &Expr) -> bool {
         } if is_pure_static_ptr_method(method, recv) => args.iter().all(is_movable_pure_expr),
         Expr::Field { base, .. } | Expr::TupleField { base, .. } => is_movable_pure_expr(base),
         Expr::Index { base, index } => is_movable_pure_expr(base) && is_movable_pure_expr(index),
-        Expr::StructLit { fields, .. } => {
-            fields.iter().all(|(_, value)| is_movable_pure_expr(value))
+        Expr::StructLit { fields, base, .. } => {
+            base.is_none() && fields.iter().all(|(_, value)| is_movable_pure_expr(value))
         }
         Expr::TupleStructLit { fields, .. } => fields.iter().all(is_movable_pure_expr),
         Expr::ArrayLit(elems) => elems.iter().all(is_movable_pure_expr),
@@ -243,11 +243,13 @@ pub(super) fn expr_effects(expr: &Expr) -> Effects {
         | Expr::TupleField { base, .. }
         | Expr::ArrayPtr { array: base, .. } => expr_effects(base),
         Expr::Index { base, index } => expr_effects(base).union(expr_effects(index)),
-        Expr::StructLit { fields, .. } => {
-            fields.iter().fold(Effects::default(), |acc, (_, value)| {
+        Expr::StructLit { fields, base, .. } => fields
+            .iter()
+            .map(|(_, value)| value)
+            .chain(base.as_deref())
+            .fold(Effects::default(), |acc, value| {
                 acc.union(expr_effects(value))
-            })
-        }
+            }),
         Expr::TupleStructLit { fields, .. } => {
             fields.iter().fold(Effects::default(), |acc, value| {
                 acc.union(expr_effects(value))
@@ -414,7 +416,10 @@ fn expr_any(expr: &Expr, pred: &mut dyn FnMut(&Expr) -> bool) -> bool {
         | Expr::TupleField { base, .. }
         | Expr::ArrayPtr { array: base, .. } => expr_any(base, pred),
         Expr::Index { base, index } => expr_any(base, pred) || expr_any(index, pred),
-        Expr::StructLit { fields, .. } => fields.iter().any(|(_, v)| expr_any(v, pred)),
+        Expr::StructLit { fields, base, .. } => {
+            fields.iter().any(|(_, v)| expr_any(v, pred))
+                || base.as_ref().is_some_and(|base| expr_any(base, pred))
+        }
         Expr::TupleStructLit { fields, .. } | Expr::ArrayLit(fields) | Expr::VecLit(fields) => {
             fields.iter().any(|v| expr_any(v, pred))
         }
@@ -723,7 +728,12 @@ fn e_ident_count(expr: &Expr, name: Ident) -> usize {
         | Expr::TupleField { base, .. }
         | Expr::ArrayPtr { array: base, .. } => e_ident_count(base, name),
         Expr::Index { base, index } => e_ident_count(base, name) + e_ident_count(index, name),
-        Expr::StructLit { fields, .. } => fields.iter().map(|(_, v)| e_ident_count(v, name)).sum(),
+        Expr::StructLit { fields, base, .. } => fields
+            .iter()
+            .map(|(_, v)| v)
+            .chain(base.as_deref())
+            .map(|v| e_ident_count(v, name))
+            .sum(),
         Expr::TupleStructLit { fields, .. } => fields.iter().map(|v| e_ident_count(v, name)).sum(),
         Expr::ArrayLit(elems) | Expr::VecLit(elems) => {
             elems.iter().map(|e| e_ident_count(e, name)).sum()

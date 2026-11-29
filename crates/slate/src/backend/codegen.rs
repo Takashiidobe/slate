@@ -1616,7 +1616,7 @@ impl Codegen {
                 self.expr(index);
                 self.word("]");
             }
-            Expr::StructLit { name, fields } => {
+            Expr::StructLit { name, fields, base } => {
                 self.p.cbox(INDENT);
                 self.p.ibox(-INDENT);
                 self.ident_path(name);
@@ -1627,7 +1627,13 @@ impl Codegen {
                     self.ident(field);
                     self.word(": ");
                     self.expr(value);
-                    self.p.trailing_comma_or_space(i + 1 == fields.len());
+                    self.p
+                        .trailing_comma_or_space(i + 1 == fields.len() && base.is_none());
+                }
+                if let Some(base) = base {
+                    self.word("..");
+                    self.expr(base);
+                    self.p.space();
                 }
                 self.p.offset(-INDENT);
                 self.p.end_with_max_width(34);

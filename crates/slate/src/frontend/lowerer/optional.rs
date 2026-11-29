@@ -28,7 +28,7 @@ pub(super) fn present(borrow: Borrow) -> Borrow {
     }
 }
 
-fn null_pointer(raw: &rust::Type) -> Expr {
+pub(super) fn null_pointer(raw: &rust::Type) -> Expr {
     let rust::Type::Ptr { mutable, inner } = raw else {
         return Expr::Value(rust::RustValue::NullPtr);
     };

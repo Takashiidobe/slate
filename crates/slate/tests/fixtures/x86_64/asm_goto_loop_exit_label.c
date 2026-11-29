@@ -84,11 +84,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut buf: [i8; 8] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i8; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0i8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut buf: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     let left: u64 = fill_until_fault(buf.as_mut_ptr(), 8u64, 5u64);
 // CHECK-NEXT:     let none: u64 = fill_until_fault(buf.as_mut_ptr(), 0u64, 0u64);
 // CHECK-NEXT:     let all: u64 = fill_until_fault(buf.as_mut_ptr(), 3u64, 99u64);

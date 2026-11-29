@@ -1359,6 +1359,7 @@ pub enum Expr {
     StructLit {
         name: String,
         fields: Vec<(String, Expr)>,
+        base: Option<Box<Expr>>,
     },
     TupleStructLit {
         name: String,
@@ -2032,7 +2033,10 @@ impl Expr {
             Expr::Field { base, .. } | Expr::TupleField { base, .. } => base.reads_var(name),
             Expr::ArrayPtr { array, .. } => array.reads_var(name),
             Expr::Index { base, index } => base.reads_var(name) || index.reads_var(name),
-            Expr::StructLit { fields, .. } => fields.iter().any(|(_, value)| value.reads_var(name)),
+            Expr::StructLit { fields, base, .. } => {
+                fields.iter().any(|(_, value)| value.reads_var(name))
+                    || base.as_ref().is_some_and(|base| base.reads_var(name))
+            }
             Expr::TupleStructLit { fields, .. } | Expr::ArrayLit(fields) | Expr::VecLit(fields) => {
                 fields.iter().any(|elem| elem.reads_var(name))
             }
@@ -2151,9 +2155,12 @@ impl Expr {
                 base.collect_vars(out);
                 index.collect_vars(out);
             }
-            Expr::StructLit { fields, .. } => {
+            Expr::StructLit { fields, base, .. } => {
                 for (_, value) in fields {
                     value.collect_vars(out);
+                }
+                if let Some(base) = base {
+                    base.collect_vars(out);
                 }
             }
             Expr::TupleStructLit { fields, .. } | Expr::ArrayLit(fields) | Expr::VecLit(fields) => {
@@ -2309,9 +2316,12 @@ impl Expr {
                 base.collect_offset_calls(out);
                 index.collect_offset_calls(out);
             }
-            Expr::StructLit { fields, .. } => {
+            Expr::StructLit { fields, base, .. } => {
                 for (_, value) in fields {
                     value.collect_offset_calls(out);
+                }
+                if let Some(base) = base {
+                    base.collect_offset_calls(out);
                 }
             }
             Expr::TupleStructLit { fields, .. } | Expr::ArrayLit(fields) | Expr::VecLit(fields) => {
@@ -2451,9 +2461,12 @@ impl Expr {
                 base.collect_calls(out);
                 index.collect_calls(out);
             }
-            Expr::StructLit { fields, .. } => {
+            Expr::StructLit { fields, base, .. } => {
                 for (_, value) in fields {
                     value.collect_calls(out);
+                }
+                if let Some(base) = base {
+                    base.collect_calls(out);
                 }
             }
             Expr::TupleStructLit { fields, .. } | Expr::ArrayLit(fields) | Expr::VecLit(fields) => {
@@ -2610,10 +2623,13 @@ impl Expr {
                 let i = index.substitute_var(name, replacement);
                 b || i
             }
-            Expr::StructLit { fields, .. } => {
+            Expr::StructLit { fields, base, .. } => {
                 let mut changed = false;
                 for (_, value) in fields {
                     changed |= value.substitute_var(name, replacement);
+                }
+                if let Some(base) = base {
+                    changed |= base.substitute_var(name, replacement);
                 }
                 changed
             }

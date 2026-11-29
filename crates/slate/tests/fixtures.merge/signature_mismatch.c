@@ -28,7 +28,7 @@ int main(void) {
 // CHECK-NEXT: unit signature_mismatch_helper: 9 items, 6 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:widen: 2 variants
 // CHECK-NEXT:   spliced record:pair: 2 variants
-// CHECK-NEXT:   spliced fn:make_pair: 2 variants
+// CHECK-NEXT:   spliced fn:make_pair: 3 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 6 shared symbols, 4 mismatches
@@ -150,11 +150,16 @@ int main(void) {
 // CHECK-NEXT: extern "C-unwind" fn make_pair(x: i32) -> pair {
 // CHECK-NEXT:     #[cfg(not(feature = "beta"))]
 // CHECK-NEXT:     let mut pair: pair = pair { first: 0 };
-// CHECK-NEXT:     #[cfg(feature = "beta")]
+// CHECK-NEXT:     #[cfg(all(unix, feature = "beta"))]
 // CHECK-NEXT:     let mut pair: pair = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: pair = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].first = 0i32;
 // CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     };
+// CHECK-NEXT:     #[cfg(all(windows, feature = "beta"))]
+// CHECK-NEXT:     let mut pair: pair = pair {
+// CHECK-NEXT:         first: 0,
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     pair.first = x;
 // CHECK-NEXT:     return pair;

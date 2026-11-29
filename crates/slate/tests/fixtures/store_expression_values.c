@@ -151,13 +151,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         length += ((ch as i32) == 111) as i32;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut buffer: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i32;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut buffer: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let mut out: *mut i32 = buffer.0.as_mut_ptr();
 // CHECK-NEXT:     for i in 1..(3i32 + 1) {
 // CHECK-NEXT:         let [[V_8:__v[0-9]+]]: *mut i32 = out;
@@ -167,16 +161,16 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut second: Node = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: Node = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].value = 2i32;
-// CHECK-NEXT:         [[T_1]].next = core::ptr::null_mut::<Node>();
-// CHECK-NEXT:         [[T_1]]
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Node = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_0]].value = 2i32;
+// CHECK-NEXT:         [[T_0]].next = core::ptr::null_mut::<Node>();
+// CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut first: Node = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: Node = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].value = 1i32;
-// CHECK-NEXT:         [[T_2]].next = core::ptr::addr_of_mut!(second);
-// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: Node = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_1]].value = 1i32;
+// CHECK-NEXT:         [[T_1]].next = core::ptr::addr_of_mut!(second);
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut node: *mut Node = core::ptr::addr_of_mut!(first);
 // CHECK-NEXT:     let mut total: i32 = 0;

@@ -196,10 +196,13 @@ fn rewrite(expr: &mut Expr, typed: bool) -> bool {
             .tail
             .as_deref_mut()
             .is_some_and(|tail| rewrite(tail, typed)),
-        Expr::StructLit { fields, .. } => {
+        Expr::StructLit { fields, base, .. } => {
             let mut changed = false;
             for (_, value) in fields {
                 changed |= rewrite(value, true);
+            }
+            if let Some(base) = base {
+                changed |= rewrite(base, false);
             }
             changed
         }

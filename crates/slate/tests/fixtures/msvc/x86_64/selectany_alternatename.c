@@ -86,11 +86,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut source: [u16; 5] = [119, 105, 100, 101, 0];
-// CHECK-NEXT:     let mut target: [u16; 5] = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [u16; 5] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0u16;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut target: [u16; 5] = [0u16; 5];
 // CHECK-NEXT:     if (unsafe { missing_flag }) != 5 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }

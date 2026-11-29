@@ -160,11 +160,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_1]] = __found;
 // CHECK-NEXT:     b = [[V_1]];
-// CHECK-NEXT:     let mut slots: [i32; 3] = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: [i32; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]][0] = 0i32;
-// CHECK-NEXT:         [[T_1]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut slots: [i32; 3] = [0i32; 3];
 // CHECK-NEXT:     let sp: *mut i32 = slots.as_mut_ptr();
 // CHECK-NEXT:     STORE__2!(sp, 1i32, 6i32);
 // CHECK-NEXT:     store_null(2i32);

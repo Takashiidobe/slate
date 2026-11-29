@@ -163,10 +163,9 @@ int main(void) {
 // CHECK-NEXT: type __SlateHoist_scale = c_long;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(feature = "beta")]
-// CHECK-NEXT: static mut shared: opaque = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: opaque = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].value = 7i32;
-// CHECK-NEXT:     [[T_0]]
+// CHECK-NEXT: static mut shared: opaque = opaque {
+// CHECK-NEXT:     value: 7i32,
+// CHECK-NEXT:     ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(feature = "alpha"))]
@@ -243,7 +242,7 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: static mut big_sized: __SlateAlignLargeArray<[i32; 32]> = __SlateAlignLargeArray(
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let mut [[T_0]]: [i32; 32] = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i32; 32] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]][0] = 1i32;
 // CHECK-NEXT:         [[T_0]][1] = 2i32;
 // CHECK-NEXT:         [[T_0]][2] = 3i32;

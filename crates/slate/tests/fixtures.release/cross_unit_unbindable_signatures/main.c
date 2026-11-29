@@ -85,27 +85,15 @@ int main(void) {
 // CHECK-NEXT:     let mut meter: meter = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: meter = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].count = 1i64;
-// CHECK-NEXT:         [[T_0]].scale = core::simd::Simd::from_array(
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_1:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_1]][0] = 2i32;
-// CHECK-NEXT:                 [[T_1]]
-// CHECK-NEXT:             },
-// CHECK-NEXT:         );
+// CHECK-NEXT:         [[T_0]].scale = core::simd::Simd::from_array([2i32, 0i32, 0i32, 0i32]);
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let meter_ref: *mut meter = core::ptr::addr_of_mut!(meter);
 // CHECK-NEXT:     let mut other: meter = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: meter = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].count = 4i64;
-// CHECK-NEXT:         [[T_2]].scale = core::simd::Simd::from_array(
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_3:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_3]][0] = 1i32;
-// CHECK-NEXT:                 [[T_3]]
-// CHECK-NEXT:             },
-// CHECK-NEXT:         );
-// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: meter = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_1]].count = 4i64;
+// CHECK-NEXT:         [[T_1]].scale = core::simd::Simd::from_array([1i32, 0i32, 0i32, 0i32]);
+// CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut item: item = item { value: 3 };
 // CHECK-NEXT:     let item_ref: *mut item = core::ptr::addr_of_mut!(item);
@@ -118,22 +106,22 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_2:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
+// CHECK-NEXT:             unsafe { meter_sum(&meter_ref, [[T_2]], 3i32) }
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_3:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
+// CHECK-NEXT:             unsafe { meter_span(&meter_ref, [[T_3]]) }
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_4:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_sum(&meter_ref, [[T_4]], 3i32) }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_5:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_span(&meter_ref, [[T_5]]) }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_6:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_forward(&meter_ref, [[T_6]]) }
+// CHECK-NEXT:             unsafe { meter_forward(&meter_ref, [[T_4]]) }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { meter_bump(&mut other, &mut total) };

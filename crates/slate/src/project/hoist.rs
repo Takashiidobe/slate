@@ -107,8 +107,9 @@ fn walk_expr(
             type_args.iter_mut().for_each(|ty| walk_type(ty, f));
             walk_exprs(args, ret, f);
         }
-        Expr::StructLit { fields, .. } => {
-            walk_exprs(fields.iter_mut().map(|(_, value)| value), ret, f);
+        Expr::StructLit { fields, base, .. } => {
+            let fields = fields.iter_mut().map(|(_, value)| value);
+            walk_exprs(fields.chain(base.as_deref_mut()), ret, f);
         }
         Expr::TupleStructLit { fields, .. } => walk_exprs(fields, ret, f),
         Expr::ArrayLit(items) | Expr::VecLit(items) => walk_exprs(items, ret, f),

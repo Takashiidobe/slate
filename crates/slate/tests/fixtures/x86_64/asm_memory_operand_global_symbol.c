@@ -67,11 +67,7 @@ int main(void) {
 // CHECK-NEXT: static mut local_ops: ops = ops {
 // CHECK-NEXT:     pad: 2i64,
 // CHECK-NEXT:     val: 5i64,
-// CHECK-NEXT:     arr: {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i64; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]][0] = 0i64;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     },
+// CHECK-NEXT:     arr: [0i64; 4],
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: fn load_field() -> i64 {

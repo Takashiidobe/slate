@@ -40,10 +40,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut info: stat = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: stat = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].st_dev = 0u64;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut info: stat = stat {
+// CHECK-NEXT:         st_dev: 0,
+// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     if (unsafe { stat(c"/dev/null".as_ptr(), core::ptr::addr_of_mut!(info)) }) != 0 {
 // CHECK-NEXT:         return 1;

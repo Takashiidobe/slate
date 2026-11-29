@@ -216,13 +216,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn copy_count(p: &[i32], bytes: u64) -> i32 {
-// CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]][0] = 0i32;
-// CHECK-NEXT:             [[T_0]]
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             ((p.as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
@@ -364,7 +358,7 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_0]] = core::mem::size_of::<[i32; 4]>() as u64;
+// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = core::mem::size_of::<[i32; 4]>() as u64;
 // CHECK-NEXT:             copy_count(l.0.as_slice(), [[T_0]])
 // CHECK-NEXT:         },
 // CHECK-NEXT:         forward(m.0.as_slice()),
