@@ -55,288 +55,224 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_eq(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, eq",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, eq",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_ne(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, ne",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, ne",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_cs(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, cs",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, cs",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_cc(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, cc",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, cc",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_hs(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, hs",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, hs",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_lo(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, lo",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, lo",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_mi(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, mi",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, mi",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_pl(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, pl",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, pl",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_vs(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, vs",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, vs",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_vc(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, vc",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, vc",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_hi(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, hi",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, hi",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_ls(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, ls",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, ls",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_ge(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, ge",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, ge",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_lt(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, lt",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, lt",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_gt(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, gt",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, gt",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn f_le(left: i32, right: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {1:w}, {2:w}\ncset {0:w}, le",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, le",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
@@ -345,7 +281,7 @@ int main(void) {
 // CHECK-NEXT:     let mut minus: u8 = 0;
 // CHECK-NEXT:     let mut nonzero: bool = false;
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
 // CHECK-NEXT:         let [[T_1:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(

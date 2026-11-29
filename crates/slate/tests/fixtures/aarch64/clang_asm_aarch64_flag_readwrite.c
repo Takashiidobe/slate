@@ -39,34 +39,26 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn carry_in(value: i32) -> i32 {
 // CHECK-NEXT:     let mut flag: i32 = value;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "msr nzcv, {1:x}\nnop\ncset {0:w}, cs",
-// CHECK-NEXT:                 out(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) (flag as u32) as u64,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "msr nzcv, {1:x}\nnop\ncset {0:w}, cs",
+// CHECK-NEXT:             out(reg) flag,
+// CHECK-NEXT:             in(reg) (flag as u32) as u64,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn zero_in(value: u32) -> i32 {
 // CHECK-NEXT:     let mut flag: u32 = value;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "msr nzcv, {1:x}\nnop\ncset {0:w}, eq",
-// CHECK-NEXT:                 out(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) (flag as u32) as u64,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, u32>([[T_0]] as u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "msr nzcv, {1:x}\nnop\ncset {0:w}, eq",
+// CHECK-NEXT:             out(reg) flag,
+// CHECK-NEXT:             in(reg) (flag as u32) as u64,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag as i32
 // CHECK-NEXT: }
@@ -74,7 +66,7 @@ int main(void) {
 // CHECK-NEXT: fn wide_in(value: i64) -> i64 {
 // CHECK-NEXT:     let mut flag: i64 = value;
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u32;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "msr nzcv, {1:x}\nnop\ncset {0:w}, mi",
@@ -91,32 +83,26 @@ int main(void) {
 // CHECK-NEXT: fn flags_name(left: i32, right: i32) -> u64 {
 // CHECK-NEXT:     let mut flag: i32 = 0;
 // CHECK-NEXT:     let mut bits: u64 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0]]: u32;
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: u64;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "cmp {2:w}, {3:w}\n\tmrs {1:x}, nzcv\ncset {0:w}, eq",
-// CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 lateout(reg) [[T_1]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
-// CHECK-NEXT:                 options(pure, nomem, nostack),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
-// CHECK-NEXT:         bits = unsafe { core::mem::transmute::<u64, u64>([[T_1]] as u64) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "cmp {2:w}, {3:w}\n\tmrs {1:x}, nzcv\ncset {0:w}, eq",
+// CHECK-NEXT:             lateout(reg) flag,
+// CHECK-NEXT:             lateout(reg) bits,
+// CHECK-NEXT:             in(reg) left as u32,
+// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             options(pure, nomem, nostack),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     bits >> 28i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", carry_in(536870912i32), carry_in(0i32), carry_in(-1i32));
-// CHECK-NEXT:     println!("{} {}", zero_in(1073741824u32), zero_in(5u32));
+// CHECK-NEXT:     println!("{} {} {}", carry_in(0x20000000i32), carry_in(0i32), carry_in(-1i32));
+// CHECK-NEXT:     println!("{} {}", zero_in(0x40000000u32), zero_in(5u32));
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld %ld\n".as_ptr(),
-// CHECK-NEXT:             wide_in(2147483648i64),
+// CHECK-NEXT:             wide_in(0x80000000i64),
 // CHECK-NEXT:             wide_in(1i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

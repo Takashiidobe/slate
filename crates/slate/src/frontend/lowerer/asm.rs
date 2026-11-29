@@ -1586,12 +1586,14 @@ impl FunctionLowerer<'_, '_> {
         if place.access.volatile
             || self.tables.statics.contains(&binding)
             || self.tables.support_globals.contains_key(&binding)
-            || matches!(reg, rust::AsmReg::Class(class) if !matches!(class.as_str(), "reg" | "reg_abcd"))
+            || matches!(reg, rust::AsmReg::Class(class) if !matches!(class.as_str(), "reg" | "reg_abcd")
+                && !(class == "reg_byte" && *scratch == rust::Type::Prim(Prim::U8)))
         {
             return Ok(None);
         }
         let ty = self.lower_type(&place.ty)?;
         let bits = match ty {
+            rust::Type::Prim(Prim::I8 | Prim::U8) => rust::Type::Prim(Prim::U8),
             rust::Type::Prim(Prim::I16 | Prim::U16) => rust::Type::Prim(Prim::U16),
             rust::Type::Prim(Prim::I32 | Prim::U32) => rust::Type::Prim(Prim::U32),
             rust::Type::Prim(Prim::I64 | Prim::U64) => rust::Type::Prim(Prim::U64),
@@ -1618,6 +1620,34 @@ impl FunctionLowerer<'_, '_> {
             }
         )
         .then_some(output))
+    }
+
+    fn asm_output(
+        &mut self,
+        place: &ir::Place,
+        direct: Option<Expr>,
+        scratch: rust::Type,
+        direct_outputs: &mut BTreeSet<rust::Ident>,
+        prefix: &mut Vec<Stmt>,
+        writebacks: &mut Vec<Stmt>,
+    ) -> Result<Expr> {
+        if let Some(output @ Expr::Var { name, .. }) = direct
+            && direct_outputs.insert(name)
+        {
+            return Ok(output);
+        }
+        let temp = self.next_temp();
+        prefix.push(Stmt::Let {
+            origin: rust::LocalOrigin::Synthetic,
+            name: temp.clone(),
+            mutable: false,
+            ty: Some(scratch),
+            init: None,
+        });
+        let output = Expr::var(temp.as_str().into());
+        let decoded = self.asm_decode(output.clone(), &place.ty)?;
+        writebacks.push(self.lower_assignment(place, decoded)?);
+        Ok(output)
     }
 
     fn asm_encode(&mut self, value: Expr, ty: &ir::Type, scratch: &rust::Type) -> Result<Expr> {
@@ -2273,20 +2303,24 @@ impl FunctionLowerer<'_, '_> {
                     else {
                         return Err(unsupported_asm("flag output without a place"));
                     };
-                    let temp = self.next_temp();
-                    prefix.push(Stmt::Let {
-                        origin: rust::LocalOrigin::Synthetic,
-                        name: temp.clone(),
-                        mutable: false,
-                        ty: Some(rust::Type::Prim(if x86 { Prim::U8 } else { Prim::U32 })),
-                        init: None,
-                    });
-                    let output = Expr::var(temp.as_str().into());
-                    let decoded = self.asm_decode(output.clone(), &place.ty)?;
-                    writebacks.push(self.lower_assignment(place, decoded)?);
+                    let scratch = rust::Type::Prim(if x86 { Prim::U8 } else { Prim::U32 });
+                    let reg = rust::AsmReg::Class(if x86 { "reg_byte" } else { "reg" }.into());
+                    let direct = if writebacks.is_empty() {
+                        self.asm_direct_output(place, &reg, &scratch)?
+                    } else {
+                        None
+                    };
+                    let output = self.asm_output(
+                        place,
+                        direct,
+                        scratch,
+                        &mut direct_outputs,
+                        &mut prefix,
+                        &mut writebacks,
+                    )?;
                     let set = operands.len();
                     operands.push(rust::AsmOperand::Out {
-                        reg: rust::AsmReg::Class(if x86 { "reg_byte" } else { "reg" }.into()),
+                        reg,
                         late: operand.direction() == ir::AsmDirection::LateOut,
                         value: output,
                     });
@@ -2619,24 +2653,14 @@ impl FunctionLowerer<'_, '_> {
                     } else {
                         None
                     };
-                    let output = if let Some(output @ Expr::Var { name, .. }) = direct
-                        && direct_outputs.insert(name)
-                    {
-                        output
-                    } else {
-                        let temp = self.next_temp();
-                        prefix.push(Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: temp.clone(),
-                            mutable: false,
-                            ty: Some(ty.clone()),
-                            init: None,
-                        });
-                        let output = Expr::var(temp.as_str().into());
-                        let decoded = self.asm_decode(output.clone(), &place.ty)?;
-                        writebacks.push(self.lower_assignment(place, decoded)?);
-                        output
-                    };
+                    let output = self.asm_output(
+                        place,
+                        direct,
+                        ty.clone(),
+                        &mut direct_outputs,
+                        &mut prefix,
+                        &mut writebacks,
+                    )?;
                     let late = matches!(
                         operand.direction(),
                         ir::AsmDirection::LateOut | ir::AsmDirection::InLateOut
