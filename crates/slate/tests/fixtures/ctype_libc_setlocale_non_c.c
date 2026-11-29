@@ -20,8 +20,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         setlocale(6i32 as i32, c"".as_ptr() as *const core::ffi::c_char) as *mut i8
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let lower: i32 = 113;
-// CHECK-NEXT:     let upper: i32 = 81;
+// CHECK-NEXT:     let lower: i32 = b'q' as i32;
+// CHECK-NEXT:     let upper: i32 = b'Q' as i32;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         unsafe { slate_support::toupper(lower) },

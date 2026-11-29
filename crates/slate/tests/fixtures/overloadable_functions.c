@@ -96,7 +96,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         printf(
 // CHECK-NEXT:             c"%d %d %d %d\n".as_ptr(),
-// CHECK-NEXT:             [[PICK__1_0]](97i32),
+// CHECK-NEXT:             [[PICK__1_0]](b'a' as i32),
 // CHECK-NEXT:             pick__2(1.5f32 as f64),
 // CHECK-NEXT:             pick__3(core::ptr::addr_of_mut!(s) as *mut ()),
 // CHECK-NEXT:             pick__1,

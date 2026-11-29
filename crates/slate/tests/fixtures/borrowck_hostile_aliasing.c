@@ -284,13 +284,13 @@ int main(void) {
 // CHECK-NEXT: fn self_referential_struct() -> i32 {
 // CHECK-NEXT:     let mut buf: Buf = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     for i in 0i32..8i32 {
-// CHECK-NEXT:         buf.data[i as usize] = (97 + i) as i8;
+// CHECK-NEXT:         buf.data[i as usize] = ((b'a' as i32) + i) as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     buf.cursor = unsafe { buf.data.as_mut_ptr().add(3) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *buf.cursor = ((*buf.cursor as i32) + 1) as i8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     (buf.data[3] as i32) + unsafe { *buf.cursor.add(0) as i32 } - 2 * 97
+// CHECK-NEXT:     (buf.data[3] as i32) + unsafe { *buf.cursor.add(0) as i32 } - 2 * (b'a' as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn reverse_in_place(mut lo: *mut i32, mut hi: *mut i32) {

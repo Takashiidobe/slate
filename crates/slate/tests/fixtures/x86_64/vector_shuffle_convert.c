@@ -400,8 +400,8 @@ int main(void) {
 // CHECK-NEXT: unsafe fn intrinsics() {
 // CHECK-NEXT:     let bytes: core::simd::Simd<i64, 4> = unsafe {
 // CHECK-NEXT:         _mm256_setr_epi64x(
-// CHECK-NEXT:             0x102030405060708i64, -1230066625199609624i64, 0x2122232425262728i64,
-// CHECK-NEXT:             -3544952156018063160i64,
+// CHECK-NEXT:             0x102030405060708i64, -0x1112131415161718i64, 0x2122232425262728i64,
+// CHECK-NEXT:             -0x3132333435363738i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let low: core::simd::Simd<i64, 2> = unsafe { _mm256_castsi256_si128(bytes) };

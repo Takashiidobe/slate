@@ -294,7 +294,7 @@ int main(void) {
 // CHECK-NEXT:             buffer.0.as_mut_ptr(),
 // CHECK-NEXT:             -5i32,
 // CHECK-NEXT:             2.5f64,
-// CHECK-NEXT:             113i32,
+// CHECK-NEXT:             b'q' as i32,
 // CHECK-NEXT:             -9000000000i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

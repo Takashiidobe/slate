@@ -121,7 +121,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
 // CHECK-NEXT:             negate(5i64),
-// CHECK-NEXT:             negate(-4294967296i64),
+// CHECK-NEXT:             negate(-0x100000000i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

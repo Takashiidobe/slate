@@ -247,7 +247,7 @@ int main(void) {
 // CHECK-NEXT:             c"[%d|%s|%c]".as_ptr(),
 // CHECK-NEXT:             7i32,
 // CHECK-NEXT:             c"seven".as_ptr() as *mut i8,
-// CHECK-NEXT:             120i32,
+// CHECK-NEXT:             b'x' as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -120,10 +120,10 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::fputc(54i32, slate_support::stdout()) };
+// CHECK-NEXT:     unsafe { slate_support::fputc(b'6' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::fputc(10i32, slate_support::stderr()) };
+// CHECK-NEXT:     unsafe { slate_support::fputc(b'\n' as i32, slate_support::stderr()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

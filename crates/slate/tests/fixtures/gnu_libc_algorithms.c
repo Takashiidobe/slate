@@ -281,7 +281,7 @@ int main(void) {
 // CHECK-NEXT:     state: *mut argp_state,
 // CHECK-NEXT: ) -> i32 {
 // CHECK-NEXT:     let arguments: *mut GNUArguments = unsafe { (*state).input as *mut GNUArguments };
-// CHECK-NEXT:     if key == 110 {
+// CHECK-NEXT:     if key == (b'n' as i32) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (*arguments).number = slate_support::__slate_atoi(
 // CHECK-NEXT:                 ((argument as *const i8) as *const core::ffi::c_char) as *const i8,
@@ -339,7 +339,7 @@ int main(void) {
 // CHECK-NEXT:                 [[T_0]].name = c"number".as_ptr();
 // CHECK-NEXT:                 [[T_0]].has_arg = 1i32;
 // CHECK-NEXT:                 [[T_0]].flag = core::ptr::null_mut::<i32>();
-// CHECK-NEXT:                 [[T_0]].val = 110i32;
+// CHECK-NEXT:                 [[T_0]].val = b'n' as i32;
 // CHECK-NEXT:                 [[T_0]]
 // CHECK-NEXT:             },
 // CHECK-NEXT:             {
@@ -347,7 +347,7 @@ int main(void) {
 // CHECK-NEXT:                 [[T_1]].name = c"flag".as_ptr();
 // CHECK-NEXT:                 [[T_1]].has_arg = 0i32;
 // CHECK-NEXT:                 [[T_1]].flag = core::ptr::null_mut::<i32>();
-// CHECK-NEXT:                 [[T_1]].val = 102i32;
+// CHECK-NEXT:                 [[T_1]].val = b'f' as i32;
 // CHECK-NEXT:                 [[T_1]]
 // CHECK-NEXT:             },
 // CHECK-NEXT:             {
@@ -383,14 +383,14 @@ int main(void) {
 // CHECK-NEXT:         if [[V_0]] == -1 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         if option == 110 {
+// CHECK-NEXT:         if option == (b'n' as i32) {
 // CHECK-NEXT:             number_value = unsafe {
 // CHECK-NEXT:                 slate_support::__slate_atoi(
 // CHECK-NEXT:                     ((optarg as *const i8) as *const core::ffi::c_char) as *const i8,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             };
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             if option == 102 {
+// CHECK-NEXT:             if option == (b'f' as i32) {
 // CHECK-NEXT:                 flag_value = 1;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
@@ -404,7 +404,7 @@ int main(void) {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 let mut [[T_0]]: argp_option = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:                 [[T_0]].name = c"number".as_ptr();
-// CHECK-NEXT:                 [[T_0]].key = 110i32;
+// CHECK-NEXT:                 [[T_0]].key = b'n' as i32;
 // CHECK-NEXT:                 [[T_0]].arg = c"VALUE".as_ptr();
 // CHECK-NEXT:                 [[T_0]].flags = 0i32;
 // CHECK-NEXT:                 [[T_0]].doc = c"number".as_ptr();

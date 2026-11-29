@@ -249,11 +249,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.gnu_function_name")]
 // CHECK-NEXT: extern "C-unwind" fn gnu_function_name() -> i32 {
-// CHECK-NEXT:     (((unsafe { *(c"gnu_function_name".as_ptr() as *mut i8).add(0) as i32 }) == 103)
-// CHECK-NEXT:         as i32)
+// CHECK-NEXT:     (((unsafe { *(c"gnu_function_name".as_ptr() as *mut i8).add(0) as i32 })
+// CHECK-NEXT:         == (b'g' as i32)) as i32)
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             *(c"int gnu_function_name(void)".as_ptr() as *mut i8).add(0) as i32
-// CHECK-NEXT:         }) == 105) as i32)
+// CHECK-NEXT:         }) == (b'i' as i32)) as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_function_pointer() -> i32 {
@@ -315,9 +315,9 @@ int main(void) {
 // CHECK-NEXT:     spelling_total = [[V_2]]
 // CHECK-NEXT:         + (((core::mem::align_of::<i64>() as u64)
 // CHECK-NEXT:             >= (core::mem::align_of::<i32>() as u64)) as i32) + (true as i32)
-// CHECK-NEXT:         + (((unsafe { *raw.add(0) as i32 }) == 103) as i32)
-// CHECK-NEXT:         + (((unsafe { *raw.add(3) as i32 }) == 92) as i32)
-// CHECK-NEXT:         + (((unsafe { *raw.add(4) as i32 }) == 110) as i32) + 6
+// CHECK-NEXT:         + (((unsafe { *raw.add(0) as i32 }) == (b'g' as i32)) as i32)
+// CHECK-NEXT:         + (((unsafe { *raw.add(3) as i32 }) == (b'\\' as i32)) as i32)
+// CHECK-NEXT:         + (((unsafe { *raw.add(4) as i32 }) == (b'n' as i32)) as i32) + 6
 // CHECK-NEXT:         + (core::mem::offset_of!(GNUOldInitializer, second) as i32);
 // CHECK-NEXT:     gnu_dollar_dollar + omitted + side_effect + inferred + same_type + macro_total
 // CHECK-NEXT:         + initializer_total + spelling_total

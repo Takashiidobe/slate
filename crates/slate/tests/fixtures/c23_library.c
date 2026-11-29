@@ -564,13 +564,13 @@ int main(void) {
 // CHECK-NEXT:             .store(b'B', core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     ((input_size == 1) as i32) + ((output_size == 1) as i32)
-// CHECK-NEXT:         + (((output.0[0] as i32) == 65) as i32)
+// CHECK-NEXT:         + (((output.0[0] as i32) == (b'A' as i32)) as i32)
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicU8::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(atomic_character) as *mut u8,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .load(core::sync::atomic::Ordering::SeqCst) as i32
-// CHECK-NEXT:         }) == 66) as i32) + (true as i32)
+// CHECK-NEXT:         }) == (b'B' as i32)) as i32) + (true as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c23_memory() -> i32 {
@@ -588,12 +588,12 @@ int main(void) {
 // CHECK-NEXT:         memccpy(
 // CHECK-NEXT:             (destination.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
 // CHECK-NEXT:             (source.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             99i32 as i32,
+// CHECK-NEXT:             (b'c' as i32) as i32,
 // CHECK-NEXT:             6u64 as usize,
 // CHECK-NEXT:         ) as *mut ()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut total: i32 = (stop == unsafe { destination.as_mut_ptr().add(3) as *mut () }
-// CHECK-NEXT:         && (destination[2] as i32) == 99) as i32;
+// CHECK-NEXT:         && (destination[2] as i32) == (b'c' as i32)) as i32;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memset_explicit(
 // CHECK-NEXT:             secret.as_mut_ptr() as *mut (),
@@ -626,20 +626,20 @@ int main(void) {
 // CHECK-NEXT:     unsafe { free((first_copy as *mut ()) as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free((second_copy as *mut ()) as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let const_hit: *const i8 = unsafe {
-// CHECK-NEXT:         (strchr(phrase as *const core::ffi::c_char, 119i32 as i32) as *mut i8)
+// CHECK-NEXT:         (strchr(phrase as *const core::ffi::c_char, (b'w' as i32) as i32) as *mut i8)
 // CHECK-NEXT:             as *const i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut_hit: *mut i8 = unsafe {
 // CHECK-NEXT:         strchr(
 // CHECK-NEXT:             (mutable_phrase.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:             119i32 as i32,
+// CHECK-NEXT:             (b'w' as i32) as i32,
 // CHECK-NEXT:         ) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     total += (!const_hit.is_null() && !mut_hit.is_null()) as i32;
 // CHECK-NEXT:     total += !unsafe {
 // CHECK-NEXT:         (memchr(
 // CHECK-NEXT:                 (phrase as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                 111i32 as i32,
+// CHECK-NEXT:                 (b'o' as i32) as i32,
 // CHECK-NEXT:                 11u64 as usize,
 // CHECK-NEXT:             ) as *mut ())
 // CHECK-NEXT:             .is_null()
@@ -647,7 +647,7 @@ int main(void) {
 // CHECK-NEXT:     total += !unsafe {
 // CHECK-NEXT:         (memchr(
 // CHECK-NEXT:                 (mutable_phrase.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                 111i32 as i32,
+// CHECK-NEXT:                 (b'o' as i32) as i32,
 // CHECK-NEXT:                 11u64 as usize,
 // CHECK-NEXT:             ) as *mut ())
 // CHECK-NEXT:             .is_null()
@@ -877,11 +877,11 @@ int main(void) {
 // CHECK-NEXT: fn c23_limits() -> i32 {
 // CHECK-NEXT:     let integer_widths: i32 = 1 + 8 + 8 + 8 + 16 + 16 + 32 + 32 + 64 + 64 + 64 + 64 + 64
 // CHECK-NEXT:         + 64;
-// CHECK-NEXT:     let floating_limits: i32 = ((1e-45f32 > 0.0f32) as i32)
-// CHECK-NEXT:         + ((5e-324f64 > 0.0f64) as i32)
+// CHECK-NEXT:     let floating_limits: i32 = ((1.40129846e-45f32 > 0.0f32) as i32)
+// CHECK-NEXT:         + ((4.9406564584124654e-324f64 > 0.0f64) as i32)
 // CHECK-NEXT:         + ((LongDouble([1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 // CHECK-NEXT:             > LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])) as i32)
-// CHECK-NEXT:         + ((3.4028235e38f32 <= 3.4028235e38f32) as i32)
+// CHECK-NEXT:         + ((3.40282347e38f32 <= 3.40282347e38f32) as i32)
 // CHECK-NEXT:         + ((1.7976931348623157e308f64 <= 1.7976931348623157e308f64) as i32)
 // CHECK-NEXT:         + ((LongDouble([255, 255, 255, 255, 255, 255, 255, 255, 254, 127])
 // CHECK-NEXT:             <= LongDouble([255, 255, 255, 255, 255, 255, 255, 255, 254, 127])) as i32)

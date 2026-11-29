@@ -625,7 +625,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d%c".as_ptr(),
 // CHECK-NEXT:                 bytes.0[i as usize] as i32,
-// CHECK-NEXT:                 if i == 31 { 10i32 } else { 32i32 },
+// CHECK-NEXT:                 if i == 31 { b'\n' as i32 } else { b' ' as i32 },
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();

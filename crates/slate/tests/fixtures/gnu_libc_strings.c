@@ -175,15 +175,15 @@ int main(void) {
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32)) as i64)
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (memrchr(repeated.as_ptr() as *const (), 97i32, 4u64) as *const i8)
+// CHECK-NEXT:             (memrchr(repeated.as_ptr() as *const (), b'a' as i32, 4u64) as *const i8)
 // CHECK-NEXT:                 .offset_from(repeated.as_ptr() as *const i8) as i64
 // CHECK-NEXT:         }
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (rawmemchr(repeated.as_ptr() as *const (), 99i32) as *const i8)
+// CHECK-NEXT:             (rawmemchr(repeated.as_ptr() as *const (), b'c' as i32) as *const i8)
 // CHECK-NEXT:                 .offset_from(repeated.as_ptr() as *const i8) as i64
 // CHECK-NEXT:         }
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (strchrnul(c"abc".as_ptr() as *const core::ffi::c_char, 122i32 as i32)
+// CHECK-NEXT:             (strchrnul(c"abc".as_ptr() as *const core::ffi::c_char, (b'z' as i32) as i32)
 // CHECK-NEXT:                     as *mut i8)
 // CHECK-NEXT:                 .offset_from((c"abc".as_ptr() as *mut i8) as *mut i8) as i64
 // CHECK-NEXT:         }
@@ -222,7 +222,7 @@ int main(void) {
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         argz_create_sep(
 // CHECK-NEXT:             c"one:two:three".as_ptr(),
-// CHECK-NEXT:             58i32,
+// CHECK-NEXT:             b':' as i32,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(argz),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(length),
 // CHECK-NEXT:         )
@@ -253,7 +253,7 @@ int main(void) {
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += (replacements == 1) as i32;
 // CHECK-NEXT:     total += ((unsafe { argz_count(argz as *const i8, length) }) == 4) as i32;
-// CHECK-NEXT:     unsafe { argz_stringify(argz, length, 44i32) };
+// CHECK-NEXT:     unsafe { argz_stringify(argz, length, b',' as i32) };
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
 // CHECK-NEXT:             (argz as *const i8) as *const core::ffi::c_char,

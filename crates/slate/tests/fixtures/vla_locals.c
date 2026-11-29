@@ -194,7 +194,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             (((buf.as_mut_ptr() as *mut [i8; 0]) as *mut ()) as *mut core::ffi::c_void)
 // CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (120i32 as i32) as u8,
+// CHECK-NEXT:             ((b'x' as i32) as i32) as u8,
 // CHECK-NEXT:             ([[V_0]].wrapping_mul(1).wrapping_sub(1) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

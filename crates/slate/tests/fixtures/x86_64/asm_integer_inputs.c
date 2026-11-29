@@ -400,7 +400,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movl {1:e}, {0:e}",
 // CHECK-NEXT:             lateout(reg) f,
-// CHECK-NEXT:             in(reg) 97i32,
+// CHECK-NEXT:             in(reg) b'a' as i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

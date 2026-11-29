@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:     let found: *const i8 = unsafe {
 // CHECK-NEXT:         __builtin_memchr(
 // CHECK-NEXT:             formatted.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             45i32,
+// CHECK-NEXT:             b'-' as i32,
 // CHECK-NEXT:             __builtin_strlen(formatted.0.as_mut_ptr() as *const i8),
 // CHECK-NEXT:         ) as *const i8
 // CHECK-NEXT:     };

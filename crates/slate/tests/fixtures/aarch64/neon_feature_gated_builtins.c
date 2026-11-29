@@ -2037,7 +2037,7 @@ int main(void) {
 // CHECK-NEXT:         r32(
 // CHECK-NEXT:             *{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_1]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [2.5f32, -3.5f32, 3000000000.0f32, -10000000000.0f32],
+// CHECK-NEXT:                     [2.5f32, -3.5f32, 3e9f32, -1e10f32],
 // CHECK-NEXT:                 );
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
 // CHECK-NEXT:             },
@@ -2285,9 +2285,7 @@ int main(void) {
 // CHECK-NEXT:     let rz: core::simd::Simd<f32, 2> = unsafe {
 // CHECK-NEXT:         r32z(
 // CHECK-NEXT:             *{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_3]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [-2.7f32, 5000000000.0f32],
-// CHECK-NEXT:                 );
+// CHECK-NEXT:                 [[SLATE_COMPOUND_3]] = core::simd::Simd::from_array([-2.7f32, 5e9f32]);
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_3]])
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )

@@ -4,6 +4,8 @@
 #define LETTER 'm'
 #define TWICE(x) ((x) + (x))
 
+enum { KIND = 0x7 };
+
 int global_hex = 0x1F;
 char global_char = 'a';
 unsigned char table[] = {'x', 0x7f, 010, 12};
@@ -51,6 +53,20 @@ int cases(int x) {
     return 0x7f;
   case 0x20:
     return 1;
+  case -0x30:
+    return 2;
+  case MASK:
+    return 3;
+  case KIND:
+    return 4;
+  case 0x40 ... 0x4f:
+    return 5;
+  case 0x50 + 1:
+    return 6;
+  case (int)0x100000060LL:
+    return 7;
+  case 100:
+    return 8;
   }
   return 0;
 }
@@ -78,6 +94,9 @@ int cases(int x) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     type @type[[TYPE0:[0-9]+]] = enum : u32 {
+// IR-NEXT:         %[[VALUE_KIND:[0-9]+]] KIND = const<i32>(7);
+// IR-NEXT:     } [size=4, align=4];
 // IR-NEXT:     global %[[VALUE_global_hex:[0-9]+]] global_hex: i32 [storage=static] = const<i32>(31) [literal="0x1F"] [linkage=external];
 // IR-NEXT:     global %[[VALUE_global_char:[0-9]+]] global_char: i8 [storage=static] = truncate<i8>(const<i32>(97) [literal="'a'"]) [linkage=external];
 // IR-NEXT:     global %[[VALUE_table:[0-9]+]] table: array<u8, 4> [storage=static] = aggregate<array<u8, 4>, zero_fill=false>(index0 = reinterpret<u8>(truncate<i8>(const<i32>(120) [literal="'x'"])), index1 = reinterpret<u8>(truncate<i8>(const<i32>(127) [literal="0x7f"])), index2 = reinterpret<u8>(truncate<i8>(const<i32>(8) [literal="010"])), index3 = reinterpret<u8>(truncate<i8>(const<i32>(12)))) [linkage=external];
@@ -117,10 +136,24 @@ int cases(int x) {
 // IR-NEXT:     fn %[[VALUE_cases:[0-9]+]] @cases(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         switch %[[VALUE0:[0-9]+]] read<i32>(%[[VALUE_x_2]])
 // IR-NEXT:             {
-// IR-NEXT:                 case %[[VALUE0]] const<i32>(122):
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(122) [literal="'z'"]:
 // IR-NEXT:                     return const<i32>(127) [literal="0x7f"];
-// IR-NEXT:                 case %[[VALUE0]] const<i32>(32):
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(32) [literal="0x20"]:
 // IR-NEXT:                     return const<i32>(1);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(-48) [literal="0x30"]:
+// IR-NEXT:                     return const<i32>(2);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(16) [literal="0x10"]:
+// IR-NEXT:                     return const<i32>(3);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(7):
+// IR-NEXT:                     return const<i32>(4);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(64) [literal="0x40"] ... const<i32>(79) [literal="0x4f"]:
+// IR-NEXT:                     return const<i32>(5);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(81):
+// IR-NEXT:                     return const<i32>(6);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(96):
+// IR-NEXT:                     return const<i32>(7);
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(100):
+// IR-NEXT:                     return const<i32>(8);
 // IR-NEXT:             }
 // IR-NEXT:         return const<i32>(0);
 // IR-NEXT:     }

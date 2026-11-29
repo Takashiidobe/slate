@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:                 0.0f32,
 // CHECK-NEXT:                 -0.0f32,
 // CHECK-NEXT:                 1.0f32,
-// CHECK-NEXT:                 1.1754944e-38f32 / (2i32 as f32),
+// CHECK-NEXT:                 1.17549435e-38f32 / (2i32 as f32),
 // CHECK-NEXT:                 finf.value,
 // CHECK-NEXT:                 fnan.value,
 // CHECK-NEXT:             ]

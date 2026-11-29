@@ -216,7 +216,7 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn owned(n: i32) -> i32 {
 // CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as u64) as usize];
-// CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill((97i32 as i32) as i8);
+// CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill(((b'a' as i32) as i32) as i8);
 // CHECK-NEXT:     buf[0] = b'x' as i8;
 // CHECK-NEXT:     buf[(n - 1) as usize] = 0;
 // CHECK-NEXT:     let result: i32 = (buf[0] as i32) + (buf[1] as i32) + total(&buf, n);
@@ -303,7 +303,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (122i32 as i32) as u8,
+// CHECK-NEXT:             ((b'z' as i32) as i32) as u8,
 // CHECK-NEXT:             ((n as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -337,7 +337,8 @@ int main(void) {
 // CHECK-NEXT:     p[0] = 41;
 // CHECK-NEXT:     let result: i32 = p[0] as i32;
 // CHECK-NEXT:     drop(p);
-// CHECK-NEXT:     result + 1
+// CHECK-NEXT:     return result + 1;
+// CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn released_in_either_arm(flip: i32) -> i32 {
 // CHECK-NEXT:     let mut p: Vec<i8> = vec![0; 4 as usize];

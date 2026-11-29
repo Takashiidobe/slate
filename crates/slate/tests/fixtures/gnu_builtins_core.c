@@ -229,13 +229,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_builtin_source() -> i32 {
-// CHECK-NEXT:     (((unsafe { *(c"gnu_builtin_source".as_ptr() as *mut i8).add(0) as i32 }) == 103)
-// CHECK-NEXT:         as i32)
+// CHECK-NEXT:     (((unsafe { *(c"gnu_builtin_source".as_ptr() as *mut i8).add(0) as i32 })
+// CHECK-NEXT:         == (b'g' as i32)) as i32)
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             *(c"{{.*}}tests/fixtures/gnu_builtins_core.c"
 // CHECK-NEXT:                     .as_ptr() as *mut i8)
 // CHECK-NEXT:                 .add(0) as i32
-// CHECK-NEXT:         }) != 0) as i32) + (true as i32) + (true as i32)
+// CHECK-NEXT:         }) != (b'\0' as i32)) as i32) + (true as i32) + (true as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

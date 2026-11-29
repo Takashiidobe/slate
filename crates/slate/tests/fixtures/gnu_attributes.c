@@ -293,7 +293,7 @@ int main(void) {
 // CHECK-NEXT:     format: *const i8,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     ((unsafe { *format.add(0) as i32 }) == 102) as i32
+// CHECK-NEXT:     ((unsafe { *format.add(0) as i32 }) == (b'f' as i32)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_attribute_format_arg(format: *const i8) -> *const i8 {

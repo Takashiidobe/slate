@@ -43,7 +43,8 @@ int main(void) {
 // CHECK-NEXT: fn keyword_length(word: &core::ffi::CStr) -> i32 {
 // CHECK-NEXT:     if is_keyword(word) != 0 {
 // CHECK-NEXT:         ((word.count_bytes() as u64) as i32)
-// CHECK-NEXT:             + (((unsafe { *(word.as_ptr() as *const i8).add(0) as i32 }) == 119) as i32)
+// CHECK-NEXT:             + (((unsafe { *(word.as_ptr() as *const i8).add(0) as i32 })
+// CHECK-NEXT:                 == (b'w' as i32)) as i32)
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     }
@@ -60,7 +61,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn skips(mut word: *const i8) -> i32 {
-// CHECK-NEXT:     while (unsafe { *word as i32 }) == 32 {
+// CHECK-NEXT:     while (unsafe { *word as i32 }) == (b' ' as i32) {
 // CHECK-NEXT:         word = unsafe { word.add(1) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { (strlen(word as *const core::ffi::c_char) as u64) as i32 }

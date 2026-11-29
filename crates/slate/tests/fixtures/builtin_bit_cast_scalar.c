@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT:     let one: u32 = 0x3f800000;
 // CHECK-NEXT:     let half: f32 = -0.5f32;
 // CHECK-NEXT:     let two: i64 = 0x4000000000000000;
-// CHECK-NEXT:     let tiny: f64 = 5e-324f64;
+// CHECK-NEXT:     let tiny: f64 = 4.9406564584124654e-324f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

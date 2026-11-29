@@ -150,10 +150,10 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::fputs(c"b".as_ptr(), f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::fputc(99i32, f) };
+// CHECK-NEXT:     unsafe { slate_support::fputc(b'c' as i32, f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::putc(100i32, f) };
+// CHECK-NEXT:     unsafe { slate_support::putc(b'd' as i32, f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     put(f, c"ef".as_ptr(), 2u64);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

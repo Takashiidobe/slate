@@ -206,7 +206,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%.17g\n".as_ptr(), ub.to_f64()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let d: f64 = 1.2345678901234566e40f64;
+// CHECK-NEXT:     let d: f64 = 1.2345678901234567e40f64;
 // CHECK-NEXT:     let fromd: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_f64(
 // CHECK-NEXT:         d,
 // CHECK-NEXT:     );

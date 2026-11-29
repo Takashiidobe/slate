@@ -328,7 +328,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%c %s %p\n".as_ptr(),
-// CHECK-NEXT:             120i32,
+// CHECK-NEXT:             b'x' as i32,
 // CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
 // CHECK-NEXT:             0x1234u64 as *mut (),
 // CHECK-NEXT:         )

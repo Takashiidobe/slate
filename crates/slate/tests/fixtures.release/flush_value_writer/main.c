@@ -32,7 +32,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     later(written);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     let put: i32 = unsafe { slate_support::fputc(120i32, slate_support::stdout()) };
+// CHECK-NEXT:     let put: i32 = unsafe { slate_support::fputc(b'x' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     later(put);
 // CHECK-NEXT:     0

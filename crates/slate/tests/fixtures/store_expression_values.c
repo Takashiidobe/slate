@@ -149,7 +149,7 @@ int main(void) {
 // CHECK-NEXT:         if [[V_7]] == 0 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         length += ((ch as i32) == 111) as i32;
+// CHECK-NEXT:         length += ((ch as i32) == (b'o' as i32)) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let mut out: *mut i32 = buffer.0.as_mut_ptr();

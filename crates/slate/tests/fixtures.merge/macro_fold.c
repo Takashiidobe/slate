@@ -441,8 +441,8 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     TWICE!(count + 1);
 // CHECK-NEXT:     DROPS!(count);
-// CHECK-NEXT:     STORE!(cursor, 120i32);
-// CHECK-NEXT:     STORE!(cursor, 121i32);
+// CHECK-NEXT:     STORE!(cursor, b'x' as i32);
+// CHECK-NEXT:     STORE!(cursor, b'y' as i32);
 // CHECK-NEXT:     LOCALS!(count);
 // CHECK-NEXT:     SHADOWS!(count);
 // CHECK-NEXT:     let t: i32 = 5;
@@ -600,7 +600,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn comma_return(a: i32) -> i32 {
-// CHECK-NEXT:     COMMA_RETURN!(a)
+// CHECK-NEXT:     COMMA_RETURN!(a);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn early(a: i32) -> i32 {

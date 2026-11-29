@@ -348,7 +348,16 @@ impl FunctionLowerer<'_, '_> {
             .constant_index(index)
             .filter(|constant| *constant <= usize_bound)
         {
-            return Ok(Expr::Value(rust::RustValue::U128(constant)));
+            let mut literal = index;
+            while let ValueKind::Convert { operand, .. } = &literal.node.value {
+                literal = operand;
+            }
+            return Ok(Expr::Value(
+                match literal_radix(&self.tables.module.literal_spellings, literal) {
+                    Some(radix) => rust::RustValue::Radix(constant, radix),
+                    None => rust::RustValue::U128(constant),
+                },
+            ));
         }
         Ok(Expr::Cast {
             expr: Box::new(self.lower_value(index)?),

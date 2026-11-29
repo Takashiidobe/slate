@@ -50,10 +50,21 @@ fn suffixed_literal(expr: &Expr, ty: &Type) -> Option<String> {
         Expr::Value(RustValue::U128(value) | RustValue::Radix(value, _)) => {
             i128::try_from(*value).ok()?
         }
+        Expr::Unary {
+            op: UnaryOp::Neg,
+            expr,
+        } => match **expr {
+            Expr::Value(RustValue::Radix(value, _)) => -i128::try_from(value).ok()?,
+            _ => return None,
+        },
         _ => return None,
     };
     let text = match expr {
         Expr::Value(RustValue::Radix(value, radix)) => radix.spell(*value),
+        Expr::Unary { expr, .. } => match **expr {
+            Expr::Value(RustValue::Radix(value, radix)) => format!("-{}", radix.spell(value)),
+            _ => return None,
+        },
         _ => value.to_string(),
     };
     let (low, high) = if signed {
@@ -2037,10 +2048,10 @@ impl Codegen {
             Pattern::Wildcard => self.word("_"),
             Pattern::Binding(name) => self.ident(name.as_str()),
             Pattern::I64(n) => self.word(n.to_string()),
-            Pattern::I128(n) => self.word(n.to_string()),
-            Pattern::U128(n) => self.word(n.to_string()),
-            Pattern::InclusiveRange { start, end } => self.word(format!("{start}..={end}")),
-            Pattern::InclusiveRangeU128 { start, end } => self.word(format!("{start}..={end}")),
+            Pattern::Int(n) => self.word(n.spell()),
+            Pattern::InclusiveRange { start, end } => {
+                self.word(format!("{}..={}", start.spell(), end.spell()));
+            }
             Pattern::Guarded { bind, cond } => {
                 self.ident(bind.as_str());
                 self.word(" if ");

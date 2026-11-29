@@ -903,7 +903,8 @@ int main(void) {
 // CHECK-NEXT:     complex_total = (((unsafe { creal(complex_value) }) == 2.0f64) as i32)
 // CHECK-NEXT:         + (((unsafe { cimag(complex_value) }) == 3.0f64) as i32);
 // CHECK-NEXT:     limits_total = (true as i32) + (true as i32) + (true as i32)
-// CHECK-NEXT:         + ((1e-45f32 > 0.0f32) as i32) + ((5e-324f64 > 0.0f64) as i32)
+// CHECK-NEXT:         + ((1.40129846e-45f32 > 0.0f32) as i32)
+// CHECK-NEXT:         + ((4.9406564584124654e-324f64 > 0.0f64) as i32)
 // CHECK-NEXT:         + ((LongDouble([1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 // CHECK-NEXT:             > LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])) as i32) + (true as i32)
 // CHECK-NEXT:         + (true as i32) + (true as i32);
@@ -934,7 +935,7 @@ int main(void) {
 // CHECK-NEXT:         0i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::putchar(10i32) };
+// CHECK-NEXT:     unsafe { slate_support::putchar(b'\n' as i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

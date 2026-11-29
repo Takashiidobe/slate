@@ -70,11 +70,11 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         if (unsafe { __isthreaded }) == 0 {
 // CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::__sputc(50i32, slate_support::stdout()) };
+// CHECK-NEXT:             unsafe { slate_support::__sputc(b'2' as i32, slate_support::stdout()) };
 // CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::putc(50i32, slate_support::stdout()) };
+// CHECK-NEXT:             unsafe { slate_support::putc(b'2' as i32, slate_support::stdout()) };
 // CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(target_os = "freebsd")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::__sputc(10i32, slate_support::stdout()) };
+// CHECK-NEXT:         unsafe { slate_support::__sputc(b'\n' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
@@ -96,14 +96,14 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::putc(50i32, slate_support::stdout()) };
+// CHECK-NEXT:         unsafe { slate_support::putc(b'2' as i32, slate_support::stdout()) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { putc_unlocked(10i32, slate_support::stdout()) };
+// CHECK-NEXT:         unsafe { putc_unlocked(b'\n' as i32, slate_support::stdout()) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "freebsd"))]

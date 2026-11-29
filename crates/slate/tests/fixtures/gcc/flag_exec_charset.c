@@ -59,7 +59,7 @@ int main(void) {
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     put_hex((-127i32 as u8) as u32);
-// CHECK-NEXT:     put_hex(37u32);
+// CHECK-NEXT:     put_hex(((b'%' as i32) as u8) as u32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { putchar(10i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

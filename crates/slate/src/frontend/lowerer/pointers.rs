@@ -160,6 +160,7 @@ impl FunctionLowerer<'_, '_> {
                 Expr::Value(rust::RustValue::U128(number) | rust::RustValue::Radix(number, _)) => {
                     u64::try_from(number).ok()
                 }
+                Expr::Value(rust::RustValue::Byte(byte)) => Some(u64::from(byte)),
                 Expr::Value(rust::RustValue::I128(number)) => u64::try_from(number).ok(),
                 Expr::Value(rust::RustValue::I64(number)) => u64::try_from(number).ok(),
                 Expr::Value(rust::RustValue::Usize(number)) => u64::try_from(number).ok(),
@@ -187,7 +188,13 @@ impl FunctionLowerer<'_, '_> {
         };
         let (method, index) = if unsigned {
             let index = match literal {
-                Some(number) => Expr::Value(rust::RustValue::I64(number as i64)),
+                Some(number) => Expr::Value(match &lowered {
+                    Expr::Cast { expr, .. } => match **expr {
+                        Expr::Value(radix @ rust::RustValue::Radix(..)) => radix,
+                        _ => rust::RustValue::I64(number as i64),
+                    },
+                    _ => rust::RustValue::I64(number as i64),
+                }),
                 None => Expr::Cast {
                     expr: Box::new(lowered),
                     ty: rust::Type::Prim(Prim::Usize),

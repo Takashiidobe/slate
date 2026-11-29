@@ -317,6 +317,7 @@ pub(super) fn const_len(expr: &Expr) -> Option<u64> {
         Expr::Value(RustValue::U128(n) | RustValue::Radix(n, _) | RustValue::TypedUInt(n, _)) => {
             u64::try_from(*n).ok()
         }
+        Expr::Value(RustValue::Byte(byte)) => Some(u64::from(*byte)),
         Expr::LayoutQuery { amount, .. } => Some(amount.0),
         #[expect(
             slate::sensitive_wildcard,

@@ -88,10 +88,10 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::fputs(c"three\n".as_ptr(), slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::putc(52i32, slate_support::stdout()) };
+// CHECK-NEXT:     unsafe { slate_support::putc(b'4' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::fputc(10i32, slate_support::stdout()) };
+// CHECK-NEXT:     unsafe { slate_support::fputc(b'\n' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe { fflush(saved) };
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
@@ -282,10 +282,17 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             write
-// CHECK-NEXT:                 .unwrap()(119i32, (core::ptr::addr_of_mut!(__sF) as *mut __sFILE).add(1))
+// CHECK-NEXT:                 .unwrap()(
+// CHECK-NEXT:                 b'w' as i32,
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(__sF) as *mut __sFILE).add(1),
+// CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             write.unwrap()(10i32, (core::ptr::addr_of_mut!(__sF) as *mut __sFILE).add(1))
+// CHECK-NEXT:             write
+// CHECK-NEXT:                 .unwrap()(
+// CHECK-NEXT:                 b'\n' as i32,
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(__sF) as *mut __sFILE).add(1),
+// CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
@@ -296,8 +303,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { write.unwrap()(119i32, __acrt_iob_func(1u32)) };
-// CHECK-NEXT:         unsafe { write.unwrap()(10i32, __acrt_iob_func(1u32)) };
+// CHECK-NEXT:         unsafe { write.unwrap()(b'w' as i32, __acrt_iob_func(1u32)) };
+// CHECK-NEXT:         unsafe { write.unwrap()(b'\n' as i32, __acrt_iob_func(1u32)) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     {
@@ -311,8 +318,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { write.unwrap()(119i32, stdout) };
-// CHECK-NEXT:         unsafe { write.unwrap()(10i32, stdout) };
+// CHECK-NEXT:         unsafe { write.unwrap()(b'w' as i32, stdout) };
+// CHECK-NEXT:         unsafe { write.unwrap()(b'\n' as i32, stdout) };
 // CHECK-NEXT:         return unsafe { (*stdout)._fileno };
 // CHECK-NEXT:     }
 // CHECK-NEXT: }

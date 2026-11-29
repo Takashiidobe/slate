@@ -224,8 +224,8 @@ int main(void) { return 0; }
 // CHECK-NEXT:         || (unsafe { max_buffers }) != 8 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (unsafe { mixed.tag as i32 }) != 109 || (unsafe { mixed.scale }) != -2.5f64
-// CHECK-NEXT:         || (unsafe { mixed.pair[0] as i32 }) != -7
+// CHECK-NEXT:     if (unsafe { mixed.tag as i32 }) != (b'm' as i32)
+// CHECK-NEXT:         || (unsafe { mixed.scale }) != -2.5f64 || (unsafe { mixed.pair[0] as i32 }) != -7
 // CHECK-NEXT:         || (unsafe { mixed.pair[1] as i32 }) != 300 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
@@ -257,7 +257,8 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if ((const { core::mem::size_of::<[i8; 6]>() }) as u64) != 6
 // I686-PC-WINDOWS-MSVC-NEXT:     if ((const { core::mem::size_of::<[i8; 6]>() }) as u32) != 6
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     if ((const { core::mem::size_of::<[i8; 6]>() }) as u64) != 6
-// CHECK-NEXT:         || (unsafe { banner[0] as i32 }) != 115 || (unsafe { banner[4] as i32 }) != 101
+// CHECK-NEXT:         || (unsafe { banner[0] as i32 }) != (b's' as i32)
+// CHECK-NEXT:         || (unsafe { banner[4] as i32 }) != (b'e' as i32)
 // CHECK-NEXT:         || (unsafe { banner[5] as i32 }) != 0 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }

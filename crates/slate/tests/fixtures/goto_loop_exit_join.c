@@ -81,33 +81,36 @@ int main(void) {
 // CHECK-NEXT:         match c {
 // CHECK-NEXT:             45 => {
 // CHECK-NEXT:                 fl = 1;
-// CHECK-NEXT:                 c = 43;
+// CHECK-NEXT:                 c = b'+' as i32;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             43 => {
 // CHECK-NEXT:                 fl = 2;
-// CHECK-NEXT:                 c = 120;
+// CHECK-NEXT:                 c = b'x' as i32;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             108 => {
 // CHECK-NEXT:                 fl = 3;
 // CHECK-NEXT:                 c += 1;
-// CHECK-NEXT:                 if c == 108 {
+// CHECK-NEXT:                 if c == (b'l' as i32) {
 // CHECK-NEXT:                     c += 1;
 // CHECK-NEXT:                     fl = 4;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 done = true;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             49 | 50 => {
-// CHECK-NEXT:                 let mut wx: u32 = (c - 48) as u32;
+// CHECK-NEXT:                 let mut wx: u32 = (c - (b'0' as i32)) as u32;
 // CHECK-NEXT:                 loop {
 // CHECK-NEXT:                     let [[V_0:__v[0-9]+]]: i32 = c + 1;
 // CHECK-NEXT:                     c = [[V_0]];
-// CHECK-NEXT:                     if !([[V_0]] > 48 && c < 57) {
+// CHECK-NEXT:                     if !([[V_0]] > (b'0' as i32) && c < (b'9' as i32)) {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
-// CHECK-NEXT:                     wx = wx.wrapping_mul(10).wrapping_add(c as u32).wrapping_sub(48);
+// CHECK-NEXT:                     wx = wx
+// CHECK-NEXT:                         .wrapping_mul(10)
+// CHECK-NEXT:                         .wrapping_add(c as u32)
+// CHECK-NEXT:                         .wrapping_sub(b'0' as u32);
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 w = wx as i32;
-// CHECK-NEXT:                 if c != 46 && c != 108 {
+// CHECK-NEXT:                 if c != (b'.' as i32) && c != (b'l' as i32) {
 // CHECK-NEXT:                     done = true;
 // CHECK-NEXT:                 } else {
 // CHECK-NEXT:                     c -= 1;
@@ -128,9 +131,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     scan(3i32, 0i32);
 // CHECK-NEXT:     scan(3i32, 1i32);
-// CHECK-NEXT:     flags(45i32);
-// CHECK-NEXT:     flags(108i32);
-// CHECK-NEXT:     flags(49i32);
+// CHECK-NEXT:     flags(b'-' as i32);
+// CHECK-NEXT:     flags(b'l' as i32);
+// CHECK-NEXT:     flags(b'1' as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

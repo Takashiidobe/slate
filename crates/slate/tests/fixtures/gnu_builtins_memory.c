@@ -335,11 +335,11 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }) == 0) as i32)
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (__builtin_memchr(first.0.as_mut_ptr() as *const (), 104i32, 16u64)
+// CHECK-NEXT:             (__builtin_memchr(first.0.as_mut_ptr() as *const (), b'h' as i32, 16u64)
 // CHECK-NEXT:                 == (first.0.as_mut_ptr().add(7) as *mut ())) as i32
-// CHECK-NEXT:         } + (((third.0[2] as i32) == 97) as i32) + (((third.0[9] as i32) == 104) as i32)
-// CHECK-NEXT:         + (second.0[0] as i32) + (second.0[1] as i32) + (second.0[16] as i32)
-// CHECK-NEXT:         + (second.0[19] as i32)
+// CHECK-NEXT:         } + (((third.0[2] as i32) == (b'a' as i32)) as i32)
+// CHECK-NEXT:         + (((third.0[9] as i32) == (b'h' as i32)) as i32) + (second.0[0] as i32)
+// CHECK-NEXT:         + (second.0[1] as i32) + (second.0[16] as i32) + (second.0[19] as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_builtin_strings() -> i32 {
@@ -402,11 +402,11 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }) == 0) as i32)
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (__builtin_strchr(second.0.as_mut_ptr() as *const i8, 45i32)
+// CHECK-NEXT:             (__builtin_strchr(second.0.as_mut_ptr() as *const i8, b'-' as i32)
 // CHECK-NEXT:                 == second.0.as_mut_ptr().add(5)) as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (__builtin_strrchr(second.0.as_mut_ptr() as *const i8, 45i32)
+// CHECK-NEXT:             (__builtin_strrchr(second.0.as_mut_ptr() as *const i8, b'-' as i32)
 // CHECK-NEXT:                 == second.0.as_mut_ptr().add(10)) as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:         + unsafe {

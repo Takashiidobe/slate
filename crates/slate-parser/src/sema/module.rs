@@ -25,7 +25,7 @@ use crate::ir::*;
 use crate::standard_features::StandardFeatures;
 use crate::target_info::TargetEnvironment;
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
-use num_bigint::Sign;
+use num_bigint::{BigUint, Sign};
 
 impl super::Sema<'_> {
     pub fn lower(
@@ -1907,11 +1907,20 @@ impl Lowerer {
         let Some(number) = super::fold::integer_constant(&value, self.types.fold_target()) else {
             return Err(ResolveError::Internal("nonconstant case expression"));
         };
-        Ok(self.value(
+        let spelling = signed_literal(&value)
+            .filter(|(_, magnitude)| *magnitude == number.magnitude())
+            .and_then(|(id, _)| self.types.literal_spellings.get(&id).cloned());
+        let folded = self.value(
             expr,
             value.ty.clone(),
             ValueKind::Constant(super::fold::integer_number(&value.ty, number)),
-        ))
+        );
+        if let Some(spelling) = spelling {
+            self.types
+                .literal_spellings
+                .insert(folded.node.id, spelling);
+        }
+        Ok(folded)
     }
 
     fn jump_target(&mut self, statement: &Stmt) -> BindingId {
@@ -2672,6 +2681,23 @@ impl Lowerer {
         self.module.annotate(&lowered, annotations);
         result.push(lowered);
         Ok(())
+    }
+}
+
+fn signed_literal(mut value: &Value) -> Option<(NodeId, &BigUint)> {
+    loop {
+        match &value.node.value {
+            ValueKind::Constant(Number::Integer(magnitude)) => {
+                return Some((value.node.id, magnitude));
+            }
+            ValueKind::Convert { operand, .. }
+            | ValueKind::Unary {
+                op: UnaryArithOp::Neg,
+                operand,
+                ..
+            } => value = operand,
+            _ => return None,
+        }
     }
 }
 

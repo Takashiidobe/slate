@@ -1,59 +1,21 @@
-use crate::backend::rust_ast::Pattern;
+use crate::backend::rust_ast::{Pattern, PatternInt};
 
 const MIN_RUN: usize = 3;
 
-fn signed_value(pattern: &Pattern) -> Option<i128> {
+fn integer(pattern: &Pattern) -> Option<PatternInt> {
     match pattern {
-        Pattern::I64(n) => Some(i128::from(*n)),
-        Pattern::I128(n) => Some(*n),
-        Pattern::U128(n) => i128::try_from(*n).ok(),
+        Pattern::I64(n) => Some(PatternInt::signed(i128::from(*n))),
+        Pattern::Int(n) => Some(*n),
         _ => None,
     }
 }
 
-fn unsigned_value(pattern: &Pattern) -> Option<u128> {
-    match pattern {
-        Pattern::U128(n) => Some(*n),
-        _ => None,
-    }
-}
-
-fn keyed<T>(alts: &[Pattern], key: impl Fn(&Pattern) -> Option<T>) -> Option<Vec<(T, Pattern)>> {
-    alts.iter()
-        .map(|alt| key(alt).map(|value| (value, alt.clone())))
-        .collect()
-}
-
-fn fold_runs<T: Copy + Ord>(
-    mut values: Vec<(T, Pattern)>,
-    successor: impl Fn(T) -> Option<T>,
-    range: impl Fn(T, T) -> Pattern,
-) -> Vec<Pattern> {
-    values.sort_by_key(|(value, _)| *value);
-    values.dedup_by_key(|(value, _)| *value);
-
-    let mut out: Vec<Pattern> = Vec::new();
-    let mut run: Vec<(T, Pattern)> = Vec::new();
-    for entry in values {
-        match run.last() {
-            Some((prev, _)) if successor(*prev) == Some(entry.0) => run.push(entry),
-            _ => {
-                flush_run(&mut run, &mut out, &range);
-                run.push(entry);
-            }
-        }
-    }
-    flush_run(&mut run, &mut out, &range);
-    out
-}
-
-fn flush_run<T: Copy>(
-    run: &mut Vec<(T, Pattern)>,
-    out: &mut Vec<Pattern>,
-    range: impl Fn(T, T) -> Pattern,
-) {
+fn flush_run(run: &mut Vec<(PatternInt, Pattern)>, out: &mut Vec<Pattern>) {
     if run.len() >= MIN_RUN {
-        out.push(range(run[0].0, run[run.len() - 1].0));
+        out.push(Pattern::InclusiveRange {
+            start: run[0].0,
+            end: run[run.len() - 1].0,
+        });
         run.clear();
         return;
     }
@@ -61,19 +23,23 @@ fn flush_run<T: Copy>(
 }
 
 fn folded_alts(alts: &[Pattern]) -> Option<Vec<Pattern>> {
-    if let Some(values) = keyed(alts, unsigned_value) {
-        return Some(fold_runs(
-            values,
-            |value| value.checked_add(1),
-            |start, end| Pattern::InclusiveRangeU128 { start, end },
-        ));
+    let mut values = alts
+        .iter()
+        .map(|alt| integer(alt).map(|value| (value, alt.clone())))
+        .collect::<Option<Vec<_>>>()?;
+    values.sort_by(|(left, _), (right, _)| left.compare(*right));
+    values.dedup_by(|(left, _), (right, _)| left.compare(*right).is_eq());
+
+    let mut out = Vec::new();
+    let mut run: Vec<(PatternInt, Pattern)> = Vec::new();
+    for entry in values {
+        if run.last().is_some_and(|(prev, _)| !prev.precedes(entry.0)) {
+            flush_run(&mut run, &mut out);
+        }
+        run.push(entry);
     }
-    let values = keyed(alts, signed_value)?;
-    Some(fold_runs(
-        values,
-        |value| value.checked_add(1),
-        |start, end| Pattern::InclusiveRange { start, end },
-    ))
+    flush_run(&mut run, &mut out);
+    Some(out)
 }
 
 pub(super) fn fold_case_runs(pattern: Pattern) -> Pattern {

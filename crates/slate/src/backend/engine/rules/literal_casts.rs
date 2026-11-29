@@ -50,7 +50,11 @@ fn literal_value(expr: &Expr) -> Option<i128> {
 
 fn radix(expr: &Expr) -> Option<IntRadix> {
     match expr {
-        Expr::Cast { expr, .. } => radix(expr),
+        Expr::Cast { expr, .. }
+        | Expr::Unary {
+            op: UnaryOp::Neg,
+            expr,
+        } => radix(expr),
         Expr::Value(RustValue::Radix(_, radix)) => Some(*radix),
         _ => None,
     }
@@ -89,12 +93,11 @@ fn is_bare(expr: &Expr) -> bool {
 }
 
 fn literal(value: i128, source: &Expr) -> Expr {
-    if let Some(radix) = radix(source) {
-        return Expr::Value(RustValue::Radix(value.unsigned_abs(), radix));
-    }
-    let magnitude = Expr::Value(match i64::try_from(value.unsigned_abs()) {
-        Ok(small) => RustValue::I64(small),
-        Err(_) => RustValue::U128(value.unsigned_abs()),
+    let magnitude = value.unsigned_abs();
+    let magnitude = Expr::Value(match (radix(source), i64::try_from(magnitude)) {
+        (Some(radix), _) => RustValue::Radix(magnitude, radix),
+        (None, Ok(small)) => RustValue::I64(small),
+        (None, Err(_)) => RustValue::U128(magnitude),
     });
     if value < 0 {
         Expr::Unary {

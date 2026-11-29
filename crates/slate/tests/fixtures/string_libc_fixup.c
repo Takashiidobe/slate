@@ -72,13 +72,15 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let first: *mut i8 = unsafe {
-// CHECK-NEXT:         strchr((hay.as_mut_ptr() as *const i8) as *const core::ffi::c_char, 97i32 as i32)
-// CHECK-NEXT:             as *mut i8
+// CHECK-NEXT:         strchr(
+// CHECK-NEXT:             (hay.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             (b'a' as i32) as i32,
+// CHECK-NEXT:         ) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let last: *mut i8 = unsafe {
 // CHECK-NEXT:         strrchr(
 // CHECK-NEXT:             (hay.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:             97i32 as i32,
+// CHECK-NEXT:             (b'a' as i32) as i32,
 // CHECK-NEXT:         ) as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -122,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:     let __slate_printf_arg1 = unsafe {
 // CHECK-NEXT:         (strchr(
 // CHECK-NEXT:                 (hay.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:                 122i32 as i32,
+// CHECK-NEXT:                 (b'z' as i32) as i32,
 // CHECK-NEXT:             ) as *mut i8)
 // CHECK-NEXT:             .is_null() as i32
 // CHECK-NEXT:     };

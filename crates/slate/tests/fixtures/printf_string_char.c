@@ -16,7 +16,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %c %c %d\n".as_ptr(),
 // CHECK-NEXT:             c"tag".as_ptr() as *mut i8,
-// CHECK-NEXT:             65i32,
+// CHECK-NEXT:             b'A' as i32,
 // CHECK-NEXT:             10i32,
 // CHECK-NEXT:             7i32,
 // CHECK-NEXT:         )

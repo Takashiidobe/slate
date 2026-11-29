@@ -99,9 +99,17 @@ impl Visitor for Fold<'_> {
                 op: UnaryArithOp::Neg,
                 operand,
                 ..
-            } if signed && !self.macro_values.contains_key(&operand.node.id) => constant(operand)
-                .map(|operand| -operand)
-                .filter(|negated| *negated >= -(BigInt::from(1) << (width - 1))),
+            } if signed && !self.macro_values.contains_key(&operand.node.id) => {
+                let negated = constant(operand)
+                    .map(|operand| -operand)
+                    .filter(|negated| *negated >= -(BigInt::from(1) << (width - 1)));
+                if negated.is_some()
+                    && let Some(spelling) = self.literal_spellings.remove(&operand.node.id)
+                {
+                    self.literal_spellings.insert(value.node.id, spelling);
+                }
+                negated
+            }
             _ => None,
         };
         if let Some(folded) = folded {

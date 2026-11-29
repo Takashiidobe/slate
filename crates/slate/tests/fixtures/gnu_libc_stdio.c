@@ -253,7 +253,7 @@ int main(void) {
 // CHECK-NEXT:         getdelim(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(line),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(capacity),
-// CHECK-NEXT:             124i32,
+// CHECK-NEXT:             b'|' as i32,
 // CHECK-NEXT:             stream,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }) == 6) as i32;

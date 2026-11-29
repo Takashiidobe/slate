@@ -38,11 +38,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let f0: f32 = 0.1f32;
-// CHECK-NEXT:     let fmn: f32 = 1.1754944e-38f32;
-// CHECK-NEXT:     let fsub: f32 = 1e-45f32;
-// CHECK-NEXT:     let fmx: f32 = 3.4028235e38f32;
+// CHECK-NEXT:     let fmn: f32 = 1.17549435e-38f32;
+// CHECK-NEXT:     let fsub: f32 = 1.4e-45f32;
+// CHECK-NEXT:     let fmx: f32 = 3.40282347e38f32;
 // CHECK-NEXT:     let d0: f64 = 0.1f64;
-// CHECK-NEXT:     let dsub: f64 = 5e-324f64;
+// CHECK-NEXT:     let dsub: f64 = 4.9406564584124654e-324f64;
 // CHECK-NEXT:     let dmx: f64 = 1.7976931348623157e308f64;
 // CHECK-NEXT:     let nz: f64 = -0.0f64;
 // CHECK-NEXT:     let neg: f64 = -2.5f64;

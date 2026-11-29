@@ -11,7 +11,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%3c|%-3c|%c\n".as_ptr(), 97i32, 98i32, 99i32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%3c|%-3c|%c\n".as_ptr(),
+// CHECK-NEXT:             b'a' as i32,
+// CHECK-NEXT:             b'b' as i32,
+// CHECK-NEXT:             b'c' as i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

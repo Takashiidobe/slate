@@ -38,12 +38,12 @@ int main(void) {
 // CHECK-NEXT: fn parse(mut p: *const i8) -> i32 {
 // CHECK-NEXT:     let mut n: i32 = 0;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
-// CHECK-NEXT:         if (unsafe { *p.add(0) as i32 }) == 38 {
+// CHECK-NEXT:         if (unsafe { *p.add(0) as i32 }) == (b'&' as i32) {
 // CHECK-NEXT:             loop {
-// CHECK-NEXT:                 if (unsafe { *p as i32 }) == 93 {
+// CHECK-NEXT:                 if (unsafe { *p as i32 }) == (b']' as i32) {
 // CHECK-NEXT:                     break '[[JOIN_0]];
 // CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     if (unsafe { *p as i32 }) == 38 {
+// CHECK-NEXT:                     if (unsafe { *p as i32 }) == (b'&' as i32) {
 // CHECK-NEXT:                         p = unsafe { p.add(2) };
 // CHECK-NEXT:                         n += 1;
 // CHECK-NEXT:                     } else {
@@ -52,12 +52,12 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             if (unsafe { *p.add(0) as i32 }) == 45 {
+// CHECK-NEXT:             if (unsafe { *p.add(0) as i32 }) == (b'-' as i32) {
 // CHECK-NEXT:                 loop {
-// CHECK-NEXT:                     if (unsafe { *p as i32 }) == 93 {
+// CHECK-NEXT:                     if (unsafe { *p as i32 }) == (b']' as i32) {
 // CHECK-NEXT:                         break '[[JOIN_0]];
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         if (unsafe { *p as i32 }) == 45 {
+// CHECK-NEXT:                         if (unsafe { *p as i32 }) == (b'-' as i32) {
 // CHECK-NEXT:                             p = unsafe { p.add(2) };
 // CHECK-NEXT:                             n += 10;
 // CHECK-NEXT:                         } else {

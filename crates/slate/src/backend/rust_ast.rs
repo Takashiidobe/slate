@@ -735,13 +735,66 @@ pub enum Pattern {
     Wildcard,
     Binding(Ident),
     I64(i64),
-    I128(i128),
-    U128(u128),
-    InclusiveRange { start: i128, end: i128 },
-    InclusiveRangeU128 { start: u128, end: u128 },
+    Int(PatternInt),
+    InclusiveRange { start: PatternInt, end: PatternInt },
     TupleStruct { name: Ident, fields: Vec<Pattern> },
     Guarded { bind: Ident, cond: Box<Expr> },
     Or(Vec<Pattern>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct PatternInt {
+    pub negative: bool,
+    pub magnitude: u128,
+    pub radix: Option<IntRadix>,
+}
+
+impl PatternInt {
+    pub fn signed(value: i128) -> Self {
+        Self {
+            negative: value < 0,
+            magnitude: value.unsigned_abs(),
+            radix: None,
+        }
+    }
+
+    pub fn unsigned(magnitude: u128) -> Self {
+        Self {
+            negative: false,
+            magnitude,
+            radix: None,
+        }
+    }
+
+    pub fn compare(self, other: Self) -> std::cmp::Ordering {
+        match (self.negative, other.negative) {
+            (false, false) => self.magnitude.cmp(&other.magnitude),
+            (true, true) => other.magnitude.cmp(&self.magnitude),
+            (negative, _) => other.negative.cmp(&negative),
+        }
+    }
+
+    pub fn precedes(self, next: Self) -> bool {
+        match (self.negative, next.negative) {
+            (false, false) => self.magnitude.checked_add(1) == Some(next.magnitude),
+            (true, true) => next.magnitude.checked_add(1) == Some(self.magnitude),
+            (true, false) => self.magnitude == 1 && next.magnitude == 0,
+            (false, true) => false,
+        }
+    }
+
+    pub fn to_i64(self) -> Option<i64> {
+        let magnitude = i128::try_from(self.magnitude).ok()?;
+        i64::try_from(if self.negative { -magnitude } else { magnitude }).ok()
+    }
+
+    pub fn spell(self) -> String {
+        let sign = if self.negative { "-" } else { "" };
+        match self.radix {
+            Some(radix) => format!("{sign}{}", radix.spell(self.magnitude)),
+            None => format!("{sign}{}", self.magnitude),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -2730,10 +2783,8 @@ impl Pattern {
             }
             Pattern::Wildcard
             | Pattern::I64(_)
-            | Pattern::I128(_)
-            | Pattern::U128(_)
-            | Pattern::InclusiveRange { .. }
-            | Pattern::InclusiveRangeU128 { .. } => false,
+            | Pattern::Int(_)
+            | Pattern::InclusiveRange { .. } => false,
         }
     }
 

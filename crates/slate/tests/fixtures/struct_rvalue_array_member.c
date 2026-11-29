@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..64i32 {
 // CHECK-NEXT:         b.a[i as usize] = seed * i;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     b.tag[0] = (97 + seed % 26) as i8;
+// CHECK-NEXT:     b.tag[0] = ((b'a' as i32) + seed % 26) as i8;
 // CHECK-NEXT:     return b;
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -132,7 +132,10 @@ It is source context, never semantics: the value is the constant's `Number`.
   macro has the spelling in the macro body or argument.
 - An unsuffixed decimal integer has no entry, since its value gives the
   spelling. Imaginary literals have none, because they are not one constant.
-- A `case` label, enumerator, or array size is folded to a number and has none.
+- A `case` label written as a literal keeps its entry through conversions and
+  negation if the magnitude is unchanged. The token has no sign: `case -0x30` is
+  `const<i32>(-48) [literal="0x30"]`. A computed label (`0x50 + 1`) has none.
+- An enumerator or array size is folded to a number and has none.
 - `--show-literals` prints an entry as `[literal="0x10"]`; default dumps do not.
 - Fixture: `literal_spellings.c`.
 

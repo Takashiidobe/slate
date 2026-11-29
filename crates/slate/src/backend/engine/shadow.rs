@@ -168,12 +168,7 @@ fn walk_pattern(pattern: &mut Pattern, names: &mut impl Names) {
                 walk_pattern(field, names);
             }
         }
-        Pattern::Wildcard
-        | Pattern::I64(_)
-        | Pattern::I128(_)
-        | Pattern::U128(_)
-        | Pattern::InclusiveRange { .. }
-        | Pattern::InclusiveRangeU128 { .. } => {}
+        Pattern::Wildcard | Pattern::I64(_) | Pattern::Int(_) | Pattern::InclusiveRange { .. } => {}
     }
 }
 

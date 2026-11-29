@@ -458,7 +458,7 @@ int main(void) {
 // CHECK-NEXT:         0.0f64 as f16,
 // CHECK-NEXT:         -0.0f64 as f16,
 // CHECK-NEXT:         65504.0f64 as f16,
-// CHECK-NEXT:         6e-8f64 as f16,
+// CHECK-NEXT:         6.0e-8f64 as f16,
 // CHECK-NEXT:         2.5f64 as f16,
 // CHECK-NEXT:         -3.5f64 as f16,
 // CHECK-NEXT:     ];

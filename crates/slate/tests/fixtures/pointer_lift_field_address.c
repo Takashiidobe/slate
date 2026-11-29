@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:         (d as *mut i8).sub((core::mem::offset_of!(inner, d) as u64) as usize)
 // CHECK-NEXT:             as *mut inner
 // CHECK-NEXT:     };
-// CHECK-NEXT:     (97 + unsafe { (*owner).x }) as i8
+// CHECK-NEXT:     ((b'a' as i32) + unsafe { (*owner).x }) as i8
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn swap(a: *mut i32, b: *mut i32) {
 // CHECK-NEXT:     let t: i32 = unsafe { *a };

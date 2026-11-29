@@ -33,13 +33,13 @@ int main(void) {
 // CHECK-NEXT:     [[V_0]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut c: i32 = 97;
+// CHECK-NEXT: static mut c: i32 = b'a' as i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let upper: i32 = 81;
-// CHECK-NEXT:     let lower: i32 = 113;
-// CHECK-NEXT:     let digit: i32 = 53;
-// CHECK-NEXT:     let punct: i32 = 33;
+// CHECK-NEXT:     let upper: i32 = b'Q' as i32;
+// CHECK-NEXT:     let lower: i32 = b'q' as i32;
+// CHECK-NEXT:     let digit: i32 = b'5' as i32;
+// CHECK-NEXT:     let punct: i32 = b'!' as i32;
 // CHECK-NEXT:     let eof: i32 = slate_support::EOF as i32;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {}",

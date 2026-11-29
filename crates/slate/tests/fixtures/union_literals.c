@@ -472,7 +472,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut local_array: array_member = array_member {
-// CHECK-NEXT:         text: [b'a' as i8, (97 + seed) as i8, 0, 0],
+// CHECK-NEXT:         text: [b'a' as i8, ((b'a' as i32) + seed) as i8, 0, 0],
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",

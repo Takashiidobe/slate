@@ -318,10 +318,10 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut f: *const i8 = format;
 // CHECK-NEXT:     while (unsafe { *f }) != 0 {
-// CHECK-NEXT:         if (unsafe { *f as i32 }) == 105 {
+// CHECK-NEXT:         if (unsafe { *f as i32 }) == (b'i' as i32) {
 // CHECK-NEXT:             base += __slate_f80_from_i32(unsafe { ap.next_arg::<i32>() });
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             if (unsafe { *f as i32 }) == 100 {
+// CHECK-NEXT:             if (unsafe { *f as i32 }) == (b'd' as i32) {
 // CHECK-NEXT:                 base -= __slate_f80_from_f64(unsafe { ap.next_arg::<f64>() });
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 base *= unsafe { __slate_f80_va_arg(core::ptr::addr_of_mut!(ap)) };

@@ -24,8 +24,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%c%c %d\n".as_ptr(),
-// CHECK-NEXT:             toupper(97i32),
-// CHECK-NEXT:             tolower(90i32),
+// CHECK-NEXT:             toupper(b'a' as i32),
+// CHECK-NEXT:             tolower(b'Z' as i32),
 // CHECK-NEXT:             (-42i32).wrapping_abs(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

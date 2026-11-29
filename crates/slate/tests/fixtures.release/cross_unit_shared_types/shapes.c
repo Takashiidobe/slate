@@ -130,8 +130,9 @@ int count_vowels(const char *text) {
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while (unsafe { *text.offset(i as isize) }) != 0 {
 // CHECK-NEXT:         let c: i8 = unsafe { *text.offset(i as isize) };
-// CHECK-NEXT:         if (c as i32) == 97 || (c as i32) == 101 || (c as i32) == 105
-// CHECK-NEXT:             || (c as i32) == 111 || (c as i32) == 117 {
+// CHECK-NEXT:         if (c as i32) == (b'a' as i32) || (c as i32) == (b'e' as i32)
+// CHECK-NEXT:             || (c as i32) == (b'i' as i32) || (c as i32) == (b'o' as i32)
+// CHECK-NEXT:             || (c as i32) == (b'u' as i32) {
 // CHECK-NEXT:             count += 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         i += 1;

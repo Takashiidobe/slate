@@ -1319,7 +1319,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut f32_in: {{\[\[}}f32; 4]; 3] = [
 // CHECK-NEXT:     [0.5f32, -0.5f32, 1.5f32, -2.5f32],
-// CHECK-NEXT:     [2.7f32, -2.7f32, 10000000000.0f32, -3000000000.0f32],
+// CHECK-NEXT:     [2.7f32, -2.7f32, 1e10f32, -3e9f32],
 // CHECK-NEXT:     [-0.0f32, 7.17e-43f32, 8388609.0f32, 0.0f32],
 // CHECK-NEXT: ];
 // CHECK-EMPTY:

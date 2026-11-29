@@ -578,7 +578,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     }) != 0) as i32;
 // CHECK-NEXT:     total += !information.dli_fname.is_null() as i32;
-// CHECK-NEXT:     total += ((unsafe { *gnu_get_libc_version().add(0) as i32 }) != 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { *gnu_get_libc_version().add(0) as i32 }) != (b'\0' as i32))
+// CHECK-NEXT:         as i32;
 // CHECK-NEXT:     total += !unsafe { program_invocation_name.is_null() } as i32;
 // CHECK-NEXT:     total += !unsafe { program_invocation_short_name.is_null() } as i32;
 // CHECK-NEXT:     total

@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:     let wide: u64 = 0x10;
 // CHECK-NEXT:     let narrow: i16 = 0o17;
 // CHECK-NEXT:     let wrapped: u8 = 255;
-// CHECK-NEXT:     let negative: i32 = -16;
+// CHECK-NEXT:     let negative: i32 = -0x10;
 // CHECK-NEXT:     let all: i32 = -1;
 // CHECK-NEXT:     x |= 0x8000;
 // CHECK-NEXT:     x ^= 0b101;

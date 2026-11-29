@@ -3322,38 +3322,50 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn spell_literal(&self, value: &ir::Value, literal: Expr) -> Expr {
+        let spellings = &self.tables.module.literal_spellings;
+        let Some(spelling) = spellings.get(&value.node.id) else {
+            return literal;
+        };
+        if let ValueKind::Constant(Number::FloatBits(bits)) = value.node.value {
+            return exponent_literal(spelling, &value.ty, bits).unwrap_or(literal);
+        }
         let Expr::Cast { expr, ty } = &literal else {
             return literal;
         };
-        let Expr::Value(rust::RustValue::U128(number)) = **expr else {
-            return literal;
-        };
-        let Some(spelling) = self.tables.module.literal_spellings.get(&value.node.id) else {
-            return literal;
-        };
-        let spelled = match spelling.kind {
-            ir::LiteralKind::Integer { radix, .. } => match radix {
-                Radix::Hex => rust::RustValue::Radix(number, rust::IntRadix::Hex),
-                Radix::Octal => rust::RustValue::Radix(number, rust::IntRadix::Octal),
-                Radix::Binary => rust::RustValue::Radix(number, rust::IntRadix::Binary),
-                Radix::Decimal => return literal,
-            },
-            ir::LiteralKind::Character(Encoding::Plain | Encoding::Utf8)
-                if value.ty.integer_bits().is_some_and(|(width, _)| width == 8) =>
+        let spelled = match (&**expr, literal_radix(spellings, value)) {
+            (Expr::Value(rust::RustValue::U128(number)), Some(radix)) => {
+                Expr::Value(rust::RustValue::Radix(*number, radix))
+            }
+            (Expr::Value(rust::RustValue::I128(number)), Some(radix)) if *number < 0 => {
+                Expr::Unary {
+                    op: rust::UnaryOp::Neg,
+                    expr: Box::new(Expr::Value(rust::RustValue::Radix(
+                        number.unsigned_abs(),
+                        radix,
+                    ))),
+                }
+            }
+            (Expr::Value(rust::RustValue::U128(number)), None)
+                if matches!(
+                    spelling.kind,
+                    ir::LiteralKind::Character(Encoding::Plain | Encoding::Utf8)
+                ) =>
             {
-                match u8::try_from(number) {
-                    Ok(byte) if byte.is_ascii() => rust::RustValue::Byte(byte),
+                match u8::try_from(*number) {
+                    Ok(byte) if byte.is_ascii() => {
+                        let byte = Expr::Value(rust::RustValue::Byte(byte));
+                        if *ty == rust::Type::Prim(Prim::U8) {
+                            return byte;
+                        }
+                        byte
+                    }
                     _ => return literal,
                 }
             }
-            ir::LiteralKind::Character(_) | ir::LiteralKind::Float { .. } => return literal,
+            _ => return literal,
         };
-        let expr = Expr::Value(spelled);
-        if matches!(spelled, rust::RustValue::Byte(_)) && *ty == rust::Type::Prim(Prim::U8) {
-            return expr;
-        }
         Expr::Cast {
-            expr: Box::new(expr),
+            expr: Box::new(spelled),
             ty: ty.clone(),
         }
     }
@@ -3440,6 +3452,49 @@ impl FunctionLowerer<'_, '_> {
             ty,
         })
     }
+}
+
+pub(super) fn literal_radix(
+    spellings: &ir::LiteralSpellings,
+    value: &ir::Value,
+) -> Option<rust::IntRadix> {
+    let ir::LiteralKind::Integer { radix, .. } = spellings.get(&value.node.id)?.kind else {
+        return None;
+    };
+    match radix {
+        Radix::Hex => Some(rust::IntRadix::Hex),
+        Radix::Octal => Some(rust::IntRadix::Octal),
+        Radix::Binary => Some(rust::IntRadix::Binary),
+        Radix::Decimal => None,
+    }
+}
+
+fn exponent_literal(spelling: &ir::LiteralSpelling, ty: &ir::Type, bits: u128) -> Option<Expr> {
+    let digits = spelling
+        .text
+        .trim_end_matches(|c: char| c.is_ascii_alphabetic())
+        .replace('\'', "")
+        .to_ascii_lowercase();
+    let (mantissa, exponent) = digits.split_once('e')?;
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let whole = if whole.is_empty() { "0" } else { whole };
+    let mantissa = match fraction {
+        "" => whole.to_owned(),
+        fraction => format!("{whole}.{fraction}"),
+    };
+    let text = format!("{mantissa}e{}", exponent.trim_start_matches('+'));
+    let (finite, parsed, name) = match ty {
+        ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F32)) => {
+            let value = text.parse::<f32>().ok()?;
+            (value.is_finite(), u128::from(value.to_bits()), "f32")
+        }
+        ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F64)) => {
+            let value = text.parse::<f64>().ok()?;
+            (value.is_finite(), u128::from(value.to_bits()), "f64")
+        }
+        _ => return None,
+    };
+    (finite && parsed == bits).then(|| Expr::HexFloat(format!("{text}{name}")))
 }
 
 pub(super) fn unsupported_value(value: &ir::Value) -> Failure {

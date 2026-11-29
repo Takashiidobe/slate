@@ -278,7 +278,8 @@ impl FunctionLowerer<'_, '_> {
         }
         let mut match_arms = Vec::new();
         for arm in arms.iter().filter(|arm| !arm.default) {
-            let Some(pattern) = switch_arm_pattern(arm)? else {
+            let Some(pattern) = switch_arm_pattern(arm, &self.tables.module.literal_spellings)?
+            else {
                 continue;
             };
             match_arms.push(rust::MatchArm {
@@ -331,7 +332,7 @@ impl FunctionLowerer<'_, '_> {
         let case_index = |index: usize| Expr::Value(rust::RustValue::I64(index as i64));
         let mut dispatch = Vec::new();
         for (index, arm) in arms.iter().enumerate().filter(|(_, arm)| !arm.default) {
-            if let Some(pattern) = switch_arm_pattern(arm)? {
+            if let Some(pattern) = switch_arm_pattern(arm, &self.tables.module.literal_spellings)? {
                 dispatch.push(rust::ExprMatchArm {
                     pattern: super::case_ranges::fold_case_runs(pattern),
                     value: case_index(index),
@@ -383,7 +384,10 @@ impl FunctionLowerer<'_, '_> {
                 body.pop();
             }
             needs_label |= breaks_to(&mut body, label);
-            patterns.push(switch_arm_pattern(arm)?);
+            patterns.push(switch_arm_pattern(
+                arm,
+                &self.tables.module.literal_spellings,
+            )?);
             kept.push(body);
             through.push(falls);
         }
@@ -701,17 +705,13 @@ pub(super) fn folded_case(
     end: Option<&ir::Value>,
     folded: &ir::Number,
 ) -> Option<bool> {
-    let value = match folded {
-        ir::Number::Integer(number) => CaseNumber::Unsigned(number.to_string().parse().ok()?),
-        ir::Number::SignedInteger(number) => CaseNumber::Signed(number.to_string().parse().ok()?),
-        _ => return None,
-    };
+    let value = case_integer(folded)?;
     let start = case_number(start).ok()?;
     let end = match end {
         Some(end) => case_number(end).ok()?,
         None => start,
     };
-    Some(start.at_most(value) && value.at_most(end))
+    Some(start.compare(value).is_le() && value.compare(end).is_le())
 }
 
 #[derive(Default)]
@@ -769,11 +769,14 @@ fn is_empty(statement: &ir::Statement) -> bool {
     }
 }
 
-fn switch_arm_pattern(arm: &SwitchArm) -> Result<Option<rust::Pattern>> {
+fn switch_arm_pattern(
+    arm: &SwitchArm,
+    spellings: &ir::LiteralSpellings,
+) -> Result<Option<rust::Pattern>> {
     let mut patterns = Vec::new();
     for value in &arm.values {
-        let pattern =
-            case_pattern(*value).map_err(|error| error.at(Site::of(&value.start.node)))?;
+        let pattern = case_pattern(*value, spellings)
+            .map_err(|error| error.at(Site::of(&value.start.node)))?;
         patterns.extend(pattern);
     }
     Ok(match patterns.len() {
@@ -783,76 +786,45 @@ fn switch_arm_pattern(arm: &SwitchArm) -> Result<Option<rust::Pattern>> {
     })
 }
 
-#[derive(Clone, Copy)]
-enum CaseNumber {
-    Signed(i128),
-    Unsigned(u128),
-}
-
-impl CaseNumber {
-    fn signed(self) -> Option<i128> {
-        match self {
-            CaseNumber::Signed(number) => Some(number),
-            CaseNumber::Unsigned(number) => i128::try_from(number).ok(),
-        }
-    }
-
-    fn unsigned(self) -> Option<u128> {
-        match self {
-            CaseNumber::Signed(number) => u128::try_from(number).ok(),
-            CaseNumber::Unsigned(number) => Some(number),
-        }
-    }
-
-    fn at_most(self, other: Self) -> bool {
-        match (self.signed(), other.signed()) {
-            (Some(left), Some(right)) => left <= right,
-            (Some(_), None) => true,
-            (None, Some(_)) => false,
-            (None, None) => self.unsigned() <= other.unsigned(),
-        }
+fn case_integer(number: &ir::Number) -> Option<rust::PatternInt> {
+    match number {
+        Number::Integer(number) => u128::try_from(number).ok().map(rust::PatternInt::unsigned),
+        Number::SignedInteger(number) => i128::try_from(number).ok().map(rust::PatternInt::signed),
+        _ => None,
     }
 }
 
-fn case_number(value: &ir::Value) -> Result<CaseNumber> {
+fn case_number(value: &ir::Value) -> Result<rust::PatternInt> {
     match &value.node.value {
-        ValueKind::Constant(Number::Integer(number)) => number
-            .to_string()
-            .parse()
-            .map(CaseNumber::Unsigned)
-            .map_err(|_| unsupported_switch("case value")),
-        ValueKind::Constant(Number::SignedInteger(number)) => number
-            .to_string()
-            .parse()
-            .map(CaseNumber::Signed)
-            .map_err(|_| unsupported_switch("case value")),
-        ValueKind::Constant(_) => Err(unsupported_switch("case value")),
+        ValueKind::Constant(number) => {
+            case_integer(number).ok_or_else(|| unsupported_switch("case value"))
+        }
         _ => Err(Invariant::NonConstantCase.into()),
     }
 }
 
-fn case_pattern(value: CaseValue) -> Result<Option<rust::Pattern>> {
-    let start = case_number(value.start)?;
+fn case_pattern(
+    value: CaseValue,
+    spellings: &ir::LiteralSpellings,
+) -> Result<Option<rust::Pattern>> {
+    let spelled = |value: &ir::Value| -> Result<rust::PatternInt> {
+        Ok(rust::PatternInt {
+            radix: literal_radix(spellings, value),
+            ..case_number(value)?
+        })
+    };
+    let start = spelled(value.start)?;
     let Some(end) = value.end else {
-        return Ok(Some(match start {
-            CaseNumber::Signed(number) => {
-                i64::try_from(number).map_or(rust::Pattern::I128(number), rust::Pattern::I64)
-            }
-            CaseNumber::Unsigned(number) => {
-                i64::try_from(number).map_or(rust::Pattern::U128(number), rust::Pattern::I64)
-            }
+        return Ok(Some(match (start.radix, start.to_i64()) {
+            (None, Some(number)) => rust::Pattern::I64(number),
+            _ => rust::Pattern::Int(start),
         }));
     };
-    let end = case_number(end)?;
-    if let (Some(start), Some(end)) = (start.signed(), end.signed()) {
-        return Ok((start <= end).then_some(rust::Pattern::InclusiveRange { start, end }));
-    }
-    match (start.unsigned(), end.unsigned()) {
-        (Some(start), Some(end)) => {
-            Ok((start <= end).then_some(rust::Pattern::InclusiveRangeU128 { start, end }))
-        }
-        _ => Err(unsupported_switch("case range")),
-    }
+    let end = spelled(end)?;
+    Ok(start
+        .compare(end)
+        .is_le()
+        .then_some(rust::Pattern::InclusiveRange { start, end }))
 }
 
 fn falls_through(arm: &SwitchArm) -> bool {

@@ -85,7 +85,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn has_slash(s: *mut u8) -> i32 {
-// CHECK-NEXT:     !FIND!(s, 47i32).is_null() as i32
+// CHECK-NEXT:     !FIND!(s, b'/' as i32).is_null() as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

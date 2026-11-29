@@ -866,7 +866,7 @@ int main(void) {
 // CHECK-NEXT:         [7u32, 0xfffffffdu32, 1000000u32, 0x80000001u32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let d: core::simd::Simd<i64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0x123456789abcdefi64, -1147797409030816545i64],
+// CHECK-NEXT:         [0x123456789abcdefi64, -0xfedcba987654321i64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "reduce {} {} {} {} {} {} {}",
@@ -1164,22 +1164,22 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let floats: core::simd::Simd<f32, 16> = unsafe {
 // CHECK-NEXT:         _mm512_setr_ps(
-// CHECK-NEXT:             100000000.0f32,
+// CHECK-NEXT:             1e8f32,
 // CHECK-NEXT:             1i32 as f32,
-// CHECK-NEXT:             -100000000.0f32,
+// CHECK-NEXT:             -1e8f32,
 // CHECK-NEXT:             1i32 as f32,
 // CHECK-NEXT:             0.1f32,
 // CHECK-NEXT:             0.2f32,
 // CHECK-NEXT:             0.3f32,
 // CHECK-NEXT:             0.4f32,
 // CHECK-NEXT:             3i32 as f32,
-// CHECK-NEXT:             50000000.0f32,
+// CHECK-NEXT:             5e7f32,
 // CHECK-NEXT:             7i32 as f32,
-// CHECK-NEXT:             -50000000.0f32,
-// CHECK-NEXT:             0.001f32,
-// CHECK-NEXT:             0.002f32,
-// CHECK-NEXT:             0.004f32,
-// CHECK-NEXT:             0.008f32,
+// CHECK-NEXT:             -5e7f32,
+// CHECK-NEXT:             1e-3f32,
+// CHECK-NEXT:             2e-3f32,
+// CHECK-NEXT:             4e-3f32,
+// CHECK-NEXT:             8e-3f32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let fused: core::simd::Simd<f32, 16> = unsafe {

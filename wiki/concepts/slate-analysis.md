@@ -226,16 +226,20 @@ spell and nothing else:
   conversions of a macro-valued constant, are left alone.
 
 The folded node keeps the conversion's `NodeId`, so a conversion that keeps the
-value moves the operand's `Module::literal_spellings` entry to it. One that
-changes the value (`unsigned char c = 0x1FF`) drops the entry, and a folded
-`neg` has none, so both print in decimal.
+value moves the operand's `Module::literal_spellings` entry to it, and so does a
+folded `neg` (the sign comes from the constant). One that changes the value
+(`unsigned char c = 0x1FF`) drops the entry and prints in decimal.
 
 `FunctionLowerer::spell_literal` picks the Rust form from the entry's kind and
 prints the IR value, never the source text: hex, octal and binary integers keep
-their radix (`RustValue::Radix`), and an ASCII plain or `u8` character constant
-of an 8-bit type is a byte literal (`RustValue::Byte`: `b'a'` for `u8`,
-`b'a' as i8` otherwise). Everything else is decimal. Rules treat `Radix` like
-`U128`; `Byte` is always `u8`, so `literal_casts` keeps the cast around it.
+their radix (`RustValue::Radix`, under a `Neg` when negative), and an ASCII
+plain or `u8` character constant is a byte literal (`RustValue::Byte`: `b'a'`
+for `u8`, `b'a' as i32` otherwise). Constant indices, pointer offsets and case
+labels (`PatternInt`) keep a radix too. Character ones stay decimal, since a
+pattern cannot cast `b'a'` to the promoted type. An `f32` or `f64` literal keeps
+its exponent (`1e10`) if it is finite and parses to the same bits. Everything
+else is decimal. Rules treat `Radix` like `U128`; `Byte` is always `u8`, so
+`literal_casts` keeps the cast around it.
 
 Lowering spells
 `const<T>` as `Cast(literal, T)`; codegen prints a literal cast to a plain

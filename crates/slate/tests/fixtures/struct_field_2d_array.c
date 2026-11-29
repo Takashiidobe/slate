@@ -76,10 +76,10 @@ int main(void) {
 // CHECK-NEXT: fn fill(t: *mut table) {
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(0) = (97 + i)
-// CHECK-NEXT:                 as i8;
-// CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(1) = (48 + i)
-// CHECK-NEXT:                 as i8;
+// CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(0) = ((b'a'
+// CHECK-NEXT:                 as i32) + i) as i8;
+// CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(1) = ((b'0'
+// CHECK-NEXT:                 as i32) + i) as i8;
 // CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(2) = b'\0'
 // CHECK-NEXT:                 as i8;
 // CHECK-NEXT:         }

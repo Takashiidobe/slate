@@ -214,15 +214,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global: f64 = 0.7f32 as f64;
 // CHECK-EMPTY:
-// CHECK-NEXT: static table: __SlateAlign16<[f64; 2]> = __SlateAlign16(
-// CHECK-NEXT:     [0.2f32 as f64, 0.001f32 as f64],
-// CHECK-NEXT: );
+// CHECK-NEXT: static table: __SlateAlign16<[f64; 2]> = __SlateAlign16([0.2f32 as f64, 1e-3f32 as f64]);
 // CHECK-EMPTY:
 // CHECK-NEXT: static folded: f64 = (0.1f32 + 0.2f32) as f64;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let hex: f64 = 0.1f32 as f64;
-// CHECK-NEXT:     let expo: f64 = (0.25f32 * 3.3f32) as f64;
+// CHECK-NEXT:     let expo: f64 = (2.5e-1f32 * 3.3f32) as f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

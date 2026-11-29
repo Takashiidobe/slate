@@ -25,6 +25,14 @@ pub(super) fn int_value(expr: &Expr) -> Option<i128> {
         Expr::Value(RustValue::U128(n) | RustValue::Radix(n, _) | RustValue::TypedUInt(n, _)) => {
             i128::try_from(*n).ok()
         }
+        Expr::Value(RustValue::Byte(byte)) => Some(i128::from(*byte)),
+        Expr::Unary {
+            op: UnaryOp::Neg,
+            expr,
+        } => match **expr {
+            Expr::Value(RustValue::Radix(n, _)) => i128::try_from(n).ok().map(|n| -n),
+            _ => None,
+        },
         Expr::Cast { expr, .. } => int_value(expr),
         _ => None,
     }

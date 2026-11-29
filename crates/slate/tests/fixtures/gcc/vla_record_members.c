@@ -172,7 +172,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *((&raw mut (*(x.as_mut_ptr() as *mut S)).tail as *mut [i8; 0]) as *mut i8)
-// CHECK-NEXT:                 .offset(i as isize) = (97 + i) as i8;
+// CHECK-NEXT:                 .offset(i as isize) = ((b'a' as i32) + i) as i8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u32 = checksum(
@@ -445,7 +445,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             (((&raw mut (*(a.as_mut_ptr() as *mut C)).c as *mut [i8; 0]) as *mut ())
 // CHECK-NEXT:                 as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (122i32 as i32) as u8,
+// CHECK-NEXT:             ((b'z' as i32) as i32) as u8,
 // CHECK-NEXT:             (0u64.wrapping_add([[V_0]].wrapping_mul(1)) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

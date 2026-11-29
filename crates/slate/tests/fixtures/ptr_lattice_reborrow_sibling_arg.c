@@ -66,7 +66,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *const i8 = *p_format;
 // CHECK-NEXT:     *p_format = unsafe { [[V_0]].add(1) };
 // CHECK-NEXT:     c = unsafe { *[[V_0]] };
-// CHECK-NEXT:     if (c as i32) == 40 {
+// CHECK-NEXT:     if (c as i32) == (b'(' as i32) {
 // CHECK-NEXT:         return {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = count(*p_format, b')' as i8);
 // CHECK-NEXT:             group(p_format, b')' as i8, [[T_0]])
