@@ -100,11 +100,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "vadd.f32 {0}, s3, s3",
 // CHECK-NEXT:                 lateout(sreg) [[T_0]],
-// CHECK-NEXT:                 in("s3") core::mem::transmute::<f32, u32>(r#in),
+// CHECK-NEXT:                 in("s3") r#in.to_bits(),
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u32, f32>([[T_0]] as u32) };
+// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -117,11 +117,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "vadd.f64 {0}, {1}, {1}",
 // CHECK-NEXT:                 lateout(dreg_low16) [[T_0]],
-// CHECK-NEXT:                 in(dreg_low16) core::mem::transmute::<f64, u64>(value),
+// CHECK-NEXT:                 in(dreg_low16) value.to_bits(),
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u64, f64>([[T_0]] as u64) };
+// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -187,8 +187,8 @@ int main(void) {
 // CHECK-NEXT:             "mov {0}, {1}\n@ {2}\n@ {3}\n@ {4}\n@ {5}",
 // CHECK-NEXT:             lateout(reg) result,
 // CHECK-NEXT:             in(reg) value as u32,
-// CHECK-NEXT:             in(sreg) core::mem::transmute::<f32, u32>(f),
-// CHECK-NEXT:             in(dreg_low16) core::mem::transmute::<f64, u64>(d),
+// CHECK-NEXT:             in(sreg) f.to_bits(),
+// CHECK-NEXT:             in(dreg_low16) d.to_bits(),
 // CHECK-NEXT:             in(reg) core::ptr::addr_of!(value),
 // CHECK-NEXT:             const 3i32,
 // CHECK-NEXT:             options(pure, readonly, nostack, preserves_flags),

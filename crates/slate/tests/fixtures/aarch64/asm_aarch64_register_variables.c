@@ -100,11 +100,11 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "fadd d3, d3, d3",
-// CHECK-NEXT:                 inlateout("v3") core::mem::transmute::<f64, u64>(d) => [[T_0]],
+// CHECK-NEXT:                 inlateout("v3") d.to_bits() => [[T_0]],
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         d = unsafe { core::mem::transmute::<u64, f64>([[T_0]] as u64) };
+// CHECK-NEXT:         d = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     d
 // CHECK-NEXT: }

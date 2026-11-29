@@ -113,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         padded = unsafe { core::mem::transmute::<u32, padded>([[T_1]] as u32) };
+// CHECK-NEXT:         padded = unsafe { core::mem::transmute::<u32, padded>([[T_1]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_2:__t[0-9]+]]: u16;
@@ -126,8 +126,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         flags = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<u16, flags>(
-// CHECK-NEXT:                 ([[T_2]] as u16) & 65280u16
-// CHECK-NEXT:                     | ((((([[T_2]] as u16) >> 0) as u8) != 0) as u16) << 0,
+// CHECK-NEXT:                 [[T_2]] & 65280u16 | (((([[T_2]] >> 0) as u8) != 0) as u16) << 0,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
@@ -151,7 +150,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         padded = unsafe { core::mem::transmute::<u32, padded>([[T_3]] as u32) };
+// CHECK-NEXT:         padded = unsafe { core::mem::transmute::<u32, padded>([[T_3]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -175,8 +174,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         set = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<u16, flags>(
-// CHECK-NEXT:                 ([[T_4]] as u16) & 65280u16
-// CHECK-NEXT:                     | ((((([[T_4]] as u16) >> 0) as u8) != 0) as u16) << 0,
+// CHECK-NEXT:                 [[T_4]] & 65280u16 | (((([[T_4]] >> 0) as u8) != 0) as u16) << 0,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
@@ -201,7 +199,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         bits = unsafe { core::mem::transmute::<u32, bits>([[T_6]] as u32) };
+// CHECK-NEXT:         bits = unsafe { core::mem::transmute::<u32, bits>([[T_6]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -237,7 +235,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         partial = unsafe { core::mem::transmute::<u32, partial>([[T_7]] as u32) };
+// CHECK-NEXT:         partial = unsafe { core::mem::transmute::<u32, partial>([[T_7]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -259,10 +257,9 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         nested = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<u32, nested>(
-// CHECK-NEXT:                 ([[T_8]] as u32) & 65280u32
-// CHECK-NEXT:                     | ((((([[T_8]] as u32) >> 0) as u8) != 0) as u32) << 0
-// CHECK-NEXT:                     | ((((([[T_8]] as u32) >> 16) as u8) != 0) as u32) << 16
-// CHECK-NEXT:                     | ((((([[T_8]] as u32) >> 24) as u8) != 0) as u32) << 24,
+// CHECK-NEXT:                 [[T_8]] & 65280u32 | (((([[T_8]] >> 0) as u8) != 0) as u32) << 0
+// CHECK-NEXT:                     | (((([[T_8]] >> 16) as u8) != 0) as u32) << 16
+// CHECK-NEXT:                     | (((([[T_8]] >> 24) as u8) != 0) as u32) << 24,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
@@ -294,7 +291,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         copy = unsafe { core::mem::transmute::<u64, wide>([[T_10]] as u64) };
+// CHECK-NEXT:         copy = unsafe { core::mem::transmute::<u64, wide>([[T_10]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c %d\n".as_ptr(), copy.tag as i32, copy.value) };

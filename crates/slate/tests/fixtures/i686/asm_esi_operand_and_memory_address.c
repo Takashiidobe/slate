@@ -64,9 +64,9 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:         diff = ([[T_0]] as u8) != 0;
-// CHECK-NEXT:         s1 = unsafe { core::mem::transmute::<u32, *const ()>([[T_1]] as u32) };
-// CHECK-NEXT:         s2 = unsafe { core::mem::transmute::<u32, *const ()>([[T_2]] as u32) };
-// CHECK-NEXT:         len = unsafe { core::mem::transmute::<u32, u32>([[T_3]] as u32) };
+// CHECK-NEXT:         s1 = unsafe { core::mem::transmute::<u32, *const ()>([[T_1]]) };
+// CHECK-NEXT:         s2 = unsafe { core::mem::transmute::<u32, *const ()>([[T_2]]) };
+// CHECK-NEXT:         len = [[T_3]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     diff as i32
 // CHECK-NEXT: }
@@ -107,7 +107,7 @@ int main(void) {
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     ((fsw as i32) == 0 && (fcw as i32) & 4159 == 63) as i32
+// CHECK-NEXT:     ((fsw as i32) == 0 && (fcw as i32) & 0x103f == 0x3f) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn set_bit(nr: i32, addr: *mut ()) {

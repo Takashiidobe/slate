@@ -292,7 +292,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         minus = unsafe { core::mem::transmute::<u8, u8>([[T_0]] as u8) };
+// CHECK-NEXT:         minus = [[T_0]] as u8;
 // CHECK-NEXT:         nonzero = ([[T_1]] as u8) != 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (minus as i32) * 10 + (nonzero as i32)

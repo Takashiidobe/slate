@@ -38,11 +38,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "vmov.f32 {0}, {1}",
 // CHECK-NEXT:                 lateout(sreg) [[T_0]],
-// CHECK-NEXT:                 in(sreg) core::mem::transmute::<f32, u32>(value),
+// CHECK-NEXT:                 in(sreg) value.to_bits(),
 // CHECK-NEXT:                 options(nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u32, f32>([[T_0]] as u32) };
+// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
@@ -54,11 +54,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "fcpyd {0}, {1}",
 // CHECK-NEXT:                 lateout(dreg_low16) [[T_0]],
-// CHECK-NEXT:                 in(dreg_low16) core::mem::transmute::<f64, u64>(value),
+// CHECK-NEXT:                 in(dreg_low16) value.to_bits(),
 // CHECK-NEXT:                 options(nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u64, f64>([[T_0]] as u64) };
+// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
@@ -70,11 +70,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "fcpyd {0}, {1}",
 // CHECK-NEXT:                 lateout(dreg_low8) [[T_0]],
-// CHECK-NEXT:                 in(dreg_low8) core::mem::transmute::<f64, u64>(value),
+// CHECK-NEXT:                 in(dreg_low8) value.to_bits(),
 // CHECK-NEXT:                 options(nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u64, f64>([[T_0]] as u64) };
+// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}

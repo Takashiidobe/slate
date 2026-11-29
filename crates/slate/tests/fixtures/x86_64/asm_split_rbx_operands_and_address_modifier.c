@@ -72,8 +72,8 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         rbx = unsafe { core::mem::transmute::<u64, u64>([[T_0]] as u64) };
-// CHECK-NEXT:         rcx = unsafe { core::mem::transmute::<u64, u64>([[T_1]] as u64) };
+// CHECK-NEXT:         rbx = [[T_0]];
+// CHECK-NEXT:         rcx = [[T_1]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     *out_rcx = rcx;
 // CHECK-NEXT:     rbx

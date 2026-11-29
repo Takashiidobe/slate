@@ -169,12 +169,7 @@ int main(void) {
 // CHECK-NEXT:                 options(nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::write_volatile(
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(d),
-// CHECK-NEXT:                 core::mem::transmute::<u16, u16>([[T_0]] as u16),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!(d), [[T_0]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (1
 // CHECK-NEXT:         & (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(d)) as i32 }) - 1

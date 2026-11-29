@@ -61,7 +61,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         reserved = unsafe { core::mem::transmute::<u64, i64>([[T_0]] as u64) };
+// CHECK-NEXT:         reserved = [[T_0]] as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     reserved
 // CHECK-NEXT: }
@@ -94,7 +94,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         reserved = unsafe { core::mem::transmute::<u64, i64>([[T_0]] as u64) };
+// CHECK-NEXT:         reserved = [[T_0]] as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     reserved
 // CHECK-NEXT: }
@@ -111,7 +111,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         reserved = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:         reserved = [[T_0]] as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     reserved
 // CHECK-NEXT: }
@@ -128,7 +128,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         frame = unsafe { core::mem::transmute::<u64, i64>([[T_0]] as u64) };
+// CHECK-NEXT:         frame = [[T_0]] as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     frame
 // CHECK-NEXT: }

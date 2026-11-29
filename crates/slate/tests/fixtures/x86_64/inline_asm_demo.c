@@ -52,8 +52,8 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         ebx = unsafe { core::mem::transmute::<u32, u32>([[T_0]] as u32) };
-// CHECK-NEXT:         ecx = unsafe { core::mem::transmute::<u32, u32>([[T_1]] as u32) };
+// CHECK-NEXT:         ebx = [[T_0]];
+// CHECK-NEXT:         ecx = [[T_1]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (ebx != 0 || eax != 0 || ecx != 0) as u32
 // CHECK-NEXT: }

@@ -1574,6 +1574,23 @@ impl FunctionLowerer<'_, '_> {
         }))
     }
 
+    fn asm_rbx_scratch(&self, asm: &ir::InlineAsm) -> Result<Option<rust::Type>> {
+        if self.tables.target.family != TargetFamily::X86_64 {
+            return Ok(None);
+        }
+        let mut widest = None;
+        for operand in &asm.operands {
+            if matches!(&operand.selected, Some(ir::AsmOperandClass::Explicit(register)) if register.canonical == Some("bx"))
+            {
+                widest = widest.max(match self.asm_scratch_type(operand)? {
+                    rust::Type::Prim(prim) => Some(prim),
+                    ty => return Err(unsupported_asm(format!("rbx operand type {}", ty.render()))),
+                });
+            }
+        }
+        Ok(widest.map(rust::Type::Prim))
+    }
+
     fn asm_direct_output(
         &mut self,
         place: &ir::Place,
@@ -1637,15 +1654,15 @@ impl FunctionLowerer<'_, '_> {
             return Ok(output);
         }
         let temp = self.next_temp();
+        let output = Expr::var(temp.as_str().into());
+        let decoded = self.asm_decode(output.clone(), &scratch, &place.ty)?;
         prefix.push(Stmt::Let {
             origin: rust::LocalOrigin::Synthetic,
-            name: temp.clone(),
+            name: temp,
             mutable: false,
             ty: Some(scratch),
             init: None,
         });
-        let output = Expr::var(temp.as_str().into());
-        let decoded = self.asm_decode(output.clone(), &place.ty)?;
         writebacks.push(self.lower_assignment(place, decoded)?);
         Ok(output)
     }
@@ -1653,11 +1670,16 @@ impl FunctionLowerer<'_, '_> {
     fn asm_encode(&mut self, value: Expr, ty: &ir::Type, scratch: &rust::Type) -> Result<Expr> {
         let bits = self.asm_bits_type(ty)?;
         let source = self.lower_type(ty)?;
-        let value = if matches!(source, rust::Type::Prim(_) | rust::Type::Ptr { .. })
-            && !matches!(
-                source,
-                rust::Type::Prim(Prim::F16 | Prim::F32 | Prim::F64 | Prim::F128)
-            ) {
+        let value = if matches!(source, rust::Type::Prim(Prim::F16 | Prim::F32 | Prim::F64)) {
+            Expr::MethodCall {
+                recv: Box::new(value),
+                method: "to_bits".into(),
+                args: Vec::new(),
+                unsafe_: rust::Unsafe(false),
+            }
+        } else if matches!(source, rust::Type::Prim(_) | rust::Type::Ptr { .. })
+            && source != rust::Type::Prim(Prim::F128)
+        {
             Expr::Cast {
                 expr: Box::new(value),
                 ty: bits.clone(),
@@ -1678,10 +1700,24 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
-    fn asm_decode(&mut self, value: Expr, ty: &ir::Type) -> Result<Expr> {
+    fn asm_decode(&mut self, value: Expr, scratch: &rust::Type, ty: &ir::Type) -> Result<Expr> {
         let bits = self.asm_bits_type(ty)?;
         let target = self.lower_type(ty)?;
-        let value = if matches!(bits, rust::Type::Prim(_)) {
+        if let rust::Type::Prim(prim) = target
+            && !matches!(
+                prim.resolved(),
+                Prim::Bool | Prim::F16 | Prim::F32 | Prim::F64 | Prim::F128
+            )
+        {
+            if target == *scratch {
+                return Ok(value);
+            }
+            return Ok(Expr::Cast {
+                expr: Box::new(value),
+                ty: target,
+            });
+        }
+        let value = if matches!(bits, rust::Type::Prim(_)) && bits != *scratch {
             Expr::Cast {
                 expr: Box::new(value),
                 ty: bits.clone(),
@@ -1689,6 +1725,14 @@ impl FunctionLowerer<'_, '_> {
         } else {
             value
         };
+        if let rust::Type::Prim(prim @ (Prim::F16 | Prim::F32 | Prim::F64)) = target {
+            return Ok(Expr::Call {
+                func: Box::new(Expr::var(format!("{}::from_bits", prim.spelling()).into())),
+                args: vec![value],
+                binding: CallBinding::Generated,
+                unsafe_: rust::Unsafe(false),
+            });
+        }
         let mut bools = Vec::new();
         if !matches!(target, rust::Type::Prim(Prim::Bool)) {
             self.asm_bool_offsets(ty, 0, &mut bools);
@@ -1982,7 +2026,7 @@ impl FunctionLowerer<'_, '_> {
                     rhs: Box::new(cast(low_value.clone(), &wide)),
                 };
                 let decoded = if narrow {
-                    self.asm_decode(combined, &place.ty)?
+                    self.asm_decode(combined, &wide, &place.ty)?
                 } else {
                     cast(combined, &self.asm_wide_integer(&place.ty)?)
                 };
@@ -2145,7 +2189,7 @@ impl FunctionLowerer<'_, '_> {
         let mut slots = Vec::new();
         let mut flags_inputs = Vec::new();
         let mut saved_rbx = None;
-        let mut saved_rbx_scratch = None;
+        let rbx_scratch = self.asm_rbx_scratch(asm)?;
         let mut reserved_operands: Vec<(&str, usize, bool, bool)> = Vec::new();
         let mut taken = asm
             .operands
@@ -2623,7 +2667,6 @@ impl FunctionLowerer<'_, '_> {
                         }
                         "bx" => {
                             saved_rbx = Some(operands.len());
-                            saved_rbx_scratch = Some(self.asm_scratch_type(operand)?);
                             rust::AsmReg::Class("reg".into())
                         }
                         _ => {
@@ -2634,9 +2677,14 @@ impl FunctionLowerer<'_, '_> {
                 }
                 selected => return Err(unsupported_asm(format!("operand {index}: {selected:?}"))),
             };
+            let scratch = match &rbx_scratch {
+                Some(scratch) if explicit_class && pinned.is_none() && reserved.is_none() => {
+                    scratch.clone()
+                }
+                _ => self.asm_scratch_type(operand)?,
+            };
             let lowered = match &operand.kind {
                 ir::AsmOperandKind::In(value) => {
-                    let scratch = self.asm_scratch_type(operand)?;
                     let input = self.lower_value(value)?;
                     rust::AsmOperand::In {
                         reg,
@@ -2644,19 +2692,18 @@ impl FunctionLowerer<'_, '_> {
                     }
                 }
                 ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. } => {
-                    let ty = self.asm_scratch_type(operand)?;
                     let direct = if writebacks.is_empty()
                         && reserved.is_none()
                         && (!explicit_class || pinned.is_some())
                     {
-                        self.asm_direct_output(place, &reg, &ty)?
+                        self.asm_direct_output(place, &reg, &scratch)?
                     } else {
                         None
                     };
                     let output = self.asm_output(
                         place,
                         direct,
-                        ty.clone(),
+                        scratch.clone(),
                         &mut direct_outputs,
                         &mut prefix,
                         &mut writebacks,
@@ -2670,11 +2717,11 @@ impl FunctionLowerer<'_, '_> {
                             let input = match input {
                                 Some(input) => {
                                     let value = self.lower_value(&input.value)?;
-                                    self.asm_encode(value, &input.value.ty, &ty)?
+                                    self.asm_encode(value, &input.value.ty, &scratch)?
                                 }
                                 None => {
                                     let value = self.asm_read(statement, place)?;
-                                    self.asm_encode(value, &place.ty, &ty)?
+                                    self.asm_encode(value, &place.ty, &scratch)?
                                 }
                             };
                             rust::AsmOperand::InOut {
@@ -2726,44 +2773,16 @@ impl FunctionLowerer<'_, '_> {
             if merged_rbx {
                 let slot = saved_rbx.ok_or(Invariant::AsmOperandIndex(index))?;
                 let discarded = |output: &Expr| matches!(output, Expr::Var { name, .. } if name.as_str() == "_");
-                let current = self.asm_scratch_type(operand)?;
-                let saved = saved_rbx_scratch
-                    .clone()
-                    .ok_or(Invariant::AsmOperandIndex(index))?;
-                let (input, output, input_ty, output_ty) = match (&operands[slot], lowered) {
+                let (input, output) = match (&operands[slot], lowered) {
                     (
                         rust::AsmOperand::Out { value, .. },
                         rust::AsmOperand::In { value: input, .. },
-                    ) => (input, value.clone(), current, saved),
+                    ) => (input, value.clone()),
                     (
                         rust::AsmOperand::InOut { input, output, .. },
                         rust::AsmOperand::Out { value, .. },
-                    ) if discarded(output) => (input.clone(), value, saved, current),
+                    ) if discarded(output) => (input.clone(), value),
                     _ => return Err(unsupported_asm("second rbx operand")),
-                };
-                let rank = |ty: &rust::Type| match ty {
-                    rust::Type::Prim(Prim::U64) => 2,
-                    rust::Type::Prim(Prim::U32) => 1,
-                    _ => 0,
-                };
-                let input = if rank(&input_ty) < rank(&output_ty) {
-                    Expr::Cast {
-                        expr: Box::new(input),
-                        ty: output_ty,
-                    }
-                } else {
-                    if rank(&input_ty) > rank(&output_ty)
-                        && let Expr::Var { name: temp, .. } = &output
-                    {
-                        for statement in &mut prefix {
-                            if let Stmt::Let { name, ty, .. } = statement
-                                && name.as_str() == temp.as_str()
-                            {
-                                *ty = Some(input_ty.clone());
-                            }
-                        }
-                    }
-                    input
                 };
                 operands[slot] = rust::AsmOperand::InOut {
                     reg: rust::AsmReg::Class("reg".into()),

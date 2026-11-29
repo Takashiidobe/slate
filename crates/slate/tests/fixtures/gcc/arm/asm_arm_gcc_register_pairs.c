@@ -69,11 +69,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<u64, u64>(
-// CHECK-NEXT:                 (([[T_1]] as u64) << 32 | ([[T_0]] as u64)) as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         result = ([[T_1]] as u64) << 32 | ([[T_0]] as u64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -91,11 +87,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         value = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<u64, i64>(
-// CHECK-NEXT:                 (([[T_2]] as u64) << 32 | ([[T_1]] as u64)) as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         value = (([[T_2]] as u64) << 32 | ([[T_1]] as u64)) as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
@@ -107,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:             "mov {0}, #15\n\tmovw r2, #9029\n\tadd {0}, {0}, r2\n\tldr r2, [{3}]\n\tadd {0}, {0}, r2\n\t@ #{4} {4}\n@ {1}\n@ {2}",
 // CHECK-NEXT:             out(reg) result,
 // CHECK-NEXT:             const -16i32,
-// CHECK-NEXT:             const 74565i32,
+// CHECK-NEXT:             const 0x12345i32,
 // CHECK-NEXT:             in(reg) (pointer as *const i32) as *mut i32,
 // CHECK-NEXT:             sym counter,
 // CHECK-NEXT:             out("r2") _,
@@ -121,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:     let value: i32 = 7;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%llx\n".as_ptr(), add64(4294967295u64, 4294967297u64))
+// CHECK-NEXT:         slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffffu64, 0x100000001u64))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

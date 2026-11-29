@@ -100,7 +100,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         function = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<u64, Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
-// CHECK-NEXT:                 [[T_0]] as u64,
+// CHECK-NEXT:                 [[T_0]],
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }

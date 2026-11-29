@@ -30,12 +30,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "addsd {1}, {0}",
-// CHECK-NEXT:                 inlateout(xmm_reg) core::mem::transmute::<f64, u64>(a) => [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) core::mem::transmute::<f64, u64>(b),
+// CHECK-NEXT:                 inlateout(xmm_reg) a.to_bits() => [[T_0]],
+// CHECK-NEXT:                 in(xmm_reg) b.to_bits(),
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u64, f64>([[T_0]] as u64) };
+// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         mid = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:         mid = [[T_0]] as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(

@@ -97,11 +97,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<u64, u64>(
-// CHECK-NEXT:                 (([[T_1]] as u64) << 32 | ([[T_0]] as u64)) as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         result = ([[T_1]] as u64) << 32 | ([[T_0]] as u64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -119,11 +115,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         value = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<u64, i64>(
-// CHECK-NEXT:                 (([[T_2]] as u64) << 32 | ([[T_1]] as u64)) as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         value = (([[T_2]] as u64) << 32 | ([[T_1]] as u64)) as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
@@ -145,11 +137,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<u64, u64>(
-// CHECK-NEXT:                 (([[T_2]] as u64) << 32 | ([[T_1]] as u64)) as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         result = ([[T_2]] as u64) << 32 | ([[T_1]] as u64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -168,11 +156,7 @@ int main(void) {
 // CHECK-NEXT:                 options(nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<u64, u64>(
-// CHECK-NEXT:                 (([[T_1]] as u64) << 32 | ([[T_0]] as u64)) as u64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         result = ([[T_1]] as u64) << 32 | ([[T_0]] as u64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -181,7 +165,7 @@ int main(void) {
 // CHECK-NEXT:     let mut result: f64 = 0 as f64;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0]]: u64;
-// CHECK-NEXT:         let [[T_1]]: u64 = unsafe { core::mem::transmute::<f64, u64>(value) };
+// CHECK-NEXT:         let [[T_1]]: u64 = value.to_bits();
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "vmov {0}, r0, r1",
@@ -191,7 +175,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u64, f64>([[T_0]] as u64) };
+// CHECK-NEXT:         result = f64::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -203,7 +187,7 @@ int main(void) {
 // CHECK-NEXT:             "mov {0}, #15\n\tmovw r1, #9029\n\tadd {0}, {0}, r1\n\tldr r1, [{3}]\n\tadd {0}, {0}, r1\n\t@ {4}\n@ {1}\n@ {2}",
 // CHECK-NEXT:             out(reg) result,
 // CHECK-NEXT:             const -16i32,
-// CHECK-NEXT:             const 74565i32,
+// CHECK-NEXT:             const 0x12345i32,
 // CHECK-NEXT:             in(reg) (pointer as *const i32) as *mut i32,
 // CHECK-NEXT:             sym counter,
 // CHECK-NEXT:             out("r1") _,
@@ -214,11 +198,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut pair: u64 = 1311768467463790320;
+// CHECK-NEXT:     let mut pair: u64 = 0x123456789abcdef0;
 // CHECK-NEXT:     let value: i32 = 7;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%llx\n".as_ptr(), add64(4294967295u64, 4294967297u64))
+// CHECK-NEXT:         slate_support::printf(c"%llx\n".as_ptr(), add64(0xffffffffu64, 0x100000001u64))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -226,7 +210,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld %lld\n".as_ptr(),
 // CHECK-NEXT:             increment(-1i64),
-// CHECK-NEXT:             increment(4294967295i64),
+// CHECK-NEXT:             increment(0xffffffffi64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

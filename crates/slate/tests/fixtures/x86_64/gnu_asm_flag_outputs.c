@@ -85,9 +85,9 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         equal = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
-// CHECK-NEXT:         above = unsafe { core::mem::transmute::<u32, i32>([[T_1]] as u32) };
-// CHECK-NEXT:         less = unsafe { core::mem::transmute::<u32, i32>([[T_2]] as u32) };
+// CHECK-NEXT:         equal = [[T_0]] as i32;
+// CHECK-NEXT:         above = [[T_1]] as i32;
+// CHECK-NEXT:         less = [[T_2]] as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     equal * 100 + above * 10 + less
 // CHECK: {{^}}}
@@ -106,8 +106,8 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         sign = unsafe { core::mem::transmute::<u16, u16>([[T_0]] as u16) };
-// CHECK-NEXT:         nonzero = unsafe { core::mem::transmute::<u64, u64>([[T_1]] as u64) };
+// CHECK-NEXT:         sign = [[T_0]] as u16;
+// CHECK-NEXT:         nonzero = [[T_1]] as u64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (((sign as i32) * 10) as u64).wrapping_add(nonzero) as i32
 // CHECK: {{^}}}
@@ -140,7 +140,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         flag = unsafe { core::mem::transmute::<u8, u8>([[T_0]] as u8) };
+// CHECK-NEXT:         flag = [[T_0]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     flag as i32
 // CHECK: {{^}}}

@@ -30,8 +30,8 @@ int main(void) { return cpuid_leaf7_ebx_nonzero(); }
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         f7b = unsafe { core::mem::transmute::<u32, u32>([[T_0]] as u32) };
-// CHECK-NEXT:         f7c = unsafe { core::mem::transmute::<u32, u32>([[T_1]] as u32) };
+// CHECK-NEXT:         f7b = [[T_0]];
+// CHECK-NEXT:         f7c = [[T_1]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (f7b != 0 || f7a != 0 || f7c != 0) as i32
 // CHECK: {{^}}}

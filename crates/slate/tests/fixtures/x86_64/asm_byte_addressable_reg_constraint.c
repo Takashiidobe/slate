@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         x = unsafe { core::mem::transmute::<u8, u8>([[T_0]] as u8) };
+// CHECK-NEXT:         x = [[T_0]] as u8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     x
 // CHECK: {{^}}}

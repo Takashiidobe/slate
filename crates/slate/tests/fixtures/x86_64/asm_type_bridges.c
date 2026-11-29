@@ -77,9 +77,9 @@ int main(void) {
 // CHECK-NEXT:                 lateout(reg) [[T_1]],
 // CHECK-NEXT:                 options(nostack, att_syntax),
 // CHECK-NEXT:             );
-// CHECK-NEXT:             *alias = core::mem::transmute::<u32, i32>([[T_0]] as u32);
+// CHECK-NEXT:             *alias = [[T_0]] as i32;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         value = unsafe { core::mem::transmute::<u32, i32>([[T_1]] as u32) };
+// CHECK-NEXT:         value = [[T_1]] as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         byte = unsafe { core::mem::transmute::<u8, i8>([[T_0]] as u8) };
+// CHECK-NEXT:         byte = [[T_0]] as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
@@ -156,7 +156,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         word = unsafe { core::mem::transmute::<u32, word>([[T_2]] as u32) };
+// CHECK-NEXT:         word = unsafe { core::mem::transmute::<u32, word>([[T_2]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_3:__t[0-9]+]]: u16;
@@ -167,7 +167,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         half = unsafe { core::mem::transmute::<u16, half>([[T_3]] as u16) };
+// CHECK-NEXT:         half = unsafe { core::mem::transmute::<u16, half>([[T_3]]) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: u64;
@@ -182,7 +182,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         r#fn = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<u64, Option<unsafe extern "C-unwind" fn() -> i32>>(
-// CHECK-NEXT:                 [[T_4]] as u64,
+// CHECK-NEXT:                 [[T_4]],
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
@@ -212,7 +212,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         r#fn = unsafe {
 // CHECK-NEXT:             core::mem::transmute::<u64, Option<unsafe extern "C-unwind" fn() -> i32>>(
-// CHECK-NEXT:                 [[T_5]] as u64,
+// CHECK-NEXT:                 [[T_5]],
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }

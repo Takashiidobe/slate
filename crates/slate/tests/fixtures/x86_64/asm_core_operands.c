@@ -83,7 +83,7 @@ int main(void) {
 // CHECK-NEXT:                 inlateout(reg) *[[V_0]] as u32 => [[T_0]],
 // CHECK-NEXT:                 options(nostack, att_syntax),
 // CHECK-NEXT:             );
-// CHECK-NEXT:             *[[V_0]] = core::mem::transmute::<u32, i32>([[T_0]] as u32);
+// CHECK-NEXT:             *[[V_0]] = [[T_0]] as i32;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
@@ -96,12 +96,7 @@ int main(void) {
 // CHECK-NEXT:                 options(nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::write_volatile(
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(y),
-// CHECK-NEXT:                 core::mem::transmute::<u32, i32>([[T_1]] as u32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!(y), [[T_1]] as i32) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(

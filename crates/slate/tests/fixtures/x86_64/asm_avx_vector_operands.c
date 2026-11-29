@@ -74,11 +74,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "sqrtss {1}, {0}",
 // CHECK-NEXT:                 lateout(xmm_reg) [[T_0]],
-// CHECK-NEXT:                 in(xmm_reg) core::mem::transmute::<f32, u32>(value),
+// CHECK-NEXT:                 in(xmm_reg) value.to_bits(),
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u32, f32>([[T_0]] as u32) };
+// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
@@ -213,7 +213,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         mask = unsafe { core::mem::transmute::<u16, u16>([[T_0]] as u16) };
+// CHECK-NEXT:         mask = [[T_0]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     mask as u32
 // CHECK-NEXT: }

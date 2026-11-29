@@ -169,7 +169,7 @@ int main(void) {
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         zero = unsafe { core::mem::transmute::<u32, i32>([[T_0]] as u32) };
+// CHECK-NEXT:         zero = [[T_0]] as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     early + memory + zero
 // CHECK-NEXT: }

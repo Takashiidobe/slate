@@ -34,11 +34,11 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "fmov {0:s}, {1:s}",
 // CHECK-NEXT:                 lateout(vreg) [[T_0]],
-// CHECK-NEXT:                 in(vreg) core::mem::transmute::<f32, u32>(value),
+// CHECK-NEXT:                 in(vreg) value.to_bits(),
 // CHECK-NEXT:                 options(nostack, preserves_flags),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
-// CHECK-NEXT:         result = unsafe { core::mem::transmute::<u32, f32>([[T_0]] as u32) };
+// CHECK-NEXT:         result = f32::from_bits([[T_0]]);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
