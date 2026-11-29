@@ -217,7 +217,7 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn owned(n: i32) -> i32 {
 // CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as u64) as usize];
 // CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill((97i32 as i32) as i8);
-// CHECK-NEXT:     buf[0] = 120;
+// CHECK-NEXT:     buf[0] = b'x' as i8;
 // CHECK-NEXT:     buf[(n - 1) as usize] = 0;
 // CHECK-NEXT:     let result: i32 = (buf[0] as i32) + (buf[1] as i32) + total(&buf, n);
 // CHECK-NEXT:     result

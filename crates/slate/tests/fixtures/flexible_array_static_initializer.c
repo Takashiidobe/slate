@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT: static mut tail: __SlateStorage_tail = {
 // CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: __SlateStorage_tail = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     [[T_0]].count = 3i32;
-// CHECK-NEXT:     [[T_0]].tag = 120i8;
+// CHECK-NEXT:     [[T_0]].tag = b'x' as i8;
 // CHECK-NEXT:     [[T_0]].name = [
 // CHECK-NEXT:         104i8, 101i8, 108i8, 108i8, 111i8, 32i8, 119i8, 111i8, 114i8, 108i8, 100i8, 0i8,
 // CHECK-NEXT:     ];
@@ -151,7 +151,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *(core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!(tail) as *mut Tail)).name)
 // CHECK-NEXT:                 as *mut i8)
-// CHECK-NEXT:             .add(0) = 72;
+// CHECK-NEXT:             .add(0) = b'H' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

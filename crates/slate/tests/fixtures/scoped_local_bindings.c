@@ -177,7 +177,7 @@ int read_static_total(void) { return total; }
 // CHECK-NEXT:         slate_support::printf(c"%d %ld %ld %d %d\n".as_ptr(), filled, a, b, chosen, sum)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     total__0 + x & 63
+// CHECK-NEXT:     total__0 + x & 0x3f
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn read_static_total() -> i32 {

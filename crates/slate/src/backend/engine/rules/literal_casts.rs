@@ -1,7 +1,7 @@
 use super::walk;
 use crate::backend::engine::NodeRule;
 use crate::backend::engine::arena::{FunctionOptimizer, NodeId, NodeKind, NodeKindTag};
-use crate::backend::rust_ast::{BinOp, Expr, Item, Prim, RustValue, Type, UnaryOp};
+use crate::backend::rust_ast::{BinOp, Expr, IntRadix, Item, Prim, RustValue, Type, UnaryOp};
 
 const KINDS: &[NodeKindTag] = &[
     NodeKindTag::Let,
@@ -42,8 +42,16 @@ fn literal_value(expr: &Expr) -> Option<i128> {
     match expr {
         Expr::Value(RustValue::I64(n)) => Some((*n).into()),
         Expr::Value(RustValue::I128(n)) => Some(*n),
-        Expr::Value(RustValue::U128(n)) => i128::try_from(*n).ok(),
+        Expr::Value(RustValue::U128(n) | RustValue::Radix(n, _)) => i128::try_from(*n).ok(),
         Expr::Value(RustValue::Usize(n)) => i128::try_from(*n).ok(),
+        _ => None,
+    }
+}
+
+fn radix(expr: &Expr) -> Option<IntRadix> {
+    match expr {
+        Expr::Cast { expr, .. } => radix(expr),
+        Expr::Value(RustValue::Radix(_, radix)) => Some(*radix),
         _ => None,
     }
 }
@@ -80,7 +88,10 @@ fn is_bare(expr: &Expr) -> bool {
     }
 }
 
-fn literal(value: i128) -> Expr {
+fn literal(value: i128, source: &Expr) -> Expr {
+    if let Some(radix) = radix(source) {
+        return Expr::Value(RustValue::Radix(value.unsigned_abs(), radix));
+    }
     let magnitude = Expr::Value(match i64::try_from(value.unsigned_abs()) {
         Ok(small) => RustValue::I64(small),
         Err(_) => RustValue::U128(value.unsigned_abs()),
@@ -140,7 +151,7 @@ fn self_typed_method(method: &str) -> bool {
 fn rewrite(expr: &mut Expr, typed: bool) -> bool {
     if typed && strippable(expr) {
         if let Some(value) = eval(expr) {
-            *expr = literal(value);
+            *expr = literal(value, expr);
         }
         return true;
     }
@@ -150,7 +161,7 @@ fn rewrite(expr: &mut Expr, typed: bool) -> bool {
         && literal_type(inner).is_some()
         && fits(value, ty)
     {
-        **inner = literal(value);
+        **inner = literal(value, inner);
         return true;
     }
     match expr {
@@ -288,7 +299,7 @@ fn bare_static(expr: &mut Expr, ty: &Type) {
                 && let Some(value) = literal_value(inner)
                 && fits(value, ty)
             {
-                *expr = literal(value);
+                *expr = literal(value, expr);
             }
         }
         _ => {}

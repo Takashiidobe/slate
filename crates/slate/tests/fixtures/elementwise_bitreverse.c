@@ -67,9 +67,9 @@ int main(void) {
 // CHECK-NEXT:     let u: __slate_vector::__SlateVector<u16, 3, __slate_vector::Align8> = __slate_vector::__SlateVector::from_array(
 // CHECK-NEXT:         unsigned_lanes.to_array().map(u16::reverse_bits),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     ((s[0] as i32) != -32768 || (s[1] as i32) != 32767 || (s[2] as i32) != 11336
-// CHECK-NEXT:         || (s[3] as i32) != 16384 || (u[0] as i32) != 63411 || (u[1] as i32) != 1
-// CHECK-NEXT:         || (u[2] as i32) != 32768) as i32
+// CHECK-NEXT:     ((s[0] as i32) != -32768 || (s[1] as i32) != 32767 || (s[2] as i32) != 0x2c48
+// CHECK-NEXT:         || (s[3] as i32) != 0x4000 || (u[0] as i32) != 0xf7b3 || (u[1] as i32) != 0x1
+// CHECK-NEXT:         || (u[2] as i32) != 0x8000) as i32
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn check_bitints(
 // CHECK-NEXT:     narrow_signed: i32,
@@ -93,7 +93,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let wide_u: bitint::BUint<97, 2, 16, bitint::A16> = wide_unsigned.reverse_bits();
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     let wide_s: bitint::BInt<97, 2, 16, bitint::A8> = wide_signed.reverse_bits();
 // ARMV7-UNKNOWN-LINUX-GNUEABIHF-NEXT:     let wide_u: bitint::BUint<97, 2, 16, bitint::A8> = wide_unsigned.reverse_bits();
-// CHECK-NEXT:     ((s as i32) != -65536 || ((u as u32) as i32) != 98304
+// CHECK-NEXT:     ((s as i32) != -65536 || ((u as u32) as i32) != 0x18000
 // CHECK-NEXT:         || wide_s
 // CHECK-NEXT:             .compare(
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:                 <bitint::BInt<97, 2, 16, bitint::A8>>::from_buint(

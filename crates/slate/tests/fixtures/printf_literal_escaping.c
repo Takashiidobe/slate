@@ -16,7 +16,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let d: i32 = 5;
-// CHECK-NEXT:     let h: u32 = 171;
+// CHECK-NEXT:     let h: u32 = 0xab;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

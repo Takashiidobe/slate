@@ -22,7 +22,9 @@ pub(super) fn int_value(expr: &Expr) -> Option<i128> {
         Expr::Value(RustValue::I128(n)) => Some(*n),
         Expr::Value(RustValue::TypedInt(n, _)) => Some(*n),
         Expr::Value(RustValue::Usize(n)) => i128::try_from(*n).ok(),
-        Expr::Value(RustValue::U128(n) | RustValue::TypedUInt(n, _)) => i128::try_from(*n).ok(),
+        Expr::Value(RustValue::U128(n) | RustValue::Radix(n, _) | RustValue::TypedUInt(n, _)) => {
+            i128::try_from(*n).ok()
+        }
         Expr::Cast { expr, .. } => int_value(expr),
         _ => None,
     }

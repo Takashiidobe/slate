@@ -35,7 +35,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut p: Packed = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     p.a = 1;
-// CHECK-NEXT:     p.b = 287454020;
+// CHECK-NEXT:     p.b = 0x11223344;
 // CHECK-NEXT:     p.c = 2;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

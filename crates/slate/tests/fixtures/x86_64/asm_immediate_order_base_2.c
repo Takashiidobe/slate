@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", nr_cpus_bits(), popcount_operand(7u32), order_base_2!(5u32));
+// CHECK-NEXT:     println!("{} {} {}", nr_cpus_bits(), popcount_operand(0x7u32), order_base_2!(5u32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

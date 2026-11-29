@@ -517,12 +517,12 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<holder>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     holder.tag = 104;
+// CHECK-NEXT:     holder.tag = b'h' as i8;
 // CHECK-NEXT:     holder.header.payload_len = 300;
 // CHECK-NEXT:     holder.header.payload_type = (holder.header.payload_len / 7) as u8;
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         holder.events[i as usize].events = (i + 1) as u32;
-// CHECK-NEXT:         holder.events[i as usize].data.u64 = 1234605616436508552u64
+// CHECK-NEXT:         holder.events[i as usize].data.u64 = 0x1122334455667788u64
 // CHECK-NEXT:             .wrapping_add(i as u64);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     holder.events[1].data.fd = -5;
@@ -544,12 +544,12 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut two: pack_two = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: pack_two = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].tag = 116i8;
-// CHECK-NEXT:         [[T_0]].value = 3735928559u32;
-// CHECK-NEXT:         [[T_0]].wide = 72623859790382856u64;
+// CHECK-NEXT:         [[T_0]].tag = b't' as i8;
+// CHECK-NEXT:         [[T_0]].value = 0xdeadbeefu32;
+// CHECK-NEXT:         [[T_0]].wide = 0x102030405060708u64;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     two.value ^= 65535;
+// CHECK-NEXT:     two.value ^= 0xffff;
 // CHECK-NEXT:     two.wide <<= 4i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

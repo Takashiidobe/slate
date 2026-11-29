@@ -135,7 +135,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), read_bits(61680u32, 12u32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), read_bits(0xf0f0u32, 12u32)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), drop_and_read(9i32)) };
@@ -147,7 +147,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn drop_and_read(mut limit: i32) -> u32 {
-// CHECK-NEXT:     let mut hold: u32 = 43981;
+// CHECK-NEXT:     let mut hold: u32 = 0xabcd;
 // CHECK-NEXT:     let mut bits: u32 = 16;
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let n: i32 = 5;

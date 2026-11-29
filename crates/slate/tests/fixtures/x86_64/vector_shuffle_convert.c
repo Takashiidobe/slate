@@ -400,14 +400,14 @@ int main(void) {
 // CHECK-NEXT: unsafe fn intrinsics() {
 // CHECK-NEXT:     let bytes: core::simd::Simd<i64, 4> = unsafe {
 // CHECK-NEXT:         _mm256_setr_epi64x(
-// CHECK-NEXT:             72623859790382856i64, -1230066625199609624i64, 2387509390608836392i64,
+// CHECK-NEXT:             0x102030405060708i64, -1230066625199609624i64, 0x2122232425262728i64,
 // CHECK-NEXT:             -3544952156018063160i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let low: core::simd::Simd<i64, 2> = unsafe { _mm256_castsi256_si128(bytes) };
 // CHECK-NEXT:     let words: core::simd::Simd<i64, 4> = unsafe { _mm256_cvtepi8_epi16(low) };
 // CHECK-NEXT:     let masked: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_andnot_si256(bytes, _mm256_set1_epi64x(71777214294589695i64))
+// CHECK-NEXT:         _mm256_andnot_si256(bytes, _mm256_set1_epi64x(0xff00ff00ff00ffi64))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let floats: core::simd::Simd<f32, 8> = unsafe {
 // CHECK-NEXT:         _mm256_setr_ps(
@@ -472,7 +472,7 @@ int main(void) {
 // CHECK-NEXT:     PRINT__3!(c"concat".as_ptr() as *mut i8, concat(a, b), 8i32);
 // CHECK-NEXT:     PRINT!(c"reverse".as_ptr() as *mut i8, reverse(b), 4i32);
 // CHECK-NEXT:     let bits: core::simd::Simd<u64, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0u64, 1u64, 9223372036854775808u64, 18446744069414584320u64],
+// CHECK-NEXT:         [0u64, 1u64, 0x8000000000000000u64, 0xffffffff00000000u64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     PRINT!(c"not".as_ptr() as *mut i8, !bits, 4i32);
 // CHECK-NEXT:     PRINT!(c"neg".as_ptr() as *mut i8, -a, 4i32);

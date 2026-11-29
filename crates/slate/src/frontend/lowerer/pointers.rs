@@ -157,7 +157,9 @@ impl FunctionLowerer<'_, '_> {
         let isize_max = u64::MAX >> (65 - u64::from(self.tables.target.pointer_width));
         let literal = match &lowered {
             Expr::Cast { expr, .. } => match **expr {
-                Expr::Value(rust::RustValue::U128(number)) => u64::try_from(number).ok(),
+                Expr::Value(rust::RustValue::U128(number) | rust::RustValue::Radix(number, _)) => {
+                    u64::try_from(number).ok()
+                }
                 Expr::Value(rust::RustValue::I128(number)) => u64::try_from(number).ok(),
                 Expr::Value(rust::RustValue::I64(number)) => u64::try_from(number).ok(),
                 Expr::Value(rust::RustValue::Usize(number)) => u64::try_from(number).ok(),

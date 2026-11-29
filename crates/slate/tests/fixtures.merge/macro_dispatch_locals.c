@@ -73,16 +73,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run(65535u32, 16u32, 3i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run(0xffffu32, 16u32, 3i32)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         flags = 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run(65520u32, 12u32, 2i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run(0xfff0u32, 12u32, 2i32)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run(11259375u32, 31u32, 5i32)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), run(0xabcdefu32, 31u32, 5i32)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

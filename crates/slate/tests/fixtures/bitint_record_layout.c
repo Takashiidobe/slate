@@ -97,9 +97,9 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_0]]: BitIntOrArray = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].bytes = {
 // CHECK-NEXT:             let mut [[T_1]]: [i8; 20] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]][0] = 97i8;
-// CHECK-NEXT:             [[T_1]][1] = 98i8;
-// CHECK-NEXT:             [[T_1]][2] = 99i8;
+// CHECK-NEXT:             [[T_1]][0] = b'a' as i8;
+// CHECK-NEXT:             [[T_1]][1] = b'b' as i8;
+// CHECK-NEXT:             [[T_1]][2] = b'c' as i8;
 // CHECK-NEXT:             [[T_1]]
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_0]]

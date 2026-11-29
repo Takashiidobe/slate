@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             dlopen(
 // CHECK-NEXT:                 (($path) as *const u8) as *const core::ffi::c_char,
-// CHECK-NEXT:                 (2i32 | 0i32) as i32,
+// CHECK-NEXT:                 (0x2i32 | 0i32) as i32,
 // CHECK-NEXT:             ) as *mut ()
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };

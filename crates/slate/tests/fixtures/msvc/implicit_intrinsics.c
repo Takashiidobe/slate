@@ -86,8 +86,8 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut high: u64 = 0;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let low: u64 = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             4294967296u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             4294967296u64 as u64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0x100000000u64 as u64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0x100000000u64 as u64,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(high) as *mut u64,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u64
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };

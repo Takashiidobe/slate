@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn scribble() {
 // CHECK-NEXT:     let mut junk: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8; 256]);
-// CHECK-NEXT:     junk.0[0usize..256usize].fill((165i32 as i32) as u8);
+// CHECK-NEXT:     junk.0[0usize..256usize].fill((0xa5i32 as i32) as u8);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn inspect() {

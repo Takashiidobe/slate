@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let x: u64 = 19070976;
+// CHECK-NEXT:     let x: u64 = 0x1230000;
 // CHECK-NEXT:     let n: u64 = lowest_bit(x);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu\n".as_ptr(), n) };

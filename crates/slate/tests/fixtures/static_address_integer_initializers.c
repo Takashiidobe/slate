@@ -291,7 +291,7 @@ int main(void) {
 // CHECK-NEXT:     let mut [[T_0]]: core::mem::MaybeUninit<__SlateImage_nested> = core::mem::MaybeUninit::zeroed();
 // CHECK-NEXT:     let [[T_1]] = [[T_0]].as_mut_ptr();
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (*[[T_1]]).label = 110i8;
+// CHECK-NEXT:         (*[[T_1]]).label = b'n' as i8;
 // CHECK-NEXT:         (*[[T_1]]).inner.tag = 4i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {

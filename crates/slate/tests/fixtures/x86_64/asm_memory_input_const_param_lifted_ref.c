@@ -50,7 +50,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut desc: desc_ptr = desc_ptr {
 // CHECK-NEXT:         size: 15,
-// CHECK-NEXT:         address: 4660,
+// CHECK-NEXT:         address: 0x1234,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     load(core::ptr::addr_of_mut!(desc) as *const desc_ptr);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

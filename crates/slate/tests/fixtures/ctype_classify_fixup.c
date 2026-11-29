@@ -84,11 +84,11 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let alpha: i8 = 65;
-// CHECK-NEXT:     let digit: i8 = 53;
-// CHECK-NEXT:     let space: i8 = 32;
-// CHECK-NEXT:     let vtab: i8 = 11;
-// CHECK-NEXT:     let punct: i8 = 33;
+// CHECK-NEXT:     let alpha: i8 = b'A' as i8;
+// CHECK-NEXT:     let digit: i8 = b'5' as i8;
+// CHECK-NEXT:     let space: i8 = b' ' as i8;
+// CHECK-NEXT:     let vtab: i8 = b'\x0b' as i8;
+// CHECK-NEXT:     let punct: i8 = b'!' as i8;
 // CHECK-NEXT:     if (unsafe { slate_support::isalpha(alpha as i32) }) != 0 {
 // CHECK-NEXT:         println!("alpha-yes");
 // CHECK-NEXT:     } else {

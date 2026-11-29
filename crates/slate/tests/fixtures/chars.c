@@ -30,7 +30,7 @@ int main(void) {
 // CHECK-NEXT:     let x: i8 = 10;
 // CHECK-NEXT:     let y: u8 = 200;
 // CHECK-NEXT:     let z: i8 = -5;
-// CHECK-NEXT:     let letter: i8 = 65;
+// CHECK-NEXT:     let letter: i8 = b'A' as i8;
 // CHECK-NEXT:     println!("{}", add_char(x, z) as i32);
 // CHECK-NEXT:     println!("{}", y as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%c\n".as_ptr(), letter as i32) };

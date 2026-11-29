@@ -222,6 +222,8 @@ fn is_literal(expr: &Expr) -> bool {
                     | RustValue::Usize(_)
                     | RustValue::I128(_)
                     | RustValue::U128(_)
+                    | RustValue::Radix(..)
+                    | RustValue::Byte(_)
                     | RustValue::TypedInt(..)
                     | RustValue::TypedUInt(..)
                     | RustValue::Float(_)
@@ -244,12 +246,15 @@ fn const_type(literal: &Expr, expected: Option<&Type>) -> Option<Type> {
             Some(Type::Prim(*prim))
         }
         Expr::Value(RustValue::Usize(_)) => Some(Type::Prim(Prim::Usize)),
+        Expr::Value(RustValue::Byte(_)) => Some(Type::Prim(Prim::U8)),
         Expr::Value(RustValue::Bool(_)) => Some(Type::Prim(Prim::Bool)),
         Expr::CStr(_) => Some(Type::Ref {
             mutable: false,
             inner: Box::new(Type::Custom("core::ffi::CStr".into())),
         }),
-        Expr::Value(RustValue::I64(_) | RustValue::I128(_) | RustValue::U128(_)) => expected
+        Expr::Value(
+            RustValue::I64(_) | RustValue::I128(_) | RustValue::U128(_) | RustValue::Radix(..),
+        ) => expected
             .filter(|ty| matches!(ty, Type::Prim(prim) if is_integer(*prim)))
             .cloned(),
         Expr::Value(RustValue::Float(_)) | Expr::HexFloat(_) => expected

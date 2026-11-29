@@ -289,7 +289,7 @@ int main(void) {
 // CHECK-NEXT:                 if false {
 // CHECK-NEXT:                     break;
 // CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     let mut a: i8 = 97;
+// CHECK-NEXT:                     let mut a: i8 = b'a' as i8;
 // CHECK-NEXT:                     let __slate_cleanup_ptr_3 = core::ptr::addr_of_mut!(a) as *mut _;
 // CHECK-NEXT:                     let __slate_cleanup_3 = ::slate_support::Guard(
 // CHECK-NEXT:                         &mut || note(__slate_cleanup_ptr_3 as *mut _),
@@ -305,7 +305,7 @@ int main(void) {
 // CHECK-NEXT:                             if false {
 // CHECK-NEXT:                                 break;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let mut b: i8 = 98;
+// CHECK-NEXT:                                 let mut b: i8 = b'b' as i8;
 // CHECK-NEXT:                                 let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(b)
 // CHECK-NEXT:                                     as *mut _;
 // CHECK-NEXT:                                 let __slate_cleanup_6 = ::slate_support::Guard(
@@ -328,7 +328,7 @@ int main(void) {
 // CHECK-NEXT:                     let [[V_1:__v[0-9]+]]: i32 = unsafe { order_len };
 // CHECK-NEXT:                     unsafe {
 // CHECK-NEXT:                         order_len = [[V_1]] + 1;
-// CHECK-NEXT:                         order.0[[[V_1]] as usize] = 45;
+// CHECK-NEXT:                         order.0[[[V_1]] as usize] = b'-' as i8;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 break;
@@ -339,7 +339,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = unsafe { order_len };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         order_len = [[V_2]] + 1;
-// CHECK-NEXT:         order.0[[[V_2]] as usize] = 33;
+// CHECK-NEXT:         order.0[[[V_2]] as usize] = b'!' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     -2
 // CHECK-NEXT: }
@@ -356,7 +356,7 @@ int main(void) {
 // CHECK-NEXT:             if false {
 // CHECK-NEXT:                 break;
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 let mut c: i8 = 99;
+// CHECK-NEXT:                 let mut c: i8 = b'c' as i8;
 // CHECK-NEXT:                 let __slate_cleanup_ptr_2 = core::ptr::addr_of_mut!(c) as *mut _;
 // CHECK-NEXT:                 let __slate_cleanup_2 = ::slate_support::Guard(
 // CHECK-NEXT:                     &mut || note(__slate_cleanup_ptr_2 as *mut _),

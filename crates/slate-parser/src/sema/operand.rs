@@ -4,8 +4,11 @@ use super::numeric::{Context, ResolveError, conversion};
 use super::types::TypeResolver;
 use super::validate::MicrosoftLiteralType;
 use crate::ast::{Expr, ExprKind, FixedPointKind, FixedPointRank, IntegerRank};
-use crate::const_expr::{BinaryOp, FloatLiteral, FloatSuffix};
-use crate::ir::{ConversionKind, ConversionReason, ConversionSema, NumericType, Type, ValueKind};
+use crate::const_expr::{BinaryOp, CharLiteral, FloatLiteral, FloatSuffix};
+use crate::ir::{
+    ConversionKind, ConversionReason, ConversionSema, LiteralSpelling, Number, NumericType, Type,
+    ValueKind,
+};
 use crate::ir::{Place, Value};
 use crate::standard_features::StandardFeatures;
 use crate::target_info::TargetInfo;
@@ -137,10 +140,31 @@ impl TypeResolver {
             return self.literal(context, &decimal);
         }
         let c = self.literal_type(&context.target, context.features, e)?;
-        Ok(Operand {
-            value: context.resolve_literal(e)?,
-            c,
-        })
+        let value = context.resolve_literal(e)?;
+        let spelling = match &e.value {
+            ExprKind::IntegerLiteral(literal) => LiteralSpelling::integer(literal),
+            ExprKind::FloatLiteral(literal) => Some(LiteralSpelling::float(literal)),
+            _ => None,
+        };
+        if let Some(spelling) = spelling
+            && matches!(value.node.value, ValueKind::Constant(_))
+        {
+            self.literal_spellings.insert(value.node.id, spelling);
+        }
+        Ok(Operand { value, c })
+    }
+
+    pub(super) fn character_operand(
+        &mut self,
+        e: &Expr,
+        literal: &CharLiteral,
+        c: QualType,
+        number: Number,
+    ) -> Operand {
+        let operand = self.operand(e, c, ValueKind::Constant(number));
+        self.literal_spellings
+            .insert(operand.value.node.id, LiteralSpelling::character(literal));
+        operand
     }
 
     pub(super) fn real_floating_component(

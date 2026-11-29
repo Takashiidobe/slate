@@ -70,7 +70,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn struct_values() -> i32 {
 // CHECK-NEXT:     let mut m: Mixed = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     m.tag = 65;
+// CHECK-NEXT:     m.tag = b'A' as i8;
 // CHECK-NEXT:     m.code = 200;
 // CHECK-NEXT:     m.ratio = 1.5f32;
 // CHECK-NEXT:     m.total = 2.25f64;
@@ -105,7 +105,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", struct_values());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), union_double(4.5f64)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", union_char(90i8));
+// CHECK-NEXT:     println!("{}", union_char(b'Z' as i8));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -47,8 +47,14 @@ fn suffixed_literal(expr: &Expr, ty: &Type) -> Option<String> {
         Expr::Cast { expr, ty: inner } if inner == ty => return suffixed_literal(expr, ty),
         Expr::Value(RustValue::I64(value)) => i128::from(*value),
         Expr::Value(RustValue::I128(value)) => *value,
-        Expr::Value(RustValue::U128(value)) => i128::try_from(*value).ok()?,
+        Expr::Value(RustValue::U128(value) | RustValue::Radix(value, _)) => {
+            i128::try_from(*value).ok()?
+        }
         _ => return None,
+    };
+    let text = match expr {
+        Expr::Value(RustValue::Radix(value, radix)) => radix.spell(*value),
+        _ => value.to_string(),
     };
     let (low, high) = if signed {
         (-(1i128 << (bits - 1)), (1i128 << (bits - 1)) - 1)
@@ -57,7 +63,7 @@ fn suffixed_literal(expr: &Expr, ty: &Type) -> Option<String> {
     };
     (low..=high)
         .contains(&value)
-        .then(|| format!("{value}{}", prim.spelling()))
+        .then(|| format!("{text}{}", prim.spelling()))
 }
 
 fn starts_with_brace_expr(expr: &Expr) -> bool {
@@ -2001,6 +2007,10 @@ impl Codegen {
             RustValue::Usize(n) => format!("{n}usize"),
             RustValue::I128(n) => n.to_string(),
             RustValue::U128(n) => n.to_string(),
+            RustValue::Radix(n, radix) => radix.spell(*n),
+            RustValue::Byte(b'"') => "b'\"'".into(),
+            RustValue::Byte(0) => "b'\\0'".into(),
+            RustValue::Byte(byte) => format!("b'{}'", byte.escape_ascii()),
             RustValue::TypedInt(n, Prim::Named(named)) => format!("({n} as {})", named.name),
             RustValue::TypedUInt(n, Prim::Named(named)) => format!("({n} as {})", named.name),
             RustValue::TypedInt(n, ty) => format!("{n}{}", ty.spelling()),

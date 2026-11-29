@@ -39,6 +39,7 @@ impl PassContext<'_> {
         for id in nodes {
             self.module.c_types.nodes.remove(&id);
             self.module.metadata.remove(&id);
+            self.module.literal_spellings.remove(&id);
         }
     }
 }

@@ -232,7 +232,7 @@ int main(void) {
 // CHECK-NEXT:         second.value
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {} {}", flag, picked, narrow as i32, widened);
-// CHECK-NEXT:     a + b + c & 127
+// CHECK-NEXT:     a + b + c & 0x7f
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

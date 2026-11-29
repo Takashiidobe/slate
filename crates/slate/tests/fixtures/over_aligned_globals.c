@@ -156,8 +156,8 @@ int main(void) {
 // CHECK-NEXT:         *[[V_0]] *= 4.0f64;
 // CHECK-NEXT:         origin.0.y = 80;
 // CHECK-NEXT:         (*origin_ptr).x += 1;
-// CHECK-NEXT:         page.0[3] = 112;
-// CHECK-NEXT:         small.0 = 115;
+// CHECK-NEXT:         page.0[3] = b'p' as i8;
+// CHECK-NEXT:         small.0 = b's' as i8;
 // CHECK-NEXT:         *counter_ptr *= 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     bump();

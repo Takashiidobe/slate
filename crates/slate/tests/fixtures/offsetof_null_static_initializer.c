@@ -160,7 +160,7 @@ int main(void) {
 // CHECK-NEXT:             state.warn_all as i32,
 // CHECK-NEXT:             state.warn_error as i32,
 // CHECK-NEXT:             state.nested.flags[2] as u32,
-// CHECK-NEXT:             (state.tail & 255) as i32,
+// CHECK-NEXT:             (state.tail & 0xff) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

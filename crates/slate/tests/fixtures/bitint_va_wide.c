@@ -162,7 +162,7 @@ int main(void) {
 // CHECK-NEXT:             + ((v
 // CHECK-NEXT:                 .bitand_bits(
 // CHECK-NEXT:                     <bitint::BUint<300, 5, 40, bitint::A8>>::from_bint(
-// CHECK-NEXT:                         <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(65535 as i128),
+// CHECK-NEXT:                         <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(0xffff as i128),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .to_u128() as u64) as i64);
@@ -206,7 +206,7 @@ int main(void) {
 // CHECK-NEXT:                     .bitor_bits(
 // CHECK-NEXT:                         <bitint::BUint<300, 5, 40, bitint::A8>>::from_bint(
 // CHECK-NEXT:                             <bitint::BInt<300, 5, 40, bitint::A8>>::from_i128(
-// CHECK-NEXT:                                 4660 as i128,
+// CHECK-NEXT:                                 0x1234 as i128,
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),

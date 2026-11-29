@@ -54,9 +54,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mix(mut state: u64) -> u64 {
 // CHECK-NEXT:     state ^= state >> 33i32;
-// CHECK-NEXT:     state = state.wrapping_mul(18397679294719823053);
+// CHECK-NEXT:     state = state.wrapping_mul(0xff51afd7ed558ccd);
 // CHECK-NEXT:     state ^= state >> 33i32;
-// CHECK-NEXT:     state = state.wrapping_mul(14181476777654086739);
+// CHECK-NEXT:     state = state.wrapping_mul(0xc4ceb9fe1a85ec53);
 // CHECK-NEXT:     state ^ state >> 33i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -86,7 +86,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %llu\n".as_ptr(),
-// CHECK-NEXT:             scale(2147483649u32, 6u32),
+// CHECK-NEXT:             scale(0x80000001u32, 6u32),
 // CHECK-NEXT:             mix(42u64) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -190,7 +190,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"wrapped %u\n".as_ptr(), unsigned_out) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     (top.wrapping_add(zero) as i32) & 63
+// CHECK-NEXT:     (top.wrapping_add(zero) as i32) & 0x3f
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

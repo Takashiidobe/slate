@@ -67,7 +67,7 @@ int main(void) {
 // CHECK-NEXT:     let [[T_1:__t[0-9]+]] = [[T_0]].as_mut_ptr();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*[[T_1]]).func = core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(u64, u64) -> u64>>(
-// CHECK-NEXT:             60319u64.wrapping_add(16045481047390945280u64) as *mut (),
+// CHECK-NEXT:             0xeb9fu64.wrapping_add(0xdead000000000000u64) as *mut (),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         (*[[T_1]]).gpl_only = 1i32;
 // CHECK-NEXT:         (*[[T_1]]).name = c"tail".as_ptr();
@@ -99,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:     let [[T_1]] = [[T_0]].as_mut_ptr();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *[[T_1]] = core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(u64, u64) -> u64>>(
-// CHECK-NEXT:             60319u64.wrapping_add(16045481047390945280u64) as *mut (),
+// CHECK-NEXT:             0xeb9fu64.wrapping_add(0xdead000000000000u64) as *mut (),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[T_0]]
@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(u64, u64) -> u64>, *mut ()>(
 // CHECK-NEXT:                 (*p).func,
 // CHECK-NEXT:             )
-// CHECK-NEXT:         }) == (60319u64.wrapping_add(16045481047390945280u64) as *mut ()) {
+// CHECK-NEXT:         }) == (0xeb9fu64.wrapping_add(0xdead000000000000u64) as *mut ()) {
 // CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 slate_support::printf(
@@ -145,7 +145,7 @@ int main(void) {
 // CHECK-NEXT:                 *(core::ptr::addr_of_mut!(poisoned_hook)
 // CHECK-NEXT:                     as *mut __SlateImage_poisoned_hook),
 // CHECK-NEXT:             )
-// CHECK-NEXT:         }) == (60319u64.wrapping_add(16045481047390945280u64) as *mut ())) as i32
+// CHECK-NEXT:         }) == (0xeb9fu64.wrapping_add(0xdead000000000000u64) as *mut ())) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *(core::ptr::addr_of_mut!(poisoned_hook) as *mut __SlateImage_poisoned_hook) = Some(

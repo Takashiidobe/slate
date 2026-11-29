@@ -39,7 +39,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let u: u32 = 305419896;
+// CHECK-NEXT:     let u: u32 = 0x12345678;
 // CHECK-NEXT:     let z: u32 = 0;
 // CHECK-NEXT:     let s: i32 = -12345;
 // CHECK-NEXT:     let sh: u32 = 5;

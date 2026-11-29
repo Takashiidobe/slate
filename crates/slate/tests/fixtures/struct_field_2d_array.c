@@ -80,7 +80,8 @@ int main(void) {
 // CHECK-NEXT:                 as i8;
 // CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(1) = (48 + i)
 // CHECK-NEXT:                 as i8;
-// CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(2) = 0;
+// CHECK-NEXT:             *(*(*t).rows.as_mut_ptr().offset(i as isize)).as_mut_ptr().add(2) = b'\0'
+// CHECK-NEXT:                 as i8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -88,7 +89,7 @@ int main(void) {
 // CHECK-NEXT: fn fill_via_ptr(t: *mut table, i: i32) {
 // CHECK-NEXT:     let row: *mut [i8; 3] = unsafe { (*t).rows.as_mut_ptr() };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *(*row.offset(i as isize).add(0)).as_mut_ptr().add(0) = 88;
+// CHECK-NEXT:         *(*row.offset(i as isize).add(0)).as_mut_ptr().add(0) = b'X' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

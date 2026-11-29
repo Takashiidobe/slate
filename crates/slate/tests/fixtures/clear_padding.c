@@ -116,7 +116,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             ((core::ptr::addr_of_mut!(h) as *mut ()) as *mut core::ffi::c_void)
 // CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (171i32 as i32) as u8,
+// CHECK-NEXT:             (0xabi32 as i32) as u8,
 // CHECK-NEXT:             ((core::mem::size_of::<holes>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             ((core::ptr::addr_of_mut!(n) as *mut ()) as *mut core::ffi::c_void)
 // CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (205i32 as i32) as u8,
+// CHECK-NEXT:             (0xcdi32 as i32) as u8,
 // CHECK-NEXT:             ((core::mem::size_of::<nested>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -162,7 +162,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             ((core::ptr::addr_of_mut!(b) as *mut ()) as *mut core::ffi::c_void)
 // CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (255i32 as i32) as u8,
+// CHECK-NEXT:             (0xffi32 as i32) as u8,
 // CHECK-NEXT:             ((core::mem::size_of::<bits>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

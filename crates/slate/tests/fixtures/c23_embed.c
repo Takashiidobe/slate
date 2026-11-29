@@ -35,12 +35,12 @@ int main(void) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let framed_ok: bool = (core::mem::size_of::<[u8; 8]>() as u64) == 8
-// CHECK-NEXT:         && (framed[0] as i32) == 170 && (framed[1] as i32) == 187
+// CHECK-NEXT:         && (framed[0] as i32) == 0xaa && (framed[1] as i32) == 0xbb
 // CHECK-NEXT:         && (framed[2] as i32) == 67 && (framed[3] as i32) == 50
 // CHECK-NEXT:         && (framed[4] as i32) == 51 && (framed[5] as i32) == 10
-// CHECK-NEXT:         && (framed[6] as i32) == 204 && (framed[7] as i32) == 221;
+// CHECK-NEXT:         && (framed[6] as i32) == 0xcc && (framed[7] as i32) == 0xdd;
 // CHECK-NEXT:     let empty_ok: bool = (core::mem::size_of::<[u8; 1]>() as u64) == 1
-// CHECK-NEXT:         && (empty[0] as i32) == 238;
+// CHECK-NEXT:         && (empty[0] as i32) == 0xee;
 // CHECK-NEXT:     !((core::mem::size_of::<[u8; 4]>() as u64) == 4 && (data[0] as i32) == 67
 // CHECK-NEXT:         && (data[1] as i32) == 50 && (data[2] as i32) == 51 && (data[3] as i32) == 10
 // CHECK-NEXT:         && framed_ok && empty_ok) as i32

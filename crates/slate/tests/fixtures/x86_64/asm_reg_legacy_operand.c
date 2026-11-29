@@ -57,7 +57,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u\n".as_ptr(),
 // CHECK-NEXT:             legacy_add(40u32, 2u32),
-// CHECK-NEXT:             legacy_low_byte(4660u32) as i32,
+// CHECK-NEXT:             legacy_low_byte(0x1234u32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

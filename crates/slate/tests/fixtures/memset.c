@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT:     let mut zero_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     zero_buf[0usize..8usize].fill((0i32 as i32) as u8);
 // CHECK-NEXT:     let mut value_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
-// CHECK-NEXT:     value_buf[0usize..8usize].fill((65i32 as i32) as u8);
+// CHECK-NEXT:     value_buf[0usize..8usize].fill((0x41i32 as i32) as u8);
 // CHECK-NEXT:     let mut partial_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     partial_buf[0usize..4usize].fill((9i32 as i32) as u8);
 // CHECK-NEXT:     let mut dynamic_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];

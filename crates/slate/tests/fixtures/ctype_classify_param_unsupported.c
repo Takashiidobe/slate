@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     if classify(65i8) != 0 {
+// CHECK-NEXT:     if classify(b'A' as i8) != 0 {
 // CHECK-NEXT:         println!("yes");
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         println!("no");

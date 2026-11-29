@@ -418,7 +418,7 @@ int main(void) {
 // CHECK-NEXT:     let __new: *mut i8 = (__slate_alloca::alloca(__len.wrapping_add(1) as usize, 16usize)
 // CHECK-NEXT:         as *mut ()) as *mut i8;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *__new.add(__len as usize) = 0;
+// CHECK-NEXT:         *__new.add(__len as usize) = b'\0' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_1]] = ({
 // CHECK-NEXT:         unsafe {

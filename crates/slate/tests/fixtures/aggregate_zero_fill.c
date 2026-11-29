@@ -130,7 +130,7 @@ int main(void) {
 // CHECK-NEXT:             };
 // CHECK-NEXT:             [[T_5]][3] = {
 // CHECK-NEXT:                 let mut [[T_7:__t[0-9]+]]: Cell = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_7]].tag = 122i8;
+// CHECK-NEXT:                 [[T_7]].tag = b'z' as i8;
 // CHECK-NEXT:                 [[T_7]]
 // CHECK-NEXT:             };
 // CHECK-NEXT:             [[T_5]]

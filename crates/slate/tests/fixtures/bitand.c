@@ -21,9 +21,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", iand(12i32, 10i32));
 // CHECK-NEXT:     println!("{}", iand(-1i32, 6i32));
-// CHECK-NEXT:     let u: u32 = 240;
+// CHECK-NEXT:     let u: u32 = 0xf0;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u & 60) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u & 0x3c) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

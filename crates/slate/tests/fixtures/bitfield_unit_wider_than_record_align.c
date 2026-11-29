@@ -99,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]].c = 0i8;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     s.__slate_bits_0.__set_len(2147483647u32);
+// CHECK-NEXT:     s.__slate_bits_0.__set_len(0x7fffffffu32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_wide(1u8);
 // CHECK-NEXT:     s.__slate_bits_0.__set_hash(12345u32);
 // CHECK-NEXT:     s.__slate_bits_0.__set_type(3u8);
@@ -109,7 +109,7 @@ int main(void) {
 // CHECK-NEXT:     p.__slate_bits_0.__set_a(-7i32);
 // CHECK-NEXT:     p.__slate_bits_0.__set_b(-123456i32);
 // CHECK-NEXT:     p.__slate_bits_0.__set_f(true);
-// CHECK-NEXT:     p.c = 120;
+// CHECK-NEXT:     p.c = b'x' as i8;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

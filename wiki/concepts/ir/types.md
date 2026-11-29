@@ -5,6 +5,7 @@
 - [Scalar formats](#scalar-formats)
   - [Integer type limits](#integer-type-limits)
   - [Integer literals](#integer-literals)
+  - [Literal spellings](#literal-spellings)
   - [`_BitInt`](#_bitint)
 - [Tags](#tags)
 - [Enums](#enums)
@@ -119,6 +120,21 @@ The shown type is concrete and target-resolved; the C type is metadata
   bits otherwise, and ignores the suffix width in `#if`; `i128` is clang-only,
   on 64-bit Windows targets. gcc and clang without Microsoft extensions lex
   these as invalid floating literals.
+
+### Literal spellings
+
+`Module::literal_spellings` maps a constant's `NodeId` to its
+`LiteralSpelling`: the source token (`text`) and its parsed `LiteralKind`
+(integer radix and suffix, character encoding, or float radix and suffix).
+It is source context, never semantics: the value is the constant's `Number`.
+
+- Covers function bodies and constant initializers. A literal that comes from a
+  macro has the spelling in the macro body or argument.
+- An unsuffixed decimal integer has no entry, since its value gives the
+  spelling. Imaginary literals have none, because they are not one constant.
+- A `case` label, enumerator, or array size is folded to a number and has none.
+- `--show-literals` prints an entry as `[literal="0x10"]`; default dumps do not.
+- Fixture: `literal_spellings.c`.
 
 ### `_BitInt`
 

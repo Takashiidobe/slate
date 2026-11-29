@@ -175,7 +175,7 @@ int main(void) {
 // CHECK-NEXT:         *grid_row.add(2) = 60;
 // CHECK-NEXT:         *pair_right = 90;
 // CHECK-NEXT:         (*pair_ptr).left = 80;
-// CHECK-NEXT:         *name_ptr.add(0) = 83;
+// CHECK-NEXT:         *name_ptr.add(0) = b'S' as i8;
 // CHECK-NEXT:         *(*counter_ptr_ptr) += 100;
 // CHECK-NEXT:         *slots.0[1] = 22;
 // CHECK-NEXT:         *slots.0[2] += 1;

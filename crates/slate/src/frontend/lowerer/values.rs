@@ -3,6 +3,7 @@ use rustc_apfloat::{
     Float,
     ieee::{Half, Quad},
 };
+use slate_parser::const_expr::{Encoding, Radix};
 use slate_parser::target_info::TargetFamily;
 
 pub(super) fn is_small_bit_precise(ty: &ir::Type) -> bool {
@@ -755,7 +756,7 @@ impl FunctionLowerer<'_, '_> {
                 if let Expr::Cast { ty, .. } = &mut literal {
                     *ty = self.lower_value_type(value)?;
                 }
-                literal
+                self.spell_literal(value, literal)
             }
             ValueKind::LayoutQuery { query, amount } => {
                 self.lower_layout_query(value, query, *amount)?
@@ -3171,6 +3172,43 @@ impl FunctionLowerer<'_, '_> {
                 }),
             }
         })
+    }
+
+    fn spell_literal(&self, value: &ir::Value, literal: Expr) -> Expr {
+        let Expr::Cast { expr, ty } = &literal else {
+            return literal;
+        };
+        let Expr::Value(rust::RustValue::U128(number)) = **expr else {
+            return literal;
+        };
+        let Some(spelling) = self.tables.module.literal_spellings.get(&value.node.id) else {
+            return literal;
+        };
+        let spelled = match spelling.kind {
+            ir::LiteralKind::Integer { radix, .. } => match radix {
+                Radix::Hex => rust::RustValue::Radix(number, rust::IntRadix::Hex),
+                Radix::Octal => rust::RustValue::Radix(number, rust::IntRadix::Octal),
+                Radix::Binary => rust::RustValue::Radix(number, rust::IntRadix::Binary),
+                Radix::Decimal => return literal,
+            },
+            ir::LiteralKind::Character(Encoding::Plain | Encoding::Utf8)
+                if value.ty.integer_bits().is_some_and(|(width, _)| width == 8) =>
+            {
+                match u8::try_from(number) {
+                    Ok(byte) if byte.is_ascii() => rust::RustValue::Byte(byte),
+                    _ => return literal,
+                }
+            }
+            ir::LiteralKind::Character(_) | ir::LiteralKind::Float { .. } => return literal,
+        };
+        let expr = Expr::Value(spelled);
+        if matches!(spelled, rust::RustValue::Byte(_)) && *ty == rust::Type::Prim(Prim::U8) {
+            return expr;
+        }
+        Expr::Cast {
+            expr: Box::new(expr),
+            ty: ty.clone(),
+        }
     }
 
     pub(super) fn lower_number(&mut self, number: &Number, ty: &ir::Type) -> Result<Expr> {

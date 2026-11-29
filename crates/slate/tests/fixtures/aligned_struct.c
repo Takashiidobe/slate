@@ -111,7 +111,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut s: Aligned = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     s.a = 5;
-// CHECK-NEXT:     s.b = 4660;
+// CHECK-NEXT:     s.b = 0x1234;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

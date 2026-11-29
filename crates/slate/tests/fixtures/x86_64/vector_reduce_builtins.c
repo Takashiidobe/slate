@@ -864,10 +864,10 @@ int main(void) {
 // CHECK-NEXT:         [7i32, -3i32, 1000000i32, -2147483647i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let u: core::simd::Simd<u32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [7u32, 4294967293u32, 1000000u32, 2147483649u32],
+// CHECK-NEXT:         [7u32, 0xfffffffdu32, 1000000u32, 0x80000001u32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let d: core::simd::Simd<i64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [81985529216486895i64, -1147797409030816545i64],
+// CHECK-NEXT:         [0x123456789abcdefi64, -1147797409030816545i64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "reduce {} {} {} {} {} {} {}",
@@ -1098,7 +1098,7 @@ int main(void) {
 // CHECK-NEXT: unsafe fn avx512() {
 // CHECK-NEXT:     let words: core::simd::Simd<i64, 8> = unsafe {
 // CHECK-NEXT:         _mm512_setr_epi64(
-// CHECK-NEXT:             1i64, 3i64, 7i64, -1i64, 21845i64, 0i64, 255i64, -9223372036854775808i64,
+// CHECK-NEXT:             1i64, 3i64, 7i64, -1i64, 0x5555i64, 0i64, 255i64, -9223372036854775808i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -1109,8 +1109,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let ints: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(252645135i32) };
-// CHECK-NEXT:     let ones: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(858993459i32) };
+// CHECK-NEXT:     let ints: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(0xf0f0f0fi32) };
+// CHECK-NEXT:     let ones: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(0x33333333i32) };
 // CHECK-NEXT:     let zero: core::simd::Simd<i64, 8> = unsafe { _mm512_setzero_si512() };
 // CHECK-NEXT:     let tern: core::simd::Simd<i64, 8> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 16>, core::simd::Simd<i64, 8>>(

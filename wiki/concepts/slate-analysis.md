@@ -169,7 +169,19 @@ spell and nothing else:
 - Values inside a kept expansion or a `Module::macro_values` region, and
   conversions of a macro-valued constant, are left alone.
 
-The folded node keeps the conversion's `NodeId`. Lowering spells
+The folded node keeps the conversion's `NodeId`, so a conversion that keeps the
+value moves the operand's `Module::literal_spellings` entry to it. One that
+changes the value (`unsigned char c = 0x1FF`) drops the entry, and a folded
+`neg` has none, so both print in decimal.
+
+`FunctionLowerer::spell_literal` picks the Rust form from the entry's kind and
+prints the IR value, never the source text: hex, octal and binary integers keep
+their radix (`RustValue::Radix`), and an ASCII plain or `u8` character constant
+of an 8-bit type is a byte literal (`RustValue::Byte`: `b'a'` for `u8`,
+`b'a' as i8` otherwise). Everything else is decimal. Rules treat `Radix` like
+`U128`; `Byte` is always `u8`, so `literal_casts` keeps the cast around it.
+
+Lowering spells
 `const<T>` as `Cast(literal, T)`; codegen prints a literal cast to a plain
 integer type it fits as a suffixed literal (`97i8`), `literal_casts` drops the
 suffix where the context types it (`let c: i8 = 97`), and

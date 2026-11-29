@@ -197,7 +197,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *((buf.as_mut_ptr() as *mut [i8; 0]) as *mut i8)
-// CHECK-NEXT:             .offset((bufflen - 1) as isize) = 0;
+// CHECK-NEXT:             .offset((bufflen - 1) as isize) = b'\0' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (strlen(

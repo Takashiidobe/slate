@@ -38,9 +38,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let one: u32 = 1065353216;
+// CHECK-NEXT:     let one: u32 = 0x3f800000;
 // CHECK-NEXT:     let half: f32 = -0.5f32;
-// CHECK-NEXT:     let two: i64 = 4611686018427387904;
+// CHECK-NEXT:     let two: i64 = 0x4000000000000000;
 // CHECK-NEXT:     let tiny: f64 = 5e-324f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -64,8 +64,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%08x %d\n".as_ptr(),
-// CHECK-NEXT:             f32_bits(f32_from(2143289345u32)),
-// CHECK-NEXT:             (f32_from(2139095040u32) > 1e38f32) as i32,
+// CHECK-NEXT:             f32_bits(f32_from(0x7fc00001u32)),
+// CHECK-NEXT:             (f32_from(0x7f800000u32) > 1e38f32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

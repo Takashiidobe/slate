@@ -34,7 +34,7 @@ translation to Rust, not optimization.
 | Page                                         | Covers                                                                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | [pipeline](ir/pipeline.md)                   | placement in sema, failure kinds, node ids and metadata, dump commands, required constant folding, scopes, reachability pruning           |
-| [types](ir/types.md)                         | shown vs C types, scalar formats, integer literals, `_BitInt`, tags, enums, record layout (pack, `ms_struct`, Microsoft), `typeof`/`auto` |
+| [types](ir/types.md)                         | shown vs C types, scalar formats, integer literals, literal spellings, `_BitInt`, tags, enums, record layout (pack, `ms_struct`, Microsoft), `typeof`/`auto` |
 | [type families](ir/type-families.md)         | complex, imaginary, vector, fixed-point                                                                                                   |
 | [operations](ir/operations.md)               | arithmetic and comparison policies, floating settings and pragmas, conversions, `?:`                                                      |
 | [places and pointers](ir/places-pointers.md) | places, members, bit-fields, pointer arithmetic and conversions, `nullptr_t`, MS mixed-size pointers, qualified access                    |

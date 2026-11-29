@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:     let __a: *const in6_addr = unsafe { core::ptr::addr_of!((*address).sin6_addr) };
 // CHECK-NEXT:     [[V_1]] = (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(0) }) == 0
 // CHECK-NEXT:         && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(1) }) == 0
-// CHECK-NEXT:         && unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(2) == htonl(65535u32) };
+// CHECK-NEXT:         && unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(2) == htonl(0xffffu32) };
 // CHECK-NEXT:     if [[V_1]] {
 // CHECK-NEXT:         return 4;
 // CHECK-NEXT:     }

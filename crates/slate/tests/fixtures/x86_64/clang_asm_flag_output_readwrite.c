@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         equal_rw(3i32, 3i32),
 // CHECK-NEXT:         equal_rw(3i32, 4i32),
-// CHECK-NEXT:         carry_rw(4294967295u32, 1u32) as i32
+// CHECK-NEXT:         carry_rw(0xffffffffu32, 1u32) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

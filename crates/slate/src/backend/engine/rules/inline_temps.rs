@@ -978,6 +978,7 @@ fn expr_is_type_anchored(expr: &Expr) -> bool {
             RustValue::I64(_)
                 | RustValue::I128(_)
                 | RustValue::U128(_)
+                | RustValue::Radix(..)
                 | RustValue::Float(_)
                 | RustValue::NullPtr
                 | RustValue::None

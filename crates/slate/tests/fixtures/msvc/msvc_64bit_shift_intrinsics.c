@@ -47,29 +47,29 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn check(count: i32, left: u64, signed_right: i64, unsigned_right: u64) -> i32 {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check(count: i32, left: u64, signed_right: i64, unsigned_right: u64) -> i32 {
-// X86_64-PC-WINDOWS-MSVC-NEXT:     (9223372036854775809u64 << (count & 63) != left
+// X86_64-PC-WINDOWS-MSVC-NEXT:     (0x8000000000000001u64 << (count & 63) != left
 // X86_64-PC-WINDOWS-MSVC-NEXT:         || -16i64 >> (count & 63) != signed_right
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || 9223372036854775808u64 >> (count & 63) != unsigned_right) as i32
-// I686-PC-WINDOWS-MSVC-NEXT:     (9223372036854775809u64 << (count & 31) != left
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || 0x8000000000000000u64 >> (count & 63) != unsigned_right) as i32
+// I686-PC-WINDOWS-MSVC-NEXT:     (0x8000000000000001u64 << (count & 31) != left
 // I686-PC-WINDOWS-MSVC-NEXT:         || -16i64 >> (count & 31) != signed_right
-// I686-PC-WINDOWS-MSVC-NEXT:         || 9223372036854775808u64 >> (count & 31) != unsigned_right) as i32
+// I686-PC-WINDOWS-MSVC-NEXT:         || 0x8000000000000000u64 >> (count & 31) != unsigned_right) as i32
 // X86_64-PC-WINDOWS-MSVC-NEXT: }
 // I686-PC-WINDOWS-MSVC-NEXT: }
 // X86_64-PC-WINDOWS-MSVC-EMPTY:
 // I686-PC-WINDOWS-MSVC-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if check(64i32, 9223372036854775809u64, -16i64, 9223372036854775808u64) != 0
-// I686-PC-WINDOWS-MSVC-NEXT:     if check(64i32, 9223372036854775809u64, -16i64, 9223372036854775808u64) != 0
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || check(65i32, 2u64, -8i64, 4611686018427387904u64) != 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:         || check(65i32, 2u64, -8i64, 4611686018427387904u64) != 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if check(64i32, 0x8000000000000001u64, -16i64, 0x8000000000000000u64) != 0
+// I686-PC-WINDOWS-MSVC-NEXT:     if check(64i32, 0x8000000000000001u64, -16i64, 0x8000000000000000u64) != 0
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || check(65i32, 2u64, -8i64, 0x4000000000000000u64) != 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:         || check(65i32, 2u64, -8i64, 0x4000000000000000u64) != 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // I686-PC-WINDOWS-MSVC-NEXT:     }
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if check(32i32, 4294967296u64, -1i64, 2147483648u64) != 0
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || check(-1i32, 9223372036854775808u64, -1i64, 1u64) != 0 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if check(32i32, 9223372036854775809u64, -16i64, 9223372036854775808u64) != 0
-// I686-PC-WINDOWS-MSVC-NEXT:         || check(-1i32, 2147483648u64, -1i64, 4294967296u64) != 0 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if check(32i32, 0x100000000u64, -1i64, 0x80000000u64) != 0
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || check(-1i32, 0x8000000000000000u64, -1i64, 1u64) != 0 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if check(32i32, 0x8000000000000001u64, -16i64, 0x8000000000000000u64) != 0
+// I686-PC-WINDOWS-MSVC-NEXT:         || check(-1i32, 0x80000000u64, -1i64, 0x100000000u64) != 0 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }

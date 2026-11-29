@@ -254,10 +254,10 @@ int main(void) {
 // CHECK-NEXT:     let mut wide_unsigned: __SlateAlign16<[u64; 4]> = __SlateAlign16([0u64; 4]);
 // CHECK-NEXT:     let mut wide_signed: __SlateAlign16<[u64; 4]> = __SlateAlign16([0u64; 4]);
 // CHECK-NEXT:     let a: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm_set_epi32(2147483647i32, 2309737967u32 as i32, 7i32, 4294967281u32 as i32)
+// CHECK-NEXT:         _mm_set_epi32(0x7fffffffi32, 0x89abcdefu32 as i32, 7i32, 0xfffffff1u32 as i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm_set_epi32(5i32, 3735928559u32 as i32, 305419896i32, 2147483648u32 as i32)
+// CHECK-NEXT:         _mm_set_epi32(5i32, 0xdeadbeefu32 as i32, 0x12345678i32, 0x80000000u32 as i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm_storeu_si128(
@@ -279,25 +279,25 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let x: __SlateAlign16<[i32; 8]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             4294967281u32 as i32,
+// CHECK-NEXT:             0xfffffff1u32 as i32,
 // CHECK-NEXT:             7i32,
-// CHECK-NEXT:             2309737967u32 as i32,
-// CHECK-NEXT:             2147483647i32,
-// CHECK-NEXT:             4294967295u32 as i32,
+// CHECK-NEXT:             0x89abcdefu32 as i32,
+// CHECK-NEXT:             0x7fffffffi32,
+// CHECK-NEXT:             0xffffffffu32 as i32,
 // CHECK-NEXT:             3i32,
-// CHECK-NEXT:             3405691582u32 as i32,
+// CHECK-NEXT:             0xcafebabeu32 as i32,
 // CHECK-NEXT:             1i32,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let y: __SlateAlign16<[i32; 8]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             2147483648u32 as i32,
-// CHECK-NEXT:             305419896i32,
-// CHECK-NEXT:             3735928559u32 as i32,
+// CHECK-NEXT:             0x80000000u32 as i32,
+// CHECK-NEXT:             0x12345678i32,
+// CHECK-NEXT:             0xdeadbeefu32 as i32,
 // CHECK-NEXT:             5i32,
-// CHECK-NEXT:             65536i32,
+// CHECK-NEXT:             0x10000i32,
 // CHECK-NEXT:             9i32,
-// CHECK-NEXT:             195948557i32,
+// CHECK-NEXT:             0xbadf00di32,
 // CHECK-NEXT:             2i32,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );

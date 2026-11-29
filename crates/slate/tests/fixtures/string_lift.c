@@ -19,7 +19,7 @@ int main(void) {
 // CHECK-NEXT:     let mut mutate: [i8; 4] = [97, 98, 99, 0];
 // CHECK-NEXT:     let p: *mut i8 = mutate.as_mut_ptr();
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *p = 90;
+// CHECK-NEXT:         *p = b'Z' as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s\n".as_ptr(), greeting.as_mut_ptr()) };

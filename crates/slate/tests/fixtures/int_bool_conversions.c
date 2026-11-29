@@ -115,7 +115,7 @@ int main(void) {
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         trunc_sc(200i32) as i32,
 // CHECK-NEXT:         trunc_uc(-1i32) as i32,
-// CHECK-NEXT:         trunc_s(305419896i64) as i32
+// CHECK-NEXT:         trunc_s(0x12345678i64) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -130,7 +130,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %u\n".as_ptr(),
-// CHECK-NEXT:             reinterp(4294967295u32),
+// CHECK-NEXT:             reinterp(0xffffffffu32),
 // CHECK-NEXT:             reinterp_u(-2i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

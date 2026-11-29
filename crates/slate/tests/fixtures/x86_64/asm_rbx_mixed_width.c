@@ -58,14 +58,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut low: u32 = 0;
-// CHECK-NEXT:     let a: u64 = narrow_output(4294967301u64, &mut low);
+// CHECK-NEXT:     let a: u64 = narrow_output(0x100000005u64, &mut low);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lx %u %lx\n".as_ptr(),
 // CHECK-NEXT:             a,
 // CHECK-NEXT:             low,
-// CHECK-NEXT:             wide_output(4294967295u32),
+// CHECK-NEXT:             wide_output(0xffffffffu32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -187,7 +187,7 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: tally = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].count = 5 as c_long;
 // CHECK-NEXT:         [[T_0]].bytes = 6 as size_t;
-// CHECK-NEXT:         [[T_0]].tag = 97 as c_char;
+// CHECK-NEXT:         [[T_0]].tag = b'a' as c_char;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let total: c_ulong = add_total(unsafe { shared.total }, 41 as c_ulong);
@@ -253,7 +253,7 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]].delta = -2 as c_long;
 // CHECK-NEXT:     [[T_0]].bytes = 3 as size_t;
 // CHECK-NEXT:     [[T_0]].wide = 4u64;
-// CHECK-NEXT:     [[T_0]].tag = 120 as c_char;
+// CHECK-NEXT:     [[T_0]].tag = b'x' as c_char;
 // CHECK-NEXT:     [[T_0]].name = c"shared".as_ptr();
 // CHECK-NEXT:     [[T_0]].label = [97i8, 98i8, 99i8, 0i8];
 // CHECK-NEXT:     [[T_0]]

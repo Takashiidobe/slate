@@ -826,6 +826,7 @@ metadata = "[" key "=" string "]" ;          (* only with --show-metadata *)
 c_type   = '[c=' string ']' ;                (* always, when spelling differs from canonical *)
 macro_site = "[macro=" c_identifier "#" digits " " ( "body" | "arg" digits ) "]" ;
 macro_cast = '[macro_cast="' integer_type '"]' ;  (* only with --show-macros *)
+literal_spelling = "[literal=" string "]" ;  (* only with --show-literals *)
 
 macro_definition = "macro_definition #" digits " " c_identifier
                    [ "(" [ c_identifier { ", " c_identifier } ] ")" ] [ " [variadic]" ]
@@ -857,6 +858,10 @@ range            = digits "+" digits ;
 - `macro_cast` follows the result of an explicit integer cast whose operand is
   a macro argument, in the metadata position, and names the written type
   (`Module::macro_written_casts`).
+
+- `literal_spelling` follows a `const` written as a literal, in the metadata
+  position, and holds the source token
+  ([literal spellings](ir/types.md#literal-spellings)).
 
 - `c_type` follows a value, record field, parameter, declaration, or `write`, in
   the same position as metadata. A `let` can print two: its initializer's and

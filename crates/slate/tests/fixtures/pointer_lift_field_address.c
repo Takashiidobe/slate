@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn mark(p: &mut i8) {
-// CHECK-NEXT:     *p = 119;
+// CHECK-NEXT:     *p = b'w' as i8;
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn bump_packed(p: *mut i32) {
 // CHECK-NEXT:     unsafe {

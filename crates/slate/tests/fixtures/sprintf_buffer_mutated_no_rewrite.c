@@ -29,7 +29,7 @@ int main(void) {
 // CHECK-NEXT:             4i32,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     buf.0[0] = 88;
+// CHECK-NEXT:     buf.0[0] = b'X' as i8;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(buf.0.as_mut_ptr() as *const i8) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

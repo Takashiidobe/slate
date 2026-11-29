@@ -597,7 +597,7 @@ int main(void) {
 // CHECK-NEXT:             c"i128=%lld u128_hi=%llu u128_lo=%llu\n".as_ptr(),
 // CHECK-NEXT:             i128 as i64,
 // CHECK-NEXT:             (u128 >> 64i32) as u64,
-// CHECK-NEXT:             (u128 & 18446744073709551615) as u64,
+// CHECK-NEXT:             (u128 & 0xffffffffffffffff) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

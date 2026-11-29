@@ -987,7 +987,7 @@ int main(void) {
 // CHECK-NEXT:     c_u5(22u8);
 // CHECK-NEXT:     c_u9(256u16);
 // CHECK-NEXT:     c_u33(8589934591u64);
-// CHECK-NEXT:     c_u64(9223372036854775808u64);
+// CHECK-NEXT:     c_u64(0x8000000000000000u64);
 // CHECK-NEXT:     c_u100(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(0));
 // CHECK-NEXT:     c_u100(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(12345678901234567));
 // CHECK-NEXT:     c_u200(

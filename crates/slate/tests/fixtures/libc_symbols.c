@@ -103,7 +103,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         optind = 7;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut byte: i8 = 120;
+// CHECK-NEXT:     let mut byte: i8 = b'x' as i8;
 // CHECK-NEXT:     let mut descriptors: [i32; 2] = [0i32; 2];
 // CHECK-NEXT:     if (unsafe { pipe(descriptors.as_mut_ptr() as *mut i32) as i32 }) != 0 {
 // CHECK-NEXT:         return 1;

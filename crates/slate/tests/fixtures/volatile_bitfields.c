@@ -80,13 +80,13 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]].a = 1u32;
 // CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_b(3u32);
 // CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_c(-7i32);
-// CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_d(48879u32);
+// CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_d(0xbeefu32);
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut gu: U = {
 // CHECK-NEXT:     let mut [[T_0]]: U = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].word = 305419896u32;
+// CHECK-NEXT:     [[T_0]].word = 0x12345678u32;
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
@@ -110,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut lu: U = {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: U = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].word = 11259375u32;
+// CHECK-NEXT:         [[T_1]].word = 0xabcdefu32;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -176,7 +176,7 @@ int main(void) {
 // CHECK-NEXT:             [[T_5]],
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[T_6:__t[0-9]+]] = next(131071i32) as u32;
+// CHECK-NEXT:     let [[T_6:__t[0-9]+]] = next(0x1ffffi32) as u32;
 // CHECK-NEXT:     let mut [[T_7:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of_mut!(ls.__slate_bits_0))
 // CHECK-NEXT:     };
@@ -184,7 +184,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(core::ptr::addr_of_mut!(ls.__slate_bits_0), [[T_7]])
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[T_8:__t[0-9]+]] = 85u32;
+// CHECK-NEXT:     let [[T_8:__t[0-9]+]] = 0x55u32;
 // CHECK-NEXT:     let mut [[T_9:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of_mut!(lu.__slate_bits_0))
 // CHECK-NEXT:     };
@@ -197,7 +197,7 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::addr_of!(*core::ptr::addr_of!(gu.__slate_bits_0)),
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .__get_low() as i32
-// CHECK-NEXT:     }) | 2048) as u32;
+// CHECK-NEXT:     }) | 0x800) as u32;
 // CHECK-NEXT:     let mut [[T_11:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(*core::ptr::addr_of_mut!(gu.__slate_bits_0)),

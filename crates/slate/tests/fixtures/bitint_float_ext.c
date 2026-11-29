@@ -275,13 +275,13 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut c: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:         9223372036854775807 as i128,
+// CHECK-NEXT:         0x7fffffffffffffff as i128,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     c = c
 // CHECK-NEXT:         .wrapping_mul(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(2 as i128))
 // CHECK-NEXT:         .wrapping_add(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(1 as i128));
 // CHECK-NEXT:     c = c.shl_bits(70 as usize);
-// CHECK-NEXT:     c = c.wrapping_add(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(512 as i128));
+// CHECK-NEXT:     c = c.wrapping_add(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(0x200 as i128));
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __slate_printf__ri32_pi8_f80(c"%La\n".as_ptr(), LongDouble(c.to_f80_bytes()))

@@ -79,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:     attr: {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: attribute = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].name = c"present".as_ptr();
-// CHECK-NEXT:         [[T_0]].mode = 292i32;
+// CHECK-NEXT:         [[T_0]].mode = 0o444i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     },
 // CHECK-NEXT:     show: None,

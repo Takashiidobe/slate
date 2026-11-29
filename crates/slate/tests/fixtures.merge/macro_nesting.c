@@ -286,14 +286,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PUT_SHORT {
 // CHECK-NEXT:     ($w:expr) => {
-// CHECK-NEXT:         PUT_BYTE!(((($w) as i32) & 255) as u8);
+// CHECK-NEXT:         PUT_BYTE!(((($w) as i32) & 0xff) as u8);
 // CHECK-NEXT:         PUT_BYTE!((((($w) as u16) as i32) >> 8i32) as u8);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PUT_SHORT__2 {
 // CHECK-NEXT:     ($w:expr) => {
-// CHECK-NEXT:         PUT_BYTE!((($w) & 255) as u8);
+// CHECK-NEXT:         PUT_BYTE!((($w) & 0xff) as u8);
 // CHECK-NEXT:         PUT_BYTE!((((($w) as u16) as i32) >> 8i32) as u8);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -387,9 +387,9 @@ int main(void) {
 // CHECK-NEXT: static mut used: i32 = unsafe { core::mem::zeroed() };
 // CHECK-EMPTY:
 // CHECK-NEXT: static tree: [code; 3] = [
-// CHECK-NEXT:     code { code: 4660u16, len: 9u16 },
-// CHECK-NEXT:     code { code: 258u16, len: 3u16 },
-// CHECK-NEXT:     code { code: 255u16, len: 12u16 },
+// CHECK-NEXT:     code { code: 0x1234u16, len: 9u16 },
+// CHECK-NEXT:     code { code: 0x102u16, len: 3u16 },
+// CHECK-NEXT:     code { code: 0xffu16, len: 12u16 },
 // CHECK-NEXT: ];
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlignLargeArray<T> {}

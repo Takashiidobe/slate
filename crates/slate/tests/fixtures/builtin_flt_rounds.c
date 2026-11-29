@@ -32,7 +32,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let original: i32 = unsafe { fegetround() };
 // CHECK-NEXT:     let modes: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         [0i32, 3072i32, 2048i32, 1024i32],
+// CHECK-NEXT:         [0i32, 0xc00i32, 0x800i32, 0x400i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     for i in modes.0.iter().copied() {
 // CHECK-NEXT:         if (unsafe { fesetround(i) }) != 0 {

@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn r_uint() {
-// CHECK-NEXT:     let x: u32 = 2160132078;
+// CHECK-NEXT:     let x: u32 = 0x80c0ffee;
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
@@ -119,7 +119,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn r_ull() {
-// CHECK-NEXT:     let x: u64 = 9305357566071262703;
+// CHECK-NEXT:     let x: u64 = 0x8123456789abcdef;
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
@@ -180,7 +180,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn r_u33() {
-// CHECK-NEXT:     let x: u64 = 7532965393;
+// CHECK-NEXT:     let x: u64 = 0x1c0ffee11;
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     '[[SLATE_BREAK_0]]: while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
@@ -203,7 +203,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn r_u64() {
-// CHECK-NEXT:     let x: u64 = 17297757509875842799;
+// CHECK-NEXT:     let x: u64 = 0xf00dfacecafebeef;
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
@@ -250,7 +250,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn r_u128b() {
 // CHECK-NEXT:     let x: bitint::BUint<128, 2, 16, bitint::A8> = <bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(
-// CHECK-NEXT:             3735928559 as u128,
+// CHECK-NEXT:             0xdeadbeef as u128,
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .shl_bits(90 as usize)
 // CHECK-NEXT:         .bitor_bits(<bitint::BUint<128, 2, 16, bitint::A8>>::from_u128(7));

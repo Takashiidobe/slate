@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{} {}", unsafe { counter }, unsafe { hidden.0[2] });
 // CHECK-NEXT:     println!("{} {}", 64i32, 4i32);
 // CHECK-NEXT:     let values: __SlateAlign16<[i32; 6]> = __SlateAlign16(
-// CHECK-NEXT:         [0i32, -1i32, 1i32, 255i32, -256i32, 1073741824i32],
+// CHECK-NEXT:         [0i32, -1i32, 1i32, 255i32, -256i32, 0x40000000i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let wide: __SlateAlign16<[i64; 4]> = __SlateAlign16(
 // CHECK-NEXT:         [0i64, -1i64, (1i64 << 40i32) as i64, -(1i64 << 40i32) as i64],

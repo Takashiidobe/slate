@@ -240,7 +240,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let t: Tiny = Tiny { c: [97, 98, 99] };
+// CHECK-NEXT:     let t: Tiny = Tiny {
+// CHECK-NEXT:         c: [b'a' as i8, b'b' as i8, b'c' as i8],
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let p: Pair = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Pair = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].a = 1i64 << 40i32;

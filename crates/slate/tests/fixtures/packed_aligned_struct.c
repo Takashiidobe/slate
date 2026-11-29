@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut s: PackedAligned = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe { (core::ptr::addr_of_mut!(s.a) as *mut i8).write_unaligned(7i8) };
-// CHECK-NEXT:     unsafe { (core::ptr::addr_of_mut!(s.b) as *mut i32).write_unaligned(4660i32) };
+// CHECK-NEXT:     unsafe { (core::ptr::addr_of_mut!(s.b) as *mut i32).write_unaligned(0x1234i32) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

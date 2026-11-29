@@ -69,7 +69,7 @@ int main(void) {
 // CHECK-NEXT:     let mut self_c: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     self_c.copy_within(0usize..8usize, 0usize);
 // CHECK-NEXT:     let mut dst_d: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
-// CHECK-NEXT:     dst_d[0usize..5usize].fill((65i32 as i32) as u8);
+// CHECK-NEXT:     dst_d[0usize..5usize].fill((0x41i32 as i32) as u8);
 // CHECK-NEXT:     let mut dst_e: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let mut src_e: [u8; 8] = [9, 9, 9, 9, 9, 9, 9, 9];
 // CHECK-NEXT:     dst_e[0usize..4usize].copy_from_slice(&src_e[2usize..6usize]);

@@ -51,7 +51,7 @@ int main(void) {
 // CHECK-NEXT:     let mut prefix: [i8; 3] = [97, 98, 0];
 // CHECK-NEXT:     let mut reject: [i8; 3] = [99, 100, 0];
 // CHECK-NEXT:     let mut utf8: [i8; 4] = [104, -61, -87, 0];
-// CHECK-NEXT:     let second_byte: i32 = 169;
+// CHECK-NEXT:     let second_byte: i32 = 0xa9;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

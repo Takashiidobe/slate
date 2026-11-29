@@ -123,16 +123,16 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     ".section .rdata$clsid,\"dr\",discard,clsid\n.globl clsid\n.p2align 2\nclsid:\n.long {0}\n.short {1}\n.short {2}\n.byte {3}\n.byte {4}\n.byte {5}\n.byte {6}\n.byte {7}\n.byte {8}\n.byte {9}\n.byte {10}\n.text",
 // I686-PC-WINDOWS-MSVC-NEXT:     ".section .rdata$_clsid,\"dr\",discard,_clsid\n.globl _clsid\n.p2align 2\n_clsid:\n.long {0}\n.short {1}\n.short {2}\n.byte {3}\n.byte {4}\n.byte {5}\n.byte {6}\n.byte {7}\n.byte {8}\n.byte {9}\n.byte {10}\n.text",
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     ".section .rdata$clsid,\"dr\",discard,clsid\n.globl clsid\n.p2align 2\nclsid:\n.long {0}\n.short {1}\n.short {2}\n.byte {3}\n.byte {4}\n.byte {5}\n.byte {6}\n.byte {7}\n.byte {8}\n.byte {9}\n.byte {10}\n.text",
-// CHECK-NEXT:     const 1010256448u32,
+// CHECK-NEXT:     const 0x3c374a40u32,
 // CHECK-NEXT:     const 47844u16,
-// CHECK-NEXT:     const 4559u16,
+// CHECK-NEXT:     const 0x11cfu16,
 // CHECK-NEXT:     const 191u8,
-// CHECK-NEXT:     const 125u8,
-// CHECK-NEXT:     const 0u8,
+// CHECK-NEXT:     const 0x7du8,
+// CHECK-NEXT:     const 0x0u8,
 // CHECK-NEXT:     const 170u8,
-// CHECK-NEXT:     const 0u8,
-// CHECK-NEXT:     const 105u8,
-// CHECK-NEXT:     const 70u8,
+// CHECK-NEXT:     const 0x0u8,
+// CHECK-NEXT:     const 0x69u8,
+// CHECK-NEXT:     const 0x46u8,
 // CHECK-NEXT:     const 238u8,
 // CHECK-NEXT: );
 // CHECK-EMPTY:
@@ -147,7 +147,7 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     ".section .data$mixed,\"dw\",discard,mixed\n.globl mixed\n.p2align 3\nmixed:\n.byte {0}\n.zero 7\n.quad {1}\n.short {2}\n.short {3}\n.zero 4\n.text",
 // I686-PC-WINDOWS-MSVC-NEXT:     ".section .data$_mixed,\"dw\",discard,_mixed\n.globl _mixed\n.p2align 3\n_mixed:\n.byte {0}\n.zero 7\n.quad {1}\n.short {2}\n.short {3}\n.zero 4\n.text",
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     ".section .data$mixed,\"dw\",discard,mixed\n.globl mixed\n.p2align 3\nmixed:\n.byte {0}\n.zero 7\n.quad {1}\n.short {2}\n.short {3}\n.zero 4\n.text",
-// CHECK-NEXT:     const 109i8,
+// CHECK-NEXT:     const b'm' as i8,
 // CHECK-NEXT:     const (-2.5f64).to_bits(),
 // CHECK-NEXT:     const -7i16,
 // CHECK-NEXT:     const 300i16,
@@ -207,13 +207,14 @@ int main(void) { return 0; }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let raw: *const u8 = core::ptr::addr_of!(clsid) as *const u8;
-// CHECK-NEXT:     if (unsafe { clsid.Data1 }) != 1010256448 || (unsafe { clsid.Data2 as i32 }) != 47844
-// CHECK-NEXT:         || (unsafe { clsid.Data3 as i32 }) != 4559
-// CHECK-NEXT:         || (unsafe { clsid.Data4[7] as i32 }) != 238 {
+// CHECK-NEXT:     if (unsafe { clsid.Data1 }) != 0x3c374a40
+// CHECK-NEXT:         || (unsafe { clsid.Data2 as i32 }) != 0xbae4
+// CHECK-NEXT:         || (unsafe { clsid.Data3 as i32 }) != 0x11cf
+// CHECK-NEXT:         || (unsafe { clsid.Data4[7] as i32 }) != 0xee {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (unsafe { *raw.add(0) as i32 }) != 64 || (unsafe { *raw.add(4) as i32 }) != 228
-// CHECK-NEXT:         || (unsafe { *raw.add(15) as i32 }) != 238
+// CHECK-NEXT:     if (unsafe { *raw.add(0) as i32 }) != 0x40 || (unsafe { *raw.add(4) as i32 }) != 0xe4
+// CHECK-NEXT:         || (unsafe { *raw.add(15) as i32 }) != 0xee
 // X86_64-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_4>() as u64) != 16 {
 // I686-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_4>() as u32) != 16 {
 // AARCH64-PC-WINDOWS-MSVC-NEXT:         || (core::mem::size_of::<__SlateRecord_selectany_globals_c_4>() as u64) != 16 {
@@ -234,7 +235,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:     if (unsafe { mixed.scale }) != -5.0f64 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (unsafe { word.word }) != 67305985 {
+// CHECK-NEXT:     if (unsafe { word.word }) != 0x4030201 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (core::ptr::addr_of_mut!(aligned) as u64) & 31 != 0

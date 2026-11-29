@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", ishr(256i32, 3i32));
 // CHECK-NEXT:     println!("{}", ishr(-256i32, 3i32));
-// CHECK-NEXT:     let u: u32 = 2147483648;
+// CHECK-NEXT:     let u: u32 = 0x80000000;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u >> 4i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

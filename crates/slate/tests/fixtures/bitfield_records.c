@@ -199,7 +199,7 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_A(9u32);
 // CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_type(-11i32);
 // CHECK-NEXT:     [[T_0]].__slate_bits_0.__set_ready(true);
-// CHECK-NEXT:     [[T_0]].tag = 103i8;
+// CHECK-NEXT:     [[T_0]].tag = b'g' as i8;
 // CHECK-NEXT:     [[T_0]].__slate_bits_1.__set__flags2(-200i32);
 // CHECK-NEXT:     [[T_0]].__slate_bits_2.__set_wide(-5000000000i64);
 // CHECK-NEXT:     [[T_0]].__slate_bits_2.__set_last(true);
@@ -230,8 +230,8 @@ int main(void) {
 // CHECK-NEXT:     local.__slate_bits_0.__set_A(15u32);
 // CHECK-NEXT:     local.__slate_bits_0.__set_type(15i32);
 // CHECK-NEXT:     local.__slate_bits_0.__set_ready(true);
-// CHECK-NEXT:     local.tag = 116;
-// CHECK-NEXT:     local.__slate_bits_1.__set__flags2(8388607i32);
+// CHECK-NEXT:     local.tag = b't' as i8;
+// CHECK-NEXT:     local.__slate_bits_1.__set__flags2(0x7fffffi32);
 // CHECK-NEXT:     local.__slate_bits_2.__set_wide(549755813887i64);
 // CHECK-NEXT:     local.__slate_bits_2.__set_last(true);
 // CHECK-NEXT:     local.after = -2;
@@ -289,7 +289,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut overlay: Overlay = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     overlay.whole = 2882400018;
+// CHECK-NEXT:     overlay.whole = 0xabcdef12;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -300,7 +300,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe { overlay.parts.__slate_bits_0.__set_high(74565u32) };
+// CHECK-NEXT:     unsafe { overlay.parts.__slate_bits_0.__set_high(0x12345u32) };
 // CHECK-NEXT:     unsafe { overlay.__slate_bits_0.__set_signed_bits(-1i32) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

@@ -40,15 +40,15 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut uc: u8 = 16;
+// CHECK-NEXT: static mut uc: u8 = 0x10;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut us: u16 = 384;
+// CHECK-NEXT: static mut us: u16 = 0x180;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ui: u32 = 240;
+// CHECK-NEXT: static mut ui: u32 = 0xf0;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ul: u64 = 32768;
+// CHECK-NEXT: static mut ul: u64 = 0x8000;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ull: u64 = 12884901888;
+// CHECK-NEXT: static mut ull: u64 = 0x300000000;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut u128: u128 = (1i32 as u128) << 100i32;
 // CHECK-EMPTY:

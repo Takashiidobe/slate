@@ -55,9 +55,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut debug_level: u32 = 3;
+// CHECK-NEXT: static mut debug_level: u32 = 0x3;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut debug_layer: u32 = 16;
+// CHECK-NEXT: static mut debug_layer: u32 = 0x10;
 // CHECK-EMPTY:
 // CHECK-NEXT: static module_name: [i8; 5] = [117, 110, 105, 116, 0];
 // CHECK-EMPTY:
@@ -86,26 +86,26 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run() {
-// CHECK-NEXT:     if IS_DEBUG_ENABLED!(2u32, 16i32) {
+// CHECK-NEXT:     if IS_DEBUG_ENABLED!(0x2u32, 0x10i32) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             debug_print(
-// CHECK-NEXT:                 2u32,
+// CHECK-NEXT:                 0x2u32,
 // CHECK-NEXT:                 38u32,
 // CHECK-NEXT:                 c"run".as_ptr(),
 // CHECK-NEXT:                 core::ptr::addr_of!(module_name) as *const i8,
-// CHECK-NEXT:                 16u32,
+// CHECK-NEXT:                 0x10u32,
 // CHECK-NEXT:                 c"exec\n".as_ptr(),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if IS_DEBUG_ENABLED!(1u32, 16i32) {
+// CHECK-NEXT:     if IS_DEBUG_ENABLED!(0x1u32, 0x10i32) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             debug_print(
-// CHECK-NEXT:                 1u32,
+// CHECK-NEXT:                 0x1u32,
 // CHECK-NEXT:                 39u32,
 // CHECK-NEXT:                 c"run".as_ptr(),
 // CHECK-NEXT:                 core::ptr::addr_of!(module_name) as *const i8,
-// CHECK-NEXT:                 16u32,
+// CHECK-NEXT:                 0x10u32,
 // CHECK-NEXT:                 c"level one\n".as_ptr(),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };

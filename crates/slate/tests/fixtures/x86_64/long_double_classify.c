@@ -281,7 +281,7 @@ int main(void) {
 // CHECK-NEXT:             (slen as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     buf.0[slen as usize] = 0;
+// CHECK-NEXT:     buf.0[slen as usize] = b'\0' as i8;
 // CHECK-NEXT:     let value: LongDouble = unsafe {
 // CHECK-NEXT:         __slate_strtold__rf80_pi8_ppi8(
 // CHECK-NEXT:             buf.0.as_mut_ptr() as *const i8,

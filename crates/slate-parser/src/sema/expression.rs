@@ -2922,7 +2922,7 @@ impl Lowerer {
             ExprKind::CharLiteral(lit) => {
                 let (_, number) = self.types.character_constant(lit)?;
                 let c = self.result(e)?;
-                Ok(self.operand(e, c, ValueKind::Constant(number)))
+                Ok(self.types.character_operand(e, lit, c, number))
             }
             ExprKind::LabelAddress(label) => {
                 let id = self

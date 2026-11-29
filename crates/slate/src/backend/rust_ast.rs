@@ -1019,12 +1019,31 @@ pub enum RustValue {
     Usize(usize),
     I128(i128),
     U128(u128),
+    Radix(u128, IntRadix),
+    Byte(u8),
     TypedInt(i128, Prim),
     TypedUInt(u128, Prim),
     Float(OrderedFloat<f64>),
     Bool(bool),
     None,
     NullPtr,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum IntRadix {
+    Hex,
+    Octal,
+    Binary,
+}
+
+impl IntRadix {
+    pub fn spell(self, value: u128) -> String {
+        match self {
+            Self::Hex => format!("{value:#x}"),
+            Self::Octal => format!("{value:#o}"),
+            Self::Binary => format!("{value:#b}"),
+        }
+    }
 }
 
 impl From<i64> for RustValue {

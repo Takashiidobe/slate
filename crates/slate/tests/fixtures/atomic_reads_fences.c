@@ -87,7 +87,7 @@ int main(void) {
 // CHECK-NEXT:     let mut a: u8 = 231;
 // CHECK-NEXT:     let mut b: i16 = -1234;
 // CHECK-NEXT:     let mut c: i32 = -765432;
-// CHECK-NEXT:     let mut d: u64 = 18364758544493064720;
+// CHECK-NEXT:     let mut d: u64 = 0xfedcba9876543210;
 // CHECK-NEXT:     let mut p: *mut i32 = core::ptr::addr_of_mut!(c);
 // CHECK-NEXT:     let mut cp: *const i32 = core::ptr::addr_of_mut!(c) as *const i32;
 // CHECK-NEXT:     let mut r#fn: Option<unsafe extern "C-unwind" fn(i32) -> i32> = Some(callback);

@@ -379,7 +379,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let c: i8 = 65;
+// CHECK-NEXT:     let c: i8 = b'A' as i8;
 // CHECK-NEXT:     let s: i16 = -3;
 // CHECK-NEXT:     let f: f32 = 0.25f32;
 // CHECK-NEXT:     {

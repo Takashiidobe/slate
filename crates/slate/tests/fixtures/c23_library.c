@@ -388,7 +388,7 @@ int main(void) {
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c23_stdbit() -> i32 {
-// CHECK-NEXT:     let value: u32 = 176;
+// CHECK-NEXT:     let value: u32 = 0b10110000;
 // CHECK-NEXT:     {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = value;
 // CHECK-NEXT:             [[T_0]].leading_zeros() as u32
@@ -569,7 +569,7 @@ int main(void) {
 // CHECK-NEXT:         core::sync::atomic::AtomicU8::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(atomic_character) as *mut u8,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .store(66u8, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:             .store(b'B', core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     ((input_size == 1) as i32) + ((output_size == 1) as i32)
 // CHECK-NEXT:         + (((output.0[0] as i32) == 65) as i32)

@@ -103,6 +103,7 @@ pub struct TypeResolver {
     pub(super) function_names: Option<FunctionNames>,
     pub(super) locals: HashMap<BindingId, QualType>,
     pub(super) c_nodes: HashMap<crate::ast::NodeId, QualType>,
+    pub(super) literal_spellings: crate::ir::LiteralSpellings,
     pub(super) constants: HashMap<BindingId, Operand>,
     folded_objects: HashMap<BindingId, Operand>,
     pub(super) fold_object_bounds: bool,
@@ -242,6 +243,7 @@ impl TypeResolver {
             function_names: None,
             locals: HashMap::new(),
             c_nodes: HashMap::new(),
+            literal_spellings: crate::ir::LiteralSpellings::new(),
             constants: HashMap::new(),
             folded_objects: HashMap::new(),
             fold_object_bounds: false,
@@ -1177,8 +1179,8 @@ impl TypeResolver {
                 return Ok(Operand { c, value });
             }
             ExprKind::CharLiteral(literal) => {
-                let (ty, number) = self.character_constant(literal)?;
-                (ty, ValueKind::Constant(number))
+                let (c, number) = self.character_constant(literal)?;
+                return Ok(self.character_operand(e, literal, c, number));
             }
             ExprKind::SizeOfExpr(operand) | ExprKind::AlignOfExpr(operand, _) => {
                 let ty = self.expression_type(operand)?;

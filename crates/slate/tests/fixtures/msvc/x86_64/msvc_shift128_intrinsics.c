@@ -40,12 +40,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let low: u64 = 9223372036854775810;
-// CHECK-NEXT:     let high: u64 = 4611686018427387905;
+// CHECK-NEXT:     let low: u64 = 0x8000000000000002;
+// CHECK-NEXT:     let high: u64 = 0x4000000000000001;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = shift_left(low, high, 64u8) != high
 // CHECK-NEXT:         || shift_right(low, high, 64u8) != low;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] || shift_left(low, high, 65u8) != 9223372036854775811;
-// CHECK-NEXT:     ([[V_1]] || shift_right(low, high, 65u8) != 13835058055282163713) as i32
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] || shift_left(low, high, 65u8) != 0x8000000000000003;
+// CHECK-NEXT:     ([[V_1]] || shift_right(low, high, 65u8) != 0xc000000000000001) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

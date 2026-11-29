@@ -178,7 +178,7 @@ int main(void) {
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut word: word = word { value: 16909060u32 };
+// CHECK-NEXT: static mut word: word = word { value: 0x1020304u32 };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut spin_address: *mut lock = core::ptr::addr_of_mut!(__slate_compound_spin_address_0);
 // CHECK-EMPTY:

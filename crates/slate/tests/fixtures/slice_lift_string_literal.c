@@ -66,7 +66,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn compare(a: *const i8, b: &[i8]) -> i32 {
 // CHECK-NEXT:     let n: u64 = b.len() as u64;
 // CHECK-NEXT:     for i in 0..n {
-// CHECK-NEXT:         let diff: i32 = ((unsafe { *a.add(i as usize) as i32 }) | 32)
+// CHECK-NEXT:         let diff: i32 = ((unsafe { *a.add(i as usize) as i32 }) | 0x20)
 // CHECK-NEXT:             - (b[i as usize] as i32);
 // CHECK-NEXT:         if diff != 0 {
 // CHECK-NEXT:             return diff;

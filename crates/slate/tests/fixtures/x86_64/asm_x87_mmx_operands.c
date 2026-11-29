@@ -586,7 +586,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%llx\n".as_ptr(),
-// CHECK-NEXT:             add_words(281483566841860u64, 4503737069535231u64),
+// CHECK-NEXT:             add_words(0x1000200030004u64, 0x1000200030ffffu64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

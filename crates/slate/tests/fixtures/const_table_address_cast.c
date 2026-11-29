@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static crc_table: __SlateAlign16<[u32; 4]> = __SlateAlign16(
-// CHECK-NEXT:     [0u32, 1996959894u32, 3993919788u32, 2567524794u32],
+// CHECK-NEXT:     [0x0u32, 0x77073096u32, 0xee0e612cu32, 0x990951bau32],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static exported_table: [i32; 3] = [10, 20, 30];

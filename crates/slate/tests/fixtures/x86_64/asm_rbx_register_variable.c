@@ -96,7 +96,7 @@ int main(void) {
 // CHECK-NEXT:             add_via_rbx(40u32, 2u32),
 // CHECK-NEXT:             double_in_rbx(21u32),
 // CHECK-NEXT:             scaled_sum(3i64, 10i64),
-// CHECK-NEXT:             low_word(305419896u32) as i32,
+// CHECK-NEXT:             low_word(0x12345678u32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

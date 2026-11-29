@@ -93,9 +93,9 @@ int main(void) {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if check_unsigned(
-// CHECK-NEXT:         18446744073709551615u64,
-// CHECK-NEXT:         18446744073709551615u64,
-// CHECK-NEXT:         18446744073709551615u64.wrapping_sub(1u64),
+// CHECK-NEXT:         0xffffffffffffffffu64,
+// CHECK-NEXT:         0xffffffffffffffffu64,
+// CHECK-NEXT:         0xffffffffffffffffu64.wrapping_sub(1u64),
 // CHECK-NEXT:     ) != 0 || check_unsigned(1u64 << 63i32, 2u64, 1u64) != 0 {
 // CHECK-NEXT:         return 4;
 // CHECK-NEXT:     }

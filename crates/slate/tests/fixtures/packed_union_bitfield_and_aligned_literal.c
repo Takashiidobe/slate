@@ -210,14 +210,14 @@ int main(void) {
 // CHECK-NEXT:             *{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_0]].0 = __SlateRecord_packed_union_bitfield_and_aligned_literal_c_7 {
 // CHECK-NEXT:                     b: [
-// CHECK-NEXT:                         (305419896i32 & 255i32) as u8,
-// CHECK-NEXT:                         (305419896i32 >> 8i32 & 255) as u8,
-// CHECK-NEXT:                         (305419896i32 >> 16i32 & 255) as u8,
-// CHECK-NEXT:                         (305419896i32 >> 24i32 & 255) as u8,
-// CHECK-NEXT:                         (39612i32 & 255i32) as u8,
-// CHECK-NEXT:                         (39612i32 >> 8i32 & 255) as u8,
-// CHECK-NEXT:                         (57072i32 & 255i32) as u8,
-// CHECK-NEXT:                         (57072i32 >> 8i32 & 255) as u8,
+// CHECK-NEXT:                         (0x12345678i32 & 0xffi32) as u8,
+// CHECK-NEXT:                         (0x12345678i32 >> 8i32 & 0xff) as u8,
+// CHECK-NEXT:                         (0x12345678i32 >> 16i32 & 0xff) as u8,
+// CHECK-NEXT:                         (0x12345678i32 >> 24i32 & 0xff) as u8,
+// CHECK-NEXT:                         (0x9abci32 & 0xffi32) as u8,
+// CHECK-NEXT:                         (0x9abci32 >> 8i32 & 0xff) as u8,
+// CHECK-NEXT:                         (0xdef0i32 & 0xffi32) as u8,
+// CHECK-NEXT:                         (0xdef0i32 >> 8i32 & 0xff) as u8,
 // CHECK-NEXT:                         1,
 // CHECK-NEXT:                         2,
 // CHECK-NEXT:                         3,
@@ -240,14 +240,14 @@ int main(void) {
 // CHECK-NEXT:                 *{
 // CHECK-NEXT:                     [[SLATE_COMPOUND_1]].0 = __SlateRecord_packed_union_bitfield_and_aligned_literal_c_7 {
 // CHECK-NEXT:                         b: [
-// CHECK-NEXT:                             (305419896i32 & 255i32) as u8,
-// CHECK-NEXT:                             (305419896i32 >> 8i32 & 255) as u8,
-// CHECK-NEXT:                             (305419896i32 >> 16i32 & 255) as u8,
-// CHECK-NEXT:                             (305419896i32 >> 24i32 & 255) as u8,
-// CHECK-NEXT:                             (39612i32 & 255i32) as u8,
-// CHECK-NEXT:                             (39612i32 >> 8i32 & 255) as u8,
-// CHECK-NEXT:                             (57072i32 & 255i32) as u8,
-// CHECK-NEXT:                             (57072i32 >> 8i32 & 255) as u8,
+// CHECK-NEXT:                             (0x12345678i32 & 0xffi32) as u8,
+// CHECK-NEXT:                             (0x12345678i32 >> 8i32 & 0xff) as u8,
+// CHECK-NEXT:                             (0x12345678i32 >> 16i32 & 0xff) as u8,
+// CHECK-NEXT:                             (0x12345678i32 >> 24i32 & 0xff) as u8,
+// CHECK-NEXT:                             (0x9abci32 & 0xffi32) as u8,
+// CHECK-NEXT:                             (0x9abci32 >> 8i32 & 0xff) as u8,
+// CHECK-NEXT:                             (0xdef0i32 & 0xffi32) as u8,
+// CHECK-NEXT:                             (0xdef0i32 >> 8i32 & 0xff) as u8,
 // CHECK-NEXT:                             1,
 // CHECK-NEXT:                             2,
 // CHECK-NEXT:                             3,
@@ -269,14 +269,14 @@ int main(void) {
 // CHECK-NEXT:                     [[SLATE_COMPOUND_2]].0 = __SlateRecord_packed_union_bitfield_and_aligned_literal_c_7 {
 // CHECK-NEXT:                         b: {
 // CHECK-NEXT:                             let mut [[T_0]]: [u8; 16] = core::mem::zeroed();
-// CHECK-NEXT:                             [[T_0]][0] = (305419896i32 & 255i32) as u8;
-// CHECK-NEXT:                             [[T_0]][1] = (305419896i32 >> 8i32 & 255) as u8;
-// CHECK-NEXT:                             [[T_0]][2] = (305419896i32 >> 16i32 & 255) as u8;
-// CHECK-NEXT:                             [[T_0]][3] = (305419896i32 >> 24i32 & 255) as u8;
-// CHECK-NEXT:                             [[T_0]][4] = (0i32 & 255i32) as u8;
-// CHECK-NEXT:                             [[T_0]][5] = (0i32 >> 8i32 & 255) as u8;
-// CHECK-NEXT:                             [[T_0]][6] = (0i32 & 255i32) as u8;
-// CHECK-NEXT:                             [[T_0]][7] = (0i32 >> 8i32 & 255) as u8;
+// CHECK-NEXT:                             [[T_0]][0] = (0x12345678i32 & 0xffi32) as u8;
+// CHECK-NEXT:                             [[T_0]][1] = (0x12345678i32 >> 8i32 & 0xff) as u8;
+// CHECK-NEXT:                             [[T_0]][2] = (0x12345678i32 >> 16i32 & 0xff) as u8;
+// CHECK-NEXT:                             [[T_0]][3] = (0x12345678i32 >> 24i32 & 0xff) as u8;
+// CHECK-NEXT:                             [[T_0]][4] = (0i32 & 0xffi32) as u8;
+// CHECK-NEXT:                             [[T_0]][5] = (0i32 >> 8i32 & 0xff) as u8;
+// CHECK-NEXT:                             [[T_0]][6] = (0i32 & 0xffi32) as u8;
+// CHECK-NEXT:                             [[T_0]][7] = (0i32 >> 8i32 & 0xff) as u8;
 // CHECK-NEXT:                             [[T_0]][8] = 0u8;
 // CHECK-NEXT:                             [[T_0]]
 // CHECK-NEXT:                         },
@@ -302,7 +302,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     compose(&mut msg, 49u32);
+// CHECK-NEXT:     compose(&mut msg, 0x31u32);
 // CHECK-NEXT:     let mut copy: msi_msg = msg;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -330,7 +330,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let [[T_5]] = 43981u32;
+// CHECK-NEXT:     let [[T_5]] = 0xabcdu32;
 // CHECK-NEXT:     let [[T_6]] = unsafe {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(copy.[[SLATE_ANON_1]].arch_data.[[SLATE_ANON_0]])
 // CHECK-NEXT:             as *mut __SlateRecord_packed_union_bitfield_and_aligned_literal_c_18
@@ -360,7 +360,7 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<[unaligned_msg; 2]>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[T_9:__t[0-9]+]] = 127u32;
+// CHECK-NEXT:     let [[T_9:__t[0-9]+]] = 0x7fu32;
 // CHECK-NEXT:     let [[T_10:__t[0-9]+]] = core::ptr::addr_of_mut!(packed[1].data.[[SLATE_ANON_0]])
 // CHECK-NEXT:         as *mut __SlateRecord_packed_union_bitfield_and_aligned_literal_c_18;
 // CHECK-NEXT:     let mut [[T_11:__t[0-9]+]] = unsafe { [[T_10]].read_unaligned() };

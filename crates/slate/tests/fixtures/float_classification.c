@@ -60,16 +60,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let inf: __SlateRecord_float_classification_c_8 = __SlateRecord_float_classification_c_8 {
-// CHECK-NEXT:         bits: 9218868437227405312,
+// CHECK-NEXT:         bits: 0x7ff0000000000000,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let nan: __SlateRecord_float_classification_c_8 = __SlateRecord_float_classification_c_8 {
-// CHECK-NEXT:         bits: 9221120237041090561,
+// CHECK-NEXT:         bits: 0x7ff8000000000001,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let finf: __SlateRecord_float_classification_c_9 = __SlateRecord_float_classification_c_9 {
-// CHECK-NEXT:         bits: 2139095040,
+// CHECK-NEXT:         bits: 0x7f800000,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let fnan: __SlateRecord_float_classification_c_9 = __SlateRecord_float_classification_c_9 {
-// CHECK-NEXT:         bits: 2143289345,
+// CHECK-NEXT:         bits: 0x7fc00001,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut values: __SlateAlign16<[f64; 9]> = __SlateAlign16(
 // CHECK-NEXT:         unsafe {

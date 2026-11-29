@@ -74,10 +74,10 @@ int main(void) {
 // CHECK-NEXT:                 (b"\x02\x07\0".as_ptr() as *const ()) as *const core::ffi::c_void,
 // CHECK-NEXT:                 2u64 as usize,
 // CHECK-NEXT:             ) as i32
-// CHECK-NEXT:         }) == 0 && (unsafe { *rdesc.wrapping_offset(4 as isize) as i32 }) == 64 {
+// CHECK-NEXT:         }) == 0 && (unsafe { *rdesc.wrapping_offset(4 as isize) as i32 }) == 0x40 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *rdesc.wrapping_offset(1 as isize) = 255;
-// CHECK-NEXT:             *rdesc.wrapping_offset(3 as isize) = 8;
+// CHECK-NEXT:             *rdesc.wrapping_offset(3 as isize) = 0x8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     rdesc
@@ -115,7 +115,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut buf: [u8; 6] = [1, 2, 7, 4, 64, 0];
+// CHECK-NEXT:     let mut buf: [u8; 6] = [1, 2, 7, 4, 0x40, 0];
 // CHECK-NEXT:     let mut n: u32 = 6;
 // CHECK-NEXT:     let r: *const u8 = unsafe {
 // CHECK-NEXT:         drv.fixup.unwrap()(1i32, buf.as_mut_ptr(), core::ptr::addr_of_mut!(n))

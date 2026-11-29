@@ -124,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let big: u64 = 18446744073709549569;
+// CHECK-NEXT:     let big: u64 = 0xfffffffffffff801;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%.1f %.1f\n".as_ptr(), big as f64, (big as f32) as f64)

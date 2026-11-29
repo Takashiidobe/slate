@@ -254,9 +254,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let one_bits: [u8; 10] = [0, 0, 0, 0, 0, 0, 0, 128, 255, 63];
-// CHECK-NEXT:     let two_bits: [u8; 10] = [0, 0, 0, 0, 0, 0, 0, 128, 0, 64];
-// CHECK-NEXT:     let near_bits: [u8; 10] = [1, 0, 0, 0, 0, 0, 0, 128, 255, 63];
+// CHECK-NEXT:     let one_bits: [u8; 10] = [0, 0, 0, 0, 0, 0, 0, 128, 255, 0x3f];
+// CHECK-NEXT:     let two_bits: [u8; 10] = [0, 0, 0, 0, 0, 0, 0, 128, 0x0, 0x40];
+// CHECK-NEXT:     let near_bits: [u8; 10] = [1, 0, 0, 0, 0, 0, 0, 128, 255, 0x3f];
 // CHECK-NEXT:     let one: LongDouble = load80(one_bits.as_slice());
 // CHECK-NEXT:     let two: LongDouble = load80(two_bits.as_slice());
 // CHECK-NEXT:     let near: LongDouble = load80(near_bits.as_slice());

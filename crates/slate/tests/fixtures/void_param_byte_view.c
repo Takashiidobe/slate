@@ -75,8 +75,8 @@ int main(void) {
 // CHECK-NEXT:     let mut j: u8 = unsafe { (*ctx).j };
 // CHECK-NEXT:     k = 0;
 // CHECK-NEXT:     while (k as i32) < len {
-// CHECK-NEXT:         i = ((i as i32) + 1 & 255) as u8;
-// CHECK-NEXT:         j = ((j as i32) + unsafe { *s.offset((i as i32) as isize) as i32 } & 255) as u8;
+// CHECK-NEXT:         i = ((i as i32) + 1 & 0xff) as u8;
+// CHECK-NEXT:         j = ((j as i32) + unsafe { *s.offset((i as i32) as isize) as i32 } & 0xff) as u8;
 // CHECK-NEXT:         tmp = unsafe { *s.offset((i as i32) as isize) };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *s.offset((i as i32) as isize) = *s.offset((j as i32) as isize);
@@ -88,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:                 ^ (*s
 // CHECK-NEXT:                     .offset(
 // CHECK-NEXT:                         ((*s.offset((i as i32) as isize) as i32)
-// CHECK-NEXT:                             + (*s.offset((j as i32) as isize) as i32) & 255) as isize,
+// CHECK-NEXT:                             + (*s.offset((j as i32) as isize) as i32) & 0xff) as isize,
 // CHECK-NEXT:                     ) as i32)) as u8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         k = k.wrapping_add(1);

@@ -53,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { handler.unwrap()(d as *const (), 42i32) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static c: i8 = 0;
+// CHECK-NEXT: static c: i8 = b'\0' as i8;
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn print_handler(p: *const (), extra: i32) {
 // CHECK-NEXT:     if extra == 0 {

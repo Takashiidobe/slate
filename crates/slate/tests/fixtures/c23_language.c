@@ -326,8 +326,8 @@ int main(void) {
 // CHECK-NEXT:     let α: i32 = 5;
 // CHECK-NEXT:     let signed_precise: i32 = -12345;
 // CHECK-NEXT:     let unsigned_precise: u32 = 100000;
-// CHECK-NEXT:     let binary_value: i32 = 165;
-// CHECK-NEXT:     let utf8_character: u8 = 90;
+// CHECK-NEXT:     let binary_value: i32 = 0b10100101;
+// CHECK-NEXT:     let utf8_character: u8 = b'Z';
 // CHECK-NEXT:     let empty_struct: C23Empty = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: C23Empty = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]]

@@ -64,11 +64,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut local: [i8; 6] = [108, 111, 99, 97, 108, 0];
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         greeting[0] = 106;
-// CHECK-NEXT:         padded[2] = 99;
-// CHECK-NEXT:         grid[1][0] = 119;
+// CHECK-NEXT:         greeting[0] = b'j' as i8;
+// CHECK-NEXT:         padded[2] = b'c' as i8;
+// CHECK-NEXT:         grid[1][0] = b'w' as i8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     local[0] = 76;
+// CHECK-NEXT:     local[0] = b'L' as i8;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

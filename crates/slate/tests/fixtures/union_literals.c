@@ -371,7 +371,7 @@ int main(void) {
 // CHECK-NEXT: ];
 // CHECK-EMPTY:
 // CHECK-NEXT: static second: second_member = second_member {
-// CHECK-NEXT:     bits: 1065353216u32,
+// CHECK-NEXT:     bits: 0x3f800000u32,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static pointer: __SlateConst<pointer_or_int> = __SlateConst(
@@ -386,7 +386,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static partial_static: partial = {
 // CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: partial = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].small = 120i8;
+// CHECK-NEXT:     [[T_0]].small = b'x' as i8;
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
@@ -394,7 +394,7 @@ int main(void) {
 // CHECK-NEXT:     let mut [[T_0]]: record_member = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     [[T_0]].record = {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: padded = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].tag = 114i8;
+// CHECK-NEXT:         [[T_1]].tag = b'r' as i8;
 // CHECK-NEXT:         [[T_1]].value = 7i32;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
@@ -474,7 +474,7 @@ int main(void) {
 // CHECK-NEXT:     let mut local_array: array_member = array_member {
 // CHECK-NEXT:         text: {
 // CHECK-NEXT:             let mut [[T_1]]: [i8; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]][0] = 97i8;
+// CHECK-NEXT:             [[T_1]][0] = b'a' as i8;
 // CHECK-NEXT:             [[T_1]][1] = (97 + seed) as i8;
 // CHECK-NEXT:             [[T_1]]
 // CHECK-NEXT:         },

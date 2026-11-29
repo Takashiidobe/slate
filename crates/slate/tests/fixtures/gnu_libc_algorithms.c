@@ -300,8 +300,8 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if key == 16777217 || key == 16777219 || key == 16777218 || key == 16777220
-// CHECK-NEXT:         || key == 16777223 {
+// CHECK-NEXT:     if key == 0x1000001 || key == 0x1000003 || key == 0x1000002 || key == 0x1000004
+// CHECK-NEXT:         || key == 0x1000007 {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     7
@@ -454,7 +454,7 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(parser) as *const argp,
 // CHECK-NEXT:             3i32,
 // CHECK-NEXT:             arguments.0.as_mut_ptr(),
-// CHECK-NEXT:             (32i32 | 16i32) as u32,
+// CHECK-NEXT:             (0x20i32 | 0x10i32) as u32,
 // CHECK-NEXT:             core::ptr::null_mut::<i32>(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(parsed) as *mut (),
 // CHECK-NEXT:         )

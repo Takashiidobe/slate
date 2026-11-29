@@ -46,8 +46,8 @@ int main(void) {
 // CHECK-NEXT:     let mut values: [i32; 3] = [1, 2, 3];
 // CHECK-NEXT:     scale(values.as_mut_slice());
 // CHECK-NEXT:     let separated: f64 = 1000.5f64;
-// CHECK-NEXT:     let escape_e: i8 = 27;
-// CHECK-NEXT:     let escape_unknown: i8 = 37;
+// CHECK-NEXT:     let escape_e: i8 = b'\x1b' as i8;
+// CHECK-NEXT:     let escape_unknown: i8 = b'%' as i8;
 // CHECK-NEXT:     println!("{} {} {}", values[0], values[1], values[2]);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%f\n".as_ptr(), separated) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

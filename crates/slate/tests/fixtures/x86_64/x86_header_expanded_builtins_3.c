@@ -540,12 +540,12 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let c: u32 = seed.wrapping_mul(2246822519);
-// CHECK-NEXT:     let mut d: u64 = (seed as u64).wrapping_mul(11400714819323198485);
+// CHECK-NEXT:     let mut d: u64 = (seed as u64).wrapping_mul(0x9e3779b97f4a7c15);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"kunpackw %08x\n".as_ptr(),
-// CHECK-NEXT:             _mm512_kunpackw(c, c ^ 1431677610) as u32,
+// CHECK-NEXT:             _mm512_kunpackw(c, c ^ 0x5555aaaa) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

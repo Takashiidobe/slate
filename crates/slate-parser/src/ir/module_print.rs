@@ -19,6 +19,7 @@ pub struct DisplayModule<'a> {
     show_comments: bool,
     show_spans: bool,
     show_macros: bool,
+    show_literals: bool,
     compact: bool,
 }
 
@@ -30,6 +31,7 @@ impl Module {
             show_comments: false,
             show_spans: false,
             show_macros: false,
+            show_literals: false,
             compact: false,
         }
     }
@@ -53,6 +55,11 @@ impl DisplayModule<'_> {
 
     pub fn with_macros(mut self, show_macros: bool) -> Self {
         self.show_macros = show_macros;
+        self
+    }
+
+    pub fn with_literals(mut self, show_literals: bool) -> Self {
+        self.show_literals = show_literals;
         self
     }
 }
@@ -287,6 +294,14 @@ impl DisplayModule<'_> {
                 .is_some_and(|entries| entries.iter().any(|(key, _)| key == "c"));
             if !shown && let Some(spelling) = c_types.written_spelling(*c) {
                 table.entry(*id).or_default().push(("c".into(), spelling));
+            }
+        }
+        if self.show_literals {
+            for (id, spelling) in &self.module.literal_spellings {
+                table
+                    .entry(*id)
+                    .or_default()
+                    .push(("literal".into(), spelling.text.clone()));
             }
         }
         if self.show_macros {

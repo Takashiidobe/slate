@@ -184,7 +184,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let flags: u32 = characteristics(c".rdata");
-// CHECK-NEXT:     if flags == 0 || flags & 2147483648 == 0 {
+// CHECK-NEXT:     if flags == 0 || flags & 0x80000000 == 0 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

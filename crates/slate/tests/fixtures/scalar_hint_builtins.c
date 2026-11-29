@@ -84,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:         if likely!(word & 1) != 0 {
 // CHECK-NEXT:             total += (((word >> 32i32) as u64).count_ones() as i32) as i64;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         total += ((((word as u32) | 2147483648).trailing_zeros() as i32)
+// CHECK-NEXT:         total += ((((word as u32) | 0x80000000).trailing_zeros() as i32)
 // CHECK-NEXT:             + ((word as u32).count_ones() as i32)) as i64;
 // CHECK-NEXT:         total += ((word as u64).trailing_zeros() as i32) as i64;
 // CHECK-NEXT:     }
@@ -94,9 +94,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let words: __SlateAlign16<[u64; 12]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             0u64, 1u64, 9223372036854775808u64, 18446744073709551615u64,
-// CHECK-NEXT:             67818912035696640u64, 12345u64, 11400714819323198485u64, 2u64, 4294967296u64,
-// CHECK-NEXT:             2147483647u64, 6u64, 6148914691236517205u64,
+// CHECK-NEXT:             0u64, 1u64, 0x8000000000000000u64, 0xffffffffffffffffu64,
+// CHECK-NEXT:             0xf0f0f0f0f0f000u64, 12345u64, 0x9e3779b97f4a7c15u64, 2u64, 0x100000000u64,
+// CHECK-NEXT:             0x7fffffffu64, 6u64, 0x5555555555555555u64,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

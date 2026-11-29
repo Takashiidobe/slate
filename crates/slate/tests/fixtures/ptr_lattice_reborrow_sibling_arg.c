@@ -74,8 +74,8 @@ int main(void) {
 // CHECK-NEXT:     c = unsafe { *[[V_0]] };
 // CHECK-NEXT:     if (c as i32) == 40 {
 // CHECK-NEXT:         return {
-// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = count(*p_format, 41i8);
-// CHECK-NEXT:             group(p_format, 41i8, [[T_0]])
+// CHECK-NEXT:             let [[T_0:__t[0-9]+]] = count(*p_format, b')' as i8);
+// CHECK-NEXT:             group(p_format, b')' as i8, [[T_0]])
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     c as i32

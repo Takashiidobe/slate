@@ -36,14 +36,14 @@ int main(void) {
 // CHECK-NEXT: static bittab: __SlateAlign16<[u32; 6]> = __SlateAlign16(
 // CHECK-NEXT:     [
 // CHECK-NEXT:         4294967295u32,
-// CHECK-NEXT:         ((64u32.wrapping_sub(192u32) << 23i32) as u32) | 2u32,
-// CHECK-NEXT:         ((64u32.wrapping_sub(192u32) << 23i32) as u32) | 15u32,
+// CHECK-NEXT:         ((0x40u32.wrapping_sub(0xc0u32) << 23i32) as u32) | 0x2u32,
+// CHECK-NEXT:         ((0x40u32.wrapping_sub(0xc0u32) << 23i32) as u32) | 0xfu32,
 // CHECK-NEXT:         ((4294967136u32 << 23i32) as u32)
-// CHECK-NEXT:             | ((64u32.wrapping_sub(192u32) << 23i32) as u32) >> 6i32 | 0u32,
-// CHECK-NEXT:         ((64u32.wrapping_sub(192u32) << 23i32) as u32)
-// CHECK-NEXT:             | ((64u32.wrapping_sub(192u32) << 23i32) as u32) >> 6i32 | 1u32,
-// CHECK-NEXT:         ((64u32.wrapping_sub(160u32) << 23i32) as u32)
-// CHECK-NEXT:             | ((64u32.wrapping_sub(192u32) << 23i32) as u32) >> 6i32 | 13u32,
+// CHECK-NEXT:             | ((0x40u32.wrapping_sub(0xc0u32) << 23i32) as u32) >> 6i32 | 0x0u32,
+// CHECK-NEXT:         ((0x40u32.wrapping_sub(0xc0u32) << 23i32) as u32)
+// CHECK-NEXT:             | ((0x40u32.wrapping_sub(0xc0u32) << 23i32) as u32) >> 6i32 | 0x1u32,
+// CHECK-NEXT:         ((0x40u32.wrapping_sub(0xa0u32) << 23i32) as u32)
+// CHECK-NEXT:             | ((0x40u32.wrapping_sub(0xc0u32) << 23i32) as u32) >> 6i32 | 0xdu32,
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-NEXT: static lo: addr = addr {
 // CHECK-NEXT:     family: 2u16,
 // CHECK-NEXT:     port: 65535u16,
-// CHECK-NEXT:     host: 16777343u32,
+// CHECK-NEXT:     host: 0x100007fu32,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static values: [i16; 6] = {

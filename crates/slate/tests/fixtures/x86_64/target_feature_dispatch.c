@@ -558,7 +558,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut words: __SlateAlign16<[u64; 37]> = __SlateAlign16([0u64; 37]);
 // CHECK-NEXT:     for i in 0u64..37u64 {
-// CHECK-NEXT:         words.0[i as usize] = 11400714819323198485u64.wrapping_mul(i.wrapping_add(1))
+// CHECK-NEXT:         words.0[i as usize] = 0x9e3779b97f4a7c15u64.wrapping_mul(i.wrapping_add(1))
 // CHECK-NEXT:             ^ i << 40i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut bits: i64 = 0;

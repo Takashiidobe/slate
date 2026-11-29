@@ -73,8 +73,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static pll: pll_state = pll_state {
 // CHECK-NEXT:     ctrl: [
-// CHECK-NEXT:         (18i32 as u32) << 9i32 - 1i32 & 65280u32 | (3i32 as u32) << 1i32 - 1i32 & 15u32,
-// CHECK-NEXT:         (5i32 as u32) << 29i32 - 1i32 & 4026531840u32,
+// CHECK-NEXT:         (0x12i32 as u32) << 9i32 - 1i32 & 0xff00u32
+// CHECK-NEXT:             | (3i32 as u32) << 1i32 - 1i32 & 0xfu32,
+// CHECK-NEXT:         (5i32 as u32) << 29i32 - 1i32 & 0xf0000000u32,
 // CHECK-NEXT:     ],
 // CHECK-NEXT: };
 // CHECK-EMPTY:

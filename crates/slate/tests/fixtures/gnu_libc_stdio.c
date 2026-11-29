@@ -326,7 +326,7 @@ int main(void) {
 // CHECK-NEXT:     let arguments: u64 = unsafe {
 // CHECK-NEXT:         parse_printf_format(c"%2$d %1$s".as_ptr(), 4u64, types.0.as_mut_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     (arguments == 2 && types.0[0] & !65280 == 3 && types.0[1] & !65280 == 0) as i32
+// CHECK-NEXT:     (arguments == 2 && types.0[0] & !0xff00 == 3 && types.0[1] & !0xff00 == 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

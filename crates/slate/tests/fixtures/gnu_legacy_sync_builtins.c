@@ -79,36 +79,36 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
-// CHECK-NEXT:     v = 15;
+// CHECK-NEXT:     v = 0xf;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(v) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_or(240i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:                 .fetch_or(0xf0i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
-// CHECK-NEXT:     v = 255;
+// CHECK-NEXT:     v = 0xff;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(v) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_and(15i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:                 .fetch_and(0xfi32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
-// CHECK-NEXT:     v = 15;
+// CHECK-NEXT:     v = 0xf;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(v) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_xor(255i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:                 .fetch_xor(0xffi32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
@@ -135,37 +135,37 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
-// CHECK-NEXT:     v = 15;
+// CHECK-NEXT:     v = 0xf;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         (unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(v) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_or(240i32, core::sync::atomic::Ordering::SeqCst)
-// CHECK-NEXT:         }) | 240
+// CHECK-NEXT:                 .fetch_or(0xf0i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }) | 0xf0
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
-// CHECK-NEXT:     v = 255;
+// CHECK-NEXT:     v = 0xff;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         (unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(v) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_and(15i32, core::sync::atomic::Ordering::SeqCst)
-// CHECK-NEXT:         }) & 15
+// CHECK-NEXT:                 .fetch_and(0xfi32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }) & 0xf
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
-// CHECK-NEXT:     v = 15;
+// CHECK-NEXT:     v = 0xf;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         (unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(v) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_xor(255i32, core::sync::atomic::Ordering::SeqCst)
-// CHECK-NEXT:         }) ^ 255
+// CHECK-NEXT:                 .fetch_xor(0xffi32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }) ^ 0xff
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", v);
 // CHECK-NEXT:     v = 5;

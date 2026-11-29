@@ -362,7 +362,7 @@ int main(void) {
 // CHECK-NEXT:             *{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_3]] = {
 // CHECK-NEXT:                     let mut [[T_0:__t[0-9]+]]: ld_box = core::mem::zeroed();
-// CHECK-NEXT:                     [[T_0]].tag = 33u8;
+// CHECK-NEXT:                     [[T_0]].tag = 0x21u8;
 // CHECK-NEXT:                     [[T_0]].x = a;
 // CHECK-NEXT:                     [[T_0]].tail = 1000u32;
 // CHECK-NEXT:                     [[T_0]]

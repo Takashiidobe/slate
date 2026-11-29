@@ -245,7 +245,12 @@ int main(void) {
 // CHECK-NEXT:         stacked(42i32),
 // CHECK-NEXT:         stacked(0i32)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", no_default(97i8), no_default(122i8), no_default(113i8));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         no_default(b'a' as i8),
+// CHECK-NEXT:         no_default(b'z' as i8),
+// CHECK-NEXT:         no_default(b'q' as i8)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {} {}", nested(0i32, 0i32), nested(0i32, 5i32), nested(1i32, 0i32));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",

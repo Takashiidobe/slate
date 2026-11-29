@@ -174,8 +174,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut failed: i32 = (check32(2147483664u32) != 0) as i32;
-// CHECK-NEXT:     failed |= 2 * ((check64(9223372041149743104u64) != 0) as i32);
+// CHECK-NEXT:     let mut failed: i32 = (check32(0x80000010u32) != 0) as i32;
+// CHECK-NEXT:     failed |= 2 * ((check64(0x8000000100000000u64) != 0) as i32);
 // CHECK-NEXT:     failed
 // CHECK-NEXT: }
 // CHECK-EMPTY:

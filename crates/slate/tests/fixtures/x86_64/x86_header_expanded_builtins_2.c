@@ -574,7 +574,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::simd::Simd<f64, 8> = __A;
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i64, 8>::from_bitmask(((-1i32 as u8) as u8) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1([[V_0]], __B, __C, const { 4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1([[V_0]], __B, __C, const { 0x4i32 }) },
 // CHECK-NEXT:         [[V_0]],
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -590,7 +590,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_0]]: core::simd::Simd<f64, 8> = __A;
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i64, 8>::from_bitmask((__U as u8) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1([[V_0]], __B, __C, const { 4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1([[V_0]], __B, __C, const { 0x4i32 }) },
 // CHECK-NEXT:         [[V_0]],
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -606,7 +606,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_0]]: core::simd::Simd<f64, 8> = __C;
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i64, 8>::from_bitmask((__U as u8) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, [[V_0]], const { 4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, [[V_0]], const { 0x4i32 }) },
 // CHECK-NEXT:         [[V_0]],
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -621,7 +621,7 @@ int main(void) {
 // CHECK-NEXT: ) -> core::simd::Simd<f32, 16> {
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i32, 16>::from_bitmask((__U as u16) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_5815267f0dd22fcc(__A, __B, __C, const { 4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_5815267f0dd22fcc(__A, __B, __C, const { 0x4i32 }) },
 // CHECK-NEXT:         core::simd::Simd::splat(0.0f32),
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -650,7 +650,7 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             _mm512_setzero_ps(),
 // CHECK-NEXT:             -1i32 as u16,
-// CHECK-NEXT:             const { 4i32 },
+// CHECK-NEXT:             const { 0x4i32 },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -917,34 +917,34 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_near".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0i32 | 8i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x0i32 | 0x8i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_floor".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0i32 | 1i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x0i32 | 0x1i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"round_ceil".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_b99fe93e72ea7b6e(c, const { 0i32 | 2i32 })
+// CHECK-NEXT:             __slate_intrinsic_b99fe93e72ea7b6e(c, const { 0x0i32 | 0x2i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_trunc".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 3i32 | 8i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x3i32 | 0x8i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_cur".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 4i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x4i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_fad6b8c525200250(a, b, const { 2i32 | 8i32 })
+// CHECK-NEXT:             __slate_intrinsic_fad6b8c525200250(a, b, const { 0x2i32 | 0x8i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"floor_sd".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_a03947202c7fde8d(
 // CHECK-NEXT:                 c,
 // CHECK-NEXT:                 _mm_set1_pd(-2.5f64),
-// CHECK-NEXT:                 const { 0i32 | 1i32 },
+// CHECK-NEXT:                 const { 0x0i32 | 0x1i32 },
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -1046,11 +1046,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__7!(
 // CHECK-NEXT:             c"round256_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_9c4325d4082bc39c(c, const { 1i32 | 8i32 })
+// CHECK-NEXT:             __slate_intrinsic_9c4325d4082bc39c(c, const { 0x1i32 | 0x8i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__8!(
 // CHECK-NEXT:             c"round256_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_3b57f9d847a312e0(a, const { 0i32 | 8i32 })
+// CHECK-NEXT:             __slate_intrinsic_3b57f9d847a312e0(a, const { 0x0i32 | 0x8i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -1203,7 +1203,7 @@ int main(void) {
 // CHECK-NEXT:                     },
 // CHECK-NEXT:                     core::simd::Simd::<i8, 64>::default(),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u64) & 17361641481138401520) as u64) as u64,
+// CHECK-NEXT:                 .to_bitmask() as u64) & 0xf0f0f0f0f0f0f0f0) as u64) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1284,15 +1284,15 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"mask_fmaddsub_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_mask_fmaddsub_pd(c, 90u8, c, _mm512_set1_pd(1.0f64))
+// CHECK-NEXT:             _mm512_mask_fmaddsub_pd(c, 0x5au8, c, _mm512_set1_pd(1.0f64))
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__4!(
 // CHECK-NEXT:             c"maskz_fmaddsub_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_maskz_fmaddsub_ps(4080u16, a, b, a)
+// CHECK-NEXT:             _mm512_maskz_fmaddsub_ps(0xff0u16, a, b, a)
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"mask3_fmaddsub_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_mask3_fmaddsub_pd(c, c, _mm512_set1_pd(3.0f64), 15u8)
+// CHECK-NEXT:             _mm512_mask3_fmaddsub_pd(c, c, _mm512_set1_pd(3.0f64), 0xfu8)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -1351,7 +1351,7 @@ int main(void) {
 // CHECK-NEXT:                         index,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 15420i16,
+// CHECK-NEXT:                 0x3c3ci16,
 // CHECK-NEXT:                 const { 4i32 },
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
@@ -1413,7 +1413,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm512_mask_storeu_epi8(
 // CHECK-NEXT:             stored8.0.as_mut_ptr() as *mut (),
-// CHECK-NEXT:             9223372036854775809u64 >> tail % 3,
+// CHECK-NEXT:             0x8000000000000001u64 >> tail % 3,
 // CHECK-NEXT:             x,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

@@ -156,15 +156,15 @@ int main(void) {
 // CHECK-NEXT:     bump(core::ptr::addr_of_mut!(global) as *mut flags);
 // CHECK-NEXT:     let mut p: wide = {
 // CHECK-NEXT:         let mut [[T_5:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_5]].tag = 97i8;
-// CHECK-NEXT:         [[T_5]].__slate_bits_0.__set_big(305419896u64);
+// CHECK-NEXT:         [[T_5]].tag = b'a' as i8;
+// CHECK-NEXT:         [[T_5]].__slate_bits_0.__set_big(0x12345678u64);
 // CHECK-NEXT:         [[T_5]].__slate_bits_0.__set_neg(-1000i64);
 // CHECK-NEXT:         [[T_5]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[T_6:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(p.__slate_bits_0))
 // CHECK-NEXT:             .__get_big()
-// CHECK-NEXT:             .wrapping_add(4294967296)
+// CHECK-NEXT:             .wrapping_add(0x100000000)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[T_7:__t[0-9]+]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_volatile(core::ptr::addr_of_mut!(p.__slate_bits_0))

@@ -35,14 +35,14 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         calls += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     2309737967
+// CHECK-NEXT:     0x89abcdef
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let small: u16 = unsafe { __slate_intrinsic_1a0c079c71348b00(35243u16) };
+// CHECK-NEXT:     let small: u16 = unsafe { __slate_intrinsic_1a0c079c71348b00(0x89abu16) };
 // CHECK-NEXT:     let medium: u32 = unsafe { __slate_intrinsic_e94e9cf815168b51(input()) };
 // CHECK-NEXT:     let large: u64 = unsafe {
-// CHECK-NEXT:         __slate_intrinsic_5c27152fac4a123f(9920249030613615975u64)
+// CHECK-NEXT:         __slate_intrinsic_5c27152fac4a123f(0x89abcdef01234567u64)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

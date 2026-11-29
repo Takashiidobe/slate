@@ -296,7 +296,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut gp: P = {
 // CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: P = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].tag = 97i8;
+// CHECK-NEXT:     [[T_0]].tag = b'a' as i8;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!([[T_0]].l) as *mut LongDouble)
 // CHECK-NEXT:             .write_unaligned(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 63]))
@@ -314,7 +314,7 @@ int main(void) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: Inner = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut p: P = {
 // CHECK-NEXT:         let mut [[T_0]]: P = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].tag = 98i8;
+// CHECK-NEXT:         [[T_0]].tag = b'b' as i8;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (core::ptr::addr_of_mut!([[T_0]].l) as *mut LongDouble)
 // CHECK-NEXT:                 .write_unaligned(LongDouble([0, 0, 0, 0, 0, 0, 0, 144, 0, 64]))
@@ -332,7 +332,7 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<Q>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     q.c = 113;
+// CHECK-NEXT:     q.c = b'q' as i8;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(q.inner) as *mut Inner)
 // CHECK-NEXT:             .write_unaligned(

@@ -386,7 +386,7 @@ int main(void) {
 // CHECK-NEXT:     let mut a: Pair = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Pair = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].left = 1i32;
-// CHECK-NEXT:         [[T_0]].right = 120i8;
+// CHECK-NEXT:         [[T_0]].right = b'x' as i8;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut b: Pair = unsafe { core::mem::zeroed() };

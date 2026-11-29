@@ -61,22 +61,23 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut poisoned: list_head = unsafe {
 // CHECK-NEXT:     list_head {
-// CHECK-NEXT:         next: (((256i32 as *mut ()) as *const u8)
-// CHECK-NEXT:             .wrapping_offset(16045481047390945280u64 as isize) as *mut ())
+// CHECK-NEXT:         next: (((0x100i32 as *mut ()) as *const u8)
+// CHECK-NEXT:             .wrapping_offset(0xdead000000000000u64 as isize) as *mut ())
 // CHECK-NEXT:             as *mut list_head,
-// CHECK-NEXT:         prev: (((290i32 as *mut ()) as *const u8)
-// CHECK-NEXT:             .wrapping_offset(16045481047390945280u64 as isize) as *mut ())
+// CHECK-NEXT:         prev: (((0x122i32 as *mut ()) as *const u8)
+// CHECK-NEXT:             .wrapping_offset(0xdead000000000000u64 as isize) as *mut ())
 // CHECK-NEXT:             as *mut list_head,
 // CHECK-NEXT:     }
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut skb_next: *mut () = 2048u64.wrapping_add(16045481047390945280u64) as *mut ();
+// CHECK-NEXT: static mut skb_next: *mut () = 0x800u64.wrapping_add(0xdead000000000000u64) as *mut ();
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut char_offset: *mut i8 = (4096i32 as *mut i8).wrapping_offset(32i32 as isize);
+// CHECK-NEXT: static mut char_offset: *mut i8 = (0x1000i32 as *mut i8)
+// CHECK-NEXT:     .wrapping_offset(0x20i32 as isize);
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut int_offset: *mut i32 = (4096i32 as *mut i32).wrapping_offset(4i32 as isize);
+// CHECK-NEXT: static mut int_offset: *mut i32 = (0x1000i32 as *mut i32).wrapping_offset(4i32 as isize);
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut back: *mut i32 = (4096i32 as *mut i32).wrapping_offset(-(2i32 as isize));
+// CHECK-NEXT: static mut back: *mut i32 = (0x1000i32 as *mut i32).wrapping_offset(-(2i32 as isize));
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table: __SlateAlign16<[ctl; 2]> = __SlateAlign16(
 // CHECK-NEXT:     [

@@ -199,8 +199,8 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __stosb(out.as_mut_ptr() as *mut u8, 171u8 as u8, half as usize) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     for i in 0u32..8u32 {
 // I686-PC-WINDOWS-MSVC-NEXT:     for i in 0u32..8u32 {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         if (out.0[i as usize] as i32) != 171 {
-// I686-PC-WINDOWS-MSVC-NEXT:         if (out[i as usize] as i32) != 171 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:         if (out.0[i as usize] as i32) != 0xab {
+// I686-PC-WINDOWS-MSVC-NEXT:         if (out[i as usize] as i32) != 0xab {
 // X86_64-PC-WINDOWS-MSVC-NEXT:             std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:             std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:         }
@@ -217,8 +217,8 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     for i in 0u32..8u32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:         unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:             words.0[i as usize] = 4096u32.wrapping_add(i) as u16;
-// I686-PC-WINDOWS-MSVC-NEXT:             words[i as usize] = 4096u32.wrapping_add(i) as u16;
+// X86_64-PC-WINDOWS-MSVC-NEXT:             words.0[i as usize] = 0x1000u32.wrapping_add(i) as u16;
+// I686-PC-WINDOWS-MSVC-NEXT:             words[i as usize] = 0x1000u32.wrapping_add(i) as u16;
 // X86_64-PC-WINDOWS-MSVC-NEXT:         }
 // I686-PC-WINDOWS-MSVC-NEXT:         }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -237,10 +237,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words.0[1] as i32 }) != 4096 || (unsafe { words.0[6] as i32 }) != 4096
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words.0[7] as i32 }) != 4103 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words[1] as i32 }) != 4096 || (unsafe { words[6] as i32 }) != 4096
-// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words[7] as i32 }) != 4103 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words.0[1] as i32 }) != 0x1000
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words.0[6] as i32 }) != 0x1000
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words.0[7] as i32 }) != 0x1007 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words[1] as i32 }) != 0x1000 || (unsafe { words[6] as i32 }) != 0x1000
+// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words[7] as i32 }) != 0x1007 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -259,10 +260,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words.0[0] as i32 }) != 48879 || (unsafe { words.0[1] as i32 }) != 48879
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words.0[2] as i32 }) != 4096 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words[0] as i32 }) != 48879 || (unsafe { words[1] as i32 }) != 48879
-// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words[2] as i32 }) != 4096 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words.0[0] as i32 }) != 0xbeef
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words.0[1] as i32 }) != 0xbeef
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words.0[2] as i32 }) != 0x1000 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { words[0] as i32 }) != 0xbeef || (unsafe { words[1] as i32 }) != 0xbeef
+// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { words[2] as i32 }) != 0x1000 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -271,8 +273,8 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     for i in 0u32..8u32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:         unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dwords.0[i as usize] = 268435456u32.wrapping_add(i);
-// I686-PC-WINDOWS-MSVC-NEXT:             dwords[i as usize] = 268435456u32.wrapping_add(i);
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dwords.0[i as usize] = 0x10000000u32.wrapping_add(i);
+// I686-PC-WINDOWS-MSVC-NEXT:             dwords[i as usize] = 0x10000000u32.wrapping_add(i);
 // X86_64-PC-WINDOWS-MSVC-NEXT:         }
 // I686-PC-WINDOWS-MSVC-NEXT:         }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -293,10 +295,10 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords.0[0] }) != 268435458 || (unsafe { dwords.0[4] }) != 268435462
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords.0[5] }) != 268435461 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords[0] }) != 268435458 || (unsafe { dwords[4] }) != 268435462
-// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords[5] }) != 268435461 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords.0[0] }) != 0x10000002 || (unsafe { dwords.0[4] }) != 0x10000006
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords.0[5] }) != 0x10000005 {
+// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords[0] }) != 0x10000002 || (unsafe { dwords[4] }) != 0x10000006
+// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords[5] }) != 0x10000005 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -307,16 +309,16 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:         __stosd(
 // X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords.0) as *mut u32).add(6) as *mut u32,
 // I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords) as *mut u32).add(6) as *mut u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             3735928559u32 as u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             3735928559u32 as u32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0xdeadbeefu32 as u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             0xdeadbeefu32 as u32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             (count(2u32) as u64) as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             count(2u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords.0[5] }) != 268435461 || (unsafe { dwords.0[6] }) != 3735928559
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords.0[7] }) != 3735928559 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords.0[5] }) != 0x10000005 || (unsafe { dwords.0[6] }) != 0xdeadbeef
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords.0[7] }) != 0xdeadbeef {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut qwords: __SlateAlign16<[u64; 6]> = __SlateAlign16(
@@ -335,14 +337,14 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __stosq(
 // X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr().add(2) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             81985529216486895u64 as u64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0x123456789abcdefu64 as u64,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             (count(3u32) as u64) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if qwords.0[1] != 1 || qwords.0[2] != 81985529216486895
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || qwords.0[4] != 81985529216486895 {
-// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords[5] }) != 268435461 || (unsafe { dwords[6] }) != 3735928559
-// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords[7] }) != 3735928559 {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if qwords.0[1] != 1 || qwords.0[2] != 0x123456789abcdef
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || qwords.0[4] != 0x123456789abcdef {
+// I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords[5] }) != 0x10000005 || (unsafe { dwords[6] }) != 0xdeadbeef
+// I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords[7] }) != 0xdeadbeef {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }

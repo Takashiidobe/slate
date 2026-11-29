@@ -47,7 +47,7 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ds: u16 = 4660;
+// CHECK-NEXT: static mut ds: u16 = 0x1234;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut eax: u32 = 100;
 // CHECK-EMPTY:

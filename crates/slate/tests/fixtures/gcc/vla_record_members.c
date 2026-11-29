@@ -356,7 +356,8 @@ int main(void) {
 // CHECK-NEXT:             __slate_vla
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*(v.as_mut_ptr() as *mut __SlateRecord_vla_record_members_c_48)).flag = 120;
+// CHECK-NEXT:             (*(v.as_mut_ptr() as *mut __SlateRecord_vla_record_members_c_48)).flag = b'x'
+// CHECK-NEXT:                 as i8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         for i in 0..n {
 // CHECK-NEXT:             unsafe {

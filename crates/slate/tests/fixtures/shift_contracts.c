@@ -75,8 +75,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %u\n".as_ptr(),
-// CHECK-NEXT:             shr(4294967295u32, 31i64),
-// CHECK-NEXT:             shr(2147483648u32, 0i64),
+// CHECK-NEXT:             shr(0xffffffffu32, 31i64),
+// CHECK-NEXT:             shr(0x80000000u32, 0i64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -95,7 +95,7 @@ int main(void) {
 // CHECK-NEXT:     let uc: u8 = 128;
 // CHECK-NEXT:     let sc: i8 = -128;
 // CHECK-NEXT:     println!("{} {} {}", (uc as i32) << 1i32, (sc as i32) >> 3i32, (uc as i32) >> 7i32);
-// CHECK-NEXT:     let mut s: i16 = 4660;
+// CHECK-NEXT:     let mut s: i16 = 0x1234;
 // CHECK-NEXT:     s = ((s as i32) << 4i32) as i16;
 // CHECK-NEXT:     let mut c: i8 = -64;
 // CHECK-NEXT:     c = ((c as i32) >> 2i32) as i8;
@@ -121,7 +121,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d:%u ".as_ptr(),
 // CHECK-NEXT:                 1i32 << shifts.0[i as usize],
-// CHECK-NEXT:                 3735928559u32 >> shifts.0[i as usize],
+// CHECK-NEXT:                 0xdeadbeefu32 >> shifts.0[i as usize],
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();

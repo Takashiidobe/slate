@@ -1803,8 +1803,8 @@ int main(void) {
 // CHECK-NEXT:             0i32 as f32,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut snan: u32 = 2141192192;
-// CHECK-NEXT:     let mut nsnan: u32 = 4286578689;
+// CHECK-NEXT:     let mut snan: u32 = 0x7fa00000;
+// CHECK-NEXT:     let mut nsnan: u32 = 0xff800001;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             ((core::ptr::addr_of_mut!(snan) as *const ()) as *const core::ffi::c_void)
@@ -1843,7 +1843,7 @@ int main(void) {
 // CHECK-NEXT:             0i32 as f64,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut dsnan: u64 = 9219994337134247936;
+// CHECK-NEXT:     let mut dsnan: u64 = 0x7ff4000000000000;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             ((core::ptr::addr_of_mut!(dsnan) as *const ()) as *const core::ffi::c_void)

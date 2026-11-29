@@ -113,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:     s.from.y = 2;
 // CHECK-NEXT:     s.to.x = 10;
 // CHECK-NEXT:     s.to.y = 20;
-// CHECK-NEXT:     s.tag = 97;
+// CHECK-NEXT:     s.tag = b'a' as i8;
 // CHECK-NEXT:     s.weight = 0.5f64;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

@@ -2732,7 +2732,7 @@ int main(void) {
 // CHECK-NEXT:                     },
 // CHECK-NEXT:                     core::simd::Simd::<i32, 16>::default(),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u16) & 23130) as u16) as u32,
+// CHECK-NEXT:                 .to_bitmask() as u16) & 0x5a5a) as u16) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -2752,7 +2752,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"maskz_loadu_epi8".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_maskz_loadu_epi8(71777214294589695u64, bytes as *const ())
+// CHECK-NEXT:             _mm512_maskz_loadu_epi8(0xff00ff00ff00ffu64, bytes as *const ())
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let v: core::simd::Simd<i64, 8> = unsafe { _mm512_loadu_si512(bytes as *const ()) };
@@ -2775,15 +2775,15 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"movm_epi8".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_movm_epi8(9223372041149743107u64)
+// CHECK-NEXT:             _mm512_movm_epi8(0x8000000100000003u64)
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__3!(c"movm256_epi16".as_ptr() as *mut i8, _mm256_movm_epi16(33825u16));
+// CHECK-NEXT:         SHOW__3!(c"movm256_epi16".as_ptr() as *mut i8, _mm256_movm_epi16(0x8421u16));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let undef: core::simd::Simd<i64, 8> = unsafe { _mm512_undefined_epi32() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"undef512_mov".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_mask_mov_epi32(undef, 65535u16, v)
+// CHECK-NEXT:             _mm512_mask_mov_epi32(undef, 0xffffu16, v)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut t_: core::simd::Simd<i64, 8> = unsafe { core::mem::zeroed() };
@@ -2851,7 +2851,7 @@ int main(void) {
 // CHECK-NEXT:     let mut ia: __SlateAlign16<[i32; 16]> = __SlateAlign16([0i32; 16]);
 // CHECK-NEXT:     let mut bytes: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     for i in 0i32..16i32 {
-// CHECK-NEXT:         ia.0[i as usize] = i * 16909060 - 7;
+// CHECK-NEXT:         ia.0[i as usize] = i * 0x1020304 - 7;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..64i32 {
 // CHECK-NEXT:         bytes.0[i as usize] = (i * 37 + 11) as i8;

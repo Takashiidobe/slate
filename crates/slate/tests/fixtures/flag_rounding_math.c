@@ -183,10 +183,10 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // X86_64-UNKNOWN-LINUX-GNU-EMPTY:
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: static modes: __SlateAlign16<[i32; 4]> = __SlateAlign16(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     [0i32, 2048i32, 1024i32, 3072i32],
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     [0i32, 0x800i32, 0x400i32, 0xc00i32],
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: );
-// I686-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0, 2048, 1024, 3072];
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0, 4194304, 8388608, 12582912];
+// I686-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0, 0x800, 0x400, 0xc00];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0x0, 0x400000, 0x800000, 0xc00000];
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let one: f64 = 1.0f64;
@@ -194,8 +194,8 @@ int main(void) {
 // CHECK-NEXT:     let tiny: f64 = 8.673617379884035e-19f64;
 // CHECK-NEXT:     let onef: f32 = 1.0f32;
 // CHECK-NEXT:     let threef: f32 = 3.0f32;
-// CHECK-NEXT:     let big: i64 = 9223372036854775295;
-// CHECK-NEXT:     let ubig: u64 = 18446744073709550591;
+// CHECK-NEXT:     let big: i64 = 0x7ffffffffffffdff;
+// CHECK-NEXT:     let ubig: u64 = 0xfffffffffffffbff;
 // CHECK-NEXT:     let odd: i32 = 16777217;
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let wide: i128 = ((1 as i128) << 100i32) + 1;
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let uwide: u128 = !(0 as u128) >> 1i32;
@@ -288,6 +288,8 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         );
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let fromwide: f64 = 0i32 as f64;
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let fromuwide: f32 = unsafe { __slate_fenv_i64_to_f32(0i64) };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0i32) };
+// I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0i32) };
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         let fromwide: f64 = __slate_rounding::i128_to_f64(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(wide)) },
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             __slate_fenv_i64_to_f64,
@@ -296,7 +298,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(uwide)) },
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             __slate_fenv_i64_to_f32,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         );
-// CHECK-NEXT:         unsafe { fesetround(0i32) };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0x0i32) };
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(

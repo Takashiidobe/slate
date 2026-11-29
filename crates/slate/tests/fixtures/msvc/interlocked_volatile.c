@@ -259,24 +259,25 @@ int main(void) { return 0; }
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(g_counter) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_or(48i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:                 .fetch_or(0x30i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:         }) != 5;
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: bool = [[V_2]]
 // CHECK-NEXT:         || (unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(g_counter) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_and(49i32, core::sync::atomic::Ordering::SeqCst)
-// CHECK-NEXT:         }) != 53;
+// CHECK-NEXT:                 .fetch_and(0x31i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }) != 0x35;
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: bool = [[V_3]]
 // CHECK-NEXT:         || (unsafe {
 // CHECK-NEXT:             core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                     core::ptr::addr_of_mut!(g_counter) as *mut i32,
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .fetch_xor(17i32, core::sync::atomic::Ordering::SeqCst)
-// CHECK-NEXT:         }) != 49;
+// CHECK-NEXT:                 .fetch_xor(0x11i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:         }) != 0x31;
 // CHECK-NEXT:     if [[V_4]]
-// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(g_counter)) }) != 32 {
+// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(g_counter)) })
+// CHECK-NEXT:             != 0x20 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut a: i32 = 1;
@@ -315,7 +316,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:             != (core::ptr::addr_of_mut!(b) as *mut ()) {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut flags: i32 = 5;
+// CHECK-NEXT:     let mut flags: i32 = 0x5;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let [[V_6:__v[0-9]+]]: i32 = 2;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let [[V_7:__v[0-9]+]]: u8 = unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     let [[V_5:__v[0-9]+]]: i32 = 2;
@@ -338,7 +339,7 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if [[V_7]] >> (([[V_6]] as u8) & 7) & 1 == 0
 // I686-PC-WINDOWS-MSVC-NEXT:     if [[V_6]] >> (([[V_5]] as u8) & 7) & 1 == 0
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     if [[V_7]] >> (([[V_6]] as u8) & 7) & 1 == 0
-// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flags)) }) != 1 {
+// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flags)) }) != 0x1 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let [[V_8:__v[0-9]+]]: i32 = 2;
@@ -363,7 +364,7 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if [[V_9]] >> (([[V_8]] as u8) & 7) & 1 != 0
 // I686-PC-WINDOWS-MSVC-NEXT:     if [[V_8]] >> (([[V_7]] as u8) & 7) & 1 != 0
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     if [[V_9]] >> (([[V_8]] as u8) & 7) & 1 != 0
-// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flags)) }) != 1 {
+// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flags)) }) != 0x1 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let [[V_10:__v[0-9]+]]: i32 = 3;
@@ -385,7 +386,7 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if [[V_11]] >> (([[V_10]] as u8) & 7) & 1 != 0
 // I686-PC-WINDOWS-MSVC-NEXT:     if [[V_10]] >> (([[V_9]] as u8) & 7) & 1 != 0
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     if [[V_11]] >> (([[V_10]] as u8) & 7) & 1 != 0
-// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flags)) }) != 9 {
+// CHECK-NEXT:         || (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(flags)) }) != 0x9 {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

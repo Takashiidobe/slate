@@ -279,7 +279,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let wide: wide = {
 // CHECK-NEXT:         let mut [[T_9:__t[0-9]+]]: wide = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_9]].tag = 97i8;
+// CHECK-NEXT:         [[T_9]].tag = b'a' as i8;
 // CHECK-NEXT:         [[T_9]].value = -7i32;
 // CHECK-NEXT:         [[T_9]]
 // CHECK-NEXT:     };

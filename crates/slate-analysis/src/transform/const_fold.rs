@@ -7,10 +7,13 @@ pub(super) fn globals(module: &mut Module) {
     let Module {
         globals,
         macro_values,
+        literal_spellings,
         ..
     } = module;
+    let macro_values = &*macro_values;
     let mut fold = Fold {
         macro_values,
+        literal_spellings,
         depth: 0,
     };
     for global in globals {
@@ -24,9 +27,15 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     let Some(body) = &mut function.body else {
         return;
     };
-    let macro_values = &cx.module.macro_values;
+    let Module {
+        macro_values,
+        literal_spellings,
+        ..
+    } = &mut *cx.module;
+    let macro_values = &*macro_values;
     let mut fold = Fold {
         macro_values,
+        literal_spellings,
         depth: 0,
     };
     walk_function_body_with_macros(body, macro_values, &mut fold);
@@ -34,6 +43,7 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
 
 struct Fold<'a> {
     macro_values: &'a MacroValues,
+    literal_spellings: &'a mut LiteralSpellings,
     depth: usize,
 }
 
@@ -75,7 +85,15 @@ impl Visitor for Fold<'_> {
                 && integer(&operand.ty).is_some()
                 && !self.macro_values.contains_key(&operand.node.id) =>
             {
-                constant(operand).map(|operand| wrap(operand, width, signed))
+                constant(operand).map(|constant| {
+                    let wrapped = wrap(constant.clone(), width, signed);
+                    if let Some(spelling) = self.literal_spellings.remove(&operand.node.id)
+                        && wrapped == constant
+                    {
+                        self.literal_spellings.insert(value.node.id, spelling);
+                    }
+                    wrapped
+                })
             }
             ValueKind::Unary {
                 op: UnaryArithOp::Neg,

@@ -168,7 +168,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut stat_net_input_bytes: i64 = 0;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut plain_mask: u32 = 90;
+// CHECK-NEXT: static mut plain_mask: u32 = 0x5a;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut plain_counter: u64 = 10;
 // CHECK-EMPTY:
@@ -397,32 +397,32 @@ int main(void) {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(set.epoch) as *mut u32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .fetch_or(48u32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:             .fetch_or(0x30u32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let anded: u32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(set.epoch) as *mut u32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .fetch_and(60u32, core::sync::atomic::Ordering::AcqRel)
+// CHECK-NEXT:             .fetch_and(0x3cu32, core::sync::atomic::Ordering::AcqRel)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let xorred: u32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(set.epoch) as *mut u32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .fetch_xor(255u32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:             .fetch_xor(0xffu32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let nand: u32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(plain_mask) as *mut u32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .fetch_nand(240u32, core::sync::atomic::Ordering::Relaxed)
+// CHECK-NEXT:             .fetch_nand(0xf0u32, core::sync::atomic::Ordering::Relaxed)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let nand_new: u32 = !((unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(plain_mask) as *mut u32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .fetch_nand(15u32, core::sync::atomic::Ordering::Relaxed)
-// CHECK-NEXT:     }) & 15);
+// CHECK-NEXT:             .fetch_nand(0xfu32, core::sync::atomic::Ordering::Relaxed)
+// CHECK-NEXT:     }) & 0xf);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

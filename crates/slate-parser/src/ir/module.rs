@@ -7,6 +7,10 @@ use crate::ast::{
     MacroInvocations, NodeId, SmeAttribute, Span,
 };
 pub use crate::ast::{OmpScheduleKind, OmpScheduleModifier};
+use crate::const_expr::{
+    CharLiteral, Encoding, FloatLiteral, FloatRadix, FloatSuffix, IntegerLiteral, IntegerSuffix,
+    Radix,
+};
 use crate::target_info::TargetInfo;
 use foldhash::{HashMap, HashMapExt};
 
@@ -27,6 +31,7 @@ pub struct Module {
     pub macro_rejections: HashMap<MacroExpansionId, &'static str>,
     pub macro_hidden_arguments: HashMap<MacroExpansionId, Vec<BindingId>>,
     pub macro_written_casts: HashMap<NodeId, WrittenCast>,
+    pub literal_spellings: LiteralSpellings,
     pub macro_values: MacroValues,
     pub macro_hoisted_runs: HashMap<NodeId, HoistedRun>,
     pub zero_init_padding_bits: crate::compiler_options::ZeroInitPaddingBits,
@@ -39,6 +44,65 @@ pub struct Module {
 }
 
 pub type MacroValues = HashMap<NodeId, Vec<MacroWrap>>;
+
+pub type LiteralSpellings = HashMap<NodeId, LiteralSpelling>;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LiteralSpelling {
+    pub kind: LiteralKind,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LiteralKind {
+    Integer {
+        radix: Radix,
+        suffix: IntegerSuffix,
+    },
+    Character(Encoding),
+    Float {
+        radix: FloatRadix,
+        suffix: FloatSuffix,
+    },
+}
+
+impl LiteralSpelling {
+    pub fn integer(literal: &IntegerLiteral) -> Option<Self> {
+        let plain =
+            literal.radix == Radix::Decimal && literal.value.to_string() == literal.spelling;
+        (!plain).then(|| Self {
+            kind: LiteralKind::Integer {
+                radix: literal.radix,
+                suffix: literal.suffix,
+            },
+            text: literal.spelling.clone(),
+        })
+    }
+
+    pub fn character(literal: &CharLiteral) -> Self {
+        let prefix = match literal.encoding {
+            Encoding::Plain => "",
+            Encoding::Utf8 => "u8",
+            Encoding::Utf16 => "u",
+            Encoding::Utf32 => "U",
+            Encoding::Wide => "L",
+        };
+        Self {
+            kind: LiteralKind::Character(literal.encoding),
+            text: format!("{prefix}'{}'", literal.spelling),
+        }
+    }
+
+    pub fn float(literal: &FloatLiteral) -> Self {
+        Self {
+            kind: LiteralKind::Float {
+                radix: literal.radix,
+                suffix: literal.suffix,
+            },
+            text: literal.spelling.clone(),
+        }
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct HoistedRun {
@@ -565,6 +629,7 @@ impl Module {
             macro_rejections: HashMap::new(),
             macro_hidden_arguments: HashMap::new(),
             macro_written_casts: HashMap::new(),
+            literal_spellings: LiteralSpellings::new(),
             macro_values: MacroValues::new(),
             macro_hoisted_runs: HashMap::new(),
             zero_init_padding_bits: crate::compiler_options::ZeroInitPaddingBits::Standard,
