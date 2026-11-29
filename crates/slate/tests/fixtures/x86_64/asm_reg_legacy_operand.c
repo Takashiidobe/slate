@@ -25,7 +25,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl %ecx, %eax",
 // CHECK-NEXT:             inlateout("ax") a => a,
-// CHECK-NEXT:             in("cx") b as u32,
+// CHECK-NEXT:             in("cx") b,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "movb %sil, %dl",
 // CHECK-NEXT:                 lateout("dx") [[T_0]],
-// CHECK-NEXT:                 in("si") x as u32,
+// CHECK-NEXT:                 in("si") x,
 // CHECK-NEXT:                 out("ax") _,
 // CHECK-NEXT:                 out("cx") _,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),

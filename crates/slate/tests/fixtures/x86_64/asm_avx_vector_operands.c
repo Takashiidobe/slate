@@ -162,7 +162,7 @@ int main(void) {
 // CHECK-NEXT:                 in(zmm_reg) core::mem::transmute::<core::simd::Simd<i32, 16>, core::arch::x86_64::__m512i>(
 // CHECK-NEXT:                     right,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 in(kreg) mask as u16,
+// CHECK-NEXT:                 in(kreg) mask,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

@@ -47,7 +47,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "popcntl {1:e}, {0:e}",
 // CHECK-NEXT:             lateout(reg) res,
-// CHECK-NEXT:             in(reg) w as u32,
+// CHECK-NEXT:             in(reg) w,
 // CHECK-NEXT:             options(pure, nomem, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

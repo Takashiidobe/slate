@@ -53,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "movb {1:h}, {0:l}",
 // CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg_abcd) x as u32,
+// CHECK-NEXT:                 in(reg_abcd) x,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -68,7 +68,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addb {1:h}, {0:h}\n\txorb {1:l}, {0:l}\n\tincw {0:x}",
 // CHECK-NEXT:             inlateout(reg_abcd) a => a,
-// CHECK-NEXT:             in(reg_abcd) b as u32,
+// CHECK-NEXT:             in(reg_abcd) b,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

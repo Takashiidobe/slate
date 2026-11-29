@@ -58,7 +58,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl {1:e}, {0:e}",
 // CHECK-NEXT:             inlateout(reg) x => x,
-// CHECK-NEXT:             in(reg) y as u32,
+// CHECK-NEXT:             in(reg) y,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

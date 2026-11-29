@@ -504,7 +504,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "movl $1, ({1:r}); movl $9, {0:e}",
 // CHECK-NEXT:                 lateout(reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) p as u64,
+// CHECK-NEXT:                 in(reg) p,
 // CHECK-NEXT:                 options(nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:             *t.add([[T_1]] as usize) = [[T_0]];

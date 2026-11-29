@@ -69,8 +69,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {3:x}, x19\nmov x19, {1:x}\nadd {0:x}, x19, {2:x}\nmov x19, {3:x}",
 // CHECK-NEXT:             lateout(reg) result,
-// CHECK-NEXT:             in(reg) reserved as u64,
-// CHECK-NEXT:             in(reg) other as u64,
+// CHECK-NEXT:             in(reg) reserved,
+// CHECK-NEXT:             in(reg) other,
 // CHECK-NEXT:             out(reg) _,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
@@ -125,8 +125,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {4:x}, x29\nmov x29, {2:x}\nmov {3:x}, x19\nmov x19, {1:x}\nadd {0:x}, x19, x29\nmov x19, {3:x}\nmov x29, {4:x}",
 // CHECK-NEXT:             out(reg) result,
-// CHECK-NEXT:             in(reg) low as u64,
-// CHECK-NEXT:             in(reg) high as u64,
+// CHECK-NEXT:             in(reg) low,
+// CHECK-NEXT:             in(reg) high,
 // CHECK-NEXT:             out(reg) _,
 // CHECK-NEXT:             out(reg) _,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),

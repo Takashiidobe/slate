@@ -113,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq 3({0:r}), %rax",
-// CHECK-NEXT:             in(reg) x as u64,
+// CHECK-NEXT:             in(reg) x,
 // CHECK-NEXT:             lateout("ax") r,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
@@ -125,7 +125,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "\n# {0:e}\n# {1}\n# {2}",
-// CHECK-NEXT:             in(reg) x as u32,
+// CHECK-NEXT:             in(reg) x,
 // CHECK-NEXT:             const 5i32,
 // CHECK-NEXT:             in(reg) (big as *const __SlateRecord_asm_pair_and_any_operands_c_3)
 // CHECK-NEXT:                 as *mut __SlateRecord_asm_pair_and_any_operands_c_3,

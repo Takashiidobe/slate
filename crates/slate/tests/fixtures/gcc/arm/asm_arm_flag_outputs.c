@@ -59,8 +59,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmoveq {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -73,8 +73,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovne {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -87,8 +87,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovcs {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -101,8 +101,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovcc {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -115,8 +115,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovhs {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -129,8 +129,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovlo {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -143,8 +143,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovmi {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -157,8 +157,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovpl {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -171,8 +171,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovvs {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -185,8 +185,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovvc {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -199,8 +199,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovhi {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -213,8 +213,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovls {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -227,8 +227,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovge {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -241,8 +241,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovlt {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -255,8 +255,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovgt {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -269,8 +269,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1}, {2}\nmov {0}, #0\nmovle {0}, #1",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -288,7 +288,7 @@ int main(void) {
 // CHECK-NEXT:                 "cmp {2}, #0\nmov {0}, #0\nmovmi {0}, #1\nmov {1}, #0\nmovne {1}, #1",
 // CHECK-NEXT:                 lateout(reg) [[T_0]],
 // CHECK-NEXT:                 lateout(reg) [[T_1]],
-// CHECK-NEXT:                 in(reg) value as u32,
+// CHECK-NEXT:                 in(reg) value,
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

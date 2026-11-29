@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq (%r11,%r11), {0:r}",
 // CHECK-NEXT:             lateout(reg) out,
-// CHECK-NEXT:             in("r11") t as u64,
+// CHECK-NEXT:             in("r11") t,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

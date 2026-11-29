@@ -59,8 +59,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, eq",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -73,8 +73,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, ne",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -87,8 +87,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, cs",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -101,8 +101,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, cc",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -115,8 +115,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, hs",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -129,8 +129,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, lo",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -143,8 +143,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, mi",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -157,8 +157,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, pl",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -171,8 +171,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, vs",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -185,8 +185,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, vc",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -199,8 +199,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, hi",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -213,8 +213,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, ls",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -227,8 +227,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, ge",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -241,8 +241,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, lt",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -255,8 +255,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, gt",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -269,8 +269,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {1:w}, {2:w}\ncset {0:w}, le",
 // CHECK-NEXT:             lateout(reg) flag,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -288,7 +288,7 @@ int main(void) {
 // CHECK-NEXT:                 "cmp {2:w}, #0\ncset {0:w}, mi\ncset {1:w}, ne",
 // CHECK-NEXT:                 lateout(reg) [[T_0]],
 // CHECK-NEXT:                 lateout(reg) [[T_1]],
-// CHECK-NEXT:                 in(reg) value as u32,
+// CHECK-NEXT:                 in(reg) value,
 // CHECK-NEXT:                 options(pure, nomem, nostack),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

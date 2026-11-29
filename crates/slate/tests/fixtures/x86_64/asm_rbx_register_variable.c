@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "xchg %rbx, {1:r}\naddl %ebx, {0:e}\nxchg %rbx, {1:r}",
 // CHECK-NEXT:             inlateout(reg) a => a,
-// CHECK-NEXT:             inout(reg) b as u32 => _,
+// CHECK-NEXT:             inout(reg) b => _,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -63,8 +63,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq (%r8,%r10,4), %r8\n\taddb $1, %r8b",
 // CHECK-NEXT:             lateout("r8") r8,
-// CHECK-NEXT:             in("r8") r8 as u64,
-// CHECK-NEXT:             in("r10") r10 as u64,
+// CHECK-NEXT:             in("r8") r8,
+// CHECK-NEXT:             in("r10") r10,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -76,7 +76,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movw {0:x}, %si",
-// CHECK-NEXT:             in(reg) x as u32,
+// CHECK-NEXT:             in(reg) x,
 // CHECK-NEXT:             lateout("si") w,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );

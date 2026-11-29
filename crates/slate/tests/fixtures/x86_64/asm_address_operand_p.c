@@ -22,7 +22,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movl ({1:r}), {0:e}",
 // CHECK-NEXT:             lateout(reg) result,
-// CHECK-NEXT:             in(reg) core::ptr::addr_of_mut!(global_value) as u64,
+// CHECK-NEXT:             in(reg) core::ptr::addr_of_mut!(global_value),
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

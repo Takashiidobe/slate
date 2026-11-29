@@ -111,7 +111,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movq {1:r}, {0}+40(%rip)",
 // CHECK-NEXT:             sym local_ops,
-// CHECK-NEXT:             in(reg) v as u64,
+// CHECK-NEXT:             in(reg) v,
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

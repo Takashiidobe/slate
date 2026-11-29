@@ -1895,6 +1895,33 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
+    fn asm_uncast(&mut self, encoded: Expr, ty: &ir::Type, scratch: &rust::Type) -> Result<Expr> {
+        let register_type = match self.lower_type(ty)? {
+            rust::Type::Ptr { .. } => true,
+            rust::Type::Prim(prim) => matches!(
+                prim.resolved(),
+                Prim::I8
+                    | Prim::I16
+                    | Prim::I32
+                    | Prim::I64
+                    | Prim::Isize
+                    | Prim::U8
+                    | Prim::U16
+                    | Prim::U32
+                    | Prim::U64
+                    | Prim::Usize
+            ),
+            _ => false,
+        };
+        if register_type && self.asm_bits_type(ty)? == *scratch {
+            return Ok(match encoded {
+                Expr::Cast { expr, .. } => *expr,
+                encoded => encoded,
+            });
+        }
+        Ok(encoded)
+    }
+
     fn asm_decode(&mut self, value: Expr, scratch: &rust::Type, ty: &ir::Type) -> Result<Expr> {
         let bits = self.asm_bits_type(ty)?;
         let target = self.lower_type(ty)?;
@@ -2383,6 +2410,7 @@ impl FunctionLowerer<'_, '_> {
         }
         let mut operands = Vec::new();
         let mut explicit = Vec::new();
+        let mut pinned_inputs: Vec<(&str, Expr)> = Vec::new();
         let mut direct_outputs = BTreeSet::new();
         let mut slots = Vec::new();
         let mut flags_inputs = Vec::new();
@@ -2877,12 +2905,15 @@ impl FunctionLowerer<'_, '_> {
                 }
                 _ => self.asm_scratch_type(operand)?,
             };
+            let mut encoded_input = None;
             let lowered = match &operand.kind {
                 ir::AsmOperandKind::In(value) => {
                     let input = self.lower_value(value)?;
+                    let encoded = self.asm_encode(input, &value.ty, &scratch)?;
+                    encoded_input = Some(encoded.clone());
                     rust::AsmOperand::In {
                         reg,
-                        value: self.asm_encode(input, &value.ty, &scratch)?,
+                        value: self.asm_uncast(encoded, &value.ty, &scratch)?,
                     }
                 }
                 ir::AsmOperandKind::Out { place, .. } if matches!(place.kind, PlaceKind::Binding(id) if self.unread_capture(id)) => {
@@ -2908,15 +2939,17 @@ impl FunctionLowerer<'_, '_> {
                     );
                     match &operand.kind {
                         ir::AsmOperandKind::InOut { input, .. } => {
-                            let input = match input {
-                                Some(input) => {
-                                    let value = self.lower_value(&input.value)?;
-                                    self.asm_encode(value, &input.value.ty, &scratch)?
-                                }
-                                None => {
-                                    let value = self.asm_read(statement, place)?;
-                                    self.asm_encode(value, &place.ty, &scratch)?
-                                }
+                            let (value, ty) = match input {
+                                Some(input) => (self.lower_value(&input.value)?, &input.value.ty),
+                                None => (self.asm_read(statement, place)?, &place.ty),
+                            };
+                            let encoded = self.asm_encode(value, ty, &scratch)?;
+                            encoded_input = Some(encoded.clone());
+                            let input = if matches!(&output, Expr::Var { name, .. } if direct_outputs.contains(name))
+                            {
+                                self.asm_uncast(encoded, ty, &scratch)?
+                            } else {
+                                encoded
                             };
                             rust::AsmOperand::InOut {
                                 reg,
@@ -3015,26 +3048,19 @@ impl FunctionLowerer<'_, '_> {
                 }
                 (Some(canonical), lowered) => {
                     slots.push(Slot::Register(canonical));
-                    if let rust::AsmOperand::In { value, .. } = &lowered
-                        && let Some(previous) = explicit.iter().find_map(|operand| match operand {
-                            rust::AsmOperand::In {
-                                reg: rust::AsmReg::Explicit(name),
-                                value,
+                    if let Some(encoded) = encoded_input {
+                        if matches!(lowered, rust::AsmOperand::In { .. })
+                            && let Some((_, previous)) =
+                                pinned_inputs.iter().find(|(name, _)| *name == canonical)
+                        {
+                            if *previous != encoded {
+                                return Err(unsupported_asm(format!(
+                                    "two different inputs in register {canonical}"
+                                )));
                             }
-                            | rust::AsmOperand::InOut {
-                                reg: rust::AsmReg::Explicit(name),
-                                input: value,
-                                ..
-                            } if name == canonical => Some(value),
-                            _ => None,
-                        })
-                    {
-                        if previous != value {
-                            return Err(unsupported_asm(format!(
-                                "two different inputs in register {canonical}"
-                            )));
+                            continue;
                         }
-                        continue;
+                        pinned_inputs.push((canonical, encoded));
                     }
                     explicit.push(lowered);
                 }
@@ -3273,15 +3299,6 @@ impl FunctionLowerer<'_, '_> {
             template.wrap(save, restore);
         }
         operands.extend(explicit);
-        for operand in &mut operands {
-            if let rust::AsmOperand::InOut { input, output, .. } = operand
-                && let Expr::Var { name, .. } = output
-                && direct_outputs.contains(name)
-                && matches!(input, Expr::Cast { expr, .. } if **expr == *output)
-            {
-                *input = output.clone();
-            }
-        }
         self.dependencies.asm_unwind |= options.contains(&rust::AsmOption::MayUnwind);
         self.dependencies.asm_goto_with_outputs |= labels != 0
             && operands.iter().any(|operand| {

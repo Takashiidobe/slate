@@ -150,7 +150,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "ldrexd r0, r1, [{0}]\n\tclrex",
-// CHECK-NEXT:                 in(reg) pointer as u32,
+// CHECK-NEXT:                 in(reg) pointer,
 // CHECK-NEXT:                 out("r0") [[T_0]],
 // CHECK-NEXT:                 out("r1") [[T_1]],
 // CHECK-NEXT:                 options(nostack, preserves_flags),

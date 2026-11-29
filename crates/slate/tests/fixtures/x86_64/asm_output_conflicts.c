@@ -220,7 +220,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "xchg %rbx, {0:r}\nmovl $3, %ebx; movl $4, {1:e}\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 inout(reg) wide as u64 => [[T_0]],
+// CHECK-NEXT:                 inout(reg) wide => [[T_0]],
 // CHECK-NEXT:                 lateout(reg) [[T_1]],
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );

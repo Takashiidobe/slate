@@ -39,7 +39,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leal 3({1:e}), {0:e}",
 // CHECK-NEXT:             lateout(reg) output,
-// CHECK-NEXT:             in(reg) a as u32,
+// CHECK-NEXT:             in(reg) a,
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
@@ -49,15 +49,15 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "imull {1:e}, {0:e}",
-// CHECK-NEXT:             inlateout(reg) output as u32 => tied,
-// CHECK-NEXT:             in(reg) b as u32,
+// CHECK-NEXT:             inlateout(reg) output => tied,
+// CHECK-NEXT:             in(reg) b,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movl {1:e}, {0:e}\n\taddl {2:e}, {0:e}",
 // CHECK-NEXT:             out(reg) early,
-// CHECK-NEXT:             in(reg) tied as u32,
-// CHECK-NEXT:             in(reg) 1i32 as u32,
+// CHECK-NEXT:             in(reg) tied,
+// CHECK-NEXT:             in(reg) 1i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(

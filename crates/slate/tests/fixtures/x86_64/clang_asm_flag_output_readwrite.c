@@ -29,8 +29,8 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "cmpl {2:e}, {1:e}\nsetz {0}",
 // CHECK-NEXT:                 out(reg_byte) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
+// CHECK-NEXT:                 in(reg) left,
+// CHECK-NEXT:                 in(reg) right,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -46,7 +46,7 @@ int main(void) {
 // CHECK-NEXT:             "addl {2:e}, {1:e}\nsetc {0}",
 // CHECK-NEXT:             out(reg_byte) flag,
 // CHECK-NEXT:             inlateout(reg) a => a,
-// CHECK-NEXT:             in(reg) b as u32,
+// CHECK-NEXT:             in(reg) b,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

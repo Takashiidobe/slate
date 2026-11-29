@@ -80,8 +80,8 @@ int main(void) {
 // CHECK-NEXT:                 lateout(reg_byte) [[T_0]],
 // CHECK-NEXT:                 lateout(reg_byte) [[T_1]],
 // CHECK-NEXT:                 lateout(reg_byte) [[T_2]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
+// CHECK-NEXT:                 in(reg) left,
+// CHECK-NEXT:                 in(reg) right,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:                 "testl {2:e}, {2:e}\nsets {0}\nsetne {1}",
 // CHECK-NEXT:                 lateout(reg_byte) [[T_0]],
 // CHECK-NEXT:                 lateout(reg_byte) [[T_1]],
-// CHECK-NEXT:                 in(reg) value as u32,
+// CHECK-NEXT:                 in(reg) value,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -119,8 +119,8 @@ int main(void) {
 // CHECK-NEXT:             "cmpl {3:e}, {2:e}\nsete {0}\nsetl {1}",
 // CHECK-NEXT:             lateout(reg_byte) equal,
 // CHECK-NEXT:             lateout(reg_byte) less,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -135,8 +135,8 @@ int main(void) {
 // CHECK-NEXT:                 "cmpl {3:e}, {2:e}\nsete {0}\nsetl {1}",
 // CHECK-NEXT:                 lateout(reg_byte) flag,
 // CHECK-NEXT:                 lateout(reg_byte) [[T_0]],
-// CHECK-NEXT:                 in(reg) left as u32,
-// CHECK-NEXT:                 in(reg) right as u32,
+// CHECK-NEXT:                 in(reg) left,
+// CHECK-NEXT:                 in(reg) right,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

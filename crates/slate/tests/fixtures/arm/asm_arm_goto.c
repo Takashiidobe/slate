@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmp {0}, #0\n\tblt {1}\n\tbeq {2}",
-// CHECK-NEXT:             in(reg) value as u32,
+// CHECK-NEXT:             in(reg) value,
 // CHECK-NEXT:             label {
 // CHECK-NEXT:                 __slate_asm_target = 1usize;
 // CHECK-NEXT:             },

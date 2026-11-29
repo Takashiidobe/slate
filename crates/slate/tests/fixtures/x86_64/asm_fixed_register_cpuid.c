@@ -22,7 +22,7 @@ int main(void) { return cpuid_leaf1_nonzero(); }
 // CHECK-NEXT:             lateout("ax") f1a,
 // CHECK-NEXT:             lateout("cx") f1c,
 // CHECK-NEXT:             lateout("dx") f1d,
-// CHECK-NEXT:             in("ax") 1i32 as u32,
+// CHECK-NEXT:             in("ax") 1i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

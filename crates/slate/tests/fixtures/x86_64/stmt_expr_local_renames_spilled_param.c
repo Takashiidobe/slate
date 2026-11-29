@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "mov {1:r},{0:r}",
 // CHECK-NEXT:                 lateout(reg) __ret,
-// CHECK-NEXT:                 in(reg) table_ptr as u64,
+// CHECK-NEXT:                 in(reg) table_ptr,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

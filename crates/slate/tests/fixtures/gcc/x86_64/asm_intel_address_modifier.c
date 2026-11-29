@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {0:r}, [{1:r}]",
 // CHECK-NEXT:             lateout(reg) v,
-// CHECK-NEXT:             in(reg) q as u64,
+// CHECK-NEXT:             in(reg) q,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

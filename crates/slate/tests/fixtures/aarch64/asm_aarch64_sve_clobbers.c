@@ -57,10 +57,10 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov x9, #0\n1:\n\twhilelo p1.d, x9, {3:x}\n\tb.none 2f\n\tld1d z1.d, p1/z, [{1:x}, x9, lsl #3]\n\tld1d z2.d, p1/z, [{2:x}, x9, lsl #3]\n\tadd z1.d, z1.d, z2.d\n\tst1d z1.d, p1, [{0:x}, x9, lsl #3]\n\tincd x9\n\tb 1b\n2:",
-// CHECK-NEXT:             in(reg) out as u64,
-// CHECK-NEXT:             in(reg) left as u64,
-// CHECK-NEXT:             in(reg) right as u64,
-// CHECK-NEXT:             in(reg) count as u64,
+// CHECK-NEXT:             in(reg) out,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
+// CHECK-NEXT:             in(reg) count,
 // CHECK-NEXT:             out("x9") _,
 // CHECK-NEXT:             out("p1") _,
 // CHECK-NEXT:             out("v1") _,

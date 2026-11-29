@@ -132,11 +132,7 @@ int main(void) {
 // CHECK-NEXT:         sum += p[i as usize] as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "\n# {0:r}",
-// CHECK-NEXT:             in(reg) p.as_ptr() as u64,
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
+// CHECK-NEXT:         core::arch::asm!("\n# {0:r}", in(reg) p.as_ptr(), options(nostack, att_syntax));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     sum
 // CHECK-NEXT: }
@@ -201,7 +197,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "\n# {0:r}",
-// CHECK-NEXT:                 in(reg) p.as_ptr() as u64,
+// CHECK-NEXT:                 in(reg) p.as_ptr(),
 // CHECK-NEXT:                 options(nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

@@ -126,7 +126,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leal 3({1:e}), {0:e}",
 // CHECK-NEXT:             lateout(reg) output,
-// CHECK-NEXT:             in(reg) input as u32,
+// CHECK-NEXT:             in(reg) input,
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
@@ -136,15 +136,15 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "imull {1:e}, {0:e}",
-// CHECK-NEXT:             inlateout(reg) output as u32 => tied,
-// CHECK-NEXT:             in(reg) 2i32 as u32,
+// CHECK-NEXT:             inlateout(reg) output => tied,
+// CHECK-NEXT:             in(reg) 2i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movl {1:e}, {0:e}\n\taddl {2:e}, {0:e}",
 // CHECK-NEXT:             out(reg) early,
-// CHECK-NEXT:             in(reg) tied as u32,
-// CHECK-NEXT:             in(reg) 1i32 as u32,
+// CHECK-NEXT:             in(reg) tied,
+// CHECK-NEXT:             in(reg) 1i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
@@ -165,7 +165,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "testl {1:e}, {1:e}\nsetz {0}",
 // CHECK-NEXT:                 lateout(reg_byte) [[T_0]],
-// CHECK-NEXT:                 in(reg) input as u32,
+// CHECK-NEXT:                 in(reg) input,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -179,8 +179,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "subl {1:e}, {0:e}",
-// CHECK-NEXT:             inlateout(reg) left as u32 => result,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             inlateout(reg) left => result,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -200,7 +200,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "testl {0:e}, {0:e}\n\tjz {1}",
-// CHECK-NEXT:             in(reg) value as u32,
+// CHECK-NEXT:             in(reg) value,
 // CHECK-NEXT:             label {
 // CHECK-NEXT:                 __slate_asm_target = true;
 // CHECK-NEXT:             },

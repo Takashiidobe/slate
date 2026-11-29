@@ -39,7 +39,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl ${1}, {0:e}",
-// CHECK-NEXT:             inlateout(reg) x as u32 => out,
+// CHECK-NEXT:             inlateout(reg) x => out,
 // CHECK-NEXT:             const 2i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );

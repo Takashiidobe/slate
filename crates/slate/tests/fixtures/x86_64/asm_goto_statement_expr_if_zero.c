@@ -37,7 +37,7 @@ int main(void) {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::asm!(
 // CHECK-NEXT:                     "testl {0:e}, {0:e}\n\tjz {1}",
-// CHECK-NEXT:                     in(reg) value as u32,
+// CHECK-NEXT:                     in(reg) value,
 // CHECK-NEXT:                     label {
 // CHECK-NEXT:                         __slate_asm_target = true;
 // CHECK-NEXT:                     },

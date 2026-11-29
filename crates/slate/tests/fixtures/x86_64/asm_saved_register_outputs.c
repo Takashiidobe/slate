@@ -98,7 +98,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "xchg %rbx, {0:r}\naddl $1, %ebx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:             inout(reg) r#in as u32 => out,
+// CHECK-NEXT:             inout(reg) r#in => out,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -110,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "xchg %rbx, {0:r}\nnegl %ebx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:             inout(reg) r#in as u32 => out,
+// CHECK-NEXT:             inout(reg) r#in => out,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -124,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "xchg %rbx, {0:r}\naddl $1, %ebx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 inout(reg) r#in as u64 => [[T_0]],
+// CHECK-NEXT:                 inout(reg) r#in => [[T_0]],
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -173,7 +173,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "xchg %rbx, {0:r}\nleaq 4({1:r}), %rbx\nxchg %rbx, {0:r}",
 // CHECK-NEXT:             out(reg) out,
-// CHECK-NEXT:             in(reg) base as u64,
+// CHECK-NEXT:             in(reg) base,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

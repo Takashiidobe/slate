@@ -445,7 +445,11 @@ operands there, bound like a statement asm's; labels are impossible.
 - Register type bridges use unsigned 16/32/64-bit scratch operands. Bytes widen
   to 32 bits; tied operands use the larger storage width and outputs truncate
   before writeback.
-- Integer/enum and raw pointer inputs cast; floats that are not passed directly
+- Integer/enum and raw pointer inputs as wide as the scratch keep their own type,
+  as plain inputs or when an inout's output goes straight to a local. They are
+  cast when the width changes or the inout's output is a temp. Duplicate inputs
+  in a pinned register are compared in their cast form.
+- Floats that are not passed directly
   use `to_bits`/`from_bits`; nullable function pointers and small aggregates
   transmute through their storage-sized integer. `_Bool`
   inputs cast to a byte; outputs test the byte against zero, matching Clang's

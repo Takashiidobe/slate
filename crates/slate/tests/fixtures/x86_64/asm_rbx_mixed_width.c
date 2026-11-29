@@ -30,7 +30,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "xchg %rbx, {0:r}\nmovq %rbx, %rax\n\taddl $1, %ebx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:                 inout(reg) r#in as u64 => [[T_0]],
+// CHECK-NEXT:                 inout(reg) r#in => [[T_0]],
 // CHECK-NEXT:                 lateout("ax") a,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );

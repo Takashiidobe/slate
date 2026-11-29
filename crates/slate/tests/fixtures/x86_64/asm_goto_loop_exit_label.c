@@ -64,9 +64,9 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "cmpq {0:r}, {1:r}\n\tje {3}\n\tmovb $1, ({2:r})",
-// CHECK-NEXT:                 in(reg) i as u64,
-// CHECK-NEXT:                 in(reg) fault_at as u64,
-// CHECK-NEXT:                 in(reg) buf.add(i as usize) as u64,
+// CHECK-NEXT:                 in(reg) i,
+// CHECK-NEXT:                 in(reg) fault_at,
+// CHECK-NEXT:                 in(reg) buf.add(i as usize),
 // CHECK-NEXT:                 label {
 // CHECK-NEXT:                     __slate_asm_target = true;
 // CHECK-NEXT:                 },

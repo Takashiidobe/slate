@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "ldr {0:w}, [{1:x}]",
 // CHECK-NEXT:             lateout(reg) v,
-// CHECK-NEXT:             in(reg) q as u64,
+// CHECK-NEXT:             in(reg) q,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

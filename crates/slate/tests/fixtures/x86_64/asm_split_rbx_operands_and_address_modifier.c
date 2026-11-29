@@ -63,9 +63,9 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "xchg %rbx, {0:r}\nxchgq %rbx, %rcx\nxchg %rbx, {0:r}",
-// CHECK-NEXT:             inout(reg) r#in as u64 => rbx,
+// CHECK-NEXT:             inout(reg) r#in => rbx,
 // CHECK-NEXT:             lateout("cx") rcx,
-// CHECK-NEXT:             in("cx") r#in.wrapping_add(1u64) as u64,
+// CHECK-NEXT:             in("cx") r#in.wrapping_add(1u64),
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -79,8 +79,8 @@ int main(void) {
 // CHECK-NEXT:             "lock cmpxchgl {0:e}, (%rdi)\n\tjnz 1f\n\tmovq {0:r}, (%rdx)\n1:",
 // CHECK-NEXT:             in(reg) 0u64,
 // CHECK-NEXT:             inout("ax") tid => tid,
-// CHECK-NEXT:             in("di") lock as u64,
-// CHECK-NEXT:             in("dx") pop as u64,
+// CHECK-NEXT:             in("di") lock,
+// CHECK-NEXT:             in("dx") pop,
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

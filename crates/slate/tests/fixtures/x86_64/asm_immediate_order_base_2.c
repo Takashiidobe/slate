@@ -92,7 +92,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {1:e}, {0:e}\n# {2}",
 // CHECK-NEXT:             lateout(reg) v,
-// CHECK-NEXT:             in(reg) (x.count_ones() as i32) as u32,
+// CHECK-NEXT:             in(reg) x.count_ones() as i32,
 // CHECK-NEXT:             const 4i32,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );

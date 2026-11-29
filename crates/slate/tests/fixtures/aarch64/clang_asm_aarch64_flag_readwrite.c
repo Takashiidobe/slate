@@ -88,8 +88,8 @@ int main(void) {
 // CHECK-NEXT:             "cmp {2:w}, {3:w}\n\tmrs {1:x}, nzcv\ncset {0:w}, eq",
 // CHECK-NEXT:             lateout(reg) flag,
 // CHECK-NEXT:             lateout(reg) bits,
-// CHECK-NEXT:             in(reg) left as u32,
-// CHECK-NEXT:             in(reg) right as u32,
+// CHECK-NEXT:             in(reg) left,
+// CHECK-NEXT:             in(reg) right,
 // CHECK-NEXT:             options(pure, nomem, nostack),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movl ({1:e}), {0:e}",
 // CHECK-NEXT:             lateout(reg) v,
-// CHECK-NEXT:             in(reg) q as u32,
+// CHECK-NEXT:             in(reg) q,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

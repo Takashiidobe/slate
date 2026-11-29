@@ -70,7 +70,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov %esi, {2:e}\nmov {1:e}, %esi\naddl %esi, {0:e}\nmov {2:e}, %esi",
 // CHECK-NEXT:             inlateout(reg) a => a,
-// CHECK-NEXT:             in(reg) b as u32,
+// CHECK-NEXT:             in(reg) b,
 // CHECK-NEXT:             out(reg) _,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
@@ -109,7 +109,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "btsl {1:e},({0:e})",
 // CHECK-NEXT:             in(reg) addr as *mut u32,
-// CHECK-NEXT:             in(reg) nr as u32,
+// CHECK-NEXT:             in(reg) nr,
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

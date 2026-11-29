@@ -39,7 +39,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movq 2({1:r}), {0:r}\n# {2}",
 // CHECK-NEXT:             lateout(reg) got,
-// CHECK-NEXT:             in(reg) dtr as u64,
+// CHECK-NEXT:             in(reg) dtr,
 // CHECK-NEXT:             in(reg) dtr,
 // CHECK-NEXT:             options(nostack, att_syntax),
 // CHECK-NEXT:         );

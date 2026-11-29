@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "movd {1:e}, {0}",
 // CHECK-NEXT:                 lateout(xmm_reg) [[T_0]],
-// CHECK-NEXT:                 in(reg) a as u32,
+// CHECK-NEXT:                 in(reg) a,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movd {1}, {0:e}",
 // CHECK-NEXT:             lateout(reg) result,
-// CHECK-NEXT:             in(xmm_reg) mid as u32,
+// CHECK-NEXT:             in(xmm_reg) mid,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

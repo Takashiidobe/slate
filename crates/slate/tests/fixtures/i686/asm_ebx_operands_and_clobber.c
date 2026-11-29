@@ -56,7 +56,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl %ebx, {0:e}",
 // CHECK-NEXT:             inlateout(reg) a => a,
-// CHECK-NEXT:             in("bx") b as u32,
+// CHECK-NEXT:             in("bx") b,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -81,7 +81,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movl (%edi), {0:e}",
 // CHECK-NEXT:             lateout(reg) v,
-// CHECK-NEXT:             in("di") p as u32,
+// CHECK-NEXT:             in("di") p,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

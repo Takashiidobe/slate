@@ -43,8 +43,8 @@ int main(void) {
 // CHECK-NEXT:             out(reg) ebx,
 // CHECK-NEXT:             lateout("ax") eax,
 // CHECK-NEXT:             lateout("cx") ecx,
-// CHECK-NEXT:             in("ax") 7i32 as u32,
-// CHECK-NEXT:             in("cx") 0i32 as u32,
+// CHECK-NEXT:             in("ax") 7i32,
+// CHECK-NEXT:             in("cx") 0i32,
 // CHECK-NEXT:             out("dx") _,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );

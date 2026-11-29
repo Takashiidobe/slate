@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "movq ({1:r}), {0:r}",
 // CHECK-NEXT:             lateout(reg) value,
-// CHECK-NEXT:             in(reg) pointer as u64,
+// CHECK-NEXT:             in(reg) pointer,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

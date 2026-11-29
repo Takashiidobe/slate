@@ -55,9 +55,9 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "svc #0",
 // CHECK-NEXT:             inlateout("x0") x0 => x0,
-// CHECK-NEXT:             in("x8") x8 as u64,
-// CHECK-NEXT:             in("x1") x1 as u64,
-// CHECK-NEXT:             in("x2") x2 as u64,
+// CHECK-NEXT:             in("x8") x8,
+// CHECK-NEXT:             in("x1") x1,
+// CHECK-NEXT:             in("x2") x2,
 // CHECK-NEXT:             options(nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -73,7 +73,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "svc #0",
 // CHECK-NEXT:             lateout("x0") x0,
-// CHECK-NEXT:             in("x8") x8 as u64,
+// CHECK-NEXT:             in("x8") x8,
 // CHECK-NEXT:             options(nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -85,7 +85,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "add w1, w1, {0:w}",
-// CHECK-NEXT:             in(reg) b as u32,
+// CHECK-NEXT:             in(reg) b,
 // CHECK-NEXT:             inlateout("x1") w => w,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );

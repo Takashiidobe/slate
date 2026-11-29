@@ -36,11 +36,7 @@ int main(void) {
 // CHECK-NEXT: fn store(p: *mut i32) -> i32 {
 // CHECK-NEXT:     let before: i32 = unsafe { *p };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::asm!(
-// CHECK-NEXT:             "movl $7, ({0:r})",
-// CHECK-NEXT:             in(reg) p as u64,
-// CHECK-NEXT:             options(nostack, att_syntax),
-// CHECK-NEXT:         );
+// CHECK-NEXT:         core::arch::asm!("movl $7, ({0:r})", in(reg) p, options(nostack, att_syntax));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (unsafe { *p }) - before
 // CHECK-NEXT: }

@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmpl $0, {0:e}\n\tje {1}",
-// CHECK-NEXT:             in(reg) *p as u32,
+// CHECK-NEXT:             in(reg) *p,
 // CHECK-NEXT:             label {
 // CHECK-NEXT:                 __slate_asm_target = true;
 // CHECK-NEXT:             },
@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "cmpq $0, {0:r}\n\tje {1}",
-// CHECK-NEXT:             in(reg) *p as u64,
+// CHECK-NEXT:             in(reg) *p,
 // CHECK-NEXT:             label {
 // CHECK-NEXT:                 __slate_asm_target = true;
 // CHECK-NEXT:             },
@@ -217,7 +217,7 @@ int main(void) {
 // CHECK-NEXT:                 core::arch::asm!(
 // CHECK-NEXT:                     "movl {1:r}, {0:e}",
 // CHECK-NEXT:                     lateout(reg) r,
-// CHECK-NEXT:                     in(reg) *p as u64,
+// CHECK-NEXT:                     in(reg) *p,
 // CHECK-NEXT:                     options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:                 );
 // CHECK-NEXT:             }

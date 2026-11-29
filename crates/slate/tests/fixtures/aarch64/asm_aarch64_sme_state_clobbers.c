@@ -23,7 +23,7 @@ int main(void){ printf("%ld %ld\n", za_roundtrip(7), fpmr_rw(5)); return 0; }
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "smstart za\n\tzero {{[{][{]}}za}}\n\tsmstop za\n\tmov {0:x}, {1:x}",
 // CHECK-NEXT:             lateout(reg) r,
-// CHECK-NEXT:             in(reg) v as u64,
+// CHECK-NEXT:             in(reg) v,
 // CHECK-NEXT:             options(nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -37,7 +37,7 @@ int main(void){ printf("%ld %ld\n", za_roundtrip(7), fpmr_rw(5)); return 0; }
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "msr fpmr, {1:x}\n\tmrs {0:x}, fpmr",
 // CHECK-NEXT:             lateout(reg) r,
-// CHECK-NEXT:             in(reg) v as u64,
+// CHECK-NEXT:             in(reg) v,
 // CHECK-NEXT:             options(nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

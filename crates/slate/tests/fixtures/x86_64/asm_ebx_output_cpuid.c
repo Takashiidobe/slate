@@ -21,8 +21,8 @@ int main(void) { return cpuid_leaf7_ebx_nonzero(); }
 // CHECK-NEXT:             out(reg) f7b,
 // CHECK-NEXT:             lateout("ax") f7a,
 // CHECK-NEXT:             lateout("cx") f7c,
-// CHECK-NEXT:             in("ax") 7i32 as u32,
-// CHECK-NEXT:             in("cx") 0i32 as u32,
+// CHECK-NEXT:             in("ax") 7i32,
+// CHECK-NEXT:             in("cx") 0i32,
 // CHECK-NEXT:             out("dx") _,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );

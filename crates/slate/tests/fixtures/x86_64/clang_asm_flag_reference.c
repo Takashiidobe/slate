@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT:                 "cmpl {2:e}, {1:e}\nsetz {0}",
 // CHECK-NEXT:                 out(reg_byte) [[T_0]],
 // CHECK-NEXT:                 in(reg) flag as u32,
-// CHECK-NEXT:                 in(reg) other as u32,
+// CHECK-NEXT:                 in(reg) other,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
@@ -56,7 +56,7 @@ int main(void) {
 // CHECK-NEXT:                 "cmpl {2:e}, {1:e}\nsetg {0}",
 // CHECK-NEXT:                 out(reg_byte) [[T_0]],
 // CHECK-NEXT:                 in(reg) (flag as u64) as u32,
-// CHECK-NEXT:                 in(reg) other as u64,
+// CHECK-NEXT:                 in(reg) other,
 // CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }

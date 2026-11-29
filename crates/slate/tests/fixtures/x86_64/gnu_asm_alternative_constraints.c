@@ -28,8 +28,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl {1:e}, {0:e}",
-// CHECK-NEXT:             inlateout(reg) a as u32 => result,
-// CHECK-NEXT:             in(reg) b as u32,
+// CHECK-NEXT:             inlateout(reg) a => result,
+// CHECK-NEXT:             in(reg) b,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -40,8 +40,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl {1:e}, {0:e}",
-// CHECK-NEXT:             inlateout(reg) a as u32 => result,
-// CHECK-NEXT:             in(reg) *p as u32,
+// CHECK-NEXT:             inlateout(reg) a => result,
+// CHECK-NEXT:             in(reg) *p,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

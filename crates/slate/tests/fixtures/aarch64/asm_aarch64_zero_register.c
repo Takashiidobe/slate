@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "str {1:x}, [{0:x}]",
 // CHECK-NEXT:             in(reg) target,
-// CHECK-NEXT:             in(reg) value as u64,
+// CHECK-NEXT:             in(reg) value,
 // CHECK-NEXT:             options(nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -66,7 +66,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "stp xzr, {1:x}, [{0:x}]",
 // CHECK-NEXT:             in(reg) core::ptr::addr_of_mut!(pair),
-// CHECK-NEXT:             in(reg) 11i64 as u64,
+// CHECK-NEXT:             in(reg) 11i64,
 // CHECK-NEXT:             options(nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -78,7 +78,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "add {0:x}, {1:x}, xzr",
 // CHECK-NEXT:             lateout(reg) sum,
-// CHECK-NEXT:             in(reg) 5i64 as u64,
+// CHECK-NEXT:             in(reg) 5i64,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {0:x}, {1:x}",
 // CHECK-NEXT:             lateout(reg) result,
-// CHECK-NEXT:             in(reg) value as u64,
+// CHECK-NEXT:             in(reg) value,
 // CHECK-NEXT:             options(nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }

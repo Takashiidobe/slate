@@ -83,8 +83,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "add r14, r0, r4",
 // CHECK-NEXT:             lateout("r14") result,
-// CHECK-NEXT:             in("r0") first as u32,
-// CHECK-NEXT:             in("r4") second as u32,
+// CHECK-NEXT:             in("r0") first,
+// CHECK-NEXT:             in("r4") second,
 // CHECK-NEXT:             options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -178,7 +178,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {0}, {1}\n@ {2}\n@ {3}\n@ {4}\n@ {5}",
 // CHECK-NEXT:             lateout(reg) result,
-// CHECK-NEXT:             in(reg) value as u32,
+// CHECK-NEXT:             in(reg) value,
 // CHECK-NEXT:             in(sreg) f,
 // CHECK-NEXT:             in(dreg_low16) d,
 // CHECK-NEXT:             in(reg) core::ptr::addr_of!(value),

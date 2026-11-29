@@ -90,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq 4({1:r}), {0:r}",
 // CHECK-NEXT:             lateout(reg) p,
-// CHECK-NEXT:             in(reg) base as u64,
+// CHECK-NEXT:             in(reg) base,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:         core::arch::asm!(
@@ -125,7 +125,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "incl {0:e}",
-// CHECK-NEXT:             inlateout(reg) input as u32 => tied,
+// CHECK-NEXT:             inlateout(reg) input => tied,
 // CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
