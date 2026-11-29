@@ -131,6 +131,9 @@ fn collect_labels(statements: &[Statement], labels: &mut Vec<BindingId>) {
         if let ir::Statement::Label { id, .. } = statement.value {
             labels.push(id);
         }
+        if let ir::Statement::Asm(asm) = &statement.value {
+            labels.extend(entry_labels(asm));
+        }
         for body in children(&statement.value) {
             collect_labels(body, labels);
         }
