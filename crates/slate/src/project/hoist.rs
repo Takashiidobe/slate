@@ -203,14 +203,7 @@ fn walk_fn(function: &mut FnDef, f: &mut impl FnMut(Slot<'_>)) {
     if let Some(ret) = &mut function.ret {
         walk_type(ret, f);
     }
-    let tail = match function.body.split_last_mut() {
-        Some((Stmt::Expr(tail), rest)) => {
-            walk_stmts(rest, ret.as_ref(), f);
-            tail
-        }
-        _ => return walk_stmts(&mut function.body, ret.as_ref(), f),
-    };
-    walk_expr(tail, ret.as_ref(), ret.as_ref(), f);
+    walk_stmts(&mut function.body, ret.as_ref(), f);
 }
 
 fn is_literal(expr: &Expr) -> bool {

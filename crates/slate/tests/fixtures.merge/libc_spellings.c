@@ -320,39 +320,39 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_os = "android")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         count(Some(isdigit)) + unsafe { *(__errno() as *mut i32) }
-// CHECK-NEXT:             + ((isgraph(97i32) != 0) as i32)
+// CHECK-NEXT:         return count(Some(isdigit)) + unsafe { *(__errno() as *mut i32) }
+// CHECK-NEXT:             + ((isgraph(97i32) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_os = "macos")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         count(Some(isdigit)) + unsafe { *(__error() as *mut i32) }
-// CHECK-NEXT:             + ((isgraph(97i32) != 0) as i32)
+// CHECK-NEXT:         return count(Some(isdigit)) + unsafe { *(__error() as *mut i32) }
+// CHECK-NEXT:             + ((isgraph(97i32) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_os = "freebsd")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         count(
+// CHECK-NEXT:         return count(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
 // CHECK-NEXT:                     isdigit as *const (),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__error() as *mut i32) }
-// CHECK-NEXT:             + ((__sbistype(97i32, 0x800 as c_ulong) != 0) as i32)
+// CHECK-NEXT:             + ((__sbistype(97i32, 0x800 as c_ulong) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         count(
+// CHECK-NEXT:         return count(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
 // CHECK-NEXT:                     isdigit as *const (),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__errno_location() as *mut i32) }
-// CHECK-NEXT:             + (((unsafe { *(*__ctype_b_loc()).add(97) as i32 }) & 32768 != 0) as i32)
+// CHECK-NEXT:             + (((unsafe { *(*__ctype_b_loc()).add(97) as i32 }) & 32768 != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "musl")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         count(
+// CHECK-NEXT:         return count(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
 // CHECK-NEXT:                     isdigit as *const (),
@@ -363,18 +363,18 @@ int main(void) {
 // CHECK-NEXT:                 unsafe { isgraph(97i32 as i32) as i32 }
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 (97u32.wrapping_sub(0x21u32) < 0x5e) as i32
-// CHECK-NEXT:             }) != 0) as i32)
+// CHECK-NEXT:             }) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         count(
+// CHECK-NEXT:         return count(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
 // CHECK-NEXT:                     isdigit as *const (),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *_errno() }
-// CHECK-NEXT:             + (((unsafe { isgraph(97i32 as i32) as i32 }) != 0) as i32)
+// CHECK-NEXT:             + (((unsafe { isgraph(97i32 as i32) as i32 }) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -624,7 +624,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     #[cfg(target_env = "musl")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         ([[V_0]] != 0) as i32
+// CHECK-NEXT:         return ([[V_0]] != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: *const u16 = unsafe { *__ctype_b_loc() };
@@ -636,13 +636,14 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         ((unsafe { *[[V_3]].offset((*text.offset([[V_4]] as isize) as i32) as isize) as i32 })
-// CHECK-NEXT:             & 32768 != 0) as i32
+// CHECK-NEXT:         return ((unsafe {
+// CHECK-NEXT:             *[[V_3]].offset((*text.offset([[V_4]] as isize) as i32) as isize) as i32
+// CHECK-NEXT:         }) & 32768 != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "linux"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         ((unsafe { slate_support::isgraph(*text.offset([[V_4]] as isize) as i32) }) != 0)
-// CHECK-NEXT:             as i32
+// CHECK-NEXT:         return ((unsafe { slate_support::isgraph(*text.offset([[V_4]] as isize) as i32) })
+// CHECK-NEXT:             != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

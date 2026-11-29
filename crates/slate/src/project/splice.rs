@@ -660,31 +660,6 @@ fn emit(
     out
 }
 
-fn mark_tail(function: &FnDef) -> Vec<Stmt> {
-    let mut body = function.body.clone();
-    if function.ret.is_some()
-        && let Some(last) = body.last_mut()
-        && let Stmt::Expr(tail) = last
-    {
-        *last = Stmt::Block(Block {
-            stmts: Vec::new(),
-            tail: Some(Box::new(tail.clone())),
-        });
-    }
-    body
-}
-
-fn unmark_tail(function: &mut FnDef) {
-    if function.ret.is_some()
-        && let Some(last) = function.body.last_mut()
-        && let Stmt::Block(Block { stmts, tail }) = last
-        && stmts.is_empty()
-        && let Some(tail) = tail
-    {
-        *last = Stmt::Expr((**tail).clone());
-    }
-}
-
 fn signature(function: &FnDef) -> FnDef {
     let mut shape = FnDef {
         body: Vec::new(),
@@ -808,7 +783,7 @@ pub fn splice_function(
     let mut next_id = 0;
     let mut bodies: Vec<Vec<Stmt>> = variants
         .iter()
-        .map(|function| mark_tail(function))
+        .map(|function| function.body.clone())
         .collect();
     let mut original = HashSet::new();
     for body in &mut bodies {
@@ -863,7 +838,6 @@ pub fn splice_function(
     let mut function = variants[0].clone();
     function.body = emit(merged, &all, gate);
     elide_introduced_labels(&mut function.body, &original);
-    unmark_tail(&mut function);
     for variant in variants {
         for (param, other) in function.params.iter_mut().zip(&variant.params) {
             param.mutable |= other.mutable;
@@ -1009,7 +983,6 @@ pub fn resolve_function(function: &FnDef, holds: &impl Fn(&Cfg) -> bool) -> FnDe
     let mut resolved = function.clone();
     let body = std::mem::take(&mut resolved.body);
     resolve_stmts(body, holds, &mut resolved.body);
-    unmark_tail(&mut resolved);
     resolved.attrs = std::mem::take(&mut resolved.attrs)
         .into_iter()
         .filter_map(|attr| match attr {

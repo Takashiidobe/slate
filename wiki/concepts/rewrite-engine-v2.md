@@ -81,6 +81,9 @@ are structured before Rust exists:
   `loop_tail_break` and `break_to_else` clean up lowering's own labeled blocks
   (`continue` in a `for` with an increment, switch duplication, cleanup
   scopes), not gotos; moving them is `slate-8ge7.24.11`.
+- A returned value stays `Stmt::Return` through every rewrite and project pass;
+  `Stmt::Expr` is always a discarded value. Only `Codegen::fn_def` drops the
+  final `return` (`slate-gbgp.23`).
 - Reuse the retained algorithms and registry; the removed frontend was
   CIR-specific, but these passes consume Rust AST. See
   [pass porting](pass-porting-workflow.md).

@@ -233,7 +233,7 @@ fn rewrite(expr: &mut Expr, typed: bool) -> bool {
     }
 }
 
-fn rewrite_kind(kind: &mut NodeKind, tail: bool, returns_typed: bool) -> bool {
+fn rewrite_kind(kind: &mut NodeKind, returns_typed: bool) -> bool {
     match kind {
         NodeKind::Let {
             ty,
@@ -249,7 +249,6 @@ fn rewrite_kind(kind: &mut NodeKind, tail: bool, returns_typed: bool) -> bool {
             rewrite(value, !matches!(op, BinOp::Shl | BinOp::Shr)) || target_changed
         }
         NodeKind::Return(Some(expr)) => rewrite(expr, returns_typed),
-        NodeKind::Expr(expr) if tail => rewrite(expr, true),
         NodeKind::LetIf {
             ty,
             cond,
@@ -269,21 +268,6 @@ fn rewrite_kind(kind: &mut NodeKind, tail: bool, returns_typed: bool) -> bool {
             changed
         }
     }
-}
-
-fn function_tail(arena: &FunctionOptimizer, id: NodeId) -> bool {
-    if arena.return_type().is_none_or(Type::is_unit) {
-        return false;
-    }
-    let Some(parent) = arena.parent(id) else {
-        return false;
-    };
-    arena.parent(parent).is_none()
-        && arena.get(parent).and_then(|kind| {
-            kind.child_lists()
-                .first()
-                .and_then(|list| list.last().copied())
-        }) == Some(id)
 }
 
 fn bare_static(expr: &mut Expr, ty: &Type) {
@@ -349,12 +333,11 @@ impl NodeRule for LiteralCasts {
     }
 
     fn apply(&self, arena: &mut FunctionOptimizer, id: NodeId) -> bool {
-        let tail = function_tail(arena, id);
         let returns_typed = arena.return_type().is_some();
         let Some(kind) = arena.get_mut(id) else {
             return false;
         };
-        if !rewrite_kind(kind, tail, returns_typed) {
+        if !rewrite_kind(kind, returns_typed) {
             return false;
         }
         arena.touch(id);

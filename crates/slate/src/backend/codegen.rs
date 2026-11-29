@@ -649,7 +649,9 @@ impl Codegen {
         self.word(" {");
         self.p.hardbreak_if_nonempty();
         match f.body.split_last() {
-            Some((Stmt::Expr(tail), init)) if f.ret.is_some() => {
+            Some((Stmt::Return(Some(tail)), init))
+                if f.ret.as_ref().is_some_and(returns_as_tail) =>
+            {
                 self.stmts(init);
                 self.expr(tail);
                 self.p.hardbreak();
@@ -2172,6 +2174,22 @@ fn type_is_copy(ty: &Type) -> bool {
         Type::VaList => false,
         Type::Array { elem, .. } => type_is_copy(elem),
         _ => true,
+    }
+}
+
+fn returns_as_tail(ty: &Type) -> bool {
+    match ty {
+        Type::Prim(_)
+        | Type::LongDouble
+        | Type::CLib(_)
+        | Type::Ref { .. }
+        | Type::Ptr { .. }
+        | Type::FnPtr { .. }
+        | Type::Unit
+        | Type::Never => true,
+        Type::Complex(inner) | Type::Array { elem: inner, .. } => returns_as_tail(inner),
+        Type::Option(inner) => matches!(**inner, Type::Ref { .. }),
+        _ => false,
     }
 }
 

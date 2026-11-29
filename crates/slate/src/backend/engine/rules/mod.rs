@@ -7,7 +7,6 @@ mod label_elide;
 pub(super) mod literal_casts;
 mod mutation;
 mod raw_ptr_alias;
-mod return_cleanup;
 mod singleton_scopes;
 mod slot_promote;
 pub(super) mod walk;
@@ -35,7 +34,6 @@ pub(super) fn registry() -> Vec<Box<dyn NodeRule>> {
         Box::new(raw_ptr_alias::RawPtrAliasElide),
         Box::new(array_iter::ForArrayIterRecover),
         Box::new(dead_store::DeadStore),
-        Box::new(return_cleanup::FinalReturnTail),
     ]);
     rules
 }

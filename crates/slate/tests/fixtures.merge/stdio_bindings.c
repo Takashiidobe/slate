@@ -301,7 +301,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_env = "gnu"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         1
+// CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     let write: Option<unsafe extern "C-unwind" fn(i32, *mut _IO_FILE) -> i32> = unsafe {
@@ -313,9 +313,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { write.unwrap()(119i32, stdout) };
 // CHECK-NEXT:         unsafe { write.unwrap()(10i32, stdout) };
-// CHECK-NEXT:         {
-// CHECK-NEXT:             unsafe { (*stdout)._fileno }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         return unsafe { (*stdout)._fileno };
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
