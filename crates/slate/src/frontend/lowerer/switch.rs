@@ -295,16 +295,11 @@ impl FunctionLowerer<'_, '_> {
             },
         });
         let label = self.break_label(id);
-        let mut body = vec![Stmt::Match {
+        let body = vec![Stmt::Match {
             expr: self.lower_folded(discriminant, folded.is_some(), Self::lower_match_scrutinee)?,
             arms: match_arms,
         }];
-        structure::drop_tail_break(&mut body, &label);
-        Ok(if structure::uses_label_or_exprs(&body, &label) {
-            Stmt::LabeledBlock { label, body }
-        } else {
-            Stmt::Scope { body }
-        })
+        Ok(structure::labeled_block(label, body))
     }
 
     fn lower_fallthrough_switch(
@@ -373,7 +368,6 @@ impl FunctionLowerer<'_, '_> {
         let mut patterns = Vec::new();
         let mut kept = Vec::new();
         let mut through = Vec::new();
-        let mut needs_label = false;
         for (index, (arm, body)) in arms.iter().zip(bodies).enumerate() {
             let Some(body) = body else {
                 return Ok(None);
@@ -383,7 +377,6 @@ impl FunctionLowerer<'_, '_> {
             if !falls && matches!(body.last(), Some(Stmt::Break(Some(last))) if last == label) {
                 body.pop();
             }
-            needs_label |= breaks_to(&mut body, label);
             patterns.push(switch_arm_pattern(
                 arm,
                 &self.tables.module.literal_spellings,
@@ -445,17 +438,9 @@ impl FunctionLowerer<'_, '_> {
             expr: selector.clone(),
             arms: match_arms,
         };
-        let statement = if needs_label {
-            Stmt::LabeledBlock {
-                label: label.clone(),
-                body: vec![dispatch],
-            }
-        } else {
-            dispatch
-        };
-        Ok(Some(Stmt::Scope {
-            body: vec![statement],
-        }))
+        let mut body = Vec::new();
+        structure::push_labeled(&mut body, label.clone(), vec![dispatch]);
+        Ok(Some(Stmt::Scope { body }))
     }
 
     fn freshen(&mut self, body: &mut [Stmt]) {
@@ -676,16 +661,6 @@ fn is_temp(name: &str) -> bool {
         || name
             .strip_prefix("__t")
             .is_some_and(|index| index.parse::<u32>().is_ok())
-}
-
-fn breaks_to(body: &mut [Stmt], label: &rust::Label) -> bool {
-    body.iter_mut().any(|stmt| {
-        matches!(stmt, Stmt::Break(Some(target)) if target == label)
-            || stmt
-                .child_bodies_mut()
-                .into_iter()
-                .any(|nested| breaks_to(nested, label))
-    })
 }
 
 fn live_arm(arms: &[SwitchArm], folded: &ir::Number) -> Option<Option<usize>> {

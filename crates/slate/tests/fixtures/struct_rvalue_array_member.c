@@ -81,7 +81,7 @@ int main(void) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_4:__slate_compound_[0-9]+]]: block = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_5:__slate_compound_[0-9]+]]: block = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..4i32 {
+// CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         total += unsafe {
 // CHECK-NEXT:             *(*{
 // CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = make(i);

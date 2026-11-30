@@ -2444,7 +2444,7 @@ int main(void) {
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("avx512dq")
 // CHECK-NEXT:         && std::arch::is_x86_feature_detected!("avx512vl") {
 // CHECK-NEXT:         let mut tail: i32 = 0;
-// CHECK-NEXT:         '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: while tail <= 16 {
+// CHECK-NEXT:         while tail <= 16 {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 let [[T_2:__t[0-9]+]] = ia.0.as_mut_ptr() as *const i32;
 // CHECK-NEXT:                 let [[T_3:__t[0-9]+]] = bytes.0.as_mut_ptr() as *const i8;

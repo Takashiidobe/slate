@@ -896,7 +896,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:         '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..4i32 {
+// CHECK-NEXT:         for i in 0i32..4i32 {
 // CHECK-NEXT:             lanes.0[i as usize] = unsafe {
 // CHECK-NEXT:                 __slate_intrinsic_5c586c009dd3a02a(
 // CHECK-NEXT:                     a,
@@ -921,7 +921,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:         '[[SLATE_BREAK_1:__slate_break_[0-9]+]]: for i in 0i32..4i32 {
+// CHECK-NEXT:         for i in 0i32..4i32 {
 // CHECK-NEXT:             lanes.0[i as usize] = unsafe {
 // CHECK-NEXT:                 __slate_intrinsic_d981c1ac60ab73c5(
 // CHECK-NEXT:                     u,
@@ -946,7 +946,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:         '[[SLATE_BREAK_2:__slate_break_[0-9]+]]: for i in 0i32..4i32 {
+// CHECK-NEXT:         for i in 0i32..4i32 {
 // CHECK-NEXT:             lanes.0[i as usize] = unsafe {
 // CHECK-NEXT:                 __slate_intrinsic_afca5a85971f27f(
 // CHECK-NEXT:                     a,
@@ -976,7 +976,7 @@ int main(void) {
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut lanes: __SlateAlign16<[i64; 16]> = __SlateAlign16([0i64; 16]);
-// CHECK-NEXT:     '[[SLATE_BREAK_3:__slate_break_[0-9]+]]: for i in 0i32..16i32 {
+// CHECK-NEXT:     for i in 0i32..16i32 {
 // CHECK-NEXT:         lanes.0[i as usize] = unsafe {
 // CHECK-NEXT:             __slate_intrinsic_c1676c3c31174ecb(
 // CHECK-NEXT:                 bytes,

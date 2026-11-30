@@ -34,34 +34,11 @@ int main(void) {
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
 // CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         '__slate_label_0: for i in 0u32..4u32 {
+// CHECK-NEXT:         for i in 0u32..4u32 {
 // CHECK-NEXT:             let overflow: i32 = ({
 // CHECK-NEXT:                 let __t: i128 = values.0[i as usize][0] as i128;
 // CHECK-NEXT:                 let [[T_0:__t[0-9]+]]: i128 = values.0[i as usize][1] as i128;
 // CHECK-NEXT:                 let [[T_1:__t[0-9]+]]: i128 = __t.wrapping_mul([[T_0]]);
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *core::ptr::addr_of_mut!(r) = [[T_1]] as $T;
-// CHECK-NEXT:                 }
-// CHECK-NEXT:                 __t.checked_mul([[T_0]]).is_none() || (([[T_1]] as $T) as i128) != [[T_1]]
-// CHECK-NEXT:             }) as i32;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"%d %llu\n".as_ptr(), overflow, r) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! TEST__2 {
-// CHECK-NEXT:     ($T:ty, $MAX:expr) => {
-// CHECK-NEXT:         let mut r: $T = 0i32 as $T;
-// CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
-// CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         '__slate_label_0: for i in 0u32..4u32 {
-// CHECK-NEXT:             let overflow: i32 = ({
-// CHECK-NEXT:                 let __t: i128 = values.0[i as usize][0] as i128;
-// CHECK-NEXT:                 let [[T_0]]: i128 = values.0[i as usize][1] as i128;
-// CHECK-NEXT:                 let [[T_1]]: i128 = __t.wrapping_mul([[T_0]]);
 // CHECK-NEXT:                 unsafe {
 // CHECK-NEXT:                     *core::ptr::addr_of_mut!(r) = [[T_1]] as $T;
 // CHECK-NEXT:                 }
@@ -74,13 +51,36 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! TEST__2 {
+// CHECK-NEXT:     ($T:ty, $MAX:expr) => {
+// CHECK-NEXT:         let mut r: $T = 0i32 as $T;
+// CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
+// CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
+// CHECK-NEXT:         );
+// CHECK-NEXT:         for i in 0u32..4u32 {
+// CHECK-NEXT:             let overflow: i32 = ({
+// CHECK-NEXT:                 let __t: i128 = values.0[i as usize][0] as i128;
+// CHECK-NEXT:                 let [[T_0]]: i128 = values.0[i as usize][1] as i128;
+// CHECK-NEXT:                 let [[T_1]]: i128 = __t.wrapping_mul([[T_0]]);
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     *core::ptr::addr_of_mut!(r) = [[T_1]] as $T;
+// CHECK-NEXT:                 }
+// CHECK-NEXT:                 __t.checked_mul([[T_0]]).is_none() || (([[T_1]] as $T) as i128) != [[T_1]]
+// CHECK-NEXT:             }) as i32;
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::printf(c"%d %llu\n".as_ptr(), overflow, r) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TEST__3 {
 // CHECK-NEXT:     ($T:ty, $MAX:expr) => {
 // CHECK-NEXT:         let mut r: $T = 0i32 as $T;
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u32; 2]; 4]> = __SlateAlign16(
 // CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         '__slate_label_0: for i in 0i32 as $T..4i32 as $T {
+// CHECK-NEXT:         for i in 0i32 as $T..4i32 as $T {
 // CHECK-NEXT:             let overflow: i32 = ({
 // CHECK-NEXT:                 let __t: i128 = (values.0[i as usize][0] as i128)
 // CHECK-NEXT:                     * (values.0[i as usize][1] as i128);
@@ -103,8 +103,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     TEST__3!(u32, 2147483647u32.wrapping_mul(2u32).wrapping_add(1));
-// CHECK-NEXT:     TEST__2!(u64, 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1));
 // CHECK-NEXT:     TEST!(u64, 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1));
+// CHECK-NEXT:     TEST__2!(u64, 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1));
 // CHECK-NEXT:     let mut r: u32 = 0;
 // CHECK-NEXT:     let mut overflow: i32 = ({
 // CHECK-NEXT:         let [[T_2:__t[0-9]+]]: i128 = (1 as i128) * (4294967295 as i128);

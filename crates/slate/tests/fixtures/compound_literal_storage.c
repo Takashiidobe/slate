@@ -97,7 +97,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { (*pair.first).y },
 // CHECK-NEXT:         unsafe { *pair.values.add(1) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..3i32 {
+// CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let counter: *mut i32 = unsafe {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(*{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = i * 10;

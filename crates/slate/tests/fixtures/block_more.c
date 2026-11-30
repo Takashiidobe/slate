@@ -384,7 +384,7 @@ int main(void) {
 // CHECK-NEXT:             ) as *mut core::ffi::c_void
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..3i32 {
+// CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         print!(
 // CHECK-NEXT:             "{} ",
 // CHECK-NEXT:             {
@@ -492,7 +492,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     '[[SLATE_BREAK_1:__slate_break_[0-9]+]]: for i in 0i32..6i32 {
+// CHECK-NEXT:     for i in 0i32..6i32 {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_6:__t[0-9]+]] = visit;
 // CHECK-NEXT:             unsafe {

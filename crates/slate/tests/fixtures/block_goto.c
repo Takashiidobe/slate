@@ -326,7 +326,7 @@ again:
 // CHECK-EMPTY:
 // CHECK-NEXT: fn self_referential(mut rounds: i32) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: loop {
+// CHECK-NEXT:     loop {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut depth_byref: core::mem::MaybeUninit<__slate_blocks::Byref<*mut core::ffi::c_void>> = core::mem::MaybeUninit::uninit();
 // CHECK-NEXT:             let depth: *mut __slate_blocks::Byref<*mut core::ffi::c_void> = unsafe {
@@ -390,7 +390,7 @@ again:
 // CHECK-NEXT:             ) as *const (),
 // CHECK-NEXT:         ) as *mut core::ffi::c_void
 // CHECK-NEXT:     };
-// CHECK-NEXT:     '[[SLATE_BREAK_0]]: while !(({
+// CHECK-NEXT:     while !(({
 // CHECK-NEXT:         let [[T_0]] = inc;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::mem::transmute::<*const core::ffi::c_void, Option<unsafe extern "C-unwind" fn(*mut core::ffi::c_void) -> i32>>(

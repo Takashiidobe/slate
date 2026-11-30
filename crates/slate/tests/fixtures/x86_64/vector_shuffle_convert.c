@@ -499,7 +499,7 @@ int main(void) {
 // CHECK-NEXT:         16i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..4i32 {
+// CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         lanes.0[i as usize] = core::simd::num::SimdInt::cast::<i16>(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 *{

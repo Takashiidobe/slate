@@ -77,10 +77,13 @@ are structured before Rust exists:
 - `structure` returning `None` (an arm shape the extractor does not parse)
   keeps the flat `'__slate_dispatch: loop { match __slate_state }`; 5 regions
   in 4 fixtures after `slate-8ge7.24.10.11`.
-- `label_elide` stays: `drop_label`, `drop_loop_label`, `tail_break_drop`,
-  `loop_tail_break` and `break_to_else` clean up lowering's own labeled blocks
-  (`continue` in a `for` with an increment, switch duplication, cleanup
-  scopes), not gotos; moving them is `slate-8ge7.24.11`.
+- No rule edits labels (`slate-8ge7.24.24`). Lowering builds every labeled block
+  with `structure::labeled_block` or `push_labeled`: an early exit's tail moves
+  into its `else`, breaks that already end the block are dropped, breaks in a
+  final loop lose their label, and the label stays only if something jumps to
+  it. `label_needed` does the same for loop labels. Both also look for jumps
+  inside expression blocks. `dispatch_merge` adds labels while it splices
+  states, so it calls `settle_labels` once at the end.
 - A returned value stays `Stmt::Return` through every rewrite and project pass;
   `Stmt::Expr` is always a discarded value. Only `Codegen::fn_def` drops the
   final `return` (`slate-gbgp.23`).

@@ -3,7 +3,6 @@ mod branch_init;
 mod dead_store;
 mod effects;
 mod for_range;
-mod label_elide;
 pub(super) mod literal_casts;
 mod mutation;
 mod raw_ptr_alias;
@@ -15,11 +14,6 @@ use super::NodeRule;
 
 pub(super) fn control_flow_registry() -> Vec<Box<dyn NodeRule>> {
     vec![
-        Box::new(label_elide::BreakToElse),
-        Box::new(label_elide::TailBreakDrop),
-        Box::new(label_elide::LoopTailBreak),
-        Box::new(label_elide::LabelElide),
-        Box::new(label_elide::LoopLabelElide),
         Box::new(singleton_scopes::ScopeFlatten),
         Box::new(for_range::ForRangeRecover),
     ]

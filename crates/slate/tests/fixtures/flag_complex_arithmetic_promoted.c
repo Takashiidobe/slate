@@ -517,7 +517,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut hash: u64 = 0;
 // CHECK-NEXT:     let mut hashf: u64 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..4000i32 {
+// CHECK-NEXT:     for i in 0i32..4000i32 {
 // CHECK-NEXT:         let q: num_complex::Complex<f64> = {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             let [[T_0:__t[0-9]+]] = __slate_cf80_div_basic(
 // I686-UNKNOWN-LINUX-GNU-NEXT:             let [[T_0:__t[0-9]+]] = __slate_cf80_div_basic(

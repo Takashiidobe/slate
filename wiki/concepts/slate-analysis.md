@@ -99,8 +99,8 @@ Generated Rust stays close to 1:1 with the C (`slate-8ge7.24.25`):
   final return only if `structure::always_returns` is false.
 - Code that empties a `then` branch flips the condition in the same step:
   `truth_canonicalize::invert_emptied_then` in the IR (structure-goto,
-  labeled-blocks, dead-temporaries), and `label_elide` for the breaks it
-  removes. A `then` that was empty in the C is never flipped.
+  labeled-blocks, dead-temporaries), and `structure::settle_breaks` in lowering
+  for the breaks it removes. A `then` that was empty in the C is never flipped.
 - dead-temporaries drops a removed write's value if it contains only constants
   and synthetic temporaries. Anything that reads a C variable or may have an
   effect stays as a statement, so `g && (q = 1);` becomes `if g { q = 1 }`.

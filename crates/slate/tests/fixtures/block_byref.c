@@ -605,7 +605,7 @@ int main(void) {
 // CHECK-NEXT:             ) as *mut core::ffi::c_void
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0i32..3i32 {
+// CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_9:__t[0-9]+]] = loops.0[i as usize];
 // CHECK-NEXT:             unsafe {
@@ -638,7 +638,7 @@ int main(void) {
 // CHECK-NEXT:         }).uordblks
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut sum: i64 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_1:__slate_break_[0-9]+]]: for i in 0i32..100000i32 {
+// CHECK-NEXT:     for i in 0i32..100000i32 {
 // CHECK-NEXT:         let made: *mut core::ffi::c_void = make_counter(i);
 // CHECK-NEXT:         sum += ({
 // CHECK-NEXT:             let [[T_11:__t[0-9]+]] = made;

@@ -136,7 +136,7 @@ int main(void) {
 // CHECK-NEXT: fn r_u5() {
 // CHECK-NEXT:     let x: u8 = 21;
 // CHECK-NEXT:     let mut i: u32 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: while (i as u64)
+// CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u8 = {
@@ -159,7 +159,7 @@ int main(void) {
 // CHECK-NEXT: fn r_u9() {
 // CHECK-NEXT:     let x: u16 = 421;
 // CHECK-NEXT:     let mut i: u32 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0]]: while (i as u64)
+// CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u16 = {
@@ -182,7 +182,7 @@ int main(void) {
 // CHECK-NEXT: fn r_u33() {
 // CHECK-NEXT:     let x: u64 = 0x1c0ffee11;
 // CHECK-NEXT:     let mut i: u32 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0]]: while (i as u64)
+// CHECK-NEXT:     while (i as u64)
 // CHECK-NEXT:         < (core::mem::size_of::<[i32; 24]>() as u64)
 // CHECK-NEXT:             / (core::mem::size_of::<i32>() as u64) {
 // CHECK-NEXT:         let l: u64 = {

@@ -1,7 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::backend::engine::{child_exprs, stmt_exprs};
 use crate::backend::rust_ast::{
-    Block as RustBlock, Expr, Ident, Label, MatchArm, Pattern, Prim, RustValue, Stmt, Type, UnaryOp,
+    BinOp, Block as RustBlock, Expr, Ident, Label, MatchArm, Pattern, Prim, RustValue, Stmt, Type,
+    UnaryOp,
 };
 
 pub(super) struct Structured {
@@ -185,9 +187,7 @@ pub(super) fn always_returns(body: &[Stmt]) -> bool {
         Stmt::Block(RustBlock { stmts, tail: None }) | Stmt::Scope { body: stmts } => {
             always_returns(stmts)
         }
-        Stmt::LabeledBlock { label, body } => {
-            always_returns(body) && !uses_label_or_exprs(body, label)
-        }
+        Stmt::LabeledBlock { label, body } => always_returns(body) && !uses_label(body, label),
         _ => false,
     })
 }
@@ -943,7 +943,7 @@ fn header_test(body: &mut Vec<Stmt>) -> Option<Expr> {
 }
 
 pub(super) fn label_needed(body: &mut [Stmt], label: &Label) -> bool {
-    if crate::backend::engine::stmts_have_stmt_exprs(body) || nested_jump(body, label, false) {
+    if nested_jump(body, label, false) || exprs_use_label(body, label) {
         return true;
     }
     elide_local_label(body, label, false);
@@ -969,31 +969,133 @@ fn nested_jump(body: &[Stmt], label: &Label, nested: bool) -> bool {
     })
 }
 
-pub(super) fn drop_tail_break(body: &mut Vec<Stmt>, label: &Label) {
-    match body.last_mut() {
-        Some(Stmt::Break(Some(target))) if target == label => {
-            body.pop();
+pub(super) fn labeled_block(label: Label, mut body: Vec<Stmt>) -> Stmt {
+    settle_breaks(&mut body, &label);
+    if uses_label(&body, &label) {
+        Stmt::LabeledBlock { label, body }
+    } else {
+        Stmt::Scope { body }
+    }
+}
+
+pub(super) fn push_labeled(into: &mut Vec<Stmt>, label: Label, body: Vec<Stmt>) {
+    match labeled_block(label, body) {
+        Stmt::Scope { body } => push_scoped(into, body),
+        block => into.push(block),
+    }
+}
+
+pub(super) fn settle_labels(body: &mut [Stmt]) {
+    for stmt in body {
+        for nested in stmt.child_bodies_mut() {
+            settle_labels(nested);
         }
+        match stmt {
+            Stmt::LabeledBlock { label, body } => {
+                *stmt = labeled_block(label.clone(), std::mem::take(body));
+            }
+            Stmt::Loop {
+                label: slot @ Some(_),
+                body,
+            } => *slot = slot.take().filter(|label| label_needed(body, label)),
+            _ => {}
+        }
+    }
+}
+
+fn settle_breaks(body: &mut Vec<Stmt>, label: &Label) {
+    let breaks =
+        |list: &[Stmt]| matches!(list.last(), Some(Stmt::Break(Some(target))) if target == label);
+    while breaks(body) {
+        body.pop();
+    }
+    let early_exit = body.iter().position(|stmt| {
+        matches!(stmt, Stmt::If { then_body, else_body, .. }
+            if else_body.is_empty() && breaks(then_body))
+    });
+    let rest = early_exit.map_or_else(Vec::new, |index| body.split_off(index + 1));
+    match body.last_mut() {
         Some(Stmt::If {
+            cond,
             then_body,
             else_body,
-            ..
         }) => {
-            drop_tail_break(then_body, label);
-            drop_tail_break(else_body, label);
+            let had_then = !then_body.is_empty();
+            else_body.extend(rest);
+            settle_breaks(then_body, label);
+            settle_breaks(else_body, label);
+            if had_then && then_body.is_empty() && !else_body.is_empty() && !cond.is_let_condition()
+            {
+                *cond = invert(cond);
+                std::mem::swap(then_body, else_body);
+            }
         }
         Some(Stmt::Match { arms, .. }) => {
             for arm in arms {
-                drop_tail_break(&mut arm.body, label);
+                settle_breaks(&mut arm.body, label);
             }
         }
-        Some(Stmt::Scope { body }) => drop_tail_break(body, label),
+        Some(
+            Stmt::Scope { body }
+            | Stmt::LabeledBlock { body, .. }
+            | Stmt::Block(RustBlock {
+                stmts: body,
+                tail: None,
+            }),
+        ) => settle_breaks(body, label),
+        Some(
+            Stmt::Loop { body, .. }
+            | Stmt::For { body, .. }
+            | Stmt::While {
+                body: RustBlock { stmts: body, .. },
+                ..
+            },
+        ) => elide_local_label(body, label, false),
         _ => {}
     }
 }
 
-pub(super) fn uses_label_or_exprs(body: &[Stmt], label: &Label) -> bool {
-    crate::backend::engine::stmts_have_stmt_exprs(body) || uses_label(body, label)
+fn invert(cond: &Expr) -> Expr {
+    match cond {
+        Expr::Binary {
+            op: op @ (BinOp::Eq | BinOp::Ne),
+            lhs,
+            rhs,
+        } => Expr::Binary {
+            op: if *op == BinOp::Eq {
+                BinOp::Ne
+            } else {
+                BinOp::Eq
+            },
+            lhs: lhs.clone(),
+            rhs: rhs.clone(),
+        },
+        Expr::Value(RustValue::Bool(value)) => Expr::Value(RustValue::Bool(!value)),
+        _ => negate(cond),
+    }
+}
+
+fn exprs_use_label(body: &[Stmt], label: &Label) -> bool {
+    let mut exprs = Vec::new();
+    for stmt in body {
+        stmt_exprs(stmt, &mut exprs);
+    }
+    exprs.into_iter().any(|expr| expr_uses_label(expr, label))
+}
+
+fn expr_uses_label(expr: &Expr, label: &Label) -> bool {
+    match expr {
+        Expr::Block(block) | Expr::Unsafe(block) => {
+            uses_label(&block.stmts, label)
+                || block
+                    .tail
+                    .as_deref()
+                    .is_some_and(|tail| expr_uses_label(tail, label))
+        }
+        _ => child_exprs(expr)
+            .into_iter()
+            .any(|expr| expr_uses_label(expr, label)),
+    }
 }
 
 fn elide_local_label(body: &mut [Stmt], label: &Label, blocked: bool) {
@@ -1023,11 +1125,15 @@ fn elide_local_label(body: &mut [Stmt], label: &Label, blocked: bool) {
 }
 
 fn uses_label(body: &[Stmt], label: &Label) -> bool {
+    jumps_to(body, label) || exprs_use_label(body, label)
+}
+
+fn jumps_to(body: &[Stmt], label: &Label) -> bool {
     body.iter().any(|stmt| {
         matches!(stmt, Stmt::Break(Some(target)) | Stmt::Continue(Some(target)) if target == label)
             || bodies(stmt)
                 .into_iter()
-                .any(|nested| uses_label(nested, label))
+                .any(|nested| jumps_to(nested, label))
     })
 }
 
@@ -1108,10 +1214,7 @@ impl Graph {
         let Some((&next, outer)) = follows.split_last() else {
             return inner;
         };
-        let mut out = vec![Stmt::LabeledBlock {
-            label: self.join_label(next),
-            body: inner,
-        }];
+        let mut out = vec![labeled_block(self.join_label(next), inner)];
         out.extend(self.tree(next, loops));
         self.wrap_labeled(out, outer, loops)
     }
@@ -1121,10 +1224,7 @@ impl Graph {
             return self.block(node, loops);
         };
         let inner = self.within(node, inner_joins, loops);
-        let mut out = vec![Stmt::LabeledBlock {
-            label: self.join_label(outermost),
-            body: inner,
-        }];
+        let mut out = vec![labeled_block(self.join_label(outermost), inner)];
         out.extend(self.tree(outermost, loops));
         out
     }

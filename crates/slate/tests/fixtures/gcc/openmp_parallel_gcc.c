@@ -263,18 +263,12 @@ int main(void) {
 // CHECK-NEXT:         4u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             {
-// CHECK-NEXT:                 '__slate_dispatch: {
-// CHECK-NEXT:                     '[[JOIN_0:__join_[0-9]+]]: {
-// CHECK-NEXT:                         if (unsafe { omp_get_thread_num() }) != 3 {
-// CHECK-NEXT:                             break '[[JOIN_0]];
-// CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             unsafe {
-// CHECK-NEXT:                                 *__slate_omp_1 = 1i32;
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                             break '[[JOIN_0]];
+// CHECK-NEXT:                 {
+// CHECK-NEXT:                     if (unsafe { omp_get_thread_num() }) == 3 {
+// CHECK-NEXT:                         unsafe {
+// CHECK-NEXT:                             *__slate_omp_1 = 1i32;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
-// CHECK-NEXT:                     break '__slate_dispatch;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },

@@ -1514,19 +1514,13 @@ impl FunctionLowerer<'_, '_> {
                     init: Some(state(entry)),
                 });
             }
-            lowered.push(Stmt::LabeledBlock {
-                label,
-                body: structured.body,
-            });
+            super::structure::push_labeled(&mut lowered, label, structured.body);
             return Ok(lowered);
         }
         collapse_computed_gotos(&mut arms, &keyed);
         super::dispatch_merge::merge_states(&mut arms, &keyed.pinned);
         if let Some(body) = super::dispatch_merge::single_pass(&mut arms) {
-            lowered.push(Stmt::LabeledBlock {
-                label: rust::Label::new("__slate_dispatch"),
-                body,
-            });
+            super::structure::push_labeled(&mut lowered, label, body);
             return Ok(lowered);
         }
         lowered.push(Stmt::Let {

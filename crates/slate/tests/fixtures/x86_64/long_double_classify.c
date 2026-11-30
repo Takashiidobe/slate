@@ -445,7 +445,7 @@ int main(void) {
 // CHECK-NEXT:         LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 255]),
 // CHECK-NEXT:     ];
 // CHECK-NEXT:     let mut accepted: i32 = 0;
-// CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: for i in 0..((core::mem::size_of::<[LongDouble; 5]>() as u64)
+// CHECK-NEXT:     for i in 0..((core::mem::size_of::<[LongDouble; 5]>() as u64)
 // CHECK-NEXT:         / (core::mem::size_of::<LongDouble>() as u64)) {
 // CHECK-NEXT:         accepted += {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = addends[i as usize];

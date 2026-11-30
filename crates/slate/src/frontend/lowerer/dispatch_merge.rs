@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use super::{HashMap, HashMapExt, HashSet, HashSetExt};
 
-use super::structure::bodies;
+use super::structure::{bodies, settle_labels};
 use crate::backend::rust_ast::{Expr, Label, MatchArm, Pattern, RustValue, Stmt};
 
 const SMALL: usize = 12;
@@ -139,6 +139,9 @@ pub(super) fn merge_states(arms: &mut Vec<MatchArm>, pinned: &HashSet<i64>) {
         if !changed {
             break;
         }
+    }
+    for body in bodies.values_mut().chain(fixed.iter_mut()) {
+        settle_labels(body);
     }
     let mut fixed = fixed.into_iter();
     let mut rest = rest.into_iter();

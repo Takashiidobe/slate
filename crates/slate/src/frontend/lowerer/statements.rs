@@ -34,12 +34,7 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn push_continue_block(&self, into: &mut Vec<Stmt>, id: BindingId, body: Vec<Stmt>) {
-        let label = self.continue_label(id);
-        if structure::uses_label_or_exprs(&body, &label) {
-            into.push(Stmt::LabeledBlock { label, body });
-        } else {
-            structure::push_scoped(into, body);
-        }
+        structure::push_labeled(into, self.continue_label(id), body);
     }
 
     pub(super) fn lower_assignment(&mut self, place: &ir::Place, value: Expr) -> Result<Stmt> {
@@ -530,10 +525,9 @@ impl FunctionLowerer<'_, '_> {
             ir::Statement::Block(body) => Stmt::Scope {
                 body: self.lower_statement_list(body)?,
             },
-            ir::Statement::LabeledBlock { id, body } => Stmt::LabeledBlock {
-                label: self.break_label(*id),
-                body: self.lower_statement_list(body)?,
-            },
+            ir::Statement::LabeledBlock { id, body } => {
+                structure::labeled_block(self.break_label(*id), self.lower_statement_list(body)?)
+            }
             ir::Statement::MacroExpansion { expansion, body } => {
                 self.lower_macro_site(*expansion, body)?
             }
