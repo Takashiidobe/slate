@@ -114,39 +114,38 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = produce();
 // CHECK-NEXT:     let mut c: i32 = [[V_0]];
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = [[V_0]];
-// CHECK-NEXT:     let mut b: i32 = [[V_1]];
-// CHECK-NEXT:     let mut a: i32 = [[V_1]];
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = a + 3;
-// CHECK-NEXT:     a = [[V_2]];
-// CHECK-NEXT:     let d: i32 = [[V_2]] * 2;
+// CHECK-NEXT:     let mut b: i32 = [[V_0]];
+// CHECK-NEXT:     let mut a: i32 = [[V_0]];
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = a + 3;
+// CHECK-NEXT:     a = [[V_1]];
+// CHECK-NEXT:     let d: i32 = [[V_1]] * 2;
 // CHECK-NEXT:     b = 11;
 // CHECK-NEXT:     let e: i32 = twice(11i32);
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: *mut i32 = unsafe {
+// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: *mut i32 = unsafe {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(slots.0) as *mut i32).offset(idx() as isize)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_3]] += 5;
+// CHECK-NEXT:         *[[V_2]] += 5;
 // CHECK-NEXT:         slots.0[idx() as usize] = slots.0[0] + 1;
 // CHECK-NEXT:         *slot() = 40;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let f: i32 = 40 + 2;
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: *mut i32 = slot();
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = (unsafe { *[[V_4]] }) + 1;
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: *mut i32 = slot();
+// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = (unsafe { *[[V_3]] }) + 1;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_4]] = [[V_5]];
+// CHECK-NEXT:         *[[V_3]] = [[V_4]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let g: i32 = [[V_5]];
+// CHECK-NEXT:     let g: i32 = [[V_4]];
 // CHECK-NEXT:     let text: *const i8 = c"store".as_ptr();
 // CHECK-NEXT:     let mut cursor: *const i8 = text;
 // CHECK-NEXT:     let mut ch: i8 = 0;
 // CHECK-NEXT:     let mut length: i32 = 0;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_6:__v[0-9]+]]: *const i8 = cursor;
-// CHECK-NEXT:         cursor = unsafe { [[V_6]].add(1) };
-// CHECK-NEXT:         let [[V_7:__v[0-9]+]]: i8 = unsafe { *[[V_6]] };
-// CHECK-NEXT:         ch = [[V_7]];
-// CHECK-NEXT:         if [[V_7]] == 0 {
+// CHECK-NEXT:         let [[V_5:__v[0-9]+]]: *const i8 = cursor;
+// CHECK-NEXT:         cursor = unsafe { [[V_5]].add(1) };
+// CHECK-NEXT:         let [[V_6:__v[0-9]+]]: i8 = unsafe { *[[V_5]] };
+// CHECK-NEXT:         ch = [[V_6]];
+// CHECK-NEXT:         if [[V_6]] == 0 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         length += ((ch as i32) == (b'o' as i32)) as i32;
@@ -154,10 +153,10 @@ int main(void) {
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let mut out: *mut i32 = buffer.0.as_mut_ptr();
 // CHECK-NEXT:     for i in 1i32..(3i32 + 1) {
-// CHECK-NEXT:         let [[V_8:__v[0-9]+]]: *mut i32 = out;
-// CHECK-NEXT:         out = unsafe { [[V_8]].add(1) };
+// CHECK-NEXT:         let [[V_7:__v[0-9]+]]: *mut i32 = out;
+// CHECK-NEXT:         out = unsafe { [[V_7]].add(1) };
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *[[V_8]] = i * i;
+// CHECK-NEXT:             *[[V_7]] = i * i;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut second: Node = {
@@ -175,31 +174,31 @@ int main(void) {
 // CHECK-NEXT:     let mut node: *mut Node = core::ptr::addr_of_mut!(first);
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_9:__v[0-9]+]]: *mut Node = unsafe { (*node).next };
-// CHECK-NEXT:         node = [[V_9]];
-// CHECK-NEXT:         if [[V_9]].is_null() {
+// CHECK-NEXT:         let [[V_8:__v[0-9]+]]: *mut Node = unsafe { (*node).next };
+// CHECK-NEXT:         node = [[V_8]];
+// CHECK-NEXT:         if [[V_8]].is_null() {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_10:__v[0-9]+]]: i32 = (unsafe { (*node).value }) * 5;
+// CHECK-NEXT:         let [[V_9:__v[0-9]+]]: i32 = (unsafe { (*node).value }) * 5;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*node).value = [[V_10]];
+// CHECK-NEXT:             (*node).value = [[V_9]];
 // CHECK-NEXT:         }
-// CHECK-NEXT:         total += [[V_10]];
+// CHECK-NEXT:         total += [[V_9]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut flag: i32 = 0;
 // CHECK-NEXT:     let mut picked: i32 = 0;
-// CHECK-NEXT:     let [[V_11:__v[0-9]+]]: i32 = (a > 5) as i32;
-// CHECK-NEXT:     flag = [[V_11]];
-// CHECK-NEXT:     let [[V_12:__v[0-9]+]]: i32 = if [[V_11]] != 0 {
-// CHECK-NEXT:         let [[V_13:__v[0-9]+]]: i32 = b - 1;
-// CHECK-NEXT:         b = [[V_13]];
-// CHECK-NEXT:         [[V_13]]
+// CHECK-NEXT:     let [[V_10:__v[0-9]+]]: i32 = (a > 5) as i32;
+// CHECK-NEXT:     flag = [[V_10]];
+// CHECK-NEXT:     let [[V_11:__v[0-9]+]]: i32 = if [[V_10]] != 0 {
+// CHECK-NEXT:         let [[V_12:__v[0-9]+]]: i32 = b - 1;
+// CHECK-NEXT:         b = [[V_12]];
+// CHECK-NEXT:         [[V_12]]
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         let [[V_14:__v[0-9]+]]: i32 = c + 1;
-// CHECK-NEXT:         c = [[V_14]];
-// CHECK-NEXT:         [[V_14]]
+// CHECK-NEXT:         let [[V_13:__v[0-9]+]]: i32 = c + 1;
+// CHECK-NEXT:         c = [[V_13]];
+// CHECK-NEXT:         [[V_13]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     picked = [[V_12]];
+// CHECK-NEXT:     picked = [[V_11]];
 // CHECK-NEXT:     let narrow: u8 = 44;
 // CHECK-NEXT:     let widened: i32 = 44 + 1;
 // CHECK-NEXT:     println!("{} {} {} {} {} {}", a, b, c, d, e, unsafe { calls });

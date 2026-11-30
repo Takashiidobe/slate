@@ -709,7 +709,6 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn __slate_block_4(__block: *mut core::ffi::c_void, [[V_2:__v[0-9]+]]: i32) -> i32 {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     -[[V_2]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -718,7 +717,6 @@ int main(void) {
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn __slate_block_5(__block: *mut core::ffi::c_void) -> i32 {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     42
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -727,7 +725,6 @@ int main(void) {
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn __slate_block_6(__block: *mut core::ffi::c_void, [[V_2]]: i32) -> i32 {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     [[V_2]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:

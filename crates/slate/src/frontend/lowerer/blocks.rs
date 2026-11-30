@@ -431,21 +431,24 @@ impl FunctionLowerer<'_, '_> {
             .map(|ty| self.lower_type(ty))
             .transpose()?;
         self.non_index_names = self.non_index_names(&params, body);
-        let mut statements = vec![Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: "__captures".into(),
-            mutable: false,
-            ty: Some(captures_ty.clone()),
-            init: Some(unsafe_op(Expr::Call {
-                func: Box::new(Expr::GenericPath {
-                    path: rust::Path::new([SUPPORT, "captures"].map(rust::Ident::from)),
-                    type_args: vec![captures_ty.clone()],
-                }),
-                args: vec![Expr::var("__block".into())],
-                binding: CallBinding::Generated,
-                unsafe_: rust::Unsafe(false),
-            })),
-        }];
+        let mut statements = Vec::new();
+        if !loads.is_empty() {
+            statements.push(Stmt::Let {
+                origin: rust::LocalOrigin::Synthetic,
+                name: "__captures".into(),
+                mutable: false,
+                ty: Some(captures_ty.clone()),
+                init: Some(unsafe_op(Expr::Call {
+                    func: Box::new(Expr::GenericPath {
+                        path: rust::Path::new([SUPPORT, "captures"].map(rust::Ident::from)),
+                        type_args: vec![captures_ty.clone()],
+                    }),
+                    args: vec![Expr::var("__block".into())],
+                    binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                })),
+            });
+        }
         statements.extend(loads);
         self.dispatch_params = params.clone();
         let lowered = self.lower_statement_list(body)?;

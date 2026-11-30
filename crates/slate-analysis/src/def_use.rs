@@ -116,6 +116,25 @@ impl DefUse {
         })
     }
 
+    pub fn private(&self, binding: BindingId) -> bool {
+        self.uses.get(&binding).is_none_or(|uses| {
+            uses.iter().all(|(_, access)| {
+                matches!(
+                    access,
+                    Access::Read | Access::ReadProjection | Access::Initialize | Access::Write
+                )
+            })
+        })
+    }
+
+    pub fn reads(&self, binding: BindingId) -> usize {
+        self.uses.get(&binding).map_or(0, |uses| {
+            uses.iter()
+                .filter(|(_, access)| *access == Access::Read)
+                .count()
+        })
+    }
+
     pub fn mentions(&self, binding: BindingId) -> bool {
         self.uses.contains_key(&binding)
     }

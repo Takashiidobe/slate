@@ -1,10 +1,8 @@
 mod array_iter;
 mod branch_init;
-mod dead_store;
 mod effects;
 mod for_range;
 mod mutation;
-mod raw_ptr_alias;
 mod singleton_scopes;
 mod slot_promote;
 pub(super) mod walk;
@@ -24,9 +22,7 @@ pub(super) fn registry() -> Vec<Box<dyn NodeRule>> {
         Box::new(slot_promote::SlotPromote) as Box<dyn NodeRule>,
         Box::new(slot_promote::DeclSink),
         Box::new(branch_init::BranchInitFold),
-        Box::new(raw_ptr_alias::RawPtrAliasElide),
         Box::new(array_iter::ForArrayIterRecover),
-        Box::new(dead_store::DeadStore),
     ]);
     rules
 }

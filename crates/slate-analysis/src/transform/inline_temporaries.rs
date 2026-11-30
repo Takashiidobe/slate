@@ -279,6 +279,7 @@ impl Context<'_> {
             return None;
         };
         if initializer.ty != *ty
+            || literal_address(initializer)
             || !self.def_use.single_read(*id)
             || self.record_captures.contains(id)
         {
@@ -320,6 +321,19 @@ impl Context<'_> {
         own.value(tail?);
         (own.found && own.accepts(producer, &between.summary)).then_some(Site::Tail)
     }
+}
+
+fn literal_address(value: &Value) -> bool {
+    matches!(
+        &value.node.value,
+        ValueKind::AddressOf(Place {
+            kind: PlaceKind::CompoundLiteral {
+                storage: StorageDuration::Automatic,
+                ..
+            },
+            ..
+        })
+    )
 }
 
 fn own_values(statement: &mut Statement) -> Vec<&mut Value> {

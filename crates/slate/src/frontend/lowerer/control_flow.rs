@@ -1432,8 +1432,9 @@ impl FunctionLowerer<'_, '_> {
                     }
                     Node::AsmGoto(statement, asm, next, labels, entry) => {
                         let single = labels.len() == 1;
-                        let mut body = vec![
-                            Stmt::Let {
+                        let mut body = Vec::new();
+                        if !labels.is_empty() {
+                            body.push(Stmt::Let {
                                 origin: rust::LocalOrigin::Synthetic,
                                 name: ASM_TARGET.into(),
                                 mutable: true,
@@ -1447,9 +1448,9 @@ impl FunctionLowerer<'_, '_> {
                                 } else {
                                     rust::RustValue::Usize(0)
                                 })),
-                            },
-                            self.lower_asm(statement, asm, labels.len(), entry)?,
-                        ];
+                            });
+                        }
+                        body.push(self.lower_asm(statement, asm, labels.len(), entry)?);
                         let mut dispatch = jump(next);
                         for (index, label) in labels.iter().enumerate().rev() {
                             let target = Expr::var(ASM_TARGET.into());

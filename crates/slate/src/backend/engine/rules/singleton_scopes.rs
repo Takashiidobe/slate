@@ -1,7 +1,13 @@
 use crate::backend::engine::NodeRule;
 use crate::backend::engine::arena::{Arena, FunctionOptimizer, NodeId, NodeKind, NodeKindTag};
+use crate::backend::rust_ast::Expr;
 
-use super::dead_store::is_drop_guard;
+fn is_drop_guard(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Call { func, .. } if matches!(&**func, Expr::Var { name, .. } if matches!(name.as_str(), "__slate_alloca::Mark::new" | "::slate_support::Guard" | "__slate_blocks::scope"))
+    )
+}
 
 fn later_siblings(arena: &Arena, id: NodeId) -> Option<(NodeId, Vec<NodeId>)> {
     let parent = arena.parent(id)?;

@@ -124,25 +124,28 @@ main (void)
 // DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_i_3]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_i_3]]))) [c="__size_t"];
 // DEFAULT-NEXT:         let %[[VALUE8:[0-9]+]]: ptr<vla<i32, %[[VALUE7]]>> [synthetic] = pointer_cast<ptr<vla<i32, %[[VALUE7]]>>, reason=explicit>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         update<ptr<vla<i32, %[[VALUE7]]>>, result=new>(compound_literal %[[VALUE9:[0-9]+]] [storage=automatic] = pointer_cast<ptr<vla<i32, %[[VALUE7]]>>, reason=assign>(addr_of<ptr<array<i32, 1>>>(%[[VALUE_a]])), ptr_offset<ptr<vla<i32, %[[VALUE7]]>>, subtract=false, element=vla<i32, %[[VALUE7]]>, overflow=ub>(old<ptr<vla<i32, %[[VALUE7]]>>> [c="typeof(++i, (cast)a)"], const<i32>(1)) [c="typeof(++i, (cast)a)"]) [c="typeof(++i, (cast)a)"];
+// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<ptr<vla<i32, %[[VALUE7]]>>> [synthetic] = addr_of<ptr<ptr<vla<i32, %[[VALUE7]]>>>>(compound_literal %[[VALUE10:[0-9]+]] [storage=automatic] = pointer_cast<ptr<vla<i32, %[[VALUE7]]>>, reason=assign>(addr_of<ptr<array<i32, 1>>>(%[[VALUE_a]])));
+// DEFAULT-NEXT:         update<ptr<vla<i32, %[[VALUE7]]>>, result=new>(deref(read<ptr<ptr<vla<i32, %[[VALUE7]]>>>>(%[[VALUE9]])), ptr_offset<ptr<vla<i32, %[[VALUE7]]>>, subtract=false, element=vla<i32, %[[VALUE7]]>, overflow=ub>(old<ptr<vla<i32, %[[VALUE7]]>>> [c="typeof(++i, (cast)a)"], const<i32>(1)) [c="typeof(++i, (cast)a)"]) [c="typeof(++i, (cast)a)"];
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_i_3]]), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f4:[0-9]+]] @f4() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i_4:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_i_4]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE10:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_i_4]]))) [c="__size_t"];
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: ptr<vla<i32, %[[VALUE10]]>> [synthetic] = pointer_cast<ptr<vla<i32, %[[VALUE10]]>>, reason=explicit>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         update<ptr<vla<i32, %[[VALUE10]]>>, result=new>(compound_literal %[[VALUE12:[0-9]+]] [storage=automatic] = pointer_cast<ptr<vla<i32, %[[VALUE10]]>>, reason=assign>(ptr_offset<ptr<array<i32, 1>>, subtract=false, element=array<i32, 1>, overflow=ub>(addr_of<ptr<array<i32, 1>>>(%[[VALUE_a]]), const<i32>(1))), ptr_offset<ptr<vla<i32, %[[VALUE10]]>>, subtract=true, element=vla<i32, %[[VALUE10]]>, overflow=ub>(old<ptr<vla<i32, %[[VALUE10]]>>> [c="typeof(++i, (cast)a)"], const<i32>(1)) [c="typeof(++i, (cast)a)"]) [c="typeof(++i, (cast)a)"];
+// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_i_4]]))) [c="__size_t"];
+// DEFAULT-NEXT:         let %[[VALUE12:[0-9]+]]: ptr<vla<i32, %[[VALUE11]]>> [synthetic] = pointer_cast<ptr<vla<i32, %[[VALUE11]]>>, reason=explicit>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_a]]));
+// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: ptr<ptr<vla<i32, %[[VALUE11]]>>> [synthetic] = addr_of<ptr<ptr<vla<i32, %[[VALUE11]]>>>>(compound_literal %[[VALUE14:[0-9]+]] [storage=automatic] = pointer_cast<ptr<vla<i32, %[[VALUE11]]>>, reason=assign>(ptr_offset<ptr<array<i32, 1>>, subtract=false, element=array<i32, 1>, overflow=ub>(addr_of<ptr<array<i32, 1>>>(%[[VALUE_a]]), const<i32>(1))));
+// DEFAULT-NEXT:         update<ptr<vla<i32, %[[VALUE11]]>>, result=new>(deref(read<ptr<ptr<vla<i32, %[[VALUE11]]>>>>(%[[VALUE13]])), ptr_offset<ptr<vla<i32, %[[VALUE11]]>>, subtract=true, element=vla<i32, %[[VALUE11]]>, overflow=ub>(old<ptr<vla<i32, %[[VALUE11]]>>> [c="typeof(++i, (cast)a)"], const<i32>(1)) [c="typeof(++i, (cast)a)"]) [c="typeof(++i, (cast)a)"];
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_i_4]]), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_f5:[0-9]+]] @f5() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_i_5:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
 // DEFAULT-NEXT:         update<i32, result=new>(%[[VALUE_i_5]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_i_5]]))) [c="__size_t"];
-// DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: ptr<vla<i32, %[[VALUE13]]>> [synthetic] = pointer_cast<ptr<vla<i32, %[[VALUE13]]>>, reason=explicit>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_a]]));
-// DEFAULT-NEXT:         update<ptr<vla<i32, %[[VALUE13]]>>, result=new>(compound_literal %[[VALUE15:[0-9]+]] [storage=automatic] = pointer_cast<ptr<vla<i32, %[[VALUE13]]>>, reason=assign>(addr_of<ptr<array<i32, 1>>>(%[[VALUE_a]])), ptr_offset<ptr<vla<i32, %[[VALUE13]]>>, subtract=false, element=vla<i32, %[[VALUE13]]>, overflow=ub>(old<ptr<vla<i32, %[[VALUE13]]>>> [c="typeof(++i, (cast)a)"], const<i32>(1)) [c="typeof(++i, (cast)a)"]) [c="typeof(++i, (cast)a)"];
+// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_i_5]]))) [c="__size_t"];
+// DEFAULT-NEXT:         let %[[VALUE16:[0-9]+]]: ptr<vla<i32, %[[VALUE15]]>> [synthetic] = pointer_cast<ptr<vla<i32, %[[VALUE15]]>>, reason=explicit>(array_decay<ptr<i32>, length=Some(1)>(%[[VALUE_a]]));
+// DEFAULT-NEXT:         let %[[VALUE17:[0-9]+]]: ptr<ptr<vla<i32, %[[VALUE15]]>>> [synthetic] = addr_of<ptr<ptr<vla<i32, %[[VALUE15]]>>>>(compound_literal %[[VALUE18:[0-9]+]] [storage=automatic] = pointer_cast<ptr<vla<i32, %[[VALUE15]]>>, reason=assign>(addr_of<ptr<array<i32, 1>>>(%[[VALUE_a]])));
+// DEFAULT-NEXT:         update<ptr<vla<i32, %[[VALUE15]]>>, result=new>(deref(read<ptr<ptr<vla<i32, %[[VALUE15]]>>>>(%[[VALUE17]])), ptr_offset<ptr<vla<i32, %[[VALUE15]]>>, subtract=false, element=vla<i32, %[[VALUE15]]>, overflow=ub>(old<ptr<vla<i32, %[[VALUE15]]>>> [c="typeof(++i, (cast)a)"], const<i32>(1)) [c="typeof(++i, (cast)a)"]) [c="typeof(++i, (cast)a)"];
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_i_5]]), const<i32>(1))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:     }

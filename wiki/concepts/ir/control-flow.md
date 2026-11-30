@@ -298,7 +298,10 @@ Rust has no compact form for C's embedded effects, so a final sema pass
 - `a = b` becomes `Statement::Write` on a place. A discarded non-atomic
   compound assignment, `++` or `--` stays one `update` expression statement
   (`result=new`, the old value as `old<T>`). Its place is evaluated once: an
-  address with effects, or one that is not safe to repeat, is saved first. It
+  address with effects, or one that is not safe to repeat, is saved first. An
+  automatic compound literal is never safe to repeat, because naming it again
+  runs its initializer again, so its address is saved
+  (`ir_compound_literal_update.c`). It
   still expands into temporaries and a `Write` where the result is used, where
   the computation has effects, and where its effects are unsequenced
   (`ir_update_statements.c`). Where the result is used, a

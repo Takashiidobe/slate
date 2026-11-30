@@ -583,7 +583,6 @@ int main(void) {
 // CHECK-NEXT:     mut [[V_1]]: __SlateRecord_block_basic_c_8,
 // CHECK-NEXT:     [[V_2:__v[0-9]+]]: i32,
 // CHECK-NEXT: ) -> __SlateRecord_block_basic_c_8 {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     [[V_1]].x += [[V_2]];
 // CHECK-NEXT:     [[V_1]].y -= [[V_2]];
 // CHECK-NEXT:     [[V_1]].w *= 2i32 as f64;

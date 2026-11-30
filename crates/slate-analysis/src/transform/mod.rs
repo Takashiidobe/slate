@@ -6,8 +6,8 @@ mod decl_init;
 mod do_while_zero;
 mod inline_temporaries;
 mod labeled_blocks;
-mod param_copies;
 mod structure_goto;
+mod temp_copies;
 mod truth_canonicalize;
 mod truth_locals;
 mod unused_extents;
@@ -79,10 +79,10 @@ pub static PASSES: &[Pass] = &[
         function: Some(inline_temporaries::transform),
     },
     Pass {
-        name: "param-copies",
+        name: "temp-copies",
         slots: &[Slot::AfterMacroStrip],
         decls: None,
-        function: Some(param_copies::transform),
+        function: Some(temp_copies::transform),
     },
     Pass {
         name: "const-fold",

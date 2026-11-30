@@ -97,7 +97,7 @@ value is written.
   `let x: *mut Byref<T> = byref(&raw mut x_byref)` (both pending, before the
   statement), then `store(x, init)` and `let x_scope = scope(x)`, whose `Drop`
   calls `_Block_object_dispose(x, BLOCK_FIELD_IS_BYREF)` at the end of the C
-  scope. `dead_store` keeps `__slate_blocks::scope` lets like other drop guards.
+  scope. `singleton_scopes` treats `__slate_blocks::scope` lets as drop guards.
 - Goto-dispatch functions: `x` is a `ByrefSlot<T>` at the function top (the
   storage plus a `live` flag) and is reached through `slot(&raw mut x)`. The
   declaration becomes `store(init(&raw mut x), value)`; `init` releases the

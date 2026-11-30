@@ -448,7 +448,6 @@ int main(void) {
 // CHECK-NEXT:     [[V_0]]: *const i8,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     let mut [[V_1]]: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     [[V_1]] = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
@@ -469,7 +468,6 @@ int main(void) {
 // CHECK-NEXT:     [[V_0]]: i32,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     let mut [[V_1]]: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     [[V_1]] = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
@@ -528,7 +526,6 @@ int main(void) {
 // CHECK-NEXT:     [[V_0]]: i32,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     unsafe { __slate_blocks::captures::<()>(__block) };
 // CHECK-NEXT:     let mut [[V_1]]: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     [[V_1]] = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(

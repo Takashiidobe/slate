@@ -407,17 +407,6 @@ impl Arena {
         }
     }
 
-    pub(in crate::backend) fn touch_subtree(&mut self, id: NodeId) {
-        self.touch(id);
-        let children: Vec<NodeId> = self
-            .get(id)
-            .map(|kind| kind.child_lists().into_iter().flatten().copied().collect())
-            .unwrap_or_default();
-        for child in children {
-            self.touch_subtree(child);
-        }
-    }
-
     pub(in crate::backend) fn reads(&self, id: NodeId) -> &[Ident] {
         self.slots
             .get(id.index as usize)

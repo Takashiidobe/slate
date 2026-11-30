@@ -83,10 +83,8 @@ int parameter_type(int n, int (*rows)[n++]) {
 // CHECK-NEXT:     let %[[V_ROW:[0-9]+]] row: ptr<vla<i32, %[[V1]]>> [storage=automatic] = pointer_cast<ptr<vla<i32, %[[V1]]>>, reason=assign>(read<ptr<void>>(%[[V2:[0-9]+]])) [c="Row *"] [c="Row *"];
 // CHECK-NEXT:     return conditional<i32>(eq<ptr<vla<i32, %[[V1]]>>>(read<ptr<vla<i32, %[[V1]]>>>(%[[V_ROW]]) [c="Row *"], pointer_cast<ptr<vla<i32, %[[V1]]>>, reason=usual_arith>(read<ptr<void>>(%[[V2]])) [c="Row *"]), read<i32>(%[[V_N]]), const<i32>(0));
 // CHECK: {{^}}}
-// CHECK-LABEL: {{^}}fn %{{[0-9]+}} @parameter_type(%{{[0-9]+}} n: i32, %{{[0-9]+}} rows: ptr<vla<i32, %{{[0-9]+}}>>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// CHECK-NEXT:     let %[[V0:[0-9]+]]: i32 [synthetic] = read<i32>(%[[V_N:[0-9]+]]);
-// CHECK-NEXT:     write<i32>(%[[V_N]], add<i32, overflow=ub>(read<i32>(%[[V0]]), const<i32>(1)));
-// CHECK-NEXT:     let %[[V1:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[V0]]))) [c="__size_t"];
-// CHECK-NEXT:     return add<i32, overflow=ub>(read<i32>(%[[V_N]]), read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(deref(read<ptr<vla<i32, %[[V1]]>>>(%[[V_ROWS:[0-9]+]]))), const<i32>(0)))));
+// CHECK-LABEL: {{^}}fn %{{[0-9]+}} @parameter_type(%{{[0-9]+}} n: i32, %{{[0-9]+}} rows: ptr<vla<i32, *>>) -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// CHECK-NEXT:     write<i32>(%[[V_N:[0-9]+]], add<i32, overflow=ub>(read<i32>(%[[V_N]]), const<i32>(1)));
+// CHECK-NEXT:     return add<i32, overflow=ub>(read<i32>(%[[V_N]]), read<i32>(deref(ptr_offset<ptr<i32>, subtract=false, element=i32, overflow=ub>(array_decay<ptr<i32>, length=None>(deref(read<ptr<vla<i32, *>>>(%[[V_ROWS:[0-9]+]]))), const<i32>(0)))));
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

@@ -61,10 +61,6 @@ impl Effects {
             || self.atomic_write
             || self.memory_write
     }
-
-    pub(super) fn is_effectful(self) -> bool {
-        self.is_side_effect() || self.volatile_read
-    }
 }
 
 fn call_effects(expr: &Expr) -> Effects {

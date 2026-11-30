@@ -93,7 +93,7 @@ impl Visitor for Candidates {
         }
         if let Statement::Temporary {
             id,
-            ty: Type::Bool | Type::Numeric(_) | Type::Pointer { .. },
+            ty: Type::Bool | Type::Numeric(_) | Type::Pointer { .. } | Type::Vector { .. },
             unsequenced: false,
             ..
         } = statement

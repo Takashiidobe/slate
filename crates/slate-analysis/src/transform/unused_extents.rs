@@ -19,7 +19,7 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     }
     if let Parameters::Prototype { fixed, .. } = &function.parameters {
         for parameter in fixed {
-            scan.needed.extend(captured(&parameter.value.ty));
+            scan.needed.extend(sizing(&parameter.value.ty));
         }
     }
     if let Some(ty) = &function.return_type {
@@ -33,11 +33,11 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     if unused.is_empty() {
         return;
     }
-    let mut unbind = Unbind {
+    let mut rewrite = Unbind {
         unused: &unused,
         retired: Vec::new(),
     };
-    walk_function_body_with_macros(body, &cx.module.macro_values, &mut unbind);
+    walk_function_body_with_macros(body, &cx.module.macro_values, &mut rewrite);
     if let Parameters::Prototype { fixed, .. } = &mut function.parameters {
         for parameter in fixed {
             if let Some(array) = &mut parameter.value.array
@@ -45,9 +45,10 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
             {
                 unbind_extent(extent, &unused);
             }
+            unbind(&mut parameter.value.ty, &unused);
         }
     }
-    for (node, binding) in unbind.retired {
+    for (node, binding) in rewrite.retired {
         cx.module.c_types.bindings.remove(&binding);
         cx.retire([node]);
     }
@@ -121,9 +122,7 @@ impl Visitor for Scan {
             }
             Statement::Let(variable) => {
                 self.mention(&variable.ty);
-                if !matches!(variable.ty, Type::Pointer { .. }) {
-                    self.needed.extend(captured(&variable.ty));
-                }
+                self.needed.extend(sizing(&variable.ty));
             }
             Statement::NestedFunction(nested) => {
                 for capture in &nested.captures {
@@ -143,7 +142,7 @@ impl Visitor for Scan {
         match kind {
             ValueKind::PointerOffset { element, .. }
             | ValueKind::PointerDifference { element, .. } => {
-                self.needed.extend(captured(element));
+                self.needed.extend(sizing(element));
             }
             ValueKind::Call { signature, .. } => self.needed.extend(captured(signature)),
             ValueKind::LayoutQuery {
@@ -152,7 +151,7 @@ impl Visitor for Scan {
                     | LayoutQuery::AlignOf { ty, .. }
                     | LayoutQuery::OffsetOf { ty, .. },
                 ..
-            } => self.needed.extend(captured(ty)),
+            } => self.needed.extend(sizing(ty)),
             ValueKind::Block(block) => {
                 for capture in &block.captures {
                     self.needed.extend(captured(&capture.ty));
@@ -172,6 +171,25 @@ impl Visitor for Scan {
 
     fn rewrite_place(&mut self, place: &mut Place) {
         self.mention(&place.ty);
+    }
+}
+
+fn sizing(ty: &Type) -> Vec<BindingId> {
+    match ty {
+        Type::Pointer { .. } | Type::BlockPointer { .. } => Vec::new(),
+        Type::VariableArray { element, extent } => {
+            let mut bindings = sizing(element);
+            if let VariableExtent::Captured(binding) = extent {
+                bindings.push(*binding);
+            }
+            bindings
+        }
+        Type::Array { element, .. } => sizing(element),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "any other type keeps every extent it names"
+        )]
+        _ => captured(ty),
     }
 }
 
@@ -242,6 +260,22 @@ struct Unbind<'a> {
 impl Visitor for Unbind<'_> {
     fn rewrite_value(&mut self, value: &mut Value) {
         unbind(&mut value.ty, self.unused);
+        match &mut value.node.value {
+            ValueKind::PointerOffset { element, .. }
+            | ValueKind::PointerDifference { element, .. } => unbind(element, self.unused),
+            ValueKind::LayoutQuery {
+                query:
+                    LayoutQuery::SizeOf { ty, .. }
+                    | LayoutQuery::AlignOf { ty, .. }
+                    | LayoutQuery::OffsetOf { ty, .. },
+                ..
+            } => unbind(ty, self.unused),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "every other value that names an extent keeps it"
+            )]
+            _ => {}
+        }
     }
 
     fn rewrite_place(&mut self, place: &mut Place) {

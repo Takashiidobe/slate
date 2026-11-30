@@ -52,6 +52,10 @@ fn null_comparison_outcome(condition: &Value) -> Option<bool> {
 fn volatile_address(place: &Place) -> bool {
     match &place.kind {
         PlaceKind::Binding(_) => false,
+        PlaceKind::CompoundLiteral {
+            storage: StorageDuration::Automatic,
+            ..
+        } => true,
         PlaceKind::Deref(value)
         | PlaceKind::CompoundLiteral {
             initializer: value, ..
@@ -67,7 +71,7 @@ fn volatile_address(place: &Place) -> bool {
     }
 }
 
-fn repeatable(value: &Value) -> bool {
+pub(super) fn repeatable(value: &Value) -> bool {
     match &value.node.value {
         ValueKind::Constant(_) | ValueKind::LayoutQuery { .. } | ValueKind::Null => true,
         ValueKind::Read {
@@ -665,6 +669,36 @@ impl Hoister {
             PlaceKind::Deref(value) => {
                 let value = self.value(*value, out)?;
                 PlaceKind::Deref(Box::new(self.temporary(value, out)))
+            }
+            PlaceKind::CompoundLiteral {
+                object,
+                storage: storage @ StorageDuration::Automatic,
+                alignment,
+                initializer,
+            } => {
+                let initializer = self.value(*initializer, out)?;
+                let source = initializer.node.derive(());
+                let literal = Place::new(
+                    place.ty.clone(),
+                    PlaceKind::CompoundLiteral {
+                        object,
+                        storage,
+                        alignment,
+                        initializer: Box::new(initializer),
+                    },
+                    place.access,
+                );
+                self.inherit_c_type(place.id, literal.id);
+                let address = Value {
+                    ty: Type::Pointer {
+                        pointee: Box::new(place.ty.clone()),
+                        is_const: false,
+                        access: place.access,
+                        space: PointerSpace::Default,
+                    },
+                    node: source.with_value(ValueKind::AddressOf(literal)),
+                };
+                PlaceKind::Deref(Box::new(self.temporary(address, out)))
             }
             PlaceKind::CompoundLiteral {
                 object,

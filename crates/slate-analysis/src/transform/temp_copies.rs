@@ -4,46 +4,64 @@ use foldhash::{HashMap, HashSet};
 use slate_parser::ast::{MacroExpansionId, NodeId, Span};
 use slate_parser::ir::*;
 
+const MAX_DISTANCE: usize = 32;
+
 pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     let Some(body) = &mut function.body else {
         return;
     };
-    let Parameters::Prototype { fixed, .. } = &function.parameters else {
-        return;
+    let parameters: HashSet<BindingId> = match &function.parameters {
+        Parameters::Prototype { fixed, .. } => fixed
+            .iter()
+            .map(|parameter| &parameter.value)
+            .filter(|parameter| parameter.access.is_plain() && !cx.captured.contains(&parameter.id))
+            .map(|parameter| parameter.id)
+            .collect(),
+        Parameters::Unprototyped => HashSet::default(),
     };
+    while forward(body, &parameters, cx) {}
+}
+
+fn forward(
+    body: &mut Vec<Span<Statement>>,
+    parameters: &HashSet<BindingId>,
+    cx: &mut PassContext,
+) -> bool {
     let def_use = DefUse::of(body);
-    let parameters: HashSet<BindingId> = fixed
-        .iter()
-        .map(|parameter| &parameter.value)
-        .filter(|parameter| {
-            parameter.access.is_plain()
-                && !cx.captured.contains(&parameter.id)
-                && def_use.never_changes(parameter.id)
-        })
-        .map(|parameter| parameter.id)
-        .collect();
-    if parameters.is_empty() {
-        return;
-    }
     let macro_values = &cx.module.macro_values;
     let mut scan = Scan {
         macro_values,
-        parameters: &parameters,
-        copies: HashMap::default(),
+        candidates: HashMap::default(),
+        locals: HashSet::default(),
         in_macro: HashSet::default(),
         depth: 0,
     };
     walk_function_body_with_macros(body, macro_values, &mut scan);
     let Scan {
-        mut copies,
+        mut candidates,
+        locals,
         in_macro,
         ..
     } = scan;
-    copies.retain(|copy, _| {
+    candidates.retain(|copy, _| {
         !in_macro.contains(copy) && !cx.captured.contains(copy) && def_use.only_read(*copy)
     });
+    if candidates.is_empty() {
+        return false;
+    }
+    let mut select = Select {
+        candidates: &candidates,
+        parameters,
+        locals: &locals,
+        captured: cx.captured,
+        def_use: &def_use,
+        copies: HashMap::default(),
+        sources: HashSet::default(),
+    };
+    walk_function_body(body, &mut select);
+    let copies = select.copies;
     if copies.is_empty() {
-        return;
+        return false;
     }
     let mut replace = Replace {
         copies: &copies,
@@ -55,6 +73,61 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
         cx.module.c_types.bindings.remove(copy);
     }
     cx.retire(retired);
+    true
+}
+
+struct Select<'a> {
+    candidates: &'a HashMap<BindingId, BindingId>,
+    parameters: &'a HashSet<BindingId>,
+    locals: &'a HashSet<BindingId>,
+    captured: &'a HashSet<BindingId>,
+    def_use: &'a DefUse,
+    copies: HashMap<BindingId, BindingId>,
+    sources: HashSet<BindingId>,
+}
+
+impl Select<'_> {
+    fn stable(&self, copy: BindingId, source: BindingId, following: &[Span<Statement>]) -> bool {
+        if self.parameters.contains(&source) && self.def_use.never_changes(source) {
+            return true;
+        }
+        if !self.parameters.contains(&source) && !self.locals.contains(&source)
+            || self.captured.contains(&source)
+            || !self.def_use.private(source)
+        {
+            return false;
+        }
+        let mut pending = self.def_use.reads(copy);
+        for statement in following.iter().take(MAX_DISTANCE) {
+            let uses = DefUse::of(std::slice::from_ref(statement));
+            if !uses.never_changes(source) || !uses.whole_body_structured() {
+                return false;
+            }
+            pending = pending.saturating_sub(uses.reads(copy));
+            if pending == 0 {
+                return true;
+            }
+        }
+        false
+    }
+}
+
+impl Visitor for Select<'_> {
+    fn rewrite_statement_list(&mut self, body: &mut Vec<Span<Statement>>) {
+        for (index, statement) in body.iter().enumerate() {
+            let Some((copy, ..)) = copied_place(&statement.value) else {
+                continue;
+            };
+            if let Some(&source) = self.candidates.get(&copy)
+                && !self.copies.contains_key(&source)
+                && !self.sources.contains(&copy)
+                && self.stable(copy, source, &body[index + 1..])
+            {
+                self.copies.insert(copy, source);
+                self.sources.insert(source);
+            }
+        }
+    }
 }
 
 fn copied_place(statement: &Statement) -> Option<(BindingId, &Value, &Place, BindingId)> {
@@ -83,8 +156,8 @@ fn copied_place(statement: &Statement) -> Option<(BindingId, &Value, &Place, Bin
 
 struct Scan<'a> {
     macro_values: &'a MacroValues,
-    parameters: &'a HashSet<BindingId>,
-    copies: HashMap<BindingId, BindingId>,
+    candidates: HashMap<BindingId, BindingId>,
+    locals: HashSet<BindingId>,
     in_macro: HashSet<BindingId>,
     depth: usize,
 }
@@ -115,13 +188,21 @@ impl Visitor for Scan<'_> {
     }
 
     fn statement(&mut self, statement: &Statement) {
+        if let Statement::Let(variable) = statement
+            && variable.storage == StorageDuration::Automatic
+            && variable.access.is_plain()
+            && !variable.byref
+        {
+            self.locals.insert(variable.id);
+        } else if let Statement::Temporary { id, .. } = statement {
+            self.locals.insert(*id);
+        }
         if self.depth == 0
             && let Some((copy, value, place, source)) = copied_place(statement)
-            && self.parameters.contains(&source)
             && !self.macro_values.contains_key(&value.node.id)
             && !self.macro_values.contains_key(&place.id)
         {
-            self.copies.insert(copy, source);
+            self.candidates.insert(copy, source);
         }
     }
 

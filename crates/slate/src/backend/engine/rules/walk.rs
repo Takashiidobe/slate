@@ -1,4 +1,4 @@
-use crate::backend::engine::arena::{Arena, NodeId, NodeKind};
+use crate::backend::engine::arena::NodeKind;
 use crate::backend::rust_ast::{AsmOperand, Block, Expr, Stmt};
 
 pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
@@ -521,35 +521,4 @@ pub(super) fn fold_bottom_up(
         changed |= fold_bottom_up(child, rewrite_here);
     }
     changed | rewrite_here(expr)
-}
-
-pub(super) fn function_root(arena: &Arena, mut id: NodeId) -> NodeId {
-    while let Some(parent) = arena.parent(id) {
-        id = parent;
-    }
-    id
-}
-
-pub(super) fn substitute_var_in_subtree(
-    arena: &mut Arena,
-    id: NodeId,
-    name: &str,
-    replacement: &Expr,
-    kind_own_substitute_var: &impl Fn(&mut NodeKind, &str, &Expr) -> bool,
-) -> bool {
-    let mut changed = arena
-        .get_mut(id)
-        .is_some_and(|kind| kind_own_substitute_var(kind, name, replacement));
-    let children: Vec<NodeId> = match arena.get(id) {
-        Some(NodeKind::If {
-            cond, else_body, ..
-        }) if cond.let_binds(name) => else_body.clone(),
-        Some(kind) => kind.child_lists().into_iter().flatten().copied().collect(),
-        None => Vec::new(),
-    };
-    for child in children {
-        changed |=
-            substitute_var_in_subtree(arena, child, name, replacement, kind_own_substitute_var);
-    }
-    changed
 }

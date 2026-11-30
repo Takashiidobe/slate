@@ -31,7 +31,7 @@
   - [Implicit-return captures](#implicit-return-captures)
   - [Inline temporaries](#inline-temporaries)
   - [Unused extents](#unused-extents)
-- [param-copies](#param-copies)
+- [temp-copies](#temp-copies)
 - [Shadow mode](#shadow-mode)
 - [Related](#related)
 <!-- /toc -->
@@ -105,7 +105,8 @@ Generated Rust stays close to 1:1 with the C (`slate-8ge7.24.25`):
   and synthetic temporaries. Anything that reads a C variable or may have an
   effect stays as a statement, so `g && (q = 1);` becomes `if g { q = 1 }`.
 - A Rust rule may only clean up generated code, and only for something lowering
-  can't know yet. `dead_store::eliminate` is limited to synthetic `let`s.
+  can't know yet. No Rust rule removes unused `let`s: the sites that made them
+  were fixed and `dead_store::eliminate` was deleted (`slate-8ge7.24.38`).
 
 `(void)0` has no marker in the IR and prints as `0i32;`. C `assert` is handled
 separately: it becomes `assert!`, or `debug_assert!` under `NDEBUG`
@@ -991,7 +992,9 @@ temporary qualifies when all of these hold:
   summary does not conflict with what runs between it and the read, or with
   what runs before the read inside the consuming statement. A call, intrinsic
   or compare-exchange that contains the read counts as running after it.
-- an effectful producer is never moved under a `&&`/`||` rhs or a `?:` arm.
+- an effectful producer is never moved under a `&&`/`||` rhs or a `?:` arm;
+- the initializer is not the address of an automatic compound literal, which
+  sema saves so its initializer runs once.
 
 Each statement list is processed in order and each move happens before the
 next temporary is decided, so a chain (`t1 = a; t2 = t1 + b; use(t2)`)
@@ -1017,41 +1020,55 @@ The temporary's initializer must be free of effects (constants, plain binding
 reads, conversions, arithmetic). An extent is kept when any of these names it:
 
 - a read, write, address or inner-function capture (`sizeof` reads it);
-- the `element` of a pointer offset or difference (the stride), a layout query
-  or a call signature;
-- a local whose type is not a pointer (VLA storage), a parameter or return type;
+- the size of the `element` of a pointer offset or difference (the stride), of
+  a layout query's type, or of a local or parameter (VLA storage);
+- a call signature or return type;
 - a record field or typedef in the type table (`PassContext::captured`);
 - anything in a kept macro region.
+
+A pointer's size does not depend on its pointee, so an extent inside a pointer
+type (`int (*values)[n]`, `sizeof` of a pointer to a VLA) is not a size use.
 
 Functions with OpenMP regions are skipped. Fixture:
 `fixtures.transforms/unused-extents,inline-temps/`.
 
-## param-copies
+## temp-copies
 
-`param-copies` (`transform/param_copies.rs`, `slate-8ge7.24.16`) runs in
-`Slot::AfterMacroStrip`, after `inline-temps`. Sema binds a pointer or vector
-operand it reads more than once (`*p += 1`, the x86 header builtins), and
-`inline-temps` moves only single-read temporaries. When such a temporary is a
-plain copy of a parameter, this pass replaces its reads with reads of the
-parameter and deletes it. All of these must hold:
+`temp-copies` (`transform/temp_copies.rs`, `slate-8ge7.24.16`,
+`slate-8ge7.24.38`) runs in `Slot::AfterMacroStrip`, after `inline-temps`. Sema
+binds an operand it reads more than once (`*p += 1`, the x86 header builtins,
+`a = b = x`), and `inline-temps` moves only single-read temporaries. When such
+a temporary is a plain copy of a parameter, local or other temporary, this pass
+replaces its reads with reads of the source and deletes it. The initializer
+must be exactly a plain read of the source with the same type, and the
+temporary must not be `unsequenced` and must be only read (`only_read`).
+Neither may be captured by a record field type, and the copy and its uses must
+be outside kept macro regions. The source must also be one of:
 
-- every use of the parameter in the function is a read (`never_changes`): no
-  write, address, or block or type capture, so it has one value throughout and
-  the copy needs no ordering check;
-- the temporary has an initializer that is exactly a plain read of the
-  parameter, with the same type, is not `unsequenced`, and is only read
-  (`only_read`);
-- neither is captured by a record field type, and the copy and its uses are
-  outside kept macro regions.
+- a parameter whose every use in the function is a read (`never_changes`), so
+  no ordering check is needed;
+- a parameter, temporary or plain automatic non-`__block` local that is only
+  read and written by name (`private`: no address, capture or argument borrow).
+  All reads of the copy must be in the next 32 statements of the list that
+  declares it. No statement up to and including the one with the last read may
+  write the source or contain a label, asm, OpenMP or SEH, or a case of an
+  outer switch. Checking whole statements covers a write later in a loop body,
+  and running the declaration again gives the copy a new value before it is
+  read again.
 
-A copy of a local stays: running its declaration again can give it a new value
-while an older copy is still in use. A copy that saves an old value (`n++`)
-stays because the parameter is written.
+One round never removes a copy whose source is also being removed. The next
+round checks it against the new source, because the new source may change
+sooner.
 
-The pointer analysis then sees the parameter used directly, so `*p += 1` on a
-lifted `p: &mut i32` needs no `unsafe`. The Rust rule `raw_ptr_alias::elide`
-still handles synthetic copies of locals and globals, which need its proof
-that the source is stable up to the last use.
+A copy of a global or address-taken local stays, because a call or a store
+through a pointer may change it. So does a copy that saves an old value (`n++`),
+or one read in a loop condition's tail value unless its source is a parameter
+that never changes.
+
+The pointer analysis then sees the source used directly, so `*p += 1` on a
+lifted `p: &mut i32` needs no `unsafe`. No Rust rule removes copies:
+`raw_ptr_alias::elide` was deleted in `slate-8ge7.24.38`. Its check of the
+source missed changes made through calls and pointers.
 
 ## Shadow mode
 

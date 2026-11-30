@@ -1,5 +1,6 @@
 use super::builtins::{Expansion, MaskOp, Passthrough};
 use super::ctype::QualType;
+use super::effects::repeatable;
 use super::expression::Lowerer;
 use super::numeric::{ResolveError, conversion};
 use super::operand::Operand;
@@ -160,6 +161,9 @@ impl Lowerer {
                     result.clone(),
                     ConversionReason::Explicit,
                 )?;
+                if !scalar && matches!(predicate & 15, 11 | 15) {
+                    captures.retain(|(_, operand)| !repeatable(operand));
+                }
                 let value = if scalar {
                     let read = self.read_place(e, &left);
                     let lanes = std::iter::once(Some(lanes))
@@ -200,6 +204,13 @@ impl Lowerer {
                     }
                     None => self.predicate_mask(e, predicate, &left, &right)?,
                 };
+                let constant = match integer {
+                    Some(_) => matches!(predicate & 7, 3 | 7),
+                    None => matches!(predicate & 15, 11 | 15),
+                };
+                if constant {
+                    captures.retain(|(_, operand)| !repeatable(operand));
+                }
                 let bits = self.value(
                     e,
                     result.clone(),

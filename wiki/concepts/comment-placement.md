@@ -88,8 +88,8 @@ Requirement tags such as `EVIDENCE-OF:` and `IMP:` are content and stay.
 When lowering or a rewrite rule deletes or merges a node, its comments go to, in
 order: the replacement node, the next surviving sibling, the parent block's
 inner-trailing slot. This is one rule-engine helper (`Arena::retire`,
-`release_comments`) used by every rule (`dead_store`,
-`zero_init`, `for_range`, ...) rather than per-rule handling; dispatcher
+`release_comments`) used by every rule (`for_range`,
+`branch_init`, ...) rather than per-rule handling; dispatcher
 lowering does the slot case in `lower_dispatch`. A local hoisted into a
 `__slate_slot` carries its comment onto the synthesized slot `let`.
 
