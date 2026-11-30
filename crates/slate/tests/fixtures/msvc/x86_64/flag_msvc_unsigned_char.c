@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: // { dg-options "/Zc:preprocessor /J" }
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let c: u8 = 200;
+// CHECK-NEXT:     let c: u8 = 200i32 as u8;
 // CHECK-NEXT:     if (c as i32) != 200 || (c as i32) <= 0 || ((-1i32 as u8) as i32) != 255 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }

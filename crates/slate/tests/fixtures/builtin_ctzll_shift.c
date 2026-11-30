@@ -17,7 +17,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn lowest_bit(x: u64) -> u64 {
-// CHECK-NEXT:     1u64 << ((x.trailing_zeros() as i32) as u64)
+// CHECK-NEXT:     (1i32 as u64) << ((x.trailing_zeros() as i32) as u64)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

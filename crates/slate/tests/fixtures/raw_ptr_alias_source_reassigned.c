@@ -58,14 +58,10 @@ int main(void) {
 // CHECK-NEXT: static mut table: __SlateAlign16<[*mut node; 4]> = __SlateAlign16(
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         [
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node)
-// CHECK-NEXT:                 .wrapping_offset(0i32 as isize),
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node)
-// CHECK-NEXT:                 .wrapping_offset(1i32 as isize),
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node)
-// CHECK-NEXT:                 .wrapping_offset(2i32 as isize),
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node)
-// CHECK-NEXT:                 .wrapping_offset(3i32 as isize),
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node).wrapping_offset(0 as isize),
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node).wrapping_offset(1 as isize),
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node).wrapping_offset(2 as isize),
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(nodes.0) as *mut node).wrapping_offset(3 as isize),
 // CHECK-NEXT:         ]
 // CHECK-NEXT:     },
 // CHECK-NEXT: );

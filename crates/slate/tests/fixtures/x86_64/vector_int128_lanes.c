@@ -281,10 +281,10 @@ int main(void) {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let a: __slate_vector::__SlateVector<u128, 2, __slate_vector::Align32> = __slate_vector::__SlateVector::from_array(
-// CHECK-NEXT:         [(1 as u128) << 100i32 | 7, !(0 as u128)],
+// CHECK-NEXT:         [(1i32 as u128) << 100i32 | 7, !(0i32 as u128)],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let b: __slate_vector::__SlateVector<u128, 2, __slate_vector::Align32> = __slate_vector::__SlateVector::from_array(
-// CHECK-NEXT:         [3 as u128, (5 as u128) << 70i32],
+// CHECK-NEXT:         [3 as u128, (5i32 as u128) << 70i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let m: __slate_vector::__SlateVector<u128, 2, __slate_vector::Align32> = mix(a, b);
 // CHECK-NEXT:     show(c"m0".as_ptr(), m[0]);

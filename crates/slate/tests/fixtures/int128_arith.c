@@ -50,12 +50,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let a: i128 = 9000000000000000000;
-// CHECK-NEXT:     let b: i128 = 9000000000000000000;
+// CHECK-NEXT:     let a: i128 = 9000000000000000000i64 as i128;
+// CHECK-NEXT:     let b: i128 = 9000000000000000000i64 as i128;
 // CHECK-NEXT:     let sum: i128 = add128(a, b);
 // CHECK-NEXT:     print128(sum as u128);
-// CHECK-NEXT:     let x: u128 = 1000000000000;
-// CHECK-NEXT:     let y: u128 = 1000000000000;
+// CHECK-NEXT:     let x: u128 = 1000000000000u64 as u128;
+// CHECK-NEXT:     let y: u128 = 1000000000000u64 as u128;
 // CHECK-NEXT:     let prod: u128 = mul128(x, y);
 // CHECK-NEXT:     print128(prod);
 // CHECK-NEXT:     let cmp: i32 = (sum > 0) as i32;

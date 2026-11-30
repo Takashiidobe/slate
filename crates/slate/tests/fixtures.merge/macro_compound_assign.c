@@ -110,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             combine(100000 as off_t, 70000i32) as i64,
+// CHECK-NEXT:             combine(100000i32 as off_t, 70000i32) as i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -135,14 +135,14 @@ int main(void) {
 // CHECK-NEXT:         a = a.wrapping_add((buf[i as usize] as i32) as c_ulong);
 // CHECK-NEXT:         b = b.wrapping_add(a);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     MOD__2!(a);
+// CHECK-NEXT:     MOD!(a);
 // CHECK-NEXT:     MOD28!(b);
 // CHECK-NEXT:     b << 16i32 | a
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn combine(mut len: off_t, mut y: i32) -> off_t {
 // CHECK-NEXT:     MOD63!(len);
-// CHECK-NEXT:     MOD!(y);
+// CHECK-NEXT:     MOD__2!(y);
 // CHECK-NEXT:     SCALE!(y, 3i32);
 // CHECK-NEXT:     len + (y as off_t)
 // CHECK-NEXT: }
@@ -165,7 +165,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MOD {
 // CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         $a = ((($a) as u32) % 65521) as i32;
+// CHECK-NEXT:         $a %= 65521;
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -177,7 +177,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MOD__2 {
 // CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         $a %= 65521;
+// CHECK-NEXT:         $a = ((($a) as u32) % 65521) as i32;
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

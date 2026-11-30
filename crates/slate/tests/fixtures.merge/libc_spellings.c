@@ -348,7 +348,8 @@ int main(void) {
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__errno_location() as *mut i32) }
-// CHECK-NEXT:             + (((unsafe { *(*__ctype_b_loc()).add(97) as i32 }) & 32768 != 0) as i32);
+// CHECK-NEXT:             + (((unsafe { *(*__ctype_b_loc()).add(97) as i32 })
+// CHECK-NEXT:                 & ((32768i32 as u16) as i32) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "musl")]
 // CHECK-NEXT:     {
@@ -638,7 +639,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         return ((unsafe {
 // CHECK-NEXT:             *[[V_3]].offset((*text.offset([[V_4]] as isize) as i32) as isize) as i32
-// CHECK-NEXT:         }) & 32768 != 0) as i32;
+// CHECK-NEXT:         }) & ((32768i32 as u16) as i32) != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "linux"))]
 // CHECK-NEXT:     {

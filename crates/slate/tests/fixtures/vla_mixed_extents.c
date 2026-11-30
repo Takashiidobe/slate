@@ -143,7 +143,7 @@ int main(void) { return mixed(2, 3); }
 // CHECK-NEXT:     n = 1;
 // CHECK-NEXT:     m = 1;
 // CHECK-NEXT:     if [[V_0]].wrapping_mul(6u64.wrapping_mul([[V_2]].wrapping_mul(4)))
-// CHECK-NEXT:         != ((2i32 * 6i32 * 3) as u64).wrapping_mul(core::mem::size_of::<i32>() as u64)
+// CHECK-NEXT:         != ((2i32 * 6i32 * 3i32) as u64).wrapping_mul(core::mem::size_of::<i32>() as u64)
 // CHECK-NEXT:         || 2u64.wrapping_mul(6u64.wrapping_mul([[V_3]].wrapping_mul(4)))
 // CHECK-NEXT:             != [[V_0]].wrapping_mul(6u64.wrapping_mul([[V_2]].wrapping_mul(4)))
 // CHECK-NEXT:         || 6u64.wrapping_mul([[V_4]].wrapping_mul(4))

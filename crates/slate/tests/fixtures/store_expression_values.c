@@ -153,7 +153,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let mut out: *mut i32 = buffer.0.as_mut_ptr();
-// CHECK-NEXT:     for i in 1..(3i32 + 1) {
+// CHECK-NEXT:     for i in 1i32..(3i32 + 1) {
 // CHECK-NEXT:         let [[V_8:__v[0-9]+]]: *mut i32 = out;
 // CHECK-NEXT:         out = unsafe { [[V_8]].add(1) };
 // CHECK-NEXT:         unsafe {

@@ -101,11 +101,11 @@ int main(void) {
 // CHECK-NEXT: static mut table_ptr: *mut i32 = unsafe { core::ptr::addr_of_mut!(table.0) as *mut i32 };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table_third: *mut i32 = unsafe {
-// CHECK-NEXT:     (core::ptr::addr_of_mut!(table.0) as *mut i32).wrapping_offset(2i32 as isize)
+// CHECK-NEXT:     (core::ptr::addr_of_mut!(table.0) as *mut i32).wrapping_offset(2 as isize)
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table_end: *mut i32 = unsafe {
-// CHECK-NEXT:     (core::ptr::addr_of_mut!(table.0) as *mut i32).wrapping_offset(4i32 as isize)
+// CHECK-NEXT:     (core::ptr::addr_of_mut!(table.0) as *mut i32).wrapping_offset(4 as isize)
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table_whole: *mut [i32; 4] = unsafe { core::ptr::addr_of_mut!(table.0) };
@@ -121,7 +121,7 @@ int main(void) {
 // CHECK-NEXT: static mut name_ptr: *mut i8 = core::ptr::addr_of_mut!(name) as *mut i8;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut name_tail: *const i8 = (core::ptr::addr_of_mut!(name) as *mut i8)
-// CHECK-NEXT:     .wrapping_offset(2i32 as isize) as *const i8;
+// CHECK-NEXT:     .wrapping_offset(2 as isize) as *const i8;
 // CHECK-EMPTY:
 // CHECK-NEXT: static fixed_counter: __SlateConst<*mut i32> = __SlateConst(
 // CHECK-NEXT:     core::ptr::addr_of_mut!(counter),
@@ -133,8 +133,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         [
 // CHECK-NEXT:             core::ptr::addr_of_mut!(counter),
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(table.0) as *mut i32)
-// CHECK-NEXT:                 .wrapping_offset(1i32 as isize),
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(table.0) as *mut i32).wrapping_offset(1 as isize),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(pair.left),
 // CHECK-NEXT:         ]
 // CHECK-NEXT:     },
@@ -159,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:             label: c"table".as_ptr(),
 // CHECK-NEXT:             value: unsafe {
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(table.0) as *mut i32)
-// CHECK-NEXT:                     .wrapping_offset(3i32 as isize)
+// CHECK-NEXT:                     .wrapping_offset(3 as isize)
 // CHECK-NEXT:             },
 // CHECK-NEXT:             pair: core::ptr::null_mut::<Pair>(),
 // CHECK-NEXT:         },

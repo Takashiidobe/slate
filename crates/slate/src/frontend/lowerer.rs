@@ -1,5 +1,6 @@
 use super::long_double;
 use crate::backend::asm::{self as asm_out, AsmTemplate, Directive};
+use crate::backend::engine::{cast_integer, untyped_literal};
 use crate::backend::rust_ast::{self as rust, Attr, BinOp, Expr, FnDef, FnParam, Item, Prim, Stmt};
 use crate::function_identity::{CallBinding, FunctionIdentity};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};

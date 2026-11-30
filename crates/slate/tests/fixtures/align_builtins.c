@@ -53,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:     let cp: *const i32 = unsafe { buffer.0.as_mut_ptr().add(5) as *const i32 };
 // CHECK-NEXT:     let small: u8 = 13;
 // CHECK-NEXT:     let mut i: i32 = 0;
-// CHECK-NEXT:     let [[V_0]]: u64 = 16u64.wrapping_sub(1u64);
+// CHECK-NEXT:     let [[V_0]]: u64 = (16i32 as u64).wrapping_sub(1);
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i8 = base;
 // CHECK-NEXT:     let up: *mut i8 = ([[V_1]] as *mut u8)
 // CHECK-NEXT:         .wrapping_offset(
@@ -61,9 +61,9 @@ int main(void) {
 // CHECK-NEXT:         ) as *mut i8;
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: *mut i8 = base;
 // CHECK-NEXT:     let down: *mut i8 = ([[V_2]] as *mut u8)
-// CHECK-NEXT:         .wrapping_offset(-((([[V_2]] as u64) & 16u64.wrapping_sub(1u64)) as isize))
+// CHECK-NEXT:         .wrapping_offset(-((([[V_2]] as u64) & (16i32 as u64).wrapping_sub(1)) as isize))
 // CHECK-NEXT:         as *mut i8;
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: u64 = 8u64.wrapping_sub(1u64);
+// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: u64 = (8i32 as u64).wrapping_sub(1);
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: *const i32 = cp;
 // CHECK-NEXT:     let cup: *const i32 = ([[V_4]] as *const u8)
 // CHECK-NEXT:         .wrapping_offset(
@@ -83,23 +83,23 @@ int main(void) {
 // CHECK-NEXT:         ((cup as u64) % 8 == 0) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let __slate_printf_arg1 = ((unsafe { buffer.0.as_mut_ptr().add(1) as u64 })
-// CHECK-NEXT:         & 1u64.wrapping_sub(1u64) == 0) as i32;
+// CHECK-NEXT:         & (1i32 as u64).wrapping_sub(1) == 0) as i32;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         ((up as u64) & 16u64.wrapping_sub(1u64) == 0) as i32,
+// CHECK-NEXT:         ((up as u64) & (16i32 as u64).wrapping_sub(1) == 0) as i32,
 // CHECK-NEXT:         __slate_printf_arg1
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: u8 = 4u8.wrapping_sub(1u8);
+// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: u8 = (4i32 as u8).wrapping_sub(1);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         (small.wrapping_add([[V_5]]) & ![[V_5]]) as i32,
-// CHECK-NEXT:         (small & !4u8.wrapping_sub(1u8)) as i32,
+// CHECK-NEXT:         (small & !(4i32 as u8).wrapping_sub(1)) as i32,
 // CHECK-NEXT:         core::mem::size_of::<u8>() as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_6:__v[0-9]+]]: i32 = next().wrapping_sub(1);
 // CHECK-NEXT:     println!("{} {}", 100i32.wrapping_add([[V_6]]) & ![[V_6]], unsafe { calls });
 // CHECK-NEXT:     let mut p: *mut i8 = unsafe { buffer.0.as_mut_ptr().add(1) };
-// CHECK-NEXT:     let [[V_7:__v[0-9]+]]: u64 = 4u64.wrapping_sub(1u64);
+// CHECK-NEXT:     let [[V_7:__v[0-9]+]]: u64 = (4i32 as u64).wrapping_sub(1);
 // CHECK-NEXT:     let [[V_8:__v[0-9]+]]: *mut i8 = p;
 // CHECK-NEXT:     p = unsafe { [[V_8]].add(1) };
 // CHECK-NEXT:     let [[V_9:__v[0-9]+]]: *mut i8 = [[V_8]];
@@ -113,7 +113,7 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
 // CHECK-NEXT:         __slate_printf_arg0,
-// CHECK-NEXT:         ((q as u64) & 4u64.wrapping_sub(1u64) == 0) as i32
+// CHECK-NEXT:         ((q as u64) & (4i32 as u64).wrapping_sub(1) == 0) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let [[V_10:__v[0-9]+]]: i32 = 4i32.wrapping_sub(1i32);
 // CHECK-NEXT:     println!(

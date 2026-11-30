@@ -543,7 +543,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let i64: i64 = -123456789012345;
+// CHECK-NEXT:     let i64: i64 = -123456789012345i64;
 // CHECK-NEXT:     if __slate_f80_from_i64(i64)
 // CHECK-NEXT:         != LongDouble([0, 0, 242, 190, 27, 12, 145, 224, 45, 192]) {
 // CHECK-NEXT:         unsafe { abort() };

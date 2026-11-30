@@ -454,17 +454,16 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static g_shl: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:         3i32 as i128,
+// CHECK-NEXT:         3 as i128,
 // CHECK-NEXT:     )
-// CHECK-NEXT:     .shl_bits(70i32 as usize);
+// CHECK-NEXT:     .shl_bits(70 as usize);
 // CHECK-EMPTY:
 // CHECK-NEXT: static g_shr: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(1024i32 as i128),
+// CHECK-NEXT:         <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(1024 as i128),
 // CHECK-NEXT:     )
-// CHECK-NEXT:     .shr_bits(4i32 as usize);
+// CHECK-NEXT:     .shr_bits(4 as usize);
 // CHECK-EMPTY:
-// CHECK-NEXT: static g_small: i16 = (((3i32 as i16) << 7 >> 7).wrapping_shl((7i32 as usize) as u32)
-// CHECK-NEXT:     as i16) << 7 >> 7;
+// CHECK-NEXT: static g_small: i16 = (((3i32 as i16) << 7 >> 7).wrapping_shl(7u32) as i16) << 7 >> 7;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     s5(5i8, 2i32, 1u8);

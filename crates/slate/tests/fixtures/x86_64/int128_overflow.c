@@ -19,8 +19,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let a: i128 = (1 as i128) << 126i32;
-// CHECK-NEXT:     let b: i128 = (1 as i128) << 126i32;
+// CHECK-NEXT:     let a: i128 = (1i32 as i128) << 126i32;
+// CHECK-NEXT:     let b: i128 = (1i32 as i128) << 126i32;
 // CHECK-NEXT:     let mut r: i128 = 0;
 // CHECK-NEXT:     let mut o: i32 = ({
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
@@ -35,13 +35,15 @@ int main(void) {
 // CHECK-NEXT:             != 0
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     println!("{} {}", o, (r >> 100i32) as i32);
-// CHECK-NEXT:     let ua: u128 = !0;
+// CHECK-NEXT:     let ua: u128 = !(0i32 as u128);
 // CHECK-NEXT:     let mut ur: u128 = 0;
 // CHECK-NEXT:     o = ({
 // CHECK-NEXT:         let [[T_2:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
 // CHECK-NEXT:                 ua as u128,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .wrapping_add(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(1 as u128));
+// CHECK-NEXT:             .wrapping_add(
+// CHECK-NEXT:                 <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128((1i32 as u128) as u128),
+// CHECK-NEXT:             );
 // CHECK-NEXT:         let [[T_3:__t[0-9]+]]: u128 = [[T_2]].to_i128() as u128;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(ur) = [[T_3]];
@@ -54,7 +56,9 @@ int main(void) {
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(
 // CHECK-NEXT:                 ua as u128,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .wrapping_mul(<bitint::BInt<258, 5, 40, bitint::A8>>::from_u128(2 as u128));
+// CHECK-NEXT:             .wrapping_mul(
+// CHECK-NEXT:                 <bitint::BInt<258, 5, 40, bitint::A8>>::from_u128((2i32 as u128) as u128),
+// CHECK-NEXT:             );
 // CHECK-NEXT:         let [[T_5:__t[0-9]+]]: u128 = [[T_4]].to_i128() as u128;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(ur) = [[T_5]];
@@ -67,7 +71,11 @@ int main(void) {
 // CHECK-NEXT:         let [[T_6:__t[0-9]+]]: bitint::BInt<258, 5, 40, bitint::A8> = <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
 // CHECK-NEXT:                 a as i128,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .wrapping_sub(<bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(-1 as i128));
+// CHECK-NEXT:             .wrapping_sub(
+// CHECK-NEXT:                 <bitint::BInt<258, 5, 40, bitint::A8>>::from_i128(
+// CHECK-NEXT:                     (-1i32 as i128) as i128,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             );
 // CHECK-NEXT:         let [[T_7:__t[0-9]+]]: i128 = [[T_6]].to_i128() as i128;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(r) = [[T_7]];

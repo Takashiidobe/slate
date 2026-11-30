@@ -382,7 +382,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! NESTED_CAST {
 // CHECK-NEXT:     ($T:ty, $x:expr) => {
-// CHECK-NEXT:         CAST_TO!($T, $x) + (1i32 as $T)
+// CHECK-NEXT:         CAST_TO!($T, $x) + 1
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -145,7 +145,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let a: u128 = pair_out();
-// CHECK-NEXT:     let b: u128 = pair_inout((4 as u128) << 64i32 | (!0u64 as u128));
+// CHECK-NEXT:     let b: u128 = pair_inout((4i32 as u128) << 64i32 | (!0u64 as u128));
 // CHECK-NEXT:     let big: __SlateRecord_asm_pair_and_any_operands_c_3 = __SlateRecord_asm_pair_and_any_operands_c_3 {
 // CHECK-NEXT:         a: 1,
 // CHECK-NEXT:         b: 2,
@@ -165,7 +165,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lu %lu %d\n".as_ptr(),
-// CHECK-NEXT:             pair_in_high((11 as u128) << 64i32 | 12),
+// CHECK-NEXT:             pair_in_high((11i32 as u128) << 64i32 | 12),
 // CHECK-NEXT:             single_a(39u64),
 // CHECK-NEXT:             any_operands(40i32, &big),
 // CHECK-NEXT:         )

@@ -94,28 +94,28 @@ int main(void) {
 // CHECK-NEXT:     [
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]].offset = (4usize as u64) as u16;
+// CHECK-NEXT:             [[T_0]].offset = 4u16;
 // CHECK-NEXT:             [[T_0]].flags = 1u16;
 // CHECK-NEXT:             [[T_0]].name = c"all".as_ptr();
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]].offset = (5usize as u64) as u16;
+// CHECK-NEXT:             [[T_1]].offset = 5u16;
 // CHECK-NEXT:             [[T_1]].flags = 0u16;
 // CHECK-NEXT:             [[T_1]].name = c"error".as_ptr();
 // CHECK-NEXT:             [[T_1]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_2]].offset = (10usize as u64) as u16;
+// CHECK-NEXT:             [[T_2]].offset = 10u16;
 // CHECK-NEXT:             [[T_2]].flags = 0u16;
 // CHECK-NEXT:             [[T_2]].name = c"nested".as_ptr();
 // CHECK-NEXT:             [[T_2]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_3:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_3]].offset = (16usize as u64) as u16;
+// CHECK-NEXT:             [[T_3]].offset = 16u16;
 // CHECK-NEXT:             [[T_3]].flags = 2u16;
 // CHECK-NEXT:             [[T_3]].name = c"tail".as_ptr();
 // CHECK-NEXT:             [[T_3]]

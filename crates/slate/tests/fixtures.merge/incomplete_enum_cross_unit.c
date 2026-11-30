@@ -123,7 +123,7 @@ int main(void) {
 // CHECK-NEXT:     },
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut pending_access: u32 = 2u32;
+// CHECK-NEXT: static mut pending_access: u32 = 2;
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateConst<T> {}
 // CHECK-EMPTY:

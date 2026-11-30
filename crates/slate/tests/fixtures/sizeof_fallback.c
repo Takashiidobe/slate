@@ -343,11 +343,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn report_folded() {
-// CHECK-NEXT:     println!("{}", 1i32);
-// CHECK-NEXT:     println!("{}", 1i32);
+// CHECK-NEXT:     println!("{}", 1u64 as i32);
+// CHECK-NEXT:     println!("{}", 1u64 as i32);
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<LongDouble>() as i32);
-// CHECK-NEXT:     println!("{}", 4i32);
-// CHECK-NEXT:     println!("{}", 4i32);
+// CHECK-NEXT:     println!("{}", 4u64 as i32);
+// CHECK-NEXT:     println!("{}", 4u64 as i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn report_kept() {

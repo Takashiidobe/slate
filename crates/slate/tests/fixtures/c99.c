@@ -387,8 +387,8 @@ int main(void) {
 // CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32,
 // CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let fenv_clear: i32 = unsafe { feclearexcept(1i32 | 2i32 | 4 | 8 | 16) };
-// CHECK-NEXT:     let fenv_flags: i32 = unsafe { fetestexcept(1i32 | 2i32 | 4 | 8 | 16) };
+// CHECK-NEXT:     let fenv_clear: i32 = unsafe { feclearexcept(1i32 | 2i32 | 4i32 | 8i32 | 16i32) };
+// CHECK-NEXT:     let fenv_flags: i32 = unsafe { fetestexcept(1i32 | 2i32 | 4i32 | 8i32 | 16i32) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

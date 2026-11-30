@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-NEXT:     1i32 << (i & ((8i32 - 1i32) as u32))
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn big() -> u64 {
-// CHECK-NEXT:     ((512 - 3i32 * 4i32) / 8 * 8 / 1 * 8) as u64
+// CHECK-NEXT:     ((512i32 - 3i32 * 4i32) / 8i32 * 8i32 / 1i32 * 8i32) as u64
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn wrapped() -> u8 {
 // CHECK-NEXT:     (250i32 + 10i32) as u8

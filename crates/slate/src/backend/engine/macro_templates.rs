@@ -1,6 +1,7 @@
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::literal_suffixes::untyped_literal;
 use super::rules::walk::{child_exprs, child_exprs_mut, stmt_exprs, stmt_exprs_mut};
 use super::shadow::visit_names;
 use crate::backend::codegen::MACRO_LIST_HOLE;
@@ -453,6 +454,15 @@ pub fn collapse_address_of_deref(stmts: &mut [Stmt]) {
             } = &**inner
         {
             *expr = (**pointer).clone();
+        }
+    });
+}
+
+pub fn collapse_literal_casts(stmts: &mut [Stmt]) {
+    visit_exprs_mut(stmts, &mut |expr| {
+        if let Expr::Cast { expr: inner, ty } = expr {
+            let literal = std::mem::replace(&mut **inner, Expr::Todo(String::new()));
+            **inner = untyped_literal(literal, ty);
         }
     });
 }

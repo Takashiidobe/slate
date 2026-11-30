@@ -17,10 +17,7 @@ fn peel_pointer(mut value: &ir::Value) -> &ir::Value {
 }
 
 fn usize_of(expr: Expr) -> Expr {
-    Expr::Cast {
-        expr: Box::new(expr),
-        ty: rust::Type::Prim(Prim::Usize),
-    }
+    cast_integer(expr, rust::Type::Prim(Prim::Usize))
 }
 
 impl FunctionLowerer<'_, '_> {

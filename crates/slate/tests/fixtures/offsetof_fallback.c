@@ -438,14 +438,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn report_folded(index: i32) {
-// CHECK-NEXT:     println!("{}", 32i32);
-// CHECK-NEXT:     println!("{}", 52i32);
+// CHECK-NEXT:     println!("{}", 32u64 as i32);
+// CHECK-NEXT:     println!("{}", 52u64 as i32);
 // CHECK-NEXT:     println!("{}", 24u64.wrapping_add((index as u64).wrapping_mul(4)) as i32);
 // CHECK-NEXT:     println!("{}", core::mem::offset_of!(Holder, tag) as i32);
-// CHECK-NEXT:     println!("{}", 4i32);
-// CHECK-NEXT:     println!("{}", 8i32);
-// CHECK-NEXT:     println!("{}", 16i32);
-// CHECK-NEXT:     println!("{}", 5i32);
+// CHECK-NEXT:     println!("{}", 4u64 as i32);
+// CHECK-NEXT:     println!("{}", 8u64 as i32);
+// CHECK-NEXT:     println!("{}", 16u64 as i32);
+// CHECK-NEXT:     println!("{}", 5u64 as i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn report_kept() {
@@ -462,7 +462,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", core::mem::offset_of!(Spaced, last) as i32);
 // CHECK-NEXT:     println!("{}", core::mem::offset_of!(Bits, after) as i32);
 // CHECK-NEXT:     println!("{}", core::mem::offset_of!(Anonymous, tag) as i32);
-// CHECK-NEXT:     println!("{}", 1i32);
+// CHECK-NEXT:     println!("{}", 1u64 as i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn value_of(value: *mut i32) -> i32 {

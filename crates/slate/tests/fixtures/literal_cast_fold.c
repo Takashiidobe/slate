@@ -74,7 +74,7 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn shifts(k: i32) -> u64 {
 // CHECK-NEXT:     let big: u64 = 1u64 << 40i32;
-// CHECK-NEXT:     let wide: i64 = 1i64 << k;
+// CHECK-NEXT:     let wide: i64 = (1i32 as i64) << k;
 // CHECK-NEXT:     big.wrapping_add(wide as u64)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn wraps(u: u32) -> u32 {

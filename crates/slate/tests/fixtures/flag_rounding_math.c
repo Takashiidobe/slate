@@ -197,10 +197,10 @@ int main(void) {
 // CHECK-NEXT:     let big: i64 = 0x7ffffffffffffdff;
 // CHECK-NEXT:     let ubig: u64 = 0xfffffffffffffbff;
 // CHECK-NEXT:     let odd: i32 = 16777217;
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let wide: i128 = ((1 as i128) << 100i32) + 1;
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let uwide: u128 = !(0 as u128) >> 1i32;
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let wide: i128 = ((1 as i128) << 100i32) + 1;
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let uwide: u128 = !(0 as u128) >> 1i32;
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let wide: i128 = ((1i32 as i128) << 100i32) + 1;
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let uwide: u128 = !(0i32 as u128) >> 1i32;
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let wide: i128 = ((1i32 as i128) << 100i32) + 1;
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let uwide: u128 = !(0i32 as u128) >> 1i32;
 // CHECK-NEXT:     for m in 0i32..4i32 {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(modes.0[m as usize]) };
 // I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(modes[m as usize]) };
@@ -287,7 +287,7 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             __slate_fenv_i64_to_f32,
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         );
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let fromwide: f64 = 0i32 as f64;
-// I686-UNKNOWN-LINUX-GNU-NEXT:         let fromuwide: f32 = unsafe { __slate_fenv_i64_to_f32(0i64) };
+// I686-UNKNOWN-LINUX-GNU-NEXT:         let fromuwide: f32 = unsafe { __slate_fenv_i64_to_f32(0i32 as i64) };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0i32) };
 // I686-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0i32) };
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         let fromwide: f64 = __slate_rounding::i128_to_f64(

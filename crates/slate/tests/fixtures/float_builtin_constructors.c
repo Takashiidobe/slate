@@ -68,7 +68,7 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 0i32
-// CHECK-NEXT:             }) != 0) as i32,
+// CHECK-NEXT:             }) != 0i32) as i32,
 // CHECK-NEXT:             ((if core::ptr::read_volatile(core::ptr::addr_of!(huge)).is_infinite() {
 // CHECK-NEXT:                 if core::ptr::read_volatile(core::ptr::addr_of!(huge))
 // CHECK-NEXT:                     .is_sign_negative() {
@@ -78,7 +78,7 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 0i32
-// CHECK-NEXT:             }) != 0) as i32,
+// CHECK-NEXT:             }) != 0i32) as i32,
 // CHECK-NEXT:             core::ptr::read_volatile(core::ptr::addr_of!(nan)).is_nan() as i32,
 // CHECK-NEXT:             f.bits,
 // CHECK-NEXT:             d.bits,

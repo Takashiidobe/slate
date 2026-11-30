@@ -476,7 +476,7 @@ fn mem_copy(site: &Site, overlapping: bool) -> Option<Expr> {
     let effect = Expr::PtrCopy {
         src: Box::new(cast(src.clone(), byte_ptr(false))),
         dst: Box::new(cast(dst.clone(), byte_ptr(true))),
-        count: Box::new(cast(len.clone(), rust::Type::Prim(Prim::Usize))),
+        count: Box::new(cast_integer(len.clone(), rust::Type::Prim(Prim::Usize))),
         overlapping,
     };
     returning_dst(site, effect, dst)
@@ -494,14 +494,14 @@ fn mem_set(site: &Site) -> Option<Expr> {
         let effect = method_call(
             to.span(&n),
             "fill",
-            vec![cast(value.clone(), to.element.clone())],
+            vec![cast_integer(value.clone(), to.element.clone())],
         );
         return returning_dst(site, effect, dst);
     }
     let effect = Expr::WriteBytes {
         dst: Box::new(cast(dst.clone(), byte_ptr(true))),
-        val: Box::new(cast(value.clone(), rust::Type::Prim(Prim::U8))),
-        count: Box::new(cast(len.clone(), rust::Type::Prim(Prim::Usize))),
+        val: Box::new(cast_integer(value.clone(), rust::Type::Prim(Prim::U8))),
+        count: Box::new(cast_integer(len.clone(), rust::Type::Prim(Prim::Usize))),
     };
     returning_dst(site, effect, dst)
 }

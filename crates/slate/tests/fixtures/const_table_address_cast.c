@@ -111,7 +111,7 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static first: __SlateConst<*const entry> = __SlateConst(
-// CHECK-NEXT:     (core::ptr::addr_of!(entries.0) as *const entry).wrapping_offset(0i32 as isize),
+// CHECK-NEXT:     (core::ptr::addr_of!(entries.0) as *const entry).wrapping_offset(0 as isize),
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static small: [u8; 2] = [3, 4];

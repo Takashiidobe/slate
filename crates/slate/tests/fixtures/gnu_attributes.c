@@ -356,7 +356,7 @@ int main(void) {
 // CHECK-NEXT:         + (core::mem::offset_of!(GNUAttributePacked, value) as i32)
 // CHECK-NEXT:         + (core::mem::align_of::<GNUAttributeAligned>() as i32) + (packed.tag as i32)
 // CHECK-NEXT:         + (packed.value as i32) + (aligned.value as i32) + alias_value
-// CHECK-NEXT:         + (core::mem::size_of::<u8>() as i32) + (byte_value as i32) + 16
+// CHECK-NEXT:         + (core::mem::size_of::<u8>() as i32) + (byte_value as i32) + (16u64 as i32)
 // CHECK-NEXT:         + (vector_value[0] as i32) + (vector_value[3] as i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:

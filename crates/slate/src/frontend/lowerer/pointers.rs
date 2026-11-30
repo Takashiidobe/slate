@@ -174,10 +174,7 @@ impl FunctionLowerer<'_, '_> {
                 self.tables.resolve_type(&amount.ty).integer_bits(),
                 Some((_, false))
             );
-        let offset = Expr::Cast {
-            expr: Box::new(lowered.clone()),
-            ty: rust::Type::Prim(Prim::Isize),
-        };
+        let offset = cast_integer(lowered.clone(), rust::Type::Prim(Prim::Isize));
         let offset = if subtract {
             Expr::Unary {
                 op: rust::UnaryOp::Neg,

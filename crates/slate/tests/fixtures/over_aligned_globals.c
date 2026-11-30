@@ -114,7 +114,7 @@ int main(void) {
 // CHECK-NEXT: static mut small: __SlateAlign16<i8> = __SlateAlign16(unsafe { core::mem::zeroed() });
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut values_tail: *mut u32 = unsafe {
-// CHECK-NEXT:     (core::ptr::addr_of_mut!(values.0) as *mut u32).wrapping_offset(2i32 as isize)
+// CHECK-NEXT:     (core::ptr::addr_of_mut!(values.0) as *mut u32).wrapping_offset(2 as isize)
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut origin_ptr: *mut Point = unsafe { core::ptr::addr_of_mut!(origin.0) };

@@ -16,25 +16,25 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! OFFSET {
 // CHECK-NEXT:     () => {
-// CHECK-NEXT:         16u64
+// CHECK-NEXT:         16i64 as u64
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! OFFSET__2 {
 // CHECK-NEXT:     () => {
-// CHECK-NEXT:         8u64
+// CHECK-NEXT:         8i64 as u64
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! OFFSET__3 {
 // CHECK-NEXT:     () => {
-// CHECK-NEXT:         24u64
+// CHECK-NEXT:         24i64 as u64
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! OFFSET__4 {
 // CHECK-NEXT:     () => {
-// CHECK-NEXT:         0u64
+// CHECK-NEXT:         0i64 as u64
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -61,13 +61,13 @@ int main(void) {
 // CHECK-NEXT:             c"%zu %zu %zu %zu %zu\n".as_ptr(),
 // CHECK-NEXT:             OFFSET__2!(),
 // CHECK-NEXT:             OFFSET!(),
-// CHECK-NEXT:             20u64,
+// CHECK-NEXT:             20i64 as u64,
 // CHECK-NEXT:             OFFSET__3!(),
 // CHECK-NEXT:             OFFSET__4!(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     (20 != (core::mem::offset_of!(Record, nested.second) as u64)) as i32
+// CHECK-NEXT:     ((20i64 as u64) != (core::mem::offset_of!(Record, nested.second) as u64)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

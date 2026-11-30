@@ -12,7 +12,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let stable: *mut () = 0x1234u64 as *mut ();
+// CHECK-NEXT:     let stable: *mut () = (0x1234i32 as u64) as *mut ();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%20p\n".as_ptr(), stable) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

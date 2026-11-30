@@ -114,7 +114,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT__2!(m) as i32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), TWICE__2!(i), TWICE!(m)) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), TWICE!(i), TWICE__2!(m)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -150,13 +150,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TWICE {
 // CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if ($c) != 0 { ($c) + 1 } else { 0 as c_long }
+// CHECK-NEXT:         if ($c) != 0 { ($c) + 1 } else { 0i32 }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TWICE__2 {
 // CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if ($c) != 0 { ($c) + 1 } else { 0i32 }
+// CHECK-NEXT:         if ($c) != 0 { ($c) + 1 } else { 0 as c_long }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

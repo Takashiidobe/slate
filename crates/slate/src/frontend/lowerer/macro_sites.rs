@@ -649,11 +649,13 @@ impl FunctionLowerer<'_, '_> {
             .filter(|stmt| !matches!(stmt, Stmt::Comment(_)))
             .collect();
         macro_templates::collapse_address_of_deref(&mut separately);
+        macro_templates::collapse_literal_casts(&mut separately);
         macro_templates::erase_binding_names(&mut separately);
         let mut filled = template.to_vec();
         macro_templates::fill_holes(&mut filled, params, args);
         macro_templates::expand_template_calls(&mut filled, &self.dependencies.macro_templates);
         macro_templates::collapse_address_of_deref(&mut filled);
+        macro_templates::collapse_literal_casts(&mut filled);
         macro_templates::erase_binding_names(&mut filled);
         super::statements::fold_compound_assignments(&mut filled);
         super::statements::fold_compound_assignments(&mut separately);

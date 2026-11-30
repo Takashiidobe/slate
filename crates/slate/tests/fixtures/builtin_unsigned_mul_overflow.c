@@ -30,9 +30,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TEST {
 // CHECK-NEXT:     ($T:ty, $MAX:expr) => {
-// CHECK-NEXT:         let mut r: $T = 0i32 as $T;
+// CHECK-NEXT:         let mut r: $T = 0;
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
-// CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
+// CHECK-NEXT:             {{\[\[}}0u64, $MAX], [1u64, $MAX], [$MAX, 2u64], [$MAX, $MAX]],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         for i in 0u32..4u32 {
 // CHECK-NEXT:             let overflow: i32 = ({
@@ -53,9 +53,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TEST__2 {
 // CHECK-NEXT:     ($T:ty, $MAX:expr) => {
-// CHECK-NEXT:         let mut r: $T = 0i32 as $T;
+// CHECK-NEXT:         let mut r: $T = 0;
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
-// CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
+// CHECK-NEXT:             {{\[\[}}0u64, $MAX], [1u64, $MAX], [$MAX, 2u64], [$MAX, $MAX]],
 // CHECK-NEXT:         );
 // CHECK-NEXT:         for i in 0u32..4u32 {
 // CHECK-NEXT:             let overflow: i32 = ({
@@ -76,11 +76,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! TEST__3 {
 // CHECK-NEXT:     ($T:ty, $MAX:expr) => {
-// CHECK-NEXT:         let mut r: $T = 0i32 as $T;
+// CHECK-NEXT:         let mut r: $T = 0;
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u32; 2]; 4]> = __SlateAlign16(
-// CHECK-NEXT:             {{\[\[}}0i32 as $T, $MAX], [1i32 as $T, $MAX], [$MAX, 2i32 as $T], [$MAX, $MAX]],
+// CHECK-NEXT:             {{\[\[}}0u32, $MAX], [1u32, $MAX], [$MAX, 2u32], [$MAX, $MAX]],
 // CHECK-NEXT:         );
-// CHECK-NEXT:         for i in 0i32 as $T..4i32 as $T {
+// CHECK-NEXT:         for i in 0u32..4u32 {
 // CHECK-NEXT:             let overflow: i32 = ({
 // CHECK-NEXT:                 let __t: i128 = (values.0[i as usize][0] as i128)
 // CHECK-NEXT:                     * (values.0[i as usize][1] as i128);

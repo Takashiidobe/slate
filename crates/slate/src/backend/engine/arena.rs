@@ -629,7 +629,6 @@ pub(in crate::backend) struct FunctionOptimizer {
     pub(in crate::backend) root: NodeId,
     params: Vec<FnParam>,
     param_types: HashMap<Ident, Type>,
-    return_type: Option<Type>,
     shadowed: Vec<(Ident, Ident)>,
 }
 
@@ -656,10 +655,6 @@ impl FunctionOptimizer {
                     .map(|&(fresh, _)| fresh),
             )
             .collect()
-    }
-
-    pub(in crate::backend) fn return_type(&self) -> Option<&Type> {
-        self.return_type.as_ref()
     }
 
     pub(in crate::backend) fn param_type(&self, name: Ident) -> Option<&Type> {
@@ -707,11 +702,7 @@ impl std::ops::DerefMut for FunctionOptimizer {
     }
 }
 
-pub(in crate::backend) fn build(
-    body: Vec<Stmt>,
-    params: &[FnParam],
-    return_type: Option<&Type>,
-) -> FunctionOptimizer {
+pub(in crate::backend) fn build(body: Vec<Stmt>, params: &[FnParam]) -> FunctionOptimizer {
     let mut arena = Arena::new();
     let root = arena.reserve(None);
     let stmts = build_stmts(&mut arena, Some(root), body);
@@ -724,7 +715,6 @@ pub(in crate::backend) fn build(
             .iter()
             .map(|param| (Ident::new(&param.name), param.ty.clone()))
             .collect(),
-        return_type: return_type.cloned(),
         shadowed: Vec::new(),
     }
 }

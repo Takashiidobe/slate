@@ -119,6 +119,34 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__4 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 16> = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 64i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 4> = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__7 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__8 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 4> = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__9 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = unsafe { core::mem::zeroed() };
@@ -127,15 +155,14 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__2 {
+// CHECK-NEXT: macro_rules! SHOW__5 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         t_ = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 8> = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 64i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__5 {
+// CHECK-NEXT: macro_rules! SHOW__6 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 2> = $v;
 // CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
@@ -150,42 +177,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__3 {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         t_ = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__7 {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 4> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 4> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__6 {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 8> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 64i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__8 {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__11 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 8> = $v;
@@ -193,10 +184,19 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__4 {
+// CHECK-NEXT: macro_rules! SHOW__2 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 16> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 64i32);
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         t_ = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__3 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         t_ = $v;
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -823,7 +823,7 @@ int main(void) {
 // CHECK-NEXT:         core::simd::simd_swizzle!(a, b, [0, 1, 6, 7])
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"shuffle_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::simd::simd_swizzle!(c, _mm_set1_pd(5.5f64), [1, 2])
 // CHECK-NEXT:         );
@@ -920,7 +920,7 @@ int main(void) {
 // CHECK-NEXT:             c"round_floor".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x0i32 | 0x1i32 })
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"round_ceil".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_b99fe93e72ea7b6e(c, const { 0x0i32 | 0x2i32 })
 // CHECK-NEXT:         );
@@ -936,7 +936,7 @@ int main(void) {
 // CHECK-NEXT:             c"round_ss".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_fad6b8c525200250(a, b, const { 0x2i32 | 0x8i32 })
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"floor_sd".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_a03947202c7fde8d(
 // CHECK-NEXT:                 c,
@@ -959,12 +959,12 @@ int main(void) {
 // CHECK-NEXT:     let y: core::simd::Simd<i64, 4> = unsafe {
 // CHECK-NEXT:         _mm256_loadu_si256(bytes.as_ptr().add(32) as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     SHOW__8!(
+// CHECK-NEXT:     SHOW__7!(
 // CHECK-NEXT:         c"shuffle256_ps".as_ptr() as *mut i8,
 // CHECK-NEXT:         core::simd::simd_swizzle!(a, b, [0, 3, 9, 10, 4, 7, 13, 14])
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:         SHOW__8!(
 // CHECK-NEXT:             c"shuffle256_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::simd::simd_swizzle!(c, _mm256_set1_pd(7.0f64), [0, 5, 3, 6])
 // CHECK-NEXT:         );
@@ -1041,11 +1041,11 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:         SHOW__8!(
 // CHECK-NEXT:             c"round256_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_9c4325d4082bc39c(c, const { 0x1i32 | 0x8i32 })
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__8!(
+// CHECK-NEXT:         SHOW__7!(
 // CHECK-NEXT:             c"round256_ps".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_3b57f9d847a312e0(a, const { 0x0i32 | 0x8i32 })
 // CHECK-NEXT:         );
@@ -1165,7 +1165,7 @@ int main(void) {
 // CHECK-NEXT:                         .to_simd(),
 // CHECK-NEXT:                     core::simd::Simd::<i8, 64>::default(),
 // CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u64) & 0xf0f0f0f0f0f0f0f0) as u64) as u64,
+// CHECK-NEXT:                 .to_bitmask() as u64) & 0xf0f0f0f0f0f0f0f0u64) as u64) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1234,11 +1234,11 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"fmaddsub_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             _mm512_fmaddsub_pd(c, c, _mm512_set1_pd(0.25f64))
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"mask_fmaddsub_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             _mm512_mask_fmaddsub_pd(c, 0x5au8, c, _mm512_set1_pd(1.0f64))
 // CHECK-NEXT:         );
@@ -1246,7 +1246,7 @@ int main(void) {
 // CHECK-NEXT:             c"maskz_fmaddsub_ps".as_ptr() as *mut i8,
 // CHECK-NEXT:             _mm512_maskz_fmaddsub_ps(0xff0u16, a, b, a)
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"mask3_fmaddsub_pd".as_ptr() as *mut i8,
 // CHECK-NEXT:             _mm512_mask3_fmaddsub_pd(c, c, _mm512_set1_pd(3.0f64), 0xfu8)
 // CHECK-NEXT:         );
@@ -1307,7 +1307,7 @@ int main(void) {
 // CHECK-NEXT:                         index,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 0x3c3ci16,
+// CHECK-NEXT:                 (0x3c3ci32 as u16) as i16,
 // CHECK-NEXT:                 const { 4i32 },
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );

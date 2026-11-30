@@ -245,10 +245,7 @@ impl FunctionLowerer<'_, '_> {
                 return Ok(Expr::MethodCall {
                     recv: Box::new(one),
                     method: "shl_bits".into(),
-                    args: vec![Expr::Cast {
-                        expr: Box::new(amount),
-                        ty: rust::Type::Prim(Prim::Usize),
-                    }],
+                    args: vec![cast_integer(amount, rust::Type::Prim(Prim::Usize))],
                     unsafe_: rust::Unsafe(false),
                 });
             }
@@ -362,10 +359,7 @@ impl FunctionLowerer<'_, '_> {
                     (false, false) => Prim::U64,
                     (false, true) => Prim::U128,
                 };
-                let count = Expr::Cast {
-                    expr: Box::new(count.clone()),
-                    ty: rust::Type::Prim(prim),
-                };
+                let count = cast_integer(count.clone(), rust::Type::Prim(prim));
                 let reduced = if signed {
                     call(
                         count,
@@ -608,13 +602,7 @@ impl FunctionLowerer<'_, '_> {
                 } else {
                     ("from_u128", Prim::U128)
                 };
-                Ok(target.call(
-                    name,
-                    vec![Expr::Cast {
-                        expr: Box::new(lowered),
-                        ty: rust::Type::Prim(prim),
-                    }],
-                ))
+                Ok(target.call(name, vec![cast_integer(lowered, rust::Type::Prim(prim))]))
             }
             (Some(source), None) => {
                 if !matches!(
@@ -685,10 +673,7 @@ impl FunctionLowerer<'_, '_> {
             },
             None => lowered,
         };
-        Ok(Expr::Cast {
-            expr: Box::new(narrow),
-            ty: rust::Type::Prim(Prim::Usize),
-        })
+        Ok(cast_integer(narrow, rust::Type::Prim(Prim::Usize)))
     }
 
     fn integer_to_accumulator(&self, wide: WideInt, ty: &ir::Type, expr: Expr) -> Expr {
@@ -711,13 +696,7 @@ impl FunctionLowerer<'_, '_> {
         } else {
             ("from_u128", Prim::U128)
         };
-        wide.call(
-            name,
-            vec![Expr::Cast {
-                expr: Box::new(expr),
-                ty: rust::Type::Prim(prim),
-            }],
-        )
+        wide.call(name, vec![cast_integer(expr, rust::Type::Prim(prim))])
     }
 
     fn accumulator_to_integer(&mut self, expr: Expr, ty: &ir::Type) -> Result<Expr> {
@@ -896,10 +875,7 @@ impl FunctionLowerer<'_, '_> {
                         "wrapping_shr"
                     }
                     .into(),
-                    args: vec![Expr::Cast {
-                        expr: Box::new(amount),
-                        ty: rust::Type::Prim(Prim::U32),
-                    }],
+                    args: vec![cast_integer(amount, rust::Type::Prim(Prim::U32))],
                     unsafe_: rust::Unsafe(false),
                 };
                 return if op == ir::ArithOp::Shl {

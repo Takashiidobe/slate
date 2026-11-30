@@ -330,7 +330,7 @@ int main(void) {
 // CHECK-NEXT:             c"%c %s %p\n".as_ptr(),
 // CHECK-NEXT:             b'x' as i32,
 // CHECK-NEXT:             c"hi".as_ptr() as *mut i8,
-// CHECK-NEXT:             0x1234u64 as *mut (),
+// CHECK-NEXT:             (0x1234i32 as u64) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

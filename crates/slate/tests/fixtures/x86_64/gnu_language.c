@@ -317,7 +317,7 @@ int main(void) {
 // CHECK-NEXT:             >= (core::mem::align_of::<i32>() as u64)) as i32) + (true as i32)
 // CHECK-NEXT:         + (((unsafe { *raw.add(0) as i32 }) == (b'g' as i32)) as i32)
 // CHECK-NEXT:         + (((unsafe { *raw.add(3) as i32 }) == (b'\\' as i32)) as i32)
-// CHECK-NEXT:         + (((unsafe { *raw.add(4) as i32 }) == (b'n' as i32)) as i32) + 6
+// CHECK-NEXT:         + (((unsafe { *raw.add(4) as i32 }) == (b'n' as i32)) as i32) + (6u64 as i32)
 // CHECK-NEXT:         + (core::mem::offset_of!(GNUOldInitializer, second) as i32);
 // CHECK-NEXT:     gnu_dollar_dollar + omitted + side_effect + inferred + same_type + macro_total
 // CHECK-NEXT:         + initializer_total + spelling_total
@@ -331,7 +331,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let forward: u32 = 23;
 // CHECK-NEXT:     (((core::mem::size_of::<GNUZeroArray>() as i32)
-// CHECK-NEXT:             + (core::mem::size_of::<GNUEmpty>() as i32) + 4 + 0
+// CHECK-NEXT:             + (core::mem::size_of::<GNUEmpty>() as i32) + (4u64 as i32) + (0u64 as i32)
 // CHECK-NEXT:             + unsafe { cast_value.integer }) as u32)
 // CHECK-NEXT:         .wrapping_add(forward as u32) as i32
 // CHECK-NEXT: }
@@ -349,7 +349,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_numeric_types() -> i32 {
-// CHECK-NEXT:     let wide_integer: i128 = ((1 as i128) << 100i32) + 73;
+// CHECK-NEXT:     let wide_integer: i128 = ((1i32 as i128) << 100i32) + 73;
 // CHECK-NEXT:     let integer_complex: num_complex::Complex<i32> = 5
 // CHECK-NEXT:         + num_complex::Complex {
 // CHECK-NEXT:             re: 0,

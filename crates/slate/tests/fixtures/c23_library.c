@@ -817,8 +817,8 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 64]>() as u64) as usize,
 // CHECK-NEXT:             c"%b %w16u %wf16u".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             13u32,
-// CHECK-NEXT:             21i32,
-// CHECK-NEXT:             34u64,
+// CHECK-NEXT:             (21i32 as u16) as i32,
+// CHECK-NEXT:             34i32 as u64,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let scanned: i32 = unsafe {

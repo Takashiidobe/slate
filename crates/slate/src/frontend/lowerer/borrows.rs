@@ -409,13 +409,7 @@ impl FunctionLowerer<'_, '_> {
                 }
                 .into(),
             )),
-            args: vec![
-                raw,
-                Expr::Cast {
-                    expr: Box::new(count),
-                    ty: rust::Type::Prim(Prim::Usize),
-                },
-            ],
+            args: vec![raw, cast_integer(count, rust::Type::Prim(Prim::Usize))],
             binding: CallBinding::Generated,
             unsafe_: rust::Unsafe(false),
         }))

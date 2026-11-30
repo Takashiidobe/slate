@@ -353,7 +353,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static pick: __SlateConst<*mut i8> = __SlateConst(
 // X86_64-PC-WINDOWS-MSVC-NEXT:     core::ptr::addr_of_mut!(buffer_a) as *mut i8,
-// I686-PC-WINDOWS-MSVC-NEXT:     (core::ptr::addr_of_mut!(buffer_b) as *mut i8).wrapping_offset(1i32 as isize),
+// I686-PC-WINDOWS-MSVC-NEXT:     (core::ptr::addr_of_mut!(buffer_b) as *mut i8).wrapping_offset(1 as isize),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     core::ptr::addr_of_mut!(buffer_a) as *mut i8,
 // CHECK-NEXT: );
 // CHECK-EMPTY:

@@ -71,8 +71,7 @@ int main(void) {
 // CHECK-NEXT: static mut mixed_sign: *mut () = core::ptr::addr_of_mut!(x) as *mut ();
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut element: *mut i32 = unsafe {
-// CHECK-NEXT:     (core::ptr::addr_of_mut!(arr.0) as *mut i32).wrapping_offset(2i32 as isize)
-// CHECK-NEXT:         as *mut i32
+// CHECK-NEXT:     (core::ptr::addr_of_mut!(arr.0) as *mut i32).wrapping_offset(2 as isize) as *mut i32
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut held: holder = {
@@ -86,7 +85,7 @@ int main(void) {
 // CHECK-NEXT:     [
 // CHECK-NEXT:         core::ptr::addr_of_mut!(x) as *mut (),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(arr.0) as *mut i32).wrapping_offset(1i32 as isize)
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(arr.0) as *mut i32).wrapping_offset(1 as isize)
 // CHECK-NEXT:                 as *mut ()
 // CHECK-NEXT:         },
 // CHECK-NEXT:         core::ptr::null_mut::<()>(),

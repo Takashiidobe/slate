@@ -1,4 +1,5 @@
 mod arena;
+mod literal_suffixes;
 pub mod macro_templates;
 mod prelude;
 pub(crate) use prelude::{char_prim, long_prim};
@@ -8,6 +9,7 @@ mod unsafe_placement;
 
 use arena::{Arena, FunctionOptimizer, NodeId, NodeKindTag};
 use foldhash::{HashMap, HashMapExt};
+pub(crate) use literal_suffixes::{cast_integer, untyped_literal};
 pub(crate) use macro_templates::is_valid_macro_name;
 pub(crate) use rules::walk::{child_exprs, stmt_exprs, unlabeled_jump};
 use std::collections::BTreeSet;
@@ -96,14 +98,11 @@ pub(in crate::backend) fn apply_local(
     program: &mut Program,
     target: &slate_parser::target_info::TargetInfo,
 ) {
-    let passes = [
-        RuleRegistry::build(rules::registry()),
-        RuleRegistry::build(rules::late_registry()),
-    ];
+    let passes = [RuleRegistry::build(rules::registry())];
     for item in &mut program.items {
         apply_item(item, &passes);
     }
-    rules::literal_casts::bare_initializers(&mut program.items);
+    literal_suffixes::drop_suffixes(&mut program.items);
     let place_parameters = macro_templates::finish_holes(program);
     if program.runtime.has_std() {
         crate::frontend::lowerer::printf::finish(program, target);
@@ -122,8 +121,8 @@ pub(in crate::backend) fn apply_local(
 
 fn apply_item(item: &mut Item, passes: &[RuleRegistry]) {
     match item {
-        Item::Fn(func) => run_function(&mut func.body, &mut func.params, func.ret.as_ref(), passes),
-        Item::MacroRules { body, .. } => run_function(body, &mut Vec::new(), None, passes),
+        Item::Fn(func) => run_function(&mut func.body, &mut func.params, passes),
+        Item::MacroRules { body, .. } => run_function(body, &mut Vec::new(), passes),
         Item::InlineMod { items, .. } => {
             for item in items {
                 apply_item(item, passes);
@@ -136,7 +135,7 @@ fn apply_item(item: &mut Item, passes: &[RuleRegistry]) {
                         continue;
                     };
                     let mut body = std::mem::take(&mut block.stmts);
-                    run_function(&mut body, &mut method.params, method.ret.as_ref(), passes);
+                    run_function(&mut body, &mut method.params, passes);
                     block.stmts = body;
                 }
             }
@@ -145,15 +144,10 @@ fn apply_item(item: &mut Item, passes: &[RuleRegistry]) {
     }
 }
 
-fn run_function(
-    body: &mut Vec<Stmt>,
-    params: &mut Vec<FnParam>,
-    return_type: Option<&crate::backend::rust_ast::Type>,
-    passes: &[RuleRegistry],
-) {
+fn run_function(body: &mut Vec<Stmt>, params: &mut Vec<FnParam>, passes: &[RuleRegistry]) {
     let mut taken = std::mem::take(body);
     let shadowed = shadow::uniquify(&mut taken, params);
-    let mut function = arena::build(taken, params, return_type);
+    let mut function = arena::build(taken, params);
     function.set_shadowed(shadowed.clone());
     let root = function.root;
     for registry in passes {

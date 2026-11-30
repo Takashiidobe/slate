@@ -59,20 +59,8 @@ impl FunctionLowerer<'_, '_> {
         let truncated = self.narrow_integer(var(&exact), &result.ty)?;
         Ok(Expr::Block(Box::new(rust::Block {
             stmts: vec![
-                bind(
-                    &lhs,
-                    Expr::Cast {
-                        expr: Box::new(self.lower_value(left)?),
-                        ty: wide.clone(),
-                    },
-                ),
-                bind(
-                    &rhs,
-                    Expr::Cast {
-                        expr: Box::new(self.lower_value(right)?),
-                        ty: wide.clone(),
-                    },
-                ),
+                bind(&lhs, cast_integer(self.lower_value(left)?, wide.clone())),
+                bind(&rhs, cast_integer(self.lower_value(right)?, wide.clone())),
                 bind(&exact, call(format!("wrapping_{method}"))),
                 self.lower_assignment(result, truncated.clone())?,
             ],
@@ -104,12 +92,7 @@ impl FunctionLowerer<'_, '_> {
         result: &ir::Place,
     ) -> Result<Expr> {
         let wide = rust::Type::Prim(Prim::I128);
-        let widen = |expr: Expr| {
-            Box::new(Expr::Cast {
-                expr: Box::new(expr),
-                ty: wide.clone(),
-            })
-        };
+        let widen = |expr: Expr| Box::new(cast_integer(expr, wide.clone()));
         let init = Expr::Binary {
             op: match op {
                 ir::ArithOp::Add => BinOp::Add,

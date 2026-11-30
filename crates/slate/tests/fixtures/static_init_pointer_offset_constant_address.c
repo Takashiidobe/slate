@@ -72,21 +72,20 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut skb_next: *mut () = 0x800u64.wrapping_add(0xdead000000000000u64) as *mut ();
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut char_offset: *mut i8 = (0x1000i32 as *mut i8)
-// CHECK-NEXT:     .wrapping_offset(0x20i32 as isize);
+// CHECK-NEXT: static mut char_offset: *mut i8 = (0x1000i32 as *mut i8).wrapping_offset(0x20 as isize);
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut int_offset: *mut i32 = (0x1000i32 as *mut i32).wrapping_offset(4i32 as isize);
+// CHECK-NEXT: static mut int_offset: *mut i32 = (0x1000i32 as *mut i32).wrapping_offset(4 as isize);
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut back: *mut i32 = (0x1000i32 as *mut i32).wrapping_offset(-(2i32 as isize));
+// CHECK-NEXT: static mut back: *mut i32 = (0x1000i32 as *mut i32).wrapping_offset(-(2 as isize));
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table: __SlateAlign16<[ctl; 2]> = __SlateAlign16(
 // CHECK-NEXT:     [
 // CHECK-NEXT:         ctl {
 // CHECK-NEXT:             name: c"one".as_ptr(),
 // CHECK-NEXT:             min: (core::ptr::addr_of!(sysctl_vals.0) as *const i32)
-// CHECK-NEXT:                 .wrapping_offset(1i32 as isize) as *mut (),
+// CHECK-NEXT:                 .wrapping_offset(1 as isize) as *mut (),
 // CHECK-NEXT:             max: (core::ptr::addr_of!(sysctl_vals.0) as *const i32)
-// CHECK-NEXT:                 .wrapping_offset(3i32 as isize) as *mut (),
+// CHECK-NEXT:                 .wrapping_offset(3 as isize) as *mut (),
 // CHECK-NEXT:         },
 // CHECK-NEXT:         ctl {
 // CHECK-NEXT:             name: core::ptr::null::<i8>(),
@@ -97,10 +96,10 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut later: *const i32 = (core::ptr::addr_of!(unsized_vals) as *const i32)
-// CHECK-NEXT:     .wrapping_offset(2i32 as isize);
+// CHECK-NEXT:     .wrapping_offset(2 as isize);
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut past: *const i32 = (core::ptr::addr_of!(sysctl_vals.0) as *const i32)
-// CHECK-NEXT:     .wrapping_offset(4i32 as isize);
+// CHECK-NEXT:     .wrapping_offset(4 as isize);
 // CHECK-EMPTY:
 // CHECK-NEXT: static unsized_vals: [i32; 3] = [7, 8, 9];
 // CHECK-EMPTY:

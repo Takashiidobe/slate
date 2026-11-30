@@ -46,10 +46,7 @@ fn usize_value(value: u64) -> Expr {
 }
 
 fn as_usize(expr: Expr) -> Expr {
-    Expr::Cast {
-        expr: Box::new(expr),
-        ty: rust::Type::Prim(Prim::Usize),
-    }
+    cast_integer(expr, rust::Type::Prim(Prim::Usize))
 }
 
 fn product(factors: Vec<Expr>) -> Expr {

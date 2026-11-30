@@ -134,7 +134,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         steps += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     println!("{} {}", steps, -17 % 5 + 17 % -5);
+// CHECK-NEXT:     println!("{} {}", steps, -17i32 % 5i32 + 17i32 % -5i32);
 // CHECK-NEXT:     quotient(-45i32, 4i32) & 0xff
 // CHECK-NEXT: }
 // CHECK-EMPTY:

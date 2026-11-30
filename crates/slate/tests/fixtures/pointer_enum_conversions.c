@@ -74,7 +74,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{} {} {}", as_int(0u32), as_int(5u32), as_int(6u32));
 // CHECK-NEXT:     let mut color: u32 = from_int(6i32);
 // CHECK-NEXT:     println!("{} {}", ((color as u32) == 6) as i32, (color as u32).wrapping_add(1));
-// CHECK-NEXT:     color = 42;
+// CHECK-NEXT:     color = (42i32 as u32) as u32;
 // CHECK-NEXT:     println!("{}", (color as u32) as i32);
 // CHECK-NEXT:     color = (color as u32).wrapping_add(1) as u32;
 // CHECK-NEXT:     println!("{}", color as u32);

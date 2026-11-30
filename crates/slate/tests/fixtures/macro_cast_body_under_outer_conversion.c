@@ -57,7 +57,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! HAS_REF_COUNT {
 // CHECK-NEXT:     ($v:expr) => {
-// CHECK-NEXT:         (GET_TAG!($v) as u32) >= 3
+// CHECK-NEXT:         (GET_TAG!($v) as u32) >= (3i32 as u32)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

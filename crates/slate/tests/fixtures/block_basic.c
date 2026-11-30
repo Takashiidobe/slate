@@ -429,7 +429,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     for i in 1..(4i32 + 1) {
+// CHECK-NEXT:     for i in 1i32..(4i32 + 1) {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_4:__t[0-9]+]] = accumulate;
 // CHECK-NEXT:             unsafe {

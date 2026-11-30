@@ -643,10 +643,7 @@ impl FunctionLowerer<'_, '_> {
             lhs: Box::new(lhs),
             rhs: Box::new(rhs),
         };
-        let as_u128 = |expr| Expr::Cast {
-            expr: Box::new(expr),
-            ty: rust::Type::Prim(Prim::U128),
-        };
+        let as_u128 = |expr| cast_integer(expr, rust::Type::Prim(Prim::U128));
         let low = as_u128(self.lower_value(low)?);
         let high = as_u128(self.lower_value(high)?);
         let half_width = Expr::Value(64i64.into());
@@ -1599,7 +1596,12 @@ impl FunctionLowerer<'_, '_> {
             {
                 self.lower_value(operand)?
             }
-            ValueKind::Convert { kind, operand, .. } => {
+            ValueKind::Convert {
+                kind,
+                operand,
+                reason,
+                ..
+            } => {
                 let operand = if odd_width(self.tables.resolve_type(&value.ty)).is_none() {
                     let target = self.lower_value_type(value)?;
                     let operand = if *kind == ir::ConversionKind::Reinterpret {
@@ -1659,12 +1661,18 @@ impl FunctionLowerer<'_, '_> {
                         return Ok(expr);
                     }
                 }
-                if odd_width(self.tables.resolve_type(&value.ty)).is_none() {
-                    return Ok(convert_function_pointer(
-                        from,
-                        self.lower_value_type(value)?,
-                        Box::new(expr),
-                    ));
+                let added = *reason != ir::ConversionReason::Explicit
+                    && !self.tables.macro_values.contains_key(&operand.node.id)
+                    && integer_prim(&from);
+                let Some((_, _, container)) = odd_width(self.tables.resolve_type(&value.ty)) else {
+                    let target = self.lower_value_type(value)?;
+                    if added && integer_prim(&target) {
+                        return Ok(cast_integer(expr, target));
+                    }
+                    return Ok(convert_function_pointer(from, target, Box::new(expr)));
+                };
+                if added {
+                    expr = untyped_literal(expr, &rust::Type::Prim(container));
                 }
                 self.narrow_integer(expr, &value.ty)?
             }
@@ -2186,10 +2194,10 @@ impl FunctionLowerer<'_, '_> {
                 Expr::MethodCall {
                     recv: Box::new(self.lower_value(operand)?),
                     method: method.into(),
-                    args: vec![Expr::Cast {
-                        expr: Box::new(self.lower_value(count)?),
-                        ty: rust::Type::Prim(Prim::U32),
-                    }],
+                    args: vec![cast_integer(
+                        self.lower_value(count)?,
+                        rust::Type::Prim(Prim::U32),
+                    )],
                     unsafe_: rust::Unsafe(false),
                 }
             }
@@ -2240,10 +2248,7 @@ impl FunctionLowerer<'_, '_> {
             ) =>
             {
                 self.tables.require_std("alloca")?;
-                let as_usize = |expr| Expr::Cast {
-                    expr: Box::new(expr),
-                    ty: rust::Type::Prim(Prim::Usize),
-                };
+                let as_usize = |expr| cast_integer(expr, rust::Type::Prim(Prim::Usize));
                 let layout = self.tables.alloca_layout;
                 let usize_value = |value: u64| Expr::Value(rust::RustValue::Usize(value as usize));
                 let (size, align) = match arguments.as_slice() {
@@ -2320,10 +2325,7 @@ impl FunctionLowerer<'_, '_> {
                     args: vec![
                         bytes(false, self.lower_value(src)?),
                         bytes(true, self.lower_value(dst)?),
-                        Expr::Cast {
-                            expr: Box::new(self.lower_value(size)?),
-                            ty: rust::Type::Prim(Prim::Usize),
-                        },
+                        cast_integer(self.lower_value(size)?, rust::Type::Prim(Prim::Usize)),
                     ],
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),

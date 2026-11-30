@@ -59,7 +59,7 @@ int main(void) {
 // CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
-// CHECK-NEXT:     }) == 0 || index != 4 {
+// CHECK-NEXT:     }) == 0u8 || index != 4 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if ({
@@ -73,7 +73,7 @@ int main(void) {
 // CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
-// CHECK-NEXT:     }) == 0 || index != 31 {
+// CHECK-NEXT:     }) == 0u8 || index != 31 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
@@ -102,7 +102,7 @@ int main(void) {
 // CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
-// CHECK-NEXT:     }) != 0
+// CHECK-NEXT:     }) != 0u8
 // CHECK-NEXT:         || ({
 // CHECK-NEXT:             let [[T_8:__t[0-9]+]]: *mut u32 = core::ptr::addr_of_mut!(index);
 // CHECK-NEXT:             let [[T_9:__t[0-9]+]] = 0u32;
@@ -114,7 +114,7 @@ int main(void) {
 // CHECK-NEXT:                     1u8
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
-// CHECK-NEXT:         }) != 0) as i32
+// CHECK-NEXT:         }) != 0u8) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check64(mask: u64) -> i32 {
@@ -130,7 +130,7 @@ int main(void) {
 // CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
-// CHECK-NEXT:     }) == 0 || index != 32 {
+// CHECK-NEXT:     }) == 0u8 || index != 32 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if ({
@@ -144,7 +144,7 @@ int main(void) {
 // CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
-// CHECK-NEXT:     }) == 0 || index != 63 {
+// CHECK-NEXT:     }) == 0u8 || index != 63 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (({
@@ -158,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
-// CHECK-NEXT:     }) != 0
+// CHECK-NEXT:     }) != 0u8
 // CHECK-NEXT:         || ({
 // CHECK-NEXT:             let [[T_6]]: *mut u32 = core::ptr::addr_of_mut!(index);
 // CHECK-NEXT:             let [[T_7]] = 0u64;
@@ -170,7 +170,7 @@ int main(void) {
 // CHECK-NEXT:                     1u8
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
-// CHECK-NEXT:         }) != 0) as i32
+// CHECK-NEXT:         }) != 0u8) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

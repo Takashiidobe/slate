@@ -50,13 +50,13 @@ int main(void) {
 // CHECK-NEXT:                     if q.re.is_sign_negative() { -1i32 } else { 1i32 }
 // CHECK-NEXT:                 } else {
 // CHECK-NEXT:                     0i32
-// CHECK-NEXT:                 }) != 0) as i32,
+// CHECK-NEXT:                 }) != 0i32) as i32,
 // CHECK-NEXT:             (q.im.is_nan()
 // CHECK-NEXT:                 || (if q.im.is_infinite() {
 // CHECK-NEXT:                     if q.im.is_sign_negative() { -1i32 } else { 1i32 }
 // CHECK-NEXT:                 } else {
 // CHECK-NEXT:                     0i32
-// CHECK-NEXT:                 }) != 0) as i32,
+// CHECK-NEXT:                 }) != 0i32) as i32,
 // CHECK-NEXT:             small.re,
 // CHECK-NEXT:             small.im,
 // CHECK-NEXT:         )

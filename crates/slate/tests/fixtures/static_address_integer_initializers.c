@@ -190,7 +190,7 @@ int main(void) {
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 core::mem::transmute::<*mut i32, *const ()>(
 // CHECK-NEXT:                     (core::ptr::addr_of_mut!(data.0) as *mut i32)
-// CHECK-NEXT:                         .wrapping_offset(2i32 as isize),
+// CHECK-NEXT:                         .wrapping_offset(2 as isize),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
@@ -220,7 +220,7 @@ int main(void) {
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 core::mem::transmute::<*mut i32, *const ()>(
 // CHECK-NEXT:                         (core::ptr::addr_of_mut!(data.0) as *mut i32)
-// CHECK-NEXT:                             .wrapping_offset(3i32 as isize),
+// CHECK-NEXT:                             .wrapping_offset(3 as isize),
 // CHECK-NEXT:                     )
 // CHECK-NEXT:                     .wrapping_byte_offset(-4isize),
 // CHECK-NEXT:             )
@@ -310,7 +310,7 @@ int main(void) {
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 core::mem::transmute::<*mut i32, *const ()>(
 // CHECK-NEXT:                     (core::ptr::addr_of_mut!(data.0) as *mut i32)
-// CHECK-NEXT:                         .wrapping_offset(1i32 as isize),
+// CHECK-NEXT:                         .wrapping_offset(1 as isize),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };

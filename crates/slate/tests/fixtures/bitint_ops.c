@@ -1011,13 +1011,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static g_add: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(
-// CHECK-NEXT:         5i32 as i128,
+// CHECK-NEXT:         5 as i128,
 // CHECK-NEXT:     )
-// CHECK-NEXT:     .wrapping_add(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(7i32 as i128));
+// CHECK-NEXT:     .wrapping_add(<bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(7 as i128));
 // CHECK-EMPTY:
 // CHECK-NEXT: static g_cmp: bitint::BUint<100, 2, 16, bitint::A8> = <bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(
 // CHECK-NEXT:     (<bitint::BUint<100, 2, 16, bitint::A8>>::from_bint(
-// CHECK-NEXT:             <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(3i32 as i128),
+// CHECK-NEXT:             <bitint::BInt<100, 2, 16, bitint::A8>>::from_i128(3 as i128),
 // CHECK-NEXT:         )
 // CHECK-NEXT:         .compare(<bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(4)) < 0) as u128,
 // CHECK-NEXT: );

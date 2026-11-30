@@ -20,7 +20,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: // { dg-options "-fforce-enable-int128" }
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut big: u128 = (1 as u128) << 100i32;
+// CHECK-NEXT:     let mut big: u128 = (1i32 as u128) << 100i32;
 // CHECK-NEXT:     let negative: i128 = -(big as i128);
 // CHECK-NEXT:     big = big.wrapping_add(12345);
 // CHECK-NEXT:     unsafe {

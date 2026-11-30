@@ -86,10 +86,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run() {
-// CHECK-NEXT:     if IS_DEBUG_ENABLED!(0x2u32, 0x10i32) {
+// CHECK-NEXT:     if IS_DEBUG_ENABLED!(0x2i32 as u32, 0x10i32) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             debug_print(
-// CHECK-NEXT:                 0x2u32,
+// CHECK-NEXT:                 0x2i32 as u32,
 // CHECK-NEXT:                 38u32,
 // CHECK-NEXT:                 c"run".as_ptr(),
 // CHECK-NEXT:                 core::ptr::addr_of!(module_name) as *const i8,
@@ -98,10 +98,10 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if IS_DEBUG_ENABLED!(0x1u32, 0x10i32) {
+// CHECK-NEXT:     if IS_DEBUG_ENABLED!(0x1i32 as u32, 0x10i32) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             debug_print(
-// CHECK-NEXT:                 0x1u32,
+// CHECK-NEXT:                 0x1i32 as u32,
 // CHECK-NEXT:                 39u32,
 // CHECK-NEXT:                 c"run".as_ptr(),
 // CHECK-NEXT:                 core::ptr::addr_of!(module_name) as *const i8,

@@ -50,15 +50,15 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", add_i);
 // CHECK-NEXT:     let add_i_no_sat: i32 = 2i32.saturating_add(3i32);
 // CHECK-NEXT:     println!("{}", add_i_no_sat);
-// CHECK-NEXT:     let sub_s: i16 = ((-32767i32 - 1i32 + 5) as i16).saturating_sub(10i16);
+// CHECK-NEXT:     let sub_s: i16 = ((-32767i32 - 1i32 + 5i32) as i16).saturating_sub(10i32 as i16);
 // CHECK-NEXT:     println!("{}", sub_s as i32);
 // CHECK-NEXT:     let sub_u: u32 = 5u32.saturating_sub(10u32);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), sub_u) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let u128a: u128 = (0 as u128).wrapping_sub(1 as u128);
-// CHECK-NEXT:     let add_u128: u128 = u128a.saturating_add(5 as u128);
-// CHECK-NEXT:     println!("{}", (add_u128 == (0 as u128).wrapping_sub(1 as u128)) as i32);
+// CHECK-NEXT:     let u128a: u128 = (0i32 as u128).wrapping_sub(1);
+// CHECK-NEXT:     let add_u128: u128 = u128a.saturating_add(5i32 as u128);
+// CHECK-NEXT:     println!("{}", (add_u128 == (0i32 as u128).wrapping_sub(1)) as i32);
 // CHECK-NEXT:     let s200a: bitint::BInt<200, 4, 32, bitint::A8> = <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(
 // CHECK-NEXT:         -1 as i128,
 // CHECK-NEXT:     );

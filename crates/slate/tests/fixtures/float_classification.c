@@ -97,7 +97,7 @@ int main(void) {
 // CHECK-NEXT:                 if x.is_sign_negative() { -1i32 } else { 1i32 }
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 0i32
-// CHECK-NEXT:             }) != 0) as i32,
+// CHECK-NEXT:             }) != 0i32) as i32,
 // CHECK-NEXT:             x.is_finite() as i32,
 // CHECK-NEXT:             x.is_normal() as i32,
 // CHECK-NEXT:             x.is_sign_negative() as i32,
@@ -137,7 +137,7 @@ int main(void) {
 // CHECK-NEXT:                 if x.is_sign_negative() { -1i32 } else { 1i32 }
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 0i32
-// CHECK-NEXT:             }) != 0) as i32,
+// CHECK-NEXT:             }) != 0i32) as i32,
 // CHECK-NEXT:             x.is_finite() as i32,
 // CHECK-NEXT:             x.is_normal() as i32,
 // CHECK-NEXT:             x.is_sign_negative() as i32,

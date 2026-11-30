@@ -3,7 +3,6 @@ mod branch_init;
 mod dead_store;
 mod effects;
 mod for_range;
-pub(super) mod literal_casts;
 mod mutation;
 mod raw_ptr_alias;
 mod singleton_scopes;
@@ -30,10 +29,6 @@ pub(super) fn registry() -> Vec<Box<dyn NodeRule>> {
         Box::new(dead_store::DeadStore),
     ]);
     rules
-}
-
-pub(super) fn late_registry() -> Vec<Box<dyn NodeRule>> {
-    vec![Box::new(literal_casts::LiteralCasts)]
 }
 
 pub(super) fn unsafe_registry() -> Vec<Box<dyn NodeRule>> {

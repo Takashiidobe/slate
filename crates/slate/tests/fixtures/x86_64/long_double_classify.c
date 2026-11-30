@@ -302,7 +302,7 @@ int main(void) {
 // CHECK-NEXT:         if __slate_f80_signbit(value) { -1i32 } else { 1i32 }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0i32
-// CHECK-NEXT:     }) != 0 {
+// CHECK-NEXT:     }) != 0i32 {
 // CHECK-NEXT:         if len < 5 {
 // CHECK-NEXT:             return 0;
 // CHECK-NEXT:         }
@@ -339,7 +339,7 @@ int main(void) {
 // CHECK-NEXT:             if __slate_f80_signbit(next) { -1i32 } else { 1i32 }
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             0i32
-// CHECK-NEXT:         }) != 0 {
+// CHECK-NEXT:         }) != 0i32 {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     *acc = next;
@@ -352,7 +352,7 @@ int main(void) {
 // CHECK-NEXT:             if __slate_f80_signbit(x) { -1i32 } else { 1i32 }
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             0i32
-// CHECK-NEXT:         }) != 0) as i32) << 1i32 | (__slate_f80_is_fp_class(x, 504) as i32) << 2i32
+// CHECK-NEXT:         }) != 0i32) as i32) << 1i32 | (__slate_f80_is_fp_class(x, 504) as i32) << 2i32
 // CHECK-NEXT:         | (__slate_f80_is_fp_class(x, 264) as i32) << 3i32
 // CHECK-NEXT:         | (__slate_f80_signbit(x) as i32) << 4i32
 // CHECK-NEXT:         | (((if __slate_f80_is_fp_class(x, 3) {
@@ -365,7 +365,7 @@ int main(void) {
 // CHECK-NEXT:             3i32
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             2i32
-// CHECK-NEXT:         }) == 3) as i32) << 5i32
+// CHECK-NEXT:         }) == 3i32) as i32) << 5i32
 // CHECK-NEXT:         | (((if __slate_f80_is_fp_class(x, 3) {
 // CHECK-NEXT:             0i32
 // CHECK-NEXT:         } else if __slate_f80_is_fp_class(x, 516) {
@@ -376,7 +376,7 @@ int main(void) {
 // CHECK-NEXT:             3i32
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             2i32
-// CHECK-NEXT:         }) == 2) as i32) << 6i32
+// CHECK-NEXT:         }) == 2i32) as i32) << 6i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

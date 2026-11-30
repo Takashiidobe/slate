@@ -153,7 +153,7 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]].small = -7i16;
 // CHECK-NEXT:     [[T_0]].mid = <bitint::BUint<100, 2, 16, bitint::A8>>::from_u128(99);
 // CHECK-NEXT:     [[T_0]].gap = -2i16;
-// CHECK-NEXT:     [[T_0]].wide = <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(5i32 as i128);
+// CHECK-NEXT:     [[T_0]].wide = <bitint::BInt<200, 4, 32, bitint::A8>>::from_i128(5 as i128);
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
@@ -182,11 +182,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let seven: u8 = (((300i32 as i8) << 1 >> 1) as u8) & 127;
-// CHECK-NEXT:     let mut nine: i16 = 300i16 << 7 >> 7;
+// CHECK-NEXT:     let mut nine: i16 = (300i32 as i16) << 7 >> 7;
 // CHECK-NEXT:     let seventeen: i32 = -12345;
 // CHECK-NEXT:     let bit: u8 = 1;
 // CHECK-NEXT:     let two: i8 = -2;
-// CHECK-NEXT:     let mut forty: i64 = (-123456789012 as i64) << 24 >> 24;
+// CHECK-NEXT:     let mut forty: i64 = -123456789012i64 << 24 >> 24;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

@@ -212,7 +212,7 @@ int main(void) {
 // CHECK-NEXT:     let __slate_omp_1 = core::ptr::addr_of_mut!(n);
 // CHECK-NEXT:     let __slate_omp_2 = values.as_mut_ptr() as *mut [i32; 0];
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         4u32,
+// CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 let id: i32 = unsafe { omp_get_thread_num() };
@@ -237,7 +237,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump() -> i32 {
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         4u32,
+// CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             if (unsafe { omp_get_thread_num() }) == 1 {
 // CHECK-NEXT:                 unsafe {
@@ -260,7 +260,7 @@ int main(void) {
 // CHECK-NEXT:     let mut reached: i32 = 0;
 // CHECK-NEXT:     let __slate_omp_1 = core::ptr::addr_of_mut!(reached);
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         4u32,
+// CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 {
@@ -309,7 +309,7 @@ int main(void) {
 // CHECK-NEXT:     let off: i32 = 0;
 // CHECK-NEXT:     let __slate_omp_6 = core::ptr::addr_of_mut!(serial);
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         if off != 0 { 4u32 } else { 1u32 },
+// CHECK-NEXT:         if off != 0 { 4i32 as u32 } else { 1u32 },
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 *__slate_omp_6 = omp_get_num_threads();
@@ -321,7 +321,7 @@ int main(void) {
 // CHECK-NEXT:     let mut written: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let __slate_omp_7 = core::ptr::addr_of_mut!(written.0);
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         4u32,
+// CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             let mut p: i32 = 0i32;
 // CHECK-NEXT:             {
@@ -347,7 +347,7 @@ int main(void) {
 // CHECK-NEXT:     let __slate_omp_first_9 = core::ptr::addr_of!(f);
 // CHECK-NEXT:     let __slate_omp_first_10 = core::ptr::addr_of!(pr);
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         4u32,
+// CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             let mut f: i32 = 0i32;
 // CHECK-NEXT:             f = unsafe { core::ptr::read(__slate_omp_first_9) };
@@ -377,7 +377,7 @@ int main(void) {
 // CHECK-NEXT:     let __slate_omp_11 = core::ptr::addr_of_mut!(shared);
 // CHECK-NEXT:     let __slate_omp_12 = core::ptr::addr_of_mut!(scale);
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         4u32,
+// CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 if (unsafe { omp_get_thread_num() }) == 2 {
@@ -392,7 +392,7 @@ int main(void) {
 // CHECK-NEXT:     let mut outer: i32 = 1;
 // CHECK-NEXT:     let __slate_omp_13 = core::ptr::addr_of_mut!(outer);
 // CHECK-NEXT:     __slate_libgomp::parallel(
-// CHECK-NEXT:         2u32,
+// CHECK-NEXT:         2i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             {
 // CHECK-NEXT:                 let mut inner: i32 = unsafe { omp_get_thread_num() };
@@ -402,7 +402,7 @@ int main(void) {
 // CHECK-NEXT:                     };
 // CHECK-NEXT:                     let __slate_omp_first_14 = core::ptr::addr_of!(inner);
 // CHECK-NEXT:                     __slate_libgomp::parallel(
-// CHECK-NEXT:                         2u32,
+// CHECK-NEXT:                         2i32 as u32,
 // CHECK-NEXT:                         || {
 // CHECK-NEXT:                             let mut inner: i32 = 0i32;
 // CHECK-NEXT:                             inner = unsafe { core::ptr::read(__slate_omp_first_14) };

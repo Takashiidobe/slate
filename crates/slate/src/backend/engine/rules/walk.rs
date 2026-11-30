@@ -523,13 +523,6 @@ pub(super) fn fold_bottom_up(
     changed | rewrite_here(expr)
 }
 
-pub(super) fn any_collapsible(expr: &Expr, collapsible_here: &impl Fn(&Expr) -> bool) -> bool {
-    collapsible_here(expr)
-        || child_exprs(expr)
-            .iter()
-            .any(|child| any_collapsible(child, collapsible_here))
-}
-
 pub(super) fn function_root(arena: &Arena, mut id: NodeId) -> NodeId {
     while let Some(parent) = arena.parent(id) {
         id = parent;

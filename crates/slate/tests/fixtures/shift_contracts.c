@@ -110,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:     let mut x: i32 = 1;
 // CHECK-NEXT:     x <<= amount;
 // CHECK-NEXT:     let mut wide: i64 = 1;
-// CHECK-NEXT:     wide <<= 33i32;
+// CHECK-NEXT:     wide <<= (33i32 as i8) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), x, wide) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

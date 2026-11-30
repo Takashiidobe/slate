@@ -460,7 +460,8 @@ int main(void) {
 // CHECK-NEXT:     local.tm_year = 70;
 // CHECK-NEXT:     local.tm_mon = 0;
 // CHECK-NEXT:     local.tm_mday = 2;
-// CHECK-NEXT:     total += ((unsafe { timelocal(core::ptr::addr_of_mut!(local)) }) != -1) as i32;
+// CHECK-NEXT:     total += ((unsafe { timelocal(core::ptr::addr_of_mut!(local)) }) != (-1i32 as i64))
+// CHECK-NEXT:         as i32;
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -483,23 +484,25 @@ int main(void) {
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         re_set_syntax(
-// CHECK-NEXT:             1u64 << 1i32 << 1i32 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                     << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:             (1i32 as u64) << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                     << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
 // CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                     << 1i32 | (1i32 as u64) << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
 // CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                 | 1u64 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
 // CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
-// CHECK-NEXT:                     << 1i32,
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                 | (1i32 as u64) << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                     << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32 << 1i32
+// CHECK-NEXT:                     << 1i32 << 1i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let error: *const i8 = unsafe {

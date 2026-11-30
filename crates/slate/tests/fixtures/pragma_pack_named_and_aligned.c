@@ -93,7 +93,7 @@ int main(void) {
 // CHECK-NEXT:         core::mem::size_of::<AfterExtraPop>() as i32,
 // CHECK-NEXT:         core::mem::size_of::<PackedButAligned>() as i32,
 // CHECK-NEXT:         core::mem::align_of::<PackedButAligned>() as i32,
-// CHECK-NEXT:         1i32
+// CHECK-NEXT:         1u64 as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

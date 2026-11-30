@@ -346,17 +346,17 @@ int main(void) {
 // CHECK-NEXT: fn report_folded() {
 // CHECK-NEXT:     let declared: __SlateAlign64<i32> = __SlateAlign64(0i32);
 // CHECK-NEXT:     let packed: Packed = Packed { tag: 1, value: 2 };
-// CHECK-NEXT:     println!("{}", 1i32);
+// CHECK-NEXT:     println!("{}", 1u64 as i32);
 // CHECK-NEXT:     println!("{}", true as i32);
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<LongDouble>() as i32);
-// CHECK-NEXT:     println!("{}", 4i32);
-// CHECK-NEXT:     println!("{}", 16i32);
+// CHECK-NEXT:     println!("{}", 4u64 as i32);
+// CHECK-NEXT:     println!("{}", 16u64 as i32);
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<i64>() as i32);
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<f64>() as i32);
-// CHECK-NEXT:     println!("{}", 4i32);
+// CHECK-NEXT:     println!("{}", 4u64 as i32);
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<Holder>() as i32);
-// CHECK-NEXT:     println!("{}", 64i32);
-// CHECK-NEXT:     println!("{}", 1i32);
+// CHECK-NEXT:     println!("{}", 64u64 as i32);
+// CHECK-NEXT:     println!("{}", 1u64 as i32);
 // CHECK-NEXT:     println!("{}", declared.0 + packed.value);
 // CHECK-NEXT: }
 // CHECK-EMPTY:

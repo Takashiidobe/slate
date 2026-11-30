@@ -359,10 +359,10 @@ impl FunctionLowerer<'_, '_> {
                 },
             ));
         }
-        Ok(Expr::Cast {
-            expr: Box::new(self.lower_value(index)?),
-            ty: rust::Type::Prim(Prim::Usize),
-        })
+        Ok(cast_integer(
+            self.lower_value(index)?,
+            rust::Type::Prim(Prim::Usize),
+        ))
     }
 
     pub(super) fn lower_lane_write(

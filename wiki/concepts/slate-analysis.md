@@ -239,15 +239,20 @@ labels (`PatternInt`) keep a radix too. Character ones stay decimal, since a
 pattern cannot cast `b'a'` to the promoted type. An `f32` or `f64` literal keeps
 its exponent (`1e10`) if it is finite and parses to the same bits. Everything
 else is decimal. Rules treat `Radix` like `U128`; `Byte` is always `u8`, so
-`literal_casts` keeps the cast around it.
+`literal_suffixes` keeps the cast around it.
 
-Lowering spells
-`const<T>` as `Cast(literal, T)`; codegen prints a literal cast to a plain
-integer type it fits as a suffixed literal (`97i8`), `literal_casts` drops the
-suffix where the context types it (`let c: i8 = 97`), and
-`literal_casts::bare_initializers` does the same for a static whose declared
-type is `T`. A constant array index or lane is written bare by
-`FunctionLowerer::lower_index` when it fits the target's `usize`.
+Lowering spells `const<T>` as `Cast(literal, T)`, and codegen prints a literal
+cast to a plain integer type it fits as a suffixed literal (`97i8`).
+`literal_suffixes::drop_suffixes` then drops the suffix where the context types
+it (`let c: i8 = 97`, or a static declared as `T`). It is one walk after the
+rules, not a rule: whether Rust can infer a type depends on where the literal
+ends up, so it must run after anything that moves one. It only strips a cast
+directly around a bare literal. An operand lets its neighbour lose a suffix only
+if `fixed` lists its shape and it pins its own type. Unlisted shapes and
+arithmetic on literals alone do not count, or both sides of
+`1i64 + 2i64 == 3i64` would become `i32`. A constant array index or lane is
+written bare by `FunctionLowerer::lower_index` when it fits the target's
+`usize`.
 
 ### Truth canonicalization
 
@@ -378,7 +383,11 @@ no `as *mut T` when the method already returns the C pointer type; a C pointer
 conversion of an array decay retargets the decay's cast (`b"x".as_ptr() as
 *const i8`); an integer conversion of a layout query retargets the query's cast
 (`size_of::<T>() as i32`, exact for any `usize`), and a query of type `usize`
-has no cast. Explicit conversions stay, same-type ones included: `(size_t)n` is
+has no cast. An implicit integer conversion of a typed literal, or an integer
+cast lowering adds itself (shift amounts, `_BitInt` and `mem*` arguments,
+pointer offsets), retypes the literal when the value fits (`cast_integer`,
+`untyped_literal`). Explicit conversions stay, same-type ones included, and
+nothing after lowering folds them (`(char)127` is `127i32 as i8`): `(size_t)n` is
 `u64 -> u64` on LP64 but not on i686 or LLP64, and `--merge` lifts one spelling
 across targets. `(int *)(char *)v` keeps both casts, and float or
 narrow-then-widen pairs were never collapsed.
