@@ -23,10 +23,10 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let mut result: i32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[RESULT_0:result_[0-9]+]]: i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut result: i32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     {
-// CHECK-NEXT:         [[RESULT_0]] = 0;
+// CHECK-NEXT:         result = 0;
 // CHECK-NEXT:         let mut __slate_asm_target: bool = false;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
@@ -39,13 +39,13 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:         if __slate_asm_target {
-// CHECK-NEXT:             [[RESULT_0]] = 13;
+// CHECK-NEXT:             result = 13;
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             [[RESULT_0]] = 11;
+// CHECK-NEXT:             result = 11;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     [[V_0]] = [[RESULT_0]];
-// CHECK-NEXT:     result = 0;
+// CHECK-NEXT:     [[V_0]] = result;
+// CHECK-NEXT:     [[RESULT_0]] = 0;
 // CHECK-NEXT:     let mut __slate_asm_target: bool = false;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
@@ -58,11 +58,11 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if __slate_asm_target {
-// CHECK-NEXT:         result = 13;
+// CHECK-NEXT:         [[RESULT_0]] = 13;
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         result = 11;
+// CHECK-NEXT:         [[RESULT_0]] = 11;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = result;
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = [[RESULT_0]];
 // CHECK-NEXT:     println!("{} {}", [[V_0]], [[V_1]]);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

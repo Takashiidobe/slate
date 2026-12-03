@@ -73,12 +73,8 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn sibling_sums(n: i32) -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while i < n {
-// CHECK-NEXT:             total += i;
-// CHECK-NEXT:             i += 1;
-// CHECK-NEXT:         }
+// CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:         total += i;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for j in 0i32..3i32 {
 // CHECK-NEXT:         let i: i32 = j * 2;

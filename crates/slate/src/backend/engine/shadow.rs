@@ -1,5 +1,6 @@
 use crate::backend::rust_ast::{AtomicPlace, Block, Expr, FnParam, Ident, Label, Pattern, Stmt};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
+use std::collections::BTreeMap;
 
 trait Names {
     fn push(&mut self) {}
@@ -392,6 +393,34 @@ pub(super) fn uniquify(body: &mut [Stmt], params: &[FnParam]) -> Vec<(Ident, Ide
     }
     walk_stmts(body, &mut uniquify);
     uniquify.renamed
+}
+
+pub(super) fn lowered(
+    body: &mut [Stmt],
+    params: &[FnParam],
+    shadowed: &BTreeMap<Ident, Ident>,
+) -> Vec<(Ident, Ident)> {
+    let mut pairs = Vec::new();
+    let mut seen = HashSet::new();
+    let mut record = |name: Ident| {
+        if let Some(&original) = shadowed.get(&name)
+            && seen.insert(name)
+        {
+            pairs.push((name, original));
+        }
+    };
+    for param in params {
+        record(Ident::new(param.name.as_str()));
+    }
+    walk_stmts(
+        body,
+        &mut Visit(|name: &mut Ident, binds: bool| {
+            if binds {
+                record(*name);
+            }
+        }),
+    );
+    pairs
 }
 
 struct Collect(HashSet<Ident>);

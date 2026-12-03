@@ -1,6 +1,6 @@
 use crate::function_identity::{CallBinding, FunctionIdentity};
 use ordered_float::OrderedFloat;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub fn temp_index(name: &str) -> Option<u32> {
     name.strip_prefix("__v")?.parse().ok()
@@ -23,6 +23,7 @@ pub struct Program {
     pub reg_struct_return: bool,
     pub regparm: u8,
     pub linux: bool,
+    pub shadowed: BTreeMap<Ident, Ident>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]

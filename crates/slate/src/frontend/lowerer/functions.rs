@@ -677,7 +677,6 @@ impl FunctionLowerer<'_, '_> {
                 body: vec![self.lower_naked_body(body)?],
             }));
         }
-        self.non_index_names = self.non_index_names(&params, body);
         self.dispatch_params = params.clone();
         let mut statements = self.lower_statement_list(body)?;
         statements.extend(self.remaining_statement_comments(body));

@@ -332,24 +332,18 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let array: *mut [u8; 0] = unsafe { core::ptr::addr_of_mut!((*bytes).bytes) };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while i < 9 {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!(*array) as *mut u8).offset(i as isize) = (i
-// CHECK-NEXT:                     * 3) as u8;
-// CHECK-NEXT:             }
-// CHECK-NEXT:             i += 1;
+// CHECK-NEXT:     for i in 0i32..9i32 {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *(core::ptr::addr_of_mut!(*array) as *mut u8).offset(i as isize) = (i * 3)
+// CHECK-NEXT:                 as u8;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut i: i32 = 0;
-// CHECK-NEXT:     while i < 3 {
+// CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *(core::ptr::addr_of_mut!((*wide).values) as *mut LongDouble)
 // CHECK-NEXT:                 .offset(i as isize) = __slate_f80_from_i32(i)
 // CHECK-NEXT:                 + LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 254, 63]);
 // CHECK-NEXT:         }
-// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let view: *const List = list as *const List;
 // CHECK-NEXT:     let result: i32 = ((unsafe {

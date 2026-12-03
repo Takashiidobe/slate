@@ -330,14 +330,10 @@ int main(void) {
 // CHECK-NEXT:     let length: i32 = 3;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = length as u64;
 // CHECK-NEXT:     let mut variable_length_array: Vec<i32> = vec![0; [[V_0]] as usize];
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut index: i32 = 0;
-// CHECK-NEXT:         while index < length {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *((variable_length_array.as_mut_ptr() as *mut [i32; 0]) as *mut i32)
-// CHECK-NEXT:                     .offset(index as isize) = index + 4;
-// CHECK-NEXT:             }
-// CHECK-NEXT:             index += 1;
+// CHECK-NEXT:     for index in 0..length {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *((variable_length_array.as_mut_ptr() as *mut [i32; 0]) as *mut i32)
+// CHECK-NEXT:                 .offset(index as isize) = index + 4;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let vm_total: i32 = c99_vm_sum(
@@ -381,10 +377,8 @@ int main(void) {
 // CHECK-NEXT:     mixed_order += 2;
 // CHECK-NEXT:     let declaration_after_statement: i32 = 61;
 // CHECK-NEXT:     let mut for_total: i32 = 0;
-// CHECK-NEXT:     let mut index: i32 = 0;
-// CHECK-NEXT:     while index < 3 {
+// CHECK-NEXT:     for index in 0i32..3i32 {
 // CHECK-NEXT:         for_total += index;
-// CHECK-NEXT:         index += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut qualified_values: [i32; 3] = [2, 3, 5];
 // CHECK-NEXT:     let macro_total: i32 = sum3(7i32, 11i32, 13i32);

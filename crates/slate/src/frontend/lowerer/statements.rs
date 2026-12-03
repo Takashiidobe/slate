@@ -791,24 +791,7 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn range_index(&self, binding: BindingId) -> bool {
-        self.tables.facts.range_index(binding)
-            && !self.switch_lets.contains(&binding)
-            && !self.non_index_names.contains(&self.binding_name(binding))
-    }
-
-    pub(super) fn non_index_names(
-        &self,
-        params: &[FnParam],
-        body: &[slate_parser::ast::Span<ir::Statement>],
-    ) -> HashSet<String> {
-        let mut lets = Vec::new();
-        let mut indices = HashSet::new();
-        collect_lets(self.tables.facts, body, &mut lets, &mut indices);
-        lets.into_iter()
-            .filter(|id| !indices.contains(id))
-            .map(|id| self.binding_name(id))
-            .chain(params.iter().map(|param| param.name.clone()))
-            .collect()
+        self.tables.facts.range_index(binding) && !self.switch_lets.contains(&binding)
     }
 
     fn lower_counted_for(
@@ -825,7 +808,6 @@ impl FunctionLowerer<'_, '_> {
         match &last.value {
             ir::Statement::Let(index) => {
                 if index.id != counted.index
-                    || self.non_index_names.contains(&name)
                     || self
                         .tables
                         .over_alignment(&index.ty, index.alignment)
@@ -1075,28 +1057,6 @@ fn initializer_arm(expr: Expr) -> (Vec<Stmt>, Expr) {
         (Vec::new(), Expr::Block(block))
     } else {
         (Vec::new(), expr)
-    }
-}
-
-fn collect_lets(
-    facts: slate_analysis::UnitFacts<'_>,
-    statements: &[slate_parser::ast::Span<ir::Statement>],
-    lets: &mut Vec<BindingId>,
-    indices: &mut HashSet<BindingId>,
-) {
-    for statement in statements {
-        match &statement.value {
-            ir::Statement::Let(variable) => lets.push(variable.id),
-            ir::Statement::For { id, .. } => {
-                if let Some(counted) = facts.counted_loop(*id) {
-                    indices.insert(counted.index);
-                }
-            }
-            _ => {}
-        }
-        for body in control_flow::children(&statement.value) {
-            collect_lets(facts, body, lets, indices);
-        }
     }
 }
 

@@ -12,7 +12,7 @@ use foldhash::{HashMap, HashMapExt};
 pub(crate) use literal_suffixes::{cast_integer, untyped_literal};
 pub(crate) use macro_templates::is_valid_macro_name;
 pub(crate) use rules::walk::{child_exprs, stmt_exprs, unlabeled_jump};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::backend::rust_ast::{FnParam, Ident, Item, Program, Stmt};
 
@@ -99,8 +99,9 @@ pub(in crate::backend) fn apply_local(
     target: &slate_parser::target_info::TargetInfo,
 ) {
     let passes = [RuleRegistry::build(rules::registry())];
+    let lowered = std::mem::take(&mut program.shadowed);
     for item in &mut program.items {
-        apply_item(item, &passes);
+        apply_item(item, &passes, &lowered);
     }
     literal_suffixes::drop_suffixes(&mut program.items);
     let place_parameters = macro_templates::finish_holes(program);
@@ -113,19 +114,19 @@ pub(in crate::backend) fn apply_local(
     }
     let passes = [RuleRegistry::build(rules::unsafe_registry())];
     for item in &mut program.items {
-        apply_item(item, &passes);
+        apply_item(item, &passes, &BTreeMap::new());
     }
     macro_templates::finish_place_arguments(program, &place_parameters);
     unsafe_placement::place(program);
 }
 
-fn apply_item(item: &mut Item, passes: &[RuleRegistry]) {
+fn apply_item(item: &mut Item, passes: &[RuleRegistry], lowered: &BTreeMap<Ident, Ident>) {
     match item {
-        Item::Fn(func) => run_function(&mut func.body, &mut func.params, passes),
-        Item::MacroRules { body, .. } => run_function(body, &mut Vec::new(), passes),
+        Item::Fn(func) => run_function(&mut func.body, &mut func.params, passes, lowered),
+        Item::MacroRules { body, .. } => run_function(body, &mut Vec::new(), passes, lowered),
         Item::InlineMod { items, .. } => {
             for item in items {
-                apply_item(item, passes);
+                apply_item(item, passes, lowered);
             }
         }
         Item::Impl(impl_block) => {
@@ -135,7 +136,7 @@ fn apply_item(item: &mut Item, passes: &[RuleRegistry]) {
                         continue;
                     };
                     let mut body = std::mem::take(&mut block.stmts);
-                    run_function(&mut body, &mut method.params, passes);
+                    run_function(&mut body, &mut method.params, passes, lowered);
                     block.stmts = body;
                 }
             }
@@ -144,9 +145,15 @@ fn apply_item(item: &mut Item, passes: &[RuleRegistry]) {
     }
 }
 
-fn run_function(body: &mut Vec<Stmt>, params: &mut Vec<FnParam>, passes: &[RuleRegistry]) {
+fn run_function(
+    body: &mut Vec<Stmt>,
+    params: &mut Vec<FnParam>,
+    passes: &[RuleRegistry],
+    lowered: &BTreeMap<Ident, Ident>,
+) {
     let mut taken = std::mem::take(body);
-    let shadowed = shadow::uniquify(&mut taken, params);
+    let mut shadowed = shadow::uniquify(&mut taken, params);
+    shadowed.extend(shadow::lowered(&mut taken, params, lowered));
     let mut function = arena::build(taken, params);
     function.set_shadowed(shadowed.clone());
     let root = function.root;

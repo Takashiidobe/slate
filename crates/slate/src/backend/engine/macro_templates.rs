@@ -528,6 +528,11 @@ fn expand_value_call(expr: &mut Expr, templates: &BTreeMap<String, Item>) {
 
 fn template_local_base(name: &str) -> (String, bool) {
     let trimmed = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    if trimmed.len() < name.len()
+        && let Some(original) = trimmed.strip_suffix("__slate_shadow_")
+    {
+        return template_local_base(original);
+    }
     if trimmed.len() == name.len() {
         return (name.to_string(), false);
     }

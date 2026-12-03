@@ -167,133 +167,92 @@ pub(super) fn binding_name(id: BindingId, bindings: &HashMap<BindingId, String>)
         .unwrap_or_else(|| format!("__v{}", id.0))
 }
 
-pub(super) fn collect_statement_names(
-    statements: &[slate_parser::ast::Span<ir::Statement>],
-    bindings: &mut HashMap<BindingId, String>,
-    reserved: &HashSet<String>,
-    next: &mut u32,
-) {
-    for statement in statements {
-        match &statement.value {
-            ir::Statement::Let(variable) => {
-                bindings.insert(
-                    variable.id,
-                    local_binding_name(&variable.name, next, reserved),
-                );
-            }
-            ir::Statement::Block(body)
-            | ir::Statement::LabeledBlock { body, .. }
-            | ir::Statement::MacroExpansion { body, .. }
-            | ir::Statement::While { body, .. }
-            | ir::Statement::DoWhile { body, .. }
-            | ir::Statement::Switch { body, .. }
-            | ir::Statement::Label { body, .. }
-            | ir::Statement::Case { body, .. }
-            | ir::Statement::Default { body, .. } => {
-                collect_statement_names(body, bindings, reserved, next)
-            }
-            ir::Statement::NestedFunction(nested) => {
-                if let ir::Parameters::Prototype { fixed, .. } = &nested.function.parameters {
-                    for parameter in fixed {
-                        if let Some(name) = parameter.value.name.as_deref() {
-                            bindings.insert(
-                                parameter.value.id,
-                                local_binding_name(name, next, reserved),
-                            );
+pub(super) struct LocalNames<'a> {
+    pub bindings: &'a mut HashMap<BindingId, String>,
+    pub reserved: &'a HashSet<String>,
+    pub next: &'a mut u32,
+    pub order: Vec<BindingId>,
+}
+
+impl LocalNames<'_> {
+    fn name(&mut self, id: BindingId, name: &str) {
+        let name = local_binding_name(name, self.next, self.reserved);
+        self.bindings.insert(id, name);
+        self.order.push(id);
+    }
+
+    pub(super) fn collect(&mut self, statements: &[slate_parser::ast::Span<ir::Statement>]) {
+        for statement in statements {
+            match &statement.value {
+                ir::Statement::Let(variable) => self.name(variable.id, &variable.name),
+                ir::Statement::Block(body)
+                | ir::Statement::LabeledBlock { body, .. }
+                | ir::Statement::MacroExpansion { body, .. }
+                | ir::Statement::While { body, .. }
+                | ir::Statement::DoWhile { body, .. }
+                | ir::Statement::Switch { body, .. }
+                | ir::Statement::Label { body, .. }
+                | ir::Statement::Case { body, .. }
+                | ir::Statement::Default { body, .. } => self.collect(body),
+                ir::Statement::NestedFunction(nested) => {
+                    if let ir::Parameters::Prototype { fixed, .. } = &nested.function.parameters {
+                        for parameter in fixed {
+                            if let Some(name) = parameter.value.name.as_deref() {
+                                self.name(parameter.value.id, name);
+                            }
                         }
                     }
+                    if let Some(body) = &nested.function.body {
+                        self.collect(body);
+                    }
                 }
-                if let Some(body) = &nested.function.body {
-                    collect_statement_names(body, bindings, reserved, next);
+                ir::Statement::OmpParallel(region) => {
+                    for private in &region.private {
+                        self.name(private.copy.id, &private.copy.name);
+                    }
+                    self.collect(&region.body);
                 }
-            }
-            ir::Statement::OmpParallel(region) => {
-                for private in &region.private {
-                    bindings.insert(
-                        private.copy.id,
-                        local_binding_name(&private.copy.name, next, reserved),
-                    );
+                ir::Statement::For { init, body, .. } => {
+                    self.collect(init);
+                    self.collect(body);
                 }
-                collect_statement_names(&region.body, bindings, reserved, next);
-            }
-            ir::Statement::For { init, body, .. } => {
-                collect_statement_names(init, bindings, reserved, next);
-                collect_statement_names(body, bindings, reserved, next);
-            }
-            ir::Statement::If {
-                then_body,
-                else_body,
-                ..
-            } => {
-                collect_statement_names(then_body, bindings, reserved, next);
-                if let Some(else_body) = else_body {
-                    collect_statement_names(else_body, bindings, reserved, next);
+                ir::Statement::If {
+                    then_body,
+                    else_body,
+                    ..
+                } => {
+                    self.collect(then_body);
+                    if let Some(else_body) = else_body {
+                        self.collect(else_body);
+                    }
                 }
+                _ => {}
             }
-            _ => {}
-        }
-    }
-}
-
-fn nested_bodies(statement: &ir::Statement) -> Vec<&[slate_parser::ast::Span<ir::Statement>]> {
-    match statement {
-        ir::Statement::Block(body)
-        | ir::Statement::LabeledBlock { body, .. }
-        | ir::Statement::MacroExpansion { body, .. }
-        | ir::Statement::While { body, .. }
-        | ir::Statement::DoWhile { body, .. }
-        | ir::Statement::Switch { body, .. }
-        | ir::Statement::Label { body, .. }
-        | ir::Statement::Case { body, .. }
-        | ir::Statement::Default { body, .. } => vec![body],
-        ir::Statement::NestedFunction(nested) => {
-            nested.function.body.as_deref().into_iter().collect()
-        }
-        ir::Statement::OmpParallel(region) => vec![&region.body],
-        ir::Statement::For { init, body, .. } => vec![init, body],
-        ir::Statement::If {
-            then_body,
-            else_body,
-            ..
-        } => std::iter::once(&then_body[..])
-            .chain(else_body.as_deref())
-            .collect(),
-        _ => Vec::new(),
-    }
-}
-
-pub(super) fn count_local_names(
-    statements: &[slate_parser::ast::Span<ir::Statement>],
-    bindings: &HashMap<BindingId, String>,
-    counts: &mut HashMap<String, usize>,
-) {
-    for statement in statements {
-        if let ir::Statement::Let(variable) = &statement.value
-            && let Some(name) = bindings.get(&variable.id)
-        {
-            *counts.entry(name.clone()).or_default() += 1;
-        }
-        for body in nested_bodies(&statement.value) {
-            count_local_names(body, bindings, counts);
-        }
-    }
-}
-
-#[derive(Default)]
-struct ScopeUses {
-    mentioned: HashSet<BindingId>,
-    declared: HashSet<BindingId>,
-}
-
-impl ir::ReadVisitor for ScopeUses {
-    fn statement(&mut self, statement: &ir::Statement) {
-        if let ir::Statement::Let(variable) = statement {
-            self.declared.insert(variable.id);
         }
     }
 
-    fn binding(&mut self, binding: BindingId) {
-        self.mentioned.insert(binding);
+    pub(super) fn uniquify(
+        self,
+        mut taken: HashSet<String>,
+        shadowed: &mut BTreeMap<rust::Ident, rust::Ident>,
+    ) {
+        for id in self.order {
+            let original = self.bindings[&id].clone();
+            if taken.insert(original.clone()) {
+                continue;
+            }
+            let base = original.trim_start_matches("r#");
+            let fresh = (1..)
+                .map(|n| format!("{base}__slate_shadow_{n}"))
+                .find(|candidate| !taken.contains(candidate))
+                .expect("unbounded range");
+            taken.insert(fresh.clone());
+            shadowed.insert(
+                rust::Ident::new(fresh.as_str()),
+                rust::Ident::new(original.as_str()),
+            );
+            self.bindings.insert(id, fresh);
+        }
     }
 }
 
@@ -316,46 +275,6 @@ pub(super) fn for_each_named_scope(
 
     each(body, None);
     ir::walk_statements_ref(body, &mut StatementExpressions(each));
-}
-
-pub(super) fn unshadow_hoisted_locals(
-    statements: &[slate_parser::ast::Span<ir::Statement>],
-    tail: Option<&ir::Value>,
-    bindings: &mut HashMap<BindingId, String>,
-    repeated: &HashSet<String>,
-    next: &mut u32,
-) {
-    for (index, statement) in statements.iter().enumerate() {
-        if let ir::Statement::Let(variable) = &statement.value
-            && bindings
-                .get(&variable.id)
-                .is_some_and(|name| repeated.contains(name))
-        {
-            let mut later = ScopeUses::default();
-            ir::walk_statements_ref(&statements[index + 1..], &mut later);
-            if let Some(tail) = tail {
-                ir::walk_value_ref(tail, &mut later);
-            }
-            let shadowed: HashSet<&str> = later
-                .mentioned
-                .iter()
-                .filter(|id| **id != variable.id && !later.declared.contains(*id))
-                .filter_map(|id| bindings.get(id).map(String::as_str))
-                .collect();
-            let name = &bindings[&variable.id];
-            if shadowed.contains(name.as_str()) {
-                let base = name.trim_start_matches("r#").to_owned();
-                let renamed = (0..)
-                    .map(|_| format!("{base}__{}", next_local(next)))
-                    .find(|candidate| !shadowed.contains(candidate.as_str()))
-                    .expect("unbounded range");
-                bindings.insert(variable.id, renamed);
-            }
-        }
-        for body in nested_bodies(&statement.value) {
-            unshadow_hoisted_locals(body, None, bindings, repeated, next);
-        }
-    }
 }
 
 fn file_ident(files: &Files, loc: slate_parser::ast::Loc) -> String {

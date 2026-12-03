@@ -74,12 +74,8 @@ int main(void) {
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut r#in: [i32; 64] = [0i32; 64];
 // CHECK-NEXT:     let mut out: [i32; 64] = [0i32; 64];
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while i < 64 {
-// CHECK-NEXT:             r#in[i as usize] = i;
-// CHECK-NEXT:             i += 1;
-// CHECK-NEXT:         }
+// CHECK-NEXT:     for i in 0i32..64i32 {
+// CHECK-NEXT:         r#in[i as usize] = i;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut total: i64 = 0;
 // CHECK-NEXT:     {
@@ -110,10 +106,8 @@ int main(void) {
 // CHECK-NEXT:             i += unsafe { core::arch::aarch64::svcntw() as i32 };
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut i: i32 = 0;
-// CHECK-NEXT:     while i < 64 {
+// CHECK-NEXT:     for i in 0i32..64i32 {
 // CHECK-NEXT:         total += out[i as usize] as i64;
-// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut acc: core::arch::aarch64::svint32_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::svdup_n_s32(0i32)

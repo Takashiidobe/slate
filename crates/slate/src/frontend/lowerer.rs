@@ -111,6 +111,7 @@ struct Tables<'m> {
     intrinsics: HashMap<BindingId, &'static intrinsics_table::IntrinsicSignature>,
     sve_intrinsics: HashMap<BindingId, &'static sve::SveIntrinsic>,
     bindings: HashMap<BindingId, String>,
+    shadowed: BTreeMap<rust::Ident, rust::Ident>,
     strings: HashMap<BindingId, Vec<u8>>,
     statics: HashSet<BindingId>,
     constexprs: HashMap<BindingId, &'m ir::Value>,
@@ -237,7 +238,6 @@ struct FunctionLowerer<'a, 'm> {
     aligned_locals: HashSet<BindingId>,
     register_locals: HashSet<BindingId>,
     direct_continues: HashSet<BindingId>,
-    non_index_names: HashSet<String>,
     element_reads: HashMap<slate_parser::ast::NodeId, String>,
     macro_sites: Vec<macro_sites::MacroSite>,
     negated_macro_conditions: HashSet<slate_parser::ast::NodeId>,
@@ -963,41 +963,30 @@ impl<'m> ModuleLowerer<'m> {
             .map(|global| bindings[&global.variable.id].clone())
             .collect();
         let global_binding_names: HashSet<String> = bindings.values().cloned().collect();
+        let mut shadowed = BTreeMap::new();
         for function in &module.functions {
             let mut next = 0;
-            let mut counts: HashMap<String, usize> = HashMap::new();
+            let mut taken = global_binding_names.clone();
             if let ir::Parameters::Prototype { fixed, .. } = &function.value.parameters {
                 for (index, parameter) in fixed.iter().enumerate() {
                     if function.value.body.is_none() {
                         bindings.insert(parameter.value.id, format!("arg{index}"));
                     } else if let Some(name) = parameter.value.name.as_deref() {
                         let name = local_binding_name(name, &mut next, &static_names);
-                        *counts.entry(name.clone()).or_default() += 1;
+                        taken.insert(name.clone());
                         bindings.insert(parameter.value.id, name);
                     }
                 }
             }
             if let Some(body) = &function.value.body {
-                for_each_named_scope(body, |statements, _| {
-                    collect_statement_names(statements, &mut bindings, &static_names, &mut next);
-                    count_local_names(statements, &bindings, &mut counts);
-                });
-                let repeated: HashSet<String> = counts
-                    .into_iter()
-                    .filter(|(name, count)| *count > 1 || global_binding_names.contains(name))
-                    .map(|(name, _)| name)
-                    .collect();
-                if !repeated.is_empty() {
-                    for_each_named_scope(body, |statements, tail| {
-                        unshadow_hoisted_locals(
-                            statements,
-                            tail,
-                            &mut bindings,
-                            &repeated,
-                            &mut next,
-                        );
-                    });
-                }
+                let mut locals = LocalNames {
+                    bindings: &mut bindings,
+                    reserved: &static_names,
+                    next: &mut next,
+                    order: Vec::new(),
+                };
+                for_each_named_scope(body, |statements, _| locals.collect(statements));
+                locals.uniquify(taken, &mut shadowed);
             }
         }
         let borrowed_parameters = module
@@ -1069,6 +1058,7 @@ impl<'m> ModuleLowerer<'m> {
                 })
                 .collect(),
             bindings,
+            shadowed,
             strings,
             statics: statics.iter().map(|global| global.variable.id).collect(),
             constexprs: statics
@@ -2117,6 +2107,7 @@ impl<'m> ModuleLowerer<'m> {
                 reg_struct_return: self.module.machine.reg_struct_return,
                 regparm: self.module.machine.regparm,
                 linux: self.module.target.os == slate_parser::target_info::TargetOs::Linux,
+                shadowed: tables.shadowed.clone(),
             },
             barriers,
             address_taken: dependencies.taken_functions,

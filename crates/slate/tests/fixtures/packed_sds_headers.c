@@ -429,59 +429,51 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let types: [i32; 3] = [1, 2, 4];
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while i < 3 {
-// CHECK-NEXT:             let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
-// CHECK-NEXT:             sdsinclen(s, 2u64);
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%d %zu %zu %s\n".as_ptr(),
-// CHECK-NEXT:                     types[i as usize],
-// CHECK-NEXT:                     sdslen(s),
-// CHECK-NEXT:                     sdsavail(s),
-// CHECK-NEXT:                     s,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 free(
-// CHECK-NEXT:                     (s
-// CHECK-NEXT:                         .sub(
-// CHECK-NEXT:                             (if types[i as usize] == 1 {
-// CHECK-NEXT:                                 3u64
-// CHECK-NEXT:                             } else if types[i as usize] == 2 {
-// CHECK-NEXT:                                 5u64
-// CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 17u64
-// CHECK-NEXT:                             }) as usize,
-// CHECK-NEXT:                         ) as *mut ()) as *mut core::ffi::c_void,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             i += 1;
-// CHECK-NEXT:         }
+// CHECK-NEXT:     for i in 0i32..3i32 {
+// CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
+// CHECK-NEXT:         sdsinclen(s, 2u64);
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%d %zu %zu %s\n".as_ptr(),
+// CHECK-NEXT:                 types[i as usize],
+// CHECK-NEXT:                 sdslen(s),
+// CHECK-NEXT:                 sdsavail(s),
+// CHECK-NEXT:                 s,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             free(
+// CHECK-NEXT:                 (s
+// CHECK-NEXT:                     .sub(
+// CHECK-NEXT:                         (if types[i as usize] == 1 {
+// CHECK-NEXT:                             3u64
+// CHECK-NEXT:                         } else if types[i as usize] == 2 {
+// CHECK-NEXT:                             5u64
+// CHECK-NEXT:                         } else {
+// CHECK-NEXT:                             17u64
+// CHECK-NEXT:                         }) as usize,
+// CHECK-NEXT:                     ) as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[u8; 64]> = __SlateAlign16([0u8; 64]);
 // CHECK-NEXT:     buffer.0[0usize..64usize].fill((0i32 as i32) as u8);
 // CHECK-NEXT:     let mut used: u64 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 1;
-// CHECK-NEXT:         while i <= 3 {
-// CHECK-NEXT:             let header: *mut payloadHeader = unsafe {
-// CHECK-NEXT:                 buffer.0.as_mut_ptr().add(used as usize) as *mut payloadHeader
-// CHECK-NEXT:             };
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*header).payload_len = (i * 100) as u64;
-// CHECK-NEXT:                 (*header).payload_type = i as u8;
-// CHECK-NEXT:                 (*header).payload_len = (*header).payload_len.wrapping_add(7);
-// CHECK-NEXT:             }
-// CHECK-NEXT:             used = used
-// CHECK-NEXT:                 .wrapping_add(
-// CHECK-NEXT:                     (core::mem::size_of::<payloadHeader>() as u64).wrapping_add(i as u64),
-// CHECK-NEXT:                 );
-// CHECK-NEXT:             i += 1;
+// CHECK-NEXT:     for i in 1i32..(3i32 + 1) {
+// CHECK-NEXT:         let header: *mut payloadHeader = unsafe {
+// CHECK-NEXT:             buffer.0.as_mut_ptr().add(used as usize) as *mut payloadHeader
+// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             (*header).payload_len = (i * 100) as u64;
+// CHECK-NEXT:             (*header).payload_type = i as u8;
+// CHECK-NEXT:             (*header).payload_len = (*header).payload_len.wrapping_add(7);
 // CHECK-NEXT:         }
+// CHECK-NEXT:         used = used
+// CHECK-NEXT:             .wrapping_add(
+// CHECK-NEXT:                 (core::mem::size_of::<payloadHeader>() as u64).wrapping_add(i as u64),
+// CHECK-NEXT:             );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut offset: u64 = 0;
@@ -526,12 +518,10 @@ int main(void) {
 // CHECK-NEXT:     holder.tag = b'h' as i8;
 // CHECK-NEXT:     holder.header.payload_len = 300;
 // CHECK-NEXT:     holder.header.payload_type = (holder.header.payload_len / 7) as u8;
-// CHECK-NEXT:     let mut i: i32 = 0;
-// CHECK-NEXT:     while i < 3 {
+// CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         holder.events[i as usize].events = (i + 1) as u32;
 // CHECK-NEXT:         holder.events[i as usize].data.u64 = 0x1122334455667788u64
 // CHECK-NEXT:             .wrapping_add(i as u64);
-// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     holder.events[1].data.fd = -5;
 // CHECK-NEXT:     holder.tail = 42;

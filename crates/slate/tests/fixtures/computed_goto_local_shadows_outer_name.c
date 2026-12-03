@@ -61,11 +61,11 @@ int main(void) {
 // CHECK-NEXT:                     lo = 0;
 // CHECK-NEXT:                     hi = 8;
 // CHECK-NEXT:                     while lo < hi {
-// CHECK-NEXT:                         let idx__1: u32 = lo.wrapping_add(hi) / 2;
-// CHECK-NEXT:                         if idx__1 < (n as u32) {
-// CHECK-NEXT:                             lo = idx__1.wrapping_add(1);
+// CHECK-NEXT:                         let idx: u32 = lo.wrapping_add(hi) / 2;
+// CHECK-NEXT:                         if idx < (n as u32) {
+// CHECK-NEXT:                             lo = idx.wrapping_add(1);
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             hi = idx__1;
+// CHECK-NEXT:                             hi = idx;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     acc = acc.wrapping_add(lo.wrapping_mul(100));

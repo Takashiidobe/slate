@@ -28,16 +28,16 @@ int main(void) {
 // CHECK-NEXT: fn run(a: i32) -> i32 {
 // CHECK-NEXT:     let r: u32 = 7;
 // CHECK-NEXT:     let mut out: i32 = 0;
-// CHECK-NEXT:     let mut r__0: *mut i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[R_0:r_[0-9]+]]: *mut i32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     if a <= 3 {
 // CHECK-NEXT:         out = (out as u32).wrapping_add(r) as i32;
-// CHECK-NEXT:         r__0 = core::ptr::addr_of_mut!(out);
+// CHECK-NEXT:         [[R_0]] = core::ptr::addr_of_mut!(out);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *r__0 += 10;
+// CHECK-NEXT:             *[[R_0]] += 10;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if a <= 3 {
-// CHECK-NEXT:         out += unsafe { *r__0 };
+// CHECK-NEXT:         out += unsafe { *[[R_0]] };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     out + (r as i32)
 // CHECK-NEXT: }

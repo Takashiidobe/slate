@@ -46,7 +46,6 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             aligned_locals: HashSet::new(),
             register_locals: HashSet::new(),
             direct_continues: HashSet::new(),
-            non_index_names: HashSet::new(),
             element_reads: HashMap::new(),
             macro_sites: Vec::new(),
             negated_macro_conditions: HashSet::new(),
@@ -431,7 +430,6 @@ impl FunctionLowerer<'_, '_> {
             .as_ref()
             .map(|ty| self.lower_type(ty))
             .transpose()?;
-        self.non_index_names = self.non_index_names(&params, body);
         let mut statements = Vec::new();
         if !loads.is_empty() {
             statements.push(Stmt::Let {
