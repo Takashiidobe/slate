@@ -54,13 +54,12 @@ int main(void) {
 // CHECK-NEXT:     while sum(values.as_slice()) > n * 4 {
 // CHECK-NEXT:         n += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut w: i32 = 0;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if n > 1 {
 // CHECK-NEXT:         sum(values.as_slice())
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -sum(values.as_slice())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     w = [[V_0]];
+// CHECK-NEXT:     let w: i32 = [[V_0]];
 // CHECK-NEXT:     println!("{} {} {} {} {} {} {}", z, p.a, p.b, arr[0], arr[1], n, w);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

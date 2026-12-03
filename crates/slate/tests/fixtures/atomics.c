@@ -46,28 +46,23 @@ int main(void) {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
 // CHECK-NEXT:             .fetch_add(5i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // returns 100, a = 105
-// CHECK-NEXT:     let mut fs: i32 = 0;
-// CHECK-NEXT:     fs = unsafe {
+// CHECK-NEXT:     let fs: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
 // CHECK-NEXT:             .fetch_sub(10i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // returns 105, a = 95
-// CHECK-NEXT:     let mut fand: i32 = 0;
-// CHECK-NEXT:     fand = unsafe {
+// CHECK-NEXT:     let fand: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
 // CHECK-NEXT:             .fetch_and(0x3ci32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // 95 & 60 = 28
-// CHECK-NEXT:     let mut forr: i32 = 0;
-// CHECK-NEXT:     forr = unsafe {
+// CHECK-NEXT:     let forr: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
 // CHECK-NEXT:             .fetch_or(0x1i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // 28 | 1 = 29
-// CHECK-NEXT:     let mut fxor: i32 = 0;
-// CHECK-NEXT:     fxor = unsafe {
+// CHECK-NEXT:     let fxor: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
 // CHECK-NEXT:             .fetch_xor(0xfi32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // 29 ^ 15 = 18
-// CHECK-NEXT:     let mut xchg_old: i32 = 0;
-// CHECK-NEXT:     xchg_old = unsafe {
+// CHECK-NEXT:     let xchg_old: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
 // CHECK-NEXT:             .swap(7i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // returns 18, a = 7

@@ -75,7 +75,6 @@ int main(void) {
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     let r1: i32 = (n > 5 && bump(&mut n, 1i32) != 0) as i32;
 // CHECK-NEXT:     let r2: i32 = (n < 5 || bump(&mut n, 1i32) != 0) as i32;
-// CHECK-NEXT:     let mut r3: i32 = 0;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = if bump(&mut n, 0i32) != 0 {
 // CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = bump(&mut n, 7i32);
 // CHECK-NEXT:         b = [[V_1]];
@@ -83,8 +82,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         false
 // CHECK-NEXT:     };
-// CHECK-NEXT:     r3 = [[V_0]] as i32;
-// CHECK-NEXT:     let mut r4: i32 = 0;
+// CHECK-NEXT:     let r3: i32 = [[V_0]] as i32;
 // CHECK-NEXT:     let [[V_2:__v[0-9]+]]: bool = if bump(&mut n, 0i32) != 0 {
 // CHECK-NEXT:         true
 // CHECK-NEXT:     } else {
@@ -92,8 +90,7 @@ int main(void) {
 // CHECK-NEXT:         b = [[V_3]];
 // CHECK-NEXT:         [[V_3]] != 0
 // CHECK-NEXT:     };
-// CHECK-NEXT:     r4 = [[V_2]] as i32;
-// CHECK-NEXT:     let mut r5: i32 = 0;
+// CHECK-NEXT:     let r4: i32 = [[V_2]] as i32;
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = i;
 // CHECK-NEXT:     i = [[V_4]] + 1;
 // CHECK-NEXT:     let [[V_5:__v[0-9]+]]: bool = if [[V_4]] > 0 {
@@ -103,7 +100,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         false
 // CHECK-NEXT:     };
-// CHECK-NEXT:     r5 = [[V_5]] as i32;
+// CHECK-NEXT:     let r5: i32 = [[V_5]] as i32;
 // CHECK-NEXT:     println!("{} {} {} {} {} n={} b={} i={}", r1, r2, r3, r4, r5, n, b, i);
 // CHECK-NEXT:     if bump(&mut n, 1i32) != 0 && bump(&mut n, 2i32) != 0 {
 // CHECK-NEXT:         println!("both n={}", n);

@@ -26,6 +26,7 @@ mod path_calls;
 mod pointer;
 mod printf;
 mod program;
+mod sunk_declarations;
 pub mod transform;
 mod vla_elements;
 

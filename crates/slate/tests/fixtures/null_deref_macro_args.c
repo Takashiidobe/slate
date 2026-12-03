@@ -122,7 +122,6 @@ int main(void) {
 // CHECK-NEXT:     fill_null(&mut e);
 // CHECK-NEXT:     println!("{}", e.band);
 // CHECK-NEXT:     let mut prev: u8 = 0;
-// CHECK-NEXT:     let mut a: i32 = 0;
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
 // CHECK-NEXT:     let mut __pos: i32 = 2;
 // CHECK-NEXT:     let mut __prev: i32 = 0;
@@ -141,8 +140,7 @@ int main(void) {
 // CHECK-NEXT:         __pos += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_0]] = __found;
-// CHECK-NEXT:     a = [[V_0]];
-// CHECK-NEXT:     let mut b: i32 = 0;
+// CHECK-NEXT:     let a: i32 = [[V_0]];
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i32;
 // CHECK-NEXT:     let mut __pos: i32 = 3;
 // CHECK-NEXT:     let mut __prev: i32 = 0;
@@ -161,7 +159,7 @@ int main(void) {
 // CHECK-NEXT:         __pos += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_1]] = __found;
-// CHECK-NEXT:     b = [[V_1]];
+// CHECK-NEXT:     let b: i32 = [[V_1]];
 // CHECK-NEXT:     let mut slots: [i32; 3] = [0i32; 3];
 // CHECK-NEXT:     let sp: *mut i32 = slots.as_mut_ptr();
 // CHECK-NEXT:     STORE__2!(sp, 1i32, 6i32);

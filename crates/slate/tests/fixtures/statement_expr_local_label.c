@@ -27,7 +27,6 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut value: i32 = 0;
-// CHECK-NEXT:     let mut first: i32 = 0;
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
 // CHECK-NEXT:     let mut result: i32 = 0;
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = value + 1;
@@ -38,8 +37,7 @@ int main(void) {
 // CHECK-NEXT:         result = -5;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_0]] = result;
-// CHECK-NEXT:     first = [[V_0]];
-// CHECK-NEXT:     let mut second: i32 = 0;
+// CHECK-NEXT:     let first: i32 = [[V_0]];
 // CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: i32;
 // CHECK-NEXT:     let mut result: i32 = 0;
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = value + 1;
@@ -50,7 +48,7 @@ int main(void) {
 // CHECK-NEXT:         result = -5;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_2]] = result;
-// CHECK-NEXT:     second = [[V_2]];
+// CHECK-NEXT:     let second: i32 = [[V_2]];
 // CHECK-NEXT:     println!("{} {} {}", first, second, value);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

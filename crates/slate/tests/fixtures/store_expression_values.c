@@ -186,7 +186,6 @@ int main(void) {
 // CHECK-NEXT:         total += [[V_9]];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut flag: i32 = 0;
-// CHECK-NEXT:     let mut picked: i32 = 0;
 // CHECK-NEXT:     let [[V_10:__v[0-9]+]]: i32 = (a > 5) as i32;
 // CHECK-NEXT:     flag = [[V_10]];
 // CHECK-NEXT:     let [[V_11:__v[0-9]+]]: i32 = if [[V_10]] != 0 {
@@ -198,7 +197,7 @@ int main(void) {
 // CHECK-NEXT:         c = [[V_13]];
 // CHECK-NEXT:         [[V_13]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     picked = [[V_11]];
+// CHECK-NEXT:     let picked: i32 = [[V_11]];
 // CHECK-NEXT:     let narrow: u8 = 44;
 // CHECK-NEXT:     let widened: i32 = 44 + 1;
 // CHECK-NEXT:     println!("{} {} {} {} {} {}", a, b, c, d, e, unsafe { calls });

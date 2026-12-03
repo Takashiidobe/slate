@@ -68,7 +68,6 @@ int main(void) {
 // CHECK-NEXT:     let ctx: *mut __SlateRecord_void_param_byte_view_c_3 = handle
 // CHECK-NEXT:         as *mut __SlateRecord_void_param_byte_view_c_3;
 // CHECK-NEXT:     let mut k: u32 = 0;
-// CHECK-NEXT:     let mut tmp: u8 = 0;
 // CHECK-NEXT:     let s: *mut u8 = unsafe { (*ctx).s.as_mut_ptr() };
 // CHECK-NEXT:     let mut i: u8 = unsafe { (*ctx).i };
 // CHECK-NEXT:     let mut j: u8 = unsafe { (*ctx).j };
@@ -76,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:     while (k as i32) < len {
 // CHECK-NEXT:         i = ((i as i32) + 1 & 0xff) as u8;
 // CHECK-NEXT:         j = ((j as i32) + unsafe { *s.offset((i as i32) as isize) as i32 } & 0xff) as u8;
-// CHECK-NEXT:         tmp = unsafe { *s.offset((i as i32) as isize) };
+// CHECK-NEXT:         let tmp: u8 = unsafe { *s.offset((i as i32) as isize) };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *s.offset((i as i32) as isize) = *s.offset((j as i32) as isize);
 // CHECK-NEXT:             *s.offset((j as i32) as isize) = tmp;

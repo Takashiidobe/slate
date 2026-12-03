@@ -76,12 +76,11 @@ int main(void) {
 // CHECK-NEXT:         g = [[V_4]] + 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let post: i32 = [[V_3]] + [[V_4]];
-// CHECK-NEXT:     let mut arr: [i32; 2] = [0i32; 2];
 // CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = observe(5i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 9;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     arr = [[[V_5]], 9];
+// CHECK-NEXT:     let arr: [i32; 2] = [[[V_5]], 9];
 // CHECK-NEXT:     println!("{} {} {} {} {} {}", sum, cmp, args, post, arr[0], arr[1]);
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < unsafe { log_index } {

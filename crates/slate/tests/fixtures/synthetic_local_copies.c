@@ -178,7 +178,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn shadowed() -> i32 {
 // CHECK-NEXT:     let p: *mut i32 = unsafe { core::ptr::addr_of_mut!(cells.0) as *mut i32 };
-// CHECK-NEXT:     let mut r: i32 = 0;
 // CHECK-NEXT:     let mut [[V_0]]: i32;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut other: i32 = 7;
@@ -189,7 +188,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *p = [[V_1]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     r = [[V_1]];
+// CHECK-NEXT:     let r: i32 = [[V_1]];
 // CHECK-NEXT:     r * 10 + unsafe { *p }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

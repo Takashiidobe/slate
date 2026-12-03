@@ -92,12 +92,11 @@ int main(void) {
 // CHECK-NEXT:         g = 4;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let nested: i32 = pair([[V_4]] + 4, [[V_3]]);
-// CHECK-NEXT:     let mut arr: [i32; 2] = [0i32; 2];
 // CHECK-NEXT:     let [[V_5:__v[0-9]+]]: i32 = observe(9i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g = 5;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     arr = [[[V_5]], 5];
+// CHECK-NEXT:     let arr: [i32; 2] = [[[V_5]], 5];
 // CHECK-NEXT:     println!("{} {} {} {} {} {} {}", sum, args, both, indirect, nested, arr[0], arr[1]);
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < unsafe { log_index } {

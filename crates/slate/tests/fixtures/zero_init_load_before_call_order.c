@@ -84,14 +84,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn set_flags(dev: &mut dev, flags: u32) -> i32 {
-// CHECK-NEXT:     let mut changes: u32 = 0;
 // CHECK-NEXT:     let old_flags: u32 = (*dev).flags;
 // CHECK-NEXT:     let old_gflags: u32 = (*dev).gflags as u32;
 // CHECK-NEXT:     let ret: i32 = change_flags(dev, flags);
 // CHECK-NEXT:     if ret < 0 {
 // CHECK-NEXT:         return ret;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     changes = old_flags ^ (*dev).flags | old_gflags ^ (((*dev).gflags as i32) as u32);
+// CHECK-NEXT:     let changes: u32 = old_flags ^ (*dev).flags
+// CHECK-NEXT:         | old_gflags ^ (((*dev).gflags as i32) as u32);
 // CHECK-NEXT:     notify_flags(dev, old_flags, changes);
 // CHECK-NEXT:     ret
 // CHECK-NEXT: }

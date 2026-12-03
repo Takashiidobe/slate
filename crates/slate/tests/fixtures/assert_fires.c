@@ -97,7 +97,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     if n != 4 {
 // CHECK-NEXT:         return n + 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     panic!("unknown kind")
+// CHECK-NEXT:     panic!("unknown kind");
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn load(p: Option<&i32>) -> i32 {

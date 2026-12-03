@@ -249,7 +249,6 @@ int main(void) {
 // CHECK-NEXT:     let one: f64 = 1.0f64;
 // CHECK-NEXT:     let zero: f64 = 0.0f64;
 // CHECK-NEXT:     let inf: f64 = f64::INFINITY;
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let mut z: num_complex::Complex<f64> = unsafe { core::mem::zeroed() };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_0:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(big))
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     })
@@ -257,7 +256,9 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         };
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     z = (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) }) + [[V_0]];
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let z: num_complex::Complex<f64> = (unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(big))
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_0]];
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     show(c"big".as_ptr(), z.c_div_improved(z));
 // I686-UNKNOWN-LINUX-GNU-NEXT:     let z: num_complex::Complex<f64> = {
 // I686-UNKNOWN-LINUX-GNU-NEXT:         let [[T_0:__t[0-9]+]] = __slate_f80_from_f64(
@@ -290,7 +291,6 @@ int main(void) {
 // I686-UNKNOWN-LINUX-GNU-NEXT:             }
 // I686-UNKNOWN-LINUX-GNU-NEXT:         },
 // I686-UNKNOWN-LINUX-GNU-NEXT:     );
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mut z: num_complex::Complex<f64> = unsafe { core::mem::zeroed() };
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let [[V_0:__v[0-9]+]]: num_complex::Complex<f64> = (unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(big))
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     })
@@ -298,7 +298,9 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             re: 0.0f64,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             im: 1.0f64,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     z = (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(big)) }) + [[V_0]];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let z: num_complex::Complex<f64> = (unsafe {
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::ptr::read_volatile(core::ptr::addr_of!(big))
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     }) + [[V_0]];
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     show(c"big".as_ptr(), z.c_div_improved(z));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"small".as_ptr(),

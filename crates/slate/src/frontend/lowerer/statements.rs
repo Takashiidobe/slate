@@ -402,6 +402,20 @@ impl FunctionLowerer<'_, '_> {
                     }
                 }
                 let name = self.binding_name(variable.id);
+                if variable.initializer.is_none()
+                    && self.after_declaration.is_none()
+                    && alignment.is_none()
+                    && !self.dispatch_bindings.contains(&variable.id)
+                    && !self.unborrowed.contains(&variable.id)
+                    && self
+                        .tables
+                        .facts
+                        .binding(variable.id)
+                        .is_some_and(|facts| facts.sunk)
+                {
+                    self.sunk_lets.insert(variable.id, (name, ty));
+                    return Ok(Stmt::Block(rust::Block::default()));
+                }
                 let mutable =
                     self.after_declaration.is_some() || self.binding_requires_mut(variable.id);
                 let init = match (&variable.initializer, init) {
@@ -1025,10 +1039,52 @@ impl FunctionLowerer<'_, '_> {
                 .map_err(|error| error.used_at(Site::of(statement)))?;
             return Ok(Vec::new());
         }
+        let sunk = match &statement.value {
+            ir::Statement::Write {
+                place:
+                    ir::Place {
+                        kind: PlaceKind::Binding(id),
+                        ..
+                    },
+                ..
+            } => self.sunk_lets.remove(id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only the single write of a sunk local declares it"
+            )]
+            _ => None,
+        };
         let outer = std::mem::take(&mut self.pending);
         let lowered = self.lower_statement_node(statement);
-        let before = std::mem::replace(&mut self.pending, outer);
-        let lowered = lowered.map_err(|error| error.used_at(Site::of(statement)))?;
+        let mut before = std::mem::replace(&mut self.pending, outer);
+        let mut lowered = lowered.map_err(|error| error.used_at(Site::of(statement)))?;
+        if let Some((name, ty)) = sunk {
+            lowered = match lowered {
+                Stmt::Assign {
+                    target: Expr::Var { name: target, .. },
+                    value,
+                } if target.as_str() == name => Stmt::Let {
+                    origin: rust::LocalOrigin::Source,
+                    name,
+                    mutable: false,
+                    ty: Some(ty),
+                    init: Some(value),
+                },
+                lowered => {
+                    before.insert(
+                        0,
+                        Stmt::Let {
+                            origin: rust::LocalOrigin::SourceUninitialized,
+                            name,
+                            mutable: true,
+                            ty: Some(ty),
+                            init: None,
+                        },
+                    );
+                    lowered
+                }
+            };
+        }
         let diverges = matches!(
             &statement.value,
             ir::Statement::Expression(ir::Value {

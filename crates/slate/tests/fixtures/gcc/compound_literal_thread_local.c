@@ -130,13 +130,12 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(bump) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut joined: i32 = 0;
 // CHECK-NEXT:     let [[V_0]]: i32 = if created == 0 {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(worker_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     joined = [[V_0]];
+// CHECK-NEXT:     let joined: i32 = [[V_0]];
 // CHECK-NEXT:     let c: i32 = step(1i32);
 // CHECK-NEXT:     println!("{} {} {} {} {} {}", a, b, c, worker_result, created, joined);
 // CHECK-NEXT:     let [[V_1]]: i32 = unsafe { *pair_a().add(0) + *pair_b().add(1) };

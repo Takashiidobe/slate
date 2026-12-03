@@ -62,10 +62,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn value(p_format: &mut *const i8) -> i32 {
-// CHECK-NEXT:     let mut c: i8 = 0;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *const i8 = *p_format;
 // CHECK-NEXT:     *p_format = unsafe { [[V_0]].add(1) };
-// CHECK-NEXT:     c = unsafe { *[[V_0]] };
+// CHECK-NEXT:     let c: i8 = unsafe { *[[V_0]] };
 // CHECK-NEXT:     if (c as i32) == (b'(' as i32) {
 // CHECK-NEXT:         return {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]] = count(*p_format, b')' as i8);

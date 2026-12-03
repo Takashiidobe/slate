@@ -596,22 +596,20 @@ int main(void) {
 // CHECK-NEXT:     change();
 // CHECK-NEXT:     let comma: i32 = [[V_4]] + 1;
 // CHECK-NEXT:     reset();
-// CHECK-NEXT:     let mut list: [i32; 2] = [0i32; 2];
 // CHECK-NEXT:     let [[V_5]]: i32 = unsafe { g };
 // CHECK-NEXT:     let [[V_6]]: i32 = change();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         kept = [[V_6]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     list = [[[V_5]], [[V_6]]];
+// CHECK-NEXT:     let list: [i32; 2] = [[[V_5]], [[V_6]]];
 // CHECK-NEXT:     reset();
-// CHECK-NEXT:     let mut conditional: i32 = 0;
 // CHECK-NEXT:     let [[V_7]]: i32 = unsafe { g };
 // CHECK-NEXT:     let [[V_8:__v[0-9]+]]: i32 = if (unsafe { kept }) != 0 {
 // CHECK-NEXT:         change()
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };
-// CHECK-NEXT:     conditional = [[V_7]] + [[V_8]];
+// CHECK-NEXT:     let conditional: i32 = [[V_7]] + [[V_8]];
 // CHECK-NEXT:     reset();
 // CHECK-NEXT:     let nested: i32 = pair(unsafe { g }, pair(unsafe { g }, change()));
 // CHECK-NEXT:     println!(

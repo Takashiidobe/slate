@@ -307,11 +307,10 @@ int main(void) {
 // CHECK-NEXT:     let initializer_total: i32 = range_values.0[0] + range_values.0[1]
 // CHECK-NEXT:         + range_values.0[3] + range_values.0[5] + old_array[1] + old_record.first
 // CHECK-NEXT:         + old_record.second;
-// CHECK-NEXT:     let mut spelling_total: i32 = 0;
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i32;
 // CHECK-NEXT:     let value: i32 = 67;
 // CHECK-NEXT:     [[V_1]] = value;
-// CHECK-NEXT:     spelling_total = [[V_1]]
+// CHECK-NEXT:     let spelling_total: i32 = [[V_1]]
 // CHECK-NEXT:         + (((core::mem::align_of::<i64>() as u64)
 // CHECK-NEXT:             >= (core::mem::align_of::<i32>() as u64)) as i32) + (true as i32)
 // CHECK-NEXT:         + (((unsafe { *raw.add(0) as i32 }) == (b'g' as i32)) as i32)

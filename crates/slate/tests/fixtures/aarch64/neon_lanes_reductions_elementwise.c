@@ -1591,30 +1591,26 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: f32;
-// CHECK-NEXT:     let mut __ret: f32 = 0 as f32;
 // CHECK-NEXT:     let __s0: core::simd::Simd<f32, 4> = fa;
-// CHECK-NEXT:     __ret = __s0[2] as f32;
+// CHECK-NEXT:     let __ret: f32 = __s0[2] as f32;
 // CHECK-NEXT:     [[V_0]] = __ret;
 // CHECK-NEXT:     show_scalar_f32(c"lane_f32".as_ptr(), [[V_0]]);
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: f64;
-// CHECK-NEXT:     let mut __ret: f64 = 0 as f64;
 // CHECK-NEXT:     let __s0: core::simd::Simd<f64, 2> = da;
-// CHECK-NEXT:     __ret = __s0[0] as f64;
+// CHECK-NEXT:     let __ret: f64 = __s0[0] as f64;
 // CHECK-NEXT:     [[V_1]] = __ret;
 // CHECK-NEXT:     show_scalar_f64(c"lane_f64".as_ptr(), [[V_1]]);
 // CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: i8;
-// CHECK-NEXT:     let mut __ret: i8 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<i8, 16> = sa;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: i8 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i8, 16>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[0] as u8) as i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[V_2]] = __ret;
 // CHECK-NEXT:     let mut [[V_3:__v[0-9]+]]: i8;
-// CHECK-NEXT:     let mut __ret: i8 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<i8, 16> = sa;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: i8 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i8, 16>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[15] as u8) as i8
@@ -1622,9 +1618,8 @@ int main(void) {
 // CHECK-NEXT:     [[V_3]] = __ret;
 // CHECK-NEXT:     println!("lane_s8 {} {}", [[V_2]] as i32, [[V_3]] as i32);
 // CHECK-NEXT:     let mut [[V_4:__v[0-9]+]]: u16;
-// CHECK-NEXT:     let mut __ret: u16 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<u16, 8> = wa;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: u16 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[0] as u16) as u16
@@ -1634,9 +1629,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"lane_u16 %u\n".as_ptr(), [[V_4]] as i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let mut __ret: i32 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<i32, 4> = ia;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: i32 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i32, 4>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[0] as u32) as i32
@@ -1644,18 +1638,16 @@ int main(void) {
 // CHECK-NEXT:     [[V_5]] = __ret;
 // CHECK-NEXT:     println!("lane_s32 {}", [[V_5]]);
 // CHECK-NEXT:     let mut [[V_6:__v[0-9]+]]: u64;
-// CHECK-NEXT:     let mut __ret: u64 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<u64, 2> = qa;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: u64 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<u64, 2>, core::simd::Simd<i64, 2>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[0] as u64) as u64
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[V_6]] = __ret;
 // CHECK-NEXT:     let mut [[V_7:__v[0-9]+]]: i64;
-// CHECK-NEXT:     let mut __ret: i64 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<i64, 2> = unsafe { vreinterpretq_s64_u64(qa) };
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: i64 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i64, 2>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[0] as u64) as i64
@@ -1667,9 +1659,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut [[V_8:__v[0-9]+]]: u32;
-// CHECK-NEXT:     let mut __ret: u32 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<u32, 4> = ja;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: u32 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<u32, 4>, core::simd::Simd<i32, 4>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[3] as u32) as u32

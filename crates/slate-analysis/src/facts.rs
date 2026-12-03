@@ -10,6 +10,7 @@ use crate::implicit_return;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
+use crate::sunk_declarations;
 use crate::vla_elements;
 use foldhash::{HashMap, HashMapExt, HashSet};
 use slate_parser::ast::NodeId;
@@ -27,6 +28,7 @@ pub struct BindingFacts {
     pub unreachable_end: bool,
     pub unread_capture: bool,
     pub branch_init: Option<BindingMutability>,
+    pub sunk: bool,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -294,6 +296,14 @@ pub fn analyze(program: &Program<'_>) -> Facts {
                     .entry(ProgramBinding { unit, binding })
                     .or_default()
                     .mutability = Some(mutability);
+            }
+            let mut sunk = HashSet::default();
+            sunk_declarations::analyze(function, &uses, &mut sunk);
+            for binding in sunk {
+                bindings
+                    .entry(ProgramBinding { unit, binding })
+                    .or_default()
+                    .sunk = true;
             }
             let mut branch_inits = HashSet::default();
             branch_init::analyze(function, &mut branch_inits);

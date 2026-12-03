@@ -142,18 +142,16 @@ int main(void) {
 // CHECK-NEXT:         v = ((v as i32) + 1) as u8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let mut __ret: i32 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<i32, 4> = r;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: i32 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i32, 4>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[0] as u32) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[V_0]] = __ret;
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let mut __ret: i32 = 0;
 // CHECK-NEXT:     let __s0: core::simd::Simd<i32, 4> = r;
-// CHECK-NEXT:     __ret = unsafe {
+// CHECK-NEXT:     let __ret: i32 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i32, 4>>(
 // CHECK-NEXT:             __s0,
 // CHECK-NEXT:         )[3] as u32) as i32

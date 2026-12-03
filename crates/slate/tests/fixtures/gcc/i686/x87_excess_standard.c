@@ -356,7 +356,6 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut stored: f64 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(huge)) };
-// CHECK-NEXT:     let mut assigned: f64 = 0 as f64;
 // CHECK-NEXT:     let mut passed: f64 = 0 as f64;
 // CHECK-NEXT:     let mut compound: f64 = __slate_f80_to_f64(
 // CHECK-NEXT:         LongDouble([143, 255, 68, 94, 47, 156, 103, 142, 254, 67]),
@@ -655,7 +654,7 @@ int main(void) {
 // CHECK-NEXT:                 unsafe { core::ptr::read_volatile(core::ptr::addr_of!(ten)) },
 // CHECK-NEXT:             ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     assigned = [[V_11]];
+// CHECK-NEXT:     let assigned: f64 = [[V_11]];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

@@ -82,13 +82,12 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn send(d: &dev, byte: u8) -> i32 {
-// CHECK-NEXT:     let mut retval: i32 = 0;
 // CHECK-NEXT:     let mut guard: *mut port = class_pause_constructor((*d).port);
 // CHECK-NEXT:     let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(guard) as *mut _;
 // CHECK-NEXT:     let __slate_cleanup_0 = ::slate_support::Guard(
 // CHECK-NEXT:         &mut || class_pause_destructor(__slate_cleanup_ptr_0 as *mut _),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     retval = do_send(d, byte);
+// CHECK-NEXT:     let retval: i32 = do_send(d, byte);
 // CHECK-NEXT:     if false {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%02x - %x\n".as_ptr(), byte as i32, (*d).nak) };
