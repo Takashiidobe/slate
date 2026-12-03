@@ -205,6 +205,9 @@ impl FunctionLowerer<'_, '_> {
                     .map(|value| self.lower_value(value))
                     .transpose()?,
             },
+            ir::Statement::Let(variable) if self.range_index(variable.id) => {
+                Stmt::Block(rust::Block::default())
+            }
             ir::Statement::Let(variable) if self.switch_lets.contains(&variable.id) => {
                 match &variable.initializer {
                     Some(value) => {
@@ -787,6 +790,12 @@ impl FunctionLowerer<'_, '_> {
         Ok(lowered)
     }
 
+    fn range_index(&self, binding: BindingId) -> bool {
+        self.tables.facts.range_index(binding)
+            && !self.switch_lets.contains(&binding)
+            && !self.non_index_names.contains(&self.binding_name(binding))
+    }
+
     pub(super) fn non_index_names(
         &self,
         params: &[FnParam],
@@ -812,25 +821,28 @@ impl FunctionLowerer<'_, '_> {
         let Some((last, prefix)) = init.split_last() else {
             return Ok(None);
         };
-        let ir::Statement::Let(index) = &last.value else {
-            return Ok(None);
-        };
-        let name = self.binding_name(index.id);
-        if index.id != counted.index
-            || self.non_index_names.contains(&name)
-            || self
-                .tables
-                .over_alignment(&index.ty, index.alignment)
-                .is_some()
-        {
-            return Ok(None);
+        let name = self.binding_name(counted.index);
+        match &last.value {
+            ir::Statement::Let(index) => {
+                if index.id != counted.index
+                    || self.non_index_names.contains(&name)
+                    || self
+                        .tables
+                        .over_alignment(&index.ty, index.alignment)
+                        .is_some()
+                {
+                    return Ok(None);
+                }
+            }
+            ir::Statement::Write { .. } if self.range_index(counted.index) => {}
+            _ => return Ok(None),
         }
         let (mut start, mut end) = (counted.start.clone(), counted.end.clone());
         if self.macro_template_check {
             ir::strip_all_macro_structure_in_value(&mut start);
             ir::strip_all_macro_structure_in_value(&mut end);
         }
-        let outer = self.declaring.replace(Some((index.id, false)));
+        let outer = self.declaring.replace(Some((counted.index, false)));
         let start = self.lower_value(&start);
         if matches!(self.declaring.replace(outer), Some((_, true))) {
             return Ok(None);

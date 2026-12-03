@@ -385,7 +385,8 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .unwrap()(20i32, 6i32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     for i in 0i32..2i32 {
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < 2 {
 // CHECK-NEXT:         sum += unsafe {
 // CHECK-NEXT:             core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
 // CHECK-NEXT:                     (*(core::ptr::addr_of_mut!(entries)
@@ -398,6 +399,7 @@ int main(void) {
 // CHECK-NEXT:                     as *mut __SlateImage_entries)).0[i as usize].bias as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     sum += unsafe {
 // CHECK-NEXT:         ((*(core::ptr::addr_of_mut!(nested) as *mut __SlateImage_nested)).label as i32)

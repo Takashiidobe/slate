@@ -193,7 +193,8 @@ int main(void) {
 // CHECK-NEXT: fn no_unroll(p: &[f32]) -> i32 {
 // CHECK-NEXT:     let n: i32 = p.len() as i32;
 // CHECK-NEXT:     let mut sum: f32 = 0i32 as f32;
-// CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < n {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!(
 // CHECK-NEXT:                 "\n# {0:r}",
@@ -202,6 +203,7 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:         }
 // CHECK-NEXT:         sum += p[i as usize];
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     sum as i32
 // CHECK-NEXT: }

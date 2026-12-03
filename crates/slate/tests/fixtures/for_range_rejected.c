@@ -197,11 +197,13 @@ int main(void) {
 // CHECK-NEXT:         s += p[t as usize];
 // CHECK-NEXT:         t += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     for u in 0..n {
+// CHECK-NEXT:     let mut u: i32 = 0;
+// CHECK-NEXT:     while u < n {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::asm!("", options(nostack, att_syntax));
 // CHECK-NEXT:         }
 // CHECK-NEXT:         s += u;
+// CHECK-NEXT:         u += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut v: i32 = 0;
 // CHECK-NEXT:     while v < v + 5 {

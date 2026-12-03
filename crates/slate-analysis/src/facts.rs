@@ -39,6 +39,7 @@ pub struct Facts {
     values: HashMap<(UnitId, NodeId), ValueFacts>,
     identities: HashMap<ProgramBinding, FunctionIdentity>,
     counted_loops: Vec<HashMap<BindingId, CountedLoop>>,
+    range_indices: Vec<HashSet<BindingId>>,
     guarded_heap: Vec<GuardedHeap>,
     printf_formats: Vec<HashMap<NodeId, PrintfFormat>>,
     heap_statements: HashMap<(UnitId, NodeId), HeapStatement>,
@@ -87,6 +88,13 @@ impl<'f> UnitFacts<'f> {
             .counted_loops
             .get(self.unit.0 as usize)
             .and_then(|loops| loops.get(&statement))
+    }
+
+    pub fn range_index(&self, binding: BindingId) -> bool {
+        self.facts
+            .range_indices
+            .get(self.unit.0 as usize)
+            .is_some_and(|indices| indices.contains(&binding))
     }
 
     pub fn guarded_heap_statement(&self, statement: NodeId) -> Option<GuardedHeapStatement> {
@@ -145,16 +153,17 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             }
         }
     }
-    let counted_loops: Vec<_> = program
+    let (counted_loops, range_indices): (Vec<_>, Vec<_>) = program
         .units()
         .map(|(_, program_unit)| {
             let mut loops = HashMap::new();
-            for function in &program_unit.module.functions {
-                counted_loops::analyze(&function.value, &mut loops);
-            }
-            loops
+            let mut indices = HashSet::default();
+            for_each_function_ref(program_unit.module, |function, _| {
+                counted_loops::analyze(function, &mut loops, &mut indices);
+            });
+            (loops, indices)
         })
-        .collect();
+        .unzip();
     let pointers = pointer::analyze(program, &identities, &counted_loops);
     let mut bindings: HashMap<ProgramBinding, BindingFacts> = pointers
         .bindings
@@ -330,6 +339,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         values,
         identities,
         counted_loops,
+        range_indices,
         guarded_heap,
         printf_formats,
         heap_statements: pointers.heap_statements,

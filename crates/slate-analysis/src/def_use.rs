@@ -40,6 +40,7 @@ pub(crate) struct DefUse {
     uses: HashMap<BindingId, Vec<(u32, Access)>>,
     locals: Vec<BindingId>,
     bodies: HashMap<BindingId, Range<u32>>,
+    extents: HashMap<BindingId, Range<u32>>,
     switches: HashMap<BindingId, u32>,
     cases: Vec<(u32, BindingId)>,
     labels: Vec<u32>,
@@ -232,6 +233,14 @@ impl DefUse {
         self.bodies.get(&statement).cloned()
     }
 
+    pub fn extent(&self, statement: BindingId) -> Option<Range<u32>> {
+        self.extents.get(&statement).cloned()
+    }
+
+    pub fn uses(&self, binding: BindingId) -> &[(u32, Access)] {
+        self.uses.get(&binding).map_or(&[], Vec::as_slice)
+    }
+
     pub fn structured(&self, region: &Range<u32>) -> bool {
         !self.labels.iter().any(|label| region.contains(label))
             && !self.opaque.iter().any(|opaque| region.contains(opaque))
@@ -403,6 +412,7 @@ impl Walker<'_> {
                     self.evaluation(increment);
                 }
                 let body = self.region(body);
+                self.def_use.extents.insert(*id, self.position..body.end);
                 self.def_use.bodies.insert(*id, body);
             }
             Statement::Switch {

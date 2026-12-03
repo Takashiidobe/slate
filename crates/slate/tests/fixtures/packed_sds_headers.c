@@ -429,34 +429,38 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let types: [i32; 3] = [1, 2, 4];
-// CHECK-NEXT:     for i in 0i32..3i32 {
-// CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
-// CHECK-NEXT:         sdsinclen(s, 2u64);
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %zu %zu %s\n".as_ptr(),
-// CHECK-NEXT:                 types[i as usize],
-// CHECK-NEXT:                 sdslen(s),
-// CHECK-NEXT:                 sdsavail(s),
-// CHECK-NEXT:                 s,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             free(
-// CHECK-NEXT:                 (s
-// CHECK-NEXT:                     .sub(
-// CHECK-NEXT:                         (if types[i as usize] == 1 {
-// CHECK-NEXT:                             3u64
-// CHECK-NEXT:                         } else if types[i as usize] == 2 {
-// CHECK-NEXT:                             5u64
-// CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             17u64
-// CHECK-NEXT:                         }) as usize,
-// CHECK-NEXT:                     ) as *mut ()) as *mut core::ffi::c_void,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:     {
+// CHECK-NEXT:         let mut i: i32 = 0;
+// CHECK-NEXT:         while i < 3 {
+// CHECK-NEXT:             let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
+// CHECK-NEXT:             sdsinclen(s, 2u64);
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::printf(
+// CHECK-NEXT:                     c"%d %zu %zu %s\n".as_ptr(),
+// CHECK-NEXT:                     types[i as usize],
+// CHECK-NEXT:                     sdslen(s),
+// CHECK-NEXT:                     sdsavail(s),
+// CHECK-NEXT:                     s,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 free(
+// CHECK-NEXT:                     (s
+// CHECK-NEXT:                         .sub(
+// CHECK-NEXT:                             (if types[i as usize] == 1 {
+// CHECK-NEXT:                                 3u64
+// CHECK-NEXT:                             } else if types[i as usize] == 2 {
+// CHECK-NEXT:                                 5u64
+// CHECK-NEXT:                             } else {
+// CHECK-NEXT:                                 17u64
+// CHECK-NEXT:                             }) as usize,
+// CHECK-NEXT:                         ) as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             };
+// CHECK-NEXT:             i += 1;
+// CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[u8; 64]> = __SlateAlign16([0u8; 64]);
 // CHECK-NEXT:     buffer.0[0usize..64usize].fill((0i32 as i32) as u8);
@@ -522,10 +526,12 @@ int main(void) {
 // CHECK-NEXT:     holder.tag = b'h' as i8;
 // CHECK-NEXT:     holder.header.payload_len = 300;
 // CHECK-NEXT:     holder.header.payload_type = (holder.header.payload_len / 7) as u8;
-// CHECK-NEXT:     for i in 0i32..3i32 {
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < 3 {
 // CHECK-NEXT:         holder.events[i as usize].events = (i + 1) as u32;
 // CHECK-NEXT:         holder.events[i as usize].data.u64 = 0x1122334455667788u64
 // CHECK-NEXT:             .wrapping_add(i as u64);
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     holder.events[1].data.fd = -5;
 // CHECK-NEXT:     holder.tail = 42;

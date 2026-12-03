@@ -111,14 +111,19 @@ int main(void) {
 // CHECK-NEXT:             i = i.wrapping_add(1);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     for i in 0u32..3u32 {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"log %u %d\n".as_ptr(), i, log_sizes[i as usize])
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     {
+// CHECK-NEXT:         let mut i: u32 = 0;
+// CHECK-NEXT:         while i < 3 {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::printf(c"log %u %d\n".as_ptr(), i, log_sizes[i as usize])
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:             i = i.wrapping_add(1);
+// CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     for i in 0u32..2u32 {
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while i < 2 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(
@@ -134,6 +139,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

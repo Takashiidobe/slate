@@ -1,5 +1,13 @@
-use crate::backend::engine::arena::NodeKind;
+use crate::backend::engine::arena::{Arena, NodeId, NodeKind};
 use crate::backend::rust_ast::{AsmOperand, Block, Expr, Stmt};
+
+pub(super) fn subtree_ids(arena: &Arena, id: NodeId, out: &mut Vec<NodeId>) {
+    out.push(id);
+    let Some(kind) = arena.get(id) else { return };
+    for &child in kind.child_lists().into_iter().flatten() {
+        subtree_ids(arena, child, out);
+    }
+}
 
 pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
     match expr {
@@ -232,17 +240,6 @@ fn expr_unlabeled_jump(expr: &Expr, macro_jumps: &dyn Fn(&str) -> bool) -> bool 
             .into_iter()
             .any(|expr| expr_unlabeled_jump(expr, macro_jumps)),
     }
-}
-
-fn expr_has_stmts(expr: &Expr) -> bool {
-    matches!(expr, Expr::Block(block) | Expr::Unsafe(block) if !block.stmts.is_empty())
-        || child_exprs(expr).into_iter().any(expr_has_stmts)
-}
-
-pub(super) fn kind_has_stmt_exprs(kind: &NodeKind) -> bool {
-    let mut found = false;
-    visit_kind_exprs(kind, |expr| found |= expr_has_stmts(expr));
-    found
 }
 
 pub(crate) fn stmt_exprs<'a>(stmt: &'a Stmt, out: &mut Vec<&'a Expr>) {

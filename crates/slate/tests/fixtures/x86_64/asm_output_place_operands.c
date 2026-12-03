@@ -574,7 +574,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn unrelated_index(t: *mut u32) -> u32 {
 // CHECK-NEXT:     let mut total: u32 = 0;
-// CHECK-NEXT:     for n in 0u32..2u32 {
+// CHECK-NEXT:     let mut n: u32 = 0;
+// CHECK-NEXT:     while n < 2 {
 // CHECK-NEXT:         let mut seen: u32 = 0;
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_0]]: u32;
@@ -589,6 +590,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         total = total.wrapping_add(seen);
+// CHECK-NEXT:         n = n.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total
 // CHECK-NEXT: }

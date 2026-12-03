@@ -216,7 +216,6 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut src: ld_union = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut dst: ld_union = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             ((core::ptr::addr_of_mut!(src) as *mut ()) as *mut core::ffi::c_void)
@@ -225,12 +224,10 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<ld_union>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     i = 0;
-// CHECK-NEXT:     while i < 10 {
+// CHECK-NEXT:     for i in 0i32..10i32 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             src.bytes[i as usize] = (i * 17 + 3) as u8;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
@@ -241,12 +238,10 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<ld_union>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     i = 0;
-// CHECK-NEXT:     while i < 10 {
+// CHECK-NEXT:     for i in 0i32..10i32 {
 // CHECK-NEXT:         if unsafe { (dst.bytes[i as usize] as i32) != (src.bytes[i as usize] as i32) } {
 // CHECK-NEXT:             return 1;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(c"ok".as_ptr()) };

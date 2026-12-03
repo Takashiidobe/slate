@@ -195,8 +195,10 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn shadow_param(i: &i32, n: i32) -> i32 {
 // CHECK-NEXT:     let mut t: i32 = *i;
-// CHECK-NEXT:     for i in 0..n {
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < n {
 // CHECK-NEXT:         t += 2 * i;
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     t
 // CHECK: {{^}}}

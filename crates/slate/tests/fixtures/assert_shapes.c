@@ -195,9 +195,11 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         assert!(n == 0);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     for i in 0i32..2i32 {
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < 2 {
 // CHECK-NEXT:         assert!(i < 2);
 // CHECK-NEXT:         assert!(i >= 0);
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     n
 // CHECK-NEXT: }

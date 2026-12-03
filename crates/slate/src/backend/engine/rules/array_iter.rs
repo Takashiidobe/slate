@@ -1,8 +1,30 @@
-use super::for_range::{int_value, subtree_ids};
 use super::mutation::invariant_within;
+use super::walk::subtree_ids;
 use crate::backend::engine::NodeRule;
 use crate::backend::engine::arena::{Arena, FunctionOptimizer, NodeId, NodeKind, NodeKindTag};
-use crate::backend::rust_ast::{Expr, Ident, Type, Unsafe};
+use crate::backend::rust_ast::{Expr, Ident, RustValue, Type, UnaryOp, Unsafe};
+
+fn int_value(expr: &Expr) -> Option<i128> {
+    match expr {
+        Expr::Value(RustValue::I64(n)) => Some(*n as i128),
+        Expr::Value(RustValue::I128(n)) => Some(*n),
+        Expr::Value(RustValue::TypedInt(n, _)) => Some(*n),
+        Expr::Value(RustValue::Usize(n)) => i128::try_from(*n).ok(),
+        Expr::Value(RustValue::U128(n) | RustValue::Radix(n, _) | RustValue::TypedUInt(n, _)) => {
+            i128::try_from(*n).ok()
+        }
+        Expr::Value(RustValue::Byte(byte)) => Some(i128::from(*byte)),
+        Expr::Unary {
+            op: UnaryOp::Neg,
+            expr,
+        } => match **expr {
+            Expr::Value(RustValue::Radix(n, _)) => i128::try_from(n).ok().map(|n| -n),
+            _ => None,
+        },
+        Expr::Cast { expr, .. } => int_value(expr),
+        _ => None,
+    }
+}
 
 fn is_var(expr: &Expr, name: Ident) -> bool {
     matches!(expr, Expr::Var { name: v, .. } if *v == name)

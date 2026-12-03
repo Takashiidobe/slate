@@ -1,4 +1,4 @@
-use crate::def_use::{DefUse, deep};
+use crate::def_use::{self, DefUse, deep};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use num_bigint::BigInt;
 use slate_parser::ast::Span;
@@ -12,12 +12,17 @@ pub struct CountedLoop {
     pub inclusive: bool,
 }
 
-struct Scope {
+struct Scope<'a> {
     plain: HashSet<BindingId>,
+    locals: HashMap<BindingId, &'a Variable>,
     def_use: DefUse,
 }
 
-pub(crate) fn analyze(function: &Function, loops: &mut HashMap<BindingId, CountedLoop>) {
+pub(crate) fn analyze(
+    function: &Function,
+    loops: &mut HashMap<BindingId, CountedLoop>,
+    range_indices: &mut HashSet<BindingId>,
+) {
     let Some(body) = &function.body else {
         return;
     };
@@ -33,7 +38,58 @@ pub(crate) fn analyze(function: &Function, loops: &mut HashMap<BindingId, Counte
     }
     collect_locals(body, &mut plain);
     plain.retain(|id| !def_use.escapes(*id));
-    mark(body, &Scope { plain, def_use }, loops);
+    let mut locals = HashMap::new();
+    for_each_let(body, &mut |variable| {
+        locals.insert(variable.id, variable);
+    });
+    let scope = Scope {
+        plain,
+        locals,
+        def_use,
+    };
+    let mut assigned = HashMap::new();
+    mark(body, &scope, loops, &mut assigned);
+    for (index, statements) in assigned {
+        if range_only(&scope, index, &statements) {
+            range_indices.insert(index);
+        } else {
+            for statement in statements {
+                loops.remove(&statement);
+            }
+        }
+    }
+}
+
+fn range_only(scope: &Scope, index: BindingId, statements: &[BindingId]) -> bool {
+    let Some(variable) = scope.locals.get(&index) else {
+        return false;
+    };
+    if variable
+        .initializer
+        .as_ref()
+        .is_some_and(|value| integer_constant(value).is_none())
+    {
+        return false;
+    }
+    let Some(extents) = statements
+        .iter()
+        .map(|statement| scope.def_use.extent(*statement))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return false;
+    };
+    let uses = scope.def_use.uses(index);
+    let enters_by_write = extents.iter().all(|extent| {
+        uses.iter()
+            .filter(|(position, _)| *position > extent.start && extent.contains(position))
+            .min_by_key(|(position, _)| *position)
+            .is_some_and(|(_, access)| *access == def_use::Access::Write)
+    });
+    enters_by_write
+        && uses.iter().all(|(position, access)| {
+            *access == def_use::Access::Initialize
+                || extents.iter().any(|extent| extent.contains(position))
+        })
 }
 
 pub(crate) fn plain_access(access: &Access) -> bool {
@@ -87,7 +143,12 @@ pub(crate) fn for_each_let<'a>(body: &'a [Span<Statement>], visit: &mut impl FnM
     }
 }
 
-fn mark(body: &[Span<Statement>], scope: &Scope, loops: &mut HashMap<BindingId, CountedLoop>) {
+fn mark(
+    body: &[Span<Statement>],
+    scope: &Scope,
+    loops: &mut HashMap<BindingId, CountedLoop>,
+    assigned: &mut HashMap<BindingId, Vec<BindingId>>,
+) {
     for statement in body {
         deep(|| match &statement.value {
             Statement::MacroExpansion { body, .. }
@@ -98,15 +159,15 @@ fn mark(body: &[Span<Statement>], scope: &Scope, loops: &mut HashMap<BindingId, 
             | Statement::Switch { body, .. }
             | Statement::Case { body, .. }
             | Statement::Default { body, .. }
-            | Statement::Label { body, .. } => mark(body, scope, loops),
+            | Statement::Label { body, .. } => mark(body, scope, loops, assigned),
             Statement::If {
                 then_body,
                 else_body,
                 ..
             } => {
-                mark(then_body, scope, loops);
+                mark(then_body, scope, loops, assigned);
                 if let Some(body) = else_body {
-                    mark(body, scope, loops);
+                    mark(body, scope, loops, assigned);
                 }
             }
             Statement::For {
@@ -116,11 +177,16 @@ fn mark(body: &[Span<Statement>], scope: &Scope, loops: &mut HashMap<BindingId, 
                 increment,
                 body,
             } => {
-                mark(init, scope, loops);
-                mark(body, scope, loops);
-                if let Some(counted) =
-                    recognize(*id, init, condition.as_ref(), increment.as_ref(), scope)
+                mark(init, scope, loops, assigned);
+                mark(body, scope, loops, assigned);
+                let head = init.last().and_then(|last| head(&last.value, scope));
+                if let Some(head) = head
+                    && let Some(counted) =
+                        recognize(*id, head, condition.as_ref(), increment.as_ref(), scope)
                 {
+                    if matches!(head.kind, HeadKind::Write) {
+                        assigned.entry(counted.index).or_default().push(*id);
+                    }
                     loops.insert(*id, counted);
                 }
             }
@@ -129,23 +195,72 @@ fn mark(body: &[Span<Statement>], scope: &Scope, loops: &mut HashMap<BindingId, 
     }
 }
 
+#[derive(Clone, Copy)]
+enum HeadKind {
+    Let,
+    Write,
+}
+
+#[derive(Clone, Copy)]
+struct Head<'a> {
+    kind: HeadKind,
+    index: &'a Variable,
+    start: &'a Value,
+}
+
+fn head<'a>(statement: &'a Statement, scope: &Scope<'a>) -> Option<Head<'a>> {
+    match statement {
+        Statement::Let(index) => Some(Head {
+            kind: HeadKind::Let,
+            index,
+            start: index.initializer.as_ref()?,
+        }),
+        Statement::Write {
+            place:
+                Place {
+                    kind: PlaceKind::Binding(id),
+                    access,
+                    ..
+                },
+            value,
+            ordering: None,
+            ..
+        } if plain_access(access) => {
+            let index = *scope.locals.get(id)?;
+            let mut reads = HashSet::new();
+            (index.alignment.is_none()
+                && !index.byref
+                && invariant(value, &mut reads)
+                && !reads.contains(id))
+            .then_some(Head {
+                kind: HeadKind::Write,
+                index,
+                start: value,
+            })
+        }
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "a counted loop's index is declared or assigned by the last init statement; nothing else names it"
+        )]
+        _ => None,
+    }
+}
+
 fn recognize(
     id: BindingId,
-    init: &[Span<Statement>],
+    head: Head,
     condition: Option<&Evaluation>,
     increment: Option<&Evaluation>,
     scope: &Scope,
 ) -> Option<CountedLoop> {
-    let Statement::Let(index) = &init.last()?.value else {
-        return None;
-    };
+    let index = head.index;
     let Type::Numeric(NumericType::Integer { .. }) = index.ty else {
         return None;
     };
     if !scope.plain.contains(&index.id) {
         return None;
     }
-    let start = index.initializer.clone()?;
+    let start = head.start.clone();
     let condition = condition?;
     if !condition.statements.is_empty() {
         return None;
