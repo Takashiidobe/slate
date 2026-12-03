@@ -29,17 +29,15 @@ int main(void) {
 // CHECK-NEXT:     let mut value: i32 = 0;
 // CHECK-NEXT:     let mut first: i32 = 0;
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut result: i32 = 0;
-// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = value + 1;
-// CHECK-NEXT:         value = [[V_1]];
-// CHECK-NEXT:         if [[V_1]] == 1 {
-// CHECK-NEXT:             result = 17;
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             result = -5;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[V_0]] = result;
+// CHECK-NEXT:     let mut result: i32 = 0;
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = value + 1;
+// CHECK-NEXT:     value = [[V_1]];
+// CHECK-NEXT:     if [[V_1]] == 1 {
+// CHECK-NEXT:         result = 17;
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         result = -5;
 // CHECK-NEXT:     }
+// CHECK-NEXT:     [[V_0]] = result;
 // CHECK-NEXT:     first = [[V_0]];
 // CHECK-NEXT:     let mut second: i32 = 0;
 // CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: i32;

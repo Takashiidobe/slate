@@ -71,18 +71,14 @@ int main(void) {
 // CHECK-NEXT: static scales: __SlateAlign16<[f64; 2]> = __SlateAlign16([0.5f64, 3.0f32 as f64]);
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: u32 = 0;
-// CHECK-NEXT:         while (i as u64)
-// CHECK-NEXT:             < (core::mem::size_of::<[u32; 6]>() as u64)
-// CHECK-NEXT:                 / (core::mem::size_of::<u32>() as u64) {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(c"%u %08x\n".as_ptr(), i, bittab.0[i as usize])
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while (i as u64)
+// CHECK-NEXT:         < (core::mem::size_of::<[u32; 6]>() as u64)
+// CHECK-NEXT:             / (core::mem::size_of::<u32>() as u64) {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%u %08x\n".as_ptr(), i, bittab.0[i as usize]) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

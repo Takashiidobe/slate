@@ -2043,19 +2043,17 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 4> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         t_ = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<f64, 4>>(
-// CHECK-NEXT:                 <core::simd::Simd<f64, 4> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                         c,
-// CHECK-NEXT:                         _mm256_set1_pd(2.0f64),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         show(c"cmp_pd_lt".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let mut t_: core::simd::Simd<f64, 4> = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     t_ = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<f64, 4>>(
+// CHECK-NEXT:             <core::simd::Simd<f64, 4> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                     c,
+// CHECK-NEXT:                     _mm256_set1_pd(2.0f64),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .to_simd(),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     show(c"cmp_pd_lt".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     let mut t_: core::simd::Simd<f32, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let [[V_16:__v[0-9]+]]: core::simd::Simd<f32, 4> = unsafe { _mm256_castps256_ps128(a) };
 // CHECK-NEXT:     t_ = unsafe {

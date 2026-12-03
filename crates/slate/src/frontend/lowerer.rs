@@ -2078,6 +2078,7 @@ impl<'m> ModuleLowerer<'m> {
             features.push(rust::CrateAttr::NoMain);
         }
         items.splice(0..0, dependencies.macro_templates.into_values());
+        flatten_item_scopes(&mut items, &tables.shadowed);
         items.insert(0, Item::CrateAttrs(features));
         let items = comments::module_comments(
             self.module,
@@ -2111,6 +2112,30 @@ impl<'m> ModuleLowerer<'m> {
             },
             barriers,
             address_taken: dependencies.taken_functions,
+        }
+    }
+}
+
+fn flatten_item_scopes(items: &mut [Item], shadowed: &BTreeMap<rust::Ident, rust::Ident>) {
+    for item in items {
+        match item {
+            Item::Fn(function) => structure::flatten_scopes(&mut function.body, shadowed),
+            Item::MacroRules { body, .. } => structure::flatten_scopes(body, shadowed),
+            Item::InlineMod { items, .. } => flatten_item_scopes(items, shadowed),
+            Item::Impl(implementation) => {
+                for item in &mut implementation.items {
+                    if let rust::ImplItem::Method(method) = item
+                        && let Expr::Block(block) = &mut method.body
+                    {
+                        structure::flatten_scopes(&mut block.stmts, shadowed);
+                    }
+                }
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only function-like items hold statement bodies the rules walked"
+            )]
+            _ => {}
         }
     }
 }

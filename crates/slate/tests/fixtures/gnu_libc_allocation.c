@@ -186,102 +186,92 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: *mut ();
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let __h: *mut obstack = core::ptr::addr_of_mut!(storage);
-// CHECK-NEXT:         let __o: *mut obstack = __h;
-// CHECK-NEXT:         let __len: i32 = 3;
-// CHECK-NEXT:         if unsafe {
-// CHECK-NEXT:             (*__o).next_free.offset(__len as isize).add(1) > (*__o).chunk_limit
-// CHECK-NEXT:         } {
-// CHECK-NEXT:             unsafe { _obstack_newchunk(__o, __len + 1) };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 ((b"gnu\0".as_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                     as *const u8,
-// CHECK-NEXT:                 (((*__o).next_free as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 ((__len as u64) as usize) as usize,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__o).next_free = (*__o).next_free.offset(__len as isize);
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: *mut i8 = unsafe { (*__o).next_free };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__o).next_free = [[V_1]].add(1);
-// CHECK-NEXT:             *[[V_1]] = 0;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         0i32;
-// CHECK-NEXT:         let mut [[V_2:__v[0-9]+]]: *mut ();
-// CHECK-NEXT:         let __o1: *mut obstack = __h;
-// CHECK-NEXT:         let __value: *mut () = unsafe { (*__o1).object_base as *mut () };
-// CHECK-NEXT:         if (unsafe { (*__o1).next_free }) == (__value as *mut i8) {
-// CHECK-NEXT:             unsafe { (*__o1).__slate_bits_0.__set_maybe_empty_object(1u32) };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__o1).next_free = if (core::mem::size_of::<i64>() as u64)
-// CHECK-NEXT:                     < (core::mem::size_of::<*mut ()>() as u64) {
-// CHECK-NEXT:                     (*__o1).object_base
-// CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     core::ptr::null_mut::<i8>()
-// CHECK-NEXT:                 }
-// CHECK-NEXT:                 .offset(
-// CHECK-NEXT:                     (((*__o1).next_free
-// CHECK-NEXT:                         .offset_from(
-// CHECK-NEXT:                             (if (core::mem::size_of::<i64>() as u64)
-// CHECK-NEXT:                                 < (core::mem::size_of::<*mut ()>() as u64) {
-// CHECK-NEXT:                                 (*__o1).object_base
-// CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 core::ptr::null_mut::<i8>()
-// CHECK-NEXT:                             }) as *mut i8,
-// CHECK-NEXT:                         ) as i64) + ((*__o1).alignment_mask as i64)
-// CHECK-NEXT:                         & (!(*__o1).alignment_mask as i64)) as isize,
-// CHECK-NEXT:                 );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         if unsafe {
-// CHECK-NEXT:             ((*__o1).next_free.offset_from(((*__o1).chunk as *mut i8) as *mut i8) as i64)
-// CHECK-NEXT:                 > ((*__o1).chunk_limit.offset_from(((*__o1).chunk as *mut i8) as *mut i8)
-// CHECK-NEXT:                     as i64)
-// CHECK-NEXT:         } {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*__o1).next_free = (*__o1).chunk_limit;
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__o1).object_base = (*__o1).next_free;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[V_2]] = __value;
-// CHECK-NEXT:         [[V_0]] = [[V_2]];
+// CHECK-NEXT:     let __h: *mut obstack = core::ptr::addr_of_mut!(storage);
+// CHECK-NEXT:     let __o: *mut obstack = __h;
+// CHECK-NEXT:     let __len: i32 = 3;
+// CHECK-NEXT:     if unsafe { (*__o).next_free.offset(__len as isize).add(1) > (*__o).chunk_limit } {
+// CHECK-NEXT:         unsafe { _obstack_newchunk(__o, __len + 1) };
 // CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::ptr::copy_nonoverlapping(
+// CHECK-NEXT:             ((b"gnu\0".as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
+// CHECK-NEXT:             (((*__o).next_free as *mut ()) as *mut core::ffi::c_void) as *mut u8,
+// CHECK-NEXT:             ((__len as u64) as usize) as usize,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*__o).next_free = (*__o).next_free.offset(__len as isize);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i8 = unsafe { (*__o).next_free };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*__o).next_free = [[V_1]].add(1);
+// CHECK-NEXT:         *[[V_1]] = 0;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     0i32;
+// CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: *mut ();
+// CHECK-NEXT:     let __o1: *mut obstack = __h;
+// CHECK-NEXT:     let __value: *mut () = unsafe { (*__o1).object_base as *mut () };
+// CHECK-NEXT:     if (unsafe { (*__o1).next_free }) == (__value as *mut i8) {
+// CHECK-NEXT:         unsafe { (*__o1).__slate_bits_0.__set_maybe_empty_object(1u32) };
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*__o1).next_free = if (core::mem::size_of::<i64>() as u64)
+// CHECK-NEXT:                 < (core::mem::size_of::<*mut ()>() as u64) {
+// CHECK-NEXT:                 (*__o1).object_base
+// CHECK-NEXT:             } else {
+// CHECK-NEXT:                 core::ptr::null_mut::<i8>()
+// CHECK-NEXT:             }
+// CHECK-NEXT:             .offset(
+// CHECK-NEXT:                 (((*__o1).next_free
+// CHECK-NEXT:                     .offset_from(
+// CHECK-NEXT:                         (if (core::mem::size_of::<i64>() as u64)
+// CHECK-NEXT:                             < (core::mem::size_of::<*mut ()>() as u64) {
+// CHECK-NEXT:                             (*__o1).object_base
+// CHECK-NEXT:                         } else {
+// CHECK-NEXT:                             core::ptr::null_mut::<i8>()
+// CHECK-NEXT:                         }) as *mut i8,
+// CHECK-NEXT:                     ) as i64) + ((*__o1).alignment_mask as i64)
+// CHECK-NEXT:                     & (!(*__o1).alignment_mask as i64)) as isize,
+// CHECK-NEXT:             );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     if unsafe {
+// CHECK-NEXT:         ((*__o1).next_free.offset_from(((*__o1).chunk as *mut i8) as *mut i8) as i64)
+// CHECK-NEXT:             > ((*__o1).chunk_limit.offset_from(((*__o1).chunk as *mut i8) as *mut i8)
+// CHECK-NEXT:                 as i64)
+// CHECK-NEXT:     } {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             (*__o1).next_free = (*__o1).chunk_limit;
+// CHECK-NEXT:         }
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*__o1).object_base = (*__o1).next_free;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     [[V_2]] = __value;
+// CHECK-NEXT:     [[V_0]] = [[V_2]];
 // CHECK-NEXT:     let first: *mut i8 = [[V_0]] as *mut i8;
 // CHECK-NEXT:     let mut [[V_3:__v[0-9]+]]: *mut ();
 // CHECK-NEXT:     let __h: *mut obstack = core::ptr::addr_of_mut!(storage);
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let __o: *mut obstack = __h;
-// CHECK-NEXT:         let __len: i32 = 4;
-// CHECK-NEXT:         if unsafe {
-// CHECK-NEXT:             (*__o).next_free.offset(__len as isize).add(1) > (*__o).chunk_limit
-// CHECK-NEXT:         } {
-// CHECK-NEXT:             unsafe { _obstack_newchunk(__o, __len + 1) };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 ((b"libc\0".as_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                     as *const u8,
-// CHECK-NEXT:                 (((*__o).next_free as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 ((__len as u64) as usize) as usize,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__o).next_free = (*__o).next_free.offset(__len as isize);
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_4:__v[0-9]+]]: *mut i8 = unsafe { (*__o).next_free };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__o).next_free = [[V_4]].add(1);
-// CHECK-NEXT:             *[[V_4]] = 0;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         0i32;
+// CHECK-NEXT:     let __o: *mut obstack = __h;
+// CHECK-NEXT:     let __len: i32 = 4;
+// CHECK-NEXT:     if unsafe { (*__o).next_free.offset(__len as isize).add(1) > (*__o).chunk_limit } {
+// CHECK-NEXT:         unsafe { _obstack_newchunk(__o, __len + 1) };
 // CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::ptr::copy_nonoverlapping(
+// CHECK-NEXT:             ((b"libc\0".as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
+// CHECK-NEXT:             (((*__o).next_free as *mut ()) as *mut core::ffi::c_void) as *mut u8,
+// CHECK-NEXT:             ((__len as u64) as usize) as usize,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*__o).next_free = (*__o).next_free.offset(__len as isize);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: *mut i8 = unsafe { (*__o).next_free };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*__o).next_free = [[V_4]].add(1);
+// CHECK-NEXT:         *[[V_4]] = 0;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     0i32;
 // CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: *mut ();
 // CHECK-NEXT:     let __o1: *mut obstack = __h;
 // CHECK-NEXT:     let __value: *mut () = unsafe { (*__o1).object_base as *mut () };
@@ -336,12 +326,10 @@ int main(void) {
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     let mut [[V_6:__v[0-9]+]]: u32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let __o: *const obstack = core::ptr::addr_of_mut!(storage) as *const obstack;
-// CHECK-NEXT:         [[V_6]] = unsafe {
-// CHECK-NEXT:             ((*__o).next_free.offset_from((*__o).object_base as *mut i8) as i64) as u32
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let __o: *const obstack = core::ptr::addr_of_mut!(storage) as *const obstack;
+// CHECK-NEXT:     [[V_6]] = unsafe {
+// CHECK-NEXT:         ((*__o).next_free.offset_from((*__o).object_base as *mut i8) as i64) as u32
+// CHECK-NEXT:     };
 // CHECK-NEXT:     total += ([[V_6]] == 0) as i32;
 // CHECK-NEXT:     let __o: *mut obstack = core::ptr::addr_of_mut!(storage);
 // CHECK-NEXT:     let __obj: *mut () = core::ptr::null_mut::<()>();

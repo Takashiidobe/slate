@@ -322,21 +322,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut sum: i32 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while (unsafe {
-// CHECK-NEXT:             (*(core::ptr::addr_of_mut!(kernels)
-// CHECK-NEXT:                 as *mut __SlateImage_kernels)).0[i as usize]
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             sum += unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
-// CHECK-NEXT:                         (*(core::ptr::addr_of_mut!(kernels)
-// CHECK-NEXT:                             as *mut __SlateImage_kernels)).0[i as usize] as usize,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .unwrap()(10i32, i + 1)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             i += 1;
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while (unsafe {
+// CHECK-NEXT:         (*(core::ptr::addr_of_mut!(kernels) as *mut __SlateImage_kernels)).0[i as usize]
+// CHECK-NEXT:     }) != 0 {
+// CHECK-NEXT:         sum += unsafe {
+// CHECK-NEXT:             core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(
+// CHECK-NEXT:                     (*(core::ptr::addr_of_mut!(kernels)
+// CHECK-NEXT:                         as *mut __SlateImage_kernels)).0[i as usize] as usize,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 .unwrap()(10i32, i + 1)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     sum += unsafe {
 // CHECK-NEXT:         core::mem::transmute::<usize, Option<unsafe extern "C-unwind" fn(i32, i32) -> i32>>(

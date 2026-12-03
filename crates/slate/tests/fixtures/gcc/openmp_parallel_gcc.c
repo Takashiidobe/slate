@@ -188,12 +188,10 @@ int main(void) {
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         requested as u32,
 // CHECK-NEXT:         || {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let id: i32 = unsafe { omp_get_thread_num() };
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     (*__slate_omp_0)[id as usize] = omp_get_num_threads();
-// CHECK-NEXT:                     global_hits.0[id as usize] += 1i32;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:             let id: i32 = unsafe { omp_get_thread_num() };
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 (*__slate_omp_0)[id as usize] = omp_get_num_threads();
+// CHECK-NEXT:                 global_hits.0[id as usize] += 1i32;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -214,13 +212,11 @@ int main(void) {
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let id: i32 = unsafe { omp_get_thread_num() };
-// CHECK-NEXT:                 if id < unsafe { *__slate_omp_1 } {
-// CHECK-NEXT:                     unsafe {
-// CHECK-NEXT:                         *(__slate_omp_2 as *mut i32).offset(id as isize) = id
-// CHECK-NEXT:                             * *__slate_omp_1;
-// CHECK-NEXT:                     }
+// CHECK-NEXT:             let id: i32 = unsafe { omp_get_thread_num() };
+// CHECK-NEXT:             if id < unsafe { *__slate_omp_1 } {
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     *(__slate_omp_2 as *mut i32).offset(id as isize) = id
+// CHECK-NEXT:                         * *__slate_omp_1;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
@@ -262,13 +258,9 @@ int main(void) {
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 {
-// CHECK-NEXT:                     if (unsafe { omp_get_thread_num() }) == 3 {
-// CHECK-NEXT:                         unsafe {
-// CHECK-NEXT:                             *__slate_omp_1 = 1i32;
-// CHECK-NEXT:                         }
-// CHECK-NEXT:                     }
+// CHECK-NEXT:             if (unsafe { omp_get_thread_num() }) == 3 {
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     *__slate_omp_1 = 1i32;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
@@ -324,11 +316,9 @@ int main(void) {
 // CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             let mut p: i32 = 0i32;
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 p = (unsafe { omp_get_thread_num() }) * 10;
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     (*__slate_omp_7)[omp_get_thread_num() as usize] = p + 1;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:             p = (unsafe { omp_get_thread_num() }) * 10;
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 (*__slate_omp_7)[omp_get_thread_num() as usize] = p + 1;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -353,13 +343,11 @@ int main(void) {
 // CHECK-NEXT:             f = unsafe { core::ptr::read(__slate_omp_first_9) };
 // CHECK-NEXT:             let mut pr: pair = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:             pr = unsafe { core::ptr::read(__slate_omp_first_10) };
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let id: i32 = unsafe { omp_get_thread_num() };
-// CHECK-NEXT:                 f += id;
-// CHECK-NEXT:                 pr.b += f;
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     (*__slate_omp_8)[id as usize] = pr.a * 100 + pr.b;
-// CHECK-NEXT:                 }
+// CHECK-NEXT:             let id: i32 = unsafe { omp_get_thread_num() };
+// CHECK-NEXT:             f += id;
+// CHECK-NEXT:             pr.b += f;
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 (*__slate_omp_8)[id as usize] = pr.a * 100 + pr.b;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -379,11 +367,9 @@ int main(void) {
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         4i32 as u32,
 // CHECK-NEXT:         || {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 if (unsafe { omp_get_thread_num() }) == 2 {
-// CHECK-NEXT:                     unsafe {
-// CHECK-NEXT:                         *__slate_omp_11 = (*__slate_omp_12 * (4i32 as f64)) as i32;
-// CHECK-NEXT:                     }
+// CHECK-NEXT:             if (unsafe { omp_get_thread_num() }) == 2 {
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     *__slate_omp_11 = (*__slate_omp_12 * (4i32 as f64)) as i32;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
@@ -394,27 +380,21 @@ int main(void) {
 // CHECK-NEXT:     __slate_libgomp::parallel(
 // CHECK-NEXT:         2i32 as u32,
 // CHECK-NEXT:         || {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut inner: i32 = unsafe { omp_get_thread_num() };
-// CHECK-NEXT:                 {
-// CHECK-NEXT:                     let __slate_omp_13 = unsafe {
-// CHECK-NEXT:                         core::ptr::addr_of_mut!(*__slate_omp_13)
-// CHECK-NEXT:                     };
-// CHECK-NEXT:                     let __slate_omp_first_14 = core::ptr::addr_of!(inner);
-// CHECK-NEXT:                     __slate_libgomp::parallel(
-// CHECK-NEXT:                         2i32 as u32,
-// CHECK-NEXT:                         || {
-// CHECK-NEXT:                             let mut inner: i32 = 0i32;
-// CHECK-NEXT:                             inner = unsafe { core::ptr::read(__slate_omp_first_14) };
-// CHECK-NEXT:                             if (unsafe { omp_get_thread_num() }) == 0 && inner == 1 {
-// CHECK-NEXT:                                 unsafe {
-// CHECK-NEXT:                                     *__slate_omp_13 = 40 + omp_get_level();
-// CHECK-NEXT:                                 }
-// CHECK-NEXT:                             }
-// CHECK-NEXT:                         },
-// CHECK-NEXT:                     );
-// CHECK-NEXT:                 }
-// CHECK-NEXT:             }
+// CHECK-NEXT:             let mut inner: i32 = unsafe { omp_get_thread_num() };
+// CHECK-NEXT:             let __slate_omp_13 = unsafe { core::ptr::addr_of_mut!(*__slate_omp_13) };
+// CHECK-NEXT:             let __slate_omp_first_14 = core::ptr::addr_of!(inner);
+// CHECK-NEXT:             __slate_libgomp::parallel(
+// CHECK-NEXT:                 2i32 as u32,
+// CHECK-NEXT:                 || {
+// CHECK-NEXT:                     let mut inner: i32 = 0i32;
+// CHECK-NEXT:                     inner = unsafe { core::ptr::read(__slate_omp_first_14) };
+// CHECK-NEXT:                     if (unsafe { omp_get_thread_num() }) == 0 && inner == 1 {
+// CHECK-NEXT:                         unsafe {
+// CHECK-NEXT:                             *__slate_omp_13 = 40 + omp_get_level();
+// CHECK-NEXT:                         }
+// CHECK-NEXT:                     }
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             );
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("nested {}", outer);

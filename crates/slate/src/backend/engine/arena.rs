@@ -618,32 +618,11 @@ pub(in crate::backend) struct FunctionOptimizer {
     pub(in crate::backend) root: NodeId,
     params: Vec<FnParam>,
     param_types: HashMap<Ident, Type>,
-    shadowed: Vec<(Ident, Ident)>,
 }
 
 impl FunctionOptimizer {
     pub(in crate::backend) fn params(&self) -> &[FnParam] {
         &self.params
-    }
-
-    pub(in crate::backend) fn set_shadowed(&mut self, shadowed: Vec<(Ident, Ident)>) {
-        self.shadowed = shadowed;
-    }
-
-    pub(in crate::backend) fn source_name_bindings(&self, name: Ident) -> Vec<Ident> {
-        let original = self
-            .shadowed
-            .iter()
-            .find(|&&(fresh, _)| fresh == name)
-            .map_or(name, |&(_, original)| original);
-        std::iter::once(original)
-            .chain(
-                self.shadowed
-                    .iter()
-                    .filter(|&&(_, base)| base == original)
-                    .map(|&(fresh, _)| fresh),
-            )
-            .collect()
     }
 
     pub(in crate::backend) fn param_type(&self, name: Ident) -> Option<&Type> {
@@ -678,7 +657,6 @@ pub(in crate::backend) fn build(body: Vec<Stmt>, params: &[FnParam]) -> Function
             .iter()
             .map(|param| (Ident::new(&param.name), param.ty.clone()))
             .collect(),
-        shadowed: Vec::new(),
     }
 }
 

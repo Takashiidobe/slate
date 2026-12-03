@@ -44,85 +44,77 @@ int main(void) {
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let x: u8 = 0x93i32 as u8;
-// CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
-// CHECK-NEXT:             [0u32, 1u32, (8i32 - 1i32) as u32, 8u32, (8i32 + 1i32) as u32, 255u32],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         for i in counts.0.iter().copied() {
-// CHECK-NEXT:             let n: u32 = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     8i32,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left((n as u8) as u32) as u64,
-// CHECK-NEXT:                     x.rotate_right((n as u8) as u32) as u64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let x: u8 = 0x93i32 as u8;
+// CHECK-NEXT:     let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
+// CHECK-NEXT:         [0u32, 1u32, (8i32 - 1i32) as u32, 8u32, (8i32 + 1i32) as u32, 255u32],
+// CHECK-NEXT:     );
+// CHECK-NEXT:     for i in counts.0.iter().copied() {
+// CHECK-NEXT:         let n: u32 = i;
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%u %u %llu %llu\n".as_ptr(),
+// CHECK-NEXT:                 8i32,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left((n as u8) as u32) as u64,
+// CHECK-NEXT:                 x.rotate_right((n as u8) as u32) as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let x: u16 = 0x9137i32 as u16;
-// CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
-// CHECK-NEXT:             [0u32, 1u32, (16i32 - 1i32) as u32, 16u32, (16i32 + 1i32) as u32, 255u32],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         for i in counts.0.iter().copied() {
-// CHECK-NEXT:             let n: u32 = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     16i32,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left((n as u16) as u32) as u64,
-// CHECK-NEXT:                     x.rotate_right((n as u16) as u32) as u64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let x: u16 = 0x9137i32 as u16;
+// CHECK-NEXT:     let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
+// CHECK-NEXT:         [0u32, 1u32, (16i32 - 1i32) as u32, 16u32, (16i32 + 1i32) as u32, 255u32],
+// CHECK-NEXT:     );
+// CHECK-NEXT:     for i in counts.0.iter().copied() {
+// CHECK-NEXT:         let n: u32 = i;
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%u %u %llu %llu\n".as_ptr(),
+// CHECK-NEXT:                 16i32,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left((n as u16) as u32) as u64,
+// CHECK-NEXT:                 x.rotate_right((n as u16) as u32) as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let x: u32 = 0x9137abcdu32;
-// CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
-// CHECK-NEXT:             [0u32, 1u32, (32i32 - 1i32) as u32, 32u32, (32i32 + 1i32) as u32, 255u32],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         for i in counts.0.iter().copied() {
-// CHECK-NEXT:             let n: u32 = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     32i32,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left(n as u32) as u64,
-// CHECK-NEXT:                     x.rotate_right(n as u32) as u64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let x: u32 = 0x9137abcdu32;
+// CHECK-NEXT:     let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
+// CHECK-NEXT:         [0u32, 1u32, (32i32 - 1i32) as u32, 32u32, (32i32 + 1i32) as u32, 255u32],
+// CHECK-NEXT:     );
+// CHECK-NEXT:     for i in counts.0.iter().copied() {
+// CHECK-NEXT:         let n: u32 = i;
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%u %u %llu %llu\n".as_ptr(),
+// CHECK-NEXT:                 32i32,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left(n as u32) as u64,
+// CHECK-NEXT:                 x.rotate_right(n as u32) as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let x: u64 = 0x9137abcdef012345u64;
-// CHECK-NEXT:         let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
-// CHECK-NEXT:             [0u32, 1u32, (64i32 - 1i32) as u32, 64u32, (64i32 + 1i32) as u32, 255u32],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         for i in counts.0.iter().copied() {
-// CHECK-NEXT:             let n: u32 = i;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
-// CHECK-NEXT:                     64i32,
-// CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left((n as u64) as u32) as u64,
-// CHECK-NEXT:                     x.rotate_right((n as u64) as u32) as u64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let x: u64 = 0x9137abcdef012345u64;
+// CHECK-NEXT:     let counts: __SlateAlign16<[u32; 6]> = __SlateAlign16(
+// CHECK-NEXT:         [0u32, 1u32, (64i32 - 1i32) as u32, 64u32, (64i32 + 1i32) as u32, 255u32],
+// CHECK-NEXT:     );
+// CHECK-NEXT:     for i in counts.0.iter().copied() {
+// CHECK-NEXT:         let n: u32 = i;
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%u %u %llu %llu\n".as_ptr(),
+// CHECK-NEXT:                 64i32,
+// CHECK-NEXT:                 n,
+// CHECK-NEXT:                 x.rotate_left((n as u64) as u32) as u64,
+// CHECK-NEXT:                 x.rotate_right((n as u64) as u32) as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut x: u32 = 3;
 // CHECK-NEXT:     let mut n: u32 = 1;

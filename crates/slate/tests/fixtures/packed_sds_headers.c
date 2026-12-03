@@ -475,36 +475,34 @@ int main(void) {
 // CHECK-NEXT:                 (core::mem::size_of::<payloadHeader>() as u64).wrapping_add(i as u64),
 // CHECK-NEXT:             );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut offset: u64 = 0;
-// CHECK-NEXT:         let mut i: u64 = 1;
-// CHECK-NEXT:         while offset < used {
-// CHECK-NEXT:             let mut header: payloadHeader = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                     ((buffer.0.as_mut_ptr().add(offset as usize) as *const ())
-// CHECK-NEXT:                         as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:                     ((core::ptr::addr_of_mut!(header) as *mut ())
-// CHECK-NEXT:                         as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                     ((core::mem::size_of::<payloadHeader>() as u64) as usize) as usize,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"%zu %zu %d\n".as_ptr(),
-// CHECK-NEXT:                     offset,
-// CHECK-NEXT:                     header.payload_len,
-// CHECK-NEXT:                     header.payload_type as i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             offset = offset
-// CHECK-NEXT:                 .wrapping_add(
-// CHECK-NEXT:                     (core::mem::size_of::<payloadHeader>() as u64).wrapping_add(i),
-// CHECK-NEXT:                 );
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut offset: u64 = 0;
+// CHECK-NEXT:     let mut i: u64 = 1;
+// CHECK-NEXT:     while offset < used {
+// CHECK-NEXT:         let mut header: payloadHeader = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::copy_nonoverlapping(
+// CHECK-NEXT:                 ((buffer.0.as_mut_ptr().add(offset as usize) as *const ())
+// CHECK-NEXT:                     as *const core::ffi::c_void) as *const u8,
+// CHECK-NEXT:                 ((core::ptr::addr_of_mut!(header) as *mut ()) as *mut core::ffi::c_void)
+// CHECK-NEXT:                     as *mut u8,
+// CHECK-NEXT:                 ((core::mem::size_of::<payloadHeader>() as u64) as usize) as usize,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%zu %zu %d\n".as_ptr(),
+// CHECK-NEXT:                 offset,
+// CHECK-NEXT:                 header.payload_len,
+// CHECK-NEXT:                 header.payload_type as i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         offset = offset
+// CHECK-NEXT:             .wrapping_add(
+// CHECK-NEXT:                 (core::mem::size_of::<payloadHeader>() as u64).wrapping_add(i),
+// CHECK-NEXT:             );
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut holder: holder = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {

@@ -40,13 +40,11 @@ int main(void) {
 // CHECK-NEXT:     ($a:expr, $b:expr) => {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut __v: i32;
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut __dummy: u64 = 0u64;
-// CHECK-NEXT:                 let mut __dummy2: u64 = 0u64;
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(__dummy)
-// CHECK-NEXT:                     == (core::ptr::addr_of!(__dummy2) as *mut u64);
-// CHECK-NEXT:                 __v = 1i32;
-// CHECK-NEXT:             }
+// CHECK-NEXT:             let mut __dummy: u64 = 0u64;
+// CHECK-NEXT:             let mut __dummy2: u64 = 0u64;
+// CHECK-NEXT:             core::ptr::addr_of_mut!(__dummy)
+// CHECK-NEXT:                 == (core::ptr::addr_of!(__dummy2) as *mut u64);
+// CHECK-NEXT:             __v = 1i32;
 // CHECK-NEXT:             let mut [[V_0:__v[0-9]+]]: bool;
 // CHECK-NEXT:             if __v != 0 {
 // CHECK-NEXT:                 [[V_0]] = typecheck!(u64) != 0;
@@ -68,12 +66,10 @@ int main(void) {
 // CHECK-NEXT:     ($type:ty) => {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut __v: i32;
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut __dummy: $type = 0u64;
-// CHECK-NEXT:                 let mut __dummy2: $type = 0u64;
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-// CHECK-NEXT:                 __v = 1i32;
-// CHECK-NEXT:             }
+// CHECK-NEXT:             let mut __dummy: $type = 0u64;
+// CHECK-NEXT:             let mut __dummy2: $type = 0u64;
+// CHECK-NEXT:             core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+// CHECK-NEXT:             __v = 1i32;
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };

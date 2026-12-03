@@ -894,81 +894,75 @@ int main(void) {
 // CHECK-NEXT:             4i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:         for i in 0i32..4i32 {
-// CHECK-NEXT:             lanes.0[i as usize] = unsafe {
-// CHECK-NEXT:                 __slate_intrinsic_5c586c009dd3a02a(
-// CHECK-NEXT:                     a,
-// CHECK-NEXT:                     *{
-// CHECK-NEXT:                         [[SLATE_COMPOUND_1]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                             [0i32, 0i32, 5i32, 5i32],
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
-// CHECK-NEXT:                     },
-// CHECK-NEXT:                 )[i as usize] as i64
-// CHECK-NEXT:             };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 c"max".as_ptr() as *mut i8,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
-// CHECK-NEXT:             )
+// CHECK-NEXT:     let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
+// CHECK-NEXT:     for i in 0i32..4i32 {
+// CHECK-NEXT:         lanes.0[i as usize] = unsafe {
+// CHECK-NEXT:             __slate_intrinsic_5c586c009dd3a02a(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:                 *{
+// CHECK-NEXT:                     [[SLATE_COMPOUND_1]] = core::simd::Simd::from_array(
+// CHECK-NEXT:                         [0i32, 0i32, 5i32, 5i32],
+// CHECK-NEXT:                     );
+// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             )[i as usize] as i64
 // CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:         for i in 0i32..4i32 {
-// CHECK-NEXT:             lanes.0[i as usize] = unsafe {
-// CHECK-NEXT:                 __slate_intrinsic_d981c1ac60ab73c5(
-// CHECK-NEXT:                     u,
-// CHECK-NEXT:                     *{
-// CHECK-NEXT:                         [[SLATE_COMPOUND_2]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                             [8u32, 8u32, 8u32, 8u32],
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
-// CHECK-NEXT:                     },
-// CHECK-NEXT:                 )[i as usize] as i64
-// CHECK-NEXT:             };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 c"umax".as_ptr() as *mut i8,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
-// CHECK-NEXT:             )
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%s %lld\n".as_ptr(),
+// CHECK-NEXT:             c"max".as_ptr() as *mut i8,
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
+// CHECK-NEXT:     for i in 0i32..4i32 {
+// CHECK-NEXT:         lanes.0[i as usize] = unsafe {
+// CHECK-NEXT:             __slate_intrinsic_d981c1ac60ab73c5(
+// CHECK-NEXT:                 u,
+// CHECK-NEXT:                 *{
+// CHECK-NEXT:                     [[SLATE_COMPOUND_2]] = core::simd::Simd::from_array(
+// CHECK-NEXT:                         [8u32, 8u32, 8u32, 8u32],
+// CHECK-NEXT:                     );
+// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             )[i as usize] as i64
 // CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
-// CHECK-NEXT:         for i in 0i32..4i32 {
-// CHECK-NEXT:             lanes.0[i as usize] = unsafe {
-// CHECK-NEXT:                 __slate_intrinsic_afca5a85971f27f(
-// CHECK-NEXT:                     a,
-// CHECK-NEXT:                     *{
-// CHECK-NEXT:                         [[SLATE_COMPOUND_3]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                             [0i32, 0i32, 5i32, 5i32],
-// CHECK-NEXT:                         );
-// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_3]])
-// CHECK-NEXT:                     },
-// CHECK-NEXT:                 )[i as usize] as i64
-// CHECK-NEXT:             };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 c"min".as_ptr() as *mut i8,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
-// CHECK-NEXT:             )
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%s %lld\n".as_ptr(),
+// CHECK-NEXT:             c"umax".as_ptr() as *mut i8,
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
+// CHECK-NEXT:     for i in 0i32..4i32 {
+// CHECK-NEXT:         lanes.0[i as usize] = unsafe {
+// CHECK-NEXT:             __slate_intrinsic_afca5a85971f27f(
+// CHECK-NEXT:                 a,
+// CHECK-NEXT:                 *{
+// CHECK-NEXT:                     [[SLATE_COMPOUND_3]] = core::simd::Simd::from_array(
+// CHECK-NEXT:                         [0i32, 0i32, 5i32, 5i32],
+// CHECK-NEXT:                     );
+// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_3]])
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             )[i as usize] as i64
 // CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%s %lld\n".as_ptr(),
+// CHECK-NEXT:             c"min".as_ptr() as *mut i8,
+// CHECK-NEXT:             fold(lanes.0.as_mut_ptr() as *const i64, 4i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let bytes: core::simd::Simd<u8, 16> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             0u8, 1u8, 2u8, 250u8, 251u8, 252u8, 253u8, 254u8, 255u8, 9u8, 10u8, 11u8,

@@ -96,20 +96,18 @@ int main(void) {
 // CHECK-NEXT: static mut elvis: i64 = 5;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: u32 = 0;
-// CHECK-NEXT:         while (i as u64) < (core::mem::size_of::<[u8; 4]>() as u64) {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(
-// CHECK-NEXT:                     c"descriptor %u %#x\n".as_ptr(),
-// CHECK-NEXT:                     i,
-// CHECK-NEXT:                     descriptor[i as usize] as i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<[u8; 4]>() as u64) {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"descriptor %u %#x\n".as_ptr(),
+// CHECK-NEXT:                 i,
+// CHECK-NEXT:                 descriptor[i as usize] as i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0u32..3u32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

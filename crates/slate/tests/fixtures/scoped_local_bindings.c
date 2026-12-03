@@ -131,10 +131,8 @@ int read_static_total(void) { return total; }
 // CHECK-NEXT:         let x: i32 = i + 7;
 // CHECK-NEXT:         outer_seen += x;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let sibling: i32 = 3;
-// CHECK-NEXT:         outer_seen += sibling;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let sibling: i32 = 3;
+// CHECK-NEXT:     outer_seen += sibling;
 // CHECK-NEXT:     let sibling: i32 = 4;
 // CHECK-NEXT:     outer_seen += sibling;
 // CHECK-NEXT:     let first: i32 = 2;

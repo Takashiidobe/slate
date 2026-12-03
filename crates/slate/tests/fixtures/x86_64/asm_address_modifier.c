@@ -110,18 +110,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i64;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut __val: i64 = 0;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::asm!(
-// CHECK-NEXT:                 "movq %gs:{1}(%rip), {0:r}",
-// CHECK-NEXT:                 lateout(reg) __val,
-// CHECK-NEXT:                 sym word,
-// CHECK-NEXT:                 options(pure, nomem, nostack, att_syntax),
-// CHECK-NEXT:             );
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[V_0]] = __val;
+// CHECK-NEXT:     let mut __val: i64 = 0;
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::asm!(
+// CHECK-NEXT:             "movq %gs:{1}(%rip), {0:r}",
+// CHECK-NEXT:             lateout(reg) __val,
+// CHECK-NEXT:             sym word,
+// CHECK-NEXT:             options(pure, nomem, nostack, att_syntax),
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
+// CHECK-NEXT:     [[V_0]] = __val;
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i64;
 // CHECK-NEXT:     let mut __val: i64 = 0;
 // CHECK-NEXT:     unsafe {

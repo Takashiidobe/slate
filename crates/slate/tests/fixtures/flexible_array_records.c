@@ -319,17 +319,15 @@ int main(void) {
 // CHECK-NEXT:         (*bytes).tag = 17;
 // CHECK-NEXT:         (*wide).tag = 4;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while i < unsafe { (*list).count } {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*(core::ptr::addr_of_mut!((*list).entries) as *mut Entry)
-// CHECK-NEXT:                     .offset(i as isize)).value = (i * 13) as i64;
-// CHECK-NEXT:                 (*(core::ptr::addr_of_mut!((*list).entries) as *mut Entry)
-// CHECK-NEXT:                     .offset(i as isize)).tag = i + 7;
-// CHECK-NEXT:             }
-// CHECK-NEXT:             i += 1;
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < unsafe { (*list).count } {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             (*(core::ptr::addr_of_mut!((*list).entries) as *mut Entry)
+// CHECK-NEXT:                 .offset(i as isize)).value = (i * 13) as i64;
+// CHECK-NEXT:             (*(core::ptr::addr_of_mut!((*list).entries) as *mut Entry)
+// CHECK-NEXT:                 .offset(i as isize)).tag = i + 7;
 // CHECK-NEXT:         }
+// CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let array: *mut [u8; 0] = unsafe { core::ptr::addr_of_mut!((*bytes).bytes) };
 // CHECK-NEXT:     for i in 0i32..9i32 {

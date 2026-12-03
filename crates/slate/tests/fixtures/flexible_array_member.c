@@ -61,15 +61,13 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*flexible).count = 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut index: u64 = 0;
-// CHECK-NEXT:         while index < unsafe { (*flexible).count } {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!((*flexible).values) as *mut i32)
-// CHECK-NEXT:                     .add(index as usize) = (index as i32) + 1;
-// CHECK-NEXT:             }
-// CHECK-NEXT:             index = index.wrapping_add(1);
+// CHECK-NEXT:     let mut index: u64 = 0;
+// CHECK-NEXT:     while index < unsafe { (*flexible).count } {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *(core::ptr::addr_of_mut!((*flexible).values) as *mut i32)
+// CHECK-NEXT:                 .add(index as usize) = (index as i32) + 1;
 // CHECK-NEXT:         }
+// CHECK-NEXT:         index = index.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let mut index: u64 = 0;

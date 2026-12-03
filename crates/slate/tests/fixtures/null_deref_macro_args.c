@@ -124,25 +124,23 @@ int main(void) {
 // CHECK-NEXT:     let mut prev: u8 = 0;
 // CHECK-NEXT:     let mut a: i32 = 0;
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut __pos: i32 = 2;
-// CHECK-NEXT:         let mut __prev: i32 = 0;
-// CHECK-NEXT:         let mut __found: i32 = 0;
-// CHECK-NEXT:         while __pos < 10 {
-// CHECK-NEXT:             if __pos == 7 {
-// CHECK-NEXT:                 __found = __pos;
-// CHECK-NEXT:                 if !core::ptr::addr_of_mut!(prev).is_null() {
-// CHECK-NEXT:                     unsafe {
-// CHECK-NEXT:                         *core::ptr::addr_of_mut!(prev) = __prev as u8;
-// CHECK-NEXT:                     }
+// CHECK-NEXT:     let mut __pos: i32 = 2;
+// CHECK-NEXT:     let mut __prev: i32 = 0;
+// CHECK-NEXT:     let mut __found: i32 = 0;
+// CHECK-NEXT:     while __pos < 10 {
+// CHECK-NEXT:         if __pos == 7 {
+// CHECK-NEXT:             __found = __pos;
+// CHECK-NEXT:             if !core::ptr::addr_of_mut!(prev).is_null() {
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     *core::ptr::addr_of_mut!(prev) = __prev as u8;
 // CHECK-NEXT:                 }
-// CHECK-NEXT:                 break;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             __prev = __pos;
-// CHECK-NEXT:             __pos += 1;
+// CHECK-NEXT:             break;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         [[V_0]] = __found;
+// CHECK-NEXT:         __prev = __pos;
+// CHECK-NEXT:         __pos += 1;
 // CHECK-NEXT:     }
+// CHECK-NEXT:     [[V_0]] = __found;
 // CHECK-NEXT:     a = [[V_0]];
 // CHECK-NEXT:     let mut b: i32 = 0;
 // CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i32;

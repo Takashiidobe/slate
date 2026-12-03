@@ -389,23 +389,21 @@ int main(void) {
 // CHECK-NEXT:     unsafe { free((directory as *mut ()) as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free((canonical as *mut ()) as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: *mut i8;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let __old: &core::ffi::CStr = c"slate";
-// CHECK-NEXT:         let __len: u64 = (__old.count_bytes() as u64).wrapping_add(1);
-// CHECK-NEXT:         let __new: *mut i8 = (__slate_alloca::alloca(__len as usize, 16usize) as *mut ())
-// CHECK-NEXT:             as *mut i8;
-// CHECK-NEXT:         [[V_0]] = ({
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                     (((__old.as_ptr() as *const i8) as *const ())
-// CHECK-NEXT:                         as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:                     ((__new as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                     (__len as usize) as usize,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             ((__new as *mut ()) as *mut core::ffi::c_void) as *mut ()
-// CHECK-NEXT:         }) as *mut i8;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let __old: &core::ffi::CStr = c"slate";
+// CHECK-NEXT:     let __len: u64 = (__old.count_bytes() as u64).wrapping_add(1);
+// CHECK-NEXT:     let __new: *mut i8 = (__slate_alloca::alloca(__len as usize, 16usize) as *mut ())
+// CHECK-NEXT:         as *mut i8;
+// CHECK-NEXT:     [[V_0]] = ({
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::ptr::copy_nonoverlapping(
+// CHECK-NEXT:                 (((__old.as_ptr() as *const i8) as *const ())
+// CHECK-NEXT:                     as *const core::ffi::c_void) as *const u8,
+// CHECK-NEXT:                 ((__new as *mut ()) as *mut core::ffi::c_void) as *mut u8,
+// CHECK-NEXT:                 (__len as usize) as usize,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         ((__new as *mut ()) as *mut core::ffi::c_void) as *mut ()
+// CHECK-NEXT:     }) as *mut i8;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
 // CHECK-NEXT:             ([[V_0]] as *const i8) as *const core::ffi::c_char,

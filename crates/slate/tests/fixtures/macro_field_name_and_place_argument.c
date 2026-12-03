@@ -68,15 +68,13 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: *mut {{\[\[}}u64; 3]; 2];
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut __Fp: *mut {{\[\[}}u64; 3]; 2] = unsafe { core::ptr::addr_of_mut!(regs.0) };
-// CHECK-NEXT:         if is_hybrid(core::ptr::addr_of_mut!(hybrid)) != 0 {
-// CHECK-NEXT:             __Fp = unsafe {
-// CHECK-NEXT:                 core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(hybrid)).regs)
-// CHECK-NEXT:             };
-// CHECK-NEXT:         }
-// CHECK-NEXT:         [[V_0]] = __Fp;
+// CHECK-NEXT:     let mut __Fp: *mut {{\[\[}}u64; 3]; 2] = unsafe { core::ptr::addr_of_mut!(regs.0) };
+// CHECK-NEXT:     if is_hybrid(core::ptr::addr_of_mut!(hybrid)) != 0 {
+// CHECK-NEXT:         __Fp = unsafe {
+// CHECK-NEXT:             core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(hybrid)).regs)
+// CHECK-NEXT:         };
 // CHECK-NEXT:     }
+// CHECK-NEXT:     [[V_0]] = __Fp;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             ((core::ptr::addr_of!(source.0) as *const ()) as *const core::ffi::c_void)

@@ -312,19 +312,17 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*flexible).count = 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut index: u64 = 0;
-// CHECK-NEXT:         while index < unsafe { (*flexible).count } {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!((*flexible).values) as *mut i32)
-// CHECK-NEXT:                     .add(index as usize) = (index as i32) + 1;
-// CHECK-NEXT:             }
-// CHECK-NEXT:             flexible_total += unsafe {
-// CHECK-NEXT:                 *(core::ptr::addr_of_mut!((*flexible).values) as *mut i32)
-// CHECK-NEXT:                     .add(index as usize)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             index = index.wrapping_add(1);
+// CHECK-NEXT:     let mut index: u64 = 0;
+// CHECK-NEXT:     while index < unsafe { (*flexible).count } {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             *(core::ptr::addr_of_mut!((*flexible).values) as *mut i32)
+// CHECK-NEXT:                 .add(index as usize) = (index as i32) + 1;
 // CHECK-NEXT:         }
+// CHECK-NEXT:         flexible_total += unsafe {
+// CHECK-NEXT:             *(core::ptr::addr_of_mut!((*flexible).values) as *mut i32)
+// CHECK-NEXT:                 .add(index as usize)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         index = index.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { free((flexible as *mut ()) as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let length: i32 = 3;

@@ -74,13 +74,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn classify(address: *const sockaddr_in6) -> i32 {
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: bool;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let __a: *const in6_addr = unsafe { core::ptr::addr_of!((*address).sin6_addr) };
-// CHECK-NEXT:         [[V_0]] = (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(0) }) == 0
-// CHECK-NEXT:             && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(1) }) == 0
-// CHECK-NEXT:             && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(2) }) == 0
-// CHECK-NEXT:             && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(3) }) == 0;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let __a: *const in6_addr = unsafe { core::ptr::addr_of!((*address).sin6_addr) };
+// CHECK-NEXT:     [[V_0]] = (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(0) }) == 0
+// CHECK-NEXT:         && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(1) }) == 0
+// CHECK-NEXT:         && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(2) }) == 0
+// CHECK-NEXT:         && (unsafe { *(*__a).__in6_u.__u6_addr32.as_ptr().add(3) }) == 0;
 // CHECK-NEXT:     if [[V_0]] {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }

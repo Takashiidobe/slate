@@ -112,10 +112,6 @@ pub(in crate::backend) fn apply_local(
             &mut crate::frontend::lowerer::printf::clear_formats,
         );
     }
-    let passes = [RuleRegistry::build(rules::unsafe_registry())];
-    for item in &mut program.items {
-        apply_item(item, &passes, &BTreeMap::new());
-    }
     macro_templates::finish_place_arguments(program, &place_parameters);
     unsafe_placement::place(program);
 }
@@ -155,7 +151,6 @@ fn run_function(
     let mut shadowed = shadow::uniquify(&mut taken, params);
     shadowed.extend(shadow::lowered(&mut taken, params, lowered));
     let mut function = arena::build(taken, params);
-    function.set_shadowed(shadowed.clone());
     let root = function.root;
     for registry in passes {
         run_worklist(&mut function, registry);

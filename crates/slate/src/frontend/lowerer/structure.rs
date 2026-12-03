@@ -1370,3 +1370,131 @@ impl Graph {
         out
     }
 }
+
+pub(super) fn flatten_scopes(body: &mut Vec<Stmt>, shadowed: &BTreeMap<Ident, Ident>) {
+    flatten_scope_lists(body, None, false, shadowed);
+    crate::backend::engine::macro_templates::visit_exprs_mut(body, &mut |expr| {
+        if let Expr::Block(block) | Expr::Unsafe(block) = expr {
+            let RustBlock { stmts, tail } = &mut **block;
+            flatten_scope_lists(stmts, tail.as_deref_mut(), false, shadowed);
+        }
+    });
+}
+
+struct ReadsAfter<'a> {
+    shadowed: &'a BTreeMap<Ident, Ident>,
+    free: BTreeSet<Ident>,
+    originals: BTreeMap<Ident, usize>,
+    only_comments: bool,
+}
+
+impl ReadsAfter<'_> {
+    fn original(&self, name: Ident) -> Ident {
+        self.shadowed.get(&name).copied().unwrap_or(name)
+    }
+
+    fn read(&mut self, name: Ident) {
+        if self.free.insert(name) {
+            *self.originals.entry(self.original(name)).or_default() += 1;
+        }
+    }
+
+    fn note(&mut self, stmt: &mut Stmt) {
+        if !matches!(stmt, Stmt::Comment(_)) {
+            self.only_comments = false;
+        }
+        let declared: Vec<Ident> = declared_names(std::slice::from_ref(stmt)).collect();
+        for name in declared {
+            if self.free.remove(&name) {
+                let original = self.original(name);
+                if let Some(count) = self.originals.get_mut(&original) {
+                    *count -= 1;
+                }
+            }
+        }
+        for name in crate::backend::engine::shadow::free_reads(stmt) {
+            self.read(name);
+        }
+    }
+
+    fn reads_original_of(&self, name: Ident) -> bool {
+        self.originals
+            .get(&self.original(name))
+            .is_some_and(|count| *count > 0)
+    }
+}
+
+fn flatten_scope_lists(
+    list: &mut Vec<Stmt>,
+    tail: Option<&mut Expr>,
+    ends_statement_body: bool,
+    shadowed: &BTreeMap<Ident, Ident>,
+) {
+    for stmt in list.iter_mut() {
+        let ends = matches!(
+            stmt,
+            Stmt::Loop { .. }
+                | Stmt::For { .. }
+                | Stmt::While { .. }
+                | Stmt::Scope { .. }
+                | Stmt::LabeledBlock { .. }
+                | Stmt::If { .. }
+        );
+        for body in stmt.child_bodies_mut() {
+            flatten_scope_lists(body, None, ends, shadowed);
+        }
+    }
+    let mut after = ReadsAfter {
+        shadowed,
+        free: BTreeSet::new(),
+        originals: BTreeMap::new(),
+        only_comments: true,
+    };
+    if let Some(tail) = tail {
+        for name in crate::backend::engine::shadow::free_reads_expr(tail) {
+            after.read(name);
+        }
+        after.only_comments = false;
+    }
+    let mut index = list.len();
+    while index > 0 {
+        index -= 1;
+        if let Stmt::Scope { body } = &list[index]
+            && !(binds_drop_guard(body) && !(ends_statement_body && after.only_comments))
+            && !declared_names(body).any(|name| after.reads_original_of(name))
+        {
+            let Stmt::Scope { body } = list.remove(index) else {
+                unreachable!("matched a scope above");
+            };
+            let count = body.len();
+            list.splice(index..index, body);
+            for stmt in list[index..index + count].iter_mut().rev() {
+                after.note(stmt);
+            }
+            continue;
+        }
+        after.note(&mut list[index]);
+    }
+}
+
+fn declared_names(body: &[Stmt]) -> impl Iterator<Item = Ident> + '_ {
+    body.iter().filter_map(|stmt| match stmt {
+        Stmt::Let { name, .. } | Stmt::LetIf { name, .. } => Some(Ident::new(name.as_str())),
+        Stmt::LetElse { pattern, .. } => pattern.bound_name(),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only let forms bind a name the enclosing list would see"
+        )]
+        _ => None,
+    })
+}
+
+fn binds_drop_guard(body: &[Stmt]) -> bool {
+    body.iter().any(|stmt| {
+        matches!(
+            stmt,
+            Stmt::Let { init: Some(Expr::Call { func, .. }), .. }
+                if matches!(&**func, Expr::Var { name, .. } if matches!(name.as_str(), "__slate_alloca::Mark::new" | "::slate_support::Guard" | "__slate_blocks::scope"))
+        )
+    })
+}

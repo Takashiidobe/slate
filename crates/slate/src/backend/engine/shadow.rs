@@ -423,6 +423,51 @@ pub(super) fn lowered(
     pairs
 }
 
+struct FreeReads {
+    frames: Vec<HashSet<Ident>>,
+    free: Vec<Ident>,
+}
+
+impl Names for FreeReads {
+    fn push(&mut self) {
+        self.frames.push(HashSet::new());
+    }
+
+    fn pop(&mut self) {
+        self.frames.pop();
+    }
+
+    fn bind(&mut self, name: &mut Ident, _: bool) {
+        if let Some(frame) = self.frames.last_mut() {
+            frame.insert(*name);
+        }
+    }
+
+    fn var(&mut self, name: &mut Ident) {
+        if !self.frames.iter().any(|frame| frame.contains(name)) {
+            self.free.push(*name);
+        }
+    }
+}
+
+pub fn free_reads(stmt: &mut Stmt) -> Vec<Ident> {
+    let mut reads = FreeReads {
+        frames: vec![HashSet::new()],
+        free: Vec::new(),
+    };
+    walk_stmt(stmt, &mut reads);
+    reads.free
+}
+
+pub fn free_reads_expr(expr: &mut Expr) -> Vec<Ident> {
+    let mut reads = FreeReads {
+        frames: vec![HashSet::new()],
+        free: Vec::new(),
+    };
+    walk_expr(expr, &mut reads);
+    reads.free
+}
+
 struct Collect(HashSet<Ident>);
 
 impl Names for Collect {

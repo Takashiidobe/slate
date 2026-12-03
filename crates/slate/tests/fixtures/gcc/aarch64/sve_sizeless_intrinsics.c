@@ -78,33 +78,31 @@ int main(void) {
 // CHECK-NEXT:         r#in[i as usize] = i;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut total: i64 = 0;
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: i32 = 0;
-// CHECK-NEXT:         while i < 64 {
-// CHECK-NEXT:             let pg: core::arch::aarch64::svbool_t = unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::svwhilelt_b32_s32(i, 64i32)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::svprfb::<{ unsafe { core::mem::transmute::<i32, core::arch::aarch64::svprfop>((0u32) as i32) } }, _>(
-// CHECK-NEXT:                     pg,
-// CHECK-NEXT:                     r#in.as_mut_ptr().offset(i as isize) as *const (),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             let v: core::arch::aarch64::svint32_t = unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::svld1_s32(
-// CHECK-NEXT:                     pg,
-// CHECK-NEXT:                     r#in.as_mut_ptr().offset(i as isize) as *const i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::svst1_s32(
-// CHECK-NEXT:                     pg,
-// CHECK-NEXT:                     out.as_mut_ptr().offset(i as isize),
-// CHECK-NEXT:                     scaled_sum(pg, v, core::arch::aarch64::svdup_n_s32(1i32)),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:             i += unsafe { core::arch::aarch64::svcntw() as i32 };
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: i32 = 0;
+// CHECK-NEXT:     while i < 64 {
+// CHECK-NEXT:         let pg: core::arch::aarch64::svbool_t = unsafe {
+// CHECK-NEXT:             core::arch::aarch64::svwhilelt_b32_s32(i, 64i32)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::svprfb::<{ unsafe { core::mem::transmute::<i32, core::arch::aarch64::svprfop>((0u32) as i32) } }, _>(
+// CHECK-NEXT:                 pg,
+// CHECK-NEXT:                 r#in.as_mut_ptr().offset(i as isize) as *const (),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         let v: core::arch::aarch64::svint32_t = unsafe {
+// CHECK-NEXT:             core::arch::aarch64::svld1_s32(
+// CHECK-NEXT:                 pg,
+// CHECK-NEXT:                 r#in.as_mut_ptr().offset(i as isize) as *const i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::svst1_s32(
+// CHECK-NEXT:                 pg,
+// CHECK-NEXT:                 out.as_mut_ptr().offset(i as isize),
+// CHECK-NEXT:                 scaled_sum(pg, v, core::arch::aarch64::svdup_n_s32(1i32)),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         i += unsafe { core::arch::aarch64::svcntw() as i32 };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..64i32 {
 // CHECK-NEXT:         total += out[i as usize] as i64;

@@ -142,27 +142,21 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<padded>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: u32 = 0;
-// CHECK-NEXT:         while (i as u64) < (core::mem::size_of::<small_first>() as u64) {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"%02x".as_ptr(), bytes[i as usize] as i32) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<small_first>() as u64) {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), bytes[i as usize] as i32) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     print!(" ");
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: u32 = 0;
-// CHECK-NEXT:         while (i as u64) < (core::mem::size_of::<padded>() as u64) {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(c"%02x".as_ptr(), pbytes[i as usize] as i32)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<padded>() as u64) {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), pbytes[i as usize] as i32) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let mut ap: __SlateAlign32<padded> = __SlateAlign32(unsafe { core::mem::zeroed() });
@@ -184,16 +178,12 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<padded>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: u32 = 0;
-// CHECK-NEXT:         while (i as u64) < (core::mem::size_of::<padded>() as u64) {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(c"%02x".as_ptr(), abytes[i as usize] as i32)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<padded>() as u64) {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), abytes[i as usize] as i32) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let lit: *mut nested = unsafe {
@@ -222,16 +212,12 @@ int main(void) {
 // CHECK-NEXT:             ((core::mem::size_of::<nested>() as u64) as usize) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let mut i: u32 = 0;
-// CHECK-NEXT:         while (i as u64) < (core::mem::size_of::<nested>() as u64) {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 slate_support::printf(c"%02x".as_ptr(), lbytes.0[i as usize] as i32)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:             i = i.wrapping_add(1);
-// CHECK-NEXT:         }
+// CHECK-NEXT:     let mut i: u32 = 0;
+// CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<nested>() as u64) {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%02x".as_ptr(), lbytes.0[i as usize] as i32) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let mut n: nested = unsafe { core::mem::zeroed() };
