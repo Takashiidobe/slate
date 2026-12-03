@@ -695,9 +695,15 @@ pub(super) fn folded_case(
 }
 
 #[derive(Default)]
-struct Mentions(HashSet<BindingId>);
+pub(super) struct Mentions(pub(super) HashSet<BindingId>);
 
 impl ir::Visitor for Mentions {
+    fn binding(&mut self, binding: BindingId) {
+        self.0.insert(binding);
+    }
+}
+
+impl ir::ReadVisitor for Mentions {
     fn binding(&mut self, binding: BindingId) {
         self.0.insert(binding);
     }

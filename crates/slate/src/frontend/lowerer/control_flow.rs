@@ -978,7 +978,19 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn slot_pointer(&self, id: BindingId) -> Expr {
-        Expr::var(self.slot_name(id).into())
+        match self.dispatch_plain.get(&id) {
+            Some((storage, ty)) => Expr::Cast {
+                expr: Box::new(Expr::AddrOf {
+                    mutable: true,
+                    expr: Box::new(Expr::var(storage.as_str().into())),
+                }),
+                ty: rust::Type::Ptr {
+                    mutable: true,
+                    inner: Box::new(ty.clone()),
+                },
+            },
+            None => Expr::var(self.slot_name(id).into()),
+        }
     }
 
     fn vla_name(&self, id: BindingId) -> String {
@@ -1063,14 +1075,22 @@ impl FunctionLowerer<'_, '_> {
         ])
     }
 
-    pub(super) fn lower_dispatch(&mut self, statements: &[Statement]) -> Result<Vec<Stmt>> {
+    pub(super) fn lower_dispatch(
+        &mut self,
+        statements: &[Statement],
+        after: &[Statement],
+    ) -> Result<Vec<Stmt>> {
         let outer = std::mem::replace(&mut self.dispatching, true);
-        let lowered = self.lower_dispatch_region(statements);
+        let lowered = self.lower_dispatch_region(statements, after);
         self.dispatching = outer;
         lowered
     }
 
-    fn lower_dispatch_region(&mut self, statements: &[Statement]) -> Result<Vec<Stmt>> {
+    fn lower_dispatch_region(
+        &mut self,
+        statements: &[Statement],
+        after: &[Statement],
+    ) -> Result<Vec<Stmt>> {
         let mut graph = Graph::default();
         collect_labels(statements, &mut graph.targets);
         graph.addressed = graph
@@ -1106,12 +1126,21 @@ impl FunctionLowerer<'_, '_> {
         cleanups.sort_by_key(|variable| variable.id.0);
         cleanups.dedup_by_key(|variable| variable.id);
         let (entry, blocks) = graph.blocks(entry);
-        for (id, ty, _) in &graph.locals {
+        let mut plain = HashMap::new();
+        for (id, ty, alignment) in &graph.locals {
             if graph.byref.contains(id) {
                 continue;
             }
             if self.tables.variably_modified(ty) {
                 self.dispatch_vlas.insert(*id);
+                continue;
+            }
+            let lowered = self.lower_type(ty)?;
+            if zeroable(&lowered)
+                && self.tables.over_alignment(ty, *alignment).is_none()
+                && !cleanups.iter().any(|variable| variable.id == *id)
+            {
+                plain.insert(*id, lowered);
             } else {
                 self.dispatch_bindings.insert(*id);
             }
@@ -1124,6 +1153,9 @@ impl FunctionLowerer<'_, '_> {
             .filter_map(|id| self.tables.bindings.get(id).map(String::as_str))
             .collect();
         let mut lowered = Vec::new();
+        let mut sinkable = Vec::new();
+        let mut read_after = super::switch::mentions(after.to_vec());
+        read_after.extend(self.tail_mentions.iter().copied());
         let mut storage_positions = HashMap::new();
         for (id, ir_ty, alignment) in graph.locals {
             if graph.byref.contains(&id) {
@@ -1149,6 +1181,31 @@ impl FunctionLowerer<'_, '_> {
                         unsafe_: rust::Unsafe(false),
                     }),
                 });
+                continue;
+            }
+            if let Some(ty) = plain.remove(&id) {
+                let storage =
+                    unshadowing_name(self.binding_name(id), &self.dispatch_params, &outer_names);
+                storage_positions.insert(id, lowered.len());
+                lowered.push(Stmt::Let {
+                    origin: if self.tables.bindings.contains_key(&id) {
+                        rust::LocalOrigin::Source
+                    } else {
+                        rust::LocalOrigin::Synthetic
+                    },
+                    name: storage.clone(),
+                    mutable: true,
+                    ty: Some(ty.clone()),
+                    init: Some(self.zero_value(ir_ty)?),
+                });
+                if let Some(facts) = self.tables.facts.binding(id)
+                    && let Some(mutability) = &facts.mutability
+                    && !mutability.exposed
+                    && !read_after.contains(&id)
+                {
+                    sinkable.push((storage.clone(), !facts.assigned_once));
+                }
+                self.dispatch_plain.insert(id, (storage, ty));
                 continue;
             }
             let ty = self.lower_type(ir_ty)?;
@@ -1284,6 +1341,15 @@ impl FunctionLowerer<'_, '_> {
                                 vec![Stmt::Assign {
                                     target: self.vla_storage(variable.id),
                                     value: self.vla_buffer(variable)?.1,
+                                }]
+                            }
+                            Some((id, Some(initializer)))
+                                if let Some((storage, _)) = self.dispatch_plain.get(&id) =>
+                            {
+                                let target = Expr::var(storage.as_str().into());
+                                vec![Stmt::Assign {
+                                    target,
+                                    value: self.lower_value(initializer)?,
                                 }]
                             }
                             Some((id, Some(initializer))) => vec![Stmt::Expr(Expr::Call {
@@ -1516,12 +1582,14 @@ impl FunctionLowerer<'_, '_> {
                 });
             }
             super::structure::push_labeled(&mut lowered, label, structured.body);
+            super::structure::sink_declarations(&mut lowered, &sinkable);
             return Ok(lowered);
         }
         collapse_computed_gotos(&mut arms, &keyed);
         super::dispatch_merge::merge_states(&mut arms, &keyed.pinned);
         if let Some(body) = super::dispatch_merge::single_pass(&mut arms) {
             super::structure::push_labeled(&mut lowered, label, body);
+            super::structure::sink_declarations(&mut lowered, &sinkable);
             return Ok(lowered);
         }
         lowered.push(Stmt::Let {
@@ -1538,6 +1606,7 @@ impl FunctionLowerer<'_, '_> {
                 arms,
             }],
         });
+        super::structure::sink_declarations(&mut lowered, &sinkable);
         Ok(lowered)
     }
 }
@@ -1549,5 +1618,17 @@ fn declared_local(statement: &ir::Statement) -> Option<(BindingId, Option<&ir::V
         } => Some((*id, initializer.as_ref())),
         ir::Statement::Let(variable) => Some((variable.id, variable.initializer.as_ref())),
         _ => None,
+    }
+}
+
+fn zeroable(ty: &rust::Type) -> bool {
+    match ty {
+        rust::Type::Prim(_) | rust::Type::Ptr { .. } => true,
+        rust::Type::Array { elem, .. } => zeroable(elem),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only scalars, pointers and arrays of them are valid all-zero without a MaybeUninit slot"
+        )]
+        _ => false,
     }
 }

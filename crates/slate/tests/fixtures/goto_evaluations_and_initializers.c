@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut skipped: i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut skipped: i32 = 0;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
 // CHECK-NEXT:         if mode == 1 {
 // CHECK-NEXT:             sum += 2;

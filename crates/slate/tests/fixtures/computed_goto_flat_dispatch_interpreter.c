@@ -631,137 +631,137 @@ int main(void) {
 // CHECK-NEXT:     let mut steps: i64 = 0;
 // CHECK-NEXT:     let mut d: f64 = 0 as f64;
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_3:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_3:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_4:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_6:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_7:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_7:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_8:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_9:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_9:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_10:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_11:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_11:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_12:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_13:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_13:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_14:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_15:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_15:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_16:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_17:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_17:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_18:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_19:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_19:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_20:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_21:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_21:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_22:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_23:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_23:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_24:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_25:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_25:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_26:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_27:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_27:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_28:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_29:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_29:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_30:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_31:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_31:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_32:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_33:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_33:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_34:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_35:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_35:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_36:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_37:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_37:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_38:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_39:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_39:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_40:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_41:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_41:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_42:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_43:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_43:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_44:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_45:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_45:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_46:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_47:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_47:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_48:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_49:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_49:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_50:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_51:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_51:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_52:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_53:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_53:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_54:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_55:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_55:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_56:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_57:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_57:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_58:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_59:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_59:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_60:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_61:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_61:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_62:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_63:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_63:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_64:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_65:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_65:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_66:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_67:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_67:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_68:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_69:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_69:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_70:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_71:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_71:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_72:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_73:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_73:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_74:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_75:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_75:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_76:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_77:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_77:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_78:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_79:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_79:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_80:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_81:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_81:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_82:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_83:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_83:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_84:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_85:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_85:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_86:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_87:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_87:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_88:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_89:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_89:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_90:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_91:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_91:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_92:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_93:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_93:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_94:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_95:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_95:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_96:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_97:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_97:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_98:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_99:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_99:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_100:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_101:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_101:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_102:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_103:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_103:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_104:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_105:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_105:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_106:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_107:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_107:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_108:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_109:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_109:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_110:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_111:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_111:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_112:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_113:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_113:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_114:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_115:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_115:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_116:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_117:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_117:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_118:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_119:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_119:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_120:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_121:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_121:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_122:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_123:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_123:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_124:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_125:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_125:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_126:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_127:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_127:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_128:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_129:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_129:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut [[V_130:__v[0-9]+]]: *const u8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut [[V_131:__v[0-9]+]]: i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_131:__v[0-9]+]]: i64 = 0;
 // CHECK-NEXT:     let mut __slate_state: usize = 446usize;
 // CHECK-NEXT:     '__slate_dispatch: loop {
 // CHECK-NEXT:         match __slate_state {
@@ -787,26 +787,26 @@ int main(void) {
 // CHECK-NEXT:                 } else {
 // CHECK-NEXT:                     if acc % 13 == 2 {
 // CHECK-NEXT:                         acc = acc * 3 + 66;
-// CHECK-NEXT:                         let [[V_132:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_132:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_132]];
 // CHECK-NEXT:                         if [[V_132]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_133:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_133:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_133]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_133]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_134:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_134:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_134]];
 // CHECK-NEXT:                         if [[V_134]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_135:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_135:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_135]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_135]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -868,13 +868,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_136:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_136:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_136]];
 // CHECK-NEXT:                                     if [[V_136]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_137:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_137:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_137]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_137]] as i32) as usize
@@ -919,13 +919,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_138:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_138:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_138]];
 // CHECK-NEXT:                         if [[V_138]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_139:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_139:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_139]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_139]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -966,13 +966,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_140:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_140:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_140]];
 // CHECK-NEXT:                         if [[V_140]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_141:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_141:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_141]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_141]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1013,13 +1013,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_142:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_142:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_142]];
 // CHECK-NEXT:                         if [[V_142]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_143:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_143:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_143]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_143]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1060,13 +1060,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_144:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_144:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_144]];
 // CHECK-NEXT:                         if [[V_144]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_145:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_145:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_145]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_145]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1111,13 +1111,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_146:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_146:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_146]];
 // CHECK-NEXT:                             if [[V_146]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_147:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_147:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_147]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_147]] as i32) as usize
@@ -1160,13 +1160,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_148:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_148:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_148]];
 // CHECK-NEXT:                         if [[V_148]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_149:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_149:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_149]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_149]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1207,13 +1207,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_150:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_150:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_150]];
 // CHECK-NEXT:                         if [[V_150]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_151:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_151:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_151]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_151]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1275,13 +1275,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_152:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_152:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_152]];
 // CHECK-NEXT:                                     if [[V_152]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_153:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_153:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_153]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_153]] as i32) as usize
@@ -1326,13 +1326,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_154:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_154:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_154]];
 // CHECK-NEXT:                         if [[V_154]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_155:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_155:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_155]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_155]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1373,13 +1373,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_156:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_156:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_156]];
 // CHECK-NEXT:                         if [[V_156]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_157:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_157:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_157]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_157]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1420,13 +1420,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_158:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_158:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_158]];
 // CHECK-NEXT:                         if [[V_158]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_159:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_159:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_159]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_159]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1467,13 +1467,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_160:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_160:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_160]];
 // CHECK-NEXT:                         if [[V_160]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_161:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_161:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_161]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_161]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1518,13 +1518,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_162:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_162:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_162]];
 // CHECK-NEXT:                             if [[V_162]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_163:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_163:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_163]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_163]] as i32) as usize
@@ -1567,13 +1567,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_164:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_164:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_164]];
 // CHECK-NEXT:                         if [[V_164]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_165:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_165:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_165]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_165]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1614,13 +1614,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_166:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_166:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_166]];
 // CHECK-NEXT:                         if [[V_166]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_167:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_167:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_167]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_167]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1682,13 +1682,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_168:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_168:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_168]];
 // CHECK-NEXT:                                     if [[V_168]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_169:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_169:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_169]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_169]] as i32) as usize
@@ -1733,13 +1733,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_170:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_170:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_170]];
 // CHECK-NEXT:                         if [[V_170]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_171:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_171:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_171]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_171]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1780,13 +1780,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_172:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_172:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_172]];
 // CHECK-NEXT:                         if [[V_172]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_173:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_173:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_173]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_173]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1827,13 +1827,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_174:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_174:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_174]];
 // CHECK-NEXT:                         if [[V_174]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_175:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_175:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_175]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_175]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1874,13 +1874,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_176:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_176:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_176]];
 // CHECK-NEXT:                         if [[V_176]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_177:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_177:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_177]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_177]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -1925,13 +1925,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_178:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_178:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_178]];
 // CHECK-NEXT:                             if [[V_178]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_179:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_179:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_179]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_179]] as i32) as usize
@@ -1974,13 +1974,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_180:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_180:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_180]];
 // CHECK-NEXT:                         if [[V_180]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_181:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_181:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_181]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_181]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2021,13 +2021,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_182:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_182:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_182]];
 // CHECK-NEXT:                         if [[V_182]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_183:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_183:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_183]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_183]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2089,13 +2089,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_184:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_184:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_184]];
 // CHECK-NEXT:                                     if [[V_184]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_185:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_185:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_185]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_185]] as i32) as usize
@@ -2140,13 +2140,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_186:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_186:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_186]];
 // CHECK-NEXT:                         if [[V_186]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_187:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_187:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_187]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_187]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2187,13 +2187,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_188:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_188:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_188]];
 // CHECK-NEXT:                         if [[V_188]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_189:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_189:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_189]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_189]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2234,13 +2234,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_190:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_190:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_190]];
 // CHECK-NEXT:                         if [[V_190]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_191:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_191:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_191]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_191]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2281,13 +2281,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_192:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_192:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_192]];
 // CHECK-NEXT:                         if [[V_192]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_193:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_193:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_193]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_193]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2332,13 +2332,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_194:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_194:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_194]];
 // CHECK-NEXT:                             if [[V_194]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_195:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_195:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_195]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_195]] as i32) as usize
@@ -2381,13 +2381,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_196:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_196:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_196]];
 // CHECK-NEXT:                         if [[V_196]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_197:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_197:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_197]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_197]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2428,13 +2428,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_198:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_198:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_198]];
 // CHECK-NEXT:                         if [[V_198]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_199:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_199:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_199]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_199]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2496,13 +2496,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_200:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_200:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_200]];
 // CHECK-NEXT:                                     if [[V_200]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_201:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_201:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_201]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_201]] as i32) as usize
@@ -2547,13 +2547,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_202:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_202:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_202]];
 // CHECK-NEXT:                         if [[V_202]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_203:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_203:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_203]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_203]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2594,13 +2594,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_204:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_204:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_204]];
 // CHECK-NEXT:                         if [[V_204]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_205:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_205:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_205]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_205]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2641,13 +2641,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_206:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_206:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_206]];
 // CHECK-NEXT:                         if [[V_206]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_207:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_207:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_207]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_207]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2688,13 +2688,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_208:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_208:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_208]];
 // CHECK-NEXT:                         if [[V_208]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_209:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_209:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_209]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_209]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2739,13 +2739,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_210:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_210:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_210]];
 // CHECK-NEXT:                             if [[V_210]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_211:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_211:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_211]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_211]] as i32) as usize
@@ -2788,13 +2788,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_212:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_212:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_212]];
 // CHECK-NEXT:                         if [[V_212]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_213:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_213:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_213]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_213]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2835,13 +2835,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_214:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_214:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_214]];
 // CHECK-NEXT:                         if [[V_214]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_215:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_215:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_215]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_215]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -2903,13 +2903,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_216:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_216:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_216]];
 // CHECK-NEXT:                                     if [[V_216]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_217:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_217:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_217]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_217]] as i32) as usize
@@ -2954,13 +2954,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_218:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_218:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_218]];
 // CHECK-NEXT:                         if [[V_218]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_219:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_219:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_219]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_219]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3001,13 +3001,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_220:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_220:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_220]];
 // CHECK-NEXT:                         if [[V_220]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_221:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_221:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_221]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_221]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3048,13 +3048,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_222:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_222:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_222]];
 // CHECK-NEXT:                         if [[V_222]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_223:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_223:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_223]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_223]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3095,13 +3095,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_224:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_224:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_224]];
 // CHECK-NEXT:                         if [[V_224]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_225:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_225:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_225]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_225]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3146,13 +3146,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_226:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_226:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_226]];
 // CHECK-NEXT:                             if [[V_226]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_227:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_227:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_227]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_227]] as i32) as usize
@@ -3195,13 +3195,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_228:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_228:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_228]];
 // CHECK-NEXT:                         if [[V_228]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_229:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_229:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_229]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_229]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3242,13 +3242,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_230:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_230:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_230]];
 // CHECK-NEXT:                         if [[V_230]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_231:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_231:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_231]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_231]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3312,13 +3312,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_232:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_232:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_232]];
 // CHECK-NEXT:                                     if [[V_232]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_233:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_233:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_233]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_233]] as i32) as usize
@@ -3363,13 +3363,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_234:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_234:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_234]];
 // CHECK-NEXT:                         if [[V_234]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_235:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_235:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_235]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_235]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3410,13 +3410,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_236:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_236:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_236]];
 // CHECK-NEXT:                         if [[V_236]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_237:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_237:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_237]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_237]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3457,13 +3457,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_238:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_238:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_238]];
 // CHECK-NEXT:                         if [[V_238]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_239:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_239:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_239]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_239]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3504,13 +3504,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_240:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_240:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_240]];
 // CHECK-NEXT:                         if [[V_240]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_241:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_241:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_241]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_241]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3556,13 +3556,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_242:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_242:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_242]];
 // CHECK-NEXT:                             if [[V_242]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_243:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_243:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_243]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_243]] as i32) as usize
@@ -3605,13 +3605,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_244:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_244:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_244]];
 // CHECK-NEXT:                         if [[V_244]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_245:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_245:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_245]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_245]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3652,13 +3652,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_246:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_246:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_246]];
 // CHECK-NEXT:                         if [[V_246]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_247:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_247:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_247]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_247]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3722,13 +3722,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_248:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_248:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_248]];
 // CHECK-NEXT:                                     if [[V_248]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_249:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_249:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_249]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_249]] as i32) as usize
@@ -3773,13 +3773,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_250:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_250:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_250]];
 // CHECK-NEXT:                         if [[V_250]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_251:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_251:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_251]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_251]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3820,13 +3820,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_252:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_252:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_252]];
 // CHECK-NEXT:                         if [[V_252]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_253:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_253:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_253]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_253]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3867,13 +3867,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_254:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_254:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_254]];
 // CHECK-NEXT:                         if [[V_254]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_255:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_255:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_255]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_255]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3914,13 +3914,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_256:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_256:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_256]];
 // CHECK-NEXT:                         if [[V_256]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_257:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_257:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_257]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_257]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -3966,13 +3966,13 @@ int main(void) {
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_258:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_258:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_258]];
 // CHECK-NEXT:                             if [[V_258]] > 4000 {
 // CHECK-NEXT:                                 __slate_state = 138usize;
 // CHECK-NEXT:                                 continue '__slate_dispatch;
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_259:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_259:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_259]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                     (*[[V_259]] as i32) as usize
@@ -4015,13 +4015,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_260:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_260:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_260]];
 // CHECK-NEXT:                         if [[V_260]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_261:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_261:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_261]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_261]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -4062,13 +4062,13 @@ int main(void) {
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_262:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_262:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_262]];
 // CHECK-NEXT:                         if [[V_262]] > 4000 {
 // CHECK-NEXT:                             __slate_state = 138usize;
 // CHECK-NEXT:                             continue '__slate_dispatch;
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_263:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_263:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_263]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_263]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -4102,13 +4102,13 @@ int main(void) {
 // CHECK-NEXT:                         } else {
 // CHECK-NEXT:                             if acc % 13 == 1 {
 // CHECK-NEXT:                                 acc = acc * 3 + 0;
-// CHECK-NEXT:                                 let [[V_264:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                 let mut [[V_264:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                 steps = [[V_264]];
 // CHECK-NEXT:                                 if [[V_264]] > 4000 {
 // CHECK-NEXT:                                     __slate_state = 138usize;
 // CHECK-NEXT:                                     continue '__slate_dispatch;
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_265:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                     let mut [[V_265:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                     pc = unsafe { [[V_265]].add(1) };
 // CHECK-NEXT:                                     __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                         (*[[V_265]] as i32) as usize
@@ -4132,13 +4132,13 @@ int main(void) {
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_266:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_266:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_266]];
 // CHECK-NEXT:                                     if [[V_266]] > 4000 {
 // CHECK-NEXT:                                         __slate_state = 138usize;
 // CHECK-NEXT:                                         continue '__slate_dispatch;
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_267:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_267:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_267]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe {
 // CHECK-NEXT:                                             (*[[V_267]] as i32) as usize
@@ -4152,13 +4152,13 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
 // CHECK-NEXT:             446 => {
-// CHECK-NEXT:                 let [[V_268:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                 let mut [[V_268:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                 steps = [[V_268]];
 // CHECK-NEXT:                 if [[V_268]] > 4000 {
 // CHECK-NEXT:                     __slate_state = 138usize;
 // CHECK-NEXT:                     continue '__slate_dispatch;
 // CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     let [[V_269:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let mut [[V_269:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_269]].add(1) };
 // CHECK-NEXT:                     __slate_state = table.0[unsafe { (*[[V_269]] as i32) as usize }]
 // CHECK-NEXT:                         as usize;

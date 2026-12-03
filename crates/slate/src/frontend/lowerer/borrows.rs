@@ -420,7 +420,7 @@ impl FunctionLowerer<'_, '_> {
         evaluation: &ir::Evaluation,
         lower: impl FnOnce(&mut Self, &ir::Value) -> Result<Expr>,
     ) -> Result<Expr> {
-        let mut stmts = self.lower_statement_list(&evaluation.statements)?;
+        let mut stmts = self.lower_evaluation_list(evaluation)?;
         let outer = std::mem::take(&mut self.pending);
         let tail = lower(self, &evaluation.value);
         stmts.extend(std::mem::replace(&mut self.pending, outer));

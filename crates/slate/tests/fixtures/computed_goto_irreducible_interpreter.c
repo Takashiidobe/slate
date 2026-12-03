@@ -113,10 +113,10 @@ int main(void) {
 // CHECK-NEXT:     let mut d: f64 = 0 as f64;
 // CHECK-NEXT:     let mut __slate_state: usize = 58usize;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:         let mut [[V_0:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:         steps = [[V_0]];
 // CHECK-NEXT:         if !([[V_0]] > 4000) {
-// CHECK-NEXT:             let [[V_1:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:             let mut [[V_1:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:             pc = unsafe { [[V_1]].add(1) };
 // CHECK-NEXT:             __slate_state = table.0[unsafe { (*[[V_1]] as i32) as usize }] as usize;
 // CHECK-NEXT:             match __slate_state {
@@ -140,12 +140,12 @@ int main(void) {
 // CHECK-NEXT:                                                 } else {
 // CHECK-NEXT:                                                     if acc % 13 == 2 {
 // CHECK-NEXT:                                                         acc = acc * 3 + 8;
-// CHECK-NEXT:                                                         let [[V_2:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_2:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_2]];
 // CHECK-NEXT:                                                         if [[V_2]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_3:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_3:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_3]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_3]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -159,12 +159,12 @@ int main(void) {
 // CHECK-NEXT:                                                             }
 // CHECK-NEXT:                                                         }
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_4:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_4:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_4]];
 // CHECK-NEXT:                                                         if [[V_4]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_5:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_5:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_5]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_5]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -188,12 +188,12 @@ int main(void) {
 // CHECK-NEXT:                                                     if acc % 13 == 2 {
 // CHECK-NEXT:                                                         break '[[JOIN_1]];
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_6:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_6:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_6]];
 // CHECK-NEXT:                                                         if [[V_6]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_7:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_7:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_7]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_7]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -217,12 +217,12 @@ int main(void) {
 // CHECK-NEXT:                                                     if acc % 13 == 2 {
 // CHECK-NEXT:                                                         break '[[JOIN_2]];
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_8:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_8:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_8]];
 // CHECK-NEXT:                                                         if [[V_8]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_9:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_9:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_9]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_9]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -246,12 +246,12 @@ int main(void) {
 // CHECK-NEXT:                                                     if acc % 13 == 2 {
 // CHECK-NEXT:                                                         break '[[JOIN_3]];
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_10:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_10:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_10]];
 // CHECK-NEXT:                                                         if [[V_10]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_11:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_11:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_11]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_11]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -279,12 +279,12 @@ int main(void) {
 // CHECK-NEXT:                                                         if acc % 13 == 2 {
 // CHECK-NEXT:                                                             break '[[JOIN_4]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_12:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                             let mut [[V_12:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                             steps = [[V_12]];
 // CHECK-NEXT:                                                             if [[V_12]] > 4000 {
 // CHECK-NEXT:                                                                 break '[[JOIN_0]];
 // CHECK-NEXT:                                                             } else {
-// CHECK-NEXT:                                                                 let [[V_13:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                                 let mut [[V_13:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                                 pc = unsafe { [[V_13]].add(1) };
 // CHECK-NEXT:                                                                 __slate_state = table.0[unsafe { (*[[V_13]] as i32) as usize }]
 // CHECK-NEXT:                                                                     as usize;
@@ -309,12 +309,12 @@ int main(void) {
 // CHECK-NEXT:                                                     if acc % 13 == 2 {
 // CHECK-NEXT:                                                         break '[[JOIN_5]];
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_14:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_14:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_14]];
 // CHECK-NEXT:                                                         if [[V_14]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_15:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_15:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_15]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_15]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -336,12 +336,12 @@ int main(void) {
 // CHECK-NEXT:                                                     if acc % 13 == 2 {
 // CHECK-NEXT:                                                         break '[[JOIN_6]];
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_16:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_16:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_16]];
 // CHECK-NEXT:                                                         if [[V_16]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_17:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_17:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_17]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_17]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -362,12 +362,12 @@ int main(void) {
 // CHECK-NEXT:                                                 if acc & 1 != 0 {
 // CHECK-NEXT:                                                     d = (acc as f64) / 3.0f64;
 // CHECK-NEXT:                                                     acc = ((d * 2.0f64) as i64) % 1000003;
-// CHECK-NEXT:                                                     let [[V_18:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                     let mut [[V_18:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                     steps = [[V_18]];
 // CHECK-NEXT:                                                     if [[V_18]] > 4000 {
 // CHECK-NEXT:                                                         break '[[JOIN_0]];
 // CHECK-NEXT:                                                     } else {
-// CHECK-NEXT:                                                         let [[V_19:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                         let mut [[V_19:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                         pc = unsafe { [[V_19]].add(1) };
 // CHECK-NEXT:                                                         __slate_state = table.0[unsafe { (*[[V_19]] as i32) as usize }]
 // CHECK-NEXT:                                                             as usize;
@@ -386,12 +386,12 @@ int main(void) {
 // CHECK-NEXT:                                                     }
 // CHECK-NEXT:                                                     if acc % 13 == 1 {
 // CHECK-NEXT:                                                         acc = acc * 3 + 0;
-// CHECK-NEXT:                                                         let [[V_20:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                         let mut [[V_20:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                         steps = [[V_20]];
 // CHECK-NEXT:                                                         if [[V_20]] > 4000 {
 // CHECK-NEXT:                                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                                         } else {
-// CHECK-NEXT:                                                             let [[V_21:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                             let mut [[V_21:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_21]].add(1) };
 // CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_21]] as i32) as usize }]
 // CHECK-NEXT:                                                                 as usize;
@@ -406,12 +406,12 @@ int main(void) {
 // CHECK-NEXT:                                                         }
 // CHECK-NEXT:                                                     } else {
 // CHECK-NEXT:                                                         if acc % 13 != 2 {
-// CHECK-NEXT:                                                             let [[V_22:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                                             let mut [[V_22:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                             steps = [[V_22]];
 // CHECK-NEXT:                                                             if [[V_22]] > 4000 {
 // CHECK-NEXT:                                                                 break '[[JOIN_0]];
 // CHECK-NEXT:                                                             } else {
-// CHECK-NEXT:                                                                 let [[V_23:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                                                 let mut [[V_23:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                                 pc = unsafe { [[V_23]].add(1) };
 // CHECK-NEXT:                                                                 __slate_state = table.0[unsafe { (*[[V_23]] as i32) as usize }]
 // CHECK-NEXT:                                                                     as usize;
@@ -430,12 +430,12 @@ int main(void) {
 // CHECK-NEXT:                                             }
 // CHECK-NEXT:                                         }
 // CHECK-NEXT:                                         acc = acc * 3 + 1;
-// CHECK-NEXT:                                         let [[V_24:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                         let mut [[V_24:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                         steps = [[V_24]];
 // CHECK-NEXT:                                         if [[V_24]] > 4000 {
 // CHECK-NEXT:                                             break '[[JOIN_0]];
 // CHECK-NEXT:                                         } else {
-// CHECK-NEXT:                                             let [[V_25:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                             let mut [[V_25:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                             pc = unsafe { [[V_25]].add(1) };
 // CHECK-NEXT:                                             __slate_state = table.0[unsafe { (*[[V_25]] as i32) as usize }]
 // CHECK-NEXT:                                                 as usize;
@@ -450,12 +450,12 @@ int main(void) {
 // CHECK-NEXT:                                         }
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                     acc = acc * 3 + 2;
-// CHECK-NEXT:                                     let [[V_26:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                     let mut [[V_26:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                     steps = [[V_26]];
 // CHECK-NEXT:                                     if [[V_26]] > 4000 {
 // CHECK-NEXT:                                         break '[[JOIN_0]];
 // CHECK-NEXT:                                     } else {
-// CHECK-NEXT:                                         let [[V_27:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                         let mut [[V_27:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_27]].add(1) };
 // CHECK-NEXT:                                         __slate_state = table.0[unsafe { (*[[V_27]] as i32) as usize }]
 // CHECK-NEXT:                                             as usize;
@@ -470,12 +470,12 @@ int main(void) {
 // CHECK-NEXT:                                     }
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                                 acc = acc * 3 + 3;
-// CHECK-NEXT:                                 let [[V_28:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                                 let mut [[V_28:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                 steps = [[V_28]];
 // CHECK-NEXT:                                 if [[V_28]] > 4000 {
 // CHECK-NEXT:                                     break '[[JOIN_0]];
 // CHECK-NEXT:                                 } else {
-// CHECK-NEXT:                                     let [[V_29:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                     let mut [[V_29:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                     pc = unsafe { [[V_29]].add(1) };
 // CHECK-NEXT:                                     __slate_state = table.0[unsafe { (*[[V_29]] as i32) as usize }]
 // CHECK-NEXT:                                         as usize;
@@ -490,12 +490,12 @@ int main(void) {
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                             acc = acc * 3 + 4;
-// CHECK-NEXT:                             let [[V_30:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                             let mut [[V_30:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                             steps = [[V_30]];
 // CHECK-NEXT:                             if [[V_30]] > 4000 {
 // CHECK-NEXT:                                 break '[[JOIN_0]];
 // CHECK-NEXT:                             } else {
-// CHECK-NEXT:                                 let [[V_31:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                                 let mut [[V_31:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_31]].add(1) };
 // CHECK-NEXT:                                 __slate_state = table.0[unsafe { (*[[V_31]] as i32) as usize }]
 // CHECK-NEXT:                                     as usize;
@@ -510,12 +510,12 @@ int main(void) {
 // CHECK-NEXT:                             }
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                         acc = acc * 3 + 5;
-// CHECK-NEXT:                         let [[V_32:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                         let mut [[V_32:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                         steps = [[V_32]];
 // CHECK-NEXT:                         if [[V_32]] > 4000 {
 // CHECK-NEXT:                             break '[[JOIN_0]];
 // CHECK-NEXT:                         } else {
-// CHECK-NEXT:                             let [[V_33:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                             let mut [[V_33:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_33]].add(1) };
 // CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_33]] as i32) as usize }]
 // CHECK-NEXT:                                 as usize;
@@ -530,12 +530,12 @@ int main(void) {
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     acc = acc * 3 + 6;
-// CHECK-NEXT:                     let [[V_34:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                     let mut [[V_34:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                     steps = [[V_34]];
 // CHECK-NEXT:                     if [[V_34]] > 4000 {
 // CHECK-NEXT:                         break '[[JOIN_0]];
 // CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_35:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                         let mut [[V_35:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                         pc = unsafe { [[V_35]].add(1) };
 // CHECK-NEXT:                         __slate_state = table.0[unsafe { (*[[V_35]] as i32) as usize }]
 // CHECK-NEXT:                             as usize;
@@ -550,12 +550,12 @@ int main(void) {
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 acc = acc * 3 + 7;
-// CHECK-NEXT:                 let [[V_36:__v[0-9]+]]: i64 = steps + 1;
+// CHECK-NEXT:                 let mut [[V_36:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                 steps = [[V_36]];
 // CHECK-NEXT:                 if [[V_36]] > 4000 {
 // CHECK-NEXT:                     break;
 // CHECK-NEXT:                 } else {
-// CHECK-NEXT:                     let [[V_37:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let mut [[V_37:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_37]].add(1) };
 // CHECK-NEXT:                     __slate_state = table.0[unsafe { (*[[V_37]] as i32) as usize }] as usize;
 // CHECK-NEXT:                     match __slate_state {

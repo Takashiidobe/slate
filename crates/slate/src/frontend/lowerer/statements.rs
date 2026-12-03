@@ -311,42 +311,7 @@ impl FunctionLowerer<'_, '_> {
                 let init = init.or(auto_value);
                 let init = Some(match init {
                     Some(init) => init,
-                    None => match &variable.ty {
-                        ir::Type::Array {
-                            element,
-                            length: Some(length),
-                        } => match self.lower_type(element)? {
-                            rust::Type::Prim(Prim::Bool) => Expr::ArrayRepeat {
-                                elem: Box::new(Expr::Value(rust::RustValue::Bool(false))),
-                                len: *length as usize,
-                            },
-                            ty @ (rust::Type::Prim(_) | rust::Type::Ptr { .. }) => {
-                                Expr::ArrayRepeat {
-                                    elem: Box::new(Expr::Cast {
-                                        expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                                        ty,
-                                    }),
-                                    len: *length as usize,
-                                }
-                            }
-                            _ => zeroed(),
-                        },
-                        ir::Type::Sizeless(name) if let Some(zero) = sve::sve_zero(name) => zero,
-                        #[expect(
-                            slate::sensitive_wildcard,
-                            reason = "fixed arrays and SVE types have their own zero; every other type zeroes by its lowered Rust type"
-                        )]
-                        ty => match self.lower_type(ty)? {
-                            rust::Type::Prim(Prim::Bool) => {
-                                Expr::Value(rust::RustValue::Bool(false))
-                            }
-                            ty @ rust::Type::Prim(_) => Expr::Cast {
-                                expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                                ty,
-                            },
-                            _ => zeroed(),
-                        },
-                    },
+                    None => self.zero_value(&variable.ty)?,
                 });
                 let ty = self.lower_binding_type(&variable.ty, variable.id)?;
                 let (ty, init) = match alignment {
@@ -764,6 +729,18 @@ impl FunctionLowerer<'_, '_> {
         lowered
     }
 
+    pub(super) fn lower_evaluation_list(
+        &mut self,
+        evaluation: &ir::Evaluation,
+    ) -> Result<Vec<Stmt>> {
+        let mut mentions = super::switch::Mentions::default();
+        ir::walk_value_ref(&evaluation.value, &mut mentions);
+        let outer = std::mem::replace(&mut self.tail_mentions, mentions.0);
+        let lowered = self.lower_statement_list(&evaluation.statements);
+        self.tail_mentions = outer;
+        lowered
+    }
+
     fn lower_regions(
         &mut self,
         statements: &[slate_parser::ast::Span<ir::Statement>],
@@ -772,7 +749,8 @@ impl FunctionLowerer<'_, '_> {
             return self.lower_structured_list(statements);
         };
         let mut lowered = self.lower_structured_list(&statements[..region.start])?;
-        lowered.extend(self.lower_dispatch(&statements[region.clone()])?);
+        lowered
+            .extend(self.lower_dispatch(&statements[region.clone()], &statements[region.end..])?);
         lowered.extend(self.lower_structured_list(&statements[region.end..])?);
         Ok(lowered)
     }
@@ -807,6 +785,41 @@ impl FunctionLowerer<'_, '_> {
             }
         }
         Ok(lowered)
+    }
+
+    pub(super) fn zero_value(&mut self, ty: &ir::Type) -> Result<Expr> {
+        Ok(match ty {
+            ir::Type::Array {
+                element,
+                length: Some(length),
+            } => match self.lower_type(element)? {
+                rust::Type::Prim(Prim::Bool) => Expr::ArrayRepeat {
+                    elem: Box::new(Expr::Value(rust::RustValue::Bool(false))),
+                    len: *length as usize,
+                },
+                ty @ (rust::Type::Prim(_) | rust::Type::Ptr { .. }) => Expr::ArrayRepeat {
+                    elem: Box::new(Expr::Cast {
+                        expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
+                        ty,
+                    }),
+                    len: *length as usize,
+                },
+                _ => zeroed(),
+            },
+            ir::Type::Sizeless(name) if let Some(zero) = sve::sve_zero(name) => zero,
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "fixed arrays and SVE types have their own zero; every other type zeroes by its lowered Rust type"
+            )]
+            ty => match self.lower_type(ty)? {
+                rust::Type::Prim(Prim::Bool) => Expr::Value(rust::RustValue::Bool(false)),
+                ty @ rust::Type::Prim(_) => Expr::Cast {
+                    expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
+                    ty,
+                },
+                _ => zeroed(),
+            },
+        })
     }
 
     pub(super) fn lower_branch_init<'s>(

@@ -200,6 +200,20 @@ impl DefUse {
         Self::mutability_of(&uses)
     }
 
+    pub fn assigned_once(&self, binding: BindingId) -> bool {
+        let uses = self.uses(binding);
+        uses.iter()
+            .filter(|(_, access)| matches!(access, Access::Initialize | Access::Write))
+            .count()
+            == 1
+            && uses.iter().all(|(_, access)| {
+                matches!(
+                    access,
+                    Access::Initialize | Access::Write | Access::Read | Access::ReadProjection
+                )
+            })
+    }
+
     pub fn binding_mutability(&self) -> impl Iterator<Item = (BindingId, BindingMutability)> + '_ {
         self.locals.iter().map(|&id| (id, self.mutability(id)))
     }

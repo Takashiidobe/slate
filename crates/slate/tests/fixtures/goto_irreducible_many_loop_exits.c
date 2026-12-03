@@ -175,7 +175,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run(mut acc: u32, mut steps: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32 = 0;
 // CHECK-NEXT:     '__slate_join_0: {
 // CHECK-NEXT:         if acc & 1 != 0 {
 // CHECK-NEXT:             acc ^= acc >> 3i32;

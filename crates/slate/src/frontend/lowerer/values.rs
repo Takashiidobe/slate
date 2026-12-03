@@ -673,7 +673,7 @@ impl FunctionLowerer<'_, '_> {
         &mut self,
         evaluation: &ir::Evaluation,
     ) -> Result<Vec<Stmt>> {
-        let mut statements = self.lower_statement_list(&evaluation.statements)?;
+        let mut statements = self.lower_evaluation_list(evaluation)?;
         if !matches!(evaluation.value.node.value, ValueKind::Void) {
             statements.push(Stmt::Expr(self.lower_value(&evaluation.value)?));
         }
@@ -684,7 +684,7 @@ impl FunctionLowerer<'_, '_> {
         &mut self,
         evaluation: &ir::Evaluation,
     ) -> Result<(Vec<Stmt>, Expr)> {
-        let statements = self.lower_statement_list(&evaluation.statements)?;
+        let statements = self.lower_evaluation_list(evaluation)?;
         let negated = matches!(evaluation.value.ty, ir::Type::Bool)
             .then(|| {
                 slate_analysis::transform::negation(&evaluation.value, self.tables.macro_values)

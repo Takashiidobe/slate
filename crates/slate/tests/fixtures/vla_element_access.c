@@ -195,11 +195,11 @@ int main(void) {
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let mut __slate_vla_1: Vec<i32> = Vec::new();
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: u64 = (n + round) as u64;
+// CHECK-NEXT:         let mut [[V_2:__v[0-9]+]]: u64 = (n + round) as u64;
 // CHECK-NEXT:         __slate_vla_1 = vec![0; [[V_2]] as usize];
 // CHECK-NEXT:         __slate_vla_1[round as usize] = round + 1;
 // CHECK-NEXT:         total += __slate_vla_1[round as usize];
-// CHECK-NEXT:         let [[V_0]]: i32 = round + 1;
+// CHECK-NEXT:         let mut [[V_0]]: i32 = round + 1;
 // CHECK-NEXT:         round = [[V_0]];
 // CHECK-NEXT:         if !([[V_0]] < 3) {
 // CHECK-NEXT:             break;

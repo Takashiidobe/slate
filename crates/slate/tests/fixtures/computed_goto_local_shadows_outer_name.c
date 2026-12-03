@@ -44,8 +44,6 @@ int main(void) {
 // CHECK-NEXT:     let mut acc: u32 = 0;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:     pc = unsafe { [[V_0]].add(1) };
-// CHECK-NEXT:     let mut hi: u32 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut lo: u32 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut __slate_state: usize = 8usize;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
 // CHECK-NEXT:         __slate_state = unsafe { table.0[(*[[V_0]] as i32) as usize] as usize };
@@ -58,8 +56,8 @@ int main(void) {
 // CHECK-NEXT:         loop {
 // CHECK-NEXT:             match __slate_state {
 // CHECK-NEXT:                 5 => {
-// CHECK-NEXT:                     lo = 0;
-// CHECK-NEXT:                     hi = 8;
+// CHECK-NEXT:                     let mut lo: u32 = 0;
+// CHECK-NEXT:                     let mut hi: u32 = 8;
 // CHECK-NEXT:                     while lo < hi {
 // CHECK-NEXT:                         let idx: u32 = lo.wrapping_add(hi) / 2;
 // CHECK-NEXT:                         if idx < (n as u32) {
@@ -69,7 +67,7 @@ int main(void) {
 // CHECK-NEXT:                         }
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     acc = acc.wrapping_add(lo.wrapping_mul(100));
-// CHECK-NEXT:                     let [[V_1:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let mut [[V_1:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_1]].add(1) };
 // CHECK-NEXT:                     __slate_state = unsafe { table.0[(*[[V_1]] as i32) as usize] as usize };
 // CHECK-NEXT:                     match __slate_state {
@@ -80,11 +78,11 @@ int main(void) {
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 _ => {
-// CHECK-NEXT:                     let [[V_2:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let mut [[V_2:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_2]].add(1) };
 // CHECK-NEXT:                     idx = (2 * unsafe { *[[V_2]] as i32 }) as u32;
 // CHECK-NEXT:                     acc = acc.wrapping_add(idx);
-// CHECK-NEXT:                     let [[V_3:__v[0-9]+]]: *const u8 = pc;
+// CHECK-NEXT:                     let mut [[V_3:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_3]].add(1) };
 // CHECK-NEXT:                     __slate_state = unsafe { table.0[(*[[V_3]] as i32) as usize] as usize };
 // CHECK-NEXT:                     match __slate_state {

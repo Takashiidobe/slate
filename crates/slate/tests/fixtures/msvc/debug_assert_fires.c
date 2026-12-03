@@ -55,7 +55,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
-// CHECK-NEXT:     let mut n: i32 = 0;
 // CHECK-NEXT:     let [[V_0]]: i32 = if argc > 1 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::__slate_atoi(
@@ -65,7 +64,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };
-// CHECK-NEXT:     n = [[V_0]];
+// CHECK-NEXT:     let n: i32 = [[V_0]];
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"before %d\n".as_ptr(), n) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

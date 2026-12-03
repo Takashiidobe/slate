@@ -2,8 +2,8 @@ use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::literal_suffixes::untyped_literal;
-use super::rules::walk::{child_exprs, child_exprs_mut, stmt_exprs, stmt_exprs_mut};
 use super::shadow::visit_names;
+use super::walk::{child_exprs, child_exprs_mut, stmt_exprs, stmt_exprs_mut};
 use crate::backend::codegen::MACRO_LIST_HOLE;
 use crate::backend::codegen::is_rust_keyword;
 use crate::backend::rust_ast::{

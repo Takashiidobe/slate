@@ -1498,3 +1498,74 @@ fn binds_drop_guard(body: &[Stmt]) -> bool {
         )
     })
 }
+
+pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)]) {
+    for (name, mutable) in sinkable {
+        let Some(index) = body
+            .iter()
+            .position(|stmt| matches!(stmt, Stmt::Let { name: declared, .. } if declared == name))
+        else {
+            continue;
+        };
+        let declaration = body.remove(index);
+        let Stmt::Let { origin, ref ty, .. } = declaration else {
+            unreachable!("found a let above");
+        };
+        let ident = Ident::new(name.as_str());
+        let total = body.iter_mut().map(|stmt| mentions(stmt, ident)).sum();
+        let sunk = total > 0
+            && sink_into(body, ident, total, &mut |init| Stmt::Let {
+                origin,
+                name: name.clone(),
+                mutable: *mutable,
+                ty: ty.clone(),
+                init: Some(init),
+            });
+        if !sunk {
+            body.insert(index, declaration);
+        }
+    }
+}
+
+fn mentions(stmt: &mut Stmt, name: Ident) -> usize {
+    let mut count = 0;
+    crate::backend::engine::shadow::visit_names(stmt, |mentioned, _| {
+        count += usize::from(*mentioned == name);
+    });
+    count
+}
+
+fn sink_into(
+    list: &mut [Stmt],
+    name: Ident,
+    total: usize,
+    declare: &mut impl FnMut(Expr) -> Stmt,
+) -> bool {
+    let counts: Vec<usize> = list.iter_mut().map(|stmt| mentions(stmt, name)).collect();
+    if counts.iter().sum::<usize>() != total {
+        return false;
+    }
+    let Some(first) = counts.iter().position(|count| *count > 0) else {
+        return false;
+    };
+    if let Stmt::Assign {
+        target: Expr::Var { name: target, .. },
+        value,
+    } = &mut list[first]
+        && *target == name
+        && !crate::backend::engine::shadow::free_reads_expr(value).contains(&name)
+    {
+        let Stmt::Assign { value, .. } =
+            std::mem::replace(&mut list[first], Stmt::Block(RustBlock::default()))
+        else {
+            unreachable!("matched an assignment above");
+        };
+        list[first] = declare(value);
+        return true;
+    }
+    counts[first] == total
+        && list[first]
+            .child_bodies_mut()
+            .into_iter()
+            .any(|body| sink_into(body, name, total, declare))
+}

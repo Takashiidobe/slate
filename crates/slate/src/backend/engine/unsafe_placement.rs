@@ -1,4 +1,4 @@
-use super::rules::walk::{child_exprs, child_exprs_mut};
+use super::walk::{child_exprs, child_exprs_mut};
 use crate::backend::rust_ast::{
     AsmOperand, AtomicPlace, Block, Expr, ImplItem, Item, Pointee, Program, RustValue, Stmt,
     UnaryOp,

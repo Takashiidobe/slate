@@ -22,7 +22,8 @@ lowering reads, not as Rust-AST rewrites; see
 ## Where things live
 
 - `src/frontend/lowerer.rs`, `src/frontend/lowerer/`: IR to `rust_ast`.
-- `src/backend/engine/`, `src/backend/engine/rules/`: per-function rewrites.
+- `src/backend/engine/`: post-lowering finishing (C name restore, literal
+  suffixes, macro templates, unsafe placement).
 - `src/backend/interproc/`: whole-project link step (export pinning, cross-unit
   call binding). Pointer, length and C-string facts come from
   `crates/slate-analysis`.
@@ -30,8 +31,9 @@ lowering reads, not as Rust-AST rewrites; see
 - `src/backend/codegen.rs`, `rust_ast.rs`, `format.rs`: output.
 - `src/project/`: `translate-project`, library and executable projects.
 
-Rewrites are always on. Project rewrites run once over all units, then the
-per-function rules run per unit.
+Rewrites are always on. Project rewrites run once over all units. There are no
+per-function Rust rules: local rewrites are slate-analysis facts read by
+lowering.
 
 ## Read before changing
 

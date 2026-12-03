@@ -334,67 +334,6 @@ fn walk_expr(expr: &mut Expr, names: &mut impl Names) {
     }
 }
 
-struct Uniquify {
-    frames: Vec<Vec<(Ident, Ident)>>,
-    seen: HashSet<Ident>,
-    renamed: Vec<(Ident, Ident)>,
-}
-
-impl Names for Uniquify {
-    fn push(&mut self) {
-        self.frames.push(Vec::new());
-    }
-
-    fn pop(&mut self) {
-        self.frames.pop();
-    }
-
-    fn bind(&mut self, name: &mut Ident, local: bool) {
-        let original = *name;
-        if local && original.as_str() != "_" && !self.seen.insert(original) {
-            let mut counter = self.renamed.len();
-            *name = loop {
-                counter += 1;
-                let candidate =
-                    Ident::new(format!("{}__slate_shadow_{counter}", original.as_str()));
-                if self.seen.insert(candidate) {
-                    break candidate;
-                }
-            };
-            self.renamed.push((*name, original));
-        }
-        if let Some(frame) = self.frames.last_mut() {
-            frame.push((original, *name));
-        }
-    }
-
-    fn var(&mut self, name: &mut Ident) {
-        if let Some(&(_, current)) = self
-            .frames
-            .iter()
-            .rev()
-            .flat_map(|frame| frame.iter().rev())
-            .find(|(original, _)| original == name)
-        {
-            *name = current;
-        }
-    }
-}
-
-pub(super) fn uniquify(body: &mut [Stmt], params: &[FnParam]) -> Vec<(Ident, Ident)> {
-    let mut uniquify = Uniquify {
-        frames: vec![Vec::new()],
-        seen: HashSet::new(),
-        renamed: Vec::new(),
-    };
-    for param in params {
-        let mut name = Ident::new(param.name.as_str());
-        uniquify.bind(&mut name, true);
-    }
-    walk_stmts(body, &mut uniquify);
-    uniquify.renamed
-}
-
 pub(super) fn lowered(
     body: &mut [Stmt],
     params: &[FnParam],

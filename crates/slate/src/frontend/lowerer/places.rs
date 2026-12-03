@@ -734,6 +734,9 @@ impl FunctionLowerer<'_, '_> {
                 expr: Box::new(Expr::var(pointer.as_str().into())),
             };
         }
+        if let Some((storage, _)) = self.dispatch_plain.get(&id) {
+            return Expr::var(storage.as_str().into());
+        }
         if self.dispatch_bindings.contains(&id) {
             return Expr::Unary {
                 op: rust::UnaryOp::Deref(rust::Pointee::Raw),

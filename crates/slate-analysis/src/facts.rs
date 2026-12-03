@@ -29,6 +29,7 @@ pub struct BindingFacts {
     pub unread_capture: bool,
     pub branch_init: Option<BindingMutability>,
     pub sunk: bool,
+    pub assigned_once: bool,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -292,10 +293,11 @@ pub fn analyze(program: &Program<'_>) -> Facts {
                 &mut heap,
             );
             for (binding, mutability) in uses.binding_mutability() {
-                bindings
+                let facts = bindings
                     .entry(ProgramBinding { unit, binding })
-                    .or_default()
-                    .mutability = Some(mutability);
+                    .or_default();
+                facts.mutability = Some(mutability);
+                facts.assigned_once = uses.assigned_once(binding);
             }
             let mut sunk = HashSet::default();
             sunk_declarations::analyze(function, &uses, &mut sunk);

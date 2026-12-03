@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: loop {
 // CHECK-NEXT:         if level & 1 == 0 {}
 // CHECK-NEXT:         '__slate_loop_7: loop {
-// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: i32 = steps + 1;
+// CHECK-NEXT:             let mut [[V_0:__v[0-9]+]]: i32 = steps + 1;
 // CHECK-NEXT:             steps = [[V_0]];
 // CHECK-NEXT:             if [[V_0]] > count {
 // CHECK-NEXT:                 return level;

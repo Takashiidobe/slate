@@ -1,4 +1,4 @@
-use super::rules::walk;
+use super::walk;
 use crate::backend::rust_ast::{
     BinOp, Block, Expr, ImplItem, IntRadix, Item, Prim, RustValue, Stmt, Type, UnaryOp,
 };

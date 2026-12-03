@@ -414,10 +414,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn nullable(p: Option<&mut R>) -> i32 {
-// CHECK-NEXT:     let mut [[P_0:p_[0-9]+]] = p;
-// CHECK-NEXT:     MAYBE!([[P_0]].as_deref_mut().map_or(core::ptr::null_mut::<R>(), |p| p as *mut R))
+// CHECK-NEXT:     let mut p = p;
+// CHECK-NEXT:     MAYBE!(p.as_deref_mut().map_or(core::ptr::null_mut::<R>(), |p| p as *mut R))
 // CHECK-NEXT:         + MAYBE_SET!(
-// CHECK-NEXT:             [[P_0]].as_deref_mut().map_or(core::ptr::null_mut::<R>(), |p| p as *mut R)
+// CHECK-NEXT:             p.as_deref_mut().map_or(core::ptr::null_mut::<R>(), |p| p as *mut R)
 // CHECK-NEXT:         ) + MAYBE__2!() + MAYBE_SET!(core::ptr::null_mut::<R>())
 // CHECK-NEXT: }
 // CHECK-EMPTY:

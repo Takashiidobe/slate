@@ -17,33 +17,27 @@
 | ------------------------------------------ | ---------------------------------------------------- |
 | `rust_ast`, `codegen`                      | Rust representation and emission                     |
 | `interproc`                                | Call-graph, pointer, length and string analyses      |
-| `engine`                                   | Arena, rule dispatch, caches and worklist scheduling |
-| `engine/rules`                             | Registered local rewrites                            |
+| `engine`                                   | Post-lowering finishing passes (see below)           |
 
 The backend consumes the Rust AST and the IR module's target facts. C typing,
 conversions and layout remain slate-parser responsibilities.
 
 ## Scheduling and facts
 
-- Run whole-program analyses before local worklist rewrites.
-- Dispatch registered rules by node kind and call anchors.
-- Reschedule affected neighbors and parents after an edit; bound oscillation
-  with the edit budget.
-- Maintain facts against the edited arena; cached facts must not outlive the
-  changes that invalidate them.
+- There are no per-function Rust rewrite rules. The arena, worklist and rule
+  registry were deleted in `slate-8ge7.24.37` after every rule moved to a
+  slate-analysis fact read by lowering. New local rewrites go in
+  `crates/slate-analysis` as facts plus lowering, not as Rust-AST rules.
+- `engine::apply_local` restores the C names lowering made unique
+  (`shadow::lowered`, `shadow::restore`), then runs literal suffixes, macro
+  templates, printf finishing and unsafe placement.
 - Recover safer representations only from conservative evidence; uncertain
   aliases or escapes retain raw pointers.
-- The rule registry and implementation are authoritative for current ordering
-  and coverage.
 - [Pointer capability lattice](pointer-capability-lattice.md) defines the
   interprocedural representation choices.
-- Comments are sibling `Comment` nodes tagged leading, trailing, or detached
-  ([comment-placement](comment-placement.md)). A rule that removes a node must
-  call `Arena::retire` instead of `take` plus a manual list edit, or
-  `release_comments` when it splices the node away itself. The node's leading
-  and trailing comments go to the replacement node, else the next surviving
-  sibling (trailing becomes leading), else the end of the block as detached.
-- No rule removes dead code that came from the C
+- Comments are sibling `Comment` statements tagged leading, trailing, or
+  detached ([comment-placement](comment-placement.md)).
+- No pass removes dead code that came from the C
   ([dead code](slate-analysis.md#dead-code)).
 
 - IR analysis recognizes literal `printf` formats and checks argument places for

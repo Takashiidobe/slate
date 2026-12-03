@@ -312,7 +312,7 @@ again:
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe { _Block_release(inc as *const ()) };
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = round + 1;
+// CHECK-NEXT:         let mut [[V_0:__v[0-9]+]]: i32 = round + 1;
 // CHECK-NEXT:         round = [[V_0]];
 // CHECK-NEXT:         if !([[V_0]] < rounds) {
 // CHECK-NEXT:             break;
@@ -438,11 +438,11 @@ again:
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_0_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let n: *mut __slate_blocks::Byref<i32> = __captures.c0;
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: i32 = (unsafe { *__slate_blocks::value(n) }) + 1;
+// CHECK-NEXT:     let [[V_1]]: i32 = (unsafe { *__slate_blocks::value(n) }) + 1;
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *__slate_blocks::value(n) = [[V_2]];
+// CHECK-NEXT:         *__slate_blocks::value(n) = [[V_1]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     [[V_2]]
+// CHECK-NEXT:     [[V_1]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_0_descriptor: __slate_blocks::Descriptor = __slate_blocks::descriptor::<__slate_block_0_captures>(

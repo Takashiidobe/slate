@@ -39,7 +39,8 @@
 `crates/slate-analysis` runs whole-program analyses over slate-parser's
 `ir::Module`s and hands their results to `crates/slate`'s lowering as read-only
 facts. It replaces analyses that today re-derive C meaning from Rust spellings
-after lowering (`backend/interproc`, `backend/engine/rules`). Tracked by
+after lowering (`backend/interproc`; the per-function `backend/engine/rules`
+were all ported and deleted in `slate-8ge7.24.37`). Tracked by
 `slate-8ge7`.
 
 ```text

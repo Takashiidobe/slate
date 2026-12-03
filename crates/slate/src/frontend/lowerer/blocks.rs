@@ -42,6 +42,8 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             owner: String::new(),
             hoisted: Vec::new(),
             dispatch_bindings: HashSet::new(),
+            dispatch_plain: HashMap::new(),
+            tail_mentions: HashSet::new(),
             dispatch_vlas: HashSet::new(),
             aligned_locals: HashSet::new(),
             register_locals: HashSet::new(),

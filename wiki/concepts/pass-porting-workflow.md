@@ -8,12 +8,10 @@
 
 ## Choose and implement
 
-- Use `crates/slate/src/backend/engine/rules/mod.rs` and current failures to
-  choose work; track it with `bd`.
-- Read the nearest registered sibling rule before adapting an algorithm.
-- Match current Rust AST nodes and preserve conservative preconditions, edit
-  shape and fact invalidation.
-- Register the rule with an order consistent with its dependencies.
+- The per-function rule registry is gone (`slate-8ge7.24.37`); port new
+  rewrites as slate-analysis facts read by lowering. Track work with `bd`.
+- Read the nearest sibling fact in `crates/slate-analysis` before adapting an
+  algorithm, and keep its conservative preconditions.
 - [Rewrite engine](rewrite-engine-v2.md) defines the current boundary; the
   [historical index](../historical/index.md) preserves earlier implementations
   and rationale.

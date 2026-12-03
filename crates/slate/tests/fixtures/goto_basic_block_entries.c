@@ -116,7 +116,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = checks + 1;
+// CHECK-NEXT:         let mut [[V_0:__v[0-9]+]]: i32 = checks + 1;
 // CHECK-NEXT:         checks = [[V_0]];
 // CHECK-NEXT:         if [[V_0]] != 0 && i < 4 {
 // CHECK-NEXT:             if i != 1 {

@@ -79,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             1 => {
 // CHECK-NEXT:                 total += 2;
-// CHECK-NEXT:                 let [[V_0:__v[0-9]+]]: i32 = n - 1;
+// CHECK-NEXT:                 let mut [[V_0:__v[0-9]+]]: i32 = n - 1;
 // CHECK-NEXT:                 n = [[V_0]];
 // CHECK-NEXT:                 if [[V_0]] > 0 {
 // CHECK-NEXT:                     __slate_state = 2;
@@ -108,7 +108,7 @@ int main(void) {
 // CHECK-NEXT:             if r == 4 {
 // CHECK-NEXT:                 break '[[SLATE_BREAK_0]];
 // CHECK-NEXT:             }
-// CHECK-NEXT:             let mut [[V_0]]: i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:             let mut [[V_0]]: i32 = 0;
 // CHECK-NEXT:             if start != 0 {
 // CHECK-NEXT:                 sum += 1;
 // CHECK-NEXT:                 if sum > 200 {
@@ -172,7 +172,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn declared(mut n: i32) -> i32 {
 // CHECK-NEXT:     let mut out: i32 = 1;
-// CHECK-NEXT:     let mut seen: i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut seen: i32 = 0;
 // CHECK-NEXT:     let mut __slate_state: usize = 4usize;
 // CHECK-NEXT:     if n & 1 != 0 {
 // CHECK-NEXT:         __slate_state = 1;
@@ -183,7 +183,7 @@ int main(void) {
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             1 => {
 // CHECK-NEXT:                 seen = out + n;
-// CHECK-NEXT:                 let [[V_1:__v[0-9]+]]: i32 = n - 1;
+// CHECK-NEXT:                 let mut [[V_1:__v[0-9]+]]: i32 = n - 1;
 // CHECK-NEXT:                 n = [[V_1]];
 // CHECK-NEXT:                 if [[V_1]] > 0 {
 // CHECK-NEXT:                     __slate_state = 2;

@@ -234,6 +234,8 @@ struct FunctionLowerer<'a, 'm> {
     owner: String,
     hoisted: Vec<Stmt>,
     dispatch_bindings: HashSet<BindingId>,
+    dispatch_plain: HashMap<BindingId, (String, rust::Type)>,
+    tail_mentions: HashSet<BindingId>,
     dispatch_vlas: HashSet<BindingId>,
     aligned_locals: HashSet<BindingId>,
     register_locals: HashSet<BindingId>,
