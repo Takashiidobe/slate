@@ -573,6 +573,12 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_place(&mut self, place: &ir::Place) -> Result<Expr> {
+        if let PlaceKind::Deref(pointer) = &place.kind
+            && let ValueKind::PointerOffset { amount, .. } = &pointer.node.value
+            && let Some(element) = self.element_reads.remove(&amount.node.id)
+        {
+            return Ok(Expr::var(element.as_str().into()));
+        }
         if let Some(element) = self.heap_element(place) {
             return Ok(self.heap_index(element));
         }

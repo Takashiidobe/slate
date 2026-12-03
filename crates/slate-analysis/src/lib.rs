@@ -20,6 +20,7 @@ mod guarded_heap;
 mod heap_ir;
 mod identity;
 mod implicit_return;
+mod loop_elements;
 mod path_calls;
 mod pointer;
 mod printf;

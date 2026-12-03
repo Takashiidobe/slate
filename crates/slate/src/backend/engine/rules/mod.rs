@@ -1,4 +1,3 @@
-mod array_iter;
 mod branch_init;
 mod mutation;
 mod singleton_scopes;
@@ -17,7 +16,6 @@ pub(super) fn registry() -> Vec<Box<dyn NodeRule>> {
         Box::new(slot_promote::SlotPromote) as Box<dyn NodeRule>,
         Box::new(slot_promote::DeclSink),
         Box::new(branch_init::BranchInitFold),
-        Box::new(array_iter::ForArrayIterRecover),
     ]);
     rules
 }

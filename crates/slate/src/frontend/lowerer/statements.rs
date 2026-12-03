@@ -858,17 +858,61 @@ impl FunctionLowerer<'_, '_> {
         }
         let mut statements = self.lower_statement_list(prefix)?;
         self.direct_continues.insert(id);
-        let mut body = self.lower_statement_list(body)?;
-        statements.push(Stmt::For {
-            label: self.loop_label(id, &mut body),
-            pat: name,
-            iter: Expr::Range {
+        let elements = counted
+            .elements
+            .and_then(|elements| Some((elements.index, self.element_array(elements.array)?)));
+        let element_index = elements.as_ref().map(|(index, _)| *index);
+        let iter = match elements {
+            Some((index, array)) => {
+                self.element_reads.insert(index, name.clone());
+                Expr::MethodCall {
+                    recv: Box::new(Expr::MethodCall {
+                        recv: Box::new(array),
+                        method: "iter".into(),
+                        args: Vec::new(),
+                        unsafe_: rust::Unsafe(false),
+                    }),
+                    method: "copied".into(),
+                    args: Vec::new(),
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
+            None => Expr::Range {
                 start: Box::new(start),
                 end: Box::new(end),
             },
+        };
+        let mut body = self.lower_statement_list(body)?;
+        if let Some(index) = element_index
+            && self.element_reads.remove(&index).is_some()
+        {
+            return Err(Invariant::UnloweredElementRead(index).into());
+        }
+        statements.push(Stmt::For {
+            label: self.loop_label(id, &mut body),
+            pat: name,
+            iter,
             body,
         });
         Ok(Some(Stmt::Scope { body: statements }))
+    }
+
+    fn element_array(&self, array: BindingId) -> Option<Expr> {
+        let expr = self.lower_binding(array);
+        let plain = |expr: &Expr| {
+            matches!(
+                expr,
+                Expr::Var {
+                    unsafe_: rust::Unsafe(false),
+                    ..
+                }
+            )
+        };
+        match &expr {
+            Expr::TupleField { base, index: 0 } if plain(base) => Some(expr),
+            expr if plain(expr) => Some(expr.clone()),
+            _ => None,
+        }
     }
 
     pub(super) fn cleanup_call(&mut self, cleanup: BindingId, pointer: Expr) -> Result<Expr> {

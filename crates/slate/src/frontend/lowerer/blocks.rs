@@ -47,6 +47,7 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             register_locals: HashSet::new(),
             direct_continues: HashSet::new(),
             non_index_names: HashSet::new(),
+            element_reads: HashMap::new(),
             macro_sites: Vec::new(),
             negated_macro_conditions: HashSet::new(),
             macro_template_check: false,

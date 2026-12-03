@@ -649,32 +649,6 @@ impl FunctionOptimizer {
     pub(in crate::backend) fn param_type(&self, name: Ident) -> Option<&Type> {
         self.param_types.get(&name)
     }
-
-    pub(in crate::backend) fn var_type(&self, name: Ident) -> Option<&Type> {
-        if let Some(ty) = self.param_types.get(&name) {
-            return Some(ty);
-        }
-        match self.get(self.definition(name)?)? {
-            NodeKind::Let { ty: Some(ty), .. } | NodeKind::LetIf { ty: Some(ty), .. } => Some(ty),
-            NodeKind::Let {
-                init: Some(Expr::Cast { ty, .. }),
-                ..
-            } => Some(ty),
-            NodeKind::For {
-                iter: Expr::Range { start, end },
-                ..
-            } => self.bound_type(end).or_else(|| self.bound_type(start)),
-            _ => None,
-        }
-    }
-
-    fn bound_type<'s>(&'s self, bound: &'s Expr) -> Option<&'s Type> {
-        match bound {
-            Expr::Cast { ty, .. } => Some(ty),
-            Expr::Var { name, .. } => self.var_type(*name),
-            _ => None,
-        }
-    }
 }
 
 impl std::ops::Deref for FunctionOptimizer {

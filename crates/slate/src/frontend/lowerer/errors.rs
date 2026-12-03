@@ -135,6 +135,8 @@ pub enum Invariant {
     UnprovenBorrow(String),
     #[error("record {0} field {1} is not underaligned but its Rust type does not fit its offset")]
     AlignedFieldMisplaced(String, usize),
+    #[error("counted loop element read at node {0:?} was not lowered to the loop element")]
+    UnloweredElementRead(slate_parser::ast::NodeId),
 }
 
 #[derive(Debug, Clone, Error)]

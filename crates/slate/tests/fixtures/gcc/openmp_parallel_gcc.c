@@ -197,8 +197,8 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     for i in 0i32..8i32 {
-// CHECK-NEXT:         if sizes.0[i as usize] != 0 {
+// CHECK-NEXT:     for i in sizes.0.iter().copied() {
+// CHECK-NEXT:         if i != 0 {
 // CHECK-NEXT:             team += 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }

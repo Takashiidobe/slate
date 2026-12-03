@@ -159,7 +159,12 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             let mut loops = HashMap::new();
             let mut indices = HashSet::default();
             for_each_function_ref(program_unit.module, |function, _| {
-                counted_loops::analyze(function, &mut loops, &mut indices);
+                counted_loops::analyze(
+                    function,
+                    &program_unit.module.macro_values,
+                    &mut loops,
+                    &mut indices,
+                );
             });
             (loops, indices)
         })

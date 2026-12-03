@@ -1,4 +1,5 @@
 use crate::def_use::{self, DefUse, deep};
+use crate::loop_elements::{self, Elements};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use num_bigint::BigInt;
 use slate_parser::ast::Span;
@@ -10,16 +11,20 @@ pub struct CountedLoop {
     pub start: Value,
     pub end: Value,
     pub inclusive: bool,
+    pub elements: Option<Elements>,
 }
 
 struct Scope<'a> {
     plain: HashSet<BindingId>,
     locals: HashMap<BindingId, &'a Variable>,
     def_use: DefUse,
+    function_body: &'a [Span<Statement>],
+    macro_values: &'a MacroValues,
 }
 
 pub(crate) fn analyze(
     function: &Function,
+    macro_values: &MacroValues,
     loops: &mut HashMap<BindingId, CountedLoop>,
     range_indices: &mut HashSet<BindingId>,
 ) {
@@ -46,6 +51,8 @@ pub(crate) fn analyze(
         plain,
         locals,
         def_use,
+        function_body: body,
+        macro_values,
     };
     let mut assigned = HashMap::new();
     mark(body, &scope, loops, &mut assigned);
@@ -181,9 +188,22 @@ fn mark(
                 mark(body, scope, loops, assigned);
                 let head = init.last().and_then(|last| head(&last.value, scope));
                 if let Some(head) = head
-                    && let Some(counted) =
+                    && let Some(mut counted) =
                         recognize(*id, head, condition.as_ref(), increment.as_ref(), scope)
                 {
+                    counted.elements = scope.def_use.body(*id).and_then(|range| {
+                        loop_elements::elements(
+                            &loop_elements::Inputs {
+                                function_body: scope.function_body,
+                                locals: &scope.locals,
+                                def_use: &scope.def_use,
+                                macro_values: scope.macro_values,
+                            },
+                            &counted,
+                            body,
+                            &range,
+                        )
+                    });
                     if matches!(head.kind, HeadKind::Write) {
                         assigned.entry(counted.index).or_default().push(*id);
                     }
@@ -308,6 +328,7 @@ fn recognize(
         start,
         end: (**end).clone(),
         inclusive,
+        elements: None,
     })
 }
 
