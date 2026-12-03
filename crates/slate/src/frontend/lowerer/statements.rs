@@ -768,7 +768,12 @@ impl FunctionLowerer<'_, '_> {
         statements: &[slate_parser::ast::Span<ir::Statement>],
     ) -> Result<Vec<Stmt>> {
         let mut lowered = Vec::with_capacity(statements.len());
-        for statement in statements {
+        let mut statements = statements.iter().peekable();
+        while let Some(statement) = statements.next() {
+            if let Some(folded) = self.lower_branch_init(statement, &mut statements)? {
+                lowered.extend(folded);
+                continue;
+            }
             if let ir::Statement::If {
                 condition,
                 then_body,
@@ -788,6 +793,53 @@ impl FunctionLowerer<'_, '_> {
             }
         }
         Ok(lowered)
+    }
+
+    pub(super) fn lower_branch_init<'s>(
+        &mut self,
+        statement: &'s slate_parser::ast::Span<ir::Statement>,
+        rest: &mut std::iter::Peekable<
+            impl Iterator<Item = &'s slate_parser::ast::Span<ir::Statement>>,
+        >,
+    ) -> Result<Option<Vec<Stmt>>> {
+        let Some(mutable) = self.branch_initialized(&statement.value) else {
+            return Ok(None);
+        };
+        let Some(branches) = rest.next_if(|next| {
+            matches!(
+                next.value,
+                ir::Statement::If {
+                    else_body: Some(_),
+                    ..
+                }
+            )
+        }) else {
+            return Ok(None);
+        };
+        let declaration = self.lower_statement(statement)?;
+        let mut branches = self.lower_statement(branches)?;
+        if let [
+            Stmt::If {
+                then_body,
+                else_body,
+                ..
+            },
+        ] = branches.as_mut_slice()
+        {
+            structure::flatten_scopes(then_body, &self.tables.shadowed);
+            structure::flatten_scopes(else_body, &self.tables.shadowed);
+        }
+        Ok(Some(fold_branch_init(declaration, branches, mutable)))
+    }
+
+    fn branch_initialized(&self, statement: &ir::Statement) -> Option<bool> {
+        let (ir::Statement::Temporary { id, .. } | ir::Statement::Let(ir::Variable { id, .. })) =
+            statement
+        else {
+            return None;
+        };
+        let mutability = self.tables.facts.binding(*id)?.branch_init.as_ref()?;
+        Some(self.requires_mut(Some(mutability)))
     }
 
     fn range_index(&self, binding: BindingId) -> bool {
@@ -1047,6 +1099,47 @@ fn initialized_let(
             init: Some(init),
         },
     }
+}
+
+fn fold_branch_init(declaration: Vec<Stmt>, branches: Vec<Stmt>, mutable: bool) -> Vec<Stmt> {
+    let (
+        [Stmt::Let { name, ty, .. }],
+        [
+            Stmt::If {
+                cond,
+                then_body,
+                else_body,
+            },
+        ],
+    ) = (declaration.as_slice(), branches.as_slice())
+    else {
+        return declaration.into_iter().chain(branches).collect();
+    };
+    let closing = |body: &[Stmt]| match body.split_last() {
+        Some((
+            Stmt::Assign {
+                target: Expr::Var { name: target, .. },
+                value,
+            },
+            earlier,
+        )) if target.as_str() == name => Some((earlier.to_vec(), value.clone())),
+        _ => None,
+    };
+    let (Some((then_body, then_value)), Some((else_body, else_value))) =
+        (closing(then_body), closing(else_body))
+    else {
+        return declaration.into_iter().chain(branches).collect();
+    };
+    vec![Stmt::LetIf {
+        name: name.clone(),
+        mutable,
+        ty: ty.clone(),
+        cond: cond.clone(),
+        then_body,
+        then_value,
+        else_body,
+        else_value,
+    }]
 }
 
 fn initializer_arm(expr: Expr) -> (Vec<Stmt>, Expr) {

@@ -45,12 +45,11 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(__dummy)
 // CHECK-NEXT:                 == (core::ptr::addr_of!(__dummy2) as *mut u64);
 // CHECK-NEXT:             __v = 1i32;
-// CHECK-NEXT:             let mut [[V_0:__v[0-9]+]]: bool;
-// CHECK-NEXT:             if __v != 0 {
-// CHECK-NEXT:                 [[V_0]] = typecheck!(u64) != 0;
+// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: bool = if __v != 0 {
+// CHECK-NEXT:                 typecheck!(u64) != 0
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 [[V_0]] = false;
-// CHECK-NEXT:             }
+// CHECK-NEXT:                 false
+// CHECK-NEXT:             };
 // CHECK-NEXT:             [[V_0]] && ($b.wrapping_sub($a) as i64) < 0
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };

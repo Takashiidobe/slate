@@ -181,6 +181,25 @@ impl DefUse {
             .map_or_else(BindingMutability::default, |uses| Self::mutability_of(uses))
     }
 
+    pub fn mutability_besides_writes(
+        &self,
+        binding: BindingId,
+        writes: usize,
+    ) -> BindingMutability {
+        let mut skipped = 0;
+        let uses: Vec<(u32, Access)> = self
+            .uses(binding)
+            .iter()
+            .copied()
+            .filter(|(_, access)| {
+                let skip = *access == Access::Write && skipped < writes;
+                skipped += usize::from(skip);
+                !skip
+            })
+            .collect();
+        Self::mutability_of(&uses)
+    }
+
     pub fn binding_mutability(&self) -> impl Iterator<Item = (BindingId, BindingMutability)> + '_ {
         self.locals.iter().map(|&id| (id, self.mutability(id)))
     }

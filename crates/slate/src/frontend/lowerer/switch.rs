@@ -595,7 +595,12 @@ impl FunctionLowerer<'_, '_> {
 
     fn lower_switch_arm(&mut self, arm: &SwitchArm) -> Result<Vec<Stmt>> {
         let mut lowered = Vec::new();
-        for statement in &arm.body {
+        let mut statements = arm.body.iter().copied().peekable();
+        while let Some(statement) = statements.next() {
+            if let Some(folded) = self.lower_branch_init(statement, &mut statements)? {
+                lowered.extend(folded);
+                continue;
+            }
             lowered.extend(self.lower_statement(statement)?);
         }
         Ok(lowered)

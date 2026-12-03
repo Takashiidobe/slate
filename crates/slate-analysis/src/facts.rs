@@ -1,3 +1,4 @@
+use crate::branch_init;
 use crate::byte_buffers::{self, ArrayAlias};
 use crate::c_string_arrays;
 use crate::constant_strings::{self, ConstantString};
@@ -25,6 +26,7 @@ pub struct BindingFacts {
     pub mutability: Option<BindingMutability>,
     pub unreachable_end: bool,
     pub unread_capture: bool,
+    pub branch_init: Option<BindingMutability>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -292,6 +294,14 @@ pub fn analyze(program: &Program<'_>) -> Facts {
                     .entry(ProgramBinding { unit, binding })
                     .or_default()
                     .mutability = Some(mutability);
+            }
+            let mut branch_inits = HashSet::default();
+            branch_init::analyze(function, &mut branch_inits);
+            for binding in branch_inits {
+                bindings
+                    .entry(ProgramBinding { unit, binding })
+                    .or_default()
+                    .branch_init = Some(uses.mutability_besides_writes(binding, 2));
             }
             let owner = ProgramBinding {
                 unit,

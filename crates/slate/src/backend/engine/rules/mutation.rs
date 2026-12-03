@@ -158,38 +158,3 @@ pub(in crate::backend::engine) fn binding_invariant_within(
         })
     })
 }
-
-pub(super) fn can_drop_mut(arena: &FunctionOptimizer, id: NodeId) -> bool {
-    let (name, ty) = match arena.get(id) {
-        Some(NodeKind::Let {
-            name,
-            mutable: true,
-            ty,
-            init: Some(_),
-            ..
-        })
-        | Some(NodeKind::LetIf {
-            name,
-            mutable: true,
-            ty,
-            ..
-        }) => (name, ty),
-        _ => return false,
-    };
-    if arena.param_type(*name).is_some() || arena.definition(*name) != Some(id) {
-        return false;
-    }
-    let binding = Binding {
-        name: *name,
-        ty: ty.as_ref(),
-    };
-    arena
-        .def_use_neighbors(*name)
-        .iter()
-        .filter(|&&neighbor| neighbor != id)
-        .all(|&neighbor| {
-            arena
-                .get(neighbor)
-                .is_some_and(|kind| !binding.node_mutates(kind))
-        })
-}

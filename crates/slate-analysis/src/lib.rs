@@ -9,6 +9,7 @@
     clippy::unimplemented
 )]
 
+mod branch_init;
 mod byte_buffers;
 mod c_string_arrays;
 mod constant_strings;
