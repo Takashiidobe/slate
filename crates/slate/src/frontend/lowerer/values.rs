@@ -2661,6 +2661,25 @@ impl FunctionLowerer<'_, '_> {
             ValueKind::Intrinsic { name, arguments } if name == "slate.masked_store" => {
                 self.lower_masked_store(value, arguments)?
             }
+            ValueKind::Intrinsic { name, arguments }
+                if let [left, right] = arguments.as_slice()
+                    && let Some(wide) = self.tables.wide_int(&value.ty)
+                    && let Some((signed, method)) = match name.as_str() {
+                        "llvm.smax" => Some((true, "max")),
+                        "llvm.smin" => Some((true, "min")),
+                        "llvm.umax" => Some((false, "max")),
+                        "llvm.umin" => Some((false, "min")),
+                        _ => None,
+                    }
+                    && signed == wide.signed =>
+            {
+                Expr::MethodCall {
+                    recv: Box::new(self.lower_value(left)?),
+                    method: method.into(),
+                    args: vec![self.lower_value(right)?],
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
             ValueKind::Intrinsic { name, arguments } => {
                 let intrinsic = intrinsics::named_intrinsic(self.tables.target.family, name)
                     .ok_or_else(|| unsupported_value(value))?;
