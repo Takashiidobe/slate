@@ -279,16 +279,8 @@ impl FunctionLowerer<'_, '_> {
         }
         let lane = |recv: Expr| -> Result<Expr> {
             let method = match element {
-                ir::NumericType::Integer {
-                    signed: true,
-                    bit_precise: false,
-                    ..
-                } => "wrapping_abs",
-                ir::NumericType::Integer {
-                    signed: false,
-                    bit_precise: false,
-                    ..
-                } => return Ok(recv),
+                ir::NumericType::Integer { signed: true, .. } => "wrapping_abs",
+                ir::NumericType::Integer { signed: false, .. } => return Ok(recv),
                 ir::NumericType::Float(ir::FloatType::F32 | ir::FloatType::F64) => "abs",
                 _ => return Err(unsupported_value(value)),
             };

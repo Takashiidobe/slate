@@ -76,8 +76,10 @@ with no oracle.
   divides by the element size (must be a positive multiple);
   `ext_vector_type(N)`, `neon_vector_type(N)` and `neon_polyvector_type(N)` are
   the lane count (clang flavor; the NEON forms are accepted on every target, as
-  clang does). Elements are integers (`_BitInt` included) or binary floats;
-  `_Bool` and decimal are rejected.
+  clang does). Elements are integers or binary floats; `_Bool` and decimal are
+  rejected. `_BitInt(N)` elements are clang-only and need a power-of-two `N`
+  (`vector<i4b, 4>` .. `vector<i256b, 2>`, each lane in its scalar storage); gcc
+  rejects them.
 - Storage is `next_power_of_two(lanes * element_size)` for both size and
   alignment (clang's rounding), so lanes can't be recovered from `sizeof`.
 - Arithmetic is per lane and prints `elementwise=true` with the element's scalar

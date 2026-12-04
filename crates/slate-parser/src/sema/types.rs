@@ -2923,7 +2923,15 @@ impl TypeResolver {
                         | IntegerKind::UChar
                         | IntegerKind::Int { .. },
                     ) => true,
-                    Some(IntegerKind::Bool | IntegerKind::BitInt { .. }) => false,
+                    Some(IntegerKind::BitInt { width, .. }) => {
+                        if !width.is_power_of_two() {
+                            return Err(ResolveError::Rejected(
+                                "'_BitInt' vector element width must be a power of 2",
+                            ));
+                        }
+                        self.dialect.flavor() == CompilerFlavor::Clang
+                    }
+                    Some(IntegerKind::Bool) => false,
                     None => match kind {
                         CTypeKind::Float(kind) => {
                             !kind.is_decimal() || self.dialect.flavor() == CompilerFlavor::Gcc
