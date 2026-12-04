@@ -187,6 +187,7 @@ struct Dependencies {
     libatomic: bool,
     libgomp: bool,
     slate_vector: bool,
+    slate_vector_ops: bool,
     long_double: bool,
     complex_long_double: bool,
     f16: bool,
@@ -1864,6 +1865,16 @@ impl<'m> ModuleLowerer<'m> {
                 Item::SupportModule(rust::SupportModule {
                     name: "__slate_libgcc".into(),
                     source: include_str!("support/libgcc.rs").into(),
+                    exports: Vec::new(),
+                }),
+            );
+        }
+        if dependencies.slate_vector_ops {
+            items.insert(
+                0,
+                Item::SupportModule(rust::SupportModule {
+                    name: "__slate_vector_ops".into(),
+                    source: include_str!("support/vector_ops.rs").into(),
                     exports: Vec::new(),
                 }),
             );

@@ -2680,6 +2680,30 @@ impl FunctionLowerer<'_, '_> {
                     unsafe_: rust::Unsafe(false),
                 }
             }
+            ValueKind::Intrinsic { name, arguments }
+                if let [left, right] = arguments.as_slice()
+                    && let Some(ir::NumericType::Integer {
+                        signed: element_signed,
+                        ..
+                    }) = self.tables.vector_element(&value.ty)
+                    && let Some((signed, helper)) = match name.as_str() {
+                        "llvm.smax" => Some((true, "lanes_max")),
+                        "llvm.smin" => Some((true, "lanes_min")),
+                        "llvm.umax" => Some((false, "lanes_max")),
+                        "llvm.umin" => Some((false, "lanes_min")),
+                        _ => None,
+                    }
+                    && signed == element_signed
+                    && vectors::is_slate_vector(&self.lower_type(&value.ty)?) =>
+            {
+                self.dependencies.slate_vector_ops = true;
+                Expr::Call {
+                    func: Box::new(Expr::var(format!("__slate_vector_ops::{helper}").into())),
+                    args: vec![self.lower_value(left)?, self.lower_value(right)?],
+                    binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
             ValueKind::Intrinsic { name, arguments } => {
                 let intrinsic = intrinsics::named_intrinsic(self.tables.target.family, name)
                     .ok_or_else(|| unsupported_value(value))?;

@@ -24,9 +24,14 @@ pub(super) fn slate_vector_type(
                 | Prim::F32
                 | Prim::F64
         )
-    ) || !alignment.is_power_of_two()
-        || alignment > 4096
-    {
+    ) {
+        return None;
+    }
+    slate_vector_of(lane, lanes, alignment)
+}
+
+pub(super) fn slate_vector_of(lane: rust::Type, lanes: u64, alignment: u64) -> Option<rust::Type> {
+    if !alignment.is_power_of_two() || alignment > 4096 {
         return None;
     }
     Some(rust::Type::Generic {

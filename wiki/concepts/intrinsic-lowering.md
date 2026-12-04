@@ -89,6 +89,10 @@
 - Aggregate returns, packed one-bit vectors, and complex dependent IIT types
   require further adaptation.
 - SIMD elements: 8/16/32/64-bit integers, f32/f64; 1/2/4/8/16/32/64 lanes.
+  Other shapes (i128, f16, odd alignment) use `__slate_vector::__SlateVector<T,
+  N, Align>`; wide `_BitInt` lanes use it with `bitint::BInt`/`BUint` lanes, whose
+  operators and the integer `llvm.smax/smin/umax/umin` helpers live in
+  `__slate_vector_ops`. Sub-byte `_BitInt` lanes are a barrier.
 - Constant-mask `shuffle` (any result lane count, undef lanes read lane 0) is
   `std::simd::simd_swizzle!`; vector `~` / `-` are `!` / `-` (unsigned negation
   is `splat(0) - v`); lane-wise conversions are

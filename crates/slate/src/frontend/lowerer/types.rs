@@ -1296,6 +1296,17 @@ impl FunctionLowerer<'_, '_> {
                     return Err(unsupported_type(ty));
                 }
                 let lane = self.lower_type(&ir::Type::Numeric(*element))?;
+                if self.tables.wide_int(&ir::Type::Numeric(*element)).is_some() {
+                    let (_, alignment) = self
+                        .tables
+                        .storage_of(ty)
+                        .ok_or_else(|| unsupported_type(ty))?;
+                    let ty = vectors::slate_vector_of(lane, (*lanes).into(), alignment)
+                        .ok_or_else(|| unsupported_type(ty))?;
+                    self.dependencies.slate_vector = true;
+                    self.dependencies.slate_vector_ops = true;
+                    return Ok(ty);
+                }
                 if let Some(simd) = intrinsics::simd_type(lane.clone(), (*lanes).into()) {
                     self.dependencies.simd = true;
                     return Ok(simd);
