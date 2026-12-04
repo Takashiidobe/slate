@@ -132,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:         1
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         let scaled: i32 = c + 1;
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), scaled) };
+// CHECK-NEXT:         println!("{}", scaled);
 // CHECK-NEXT:         2
 // CHECK-NEXT:     };
 // CHECK-NEXT:     picked
@@ -158,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         let mut x: i32 = c + 1;
 // CHECK-NEXT:         x += 3;
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), x) };
+// CHECK-NEXT:         println!("{}", x);
 // CHECK-NEXT:         x * 2
 // CHECK-NEXT:     };
 // CHECK-NEXT:     picked * 100 + x
@@ -207,7 +207,7 @@ int main(void) {
 // CHECK-NEXT:             x += 1;
 // CHECK-NEXT:             x * 2
 // CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), inner) };
+// CHECK-NEXT:         println!("{}", inner);
 // CHECK-NEXT:         inner + x
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         b
@@ -234,24 +234,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     for c in 0i32..2i32 {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), single_use(c), both_arms(c))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%d %d\n".as_ptr(),
-// CHECK-NEXT:                 shadows_outer(c),
-// CHECK-NEXT:                 shadows_parameter(c, 5i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), shadows_static(c), keyword(c))
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), nested(1i32, c), nested(0i32, c))
-// CHECK-NEXT:         };
+// CHECK-NEXT:         println!("{} {}", single_use(c), both_arms(c));
+// CHECK-NEXT:         println!("{} {}", shadows_outer(c), shadows_parameter(c, 5i32));
+// CHECK-NEXT:         println!("{} {}", shadows_static(c), keyword(c));
+// CHECK-NEXT:         println!("{} {}", nested(1i32, c), nested(0i32, c));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d\n".as_ptr(), loop_condition(3i32)) };
+// CHECK-NEXT:     println!("{}", loop_condition(3i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

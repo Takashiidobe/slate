@@ -13,34 +13,21 @@ pub(crate) use walk::{child_exprs, stmt_exprs, unlabeled_jump};
 
 use crate::backend::rust_ast::{FnParam, Ident, Item, Program, Stmt};
 
-pub(in crate::backend) fn apply(
-    program: &mut Program,
-    target: &slate_parser::target_info::TargetInfo,
-) {
+pub(in crate::backend) fn apply(program: &mut Program) {
     crate::backend::interproc::run(
         std::slice::from_mut(program),
         &crate::backend::interproc::Exports::Fixed,
     );
-    apply_local(program, target);
+    apply_local(program);
 }
 
-pub(in crate::backend) fn apply_local(
-    program: &mut Program,
-    target: &slate_parser::target_info::TargetInfo,
-) {
+pub(in crate::backend) fn apply_local(program: &mut Program) {
     let lowered = std::mem::take(&mut program.shadowed);
     for item in &mut program.items {
         apply_item(item, &lowered);
     }
     literal_suffixes::drop_suffixes(&mut program.items);
     let place_parameters = macro_templates::finish_holes(program);
-    if program.runtime.has_std() {
-        crate::frontend::lowerer::printf::finish(program, target);
-        macro_templates::each_body(
-            &mut program.items,
-            &mut crate::frontend::lowerer::printf::clear_formats,
-        );
-    }
     macro_templates::finish_place_arguments(program, &place_parameters);
     unsafe_placement::place(program);
 }

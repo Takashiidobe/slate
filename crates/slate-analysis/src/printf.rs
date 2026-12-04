@@ -21,6 +21,7 @@ pub(crate) fn analyze(
     struct Calls<'a, 'm> {
         program: &'a Program<'m>,
         unit: UnitId,
+        module: &'a ir::Module,
         callees: &'a HashMap<ir::BindingId, Known>,
         literals: &'a HashMap<ir::BindingId, Vec<u8>>,
         formats: HashMap<NodeId, PrintfFormat>,
@@ -45,7 +46,7 @@ pub(crate) fn analyze(
             let Some((format, args)) = arguments.split_first() else {
                 return;
             };
-            let Some(plan) = literal_binding(format)
+            let Some(plan) = literal_binding(format, &self.module.macro_values)
                 .and_then(|id| self.literals.get(&id))
                 .and_then(|literal| decimal_format(literal, args.len()))
             else {
@@ -66,6 +67,7 @@ pub(crate) fn analyze(
     let mut calls = Calls {
         program,
         unit,
+        module,
         callees,
         literals,
         formats: HashMap::default(),
@@ -74,7 +76,14 @@ pub(crate) fn analyze(
     calls.formats
 }
 
-fn literal_binding(value: &Value) -> Option<ir::BindingId> {
+fn literal_binding(value: &Value, macro_values: &ir::MacroValues) -> Option<ir::BindingId> {
+    if macro_values.get(&value.node.id).is_some_and(|wraps| {
+        wraps
+            .iter()
+            .any(|wrap| matches!(wrap, ir::MacroWrap::Argument { .. }))
+    }) {
+        return None;
+    }
     match &value.node.value {
         ValueKind::ArrayDecay { place, .. } => match place.kind {
             PlaceKind::Binding(id) => Some(id),
@@ -85,7 +94,7 @@ fn literal_binding(value: &Value) -> Option<ir::BindingId> {
             kind: ConversionKind::PointerCast,
             operand,
             ..
-        } => literal_binding(operand),
+        } => literal_binding(operand, macro_values),
         #[expect(
             slate::sensitive_wildcard,
             reason = "only direct string literals are formats"

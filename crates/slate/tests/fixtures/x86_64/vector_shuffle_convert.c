@@ -98,9 +98,27 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! PRINT__2 {
+// CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
+// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 16]> = __SlateAlign16([0i64; 16]);
+// CHECK-NEXT:         for i in 0..$n {
+// CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
+// CHECK-NEXT:         }
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
+// CHECK-NEXT:                 $label,
+// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PRINT__3 {
 // CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 8]> = __SlateAlign16([0i64; 8]);
+// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 2]> = __SlateAlign16([0i64; 2]);
 // CHECK-NEXT:         for i in 0..$n {
 // CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
 // CHECK-NEXT:         }
@@ -134,24 +152,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! PRINT__5 {
-// CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 2]> = __SlateAlign16([0i64; 2]);
-// CHECK-NEXT:         for i in 0..$n {
-// CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
-// CHECK-NEXT:         }
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(
-// CHECK-NEXT:                 c"%s %lld\n".as_ptr(),
-// CHECK-NEXT:                 $label,
-// CHECK-NEXT:                 fold(lanes.0.as_mut_ptr() as *const i64, $n),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PRINT {
 // CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
 // CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
@@ -170,9 +170,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! PRINT__2 {
+// CHECK-NEXT: macro_rules! PRINT__5 {
 // CHECK-NEXT:     ($label:expr, $v:expr, $n:expr) => {
-// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 16]> = __SlateAlign16([0i64; 16]);
+// CHECK-NEXT:         let mut lanes: __SlateAlign16<[i64; 8]> = __SlateAlign16([0i64; 8]);
 // CHECK-NEXT:         for i in 0..$n {
 // CHECK-NEXT:             lanes.0[i as usize] = $v[i as usize] as i64;
 // CHECK-NEXT:         }
@@ -466,10 +466,10 @@ int main(void) {
 // CHECK-NEXT:     let b: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [100i32, 200i32, 300i32, 400i32],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     PRINT__5!(c"low".as_ptr() as *mut i8, low_half(a), 2i32);
+// CHECK-NEXT:     PRINT__3!(c"low".as_ptr() as *mut i8, low_half(a), 2i32);
 // CHECK-NEXT:     PRINT!(c"widen".as_ptr() as *mut i8, widen_undef(a), 4i32);
 // CHECK-NEXT:     PRINT!(c"interleave".as_ptr() as *mut i8, interleave(a, b), 4i32);
-// CHECK-NEXT:     PRINT__3!(c"concat".as_ptr() as *mut i8, concat(a, b), 8i32);
+// CHECK-NEXT:     PRINT__5!(c"concat".as_ptr() as *mut i8, concat(a, b), 8i32);
 // CHECK-NEXT:     PRINT!(c"reverse".as_ptr() as *mut i8, reverse(b), 4i32);
 // CHECK-NEXT:     let bits: core::simd::Simd<u64, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [0u64, 1u64, 0x8000000000000000u64, 0xffffffff00000000u64],

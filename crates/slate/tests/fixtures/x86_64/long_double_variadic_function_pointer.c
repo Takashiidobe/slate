@@ -250,7 +250,6 @@ int main(void) {
 // CHECK-NEXT:             x * LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 0, 64]),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         printf(
 // CHECK-NEXT:             c"%d\n".as_ptr() as *const core::ffi::c_char,
@@ -265,7 +264,6 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

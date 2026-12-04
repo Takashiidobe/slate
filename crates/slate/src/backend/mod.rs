@@ -25,15 +25,8 @@ pub use interproc::Exports;
 
 /// Applies the backend rewrite pipeline to a generated Rust program.
 pub fn apply(program: Program) -> Program {
-    apply_with_target(program, &crate::target::active_info())
-}
-
-pub fn apply_with_target(
-    program: Program,
-    target: &slate_parser::target_info::TargetInfo,
-) -> Program {
     let mut program = program;
-    engine::apply(&mut program, target);
+    engine::apply(&mut program);
     program
 }
 
@@ -55,9 +48,9 @@ pub fn keep_first_comdats(programs: &mut [Program]) {
 
 pub const SHARED_TYPES_MODULE: &str = link::SHARED_MODULE;
 
-pub fn apply_local(program: Program, target: &slate_parser::target_info::TargetInfo) -> Program {
+pub fn apply_local(program: Program) -> Program {
     let mut program = program;
-    engine::apply_local(&mut program, target);
+    engine::apply_local(&mut program);
     program
 }
 

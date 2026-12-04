@@ -146,7 +146,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 6 compiles
 // CHECK-NEXT:   splice_statements.c: [alpha,beta,gamma] 6 compiled
 // CHECK-NEXT: total: 12 compiles across 2 targets
-// CHECK-NEXT: unit splice_statements: 15 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit splice_statements: 15 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced record:state: 2 variants
 // CHECK-NEXT:   spliced fn:added_statement: 2 variants
 // CHECK-NEXT:   spliced fn:repeated_text: 4 variants
@@ -173,6 +173,10 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use slate_support::size_t;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -202,11 +206,11 @@ int main(void) {
 // CHECK-NEXT:     value *= 3;
 // CHECK-NEXT:     #[cfg(not(feature = "alpha"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         value - 2
+// CHECK-NEXT:         return value - 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(feature = "alpha")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         value + 2
+// CHECK-NEXT:         return value + 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -443,8 +447,5 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_nesting.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_nesting: 31 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_nesting: 31 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 15 function-like, 13 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline split_argument: 4
@@ -117,6 +117,9 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -240,9 +243,9 @@ int main(void) {
 // CHECK-NEXT: macro_rules! ARG_NAMES_TEMP {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         let temp: i32 = 7;
-// CHECK-NEXT:         let temp: i32 = 5;
+// CHECK-NEXT:         let temp2: i32 = 5;
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             total += temp + $a + temp;
+// CHECK-NEXT:             total += temp2 + $a + temp2;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -393,7 +396,5 @@ int main(void) {
 // CHECK-NEXT: ];
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlignLargeArray<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

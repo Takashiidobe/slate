@@ -29,7 +29,7 @@ int main(void) {
 // CHECK-NEXT:   incomplete_enum_cross_unit.c: [] 1 compiled
 // CHECK-NEXT:   units/incomplete_enum_modes.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit incomplete_enum_cross_unit: 12 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit incomplete_enum_cross_unit: 12 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit incomplete_enum_modes: 16 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:mode_valid: 2 variants
@@ -139,6 +139,9 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "incomplete_enum_modes.rs"]
 // CHECK-NEXT: mod __slate_unit_incomplete_enum_modes;
@@ -250,7 +253,5 @@ int main(void) {
 // CHECK-NEXT:     fn mode_config_access([[ARG_0]]: *mut mode_config, [[ARG_1]]: i32) -> i32;
 // CHECK-NEXT:     fn mode_config_free([[ARG_0]]: *mut mode_config);
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

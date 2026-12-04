@@ -777,7 +777,7 @@ impl FunctionLowerer<'_, '_> {
                 lowered.push(guard);
                 continue;
             }
-            lowered.extend(self.lower_statement(statement)?);
+            printf::extend_flushed(&mut lowered, self.lower_statement(statement)?);
             if let ir::Statement::Let(variable) = &statement.value
                 && let Some(cleanup) = variable.cleanup
             {
@@ -993,7 +993,6 @@ impl FunctionLowerer<'_, '_> {
                 canonical_type: None,
                 trusted_declaration: None,
                 trusted_headers: Default::default(),
-                printf_format: None,
             },
             unsafe_: rust::Unsafe(false),
         };
@@ -1051,6 +1050,9 @@ impl FunctionLowerer<'_, '_> {
             self.lower_nested_function(statement, nested)
                 .map_err(|error| error.used_at(Site::of(statement)))?;
             return Ok(Vec::new());
+        }
+        if let Some(printed) = self.lower_print(statement)? {
+            return Ok(printed);
         }
         let sunk = match &statement.value {
             ir::Statement::Write {
@@ -1111,9 +1113,12 @@ impl FunctionLowerer<'_, '_> {
                 ..
             }) if self.tables.needs_noreturn_unreachable(*id)
         ) && !matches!(&lowered, Stmt::Expr(expr) if structure::is_exit_path(expr));
+        let writes_stdout = self.writes_stdout(&statement.value);
         Ok(before
             .into_iter()
+            .chain(writes_stdout.then(printf::stdout_flush_stmt))
             .chain((!is_placeholder(&lowered)).then_some(lowered))
+            .chain(writes_stdout.then(printf::c_stdout_flush_stmt))
             .chain(self.after_declaration.take())
             .chain(diverges.then(|| Stmt::Expr(noreturn_unreachable())))
             .collect())

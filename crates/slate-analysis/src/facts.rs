@@ -10,6 +10,7 @@ use crate::implicit_return;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
+use crate::stdout;
 use crate::sunk_declarations;
 use crate::vla_elements;
 use foldhash::{HashMap, HashMapExt, HashSet};
@@ -47,6 +48,7 @@ pub struct Facts {
     range_indices: Vec<HashSet<BindingId>>,
     guarded_heap: Vec<GuardedHeap>,
     printf_formats: Vec<HashMap<NodeId, PrintfFormat>>,
+    stdout_flushes: Vec<HashSet<NodeId>>,
     heap_statements: HashMap<(UnitId, NodeId), HeapStatement>,
 }
 
@@ -133,6 +135,10 @@ impl<'f> UnitFacts<'f> {
         self.facts.printf_formats[self.unit.0 as usize].get(&call)
     }
 
+    pub fn flushes_stdout(&self, statement_value: NodeId) -> bool {
+        self.facts.stdout_flushes[self.unit.0 as usize].contains(&statement_value)
+    }
+
     pub fn identity(&self, function: BindingId) -> FunctionIdentity {
         self.facts
             .identities
@@ -194,6 +200,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
     let mut block_captures = HashMap::default();
     let mut guarded_heap = Vec::new();
     let mut printf_formats = Vec::new();
+    let mut stdout_flushes = Vec::new();
     for (unit, program_unit) in program.units() {
         let module = program_unit.module;
         let literals = constant_strings::literals(module);
@@ -208,7 +215,17 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             known.buffer_arguments().is_some()
         });
         let known = constant_strings::known_callees(module, identity, |_| true);
-        printf_formats.push(printf::analyze(program, unit, module, &known, &literals));
+        let flushed = stdout::flushed_statements(module, |binding| {
+            identities
+                .get(&ProgramBinding { unit, binding })
+                .copied()
+                .unwrap_or_default()
+        });
+        printf_formats.push(match flushed {
+            Some(_) => printf::analyze(program, unit, module, &known, &literals),
+            None => HashMap::default(),
+        });
+        stdout_flushes.push(flushed.unwrap_or_default());
         let mut c_arrays = HashSet::default();
         for function in &module.functions {
             c_string_arrays::analyze(&function.value, &known, &module.macro_values, &mut c_arrays);
@@ -369,6 +386,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         range_indices,
         guarded_heap,
         printf_formats,
+        stdout_flushes,
         heap_statements: pointers.heap_statements,
     }
 }

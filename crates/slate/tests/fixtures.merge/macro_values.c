@@ -362,7 +362,6 @@ int main(void) {
 // CHECK-NEXT:         println!("{} {}", twice, i);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut j: i32 = 2;
-// CHECK-NEXT:     let mut picked: i32 = 0;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = j;
 // CHECK-NEXT:     j = [[V_0]] + 1;
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = if [[V_0]] > 1 {
@@ -372,7 +371,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     picked = [[V_1]];
+// CHECK-NEXT:     let picked: i32 = [[V_1]];
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -398,7 +397,6 @@ int main(void) {
 // CHECK-NEXT:         println!("{} {}", low, (unsafe { calls }) - calls_before);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut k: i32 = 0;
-// CHECK-NEXT:     let mut nested: i32 = 0;
 // CHECK-NEXT:     let [[V_3:__v[0-9]+]]: i32 = k;
 // CHECK-NEXT:     k = [[V_3]] + 1;
 // CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = if [[V_3]] > 1 {
@@ -422,7 +420,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         5
 // CHECK-NEXT:     };
-// CHECK-NEXT:     nested = [[V_6]];
+// CHECK-NEXT:     let nested: i32 = [[V_6]];
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -471,7 +469,6 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{} {}", taken, hit);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut chosen: i32 = 0;
 // CHECK-NEXT:     let [[V_2]]: i32 = if hit != 0 {
 // CHECK-NEXT:         let [[V_10:__v[0-9]+]]: i32 = hit;
 // CHECK-NEXT:         hit = [[V_10]] + 1;
@@ -486,7 +483,7 @@ int main(void) {
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         MAX!(hit, 9i32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     chosen = [[V_2]];
+// CHECK-NEXT:     let chosen: i32 = [[V_2]];
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -1236,12 +1233,11 @@ int main(void) {
 // CHECK-NEXT: macro_rules! BOTH {
 // CHECK-NEXT:     ($a:expr, $b:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let mut __v: bool;
-// CHECK-NEXT:             if $a {
-// CHECK-NEXT:                 __v = $b;
+// CHECK-NEXT:             let __v: bool = if $a {
+// CHECK-NEXT:                 $b
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 __v = false;
-// CHECK-NEXT:             }
+// CHECK-NEXT:                 false
+// CHECK-NEXT:             };
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
@@ -1271,12 +1267,11 @@ int main(void) {
 // CHECK-NEXT: macro_rules! EITHER {
 // CHECK-NEXT:     ($a:expr, $b:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let mut __v: bool;
-// CHECK-NEXT:             if $a {
-// CHECK-NEXT:                 __v = true;
+// CHECK-NEXT:             let __v: bool = if $a {
+// CHECK-NEXT:                 true
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 __v = $b;
-// CHECK-NEXT:             }
+// CHECK-NEXT:                 $b
+// CHECK-NEXT:             };
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
@@ -1315,12 +1310,11 @@ int main(void) {
 // CHECK-NEXT: macro_rules! MIN__2 {
 // CHECK-NEXT:     ($a:expr, $b:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let mut __v: i32;
-// CHECK-NEXT:             if ($a) < $b {
-// CHECK-NEXT:                 __v = $a;
+// CHECK-NEXT:             let __v: i32 = if ($a) < $b {
+// CHECK-NEXT:                 $a
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 __v = $b;
-// CHECK-NEXT:             }
+// CHECK-NEXT:                 $b
+// CHECK-NEXT:             };
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
@@ -1351,12 +1345,11 @@ int main(void) {
 // CHECK-NEXT: macro_rules! PICK {
 // CHECK-NEXT:     ($c:expr, $a:expr, $b:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let mut __v: i32;
-// CHECK-NEXT:             if $c {
-// CHECK-NEXT:                 __v = $a;
+// CHECK-NEXT:             let __v: i32 = if $c {
+// CHECK-NEXT:                 $a
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 __v = $b;
-// CHECK-NEXT:             }
+// CHECK-NEXT:                 $b
+// CHECK-NEXT:             };
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
@@ -1373,10 +1366,8 @@ int main(void) {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut __v: i32;
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let doubled: i32 = ($x) * 2;
-// CHECK-NEXT:                 __v = doubled + 1;
-// CHECK-NEXT:             }
+// CHECK-NEXT:             let doubled: i32 = ($x) * 2;
+// CHECK-NEXT:             __v = doubled + 1;
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };

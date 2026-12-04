@@ -21,10 +21,10 @@ int main(void) {
 // CHECK-NEXT:   inline_odr.c: [] 1 compiled
 // CHECK-NEXT:   units/inline_odr_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit inline_odr: 13 items, 3 gated, 1 duplicated functions
+// CHECK-NEXT: unit inline_odr: 13 items, 4 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:next_ticket: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit inline_odr_helper: 10 items, 6 gated, 0 duplicated functions
+// CHECK-NEXT: unit inline_odr_helper: 10 items, 7 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:other_unit: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
@@ -56,6 +56,9 @@ int main(void) {
 // CHECK-NEXT:     #[link_name = "__slate_odr_next_ticket"]
 // CHECK-NEXT:     fn next_ticket() -> i32;
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn other_unit() -> i32 {
@@ -89,8 +92,6 @@ int main(void) {
 // CHECK-NEXT:     fn twice_counted([[ARG_0:arg[0-9]+]]: i32) -> i32;
 // CHECK-NEXT:     fn thrice_counted([[ARG_0]]: i32) -> i32;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
@@ -119,6 +120,9 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "inline_odr_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_inline_odr_helper;
@@ -199,7 +203,5 @@ int main(void) {
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn other_unit() -> i32;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

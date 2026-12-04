@@ -65,7 +65,7 @@ int main(void) {
 // CHECK-NEXT:   cover_refine.c: [alpha,beta,delta,epsilon,gamma] 32 compiled
 // CHECK-NEXT:     8 assignments preprocess like a compiled one
 // CHECK-NEXT: total: 48 compiles across 2 targets
-// CHECK-NEXT: unit cover_refine: 12 items, 2 gated, 0 duplicated functions
+// CHECK-NEXT: unit cover_refine: 12 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced record:state: 4 variants
 // CHECK-NEXT:   spliced fn:nested: 5 variants
 // CHECK-NEXT:   spliced fn:joint: 4 variants
@@ -83,6 +83,12 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: #[cfg(any(feature = "alpha", feature = "beta"))]
+// CHECK-NEXT: use core::ffi::c_long;
+// CHECK-NEXT: use slate_support::size_t;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
@@ -148,11 +154,11 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(any(not(feature = "alpha"), not(feature = "delta")))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         x
+// CHECK-NEXT:         return x;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(all(feature = "alpha", feature = "delta"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         x + 1
+// CHECK-NEXT:         return x + 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -202,10 +208,5 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: #[cfg(any(feature = "alpha", feature = "beta"))]
-// CHECK-NEXT: use core::ffi::c_long;
-// CHECK-NEXT: use slate_support::size_t;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

@@ -31,6 +31,28 @@ int main(void) {
 // CHECK-NEXT: macro_rules! TEST {
 // CHECK-NEXT:     ($T:ty, $MAX:expr) => {
 // CHECK-NEXT:         let mut r: $T = 0;
+// CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u32; 2]; 4]> = __SlateAlign16(
+// CHECK-NEXT:             {{\[\[}}0u32, $MAX], [1u32, $MAX], [$MAX, 2u32], [$MAX, $MAX]],
+// CHECK-NEXT:         );
+// CHECK-NEXT:         for i in 0u32..4u32 {
+// CHECK-NEXT:             let overflow: i32 = ({
+// CHECK-NEXT:                 let __t: i128 = (values.0[i as usize][0] as i128)
+// CHECK-NEXT:                     * (values.0[i as usize][1] as i128);
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     *core::ptr::addr_of_mut!(r) = __t as $T;
+// CHECK-NEXT:                 }
+// CHECK-NEXT:                 ((__t as $T) as i128) != __t
+// CHECK-NEXT:             }) as i32;
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::printf(c"%d %llu\n".as_ptr(), overflow, r as u64) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! TEST__2 {
+// CHECK-NEXT:     ($T:ty, $MAX:expr) => {
+// CHECK-NEXT:         let mut r: $T = 0;
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
 // CHECK-NEXT:             {{\[\[}}0u64, $MAX], [1u64, $MAX], [$MAX, 2u64], [$MAX, $MAX]],
 // CHECK-NEXT:         );
@@ -51,7 +73,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! TEST__2 {
+// CHECK-NEXT: macro_rules! TEST__3 {
 // CHECK-NEXT:     ($T:ty, $MAX:expr) => {
 // CHECK-NEXT:         let mut r: $T = 0;
 // CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u64; 2]; 4]> = __SlateAlign16(
@@ -74,37 +96,15 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! TEST__3 {
-// CHECK-NEXT:     ($T:ty, $MAX:expr) => {
-// CHECK-NEXT:         let mut r: $T = 0;
-// CHECK-NEXT:         let mut values: __SlateAlign16<{{\[\[}}u32; 2]; 4]> = __SlateAlign16(
-// CHECK-NEXT:             {{\[\[}}0u32, $MAX], [1u32, $MAX], [$MAX, 2u32], [$MAX, $MAX]],
-// CHECK-NEXT:         );
-// CHECK-NEXT:         for i in 0u32..4u32 {
-// CHECK-NEXT:             let overflow: i32 = ({
-// CHECK-NEXT:                 let __t: i128 = (values.0[i as usize][0] as i128)
-// CHECK-NEXT:                     * (values.0[i as usize][1] as i128);
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     *core::ptr::addr_of_mut!(r) = __t as $T;
-// CHECK-NEXT:                 }
-// CHECK-NEXT:                 ((__t as $T) as i128) != __t
-// CHECK-NEXT:             }) as i32;
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"%d %llu\n".as_ptr(), overflow, r as u64) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     TEST__3!(u32, 2147483647u32.wrapping_mul(2u32).wrapping_add(1));
-// CHECK-NEXT:     TEST!(u64, 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1));
+// CHECK-NEXT:     TEST!(u32, 2147483647u32.wrapping_mul(2u32).wrapping_add(1));
 // CHECK-NEXT:     TEST__2!(u64, 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1));
+// CHECK-NEXT:     TEST__3!(u64, 9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1));
 // CHECK-NEXT:     let mut r: u32 = 0;
 // CHECK-NEXT:     let mut overflow: i32 = ({
 // CHECK-NEXT:         let [[T_2:__t[0-9]+]]: i128 = (1 as i128) * (4294967295 as i128);

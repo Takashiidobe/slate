@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-NEXT:   cross_unit_escape.c: [] 1 compiled
 // CHECK-NEXT:   units/cross_unit_escape_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit cross_unit_escape: 7 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit cross_unit_escape: 7 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit cross_unit_escape_helper: 2 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
@@ -52,6 +52,9 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "cross_unit_escape_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_cross_unit_escape_helper;
@@ -96,7 +99,5 @@ int main(void) {
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn exported_bump([[ARG_0:arg[0-9]+]]: *mut i32) -> i32;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

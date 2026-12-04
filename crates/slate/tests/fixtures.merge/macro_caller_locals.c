@@ -81,7 +81,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_caller_locals.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_caller_locals: 26 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_caller_locals: 27 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 16 function-like, 16 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro ADDRESS_OF: 2 lifted, inline:
 // CHECK-NEXT:   macro BITS: 6 lifted, inline:
@@ -177,7 +177,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut hold: u32 = 7;
 // CHECK-NEXT:         total = (total as u32).wrapping_add(hold.wrapping_add(1)) as i32;
-// CHECK-NEXT:         total = (total as u32).wrapping_add(BITS!(1i32, hold)) as i32;
+// CHECK-NEXT:         total = (total as u32).wrapping_add(BITS__2!(1i32, hold)) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     INIT!(hold, bits);
 // CHECK-NEXT:     hold.wrapping_add(bits).wrapping_add(total as u32)
@@ -204,6 +204,12 @@ int main(void) {
 // CHECK-NEXT: macro_rules! BITS {
 // CHECK-NEXT:     ($n:expr, $hold:expr) => {
 // CHECK-NEXT:         ($hold) & (1u32 << $n).wrapping_sub(1)
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! BITS__2 {
+// CHECK-NEXT:     ($n:expr, $hold__slate_shadow_1:expr) => {
+// CHECK-NEXT:         ($hold__slate_shadow_1) & (1u32 << $n).wrapping_sub(1)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -14,7 +14,7 @@ int main(void) {
 // CHECK-NEXT: target linux-x86_64: 1 compiles
 // CHECK-NEXT:   hoist_syscall.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit hoist_syscall: 6 items, 2 gated, 0 duplicated functions
+// CHECK-NEXT: unit hoist_syscall: 5 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 6 checked, 0 not translatable, 0 mismatches
@@ -46,7 +46,5 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", __SLATE_HOIST___slate_main as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

@@ -410,7 +410,7 @@ pub fn translate_units(
         .zip(programs)
         .zip(&protected)
         .map(|((unit, program), functions)| {
-            let mut program = backend::apply_local(program, &unit.module.target);
+            let mut program = backend::apply_local(program);
             backend::place_in_distinct_sections(&mut program, &unit.stem, functions);
             (unit.stem.clone(), program)
         })

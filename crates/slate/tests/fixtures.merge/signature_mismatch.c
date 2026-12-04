@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-NEXT:   signature_mismatch.c: [] 1 compiled
 // CHECK-NEXT:   units/signature_mismatch_helper.c: [alpha,beta,gamma] 6 compiled
 // CHECK-NEXT: total: 14 compiles across 2 targets
-// CHECK-NEXT: unit signature_mismatch: 9 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit signature_mismatch: 9 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit signature_mismatch_helper: 9 items, 6 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:widen: 2 variants
@@ -46,6 +46,9 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "signature_mismatch_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_signature_mismatch_helper;
@@ -112,8 +115,6 @@ int main(void) {
 // CHECK-NEXT:     fn widen([[ARG_0:arg[0-9]+]]: i32) -> i32;
 // CHECK-NEXT:     fn make_pair([[ARG_0]]: i32) -> pair;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file signature_mismatch_helper.rs
 // CHECK-NEXT: #[cfg(any(feature = "alpha", feature = "beta", feature = "gamma"))]
 // CHECK-NEXT: use core::ffi::c_long;
@@ -162,7 +163,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn widen(x: __SlateHoist_widen) -> __SlateHoist_widen {
-// CHECK-NEXT:     x + 1
+// CHECK-NEXT:     return x + 1;
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

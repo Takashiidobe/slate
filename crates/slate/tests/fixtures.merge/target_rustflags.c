@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-NEXT: target linux-x86_64: 1 compiles
 // CHECK-NEXT:   target_rustflags.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit target_rustflags: 6 items, 0 gated, 0 duplicated functions
+// CHECK-NEXT: unit target_rustflags: 5 items, 0 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 6 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -72,8 +72,6 @@ int main(void) {
 // CHECK-NEXT:     println!("{} {}", p.a, p.b);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file Cargo.toml profiles
 // CHECK-NEXT: [profile.dev.package."<crate>"]
 // CHECK-NEXT: rustflags = ["-Zub-checks=no", "-Zstack-protector=all", "-Clink-arg=-Wl,-z,nostart-stop-gc", "--cfg", "slate_profile_default", "--check-cfg=cfg(slate_profile_default, slate_profile_i686_unknown_linux_gnu)"]

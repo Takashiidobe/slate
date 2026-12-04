@@ -1,204 +1,58 @@
-use foldhash::HashSet;
+use slate_analysis::PrintfFormat;
+use slate_parser::target_info::TargetOs;
 
-use slate_parser::target_info::{TargetInfo, TargetOs};
+use super::*;
+use crate::backend::rust_ast::{Ident, LocalOrigin, Path, Unsafe};
 
-use crate::backend::rust_ast::{
-    Block, Expr, ExternDecl, Ident, ImplItem, Item, Path, Program, Stmt, Unsafe,
-};
-use crate::function_identity::{CallBinding, FunctionIdentity, Known};
-
-const SUPPORT_WRITERS: &[&str] = &[
-    "printf", "fprintf", "puts", "fputs", "fputc", "putc", "__sputc", "putchar",
-];
-
-pub(super) fn record_format(expr: &mut Expr, format: &slate_analysis::PrintfFormat) {
-    if let Expr::Call {
-        args,
-        binding: CallBinding::Direct { printf_format, .. },
-        ..
-    } = expr
-        && args.first().and_then(literal_c_string) == Some(format.literal.as_bytes())
-    {
-        *printf_format = Some(Box::new(format.clone()));
+impl FunctionLowerer<'_, '_> {
+    pub(super) fn lower_print(
+        &mut self,
+        statement: &slate_parser::ast::Span<ir::Statement>,
+    ) -> Result<Option<Vec<Stmt>>> {
+        let ir::Statement::Expression(call) = &statement.value else {
+            return Ok(None);
+        };
+        let ValueKind::Call { arguments, .. } = &call.node.value else {
+            return Ok(None);
+        };
+        if !self.tables.runtime.has_std() || self.tables.target.os == TargetOs::Windows {
+            return Ok(None);
+        }
+        let Some(plan) = self.tables.facts.printf_format(call.node.id) else {
+            return Ok(None);
+        };
+        let outer = std::mem::take(&mut self.pending);
+        let values = arguments
+            .iter()
+            .skip(1)
+            .map(|argument| self.lower_call_argument(argument, true))
+            .collect::<Result<Vec<_>>>();
+        let mut lowered = std::mem::replace(&mut self.pending, outer);
+        let values = values.map_err(|error| error.used_at(Site::of(statement)))?;
+        let print = print_macro(plan, values, !self.macro_template_check, &mut lowered);
+        let flushed = leaves_stdout_flushed(&print);
+        lowered.push(print);
+        if !flushed {
+            lowered.push(stdout_flush_stmt());
+        }
+        Ok(Some(lowered))
     }
-}
 
-pub(crate) fn clear_formats(body: &mut [Stmt]) {
-    crate::backend::engine::macro_templates::visit_exprs_mut(body, &mut |expr| {
-        if let Expr::Call {
-            binding: CallBinding::Direct { printf_format, .. },
+    pub(super) fn writes_stdout(&self, statement: &ir::Statement) -> bool {
+        let (ir::Statement::Expression(value)
+        | ir::Statement::Write { value, .. }
+        | ir::Statement::Temporary {
+            initializer: Some(value),
             ..
-        } = expr
-        {
-            *printf_format = None;
         }
-    });
-}
-
-fn literal_c_string(expr: &Expr) -> Option<&[u8]> {
-    let mut current = expr;
-    loop {
-        match current {
-            Expr::Cast { expr, .. } => current = expr,
-            Expr::MethodCall {
-                recv, method, args, ..
-            } if method == "as_ptr" && args.is_empty() => {
-                return match recv.as_ref() {
-                    Expr::CStr(bytes) => Some(bytes),
-                    Expr::ByteStr(bytes) => {
-                        let (last, rest) = bytes.split_last()?;
-                        (*last == 0 && !rest.contains(&0)).then_some(rest)
-                    }
-                    _ => None,
-                };
-            }
-            _ => return None,
-        }
-    }
-}
-
-const STDOUT_WRITER_KNOWNS: &[Known] = &[
-    Known::Printf,
-    Known::FPrintf,
-    Known::Puts,
-    Known::FPuts,
-    Known::FWrite,
-];
-
-const STDOUT_WRITER_EXTRA_NAMES: &[&str] = &[
-    "putchar",
-    "putc",
-    "__sputc",
-    "fputc",
-    "vprintf",
-    "vfprintf",
-    "putc_unlocked",
-    "putchar_unlocked",
-    "fputc_unlocked",
-    "fputs_unlocked",
-    "fwrite_unlocked",
-];
-
-fn stdout_writer_shim_names(program: &Program) -> HashSet<String> {
-    program
-        .items
-        .iter()
-        .flat_map(|item| match item {
-            Item::ExternBlock { decls, .. } => decls.as_slice(),
-            _ => &[],
-        })
-        .filter_map(|decl| match decl {
-            ExternDecl::Fn(f)
-                if matches!(f.identity, FunctionIdentity::Known(known) if STDOUT_WRITER_KNOWNS.contains(&known))
-                    || STDOUT_WRITER_EXTRA_NAMES.contains(&f.name.as_str()) =>
-            {
-                Some(f.name.clone())
-            }
-            _ => None,
-        })
-        .chain(
-            SUPPORT_WRITERS
-                .iter()
-                .filter(|name| is_stdout_writer_symbol(name))
-                .map(|name| format!("slate_support::{name}")),
-        )
-        .collect()
-}
-
-fn is_stdout_writer_call(expr: &Expr, writer_names: &HashSet<String>) -> bool {
-    match expr {
-        Expr::Call { binding, .. } if matches!(binding.known(), Some(known) if STDOUT_WRITER_KNOWNS.contains(&known)) => {
-            true
-        }
-        Expr::Call { func, binding, .. } => match func.as_ref() {
-            Expr::Var { name, .. } => {
-                writer_names.contains(name.as_str())
-                    || (binding.is_header_inline() && is_stdout_writer_symbol(name.as_str()))
-            }
-            Expr::Path(path) => matches!(
-                path.segments.as_slice(),
-                [support, name] if support.as_str() == "slate_support"
-                    && is_stdout_writer_symbol(name.as_str())
-            ),
-            _ => false,
-        },
-        _ => false,
-    }
-}
-
-fn is_stdout_writer_symbol(name: &str) -> bool {
-    STDOUT_WRITER_EXTRA_NAMES.contains(&name)
-        || Known::from_symbol(name).is_some_and(|known| STDOUT_WRITER_KNOWNS.contains(&known))
-}
-
-fn is_printf_stmt(stmt: &Stmt, printf_names: &HashSet<String>) -> bool {
-    matches!(stmt, Stmt::Expr(call) if is_stdout_writer_call(call, printf_names))
-}
-
-fn is_writer_value(expr: &Expr, writer_names: &HashSet<String>) -> bool {
-    match expr {
-        Expr::Call { args, .. } => {
-            is_stdout_writer_call(expr, writer_names)
-                && !args.iter().any(|arg| reads_writer(arg, writer_names))
-        }
-        Expr::Cast { expr, .. } => is_writer_value(expr, writer_names),
-        Expr::Block(block) => {
-            !block
-                .stmts
-                .iter()
-                .any(|stmt| writer_names.iter().any(|name| stmt.reads_var(name)))
-                && block
-                    .tail
-                    .as_deref()
-                    .is_some_and(|tail| is_writer_value(tail, writer_names))
-        }
-        Expr::If {
-            cond,
-            then_expr,
-            else_expr,
-        } => is_writer_choice(cond, then_expr, else_expr, writer_names),
-        _ => false,
-    }
-}
-
-fn is_writer_choice(
-    cond: &Expr,
-    then_value: &Expr,
-    else_value: &Expr,
-    writer_names: &HashSet<String>,
-) -> bool {
-    let then_writes = is_writer_value(then_value, writer_names);
-    let else_writes = is_writer_value(else_value, writer_names);
-    !reads_writer(cond, writer_names)
-        && (then_writes || else_writes)
-        && (then_writes || !reads_writer(then_value, writer_names))
-        && (else_writes || !reads_writer(else_value, writer_names))
-}
-
-fn is_writer_value_stmt(stmt: &Stmt, writer_names: &HashSet<String>) -> bool {
-    match stmt {
-        Stmt::Let {
-            init: Some(init), ..
-        } => is_writer_value(init, writer_names),
-        Stmt::LetIf {
-            cond,
-            then_body,
-            then_value,
-            else_body,
-            else_value,
+        | ir::Statement::Let(ir::Variable {
+            initializer: Some(value),
             ..
-        } => {
-            !then_body
-                .iter()
-                .chain(else_body)
-                .any(|stmt| writer_names.iter().any(|name| stmt.reads_var(name)))
-                && is_writer_choice(cond, then_value, else_value, writer_names)
-        }
-        Stmt::Assign { target, value } => {
-            !reads_writer(target, writer_names) && is_writer_value(value, writer_names)
-        }
-        Stmt::Expr(expr) => is_writer_value(expr, writer_names),
-        _ => false,
+        })) = statement
+        else {
+            return false;
+        };
+        self.tables.runtime.has_std() && self.tables.facts.flushes_stdout(value.node.id)
     }
 }
 
@@ -213,13 +67,13 @@ fn path_call(segments: &[&str], args: Vec<Expr>) -> Expr {
     }
 }
 
-fn stdout_flush_stmt() -> Stmt {
+pub(super) fn stdout_flush_stmt() -> Stmt {
     let stdout_ref = Expr::Ref {
         mutable: true,
         expr: Box::new(path_call(&["std", "io", "stdout"], Vec::new())),
     };
     Stmt::Let {
-        origin: crate::backend::rust_ast::LocalOrigin::Synthetic,
+        origin: LocalOrigin::Synthetic,
         name: "_".into(),
         mutable: false,
         ty: None,
@@ -230,7 +84,7 @@ fn stdout_flush_stmt() -> Stmt {
     }
 }
 
-fn c_stdout_flush_stmt() -> Stmt {
+pub(super) fn c_stdout_flush_stmt() -> Stmt {
     Stmt::Expr(path_call(
         &["slate_support", "__slate_flush_stdout"],
         Vec::new(),
@@ -270,25 +124,12 @@ fn push_literal(format: &mut String, literal: &str) {
     }
 }
 
-fn try_convert(stmt: &Stmt) -> Option<Vec<Stmt>> {
-    let Stmt::Expr(Expr::Call {
-        args,
-        binding:
-            CallBinding::Direct {
-                printf_format: Some(plan),
-                ..
-            },
-        ..
-    }) = stmt
-    else {
-        return None;
-    };
-    let (literal, value_args) = args.split_first()?;
-    if literal_c_string(literal)? != plan.literal.as_bytes()
-        || value_args.len() != plan.decimals.len()
-    {
-        return None;
-    }
+fn print_macro(
+    plan: &PrintfFormat,
+    values: Vec<Expr>,
+    hoist: bool,
+    hoisted: &mut Vec<Stmt>,
+) -> Stmt {
     let (name, text) = match plan.literal.strip_suffix('\n') {
         Some(text) => ("println", text),
         None => ("print", plan.literal.as_str()),
@@ -301,13 +142,12 @@ fn try_convert(stmt: &Stmt) -> Option<Vec<Stmt>> {
         start = decimal + 2;
     }
     push_literal(&mut format, &text[start..]);
-    let mut hoisted = Vec::new();
     let mut macro_args = vec![Expr::Str(format)];
-    for (index, arg) in value_args.iter().cloned().enumerate() {
-        if needs_hoist(&arg) {
+    for (index, arg) in values.into_iter().enumerate() {
+        if hoist && needs_hoist(&arg) {
             let name = format!("__slate_printf_arg{index}");
             hoisted.push(Stmt::Let {
-                origin: crate::backend::rust_ast::LocalOrigin::Synthetic,
+                origin: LocalOrigin::Synthetic,
                 name: name.clone(),
                 mutable: false,
                 ty: None,
@@ -318,224 +158,23 @@ fn try_convert(stmt: &Stmt) -> Option<Vec<Stmt>> {
             macro_args.push(arg);
         }
     }
-    let print_stmt = Stmt::Expr(Expr::Macro {
+    Stmt::Expr(Expr::Macro {
         name: name.into(),
         args: macro_args,
-    });
-    hoisted.push(print_stmt);
-    hoisted.push(stdout_flush_stmt());
-    Some(hoisted)
+    })
 }
 
-const STDOUT_TAIL_TEMP: &str = "__slate_stdout_writer_tail";
-
-fn wrap_stdout_writer_preserving_tail(stmt: Stmt) -> Vec<Stmt> {
-    let Stmt::Expr(inner_expr) = stmt else {
-        unreachable!("caller only passes expression stmts");
-    };
-    vec![
-        stdout_flush_stmt(),
-        Stmt::Let {
-            origin: crate::backend::rust_ast::LocalOrigin::Synthetic,
-            name: STDOUT_TAIL_TEMP.into(),
-            mutable: false,
-            ty: None,
-            init: Some(inner_expr),
-        },
-        c_stdout_flush_stmt(),
-        Stmt::Expr(Expr::var(STDOUT_TAIL_TEMP.into())),
-    ]
+fn leaves_stdout_flushed(stmt: &Stmt) -> bool {
+    *stmt == stdout_flush_stmt()
+        || matches!(stmt, Stmt::Expr(Expr::Macro { name, .. }) if name == "println")
 }
 
-fn rewrite_block_stmts(
-    stmts: &mut Vec<Stmt>,
-    printf_names: &HashSet<String>,
-    println_ok: bool,
-    protect_tail: bool,
-) {
-    let original = std::mem::take(stmts);
-    let last_index = original.len().checked_sub(1);
-    let mut result = Vec::with_capacity(original.len());
-    for (index, mut stmt) in original.into_iter().enumerate() {
-        rewrite_stmt_nested(&mut stmt, printf_names, println_ok);
-        let is_tail = protect_tail && Some(index) == last_index;
-        if !is_tail
-            && println_ok
-            && let Some(replacement) = try_convert(&stmt)
-        {
-            extend_flushed(&mut result, replacement);
-        } else if is_printf_stmt(&stmt, printf_names) || is_writer_value_stmt(&stmt, printf_names) {
-            if is_tail && matches!(stmt, Stmt::Expr(_)) {
-                extend_flushed(&mut result, wrap_stdout_writer_preserving_tail(stmt));
-            } else {
-                extend_flushed(
-                    &mut result,
-                    vec![stdout_flush_stmt(), stmt, c_stdout_flush_stmt()],
-                );
-            }
-        } else {
-            result.push(stmt);
-        }
-    }
-    *stmts = result;
-}
-
-fn leaves_stdout_flushed(stmt: &Stmt, flush: &Stmt) -> bool {
-    stmt == flush || matches!(stmt, Stmt::Expr(Expr::Macro { name, .. }) if name == "println")
-}
-
-fn extend_flushed(result: &mut Vec<Stmt>, stmts: Vec<Stmt>) {
+pub(super) fn extend_flushed(result: &mut Vec<Stmt>, stmts: Vec<Stmt>) {
     let flush = stdout_flush_stmt();
     for stmt in stmts {
-        if stmt == flush
-            && result
-                .last()
-                .is_some_and(|last| leaves_stdout_flushed(last, &flush))
-        {
+        if stmt == flush && result.last().is_some_and(leaves_stdout_flushed) {
             continue;
         }
         result.push(stmt);
-    }
-}
-
-fn rewrite_stmt_nested(stmt: &mut Stmt, printf_names: &HashSet<String>, println_ok: bool) {
-    match stmt {
-        Stmt::If {
-            then_body,
-            else_body,
-            ..
-        }
-        | Stmt::LetIf {
-            then_body,
-            else_body,
-            ..
-        } => {
-            rewrite_block_stmts(then_body, printf_names, println_ok, false);
-            rewrite_block_stmts(else_body, printf_names, println_ok, false);
-        }
-        Stmt::Loop { body, .. }
-        | Stmt::For { body, .. }
-        | Stmt::Scope { body, .. }
-        | Stmt::LabeledBlock { body, .. } => {
-            rewrite_block_stmts(body, printf_names, println_ok, false)
-        }
-        Stmt::While { body, .. } => {
-            rewrite_block_stmts(&mut body.stmts, printf_names, println_ok, false)
-        }
-        Stmt::Block(block) => {
-            rewrite_block_stmts(&mut block.stmts, printf_names, println_ok, false)
-        }
-        Stmt::Match { arms, .. } => {
-            for arm in arms {
-                rewrite_block_stmts(&mut arm.body, printf_names, println_ok, false);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn rewrite_item(item: &mut Item, printf_names: &HashSet<String>, println_ok: bool) {
-    match item {
-        Item::MacroRules { body, .. } => {
-            rewrite_block_stmts(body, printf_names, println_ok, false);
-        }
-        Item::Fn(func) => {
-            let protect_tail = func.ret.as_ref().is_some_and(|ty| !ty.is_unit());
-            rewrite_block_stmts(&mut func.body, printf_names, println_ok, protect_tail);
-        }
-        Item::InlineMod { items, .. } => {
-            for item in items {
-                rewrite_item(item, printf_names, println_ok);
-            }
-        }
-        Item::Impl(impl_block) => {
-            for impl_item in &mut impl_block.items {
-                if let ImplItem::Method(method) = impl_item
-                    && let Expr::Block(block) = &mut method.body
-                {
-                    rewrite_block_stmts(&mut block.stmts, printf_names, println_ok, false);
-                }
-            }
-        }
-        _ => {}
-    }
-}
-
-fn reads_writer(expr: &Expr, writer_names: &HashSet<String>) -> bool {
-    writer_names.iter().any(|name| expr.reads_var(name))
-}
-
-fn body_exposes_writer(body: &[Stmt], writer_names: &HashSet<String>) -> bool {
-    body.iter()
-        .any(|stmt| stmt_exposes_writer(stmt, writer_names))
-}
-
-fn block_exposes_writer(block: &Block, writer_names: &HashSet<String>) -> bool {
-    body_exposes_writer(&block.stmts, writer_names)
-        || block
-            .tail
-            .as_deref()
-            .is_some_and(|tail| reads_writer(tail, writer_names))
-}
-
-fn stmt_exposes_writer(stmt: &Stmt, writer_names: &HashSet<String>) -> bool {
-    if is_printf_stmt(stmt, writer_names) || is_writer_value_stmt(stmt, writer_names) {
-        return false;
-    }
-    match stmt {
-        Stmt::If {
-            cond,
-            then_body,
-            else_body,
-        } => {
-            reads_writer(cond, writer_names)
-                || body_exposes_writer(then_body, writer_names)
-                || body_exposes_writer(else_body, writer_names)
-        }
-        Stmt::Loop { body, .. } | Stmt::Scope { body, .. } | Stmt::LabeledBlock { body, .. } => {
-            body_exposes_writer(body, writer_names)
-        }
-        Stmt::For { iter, body, .. } => {
-            reads_writer(iter, writer_names) || body_exposes_writer(body, writer_names)
-        }
-        Stmt::While { cond, body, .. } => {
-            reads_writer(cond, writer_names) || block_exposes_writer(body, writer_names)
-        }
-        Stmt::Block(body) => block_exposes_writer(body, writer_names),
-        Stmt::Match { expr, arms } => {
-            reads_writer(expr, writer_names)
-                || arms
-                    .iter()
-                    .any(|arm| body_exposes_writer(&arm.body, writer_names))
-        }
-        other => writer_names.iter().any(|name| other.reads_var(name)),
-    }
-}
-
-fn item_exposes_writer(item: &Item, writer_names: &HashSet<String>) -> bool {
-    match item {
-        Item::Fn(func) => body_exposes_writer(&func.body, writer_names),
-        Item::InlineMod { items, .. } => items
-            .iter()
-            .any(|item| item_exposes_writer(item, writer_names)),
-        Item::Impl(impl_block) => impl_block.items.iter().any(|impl_item| {
-            matches!(impl_item, ImplItem::Method(method) if reads_writer(&method.body, writer_names))
-        }),
-        _ => false,
-    }
-}
-
-pub(crate) fn finish(program: &mut Program, target: &TargetInfo) {
-    let printf_names = stdout_writer_shim_names(program);
-    if program
-        .items
-        .iter()
-        .any(|item| item_exposes_writer(item, &printf_names))
-    {
-        return;
-    }
-    let println_ok = !matches!(target.os, TargetOs::Windows);
-    for item in &mut program.items {
-        rewrite_item(item, &printf_names, println_ok);
     }
 }

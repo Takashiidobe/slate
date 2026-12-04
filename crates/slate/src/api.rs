@@ -54,7 +54,7 @@ pub fn translate_ir(
     path: &Path,
 ) -> Result<String, Error> {
     let program = frontend::lower_single_module(module, files, &single_file_options(path), "main")?;
-    format_program(backend::apply_with_target(program, &module.target))
+    format_program(backend::apply(program))
 }
 
 pub fn translate(path: &Path) -> Result<String, Error> {
@@ -79,7 +79,7 @@ pub fn translate_with_args(path: &Path, extra_args: &[String]) -> Result<String,
             })
             .collect(),
     );
-    format_program(backend::apply_with_target(program, &module.target))
+    format_program(backend::apply(program))
 }
 
 pub fn translate_targets_with_args(
@@ -153,7 +153,7 @@ fn checked_program(
                 .inspect_err(|error| {
                     diagnostics.push(crate::diagnostics::frontend(error, &files))
                 })?;
-        Ok(backend::apply_with_target(program, &module.target))
+        Ok(backend::apply(program))
     })();
     for diagnostic in &mut diagnostics[start..] {
         diagnostic["target"] = serde_json::json!(target);

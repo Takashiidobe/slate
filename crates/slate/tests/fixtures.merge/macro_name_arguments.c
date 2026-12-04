@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_name_arguments.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_name_arguments: 14 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_name_arguments: 14 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:find_main: 2 variants
 // CHECK-NEXT:   spliced fn:twice: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
@@ -76,6 +76,10 @@ int main(void) {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: use core::ffi::c_ulong;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.macro_name_arguments.twice"))]
 // CHECK-NEXT: extern "C-unwind" fn twice(x: i32) -> i32 {
@@ -245,8 +249,5 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: use core::ffi::c_char;
-// CHECK-NEXT: use core::ffi::c_ulong;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

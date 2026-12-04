@@ -454,17 +454,16 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn tail_only(a: i32) -> i32 {
-// CHECK-NEXT:     FAIL!(a)
+// CHECK-NEXT:     FAIL!(a);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn value_position(a: i32) -> i32 {
-// CHECK-NEXT:     let mut t: i32 = 0;
 // CHECK-NEXT:     let mut [[V_0]]: i32;
 // CHECK-NEXT:     if a < 0 {
 // CHECK-NEXT:         return -2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     [[V_0]] = a + 1;
-// CHECK-NEXT:     t = [[V_0]];
+// CHECK-NEXT:     let t: i32 = [[V_0]];
 // CHECK-NEXT:     t * 2
 // CHECK-NEXT: }
 // CHECK-EMPTY:

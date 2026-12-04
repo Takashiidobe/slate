@@ -153,11 +153,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pick_after_call(a: &item, b: &item, c: i32) -> i32 {
 // CHECK-NEXT:     let p: &item = if c != 0 {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"a ".as_ptr()) };
+// CHECK-NEXT:         print!("a ");
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         a
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         let scaled: i32 = c + 1;
-// CHECK-NEXT:         unsafe { slate_support::printf(c"b%d ".as_ptr(), scaled) };
+// CHECK-NEXT:         print!("b{} ", scaled);
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         b
 // CHECK-NEXT:     };
 // CHECK-NEXT:     get_after_call(p)
@@ -183,10 +185,12 @@ int main(void) {
 // CHECK-NEXT: fn pick_or_null_after_call(a: Option<&item>, c: i32) -> i32 {
 // CHECK-NEXT:     let p: Option<&item> = if c != 0 {
 // CHECK-NEXT:         let q: Option<&item> = a;
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d ".as_ptr(), (*q.unwrap()).n) };
+// CHECK-NEXT:         print!("{} ", (*q.unwrap()).n);
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         q
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"null ".as_ptr()) };
+// CHECK-NEXT:         print!("null ");
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         None
 // CHECK-NEXT:     };
 // CHECK-NEXT:     get_or_zero_after_call(p)
@@ -294,48 +298,18 @@ int main(void) {
 // CHECK-NEXT:         [[T_4]].next = core::ptr::addr_of_mut!(d);
 // CHECK-NEXT:         [[T_4]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d\n".as_ptr(),
-// CHECK-NEXT:             pick(&a, &b, 1i32),
-// CHECK-NEXT:             pick(&a, &b, 0i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d\n".as_ptr(), pick_after_call(&a, &b, 1i32)) };
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d\n".as_ptr(), pick_after_call(&a, &b, 0i32)) };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d\n".as_ptr(),
-// CHECK-NEXT:             pick_or_null(Some(&a), 1i32),
-// CHECK-NEXT:             pick_or_null(Some(&a), 0i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d\n".as_ptr(), pick_or_null_after_call(Some(&a), 1i32))
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d\n".as_ptr(), pick_or_null_after_call(Some(&a), 0i32))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     println!("{} {}", pick(&a, &b, 1i32), pick(&a, &b, 0i32));
+// CHECK-NEXT:     println!("{}", pick_after_call(&a, &b, 1i32));
+// CHECK-NEXT:     println!("{}", pick_after_call(&a, &b, 0i32));
+// CHECK-NEXT:     println!("{} {}", pick_or_null(Some(&a), 1i32), pick_or_null(Some(&a), 0i32));
+// CHECK-NEXT:     println!("{}", pick_or_null_after_call(Some(&a), 1i32));
+// CHECK-NEXT:     println!("{}", pick_or_null_after_call(Some(&a), 0i32));
 // CHECK-NEXT:     pick_and_bump(core::ptr::addr_of_mut!(c), core::ptr::addr_of_mut!(d), 1i32);
 // CHECK-NEXT:     pick_and_bump(core::ptr::addr_of_mut!(c), core::ptr::addr_of_mut!(d), 0i32);
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %d\n".as_ptr(), c.n, d.n) };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d\n".as_ptr(),
-// CHECK-NEXT:             pick_then_step(&head, &a, 1i32),
-// CHECK-NEXT:             pick_then_step(&head, &a, 0i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%d %d\n".as_ptr(),
-// CHECK-NEXT:             pick_one_arm(&a, 1i32),
-// CHECK-NEXT:             pick_one_arm(&a, 0i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"%d %d\n".as_ptr(), apply(3i32, 1i32), apply(3i32, 0i32))
-// CHECK-NEXT:     };
+// CHECK-NEXT:     println!("{} {}", c.n, d.n);
+// CHECK-NEXT:     println!("{} {}", pick_then_step(&head, &a, 1i32), pick_then_step(&head, &a, 0i32));
+// CHECK-NEXT:     println!("{} {}", pick_one_arm(&a, 1i32), pick_one_arm(&a, 0i32));
+// CHECK-NEXT:     println!("{} {}", apply(3i32, 1i32), apply(3i32, 0i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
