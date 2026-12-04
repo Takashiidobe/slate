@@ -2105,7 +2105,7 @@ impl FunctionLowerer<'_, '_> {
                     ir::FloatClassTest::SignBit => {
                         return Ok(long_double_shim("__slate_f80_signbit", lowered));
                     }
-                    ir::FloatClassTest::Signaling => return Err(unsupported_value(value)),
+                    ir::FloatClassTest::Signaling => 0x1,
                     ir::FloatClassTest::Nan => 0x3,
                     ir::FloatClassTest::Infinite => 0x204,
                     ir::FloatClassTest::Finite => 0x1f8,

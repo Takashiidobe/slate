@@ -509,11 +509,22 @@ _Bool __slate_f80_isnormal(__slate_f80 a) {
   return isnormal(__slate_f80_load(a));
 }
 
+static _Bool __slate_f80_issignaling(__slate_f80 a) {
+  uint64_t mantissa;
+  uint16_t exponent;
+  memcpy(&mantissa, a.bytes, sizeof(mantissa));
+  memcpy(&exponent, a.bytes + 8, sizeof(exponent));
+  return (exponent & 0x7fff) == 0x7fff && !(mantissa & (UINT64_C(1) << 62)) &&
+         (mantissa & ((UINT64_C(1) << 62) - 1)) != 0;
+}
+
 _Bool __slate_f80_is_fp_class(__slate_f80 a, int flags) {
   long double value    = __slate_f80_load(a);
   int         category = fpclassify(value);
   int         negative = signbit(value);
-  return ((flags & 0x3) && category == FP_NAN) ||
+  _Bool       signaling = __slate_f80_issignaling(a);
+  return ((flags & 0x1) && signaling) ||
+         ((flags & 0x2) && category == FP_NAN && !signaling) ||
          ((flags & 0x4) && category == FP_INFINITE && negative) ||
          ((flags & 0x8) && category == FP_NORMAL && negative) ||
          ((flags & 0x10) && category == FP_SUBNORMAL && negative) ||
