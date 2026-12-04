@@ -1161,27 +1161,12 @@ fn build_batch_with(
     )
     .map_err(|e| format!("write Cargo.toml: {e}"))?;
 
-    let mut expected = BTreeMap::new();
     for case in cases {
         let dest = bin_dir.join(format!("{}.rs", bin_name(&case.name)));
-        expected.insert(dest.clone(), ());
         let contents = std::fs::read(&case.rs_src)
             .map_err(|e| format!("read {} for batch crate: {e}", case.rs_src.display()))?;
         write_if_changed(&dest, &contents)
             .map_err(|e| format!("write {} to batch crate: {e}", dest.display()))?;
-    }
-
-    for entry in
-        std::fs::read_dir(bin_dir).map_err(|e| format!("read {}: {e}", bin_dir.display()))?
-    {
-        let path = entry
-            .map_err(|e| format!("read {} entry: {e}", bin_dir.display()))?
-            .path();
-        if path.extension().and_then(|e| e.to_str()) == Some("rs") && !expected.contains_key(&path)
-        {
-            std::fs::remove_file(&path)
-                .map_err(|e| format!("remove stale {}: {e}", path.display()))?;
-        }
     }
     write_long_double_shim(project)?;
 
@@ -1201,6 +1186,9 @@ fn build_batch_with(
         .arg(jobs.max(1).to_string())
         .arg("--target-dir")
         .arg(target_dir);
+    for case in cases {
+        command.arg("--bin").arg(bin_name(&case.name));
+    }
     if let Some(cross) = cross {
         command
             .arg("--target")
