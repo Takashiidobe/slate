@@ -610,6 +610,8 @@ pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
         "reduce_fmul_ps512" | "reduce_fmul_pd512" => Expansion::FloatReduce(ArithOp::Mul),
         "__rdtsc" => Expansion::Intrinsic("llvm.x86.rdtsc"),
         "ElementwiseSqrt" => Expansion::Intrinsic("llvm.sqrt"),
+        "ElementwiseFshl" => Expansion::Intrinsic("llvm.fshl"),
+        "ElementwiseFshr" => Expansion::Intrinsic("llvm.fshr"),
         "ElementwiseMinimum" => Expansion::Intrinsic("llvm.minimum"),
         "ElementwiseMaximum" => Expansion::Intrinsic("llvm.maximum"),
         "ElementwiseMinimumNum" => Expansion::Intrinsic("llvm.minimumnum"),

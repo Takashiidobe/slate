@@ -369,6 +369,77 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
+    pub(super) fn lower_bitint_funnel_shift(
+        &mut self,
+        value: &ir::Value,
+        arguments: &[ir::Value],
+        left: bool,
+    ) -> Result<Expr> {
+        let [high, low, count] = arguments else {
+            return Err(unsupported_value(value));
+        };
+        if self.tables.wide_int(&value.ty).is_some() {
+            return Ok(Expr::MethodCall {
+                recv: Box::new(self.lower_value(high)?),
+                method: if left { "funnel_shl" } else { "funnel_shr" }.into(),
+                args: vec![self.lower_value(low)?, self.lower_value(count)?],
+                unsafe_: rust::Unsafe(false),
+            });
+        }
+        let ir::Type::Numeric(ir::NumericType::Integer { width, .. }) =
+            *self.tables.resolve_type(&value.ty)
+        else {
+            return Err(unsupported_value(value));
+        };
+        if width > 64 {
+            return Err(unsupported_value(value));
+        }
+        let mask = (1u128 << width) - 1;
+        let mut bits = |operand: &ir::Value| -> Result<Expr> {
+            Ok(Expr::Binary {
+                op: BinOp::BitAnd,
+                lhs: Box::new(Expr::Cast {
+                    expr: Box::new(self.lower_value(operand)?),
+                    ty: rust::Type::Prim(Prim::U128),
+                }),
+                rhs: Box::new(Expr::Value(rust::RustValue::U128(mask))),
+            })
+        };
+        let width_literal = || Box::new(Expr::Value(rust::RustValue::I64(i64::from(width))));
+        let concatenated = Expr::Binary {
+            op: BinOp::BitOr,
+            lhs: Box::new(Expr::Binary {
+                op: BinOp::Shl,
+                lhs: Box::new(bits(high)?),
+                rhs: width_literal(),
+            }),
+            rhs: Box::new(bits(low)?),
+        };
+        let shift = Expr::Binary {
+            op: BinOp::Rem,
+            lhs: Box::new(bits(count)?),
+            rhs: Box::new(Expr::Value(rust::RustValue::U128(u128::from(width)))),
+        };
+        let shifted = if left {
+            Expr::Binary {
+                op: BinOp::Shr,
+                lhs: Box::new(Expr::Binary {
+                    op: BinOp::Shl,
+                    lhs: Box::new(concatenated),
+                    rhs: Box::new(shift),
+                }),
+                rhs: width_literal(),
+            }
+        } else {
+            Expr::Binary {
+                op: BinOp::Shr,
+                lhs: Box::new(concatenated),
+                rhs: Box::new(shift),
+            }
+        };
+        self.narrow_integer(shifted, &value.ty)
+    }
+
     pub(super) fn lower_shuffle(
         &mut self,
         value: &ir::Value,

@@ -502,6 +502,22 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BU
             .bitor_bits(self.shl_bits((BITS - shift as usize) % BITS))
     }
 
+    pub const fn funnel_shl(self, low: Self, count: Self) -> Self {
+        let shift = count.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return self;
+        }
+        self.shl_bits(shift).bitor_bits(low.shr_bits(BITS - shift))
+    }
+
+    pub const fn funnel_shr(self, low: Self, count: Self) -> Self {
+        let shift = count.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return low;
+        }
+        low.shr_bits(shift).bitor_bits(self.shl_bits(BITS - shift))
+    }
+
     pub const fn reverse_bits(self) -> Self {
         Self::from_limbs(self.to_limbs().reverse_bits())
     }
@@ -948,6 +964,34 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BI
         } else {
             self
         }
+    }
+
+    pub const fn funnel_shl(self, low: Self, count: Self) -> Self {
+        let shift = count.to_limbs().bits.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return self;
+        }
+        Self::from_limbs(BIntLimbs {
+            bits: self
+                .to_limbs()
+                .bits
+                .shl_bits(shift)
+                .bitor_bits(low.to_limbs().bits.shr_bits(BITS - shift)),
+        })
+    }
+
+    pub const fn funnel_shr(self, low: Self, count: Self) -> Self {
+        let shift = count.to_limbs().bits.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return low;
+        }
+        Self::from_limbs(BIntLimbs {
+            bits: low
+                .to_limbs()
+                .bits
+                .shr_bits(shift)
+                .bitor_bits(self.to_limbs().bits.shl_bits(BITS - shift)),
+        })
     }
 
     pub const fn rem_euclid_u32(self, modulus: u32) -> u32 {

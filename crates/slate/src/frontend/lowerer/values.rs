@@ -2662,6 +2662,18 @@ impl FunctionLowerer<'_, '_> {
                 self.lower_masked_store(value, arguments)?
             }
             ValueKind::Intrinsic { name, arguments }
+                if matches!(name.as_str(), "llvm.fshl" | "llvm.fshr")
+                    && matches!(
+                        self.tables.resolve_type(&value.ty),
+                        ir::Type::Numeric(ir::NumericType::Integer {
+                            bit_precise: true,
+                            ..
+                        })
+                    ) =>
+            {
+                self.lower_bitint_funnel_shift(value, arguments, name == "llvm.fshl")?
+            }
+            ValueKind::Intrinsic { name, arguments }
                 if let [left, right] = arguments.as_slice()
                     && let Some(wide) = self.tables.wide_int(&value.ty)
                     && let Some((signed, method)) = match name.as_str() {
