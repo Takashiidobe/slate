@@ -161,7 +161,9 @@ fn update_children(value: &ir::Value) -> Option<Vec<&ir::Value>> {
         ValueKind::Convert { operand, .. }
         | ValueKind::Unary { operand, .. }
         | ValueKind::Copy { operand, .. } => vec![operand],
-        ValueKind::Arith { left, right, .. } | ValueKind::Compare { left, right, .. } => {
+        ValueKind::Arith { left, right, .. }
+        | ValueKind::Compare { left, right, .. }
+        | ValueKind::Logical { left, right, .. } => {
             vec![left, right]
         }
         ValueKind::PointerOffset {
