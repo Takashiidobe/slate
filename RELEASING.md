@@ -1,68 +1,69 @@
-# Publishing
+# Releasing
 
-Run all Cargo commands from the workspace root with Rust nightly.
+Release the five crates together from the workspace root using the pinned Rust
+nightly. The GitHub workflow publishes them to crates.io, creates a GitHub
+release with binary archives, and deploys the browser demos.
 
-| Publishing order | Package          | Executable     |
-| ---------------- | ---------------- | -------------- |
-| 1                | `slate-parser`   | `slate-parser` |
-| 2                | `slate-sysroots` |                |
-| 3                | `slate-c2rust`   | `slate`        |
+## Prepare a release
 
-`slate-intrinsic-gen` is development tooling and is not published.
+1. Run `tools/release.sh patch` (or `minor` or `major`). It updates the five
+   package versions, their workspace dependency requirements, and `Cargo.lock`.
+2. Verify the packages together, including their unpublished dependencies:
 
-## Manually
+   ```sh
+   cargo package -p slate-parser -p slate-analysis -p slate-sysroots -p slate-cargo-toml -p slate-c2rust --all-features --locked
+   ```
 
-Verify all three packaged crates together, including unpublished dependencies:
+3. Run the applicable release nextest profiles in
+   [AGENTS.md](AGENTS.md#testing).
+4. Review and commit the changes, and push the commit before pushing its tag.
+
+`slate-mutate`, `slate-intrinsic-gen`, and `slate-libc-gen` are development
+tools and are not part of the release.
+
+## Release through GitHub
+
+Configure
+[crates.io trusted publishing](https://crates.io/docs/trusted-publishing) for
+each of the five crates, with `release.yml` as the workflow and `release` as the
+environment. The first publication of a new crate must be manual before its
+trusted publisher can be configured. The workflow uses temporary tokens. The
+`release` environment also needs `NETLIFY_AUTH_TOKEN` for the demo deploys.
+
+Tag the release commit with its exact package version and push the tag. For
+example, replace the version below with the version produced by the bump script:
 
 ```sh
-cargo package -p slate-parser -p slate-sysroots -p slate-c2rust --all-features --locked
+git tag v1.2.3
+git push origin v1.2.3
 ```
 
-Publish the two dependencies before the translator:
+The workflow checks every package version against the tag and publishes in this
+order: `slate-parser`, `slate-analysis`, `slate-sysroots`, `slate-cargo-toml`,
+then `slate-c2rust`. Release runs are serialized. Existing crate versions are
+skipped, so rerun a failed workflow to continue a partial publication. Check the
+Actions run for the publish, release, binary, and Netlify jobs; the GitHub
+release is created before the binary and demo jobs finish.
+
+The release includes `slate` and `slate-parser` archives and SHA-256 checksums
+for `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`,
+and `x86_64-pc-windows-msvc`. Install them with `cargo binstall slate-c2rust`
+and `cargo binstall slate-parser`.
+
+## Publish manually
+
+If GitHub publishing is unavailable, authenticate with `cargo login` and publish
+in dependency order:
 
 ```sh
-cargo login
 cargo publish -p slate-parser --all-features --locked
+cargo publish -p slate-analysis --all-features --locked
 cargo publish -p slate-sysroots --all-features --locked
+cargo publish -p slate-cargo-toml --all-features --locked
 cargo publish -p slate-c2rust --all-features --locked
 ```
 
-Use `--dry-run` to check a package before publishing it. Checking the translator
-requires its dependencies to be available on crates.io.
-
-## Through GitHub
-
-Trusted publishing uses temporary tokens; no repository API token secret is
-needed. It must be configured after each crate's first manual publication. See
-[crates.io trusted publishing](https://crates.io/docs/trusted-publishing).
-
-Set all three package versions to the release version, update the workspace
-dependency requirements in `Cargo.toml`, and regenerate `Cargo.lock` with
-`cargo metadata --no-deps --format-version 1`. Commit the changes, then create
-and push one tag for the whole release:
-
-```sh
-git tag v0.1.1
-git push origin v0.1.1
-```
-
-The workflow validates all three package versions against the tag before
-publishing anything. It publishes `slate-parser`, then `slate-sysroots`, then
-`slate-c2rust`, using trusted publishing for all three. Concurrent release runs
-are serialized. Existing versions are skipped, so rerunning a partially
-completed release publishes only the remaining crates.
-
-## Prebuilt binaries
-
-After crates.io publication, the same workflow builds `slate` and `slate-parser`
-for these native targets:
-
-| Runner              | Target                     |
-| ------------------- | -------------------------- |
-| Ubuntu 22.04        | `x86_64-unknown-linux-gnu` |
-| macOS Intel         | `x86_64-apple-darwin`      |
-| macOS Apple Silicon | `aarch64-apple-darwin`     |
-| Windows 2022        | `x86_64-pc-windows-msvc`   |
-
-Install the `slate` executable with `cargo binstall slate-c2rust` and the parser
-with `cargo binstall slate-parser`.
+Use `--dry-run` to check an individual package. Its published dependencies must
+already be available on crates.io. Manual publication does not create the GitHub
+release, upload binaries, or deploy the demos; push the matching tag and run the
+workflow to complete those steps.
