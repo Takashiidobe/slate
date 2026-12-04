@@ -254,6 +254,29 @@ impl FunctionLowerer<'_, '_> {
                 _ => return Err(unsupported_value(value)),
             },
         };
+        if vector.is_none()
+            && let ir::NumericType::Integer {
+                signed,
+                bit_precise: true,
+                ..
+            } = element
+        {
+            let lowered = self.lower_value(operand)?;
+            if !signed {
+                return Ok(lowered);
+            }
+            let absolute = Expr::MethodCall {
+                recv: Box::new(lowered),
+                method: "wrapping_abs".into(),
+                args: Vec::new(),
+                unsafe_: rust::Unsafe(false),
+            };
+            return if self.tables.wide_int(&value.ty).is_some() {
+                Ok(absolute)
+            } else {
+                self.narrow_integer(absolute, &value.ty)
+            };
+        }
         let lane = |recv: Expr| -> Result<Expr> {
             let method = match element {
                 ir::NumericType::Integer {

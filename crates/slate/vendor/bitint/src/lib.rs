@@ -942,6 +942,14 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BI
         Self::from_limbs(self.to_limbs().wrapping_neg())
     }
 
+    pub const fn wrapping_abs(self) -> Self {
+        if self.to_limbs().is_negative() {
+            self.wrapping_neg()
+        } else {
+            self
+        }
+    }
+
     pub const fn rem_euclid_u32(self, modulus: u32) -> u32 {
         let limbs = self.to_limbs();
         if limbs.is_negative() {
