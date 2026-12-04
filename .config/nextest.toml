@@ -19,28 +19,28 @@ default-filter = 'package(slate-parser)'
 command = [
   "sh",
   "-c",
-  "echo SLATE_TEST_TARGETS=i686-unknown-linux-gnu >> \"$NEXTEST_ENV\"",
+  "echo SLATE_TEST_TARGETS=i686-unknown-linux-gnu >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [scripts.setup.aarch64]
 command = [
   "sh",
   "-c",
-  "echo SLATE_TEST_TARGETS=aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"",
+  "echo SLATE_TEST_TARGETS=aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [scripts.setup.arm]
 command = [
   "sh",
   "-c",
-  "echo SLATE_TEST_TARGETS=armv7-unknown-linux-gnueabihf >> \"$NEXTEST_ENV\"",
+  "echo SLATE_TEST_TARGETS=armv7-unknown-linux-gnueabihf >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [scripts.setup.target-all]
 command = [
   "sh",
   "-c",
-  "echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu,armv7-unknown-linux-gnueabihf >> \"$NEXTEST_ENV\"",
+  "echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu,armv7-unknown-linux-gnueabihf >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [profile.i686]
@@ -75,7 +75,7 @@ setup = "target-all"
 command = [
   "sh",
   "-c",
-  "echo SLATE_DIFF_FLAVOR=clang >> \"$NEXTEST_ENV\"; echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"",
+  "echo SLATE_DIFF_FLAVOR=clang >> \"$NEXTEST_ENV\"; echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [profile.clang]
@@ -89,7 +89,7 @@ setup = "clang"
 command = [
   "sh",
   "-c",
-  "echo SLATE_DIFF_FLAVOR=gcc >> \"$NEXTEST_ENV\"; echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"",
+  "echo SLATE_DIFF_FLAVOR=gcc >> \"$NEXTEST_ENV\"; echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [profile.gcc]
@@ -103,7 +103,7 @@ setup = "gcc"
 command = [
   "sh",
   "-c",
-  "echo SLATE_DIFF_FLAVOR=msvc >> \"$NEXTEST_ENV\"; echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"",
+  "echo SLATE_DIFF_FLAVOR=msvc >> \"$NEXTEST_ENV\"; echo SLATE_TEST_TARGETS=x86_64-unknown-linux-gnu,i686-unknown-linux-gnu,aarch64-unknown-linux-gnu >> \"$NEXTEST_ENV\"; echo SLATE_TEST_JOBS=${SLATE_TEST_JOBS:-$(nproc)} >> \"$NEXTEST_ENV\"",
 ]
 
 [profile.msvc]
