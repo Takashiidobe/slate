@@ -610,6 +610,10 @@ pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
         "reduce_fmul_ps512" | "reduce_fmul_pd512" => Expansion::FloatReduce(ArithOp::Mul),
         "__rdtsc" => Expansion::Intrinsic("llvm.x86.rdtsc"),
         "ElementwiseSqrt" => Expansion::Intrinsic("llvm.sqrt"),
+        "ElementwiseMinimum" => Expansion::Intrinsic("llvm.minimum"),
+        "ElementwiseMaximum" => Expansion::Intrinsic("llvm.maximum"),
+        "ElementwiseMinimumNum" => Expansion::Intrinsic("llvm.minimumnum"),
+        "ElementwiseMaximumNum" => Expansion::Intrinsic("llvm.maximumnum"),
         "NondetermenisticValue" | "undef128" | "undef256" | "undef512" => Expansion::Zero,
         "vec_set_v16qi" | "vec_set_v8hi" | "vec_set_v4si" | "vec_set_v2di" | "vec_set_v32qi"
         | "vec_set_v16hi" | "vec_set_v8si" | "vec_set_v4di" => Expansion::LaneInsert,
