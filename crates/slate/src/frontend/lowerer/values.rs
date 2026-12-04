@@ -2149,7 +2149,21 @@ impl FunctionLowerer<'_, '_> {
                             }),
                         });
                     }
-                    ir::FloatClassTest::Signaling => return Err(unsupported_value(value)),
+                    ir::FloatClassTest::Signaling => {
+                        let (width, mantissa) = match self.tables.resolve_type(&operand.ty) {
+                            ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F16)) => {
+                                (16, 10)
+                            }
+                            ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F32)) => {
+                                (32, 23)
+                            }
+                            ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F64)) => {
+                                (64, 52)
+                            }
+                            _ => (128, 112),
+                        };
+                        return Ok(signaling_nan_test(lowered, width, mantissa));
+                    }
                 };
                 Expr::MethodCall {
                     recv: Box::new(lowered),
@@ -3543,5 +3557,32 @@ impl FunctionLowerer<'_, '_> {
             }
             _ => None,
         }
+    }
+}
+
+fn signaling_nan_test(operand: Expr, width: u32, mantissa: u32) -> Expr {
+    let magnitude = (1u128 << (width - 1)) - 1;
+    let infinity = magnitude & !((1u128 << mantissa) - 1);
+    let quiet = 1u128 << (mantissa - 1);
+    let hex = |bits: u128| Expr::Value(rust::RustValue::Radix(bits, rust::IntRadix::Hex));
+    let payload = Expr::Binary {
+        op: BinOp::BitAnd,
+        lhs: Box::new(Expr::MethodCall {
+            recv: Box::new(operand),
+            method: "to_bits".into(),
+            args: Vec::new(),
+            unsafe_: rust::Unsafe(false),
+        }),
+        rhs: Box::new(hex(magnitude)),
+    };
+    Expr::Binary {
+        op: BinOp::Lt,
+        lhs: Box::new(Expr::MethodCall {
+            recv: Box::new(payload),
+            method: "wrapping_sub".into(),
+            args: vec![hex(infinity + 1)],
+            unsafe_: rust::Unsafe(false),
+        }),
+        rhs: Box::new(hex(quiet - 1)),
     }
 }
