@@ -82,12 +82,16 @@ fn integer_prim(ty: &rust::Type) -> bool {
 
 pub(super) fn bit_count_method(builtin: &str) -> Option<&'static str> {
     match builtin {
-        "__builtin_clz" | "__builtin_clzl" | "__builtin_clzll" | "__builtin_clzg" => {
-            Some("leading_zeros")
-        }
-        "__builtin_ctz" | "__builtin_ctzl" | "__builtin_ctzll" | "__builtin_ctzg" => {
-            Some("trailing_zeros")
-        }
+        "__builtin_clz"
+        | "__builtin_clzl"
+        | "__builtin_clzll"
+        | "__builtin_clzg"
+        | "__builtin_elementwise_clzg" => Some("leading_zeros"),
+        "__builtin_ctz"
+        | "__builtin_ctzl"
+        | "__builtin_ctzll"
+        | "__builtin_ctzg"
+        | "__builtin_elementwise_ctzg" => Some("trailing_zeros"),
         "__builtin_popcount"
         | "__builtin_popcountl"
         | "__builtin_popcountll"
@@ -414,6 +418,9 @@ impl FunctionLowerer<'_, '_> {
         let Some(operand) = arguments.first() else {
             return Err(unsupported_value(value));
         };
+        if let Some(element) = self.tables.vector_element(&operand.ty) {
+            return self.lower_vector_bit_count(value, element, method, arguments);
+        }
         let Some(shape) = self.tables.bit_shape(&operand.ty) else {
             return Err(unsupported_value(value));
         };
@@ -444,6 +451,68 @@ impl FunctionLowerer<'_, '_> {
             }),
             then_expr: Box::new(otherwise),
             else_expr: Box::new(count(bits)),
+        };
+        Ok(with_temps(stmts, tail))
+    }
+
+    fn lower_vector_bit_count(
+        &mut self,
+        value: &ir::Value,
+        element: ir::NumericType,
+        method: &str,
+        arguments: &[ir::Value],
+    ) -> Result<Expr> {
+        let ir::NumericType::Integer {
+            signed: false,
+            bit_precise: false,
+            ..
+        } = element
+        else {
+            return Err(unsupported_value(value));
+        };
+        if value.ty != arguments[0].ty || vectors::is_slate_vector(&self.lower_type(&value.ty)?) {
+            return Err(unsupported_value(value));
+        }
+        let count = |lanes: Expr| Expr::Call {
+            func: Box::new(Expr::var(
+                format!("core::simd::num::SimdUint::{method}").into(),
+            )),
+            args: vec![lanes],
+            binding: CallBinding::Generated,
+            unsafe_: rust::Unsafe(false),
+        };
+        let fallback = match arguments {
+            [operand] => return Ok(count(self.lower_value(operand)?)),
+            [_, fallback] if method != "count_ones" && fallback.ty == value.ty => fallback,
+            _ => return Err(unsupported_value(value)),
+        };
+        let mut stmts = Vec::new();
+        let lanes = self.lower_value(&arguments[0])?;
+        let lanes = self.bind_unless_local(&mut stmts, lanes);
+        let otherwise = self.lower_value(fallback)?;
+        let otherwise = self.bind_unless_local(&mut stmts, otherwise);
+        let zero_lanes = Expr::Call {
+            func: Box::new(Expr::var("core::simd::cmp::SimdPartialEq::simd_eq".into())),
+            args: vec![
+                lanes.clone(),
+                Expr::Call {
+                    func: Box::new(Expr::var("core::simd::Simd::splat".into())),
+                    args: vec![self.lower_number(
+                        &Number::Integer(0u32.into()),
+                        &ir::Type::Numeric(element),
+                    )?],
+                    binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                },
+            ],
+            binding: CallBinding::Generated,
+            unsafe_: rust::Unsafe(false),
+        };
+        let tail = Expr::Call {
+            func: Box::new(Expr::var("core::simd::Select::select".into())),
+            args: vec![zero_lanes, otherwise, count(lanes)],
+            binding: CallBinding::Generated,
+            unsafe_: rust::Unsafe(false),
         };
         Ok(with_temps(stmts, tail))
     }
