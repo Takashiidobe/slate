@@ -237,6 +237,24 @@ impl Parser {
             return Ok(Box::new(synthetic_span(StmtKind::Null)));
         }
         let start = cursor.pos;
+        if matches!(
+            cursor.peek(),
+            Some(Token::Ident(name)) if matches!(name.as_str(), "__attribute__" | "__attribute")
+        ) {
+            let checkpoint = self.checkpoint();
+            let (attributes, position) = self
+                .parse_attribute_groups(cursor.tokens, start)
+                .map_err(|error| cursor.error(error))?;
+            if matches!(cursor.tokens.value_at(position), None | Some(Token::RBrace)) {
+                cursor.pos = position;
+                checkpoint.commit();
+                return Ok(Box::new(span_tokens(
+                    StmtKind::Attribute(attributes),
+                    &cursor.tokens[start..position],
+                    self.context(),
+                )));
+            }
+        }
         let stmt = self.parse_one_stmt(cursor)?;
         Ok(Box::new(span_tokens(
             stmt,
