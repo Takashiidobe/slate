@@ -155,6 +155,12 @@ int main(void) {
 // CHECK-NEXT: #![feature(f128)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! C99_SUM3 {
+// CHECK-NEXT:     ($first:expr $(, $__VA_ARGS__:expr)*) => {
+// CHECK-NEXT:         sum3($first, $($__VA_ARGS__,)*)
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_libgcc {
 // CHECK-NEXT:     #[link(name = "gcc", kind = "static")]
 // CHECK-NEXT:     unsafe extern "C" {}
@@ -379,7 +385,7 @@ int main(void) {
 // CHECK-NEXT:         for_total += index;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut qualified_values: [i32; 3] = [2, 3, 5];
-// CHECK-NEXT:     let macro_total: i32 = sum3(7i32, 11i32, 13i32);
+// CHECK-NEXT:     let macro_total: i32 = C99_SUM3!(7i32, 11i32, 13i32);
 // CHECK-NEXT:     let translation_limit_total: i32 = c99_thirty_two_parameters(
 // CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32,
 // CHECK-NEXT:         1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32, 1i32,

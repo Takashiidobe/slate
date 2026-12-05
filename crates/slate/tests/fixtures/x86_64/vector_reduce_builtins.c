@@ -866,7 +866,7 @@ int main(void) {
 // CHECK-NEXT:         [7u32, 0xfffffffdu32, 1000000u32, 0x80000001u32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let d: core::simd::Simd<i64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0x123456789abcdefi64, -0xfedcba987654321i64],
+// CHECK-NEXT:         [0x123456789abcdefi64, -0x0fedcba987654321i64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "reduce {} {} {} {} {} {} {}",
@@ -1102,7 +1102,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let ints: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(0xf0f0f0fi32) };
+// CHECK-NEXT:     let ints: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(0x0f0f0f0fi32) };
 // CHECK-NEXT:     let ones: core::simd::Simd<i64, 8> = unsafe { _mm512_set1_epi32(0x33333333i32) };
 // CHECK-NEXT:     let zero: core::simd::Simd<i64, 8> = unsafe { _mm512_setzero_si512() };
 // CHECK-NEXT:     let tern: core::simd::Simd<i64, 8> = unsafe {

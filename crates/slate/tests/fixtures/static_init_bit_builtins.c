@@ -74,7 +74,7 @@ int main(void) {
 // CHECK-NEXT: static pll: pll_state = pll_state {
 // CHECK-NEXT:     ctrl: [
 // CHECK-NEXT:         (0x12i32 as u32) << 9i32 - 1i32 & 0xff00u32
-// CHECK-NEXT:             | (3i32 as u32) << 1i32 - 1i32 & 0xfu32,
+// CHECK-NEXT:             | (3i32 as u32) << 1i32 - 1i32 & 0x000fu32,
 // CHECK-NEXT:         (5i32 as u32) << 29i32 - 1i32 & 0xf0000000u32,
 // CHECK-NEXT:     ],
 // CHECK-NEXT: };

@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let value: u128 = (0x123456789abcdefu64 as u128) << 64i32 | 0x1020304050607080;
+// CHECK-NEXT:     let value: u128 = (0x0123456789abcdefu64 as u128) << 64i32 | 0x1020304050607080;
 // CHECK-NEXT:     let swapped: u128 = swap128(value);
 // CHECK-NEXT:     (((swapped >> 64i32) as u64) != 0x8070605040302010
 // CHECK-NEXT:         || (swapped as u64) != 0xefcdab8967452301) as i32

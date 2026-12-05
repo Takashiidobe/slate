@@ -29,7 +29,8 @@ static unsigned radixes(unsigned x) {
   int negative = -0x10;
   int all = 0xFFFFFFFF;
   x |= 0x8000;
-  x ^= 0b101;
+  x ^= 0b00101;
+  x += 0x076dc419 & 0x0200;
   return (x & MASK) + (unsigned)wide + narrow + wrapped + negative + all;
 }
 
@@ -93,7 +94,8 @@ int main(void) {
 // CHECK-NEXT:     let negative: i32 = -0x10;
 // CHECK-NEXT:     let all: i32 = -1;
 // CHECK-NEXT:     x |= 0x8000;
-// CHECK-NEXT:     x ^= 0b101;
+// CHECK-NEXT:     x ^= 0b00101;
+// CHECK-NEXT:     x = x.wrapping_add((0x076dc419i32 & 0x0200i32) as u32);
 // CHECK-NEXT:     (x & 0xf0)
 // CHECK-NEXT:         .wrapping_add(wide as u32)
 // CHECK-NEXT:         .wrapping_add(narrow as u32)

@@ -391,8 +391,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static tree: [code; 3] = [
 // CHECK-NEXT:     code { code: 0x1234u16, len: 9u16 },
-// CHECK-NEXT:     code { code: 0x102u16, len: 3u16 },
-// CHECK-NEXT:     code { code: 0xffu16, len: 12u16 },
+// CHECK-NEXT:     code { code: 0x0102u16, len: 3u16 },
+// CHECK-NEXT:     code {
+// CHECK-NEXT:         code: 0x00ffu16,
+// CHECK-NEXT:         len: 12u16,
+// CHECK-NEXT:     },
 // CHECK-NEXT: ];
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlignLargeArray<T> {}

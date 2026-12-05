@@ -42,13 +42,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut uc: u8 = 0x10;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut us: u16 = 0x180;
+// CHECK-NEXT: static mut us: u16 = 0x0180;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ui: u32 = 0xf0;
+// CHECK-NEXT: static mut ui: u32 = 0x00f0;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut ul: u64 = 0x8000;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ull: u64 = 0x300000000;
+// CHECK-NEXT: static mut ull: u64 = 0x0000000300000000;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut u128: u128 = (1i32 as u128) << 100i32;
 // CHECK-EMPTY:

@@ -135,7 +135,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%g\n".as_ptr(), scalar) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let halves: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<i64, core::simd::Simd<i16, 4>>(0x4000300020001i64)
+// CHECK-NEXT:         core::mem::transmute::<i64, core::simd::Simd<i16, 4>>(0x0004000300020001i64)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",

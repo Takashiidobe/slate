@@ -299,6 +299,15 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! VARIADIC {
+// CHECK-NEXT:     ($__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let __t = $__VA_ARGS____1;
+// CHECK-NEXT:             set(unsafe { &mut (*$__VA_ARGS____0) }, __t)
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct R {
@@ -456,10 +465,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn variadic() -> i32 {
 // CHECK-NEXT:     let mut a: R = R { n: 1, k: 2 };
-// CHECK-NEXT:     {
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]] = CALL!(core::ptr::addr_of_mut!(a)) + 6;
-// CHECK-NEXT:         set(&mut a, [[T_0]])
-// CHECK-NEXT:     };
+// CHECK-NEXT:     VARIADIC!(core::ptr::addr_of_mut!(a), CALL!(core::ptr::addr_of_mut!(a)) + 6);
 // CHECK-NEXT:     CALL!(core::ptr::addr_of_mut!(a))
 // CHECK-NEXT: }
 // CHECK-EMPTY:

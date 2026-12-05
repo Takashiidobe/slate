@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", ior(-8i32, 3i32));
 // CHECK-NEXT:     let u: u32 = 0xf0;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u | 0xf) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%u\n".as_ptr(), u | 0x0f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

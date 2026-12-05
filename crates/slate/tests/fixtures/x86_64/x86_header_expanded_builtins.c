@@ -146,6 +146,626 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_5".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__2 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_8".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0:__v[0-9]+]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 [[V_0]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__3 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_19".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__4 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_29".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__5 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW__6!(
+// CHECK-NEXT:                 c"cmp_ps_27".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     core::simd::Simd::splat(0i32),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__6 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_21".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__7 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_7".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__8 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_6".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__9 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_22".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__10 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_16".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__11 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_18".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__12 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_14".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__13 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_2".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__14 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW__6!(
+// CHECK-NEXT:                 c"cmp_ps_31".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !core::simd::Simd::splat(0i32),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__15 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_1".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__16 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_4".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__17 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_12".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 [[V_0]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__18 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_3".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__19 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_0".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__20 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_23".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                     [[V_0]],
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd(),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__21 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_26".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__22 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_10".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__23 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_25".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__24 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_24".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 [[V_0]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             | (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__25 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_17".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__26 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW__6!(
+// CHECK-NEXT:                 c"cmp_ps_11".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     core::simd::Simd::splat(0i32),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__27 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"cmp_ps_28".as_ptr() as *mut i8,
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 let __v: core::simd::Simd<f32, 8> = $a;
+// CHECK-NEXT:                 let [[V_0]]: core::simd::Simd<f32, 8> = $b;
+// CHECK-NEXT:                 unsafe {
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                                 __v,
+// CHECK-NEXT:                                 [[V_0]],
+// CHECK-NEXT:                             )
+// CHECK-NEXT:                             .to_simd()
+// CHECK-NEXT:                             & (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                     __v,
+// CHECK-NEXT:                                 )
+// CHECK-NEXT:                                 .to_simd()
+// CHECK-NEXT:                                 & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                         [[V_0]],
+// CHECK-NEXT:                                     )
+// CHECK-NEXT:                                     .to_simd()),
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 }
+// CHECK-NEXT:             }
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__28 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW__6!(
+// CHECK-NEXT:                 c"cmp_ps_15".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !core::simd::Simd::splat(0i32),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__29 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_9".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__30 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_20".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__31 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_13".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! CMP256__32 {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_30".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
+// CHECK-NEXT:                             $a,
+// CHECK-NEXT:                             $b,
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_simd(),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__3 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = $v;
@@ -1609,8 +2229,8 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn avx(fa: &[f32], fb: &[f32], da: &[f64], ia: *const i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<f32, 8> = unsafe { _mm256_loadu_ps(fa) };
-// CHECK-NEXT:     let b: core::simd::Simd<f32, 8> = unsafe { _mm256_loadu_ps(fb) };
+// CHECK-NEXT:     let mut a: core::simd::Simd<f32, 8> = unsafe { _mm256_loadu_ps(fa) };
+// CHECK-NEXT:     let mut b: core::simd::Simd<f32, 8> = unsafe { _mm256_loadu_ps(fb) };
 // CHECK-NEXT:     let c: core::simd::Simd<f64, 4> = unsafe { _mm256_loadu_pd(da) };
 // CHECK-NEXT:     let i: core::simd::Simd<i64, 4> = unsafe {
 // CHECK-NEXT:         _mm256_loadu_si256(ia as *const core::simd::Simd<i64, 4>)
@@ -1618,431 +2238,39 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__6!(c"sqrt256_ps".as_ptr() as *mut i8, _mm256_sqrt_ps(a));
 // CHECK-NEXT:         SHOW__8!(c"sqrt256_pd".as_ptr() as *mut i8, _mm256_sqrt_pd(c));
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_0".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_1".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_2".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_3".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_1:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                             [[V_0]],
-// CHECK-NEXT:                             [[V_0]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                 [[V_1]],
-// CHECK-NEXT:                                 [[V_1]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_4".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_5".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_6".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_7".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_2:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_3:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                             [[V_2]],
-// CHECK-NEXT:                             [[V_2]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                 [[V_3]],
-// CHECK-NEXT:                                 [[V_3]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_8".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_4:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_5:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                             [[V_4]],
-// CHECK-NEXT:                             [[V_5]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                 [[V_4]],
-// CHECK-NEXT:                                 [[V_4]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                             | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                     [[V_5]],
-// CHECK-NEXT:                                     [[V_5]],
-// CHECK-NEXT:                                 )
-// CHECK-NEXT:                                 .to_simd()),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_9".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_10".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__6!(
-// CHECK-NEXT:             c"cmp_ps_11".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 core::simd::Simd::splat(0i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_12".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_6:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_7:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                             [[V_6]],
-// CHECK-NEXT:                             [[V_7]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         & (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                 [[V_6]],
-// CHECK-NEXT:                                 [[V_6]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                             & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                     [[V_7]],
-// CHECK-NEXT:                                     [[V_7]],
-// CHECK-NEXT:                                 )
-// CHECK-NEXT:                                 .to_simd()),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_13".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_14".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__6!(
-// CHECK-NEXT:             c"cmp_ps_15".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !core::simd::Simd::splat(0i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_16".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_17".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_18".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_19".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_8:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_9:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                             [[V_8]],
-// CHECK-NEXT:                             [[V_8]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                 [[V_9]],
-// CHECK-NEXT:                                 [[V_9]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_20".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_21".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_22".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_le(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_23".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_10:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_11:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                             [[V_10]],
-// CHECK-NEXT:                             [[V_10]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                 [[V_11]],
-// CHECK-NEXT:                                 [[V_11]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_24".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_12:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_13:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                             [[V_12]],
-// CHECK-NEXT:                             [[V_13]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         | (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                 [[V_12]],
-// CHECK-NEXT:                                 [[V_12]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                             | <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                                     [[V_13]],
-// CHECK-NEXT:                                     [[V_13]],
-// CHECK-NEXT:                                 )
-// CHECK-NEXT:                                 .to_simd()),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_25".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_26".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__6!(
-// CHECK-NEXT:             c"cmp_ps_27".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 core::simd::Simd::splat(0i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"cmp_ps_28".as_ptr() as *mut i8,
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[V_14:__v[0-9]+]]: core::simd::Simd<f32, 8> = a;
-// CHECK-NEXT:             let [[V_15:__v[0-9]+]]: core::simd::Simd<f32, 8> = b;
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                     <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_ne(
-// CHECK-NEXT:                             [[V_14]],
-// CHECK-NEXT:                             [[V_15]],
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd()
-// CHECK-NEXT:                         & (<core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                 [[V_14]],
-// CHECK-NEXT:                                 [[V_14]],
-// CHECK-NEXT:                             )
-// CHECK-NEXT:                             .to_simd()
-// CHECK-NEXT:                             & <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialEq>::simd_eq(
-// CHECK-NEXT:                                     [[V_15]],
-// CHECK-NEXT:                                     [[V_15]],
-// CHECK-NEXT:                                 )
-// CHECK-NEXT:                                 .to_simd()),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_29".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_ge(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_30".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                         a,
-// CHECK-NEXT:                         b,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_simd(),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__6!(
-// CHECK-NEXT:             c"cmp_ps_31".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 !core::simd::Simd::splat(0i32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:     CMP256__19!(a, b);
+// CHECK-NEXT:     CMP256__15!(a, b);
+// CHECK-NEXT:     CMP256__13!(a, b);
+// CHECK-NEXT:     CMP256__18!(a, b);
+// CHECK-NEXT:     CMP256__16!(a, b);
+// CHECK-NEXT:     CMP256!(a, b);
+// CHECK-NEXT:     CMP256__8!(a, b);
+// CHECK-NEXT:     CMP256__7!(a, b);
+// CHECK-NEXT:     CMP256__2!(a, b);
+// CHECK-NEXT:     CMP256__29!(a, b);
+// CHECK-NEXT:     CMP256__22!(a, b);
+// CHECK-NEXT:     CMP256__26!();
+// CHECK-NEXT:     CMP256__17!(a, b);
+// CHECK-NEXT:     CMP256__31!(a, b);
+// CHECK-NEXT:     CMP256__12!(a, b);
+// CHECK-NEXT:     CMP256__28!();
+// CHECK-NEXT:     CMP256__10!(a, b);
+// CHECK-NEXT:     CMP256__25!(a, b);
+// CHECK-NEXT:     CMP256__11!(a, b);
+// CHECK-NEXT:     CMP256__3!(a, b);
+// CHECK-NEXT:     CMP256__30!(a, b);
+// CHECK-NEXT:     CMP256__6!(a, b);
+// CHECK-NEXT:     CMP256__9!(a, b);
+// CHECK-NEXT:     CMP256__20!(a, b);
+// CHECK-NEXT:     CMP256__24!(a, b);
+// CHECK-NEXT:     CMP256__23!(a, b);
+// CHECK-NEXT:     CMP256__21!(a, b);
+// CHECK-NEXT:     CMP256__5!();
+// CHECK-NEXT:     CMP256__27!(a, b);
+// CHECK-NEXT:     CMP256__4!(a, b);
+// CHECK-NEXT:     CMP256__32!(a, b);
+// CHECK-NEXT:     CMP256__14!();
 // CHECK-NEXT:     let mut t_: core::simd::Simd<f64, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     t_ = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<f64, 4>>(
@@ -2055,11 +2283,11 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(c"cmp_pd_lt".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     let mut t_: core::simd::Simd<f32, 4> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let [[V_16:__v[0-9]+]]: core::simd::Simd<f32, 4> = unsafe { _mm256_castps256_ps128(a) };
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<f32, 4> = unsafe { _mm256_castps256_ps128(a) };
 // CHECK-NEXT:     t_ = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<f32, 4>>(
 // CHECK-NEXT:             !<core::simd::Simd<f32, 4> as core::simd::cmp::SimdPartialOrd>::simd_ge(
-// CHECK-NEXT:                     [[V_16]],
+// CHECK-NEXT:                     [[V_1]],
 // CHECK-NEXT:                     _mm256_castps256_ps128(b),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:                 .to_simd(),
@@ -2294,7 +2522,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__7!(
 // CHECK-NEXT:             c"maskz_loadu_epi8".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_maskz_loadu_epi8(0xff00ff00ff00ffu64, bytes as *const ())
+// CHECK-NEXT:             _mm512_maskz_loadu_epi8(0x00ff00ff00ff00ffu64, bytes as *const ())
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let v: core::simd::Simd<i64, 8> = unsafe { _mm512_loadu_si512(bytes as *const ()) };
@@ -2393,7 +2621,7 @@ int main(void) {
 // CHECK-NEXT:     let mut ia: __SlateAlign16<[i32; 16]> = __SlateAlign16([0i32; 16]);
 // CHECK-NEXT:     let mut bytes: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     for i in 0i32..16i32 {
-// CHECK-NEXT:         ia.0[i as usize] = i * 0x1020304 - 7;
+// CHECK-NEXT:         ia.0[i as usize] = i * 0x01020304 - 7;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     for i in 0i32..64i32 {
 // CHECK-NEXT:         bytes.0[i as usize] = (i * 37 + 11) as i8;

@@ -114,7 +114,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = event.is_null() || (unsafe { SetEvent(event) }) == 0;
 // CHECK-NEXT:     if [[V_0]]
 // CHECK-NEXT:         || (unsafe { WaitForSingleObject(event, 0u32) })
-// CHECK-NEXT:             != (0x0i32 as u32).wrapping_add(0) {
+// CHECK-NEXT:             != (0x00000000i32 as u32).wrapping_add(0) {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (unsafe { CloseHandle(event) }) == 0 {

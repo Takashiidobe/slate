@@ -34,7 +34,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut mixed: i32 = (3i32 + 4i32) * -2i32 - 10i32 / 3i32 % 2i32;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut bits: i32 = (0xf0i32 | 0xfi32) & !0x3i32 ^ 1i32 << 4i32;
+// CHECK-NEXT: static mut bits: i32 = (0xf0i32 | 0x0fi32) & !0x3i32 ^ 1i32 << 4i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut shifted: u32 = 0x80000000u32 >> 31i32;
 // CHECK-EMPTY:

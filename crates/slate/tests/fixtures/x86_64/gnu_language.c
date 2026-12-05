@@ -155,6 +155,27 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-std=gnu23" }
+// CHECK-NEXT: macro_rules! GNU_COMMA_OPTION {
+// CHECK-NEXT:     ($first:expr, $__VA_ARGS__:expr) => {
+// CHECK-NEXT:         {
+// CHECK-NEXT:             $first;
+// CHECK-NEXT:             $__VA_ARGS__
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! GNU_COMMA_OPTION__2 {
+// CHECK-NEXT:     ($first:expr) => {
+// CHECK-NEXT:         $first
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! GNU_NAMED_SUM {
+// CHECK-NEXT:     ($first:expr, $__VA_ARGS__:expr) => {
+// CHECK-NEXT:         ($first) + $__VA_ARGS__
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_libgcc {
 // CHECK-NEXT:     #[link(name = "gcc", kind = "static")]
 // CHECK-NEXT:     unsafe extern "C" {}
@@ -302,8 +323,8 @@ int main(void) {
 // CHECK-NEXT:         first: 13,
 // CHECK-NEXT:         second: 17,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     59i32;
-// CHECK-NEXT:     let macro_total: i32 = 43 + 47 + 53 + 61;
+// CHECK-NEXT:     let macro_total: i32 = GNU_NAMED_SUM!(43i32, 47i32) + GNU_COMMA_OPTION__2!(53i32)
+// CHECK-NEXT:         + GNU_COMMA_OPTION!(59i32, 61i32);
 // CHECK-NEXT:     let initializer_total: i32 = range_values.0[0] + range_values.0[1]
 // CHECK-NEXT:         + range_values.0[3] + range_values.0[5] + old_array[1] + old_record.first
 // CHECK-NEXT:         + old_record.second;

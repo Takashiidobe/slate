@@ -297,7 +297,7 @@ int main(void) {
 // CHECK-NEXT:             5i32,
 // CHECK-NEXT:             0x10000i32,
 // CHECK-NEXT:             9i32,
-// CHECK-NEXT:             0xbadf00di32,
+// CHECK-NEXT:             0x0badf00di32,
 // CHECK-NEXT:             2i32,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );

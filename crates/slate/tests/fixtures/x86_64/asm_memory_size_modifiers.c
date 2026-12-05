@@ -56,12 +56,12 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"cw %04x\n".as_ptr(), (saved as i32) & 0x1f3f) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     set_control_word(((saved as i32) & !0xc00 | 0xc00) as u16);
+// CHECK-NEXT:     set_control_word(((saved as i32) & !0x0c00 | 0x0c00) as u16);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"truncating %04x\n".as_ptr(),
-// CHECK-NEXT:             (control_word() as i32) & 0xc00,
+// CHECK-NEXT:             (control_word() as i32) & 0x0c00,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -69,8 +69,8 @@ int main(void) {
 // CHECK-NEXT:     println!("restored {}", ((control_word() as i32) == (saved as i32)) as i32);
 // CHECK-NEXT:     let mut byte: u8 = 0x5a;
 // CHECK-NEXT:     let mut word: u32 = 0x12345678;
-// CHECK-NEXT:     let mut quad: u64 = 0x102030405060708;
-// CHECK-NEXT:     let mut half: u16 = 0xf0f;
+// CHECK-NEXT:     let mut quad: u64 = 0x0102030405060708;
+// CHECK-NEXT:     let mut half: u16 = 0x0f0f;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "notb ({0:r})\n\tnotl ({1:r})\n\tnegq ({2:r})\n\tincw ({3:r})",

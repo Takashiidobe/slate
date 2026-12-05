@@ -573,7 +573,7 @@ int main(void) {
 // CHECK-NEXT: ) -> core::simd::Simd<f64, 8> {
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i64, 8>::from_bitmask(((-1i32 as u8) as u8) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, __C, const { 0x4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, __C, const { 0x04i32 }) },
 // CHECK-NEXT:         __A,
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -588,7 +588,7 @@ int main(void) {
 // CHECK-NEXT: ) -> core::simd::Simd<f64, 8> {
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i64, 8>::from_bitmask((__U as u8) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, __C, const { 0x4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, __C, const { 0x04i32 }) },
 // CHECK-NEXT:         __A,
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -603,7 +603,7 @@ int main(void) {
 // CHECK-NEXT: ) -> core::simd::Simd<f64, 8> {
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i64, 8>::from_bitmask((__U as u8) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, __C, const { 0x4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_d0c927b47915b2e1(__A, __B, __C, const { 0x04i32 }) },
 // CHECK-NEXT:         __C,
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -618,7 +618,7 @@ int main(void) {
 // CHECK-NEXT: ) -> core::simd::Simd<f32, 16> {
 // CHECK-NEXT:     return core::simd::Select::select(
 // CHECK-NEXT:         core::simd::Mask::<i32, 16>::from_bitmask((__U as u16) as u64),
-// CHECK-NEXT:         unsafe { __slate_intrinsic_5815267f0dd22fcc(__A, __B, __C, const { 0x4i32 }) },
+// CHECK-NEXT:         unsafe { __slate_intrinsic_5815267f0dd22fcc(__A, __B, __C, const { 0x04i32 }) },
 // CHECK-NEXT:         core::simd::Simd::splat(0.0f32),
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
@@ -647,7 +647,7 @@ int main(void) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             _mm512_setzero_ps(),
 // CHECK-NEXT:             -1i32 as u16,
-// CHECK-NEXT:             const { 0x4i32 },
+// CHECK-NEXT:             const { 0x04i32 },
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -914,34 +914,34 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_near".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x0i32 | 0x8i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x00i32 | 0x08i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_floor".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x0i32 | 0x1i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x00i32 | 0x01i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"round_ceil".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_b99fe93e72ea7b6e(c, const { 0x0i32 | 0x2i32 })
+// CHECK-NEXT:             __slate_intrinsic_b99fe93e72ea7b6e(c, const { 0x00i32 | 0x02i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_trunc".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x3i32 | 0x8i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x03i32 | 0x08i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_cur".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x4i32 })
+// CHECK-NEXT:             __slate_intrinsic_142405449fed2424(a, const { 0x04i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
 // CHECK-NEXT:             c"round_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_fad6b8c525200250(a, b, const { 0x2i32 | 0x8i32 })
+// CHECK-NEXT:             __slate_intrinsic_fad6b8c525200250(a, b, const { 0x02i32 | 0x08i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__6!(
 // CHECK-NEXT:             c"floor_sd".as_ptr() as *mut i8,
 // CHECK-NEXT:             __slate_intrinsic_a03947202c7fde8d(
 // CHECK-NEXT:                 c,
 // CHECK-NEXT:                 _mm_set1_pd(-2.5f64),
-// CHECK-NEXT:                 const { 0x0i32 | 0x1i32 },
+// CHECK-NEXT:                 const { 0x00i32 | 0x01i32 },
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
@@ -1043,11 +1043,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         SHOW__8!(
 // CHECK-NEXT:             c"round256_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_9c4325d4082bc39c(c, const { 0x1i32 | 0x8i32 })
+// CHECK-NEXT:             __slate_intrinsic_9c4325d4082bc39c(c, const { 0x01i32 | 0x08i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__7!(
 // CHECK-NEXT:             c"round256_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:             __slate_intrinsic_3b57f9d847a312e0(a, const { 0x0i32 | 0x8i32 })
+// CHECK-NEXT:             __slate_intrinsic_3b57f9d847a312e0(a, const { 0x00i32 | 0x08i32 })
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -1244,11 +1244,11 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__4!(
 // CHECK-NEXT:             c"maskz_fmaddsub_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_maskz_fmaddsub_ps(0xff0u16, a, b, a)
+// CHECK-NEXT:             _mm512_maskz_fmaddsub_ps(0x0ff0u16, a, b, a)
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__5!(
 // CHECK-NEXT:             c"mask3_fmaddsub_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:             _mm512_mask3_fmaddsub_pd(c, c, _mm512_set1_pd(3.0f64), 0xfu8)
+// CHECK-NEXT:             _mm512_mask3_fmaddsub_pd(c, c, _mm512_set1_pd(3.0f64), 0x0fu8)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

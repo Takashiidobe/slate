@@ -176,6 +176,182 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = alias_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"alias_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__2 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = staged_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"staged_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__3 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = unrelated_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"unrelated_index %u %u %u\n".as_ptr(),
+// CHECK-NEXT:                 r,
+// CHECK-NEXT:                 $a[0],
+// CHECK-NEXT:                 $a[1],
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__4 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = read_write_place($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"read_write_place %u %u %u\n".as_ptr(),
+// CHECK-NEXT:                 r,
+// CHECK-NEXT:                 $a[0],
+// CHECK-NEXT:                 $a[1],
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__5 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = global_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"global_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__6 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = memory_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"memory_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__7 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = direct_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"direct_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__8 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = volatile_index($a.as_mut_ptr() as *mut u32);
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"volatile_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__9 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = pointer_moves($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"pointer_moves %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__10 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = later_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(c"later_index %u %u %u\n".as_ptr(), r, $a[0], $a[1])
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__11 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = clobbered_index($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"clobbered_index %u %u %u\n".as_ptr(),
+// CHECK-NEXT:                 r,
+// CHECK-NEXT:                 $a[0],
+// CHECK-NEXT:                 $a[1],
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! RUN__12 {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         $a[1] = 0;
+// CHECK-NEXT:         $a[0] = 0;
+// CHECK-NEXT:         let r: u32 = statement_expression($a.as_mut_ptr());
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"statement_expression %u %u %u\n".as_ptr(),
+// CHECK-NEXT:                 r,
+// CHECK-NEXT:                 $a[0],
+// CHECK-NEXT:                 $a[1],
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct cell {
@@ -613,90 +789,18 @@ int main(void) {
 // CHECK-NEXT:     let mut d: __SlateAlign16<[f64; 2]> = __SlateAlign16([0i32 as f64, 0i32 as f64]);
 // CHECK-NEXT:     let mut w: [u128; 2] = [0, 0];
 // CHECK-NEXT:     let mut f: [u8; 2] = [0, 0];
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = direct_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"direct_index %u %u %u\n".as_ptr(), r, a[0], a[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = staged_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"staged_index %u %u %u\n".as_ptr(), r, a[0], a[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = global_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"global_index %u %u %u\n".as_ptr(), r, a[0], a[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = later_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"later_index %u %u %u\n".as_ptr(), r, a[0], a[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = memory_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"memory_index %u %u %u\n".as_ptr(), r, a[0], a[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = pointer_moves(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"pointer_moves %u %u %u\n".as_ptr(), r, a[0], a[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = alias_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"alias_index %u %u %u\n".as_ptr(), r, a[0], a[1]) };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = volatile_index(a.as_mut_ptr() as *mut u32);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"volatile_index %u %u %u\n".as_ptr(), r, a[0], a[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = clobbered_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"clobbered_index %u %u %u\n".as_ptr(), r, a[0], a[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = read_write_place(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"read_write_place %u %u %u\n".as_ptr(), r, a[0], a[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = statement_expression(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"statement_expression %u %u %u\n".as_ptr(), r, a[0], a[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     a[1] = 0;
-// CHECK-NEXT:     a[0] = 0;
-// CHECK-NEXT:     let r: u32 = unrelated_index(a.as_mut_ptr());
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"unrelated_index %u %u %u\n".as_ptr(), r, a[0], a[1])
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     RUN__7!(a);
+// CHECK-NEXT:     RUN__2!(a);
+// CHECK-NEXT:     RUN__5!(a);
+// CHECK-NEXT:     RUN__10!(a);
+// CHECK-NEXT:     RUN__6!(a);
+// CHECK-NEXT:     RUN__9!(a);
+// CHECK-NEXT:     RUN!(a);
+// CHECK-NEXT:     RUN__8!(a);
+// CHECK-NEXT:     RUN__11!(a);
+// CHECK-NEXT:     RUN__4!(a);
+// CHECK-NEXT:     RUN__12!(a);
+// CHECK-NEXT:     RUN__3!(a);
 // CHECK-NEXT:     a[1] = 0;
 // CHECK-NEXT:     a[0] = 0;
 // CHECK-NEXT:     let loaded: u32 = loaded_index(a.as_mut_ptr(), &mut q);

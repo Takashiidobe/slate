@@ -1089,17 +1089,17 @@ pub enum RustValue {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum IntRadix {
-    Hex,
-    Octal,
-    Binary,
+    Hex { digits: usize },
+    Octal { digits: usize },
+    Binary { digits: usize },
 }
 
 impl IntRadix {
     pub fn spell(self, value: u128) -> String {
         match self {
-            Self::Hex => format!("{value:#x}"),
-            Self::Octal => format!("{value:#o}"),
-            Self::Binary => format!("{value:#b}"),
+            Self::Hex { digits } => format!("{value:#0width$x}", width = digits + 2),
+            Self::Octal { digits } => format!("{value:#0width$o}", width = digits + 2),
+            Self::Binary { digits } => format!("{value:#0width$b}", width = digits + 2),
         }
     }
 }

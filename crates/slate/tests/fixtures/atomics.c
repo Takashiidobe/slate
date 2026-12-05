@@ -56,11 +56,11 @@ int main(void) {
 // CHECK-NEXT:     }; // 95 & 60 = 28
 // CHECK-NEXT:     let forr: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
-// CHECK-NEXT:             .fetch_or(0x1i32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:             .fetch_or(0x01i32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // 28 | 1 = 29
 // CHECK-NEXT:     let fxor: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)
-// CHECK-NEXT:             .fetch_xor(0xfi32, core::sync::atomic::Ordering::SeqCst)
+// CHECK-NEXT:             .fetch_xor(0x0fi32, core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     }; // 29 ^ 15 = 18
 // CHECK-NEXT:     let xchg_old: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(core::ptr::addr_of_mut!(a) as *mut i32)

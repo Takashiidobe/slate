@@ -68,7 +68,7 @@ int main(void) {
 // CHECK-NEXT:         unsigned_lanes.to_array().map(u16::reverse_bits),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     ((s[0] as i32) != -32768 || (s[1] as i32) != 32767 || (s[2] as i32) != 0x2c48
-// CHECK-NEXT:         || (s[3] as i32) != 0x4000 || (u[0] as i32) != 0xf7b3 || (u[1] as i32) != 0x1
+// CHECK-NEXT:         || (s[3] as i32) != 0x4000 || (u[0] as i32) != 0xf7b3 || (u[1] as i32) != 0x0001
 // CHECK-NEXT:         || (u[2] as i32) != 0x8000) as i32
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn check_bitints(

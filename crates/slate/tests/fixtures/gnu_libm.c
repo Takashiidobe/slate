@@ -385,10 +385,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_fenv_extensions() -> i32 {
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     total += ((unsafe { feenableexcept(0x4i32) }) != -1) as i32;
-// CHECK-NEXT:     total += ((unsafe { fegetexcept() }) & 0x4 != 0) as i32;
-// CHECK-NEXT:     total += ((unsafe { fedisableexcept(0x4i32) }) != -1) as i32;
-// CHECK-NEXT:     total += ((unsafe { fegetexcept() }) & 0x4 == 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { feenableexcept(0x04i32) }) != -1) as i32;
+// CHECK-NEXT:     total += ((unsafe { fegetexcept() }) & 0x04 != 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { fedisableexcept(0x04i32) }) != -1) as i32;
+// CHECK-NEXT:     total += ((unsafe { fegetexcept() }) & 0x04 == 0) as i32;
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:

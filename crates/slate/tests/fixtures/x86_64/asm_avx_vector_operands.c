@@ -148,7 +148,7 @@ int main(void) {
 // CHECK-NEXT:             100i32, 100i32, 100i32, 100i32, 100i32, 100i32, 100i32,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mask: u16 = 0xf0;
+// CHECK-NEXT:     let mask: u16 = 0x00f0;
 // CHECK-NEXT:     let mut result: core::simd::Simd<i32, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0]]: core::arch::x86_64::__m512i;

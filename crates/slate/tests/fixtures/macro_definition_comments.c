@@ -67,6 +67,13 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: /// Pastes a suffix, so it stays inline.
+// CHECK-NEXT: macro_rules! NAMED {
+// CHECK-NEXT:     ($value_1:expr) => {
+// CHECK-NEXT:         $value_1
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: /// Narrow scale.
 // CHECK-NEXT: macro_rules! SCALE {
 // CHECK-NEXT:     ($x:expr) => {
@@ -88,19 +95,18 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: // Pastes a suffix, so it stays inline.
 // CHECK-NEXT: /// Unrelated helper.
 // CHECK-NEXT: fn unrelated(a: i32) -> i32 {
 // CHECK-NEXT:     a + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let value_1: i32 = 4;
+// CHECK-NEXT:     let mut value_1: i32 = 4;
 // CHECK-NEXT:     let v: i32 = 5;
 // CHECK-NEXT:     // invocation comment
 // CHECK-NEXT:     println!("{} {} {}", DOUBLE!(v), TRIPLE!(v), unrelated(v));
 // CHECK-NEXT:     println!("{} {} {}", BOTH!(v), SCALE!(v), CLAMP_HI!(v, 3i32));
-// CHECK-NEXT:     println!("{}", value_1);
+// CHECK-NEXT:     println!("{}", NAMED!(value_1));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

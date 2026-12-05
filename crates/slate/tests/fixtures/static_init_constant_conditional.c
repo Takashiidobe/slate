@@ -67,7 +67,7 @@ int main(void) {
 // CHECK-NEXT:     0x12,
 // CHECK-NEXT:     ((7i32 / 10i32 << 4i32) + 7i32 % 10i32) as u8,
 // CHECK-NEXT:     ((42i32 / 10i32 << 4i32) + 42i32 % 10i32) as u8,
-// CHECK-NEXT:     0x9,
+// CHECK-NEXT:     0x09,
 // CHECK-NEXT: ];
 // CHECK-EMPTY:
 // CHECK-NEXT: static log_sizes: [i32; 3] = [0, 63i32 - 57i32, 63i32 - 51i32];

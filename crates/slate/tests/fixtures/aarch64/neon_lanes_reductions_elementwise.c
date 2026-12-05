@@ -1738,7 +1738,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let select: core::simd::Simd<u32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0xffffffffu32, 0u32, 0xffff0000u32, 0xffffu32],
+// CHECK-NEXT:         [0xffffffffu32, 0u32, 0xffff0000u32, 0x0000ffffu32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(c"bsl_f32".as_ptr(), unsafe { vbslq_f32(select, fa, fb) });
 // CHECK-NEXT:     let mut bsl_u8: core::simd::Simd<u8, 16> = unsafe {

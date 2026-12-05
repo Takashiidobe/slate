@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT:             predicate_of(
 // CHECK-NEXT:                 *{
 // CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                         [255u8, 0xfu8, 240u8, 0x55u8, 170u8, 0x1u8, 128u8, 0x3cu8],
+// CHECK-NEXT:                         [255u8, 0x0fu8, 240u8, 0x55u8, 170u8, 0x01u8, 128u8, 0x3cu8],
 // CHECK-NEXT:                     );
 // CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:                 },

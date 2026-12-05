@@ -186,7 +186,7 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     [0i32, 0x800i32, 0x400i32, 0xc00i32],
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: );
 // I686-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0, 0x800, 0x400, 0xc00];
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0x0, 0x400000, 0x800000, 0xc00000];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static modes: [i32; 4] = [0x000000, 0x400000, 0x800000, 0xc00000];
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let one: f64 = 1.0f64;
@@ -298,7 +298,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             unsafe { core::ptr::read_volatile(core::ptr::addr_of!(uwide)) },
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:             __slate_fenv_i64_to_f32,
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         );
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0x0i32) };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         unsafe { fesetround(0x000000i32) };
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(

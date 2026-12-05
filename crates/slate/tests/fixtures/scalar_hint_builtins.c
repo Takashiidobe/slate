@@ -95,7 +95,7 @@ int main(void) {
 // CHECK-NEXT:     let words: __SlateAlign16<[u64; 12]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             0u64, 1u64, 0x8000000000000000u64, 0xffffffffffffffffu64,
-// CHECK-NEXT:             0xf0f0f0f0f0f000u64, 12345u64, 0x9e3779b97f4a7c15u64, 2u64, 0x100000000u64,
+// CHECK-NEXT:             0x00f0f0f0f0f0f000u64, 12345u64, 0x9e3779b97f4a7c15u64, 2u64, 0x100000000u64,
 // CHECK-NEXT:             0x7fffffffu64, 6u64, 0x5555555555555555u64,
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );

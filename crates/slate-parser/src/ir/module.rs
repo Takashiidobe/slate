@@ -79,6 +79,11 @@ impl LiteralSpelling {
         })
     }
 
+    pub fn integer_digit_count(&self) -> usize {
+        let digits = crate::lexer::Lexer::integer_digits(&self.text).replace('\'', "");
+        crate::lexer::Lexer::integer_radix(&digits).1.len()
+    }
+
     pub fn character(literal: &CharLiteral) -> Self {
         let prefix = match literal.encoding {
             Encoding::Plain => "",

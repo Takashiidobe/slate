@@ -77,7 +77,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let values: __SlateAlign16<[u32; 4]> = __SlateAlign16(
-// CHECK-NEXT:         [0x12345678u32, 0xffff00ffu32, 0xab00u32, 0x80017f80u32],
+// CHECK-NEXT:         [0x12345678u32, 0xffff00ffu32, 0x0000ab00u32, 0x80017f80u32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

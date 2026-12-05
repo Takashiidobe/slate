@@ -3699,13 +3699,15 @@ pub(super) fn literal_radix(
     spellings: &ir::LiteralSpellings,
     value: &ir::Value,
 ) -> Option<rust::IntRadix> {
-    let ir::LiteralKind::Integer { radix, .. } = spellings.get(&value.node.id)?.kind else {
+    let spelling = spellings.get(&value.node.id)?;
+    let ir::LiteralKind::Integer { radix, .. } = spelling.kind else {
         return None;
     };
+    let digits = spelling.integer_digit_count();
     match radix {
-        Radix::Hex => Some(rust::IntRadix::Hex),
-        Radix::Octal => Some(rust::IntRadix::Octal),
-        Radix::Binary => Some(rust::IntRadix::Binary),
+        Radix::Hex => Some(rust::IntRadix::Hex { digits }),
+        Radix::Octal => Some(rust::IntRadix::Octal { digits }),
+        Radix::Binary => Some(rust::IntRadix::Binary { digits }),
         Radix::Decimal => None,
     }
 }
@@ -3797,7 +3799,12 @@ fn signaling_nan_test(operand: Expr, width: u32, mantissa: u32) -> Expr {
     let magnitude = (1u128 << (width - 1)) - 1;
     let infinity = magnitude & !((1u128 << mantissa) - 1);
     let quiet = 1u128 << (mantissa - 1);
-    let hex = |bits: u128| Expr::Value(rust::RustValue::Radix(bits, rust::IntRadix::Hex));
+    let hex = |bits: u128| {
+        Expr::Value(rust::RustValue::Radix(
+            bits,
+            rust::IntRadix::Hex { digits: 0 },
+        ))
+    };
     let payload = Expr::Binary {
         op: BinOp::BitAnd,
         lhs: Box::new(Expr::MethodCall {

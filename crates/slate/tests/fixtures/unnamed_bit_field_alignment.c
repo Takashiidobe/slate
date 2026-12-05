@@ -38,6 +38,149 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW_UNION {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"unnamed_union".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<unnamed_union>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<unnamed_union>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW_UNION__2 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"pragma_union".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<pragma_union>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<pragma_union>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW_UNION__3 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"mixed_union".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<mixed_union>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<mixed_union>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW_UNION__4 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"named_union".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<named_union>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<named_union>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"packed_pragma".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<packed_pragma>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<packed_pragma>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__2 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"wide".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<wide>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<wide>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__3 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"plain".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<plain>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<plain>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__4 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"packed".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<packed>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<packed>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__5 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"pragma".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<pragma>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<pragma>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__6 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"zero_width".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<zero_width>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<zero_width>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__7 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             printf(
+// CHECK-NEXT:                 c"%s %zu %zu\n".as_ptr(),
+// CHECK-NEXT:                 c"named_after".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::mem::size_of::<named_after>() as u64,
+// CHECK-NEXT:                 core::mem::align_of::<named_after>() as u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn printf([[ARG_0:arg[0-9]+]]: *const i8, ...) -> i32;
 // CHECK-NEXT: }
@@ -183,94 +326,17 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"plain".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<plain>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<plain>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"packed".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<packed>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<packed>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"wide".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<wide>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<wide>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"zero_width".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<zero_width>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<zero_width>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"packed_pragma".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<packed_pragma>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<packed_pragma>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"pragma".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<pragma>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<pragma>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"named_after".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<named_after>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<named_after>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"unnamed_union".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<unnamed_union>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<unnamed_union>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"named_union".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<named_union>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<named_union>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"mixed_union".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<mixed_union>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<mixed_union>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         printf(
-// CHECK-NEXT:             c"%s %zu %zu\n".as_ptr(),
-// CHECK-NEXT:             c"pragma_union".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::size_of::<pragma_union>() as u64,
-// CHECK-NEXT:             core::mem::align_of::<pragma_union>() as u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     SHOW__3!();
+// CHECK-NEXT:     SHOW__4!();
+// CHECK-NEXT:     SHOW__2!();
+// CHECK-NEXT:     SHOW__6!();
+// CHECK-NEXT:     SHOW!();
+// CHECK-NEXT:     SHOW__5!();
+// CHECK-NEXT:     SHOW__7!();
+// CHECK-NEXT:     SHOW_UNION!();
+// CHECK-NEXT:     SHOW_UNION__4!();
+// CHECK-NEXT:     SHOW_UNION__3!();
+// CHECK-NEXT:     SHOW_UNION__2!();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

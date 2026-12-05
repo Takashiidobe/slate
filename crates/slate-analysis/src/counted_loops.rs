@@ -55,9 +55,17 @@ pub(crate) fn analyze(
         macro_values,
     };
     let mut assigned = HashMap::new();
-    mark(body, &scope, loops, &mut assigned);
+    let mut expansion_outer = HashSet::new();
+    mark(
+        body,
+        &scope,
+        None,
+        loops,
+        &mut assigned,
+        &mut expansion_outer,
+    );
     for (index, statements) in assigned {
-        if range_only(&scope, index, &statements) {
+        if !expansion_outer.contains(&index) && range_only(&scope, index, &statements) {
             range_indices.insert(index);
         } else {
             for statement in statements {
@@ -153,28 +161,57 @@ pub(crate) fn for_each_let<'a>(body: &'a [Span<Statement>], visit: &mut impl FnM
 fn mark(
     body: &[Span<Statement>],
     scope: &Scope,
+    expansion_lets: Option<&HashSet<BindingId>>,
     loops: &mut HashMap<BindingId, CountedLoop>,
     assigned: &mut HashMap<BindingId, Vec<BindingId>>,
+    expansion_outer: &mut HashSet<BindingId>,
 ) {
     for statement in body {
         deep(|| match &statement.value {
-            Statement::MacroExpansion { body, .. }
-            | Statement::Block(body)
+            Statement::MacroExpansion { body, .. } => {
+                let mut lets = HashSet::new();
+                for_each_let(body, &mut |variable| {
+                    lets.insert(variable.id);
+                });
+                mark(body, scope, Some(&lets), loops, assigned, expansion_outer);
+            }
+            Statement::Block(body)
             | Statement::LabeledBlock { body, .. }
             | Statement::While { body, .. }
             | Statement::DoWhile { body, .. }
             | Statement::Switch { body, .. }
             | Statement::Case { body, .. }
             | Statement::Default { body, .. }
-            | Statement::Label { body, .. } => mark(body, scope, loops, assigned),
+            | Statement::Label { body, .. } => mark(
+                body,
+                scope,
+                expansion_lets,
+                loops,
+                assigned,
+                expansion_outer,
+            ),
             Statement::If {
                 then_body,
                 else_body,
                 ..
             } => {
-                mark(then_body, scope, loops, assigned);
+                mark(
+                    then_body,
+                    scope,
+                    expansion_lets,
+                    loops,
+                    assigned,
+                    expansion_outer,
+                );
                 if let Some(body) = else_body {
-                    mark(body, scope, loops, assigned);
+                    mark(
+                        body,
+                        scope,
+                        expansion_lets,
+                        loops,
+                        assigned,
+                        expansion_outer,
+                    );
                 }
             }
             Statement::For {
@@ -184,8 +221,22 @@ fn mark(
                 increment,
                 body,
             } => {
-                mark(init, scope, loops, assigned);
-                mark(body, scope, loops, assigned);
+                mark(
+                    init,
+                    scope,
+                    expansion_lets,
+                    loops,
+                    assigned,
+                    expansion_outer,
+                );
+                mark(
+                    body,
+                    scope,
+                    expansion_lets,
+                    loops,
+                    assigned,
+                    expansion_outer,
+                );
                 let head = init.last().and_then(|last| head(&last.value, scope));
                 if let Some(head) = head
                     && let Some(mut counted) =
@@ -206,6 +257,9 @@ fn mark(
                     });
                     if matches!(head.kind, HeadKind::Write) {
                         assigned.entry(counted.index).or_default().push(*id);
+                        if expansion_lets.is_some_and(|lets| !lets.contains(&counted.index)) {
+                            expansion_outer.insert(counted.index);
+                        }
                     }
                     loops.insert(*id, counted);
                 }

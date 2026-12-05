@@ -659,8 +659,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         ) as i32
 // I686-PC-WINDOWS-MSVC-NEXT:         ) as i32
-// X86_64-PC-WINDOWS-MSVC-NEXT:     }) != 0xc0d0e0f {
-// I686-PC-WINDOWS-MSVC-NEXT:     }) != 0xc0d0e0f {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     }) != 0x0c0d0e0f {
+// I686-PC-WINDOWS-MSVC-NEXT:     }) != 0x0c0d0e0f {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -717,12 +717,12 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
 // X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(
 // I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x1234567i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x1234567i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x01234567i32 as i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 0x01234567i32 as i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 -1985229329i32 as i32,
 // I686-PC-WINDOWS-MSVC-NEXT:                 -1985229329i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0xf1e2d3ci32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0xf1e2d3ci32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x0f1e2d3ci32 as i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 0x0f1e2d3ci32 as i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 0x4b5a6978i32 as i32,
 // I686-PC-WINDOWS-MSVC-NEXT:                 0x4b5a6978i32 as i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
@@ -821,8 +821,8 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(x),
 // I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(x),
 // I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(x),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x0i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x0i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x00i32 as i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 0x00i32 as i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )

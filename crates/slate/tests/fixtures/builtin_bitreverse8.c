@@ -45,7 +45,7 @@ int main(void) {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = (reverse_byte(0x12u8) as i32) != 0x48
 // CHECK-NEXT:         || (reverse_u16(0x1234u16) as i32) != 0x2c48;
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] || reverse_u32(0x89abcdefu32) != 0xf7b3d591;
-// CHECK-NEXT:     ([[V_1]] || reverse_u64(0x123456789abcdefu64) != 0xf7b3d591e6a2c480) as i32
+// CHECK-NEXT:     ([[V_1]] || reverse_u64(0x0123456789abcdefu64) != 0xf7b3d591e6a2c480) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

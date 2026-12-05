@@ -421,8 +421,8 @@ int main(void) {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(plain_mask) as *mut u32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .fetch_nand(0xfu32, core::sync::atomic::Ordering::Relaxed)
-// CHECK-NEXT:     }) & 0xf);
+// CHECK-NEXT:             .fetch_nand(0x0fu32, core::sync::atomic::Ordering::Relaxed)
+// CHECK-NEXT:     }) & 0x0f);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

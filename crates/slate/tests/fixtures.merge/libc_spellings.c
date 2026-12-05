@@ -247,7 +247,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: extern "C-unwind" fn isdigit(_c: i32) -> i32 {
-// CHECK-NEXT:     __isctype(_c, 0x400 as c_ulong)
+// CHECK-NEXT:     __isctype(_c, 0x00000400 as c_ulong)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
@@ -278,7 +278,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: fn isgraph(_c: i32) -> i32 {
-// CHECK-NEXT:     __istype(_c, 0x800 as c_ulong)
+// CHECK-NEXT:     __istype(_c, 0x00000800 as c_ulong)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
@@ -337,7 +337,7 @@ int main(void) {
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__error() as *mut i32) }
-// CHECK-NEXT:             + ((__sbistype(b'a' as i32, 0x800 as c_ulong) != 0) as i32);
+// CHECK-NEXT:             + ((__sbistype(b'a' as i32, 0x00000800 as c_ulong) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     {

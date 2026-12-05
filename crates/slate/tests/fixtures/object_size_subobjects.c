@@ -76,6 +76,414 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&record.name[3]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 13u64,
+// CHECK-NEXT:                 7u64,
+// CHECK-NEXT:                 13u64,
+// CHECK-NEXT:                 7u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__2 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&record.tail".as_ptr() as *mut i8,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__3 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&\"hello\"[2]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__4 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&nested.record.name[1]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 27u64,
+// CHECK-NEXT:                 9u64,
+// CHECK-NEXT:                 27u64,
+// CHECK-NEXT:                 9u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__5 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"numbers".as_ptr() as *mut i8,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__6 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"numbers - 1".as_ptr() as *mut i8,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__7 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&numbers[5]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__8 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"(char *)&record.head".as_ptr() as *mut i8,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__9 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"nested.extra + 1".as_ptr() as *mut i8,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__10 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"(char *)&record.head + 2".as_ptr() as *mut i8,
+// CHECK-NEXT:                 18u64,
+// CHECK-NEXT:                 18u64,
+// CHECK-NEXT:                 18u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__11 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"((int[]){1, 2, 3})".as_ptr() as *mut i8,
+// CHECK-NEXT:                 12u64,
+// CHECK-NEXT:                 12u64,
+// CHECK-NEXT:                 12u64,
+// CHECK-NEXT:                 12u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__12 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&numbers".as_ptr() as *mut i8,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__13 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&global_record.name[2]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 14u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 14u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__14 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&nested.record".as_ptr() as *mut i8,
+// CHECK-NEXT:                 32u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 32u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__15 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&record".as_ptr() as *mut i8,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__16 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"(void *)&record.head".as_ptr() as *mut i8,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 20u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__17 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&record.name".as_ptr() as *mut i8,
+// CHECK-NEXT:                 16u64,
+// CHECK-NEXT:                 10u64,
+// CHECK-NEXT:                 16u64,
+// CHECK-NEXT:                 10u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__18 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&numbers[7]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__19 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&numbers + 1".as_ptr() as *mut i8,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__20 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"record.name + 12".as_ptr() as *mut i8,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__21 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"trailing.items".as_ptr() as *mut i8,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:                 8u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__22 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"&trailing.items[1]".as_ptr() as *mut i8,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:                 4u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__23 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"\"hello\"".as_ptr() as *mut i8,
+// CHECK-NEXT:                 6u64,
+// CHECK-NEXT:                 6u64,
+// CHECK-NEXT:                 6u64,
+// CHECK-NEXT:                 6u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SIZES__24 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%-22s %lu %lu %lu %lu\n".as_ptr(),
+// CHECK-NEXT:                 c"(char *)&record.head + 1".as_ptr() as *mut i8,
+// CHECK-NEXT:                 19u64,
+// CHECK-NEXT:                 19u64,
+// CHECK-NEXT:                 19u64,
+// CHECK-NEXT:                 0u64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Record {
@@ -115,294 +523,30 @@ int main(void) {
 // CHECK-NEXT:     let nested: Nested = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let numbers: __SlateAlign16<[i32; 5]> = __SlateAlign16([0i32; 5]);
 // CHECK-NEXT:     let index: i32 = 2;
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&record".as_ptr() as *mut i8,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&record.name".as_ptr() as *mut i8,
-// CHECK-NEXT:             16u64,
-// CHECK-NEXT:             10u64,
-// CHECK-NEXT:             16u64,
-// CHECK-NEXT:             10u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&record.name[3]".as_ptr() as *mut i8,
-// CHECK-NEXT:             13u64,
-// CHECK-NEXT:             7u64,
-// CHECK-NEXT:             13u64,
-// CHECK-NEXT:             7u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"record.name + 12".as_ptr() as *mut i8,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&record.tail".as_ptr() as *mut i8,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"(char *)&record.head".as_ptr() as *mut i8,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"(char *)&record.head + 1".as_ptr() as *mut i8,
-// CHECK-NEXT:             19u64,
-// CHECK-NEXT:             19u64,
-// CHECK-NEXT:             19u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"(char *)&record.head + 2".as_ptr() as *mut i8,
-// CHECK-NEXT:             18u64,
-// CHECK-NEXT:             18u64,
-// CHECK-NEXT:             18u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"(void *)&record.head".as_ptr() as *mut i8,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"trailing.items".as_ptr() as *mut i8,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&trailing.items[1]".as_ptr() as *mut i8,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&nested.record.name[1]".as_ptr() as *mut i8,
-// CHECK-NEXT:             27u64,
-// CHECK-NEXT:             9u64,
-// CHECK-NEXT:             27u64,
-// CHECK-NEXT:             9u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"nested.extra + 1".as_ptr() as *mut i8,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&nested.record".as_ptr() as *mut i8,
-// CHECK-NEXT:             32u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             32u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"numbers".as_ptr() as *mut i8,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&numbers[5]".as_ptr() as *mut i8,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&numbers[7]".as_ptr() as *mut i8,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"numbers - 1".as_ptr() as *mut i8,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&numbers".as_ptr() as *mut i8,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:             20u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&numbers + 1".as_ptr() as *mut i8,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:             0u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"\"hello\"".as_ptr() as *mut i8,
-// CHECK-NEXT:             6u64,
-// CHECK-NEXT:             6u64,
-// CHECK-NEXT:             6u64,
-// CHECK-NEXT:             6u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&\"hello\"[2]".as_ptr() as *mut i8,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:             4u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"((int[]){1, 2, 3})".as_ptr() as *mut i8,
-// CHECK-NEXT:             12u64,
-// CHECK-NEXT:             12u64,
-// CHECK-NEXT:             12u64,
-// CHECK-NEXT:             12u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%-22s %lu %lu %lu %lu\n".as_ptr(),
-// CHECK-NEXT:             c"&global_record.name[2]".as_ptr() as *mut i8,
-// CHECK-NEXT:             14u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:             14u64,
-// CHECK-NEXT:             8u64,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     SIZES__15!();
+// CHECK-NEXT:     SIZES__17!();
+// CHECK-NEXT:     SIZES!();
+// CHECK-NEXT:     SIZES__20!();
+// CHECK-NEXT:     SIZES__2!();
+// CHECK-NEXT:     SIZES__8!();
+// CHECK-NEXT:     SIZES__24!();
+// CHECK-NEXT:     SIZES__10!();
+// CHECK-NEXT:     SIZES__16!();
+// CHECK-NEXT:     SIZES__21!();
+// CHECK-NEXT:     SIZES__22!();
+// CHECK-NEXT:     SIZES__4!();
+// CHECK-NEXT:     SIZES__9!();
+// CHECK-NEXT:     SIZES__14!();
+// CHECK-NEXT:     SIZES__5!();
+// CHECK-NEXT:     SIZES__7!();
+// CHECK-NEXT:     SIZES__18!();
+// CHECK-NEXT:     SIZES__6!();
+// CHECK-NEXT:     SIZES__12!();
+// CHECK-NEXT:     SIZES__19!();
+// CHECK-NEXT:     SIZES__23!();
+// CHECK-NEXT:     SIZES__3!();
+// CHECK-NEXT:     SIZES__11!();
+// CHECK-NEXT:     SIZES__13!();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

@@ -1260,7 +1260,7 @@ int main(void) {
 // CHECK-NEXT:         xar(
 // CHECK-NEXT:             *{
 // CHECK-NEXT:                 [[SLATE_COMPOUND_2]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [0x123456789abcdefu64, 0xfedcba9876543210u64],
+// CHECK-NEXT:                     [0x0123456789abcdefu64, 0xfedcba9876543210u64],
 // CHECK-NEXT:                 );
 // CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
 // CHECK-NEXT:             },

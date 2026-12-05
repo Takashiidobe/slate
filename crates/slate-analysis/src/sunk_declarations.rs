@@ -11,9 +11,12 @@ pub(crate) fn analyze(function: &Function, uses: &DefUse, sunk: &mut HashSet<Bin
     let Some(body) = &function.body else {
         return;
     };
+    let mut expansions = Expansions::default();
+    walk_statements_ref(body, &mut expansions);
     let mut candidates = HashSet::default();
     for_each_let(body, &mut |variable| {
-        if variable.initializer.is_none()
+        if !expansions.outer_writes.contains(&variable.id)
+            && variable.initializer.is_none()
             && variable.auto_init.is_none()
             && plain_local(variable)
             && !variable.byref
@@ -48,6 +51,52 @@ fn single_write(uses: &[(u32, Access)]) -> bool {
                 Access::Write | Access::Read | Access::ReadProjection
             )
         })
+}
+
+#[derive(Default)]
+struct Expansions {
+    outer_writes: HashSet<BindingId>,
+}
+
+impl ReadVisitor for Expansions {
+    fn statement(&mut self, statement: &Statement) {
+        let Statement::MacroExpansion { body, .. } = statement else {
+            return;
+        };
+        let mut lets = HashSet::default();
+        for_each_let(body, &mut |variable| {
+            lets.insert(variable.id);
+        });
+        let mut writes = Writes::default();
+        walk_statements_ref(body, &mut writes);
+        self.outer_writes.extend(
+            writes
+                .bindings
+                .into_iter()
+                .filter(|binding| !lets.contains(binding)),
+        );
+    }
+}
+
+#[derive(Default)]
+struct Writes {
+    bindings: HashSet<BindingId>,
+}
+
+impl ReadVisitor for Writes {
+    fn statement(&mut self, statement: &Statement) {
+        if let Statement::Write {
+            place:
+                Place {
+                    kind: PlaceKind::Binding(binding),
+                    ..
+                },
+            ..
+        } = statement
+        {
+            self.bindings.insert(*binding);
+        }
+    }
 }
 
 #[derive(Default)]

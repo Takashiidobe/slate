@@ -308,7 +308,7 @@ int main(void) {
 // CHECK-NEXT:     n.inner.d = w.d;
 // CHECK-NEXT:     n.inner.i = w.i;
 // CHECK-NEXT:     n.inner.l = w.l;
-// CHECK-NEXT:     n.u = 0x102030405060708;
+// CHECK-NEXT:     n.u = 0x0102030405060708;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         printf(
 // CHECK-NEXT:             c"nested %zu %zu %u %u %u\n".as_ptr(),

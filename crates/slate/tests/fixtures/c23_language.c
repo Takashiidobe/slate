@@ -221,6 +221,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: const _: () = __SLATE_WARNING_0;
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! C23_OPTIONAL {
+// CHECK-NEXT:     ($base:expr, $__VA_ARGS__:expr) => {
+// CHECK-NEXT:         ($base) + $__VA_ARGS__
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! C23_OPTIONAL__2 {
+// CHECK-NEXT:     ($base:expr) => {
+// CHECK-NEXT:         $base
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! C23_TYPE_KIND {
 // CHECK-NEXT:     () => {
 // CHECK-NEXT:         4i32
@@ -360,8 +372,8 @@ int main(void) {
 // CHECK-NEXT:         .wrapping_add(((fixed_value as u16) as i32) as u64)
 // CHECK-NEXT:         .wrapping_add((((wide_value as u64) == 8589934591) as i32) as u64)
 // CHECK-NEXT:         .wrapping_add(static_compound_value as u64)
-// CHECK-NEXT:         .wrapping_add(7)
-// CHECK-NEXT:         .wrapping_add((11i32 + 13i32) as u64)
+// CHECK-NEXT:         .wrapping_add(C23_OPTIONAL__2!(7i32) as u64)
+// CHECK-NEXT:         .wrapping_add(C23_OPTIONAL!(11i32, 13i32) as u64)
 // CHECK-NEXT:         .wrapping_add(C23_TYPE_KIND__2!() as u64)
 // CHECK-NEXT:         .wrapping_add(C23_TYPE_KIND__3!() as u64)
 // CHECK-NEXT:         .wrapping_add(C23_TYPE_KIND__4!() as u64)

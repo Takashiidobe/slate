@@ -382,14 +382,14 @@ int main(void) {
 // CHECK-NEXT: unsafe fn intrinsics() {
 // CHECK-NEXT:     let bytes: core::simd::Simd<i64, 4> = unsafe {
 // CHECK-NEXT:         _mm256_setr_epi64x(
-// CHECK-NEXT:             0x102030405060708i64, -0x1112131415161718i64, 0x2122232425262728i64,
+// CHECK-NEXT:             0x0102030405060708i64, -0x1112131415161718i64, 0x2122232425262728i64,
 // CHECK-NEXT:             -0x3132333435363738i64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let low: core::simd::Simd<i64, 2> = unsafe { _mm256_castsi256_si128(bytes) };
 // CHECK-NEXT:     let words: core::simd::Simd<i64, 4> = unsafe { _mm256_cvtepi8_epi16(low) };
 // CHECK-NEXT:     let masked: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm256_andnot_si256(bytes, _mm256_set1_epi64x(0xff00ff00ff00ffi64))
+// CHECK-NEXT:         _mm256_andnot_si256(bytes, _mm256_set1_epi64x(0x00ff00ff00ff00ffi64))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let floats: core::simd::Simd<f32, 8> = unsafe {
 // CHECK-NEXT:         _mm256_setr_ps(

@@ -128,9 +128,9 @@ int main(void) { return 0; }
 // CHECK-NEXT:     const 0x11cfu16,
 // CHECK-NEXT:     const 191u8,
 // CHECK-NEXT:     const 0x7du8,
-// CHECK-NEXT:     const 0x0u8,
+// CHECK-NEXT:     const 0x00u8,
 // CHECK-NEXT:     const 170u8,
-// CHECK-NEXT:     const 0x0u8,
+// CHECK-NEXT:     const 0x00u8,
 // CHECK-NEXT:     const 0x69u8,
 // CHECK-NEXT:     const 0x46u8,
 // CHECK-NEXT:     const 238u8,
@@ -235,7 +235,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:     if (unsafe { mixed.scale }) != -5.0f64 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (unsafe { word.word }) != 0x4030201 {
+// CHECK-NEXT:     if (unsafe { word.word }) != 0x04030201 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (core::ptr::addr_of_mut!(aligned) as u64) & 31 != 0

@@ -337,12 +337,12 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __stosq(
 // X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr().add(2) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0x123456789abcdefu64 as u64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0x0123456789abcdefu64 as u64,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             (count(3u32) as u64) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     if qwords.0[1] != 1 || qwords.0[2] != 0x123456789abcdef
-// X86_64-PC-WINDOWS-MSVC-NEXT:         || qwords.0[4] != 0x123456789abcdef {
+// X86_64-PC-WINDOWS-MSVC-NEXT:     if qwords.0[1] != 1 || qwords.0[2] != 0x0123456789abcdef
+// X86_64-PC-WINDOWS-MSVC-NEXT:         || qwords.0[4] != 0x0123456789abcdef {
 // I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe { dwords[5] }) != 0x10000005 || (unsafe { dwords[6] }) != 0xdeadbeef
 // I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe { dwords[7] }) != 0xdeadbeef {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();

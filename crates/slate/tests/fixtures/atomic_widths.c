@@ -39,7 +39,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let old_u32: u32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU32::from_ptr(core::ptr::addr_of_mut!(u32) as *mut u32)
-// CHECK-NEXT:             .fetch_xor(0xffu32, core::sync::atomic::Ordering::Release)
+// CHECK-NEXT:             .fetch_xor(0x00ffu32, core::sync::atomic::Ordering::Release)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let old_i64: i64 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI64::from_ptr(core::ptr::addr_of_mut!(i64) as *mut i64)

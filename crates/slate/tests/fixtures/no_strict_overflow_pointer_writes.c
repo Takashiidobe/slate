@@ -77,7 +77,7 @@ int main(void) {
 // CHECK-NEXT:         }) == 0 && (unsafe { *rdesc.wrapping_offset(4 as isize) as i32 }) == 0x40 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *rdesc.wrapping_offset(1 as isize) = 255;
-// CHECK-NEXT:             *rdesc.wrapping_offset(3 as isize) = 0x8;
+// CHECK-NEXT:             *rdesc.wrapping_offset(3 as isize) = 0x08;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     rdesc

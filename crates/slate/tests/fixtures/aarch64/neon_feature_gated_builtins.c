@@ -2045,12 +2045,12 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%08x %08x\n".as_ptr(),
 // CHECK-NEXT:             crc(0xffffffffu32, 0x61u8),
-// CHECK-NEXT:             crcs(0x12345678u32, 48879u16, 0xdeadbeefu32, 0x123456789abcdefu64),
+// CHECK-NEXT:             crcs(0x12345678u32, 48879u16, 0xdeadbeefu32, 0x0123456789abcdefu64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let u: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0x123456789abcdefu64, 0xfedcba9876543210u64],
+// CHECK-NEXT:         [0x0123456789abcdefu64, 0xfedcba9876543210u64],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let v: core::simd::Simd<u64, 2> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [3u64, 0x8000000000000001u64],
@@ -2145,9 +2145,9 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let e3: core::simd::Simd<u8, 16> = unsafe { eor3(p, k, vdupq_n_u8(0xfu8)) };
+// CHECK-NEXT:     let e3: core::simd::Simd<u8, 16> = unsafe { eor3(p, k, vdupq_n_u8(0x0fu8)) };
 // CHECK-NEXT:     let e4: core::simd::Simd<i16, 8> = unsafe {
-// CHECK-NEXT:         eor3s(vdupq_n_s16(-1i16), vdupq_n_s16(0x1234i16), vdupq_n_s16(0xffi16))
+// CHECK-NEXT:         eor3s(vdupq_n_s16(-1i16), vdupq_n_s16(0x1234i16), vdupq_n_s16(0x00ffi16))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_30:__v[0-9]+]]: u8;
 // CHECK-NEXT:     let __s0: core::simd::Simd<u8, 16> = e3;

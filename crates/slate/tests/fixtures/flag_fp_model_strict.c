@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-NEXT:     let third: f64 = unsafe { __slate_fenv_div_f64(1.0f64, 3.0f64) };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { fesetround(0i32) };
 // I686-UNKNOWN-LINUX-GNU-NEXT:     unsafe { fesetround(0i32) };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { fesetround(0x0i32) };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     unsafe { fesetround(0x000000i32) };
 // CHECK-NEXT:     let a: f64 = 1.0000000037252903f64;
 // CHECK-NEXT:     let b: f64 = 1.0000000037252903f64;
 // CHECK-NEXT:     let c: f64 = -1.0f64;

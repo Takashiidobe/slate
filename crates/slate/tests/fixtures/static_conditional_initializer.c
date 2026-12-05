@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-NEXT: static lo: addr = addr {
 // CHECK-NEXT:     family: 2u16,
 // CHECK-NEXT:     port: 65535u16,
-// CHECK-NEXT:     host: 0x100007fu32,
+// CHECK-NEXT:     host: 0x0100007fu32,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static values: [i16; 6] = [-1, 0, 0, (-256i32 | 2i32) as i16, 0, 100];
