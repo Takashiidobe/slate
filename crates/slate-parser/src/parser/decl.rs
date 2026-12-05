@@ -472,7 +472,16 @@ impl Parser {
         tokens: &[Span<Token>],
         position: &mut usize,
     ) -> Result<DeclKind, ParseError> {
-        let start = *position;
+        let mut start = *position;
+        let extension = Token::Ident("__extension__".into());
+        let after_extensions = start
+            + tokens[start..]
+                .iter()
+                .take_while(|token| token.value == extension)
+                .count();
+        if tokens.value_at(after_extensions) == Some(&Token::Keyword(Keyword::StaticAssert)) {
+            start = after_extensions;
+        }
         if tokens.value_at(start) == Some(&Token::Keyword(Keyword::StaticAssert))
             || is_asm_keyword(tokens.value_at(start), self.features())
         {
