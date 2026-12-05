@@ -20,10 +20,12 @@ PROJECT = Path.home() / "c-corpus/zlib"
 MSVC_ROOT = Path(os.environ.get("MSVC_WINE_ROOT", Path.home() / ".local/share/msvc-wine/opt/msvc"))
 PINNED = "nightly-2026-10-25"
 DRIVERS = {"example": ["test/example.c"], "minigzip": ["test/minigzip.c"], "infcover": ["test/infcover.c"],
-           "zpipe": ["examples/zpipe.c"]}
+           "zpipe": ["examples/zpipe.c"], "levels": [str(ROOT / "tools/corpus/drivers/zlib_levels.c")]}
+VERBOSE_STATIC = re.compile(r"^(static mut z_verbose: i32 = )-?\d+;$", re.M)
 LEVELS = [[], ["-1"], ["-9"], ["-h"], ["-r"], ["-f"]]
 INPUTS = ["ChangeLog", "zlib.3.pdf", "inflate.c"]
 RUN_TIMEOUT = 300
+VERBOSE_INPUT_BYTES = 1 << 14
 
 
 def arm_sysroot():
@@ -173,17 +175,16 @@ def link(toolchain, args, sources, extra, output, native):
     return link_unix(toolchain, args, sources, extra, output)
 
 
-def make_inputs(directory):
+def make_inputs(directory, limit=None):
     directory.mkdir(parents=True, exist_ok=True)
-    names = []
-    for name in INPUTS:
-        shutil.copy(PROJECT / name, directory / name)
-        names.append(name)
     rng = random.Random(0x5a7e)
-    (directory / "empty").write_bytes(b"")
-    (directory / "noise").write_bytes(rng.randbytes(1 << 18))
-    (directory / "runs").write_bytes(b"".join(bytes([rng.randrange(4)]) * rng.randrange(1, 400) for _ in range(4000)))
-    return [*names, "empty", "noise", "runs"]
+    contents = {name: (PROJECT / name).read_bytes() for name in INPUTS}
+    contents["empty"] = b""
+    contents["noise"] = rng.randbytes(1 << 18)
+    contents["runs"] = b"".join(bytes([rng.randrange(4)]) * rng.randrange(1, 400) for _ in range(4000))
+    for name, data in contents.items():
+        (directory / name).write_bytes(data[:limit])
+    return list(contents)
 
 
 def execute(runner, binary, args, cwd, env, stdin=None):
@@ -201,10 +202,17 @@ def run_env(toolchain):
     return env
 
 
-def compare_programs(toolchain, binaries, inputs, work):
+def program_stderr(result, binary, name):
+    stderr = result.get("stderr", b"")
+    for spelling in [str(binary), wine_path(binary), binary.name, binary.stem]:
+        stderr = stderr.replace(spelling.encode(), name.encode())
+    return stderr
+
+
+def compare_programs(toolchain, binaries, inputs, work, verbose):
     env = run_env(toolchain)
     runner = toolchain["runner"]
-    outcome = {"checks": 0, "failures": [], "c_failures": []}
+    outcome = {"checks": 0, "failures": [], "c_failures": [], "stderr_bytes": 0}
 
     def check(name, args, rust_dir, c_dir, stdin=None):
         rust = execute(runner, binaries["rust"][name], args, rust_dir, env, stdin)
@@ -216,6 +224,15 @@ def compare_programs(toolchain, binaries, inputs, work):
             outcome["failures"].append(f"{name} {' '.join(args)}: exit {rust['code']} vs C {native['code']}, "
                                        f"stdout {len(rust['stdout'])} vs {len(native['stdout'])} bytes, "
                                        f"stderr {rust.get('stderr', b'')[-200:]!r}")
+        elif verbose is not None:
+            rust_err = program_stderr(rust, binaries["rust"][name], name)
+            native_err = program_stderr(native, binaries["c"][name], name)
+            outcome["stderr_bytes"] += len(native_err)
+            if rust_err != native_err:
+                at = next((i for i, (a, b) in enumerate(zip(rust_err, native_err)) if a != b),
+                          min(len(rust_err), len(native_err)))
+                outcome["failures"].append(f"{name} {' '.join(args)}: stderr differs at byte {at}: "
+                                           f"{rust_err[at:at + 80]!r} vs C {native_err[at:at + 80]!r}")
         return rust, native
 
     for program in ["example", "infcover"]:
@@ -244,10 +261,26 @@ def compare_programs(toolchain, binaries, inputs, work):
             continue
         check("zpipe", ["-d"], data, data, rust["stdout"])
         check("zpipe", ["-d"], data, data, native["stdout"])
+        if "levels" in binaries["rust"] and "levels" in binaries["c"]:
+            check("levels", [], data, data, plain)
     return outcome
 
 
-def validate_run(crate, matrix, target, toolchain, features, out, control=False):
+def verbose_crate(crate, out, verbose):
+    copy = out / "crate"
+    if copy.exists():
+        shutil.rmtree(copy)
+    shutil.copytree(crate, copy, ignore=shutil.ignore_patterns("target"))
+    patched = [path for path in (copy / "src").rglob("*.rs") if VERBOSE_STATIC.search(path.read_text())]
+    if len(patched) != 1:
+        raise SystemExit(f"--verbose: expected one `static mut z_verbose: i32 = N;` in {crate}/src, "
+                         f"found {len(patched)}")
+    path = patched[0]
+    path.write_text(VERBOSE_STATIC.sub(rf"\g<1>{verbose};", path.read_text()))
+    return copy
+
+
+def validate_run(crate, matrix, target, toolchain, features, out, control=False, verbose=None):
     work = out / label(features)
     work.mkdir(parents=True, exist_ok=True)
     report = {"target": target["name"], "features": label(features)}
@@ -257,6 +290,8 @@ def validate_run(crate, matrix, target, toolchain, features, out, control=False)
     kept = work / lib.name
     shutil.copy(lib, kept)
     args = compile_args(matrix, target, [*features, "fastest"] if control else features)
+    if verbose is not None:
+        args.append(f"-Dverbose={verbose}")
     sources = [PROJECT / source for source in matrix["sources"]]
     binaries = {"rust": {}, "c": {}}
     notes = []
@@ -279,20 +314,22 @@ def validate_run(crate, matrix, target, toolchain, features, out, control=False)
         binaries["rust"][program] = work / f"{program}-rust{suffix}"
     if "minigzip" not in binaries["rust"]:
         return {**report, "status": "no minigzip", "detail": "; ".join(notes)}
-    inputs = make_inputs(work / "data")
-    outcome = compare_programs(toolchain, binaries, inputs, work)
+    inputs = make_inputs(work / "data", None if verbose is None else VERBOSE_INPUT_BYTES)
+    outcome = compare_programs(toolchain, binaries, inputs, work, verbose)
     status = "pass" if not outcome["failures"] else "mismatch"
     for program in binaries:
         for path in binaries[program].values():
             path.unlink(missing_ok=True)
     kept.unlink(missing_ok=True)
     return {**report, "status": status, "checks": outcome["checks"], "failures": outcome["failures"],
-            "c_failures": outcome["c_failures"], "notes": notes}
+            "c_failures": outcome["c_failures"], "stderr_bytes": outcome["stderr_bytes"], "notes": notes}
 
 
-def validate_target_runs(crate, matrix, target, toolchain, sets, out, control):
+def validate_target_runs(crate, matrix, target, toolchain, sets, out, control, verbose):
     out.mkdir(parents=True, exist_ok=True)
-    return [validate_run(crate, matrix, target, toolchain, features, out, control) for features in sets]
+    if verbose is not None:
+        crate = verbose_crate(crate, out, verbose)
+    return [validate_run(crate, matrix, target, toolchain, features, out, control, verbose) for features in sets]
 
 
 def installed_targets(toolchain):
@@ -518,6 +555,8 @@ def main():
     parser.add_argument("--layouts", action="store_true")
     parser.add_argument("--control", action="store_true")
     parser.add_argument("--codegen", action="store_true")
+    parser.add_argument("--verbose", type=int, default=None,
+                        help="set z_verbose and -Dverbose to N, add zlib-debug to every set, and compare stderr")
     args = parser.parse_args()
     matrix = project_manifest.load(MANIFEST, PROJECT)
     targets = {target["name"]: target for target in matrix["targets"]}
@@ -533,15 +572,21 @@ def main():
     sets = [all_features] if args.features == "all" else feature_sets(all_features)
     if args.features == "default":
         sets = [[]]
+    elif args.features not in ("", "all"):
+        sets = [args.features.split(",")]
+    if args.verbose is not None:
+        sets = list({tuple(sorted({*features, "zlib-debug"})): None for features in sets})
+        sets = [list(features) for features in sets]
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         futures = [pool.submit(validate_target_runs, args.crate, matrix, targets[name], toolchains[name], sets,
-                               args.work / name, args.control) for name in names]
+                               args.work / name, args.control, args.verbose) for name in names]
         results = [entry for future in futures for entry in future.result()]
     (args.work / "runs.json").write_text(json.dumps(results, indent=1, default=str))
     failed = 0
     for entry in results:
         print(f"{entry['target']:16} {entry['features']:40} {entry['status']:18} checks={entry.get('checks', 0)} "
-              f"c_nonzero={len(entry.get('c_failures', []))} mismatches={len(entry.get('failures', []))}")
+              f"c_nonzero={len(entry.get('c_failures', []))} mismatches={len(entry.get('failures', []))}"
+              + (f" stderr={entry.get('stderr_bytes', 0)}" if args.verbose is not None else ""))
         for failure in entry.get("failures", [])[:4]:
             print(f"    {failure}")
         if entry.get("detail"):
