@@ -20,6 +20,10 @@
 #define TRACE(x) callee x
 #define SET_DOUBLE(p, x) { *(p) = x * 2; }
 #define DECLARE(name) int name
+#define VCALL(...) add3(__VA_ARGS__)
+#define VTAIL(a, ...) add3(a, __VA_ARGS__)
+#define VMID(...) add3(__VA_ARGS__, 0)
+#define VNONE(a, ...) callee(a, ##__VA_ARGS__)
 
 struct pair {
   int first;
@@ -28,6 +32,7 @@ struct pair {
 DECLARE(global);
 
 int callee(int value);
+int add3(int a, int b, int c);
 
 int use(struct pair *pair, int i, int j) {
   int results = TIMES2(i);
@@ -53,6 +58,10 @@ int use(struct pair *pair, int i, int j) {
   results += TRACE((i));
   SET_DOUBLE(&results, i);
   SET_DOUBLE(&results, i + j);
+  results += VCALL(i, j, 1);
+  results += VTAIL(i, j, 2);
+  results += VTAIL(i, j + 1, 3) + VMID(i, j);
+  results += VNONE(i);
   return results + COUNT;
 }
 
@@ -84,6 +93,7 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:     } [size=4, align=4, offsets=[0]];
 // IR-NEXT:     global %[[VALUE_global:[0-9]+]] global: i32 [storage=static] [linkage=external];
 // IR-NEXT:     fn %[[VALUE_callee:[0-9]+]] @callee(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=external];
+// IR-NEXT:     fn %[[VALUE_add3:[0-9]+]] @add3(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: i32, %[[VALUE_c:[0-9]+]] c: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_use:[0-9]+]] @use(%[[VALUE_pair:[0-9]+]] pair: ptr<@type[[TYPE_pair]]>, %[[VALUE_i:[0-9]+]] i: i32, %[[VALUE_j:[0-9]+]] j: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE_results:[0-9]+]] results: i32 [storage=automatic] = mul<i32>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE0:]].0"] [macro=TIMES2#1 arg0], const<i32>(2) [macro=TIMES2#1 body]) [macro_value="#{{[0-9]+}}"] [macro=TIMES2#1 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(read<i32>(%[[VALUE_i]]) [macro=TIMES2#2 arg0], mul<i32>(read<i32>(%[[VALUE_j]]) [macro=TIMES2#2 arg0], const<i32>(2) [macro=TIMES2#2 body]) [macro=TIMES2#2 body]) [macro=TIMES2#2 body]));
@@ -158,17 +168,25 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:             write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_results]])), add<i32>(read<i32>(%[[VALUE_i]]) [macro=SET_DOUBLE#23 arg1], mul<i32>(read<i32>(%[[VALUE_j]]) [macro=SET_DOUBLE#23 arg1], const<i32>(2) [macro=SET_DOUBLE#23 body]) [macro=SET_DOUBLE#23 body]) [macro=SET_DOUBLE#23 body]) [macro=SET_DOUBLE#23 body];
 // IR-NEXT:         }
 // IR-NEXT:         ;
-// IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_results]]), const<i32>(3) [macro_value="#[[#NODE18:]]"] [macro=COUNT#24 body]);
+// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE18:]].0"] [macro=VCALL#24 arg0], read<i32>(%[[VALUE_j]]) [macro_arg="#{{[0-9]+}}.0"] [macro=VCALL#24 arg0], const<i32>(1) [macro_arg="#{{[0-9]+}}.0"] [macro=VCALL#24 arg0]) [macro_value="#{{[0-9]+}}"] [macro=VCALL#24 body];
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE6]])));
+// IR-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE19:]].0"] [macro=VTAIL#25 arg0], read<i32>(%[[VALUE_j]]) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#25 arg1], const<i32>(2) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#25 arg1]) [macro_value="#{{[0-9]+}}"] [macro=VTAIL#25 body];
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE7]])));
+// IR-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32>(call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE20:]].0"] [macro=VTAIL#26 arg0], add<i32>(read<i32>(%[[VALUE_j]]) [macro=VTAIL#26 arg1], const<i32>(1) [macro=VTAIL#26 arg1]) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#26 arg1], const<i32>(3) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#26 arg1]) [macro_value="#{{[0-9]+}}"] [macro=VTAIL#26 body], call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE21:]].0"] [macro=VMID#27 arg0], read<i32>(%[[VALUE_j]]) [macro_arg="#{{[0-9]+}}.0"] [macro=VMID#27 arg0], const<i32>(0) [macro=VMID#27 body]) [macro_value="#{{[0-9]+}}"] [macro=VMID#27 body]);
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE8]])));
+// IR-NEXT:         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE22:]].0"] [macro=VNONE#28 arg0]) [macro_value="#{{[0-9]+}}"] [macro=VNONE#28 body];
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE9]])));
+// IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_results]]), const<i32>(3) [macro_value="#[[#NODE23:]]"] [macro=COUNT#29 body]);
 // IR-NEXT:     }
-// IR-NEXT:     macro_definition #[[#NODE19:]] DECLARE(name) [defined=7:19] = "int name";
+// IR-NEXT:     macro_definition #[[#NODE24:]] DECLARE(name) [defined=7:19] = "int name";
 // IR-NEXT:     macro_definition #[[#NODE0]] TIMES2(x) [defined=7:1] = "x * 2";
-// IR-NEXT:     macro_definition #[[#NODE20:]] PLUS(a, b) [defined=7:3] = "a + b";
-// IR-NEXT:     macro_definition #[[#NODE21:]] ADD_ONE(x) [defined=7:2] = "( ( x ) + 1 )";
+// IR-NEXT:     macro_definition #[[#NODE25:]] PLUS(a, b) [defined=7:3] = "a + b";
+// IR-NEXT:     macro_definition #[[#NODE26:]] ADD_ONE(x) [defined=7:2] = "( ( x ) + 1 )";
 // IR-NEXT:     macro_definition #[[#NODE1]] SET(p, v) [defined=7:4] = "* ( p ) = ( v )";
 // IR-NEXT:     macro_definition #[[#NODE2]] SETS(a, b) [defined=7:5] = "a = 1 ; b = 2";
 // IR-NEXT:     macro_definition #[[#NODE3]] BOTH(a, b) [defined=7:6] = "a = 1 ; b = 2 ;";
 // IR-NEXT:     macro_definition #[[#NODE4]] WRAP(x) [defined=7:7] = "do { x = 1 ; } while ( 0 )";
-// IR-NEXT:     macro_definition #[[#NODE22:]] CAST(T, x) [defined=7:8] = "( ( T ) ( x ) )";
+// IR-NEXT:     macro_definition #[[#NODE27:]] CAST(T, x) [defined=7:8] = "( ( T ) ( x ) )";
 // IR-NEXT:     macro_definition #[[#NODE5]] LOCAL(T, a, b) [defined=7:9] = "do { T t = a ; a = b ; b = t ; } while ( 0 )";
 // IR-NEXT:     macro_definition #[[#NODE6]] CONST_LOCAL(T, a) [defined=7:10] = "do { const T t = a ; ( void ) t ; } while ( 0 )";
 // IR-NEXT:     macro_definition #[[#NODE7]] FIELD(p, name) [defined=7:11] = "( ( p ) -> name )";
@@ -177,32 +195,41 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:     macro_definition #[[#NODE10]] TWICE(x) [defined=7:14] = "( ( x ) + ( x ) )";
 // IR-NEXT:     macro_definition #[[#NODE11]] OUTER(x) [defined=7:15] = "ADD_ONE ( x )";
 // IR-NEXT:     macro_definition #[[#NODE12]] TRACE(x) [defined=7:17] = "callee x";
-// IR-NEXT:     macro_definition #[[#NODE23:]] SET_DOUBLE(p, x) [defined=7:18] = "{ * ( p ) = x * 2 ; }";
-// IR-NEXT:     macro_definition #[[#NODE13]] COUNT [defined=7:16] = "3";
-// IR-NEXT:     macro_expansion #[[#NODE19]] DECLARE [definition=#[[#NODE19]]] [site=7:658+15] [arguments=666+6] [covers=decl] [arg0=name];
-// IR-NEXT:     macro_expansion #[[#NODE0]] TIMES2 [definition=#[[#NODE0]]] [site=7:759+9] [arguments=766+1] [covers=expr] [arg0=expr];
-// IR-NEXT:     macro_expansion #[[#NODE20]] TIMES2 [definition=#[[#NODE0]]] [site=7:783+13] [arguments=790+5] [covers=expr] [arg0=split];
-// IR-NEXT:     macro_expansion #[[#NODE21]] PLUS [definition=#[[#NODE20]]] [site=7:815+10] [arguments=820+1, 823+1] [covers=split] [arg0=expr] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE1]] ADD_ONE [definition=#[[#NODE21]]] [site=7:840+14] [arguments=848+5] [covers=expr] [arg0=expr];
-// IR-NEXT:     macro_expansion #[[#NODE2]] SET [definition=#[[#NODE1]]] [site=7:858+16] [arguments=862+8, 872+1] [covers=expr] [arg0=expr] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE3]] SETS [definition=#[[#NODE2]]] [site=7:878+10] [arguments=883+1, 886+1] [covers=statements] [arg0=expr] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE4]] BOTH [definition=#[[#NODE3]]] [site=7:892+10] [arguments=897+1, 900+1] [covers=statements] [arg0=expr] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE22]] SETS [definition=#[[#NODE2]]] [site=7:917+10] [arguments=922+1, 925+1] [covers=split] [arg0=expr] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE5]] WRAP [definition=#[[#NODE4]]] [site=7:931+13] [arguments=936+7] [covers=statements] [arg0=expr];
-// IR-NEXT:     macro_expansion #[[#NODE6]] CAST [definition=#[[#NODE22]]] [site=7:959+13] [arguments=964+4, 970+1] [covers=expr] [arg0=type] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE7]] CAST [definition=#[[#NODE22]]] [site=7:987+15] [arguments=992+6, 1000+1] [covers=expr] [arg0=type] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE8]] LOCAL [definition=#[[#NODE5]]] [site=7:1011+16] [arguments=1017+3, 1022+1, 1025+1] [covers=statements] [arg0=type] [arg1=expr] [arg1=expr] [arg2=expr] [arg2=expr];
-// IR-NEXT:     macro_expansion #[[#NODE9]] LOCAL [definition=#[[#NODE5]]] [site=7:1031+26] [arguments=1037+13, 1052+1, 1055+1] [covers=statements] [arg0=type] [arg1=expr] [arg1=expr] [arg2=expr] [arg2=expr];
-// IR-NEXT:     macro_expansion #[[#NODE10]] CONST_LOCAL [definition=#[[#NODE6]]] [site=7:1061+19] [arguments=1073+3, 1078+1] [covers=statements] [arg0=type] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE11]] FIELD [definition=#[[#NODE7]]] [site=7:1095+18] [arguments=1101+4, 1107+5] [covers=expr] [arg0=expr] [arg1=name];
-// IR-NEXT:     macro_expansion #[[#NODE12]] CALL [definition=#[[#NODE8]]] [site=7:1128+15] [arguments=1133+6, 1141+1] [covers=expr] [arg0=callee] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE23]] STATEMENT [definition=#[[#NODE9]]] [site=7:1147+23] [arguments=1157+12] [covers=statements] [arg0=statements];
-// IR-NEXT:     macro_expansion #[[#NODE13]] TWICE [definition=#[[#NODE10]]] [site=7:1185+8] [arguments=1191+1] [covers=expr] [arg0=expr] [arg0=expr];
-// IR-NEXT:     macro_expansion #[[#NODE14]] OUTER [definition=#[[#NODE11]]] [site=7:1208+12] [arguments=1214+5] [covers=expr] [arg0=expr];
-// IR-NEXT:     macro_expansion #[[#NODE15]] ADD_ONE [definition=#[[#NODE21]]] [parent=#[[#NODE14]]] [covers=expr] [arg0=expr];
-// IR-NEXT:     macro_expansion #[[#NODE16]] TRACE [definition=#[[#NODE12]]] [site=7:1235+10] [arguments=1241+3] [covers=expr] [arg0=call_arguments];
-// IR-NEXT:     macro_expansion #[[#NODE17]] SET_DOUBLE [definition=#[[#NODE23]]] [site=7:1249+23] [arguments=1260+8, 1270+1] [covers=statements] [arg0=expr] [arg1=expr];
-// IR-NEXT:     macro_expansion #[[#NODE24:]] SET_DOUBLE [definition=#[[#NODE23]]] [site=7:1276+27] [arguments=1287+8, 1297+5] [covers=statements] [arg0=expr] [arg1=split];
-// IR-NEXT:     macro_expansion #[[#NODE18]] COUNT [definition=#[[#NODE13]]] [site=7:1324+5] [covers=expr];
+// IR-NEXT:     macro_definition #[[#NODE28:]] SET_DOUBLE(p, x) [defined=7:18] = "{ * ( p ) = x * 2 ; }";
+// IR-NEXT:     macro_definition #[[#NODE13]] VCALL() [variadic] [defined=7:20] = "add3 ( __VA_ARGS__ )";
+// IR-NEXT:     macro_definition #[[#NODE14]] VTAIL(a) [variadic] [defined=7:21] = "add3 ( a , __VA_ARGS__ )";
+// IR-NEXT:     macro_definition #[[#NODE15]] VMID() [variadic] [defined=7:22] = "add3 ( __VA_ARGS__ , 0 )";
+// IR-NEXT:     macro_definition #[[#NODE16]] VNONE(a) [variadic] [defined=7:23] = "callee ( a , ## __VA_ARGS__ )";
+// IR-NEXT:     macro_definition #[[#NODE17]] COUNT [defined=7:16] = "3";
+// IR-NEXT:     macro_expansion #[[#NODE24]] DECLARE [definition=#[[#NODE24]]] [site=7:824+15] [arguments=832+6] [covers=decl] [arg0=name];
+// IR-NEXT:     macro_expansion #[[#NODE0]] TIMES2 [definition=#[[#NODE0]]] [site=7:956+9] [arguments=963+1] [covers=expr] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE25]] TIMES2 [definition=#[[#NODE0]]] [site=7:980+13] [arguments=987+5] [covers=expr] [arg0=split];
+// IR-NEXT:     macro_expansion #[[#NODE26]] PLUS [definition=#[[#NODE25]]] [site=7:1012+10] [arguments=1017+1, 1020+1] [covers=split] [arg0=expr] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE1]] ADD_ONE [definition=#[[#NODE26]]] [site=7:1037+14] [arguments=1045+5] [covers=expr] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE2]] SET [definition=#[[#NODE1]]] [site=7:1055+16] [arguments=1059+8, 1069+1] [covers=expr] [arg0=expr] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE3]] SETS [definition=#[[#NODE2]]] [site=7:1075+10] [arguments=1080+1, 1083+1] [covers=statements] [arg0=expr] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE4]] BOTH [definition=#[[#NODE3]]] [site=7:1089+10] [arguments=1094+1, 1097+1] [covers=statements] [arg0=expr] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE27]] SETS [definition=#[[#NODE2]]] [site=7:1114+10] [arguments=1119+1, 1122+1] [covers=split] [arg0=expr] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE5]] WRAP [definition=#[[#NODE4]]] [site=7:1128+13] [arguments=1133+7] [covers=statements] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE6]] CAST [definition=#[[#NODE27]]] [site=7:1156+13] [arguments=1161+4, 1167+1] [covers=expr] [arg0=type] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE7]] CAST [definition=#[[#NODE27]]] [site=7:1184+15] [arguments=1189+6, 1197+1] [covers=expr] [arg0=type] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE8]] LOCAL [definition=#[[#NODE5]]] [site=7:1208+16] [arguments=1214+3, 1219+1, 1222+1] [covers=statements] [arg0=type] [arg1=expr] [arg1=expr] [arg2=expr] [arg2=expr];
+// IR-NEXT:     macro_expansion #[[#NODE9]] LOCAL [definition=#[[#NODE5]]] [site=7:1228+26] [arguments=1234+13, 1249+1, 1252+1] [covers=statements] [arg0=type] [arg1=expr] [arg1=expr] [arg2=expr] [arg2=expr];
+// IR-NEXT:     macro_expansion #[[#NODE10]] CONST_LOCAL [definition=#[[#NODE6]]] [site=7:1258+19] [arguments=1270+3, 1275+1] [covers=statements] [arg0=type] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE11]] FIELD [definition=#[[#NODE7]]] [site=7:1292+18] [arguments=1298+4, 1304+5] [covers=expr] [arg0=expr] [arg1=name];
+// IR-NEXT:     macro_expansion #[[#NODE12]] CALL [definition=#[[#NODE8]]] [site=7:1325+15] [arguments=1330+6, 1338+1] [covers=expr] [arg0=callee] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE28]] STATEMENT [definition=#[[#NODE9]]] [site=7:1344+23] [arguments=1354+12] [covers=statements] [arg0=statements];
+// IR-NEXT:     macro_expansion #[[#NODE13]] TWICE [definition=#[[#NODE10]]] [site=7:1382+8] [arguments=1388+1] [covers=expr] [arg0=expr] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE14]] OUTER [definition=#[[#NODE11]]] [site=7:1405+12] [arguments=1411+5] [covers=expr] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE15]] ADD_ONE [definition=#[[#NODE26]]] [parent=#[[#NODE14]]] [covers=expr] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE16]] TRACE [definition=#[[#NODE12]]] [site=7:1432+10] [arguments=1438+3] [covers=expr] [arg0=call_arguments];
+// IR-NEXT:     macro_expansion #[[#NODE17]] SET_DOUBLE [definition=#[[#NODE28]]] [site=7:1446+23] [arguments=1457+8, 1467+1] [covers=statements] [arg0=expr] [arg1=expr];
+// IR-NEXT:     macro_expansion #[[#NODE29:]] SET_DOUBLE [definition=#[[#NODE28]]] [site=7:1473+27] [arguments=1484+8, 1494+5] [covers=statements] [arg0=expr] [arg1=split];
+// IR-NEXT:     macro_expansion #[[#NODE18]] VCALL [definition=#[[#NODE13]]] [site=7:1515+14] [arguments=1521+1, 1524+1, 1527+1] [covers=expr] [arg0=call_argument_run];
+// IR-NEXT:     macro_expansion #[[#NODE19]] VTAIL [definition=#[[#NODE14]]] [site=7:1544+14] [arguments=1550+1, 1553+1, 1556+1] [covers=expr] [arg0=expr] [arg1=call_argument_run];
+// IR-NEXT:     macro_expansion #[[#NODE20]] VTAIL [definition=#[[#NODE14]]] [site=7:1573+18] [arguments=1579+1, 1582+5, 1589+1] [covers=expr] [arg0=expr] [arg1=call_argument_run];
+// IR-NEXT:     macro_expansion #[[#NODE21]] VMID [definition=#[[#NODE15]]] [site=7:1594+10] [arguments=1599+1, 1602+1] [covers=expr] [arg0=call_argument_run];
+// IR-NEXT:     macro_expansion #[[#NODE22]] VNONE [definition=#[[#NODE16]]] [site=7:1619+8] [arguments=1625+1] [covers=expr] [arg0=expr];
+// IR-NEXT:     macro_expansion #[[#NODE23]] COUNT [definition=#[[#NODE17]]] [site=7:1648+5] [covers=expr];
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

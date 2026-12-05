@@ -32,6 +32,8 @@ struct NodeIndex<'i> {
     statements: HashMap<usize, IndexedStatement>,
     callees: HashSet<NodeId>,
     call_arguments: HashMap<TokenRange, NodeId>,
+    argument_starts: HashMap<usize, (NodeId, usize)>,
+    argument_ends: HashMap<usize, (NodeId, usize)>,
     block: Option<NodeId>,
 }
 
@@ -74,11 +76,19 @@ impl Visitor for NodeIndex<'_> {
         {
             self.visit_expr(condition)?;
         }
-        if let ExprKind::Call { callee, .. } = &expr.value {
+        if let ExprKind::Call { callee, arguments } = &expr.value {
             if let (Some(&(_, open)), Some(&(_, close))) =
                 (self.ranges.get(&callee.id), self.ranges.get(&expr.id))
             {
                 self.call_arguments.entry((open, close)).or_insert(expr.id);
+            }
+            for (position, argument) in arguments.iter().enumerate() {
+                if let Some(&(start, end)) = self.ranges.get(&argument.id) {
+                    self.argument_starts
+                        .entry(start)
+                        .or_insert((expr.id, position));
+                    self.argument_ends.entry(end).or_insert((expr.id, position));
+                }
             }
             let mut current = callee;
             self.callees.insert(current.id);
@@ -107,6 +117,8 @@ pub(super) fn map_macro_nodes(
         statements: HashMap::new(),
         callees: HashSet::new(),
         call_arguments: HashMap::new(),
+        argument_starts: HashMap::new(),
+        argument_ends: HashMap::new(),
         block: None,
     };
     let Ok(()) = index.visit_translation_unit(unit);
@@ -138,7 +150,16 @@ pub(super) fn map_macro_nodes(
         match key.argument {
             None => expansion_runs[key.expansion.0 as usize].push(range),
             Some(argument) => {
-                let cover = classifier.classify(range);
+                let definition = macros.definition(key.expansion);
+                let variadic = definition.variadic
+                    && definition
+                        .parameters
+                        .as_ref()
+                        .is_some_and(|parameters| parameters.len() == argument);
+                let cover = match classifier.call_argument_run(range) {
+                    Some(run) if variadic => run,
+                    _ => classifier.classify(range),
+                };
                 if cover == MacroCover::Type
                     && let Some(ty) = type_names.get(&range)
                 {
@@ -235,6 +256,11 @@ impl Classifier<'_> {
         if let Some(&id) = self.index.call_arguments.get(&range) {
             return MacroCover::CallArguments(id);
         }
+        if let Some(run) = self.call_argument_run(range)
+            && matches!(&run, MacroCover::CallArgumentRun { arguments, .. } if arguments.len() > 1)
+        {
+            return run;
+        }
         if self.types.contains(&range) {
             return MacroCover::Type;
         }
@@ -253,6 +279,15 @@ impl Classifier<'_> {
             return MacroCover::Name(name.to_string());
         }
         MacroCover::Split
+    }
+
+    fn call_argument_run(&self, (start, end): TokenRange) -> Option<MacroCover> {
+        let &(call, first) = self.index.argument_starts.get(&start)?;
+        let &(last_call, last) = self.index.argument_ends.get(&end)?;
+        (call == last_call && first <= last).then_some(MacroCover::CallArgumentRun {
+            call,
+            arguments: first..last + 1,
+        })
     }
 
     fn closed_by_semicolon(&self, (start, end): TokenRange) -> Option<TokenRange> {

@@ -135,15 +135,13 @@ int main(void) {
 // CHECK-NEXT:   macro_fold.c: [] 1 compiled
 // CHECK-NEXT:   units/macro_fold_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_fold: 47 items, 26 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_fold: 51 items, 28 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit macro_fold_helper: 8 items, 5 gated, 0 duplicated functions
-// CHECK-NEXT: macros: 25 function-like, 18 lifted at least once (expansions counted per distinct compile)
+// CHECK-NEXT: macros: 25 function-like, 21 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline no_statement_region: 4
 // CHECK-NEXT:   inline reserved_macro_name: 4
-// CHECK-NEXT:   inline stringify_or_paste: 4
 // CHECK-NEXT:   inline local_used_after_macro: 2
-// CHECK-NEXT:   inline variadic: 2
 // CHECK-NEXT:   macro ASSERT: 8 lifted, inline:
 // CHECK-NEXT:   macro BUMPED: 4 lifted, inline:
 // CHECK-NEXT:   macro COMMA_RETURN: 2 lifted, inline:
@@ -154,18 +152,18 @@ int main(void) {
 // CHECK-NEXT:   macro LOCALS: 2 lifted, inline:
 // CHECK-NEXT:   macro LOG: 18 lifted, inline:
 // CHECK-NEXT:   macro MOVED_CONST: 4 lifted, inline:
-// CHECK-NEXT:   macro NAME: 0 lifted, inline: stringify_or_paste 2
+// CHECK-NEXT:   macro NAME: 2 lifted, inline:
 // CHECK-NEXT:   macro NOTE: 4 lifted, inline:
 // CHECK-NEXT:   macro ONLY_HERE: 2 lifted, inline:
 // CHECK-NEXT:   macro OPEN: 0 lifted, inline: no_statement_region 2
-// CHECK-NEXT:   macro PASTE: 0 lifted, inline: stringify_or_paste 2
+// CHECK-NEXT:   macro PASTE: 2 lifted, inline:
 // CHECK-NEXT:   macro READS_LOCAL: 2 lifted, inline:
 // CHECK-NEXT:   macro RETURNS: 2 lifted, inline:
 // CHECK-NEXT:   macro SHADOWS: 2 lifted, inline: no_statement_region 2
 // CHECK-NEXT:   macro SPLIT: 2 lifted, inline:
 // CHECK-NEXT:   macro STORE: 4 lifted, inline:
 // CHECK-NEXT:   macro TWICE: 2 lifted, inline:
-// CHECK-NEXT:   macro VARIADIC: 0 lifted, inline: variadic 2
+// CHECK-NEXT:   macro VARIADIC: 2 lifted, inline:
 // CHECK-NEXT:   macro WRITES_LOCAL: 2 lifted, inline:
 // CHECK-NEXT:   macro print: 0 lifted, inline: reserved_macro_name 2
 // CHECK-NEXT:   macro type: 0 lifted, inline: reserved_macro_name 2
@@ -267,6 +265,13 @@ int main(void) {
 // CHECK-NEXT: macro_rules! MOVED_CONST {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         println!("{}", ($a) + 1);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! PASTE {
+// CHECK-NEXT:     ($a_value:expr) => {
+// CHECK-NEXT:         println!("{}", $a_value);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -395,6 +400,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! PASTE {
+// CHECK-NEXT:     ($a_value:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $a_value) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: macro_rules! READS_LOCAL {
 // CHECK-NEXT:     ($a:expr, $count:expr) => {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -478,7 +492,7 @@ int main(void) {
 // CHECK-NEXT:     let mut count: i32 = 2;
 // CHECK-NEXT:     let mut state: i32 = 0;
 // CHECK-NEXT:     let t: i32 = 40;
-// CHECK-NEXT:     let a_value: i32 = 9;
+// CHECK-NEXT:     let mut a_value: i32 = 9;
 // CHECK-NEXT:     let mut buffer: [c_char; 4] = [0i8; 4];
 // CHECK-NEXT:     let mut cursor: *mut c_char = buffer.as_mut_ptr() as *mut c_char;
 // CHECK-NEXT:     LOG!(slate_support::stdout(), c"start %d\n".as_ptr() as *mut c_char, count);
@@ -517,34 +531,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     READS_LOCAL!(1i32, count);
 // CHECK-NEXT:     WRITES_LOCAL!(1i32, count);
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(
-// CHECK-NEXT:             c"%s %d\n".as_ptr(),
-// CHECK-NEXT:             c"count".as_ptr() as *mut c_char,
-// CHECK-NEXT:             count,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), a_value) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), count) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         println!("{}", a_value);
-// CHECK-NEXT:         println!("{}", count);
-// CHECK-NEXT:     }
+// CHECK-NEXT:     NAME!(count);
+// CHECK-NEXT:     PASTE!(a_value);
+// CHECK-NEXT:     VARIADIC!(c"%d\n".as_ptr() as *mut c_char, count);
 // CHECK-NEXT:     if count > 0 {
 // CHECK-NEXT:         #[cfg(windows)]
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -757,6 +746,20 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! NAME {
+// CHECK-NEXT:     ($a:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(
+// CHECK-NEXT:                 c"%s %d\n".as_ptr(),
+// CHECK-NEXT:                 c"count".as_ptr() as *mut c_char,
+// CHECK-NEXT:                 $a,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! NOTE {
 // CHECK-NEXT:     ($c:expr, $x__0:expr, $x__1:expr $(, $x:expr)*) => {
 // CHECK-NEXT:         if (unsafe { verbose }) > 0 && $c {
@@ -784,6 +787,16 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *__v = ($v) as c_char;
 // CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! VARIADIC {
+// CHECK-NEXT:     ($__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(($__VA_ARGS____0) as *const c_char, $($__VA_ARGS__,)*)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

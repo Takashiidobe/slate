@@ -260,6 +260,10 @@ tree, so it does not depend on source locations:
   call closes a `Decl`.
 - `CallArguments`: the parenthesized list of one call, as for `x` in
   `#define TRACE(x) printf x` called as `TRACE(("%d", i))`.
+- `CallArgumentRun`: consecutive arguments of one call (`call`, `arguments`
+  range), as for `__VA_ARGS__` in `#define LOG(f, ...) printf(f, __VA_ARGS__)`
+  called as `LOG("%d %d", i, j)`. Any argument needs two or more; the variadic
+  argument also takes a run of one, so every arity of a variadic call is a list.
 - `Statements`: one statement, or sibling statements of one block that tile the
   run, again allowing a `;` after the call. `if (c) SETS(i, j);` is `split`
   because its second statement is not the `if` branch's sibling.

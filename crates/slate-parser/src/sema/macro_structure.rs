@@ -233,6 +233,10 @@ impl MacroStructure {
                 MacroCover::CallArguments(call) => {
                     call_arguments.get(call).map_or(&[][..], Vec::as_slice)
                 }
+                MacroCover::CallArgumentRun { call, arguments } => call_arguments
+                    .get(call)
+                    .and_then(|nodes| nodes.get(arguments.clone()))
+                    .unwrap_or(&[]),
                 _ => &[],
             };
             for node in nodes {

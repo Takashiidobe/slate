@@ -948,6 +948,10 @@ pub enum MacroCover {
     Expr(NodeId),
     Callee(NodeId),
     CallArguments(NodeId),
+    CallArgumentRun {
+        call: NodeId,
+        arguments: std::ops::Range<usize>,
+    },
     Statements(Vec<NodeId>),
     Decl(NodeId),
     Type,
@@ -956,11 +960,16 @@ pub enum MacroCover {
 }
 
 impl MacroCover {
+    pub fn is_call_list(&self) -> bool {
+        matches!(self, Self::CallArguments(_) | Self::CallArgumentRun { .. })
+    }
+
     pub fn label(&self) -> &'static str {
         match self {
             Self::Expr(_) => "expr",
             Self::Callee(_) => "callee",
             Self::CallArguments(_) => "call_arguments",
+            Self::CallArgumentRun { .. } => "call_argument_run",
             Self::Statements(_) => "statements",
             Self::Decl(_) => "decl",
             Self::Type => "type",

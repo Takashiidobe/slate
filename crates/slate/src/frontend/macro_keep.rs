@@ -36,9 +36,7 @@ impl Survey<'_> {
             .expansion(expansion)
             .argument_uses
             .iter()
-            .any(|using| {
-                using.argument == argument && matches!(using.cover, MacroCover::CallArguments(_))
-            });
+            .any(|using| using.argument == argument && using.cover.is_call_list());
         if call_list {
             return;
         }
@@ -282,12 +280,9 @@ impl CallerLocals<'_> {
     }
 
     fn hidden_argument(&mut self, expansion: MacroExpansionId, binding: BindingId) -> usize {
-        let parameters = self
-            .macros
-            .definition(expansion)
-            .parameters
-            .as_ref()
-            .map_or(0, Vec::len);
+        let definition = self.macros.definition(expansion);
+        let parameters =
+            definition.parameters.as_ref().map_or(0, Vec::len) + usize::from(definition.variadic);
         let hidden = self.hidden.entry(expansion).or_default();
         let position = hidden
             .iter()
@@ -483,10 +478,6 @@ pub(super) fn definition_unfit(definition: &MacroDefinition) -> Option<&'static 
     };
     if definition.provenance.system_header.is_some() {
         Some("system_header")
-    } else if definition.variadic {
-        Some("variadic")
-    } else if definition.replacement.contains('#') {
-        Some("stringify_or_paste")
     } else if !is_valid_macro_template_base(&definition.name) {
         Some("reserved_macro_name")
     } else if parameters.iter().any(|name| name == "crate") {

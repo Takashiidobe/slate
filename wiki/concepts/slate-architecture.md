@@ -114,8 +114,7 @@ report.
   the body (lowered labels are hygienic, so the template could not name the
   caller's loop), an argument that reads a local the body declares, `__block`
   locals and capturing block literals in functions with a `goto` (dispatch
-  lowering hoists their storage out of the body), variadic or `#` macros,
-  compound literals and temporary objects (a template's block would end their C
+  lowering hoists their storage out of the body), compound literals and temporary objects (a template's block would end their C
   lifetime early), value expansions of type `void`, and place holes that are not
   plain (bit-fields, volatile, atomic, reduced alignment).
 - **Caller locals**: Rust hygiene hides a caller's locals from a `macro_rules`
@@ -174,7 +173,11 @@ report.
   that site's own body, so this is sound even when an occurrence did not come
   from the argument. A parameter with no occurrence is dropped, leaving the
   concrete spelling in the body: `sizeof(T)`, a struct tag, a bit-field, or a
-  callee naming a function. In a `f args` list, the trailing run of elements
+  callee naming a function. A `#x` or `a##b` result is such concrete text, so
+  each distinct string or pasted name is its own template (`SHOW`, `SHOW__2`).
+  The variadic parameter is named `__VA_ARGS__`, after the definition's own and
+  before hidden ones. In a `f args` list, or a `__VA_ARGS__` passed as call
+  arguments (`call_argument_run`), the trailing run of elements
   passed unconverted as one call's last arguments, each used once, becomes one
   repetition `$(, $args:expr)*` (or `$($args:expr),*` when it is the only
   parameter), always the last parameter, so every argument count shares a

@@ -258,13 +258,11 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn macro_site_parameters(&self, expansion: MacroExpansionId) -> Vec<String> {
-        let mut parameters = self
-            .tables
-            .macros
-            .definition(expansion)
-            .parameters
-            .clone()
-            .unwrap_or_default();
+        let definition = self.tables.macros.definition(expansion);
+        let mut parameters = definition.parameters.clone().unwrap_or_default();
+        if definition.variadic {
+            parameters.push("__VA_ARGS__".to_owned());
+        }
         for binding in self
             .tables
             .macro_hidden_arguments
@@ -438,9 +436,7 @@ impl FunctionLowerer<'_, '_> {
             .expansion(expansion)
             .argument_uses
             .iter()
-            .any(|using| {
-                using.argument == argument && matches!(using.cover, MacroCover::CallArguments(_))
-            })
+            .any(|using| using.argument == argument && using.cover.is_call_list())
     }
 
     fn is_single_use_argument(&self, expansion: MacroExpansionId, argument: usize) -> bool {

@@ -849,8 +849,8 @@ macro_expansion  = "macro_expansion #" digits " " c_identifier
                    [ " [asserts=" string "]" ]
                    [ " [covers=" macro_cover "]" ]
                    { " [arg" digits "=" macro_cover "]" } ";" ;
-macro_cover      = "expr" | "callee" | "call_arguments" | "statements" | "decl"
-                 | "type" | "name" | "split" ;
+macro_cover      = "expr" | "callee" | "call_arguments" | "call_argument_run"
+                 | "statements" | "decl" | "type" | "name" | "split" ;
 range            = digits "+" digits ;
 ```
 <!-- ANCHOR_END: metadata -->
