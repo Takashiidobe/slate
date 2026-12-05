@@ -143,11 +143,7 @@ int main(void) {
 // CHECK-NEXT: fn dump(p: *const (), n: u32) {
 // CHECK-NEXT:     let mut bytes: __SlateAlign16<[u8; 64]> = __SlateAlign16([0u8; 64]);
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             (p as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((bytes.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((n as u64) as usize) as usize,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         core::ptr::copy_nonoverlapping(p as *const u8, bytes.0.as_mut_ptr(), n as usize)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

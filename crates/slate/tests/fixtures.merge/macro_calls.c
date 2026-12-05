@@ -180,7 +180,7 @@ int main(void) {
 // CHECK-NEXT:     ($n:expr) => {
 // CHECK-NEXT:         let made: *mut i32 = make_buffer($n);
 // CHECK-NEXT:         println!("{}", unsafe { *made.offset((($n) - 1) as isize) });
-// CHECK-NEXT:         unsafe { free((made as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:         unsafe { free(made as *mut core::ffi::c_void) };
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -273,7 +273,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(c"%d\n".as_ptr(), *made.offset((($n) - 1) as isize))
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         unsafe { free((made as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:         unsafe { free(made as *mut core::ffi::c_void) };
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -426,7 +426,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{}", unsafe { *direct_buffer.add(1) });
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((direct_buffer as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(direct_buffer as *mut core::ffi::c_void) };
 // CHECK-NEXT:     CALL_SAME!(value);
 // CHECK-NEXT:     CALL_ONLY!(value);
 // CHECK-NEXT:     CALL_EXPORTED!(core::ptr::addr_of_mut!(value));

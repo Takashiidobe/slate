@@ -363,9 +363,8 @@ int main(void) {
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             memcmp(
-// CHECK-NEXT:                 (core::ptr::addr_of_mut!(same) as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                 (core::ptr::addr_of_mut!(static_shape) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(same) as *const core::ffi::c_void,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(static_shape) as *const core::ffi::c_void,
 // CHECK-NEXT:                 (core::mem::size_of::<Shape>() as u64) as usize,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }

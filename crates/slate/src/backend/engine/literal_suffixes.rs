@@ -48,7 +48,7 @@ fn radix(expr: &Expr) -> Option<IntRadix> {
 
 fn eval(expr: &Expr) -> Option<i128> {
     match expr {
-        Expr::Cast { expr, ty } => eval(expr).filter(|&value| fits(value, ty)),
+        Expr::Cast { expr, ty, .. } => eval(expr).filter(|&value| fits(value, ty)),
         Expr::Unary {
             op: UnaryOp::Neg,
             expr,
@@ -70,9 +70,9 @@ fn literal_type(expr: &Expr) -> Option<&Type> {
 
 fn typed_literal(expr: &Expr) -> Option<i128> {
     match expr {
-        Expr::Cast { expr: inner, ty } if is_bare(inner) => {
-            eval(inner).filter(|&value| fits(value, ty))
-        }
+        Expr::Cast {
+            expr: inner, ty, ..
+        } if is_bare(inner) => eval(inner).filter(|&value| fits(value, ty)),
         Expr::Unary {
             op: UnaryOp::Neg,
             expr: inner,
@@ -94,9 +94,13 @@ pub(crate) fn untyped_literal(expr: Expr, ty: &Type) -> Expr {
 }
 
 pub(crate) fn cast_integer(expr: Expr, ty: Type) -> Expr {
-    Expr::Cast {
-        expr: Box::new(untyped_literal(expr, &ty)),
-        ty,
+    match Expr::cast(expr, ty) {
+        Expr::Cast { expr, ty, origin } => Expr::Cast {
+            expr: Box::new(untyped_literal(*expr, &ty)),
+            ty,
+            origin,
+        },
+        expr => expr,
     }
 }
 

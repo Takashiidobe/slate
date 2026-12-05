@@ -47,8 +47,7 @@ int main(void) {
 // CHECK-NEXT:     let mut dyn_src: [u8; 8] = [1, 1, 1, 1, 1, 1, 1, 1];
 // CHECK-NEXT:     let mut dyn_dst: [u8; 8] = [0u8; 8];
 // CHECK-NEXT:     let n: i32 = get_count();
-// CHECK-NEXT:     dyn_dst[0usize..((n as u64) as usize) as usize]
-// CHECK-NEXT:         .copy_from_slice(&dyn_src[0usize..((n as u64) as usize) as usize]);
+// CHECK-NEXT:     dyn_dst[0usize..n as usize].copy_from_slice(&dyn_src[0usize..n as usize]);
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         print!("{} ", full_dst[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

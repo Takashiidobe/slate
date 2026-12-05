@@ -92,7 +92,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
-// CHECK-NEXT:     buffer.0[0usize..64usize].fill((0i32 as i32) as i8);
+// CHECK-NEXT:     buffer.0[0usize..64usize].fill(0i8);
 // CHECK-NEXT:     store(unsafe { buffer.0.as_mut_ptr().add(1) as *mut i32 }, 42i32);
 // CHECK-NEXT:     let __slate_printf_arg0 = load(unsafe { buffer.0.as_mut_ptr().add(1) as *mut i32 });
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);

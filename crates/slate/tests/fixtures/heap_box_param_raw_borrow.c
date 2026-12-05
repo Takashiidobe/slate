@@ -53,7 +53,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn destroy(ctx: *mut __SlateRecord_heap_box_param_raw_borrow_c_4) {
 // CHECK-NEXT:     consume(ctx, unsafe { (*ctx).loaded });
-// CHECK-NEXT:     unsafe { free((ctx as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(ctx as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

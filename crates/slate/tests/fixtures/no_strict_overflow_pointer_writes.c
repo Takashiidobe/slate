@@ -69,8 +69,7 @@ int main(void) {
 // CHECK-NEXT:     if (unsafe { *rsize }) == 6
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             memcmp(
-// CHECK-NEXT:                 (rdesc.wrapping_offset(1 as isize) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void,
+// CHECK-NEXT:                 rdesc.wrapping_offset(1 as isize) as *const core::ffi::c_void,
 // CHECK-NEXT:                 (b"\x02\x07\0".as_ptr() as *const ()) as *const core::ffi::c_void,
 // CHECK-NEXT:                 2u64 as usize,
 // CHECK-NEXT:             ) as i32

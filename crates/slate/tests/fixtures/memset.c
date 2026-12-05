@@ -39,14 +39,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut zero_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
-// CHECK-NEXT:     zero_buf[0usize..8usize].fill((0i32 as i32) as u8);
+// CHECK-NEXT:     zero_buf[0usize..8usize].fill(0u8);
 // CHECK-NEXT:     let mut value_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
-// CHECK-NEXT:     value_buf[0usize..8usize].fill((0x41i32 as i32) as u8);
+// CHECK-NEXT:     value_buf[0usize..8usize].fill(0x41u8);
 // CHECK-NEXT:     let mut partial_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
-// CHECK-NEXT:     partial_buf[0usize..4usize].fill((9i32 as i32) as u8);
+// CHECK-NEXT:     partial_buf[0usize..4usize].fill(9u8);
 // CHECK-NEXT:     let mut dynamic_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let n: i32 = get_count();
-// CHECK-NEXT:     dynamic_buf[0usize..((n as u64) as usize) as usize].fill((9i32 as i32) as u8);
+// CHECK-NEXT:     dynamic_buf[0usize..n as usize].fill(9u8);
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         print!("{} ", zero_buf[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

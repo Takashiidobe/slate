@@ -45,10 +45,7 @@ int main(void) {
 // CHECK-NEXT:                 .offset(index as isize) = index + 3;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     result = sum_vla(
-// CHECK-NEXT:         length,
-// CHECK-NEXT:         ((values.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0]) as *mut [i32; 0],
-// CHECK-NEXT:     );
+// CHECK-NEXT:     result = sum_vla(length, (values.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0]);
 // CHECK-NEXT:     println!("{}", result + 1);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

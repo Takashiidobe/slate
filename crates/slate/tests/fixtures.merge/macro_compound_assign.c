@@ -132,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:     let mut a: c_ulong = 1;
 // CHECK-NEXT:     let mut b: c_ulong = 0;
 // CHECK-NEXT:     for i in 0..len {
-// CHECK-NEXT:         a = a.wrapping_add((buf[i as usize] as i32) as c_ulong);
+// CHECK-NEXT:         a = a.wrapping_add(buf[i as usize] as c_ulong);
 // CHECK-NEXT:         b = b.wrapping_add(a);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     MOD!(a);

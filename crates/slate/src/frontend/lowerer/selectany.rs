@@ -193,10 +193,7 @@ impl FunctionLowerer<'_, '_> {
                     .ok_or_else(|| unsupported_type(&value.ty))?;
                 let lowered = self.lower_value(value)?;
                 let scalar = match tables.resolve_type(&value.ty) {
-                    ir::Type::Bool => Expr::Cast {
-                        expr: Box::new(lowered),
-                        ty: rust::Type::Prim(Prim::U8),
-                    },
+                    ir::Type::Bool => Expr::cast(lowered, rust::Type::Prim(Prim::U8)),
                     ir::Type::Numeric(ir::NumericType::Integer {
                         bit_precise: false, ..
                     }) => lowered,

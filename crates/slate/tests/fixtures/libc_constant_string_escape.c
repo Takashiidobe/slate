@@ -45,11 +45,7 @@ int main(void) {
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         (alias == "alpha") as i32,
 // CHECK-NEXT:         (alias.len() as u64) as i32,
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::__slate_atoi(
-// CHECK-NEXT:                 (c"  -42x".as_ptr() as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { slate_support::__slate_atoi(c"  -42x".as_ptr()) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

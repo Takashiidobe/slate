@@ -297,23 +297,23 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check_cpuid() {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut basic: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut extended: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.0.as_mut_ptr() as *mut i32, 0i32 as i32) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.0.as_mut_ptr() as *mut i32, 0i32 as i32, 0i32 as i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.0.as_mut_ptr(), 0i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.0.as_mut_ptr(), 0i32, 0i32) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if basic.0[0] <= 0
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut basic: [i32; 4] = [0i32; 4];
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut extended: [i32; 4] = [0i32; 4];
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.as_mut_ptr() as *mut i32, 0i32 as i32) };
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.as_mut_ptr() as *mut i32, 0i32 as i32, 0i32 as i32) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.as_mut_ptr(), 0i32) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.as_mut_ptr(), 0i32, 0i32) };
 // I686-PC-WINDOWS-MSVC-NEXT:     if basic[0] <= 0
 // X86_64-PC-WINDOWS-MSVC-NEXT:         || (unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:         || (unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:             memcmp(
 // I686-PC-WINDOWS-MSVC-NEXT:             memcmp(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 (basic.0.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 (extended.0.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 basic.0.as_mut_ptr() as *const core::ffi::c_void,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 extended.0.as_mut_ptr() as *const core::ffi::c_void,
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 (core::mem::size_of::<[i32; 4]>() as u64) as usize,
-// I686-PC-WINDOWS-MSVC-NEXT:                 (basic.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
-// I686-PC-WINDOWS-MSVC-NEXT:                 (extended.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
+// I686-PC-WINDOWS-MSVC-NEXT:                 basic.as_mut_ptr() as *const core::ffi::c_void,
+// I686-PC-WINDOWS-MSVC-NEXT:                 extended.as_mut_ptr() as *const core::ffi::c_void,
 // I686-PC-WINDOWS-MSVC-NEXT:                 (core::mem::size_of::<[i32; 4]>() as u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ) as i32
 // I686-PC-WINDOWS-MSVC-NEXT:             ) as i32
@@ -330,10 +330,10 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn has_feature(leaf: i32, reg: i32, bit: i32) -> i32 {
 // I686-PC-WINDOWS-MSVC-NEXT: fn has_feature(leaf: i32, reg: i32, bit: i32) -> i32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut regs: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.0.as_mut_ptr() as *mut i32, leaf as i32, 0i32 as i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.0.as_mut_ptr(), leaf, 0i32) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     regs.0[reg as usize] >> bit & 1
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut regs: [i32; 4] = [0i32; 4];
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.as_mut_ptr() as *mut i32, leaf as i32, 0i32 as i32) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(regs.as_mut_ptr(), leaf, 0i32) };
 // I686-PC-WINDOWS-MSVC-NEXT:     regs[reg as usize] >> bit & 1
 // X86_64-PC-WINDOWS-MSVC-NEXT: }
 // I686-PC-WINDOWS-MSVC-NEXT: }
@@ -345,8 +345,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let a: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(4i32 as i32, 3i32 as i32, 2i32 as i32, 1i32 as i32),
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(4i32 as i32, 3i32 as i32, 2i32 as i32, 1i32 as i32),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(4i32, 3i32, 2i32, 1i32),
+// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(4i32, 3i32, 2i32, 1i32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -354,11 +354,9 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let b: __m128i = unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     let b: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(10i32 as i32),
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(10i32 as i32),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(10i32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
-// I686-PC-WINDOWS-MSVC-NEXT:         )
+// I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(_mm_set1_epi32(10i32))
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let sum: __m128i = unsafe {
@@ -421,8 +419,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:             _mm_shuffle_epi32(
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(a),
 // I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(a),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x39i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x39i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x39i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 0x39i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -443,8 +441,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:             _mm_srli_si128(
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(a),
 // I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(a),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 4i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 4i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 4i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 4i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -655,8 +653,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:         _mm_extract_epi32(
 // X86_64-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(swapped),
 // I686-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128i, core::arch::x86::__m128i>(swapped),
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0i32,
+// I686-PC-WINDOWS-MSVC-NEXT:             0i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         ) as i32
 // I686-PC-WINDOWS-MSVC-NEXT:         ) as i32
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }) != 0x0c0d0e0f {
@@ -679,18 +677,18 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:                             bytes,
 // X86_64-PC-WINDOWS-MSVC-NEXT:                         ),
 // I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86::__m128i>(bytes),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         99i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                         99i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         2i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                         2i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                         99i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                         99i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                         2i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                         2i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:                     ),
 // I686-PC-WINDOWS-MSVC-NEXT:                     ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 ),
 // I686-PC-WINDOWS-MSVC-NEXT:                 ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:             2i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:             2i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             2i32,
+// I686-PC-WINDOWS-MSVC-NEXT:             2i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         ) as i32
 // I686-PC-WINDOWS-MSVC-NEXT:         ) as i32
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }) != 99 {
@@ -715,18 +713,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let state: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x01234567i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x01234567i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 -1985229329i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 -1985229329i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x0f1e2d3ci32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x0f1e2d3ci32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x4b5a6978i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x4b5a6978i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             ),
-// I686-PC-WINDOWS-MSVC-NEXT:             ),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(0x01234567i32, -1985229329i32, 0x0f1e2d3ci32, 0x4b5a6978i32),
+// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(0x01234567i32, -1985229329i32, 0x0f1e2d3ci32, 0x4b5a6978i32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -735,8 +723,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let key: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(0x5a5a5a5ai32 as i32),
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(0x5a5a5a5ai32 as i32),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(0x5a5a5a5ai32),
+// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set1_epi32(0x5a5a5a5ai32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -805,8 +793,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let x: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(0i32 as i32, 0i32 as i32, 0i32 as i32, 3i32 as i32),
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(0i32 as i32, 0i32 as i32, 0i32 as i32, 3i32 as i32),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(0i32, 0i32, 0i32, 3i32),
+// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(0i32, 0i32, 0i32, 3i32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -821,8 +809,8 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(x),
 // I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(x),
 // I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(x),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x00i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 0x00i32 as i32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 0x00i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 0x00i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -859,8 +847,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let a: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(1i32 as i32, 2i32 as i32, 3i32 as i32, 4i32 as i32),
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(1i32 as i32, 2i32 as i32, 3i32 as i32, 4i32 as i32),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(1i32, 2i32, 3i32, 4i32),
+// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(1i32, 2i32, 3i32, 4i32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -869,8 +857,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let b: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(5i32 as i32, 6i32 as i32, 7i32 as i32, 8i32 as i32),
-// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(5i32 as i32, 6i32 as i32, 7i32 as i32, 8i32 as i32),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(5i32, 6i32, 7i32, 8i32),
+// I686-PC-WINDOWS-MSVC-NEXT:             _mm_set_epi32(5i32, 6i32, 7i32, 8i32),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -925,18 +913,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut low: u32 = 0;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut carry: u8 = unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     let mut carry: u8 = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _addcarry_u32(
-// I686-PC-WINDOWS-MSVC-NEXT:         _addcarry_u32(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0u8 as u8,
-// I686-PC-WINDOWS-MSVC-NEXT:             0u8 as u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0xffffffffu32 as u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0xffffffffu32 as u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             2u32 as u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             2u32 as u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(low) as *mut u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(low) as *mut u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u8
-// I686-PC-WINDOWS-MSVC-NEXT:         ) as u8
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _addcarry_u32(0u8, 0xffffffffu32, 2u32, core::ptr::addr_of_mut!(low)) as u8
+// I686-PC-WINDOWS-MSVC-NEXT:         _addcarry_u32(0u8, 0xffffffffu32, 2u32, core::ptr::addr_of_mut!(low)) as u8
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (carry as i32) != 1 || low != 1 {
@@ -947,18 +925,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     carry = unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     carry = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _subborrow_u32(
-// I686-PC-WINDOWS-MSVC-NEXT:         _subborrow_u32(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             1u8 as u8,
-// I686-PC-WINDOWS-MSVC-NEXT:             1u8 as u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0u32 as u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0u32 as u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0u32 as u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0u32 as u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(low) as *mut u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(low) as *mut u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u8
-// I686-PC-WINDOWS-MSVC-NEXT:         ) as u8
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _subborrow_u32(1u8, 0u32, 0u32, core::ptr::addr_of_mut!(low)) as u8
+// I686-PC-WINDOWS-MSVC-NEXT:         _subborrow_u32(1u8, 0u32, 0u32, core::ptr::addr_of_mut!(low)) as u8
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // I686-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (carry as i32) != 1 || low != 0xffffffff {
@@ -969,34 +937,21 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut high: u64 = 0;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let product: u64 = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0xffffffffffffffffu64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             3u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(high) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u64
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(0xffffffffffffffffu64, 3u64, core::ptr::addr_of_mut!(high)) as u64
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if product != 0xfffffffffffffffd || high != 2 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut sum: u64 = 0;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     carry = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _addcarry_u64(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             1u8 as u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0xffffffffffffffffu64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             1u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(sum) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u8
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _addcarry_u64(1u8, 0xffffffffffffffffu64, 1u64, core::ptr::addr_of_mut!(sum))
+// X86_64-PC-WINDOWS-MSVC-NEXT:             as u8
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (carry as i32) != 1 || sum != 1 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     carry = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _subborrow_u64(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0u8 as u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             1u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             2u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(sum) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u8
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _subborrow_u64(0u8, 1u64, 2u64, core::ptr::addr_of_mut!(sum)) as u8
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (carry as i32) != 1 || sum != 0xffffffffffffffff {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();

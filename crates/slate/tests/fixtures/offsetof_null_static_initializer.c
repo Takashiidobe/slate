@@ -137,7 +137,7 @@ int main(void) {
 // CHECK-NEXT:         / (core::mem::size_of::<FlagDef>() as u64)) {
 // CHECK-NEXT:         let field: *mut u8 = unsafe {
 // CHECK-NEXT:             (core::ptr::addr_of_mut!(state) as *mut u8)
-// CHECK-NEXT:                 .offset((options.0[i as usize].offset as i32) as isize)
+// CHECK-NEXT:                 .offset(options.0[i as usize].offset as isize)
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *field = i.wrapping_add(1) as u8;

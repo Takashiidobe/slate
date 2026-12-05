@@ -245,7 +245,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         total += unsafe { *(grid as *mut i32).offset(i as isize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let p: *mut [i32; 0] = grid as *mut [i32; 0];
+// CHECK-NEXT:     let p: *mut [i32; 0] = grid;
 // CHECK-NEXT:     total * 100
 // CHECK-NEXT:         + (core::mem::size_of::<*mut [i32; 0]>() as i32)
 // CHECK-NEXT:             / (core::mem::size_of::<*mut [i32; 0]>() as i32)

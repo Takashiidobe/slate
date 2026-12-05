@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         pthread_join(
-// CHECK-NEXT:             thread as u64,
+// CHECK-NEXT:             thread,
 // CHECK-NEXT:             core::ptr::null_mut::<*mut ()>() as *mut *mut core::ffi::c_void,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };

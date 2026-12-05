@@ -96,7 +96,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn mode_config_free(config: *mut mode_config) {
-// CHECK-NEXT:     unsafe { free((config as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(config as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

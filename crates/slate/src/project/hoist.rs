@@ -128,7 +128,7 @@ fn walk_expr(
             walk_expr(else_expr, expected, ret, f);
         }
         Expr::Block(block) | Expr::Unsafe(block) => walk_block(block, ret, f),
-        Expr::Cast { expr, ty } => {
+        Expr::Cast { expr, ty, .. } => {
             let operand = is_literal(expr).then_some(&*ty);
             walk_expr(expr, operand, ret, f);
             walk_type(ty, f);

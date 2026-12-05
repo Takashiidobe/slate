@@ -185,7 +185,7 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: [u8; 8] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let assumed: *mut () = (storage.0.as_mut_ptr() as *const ()) as *mut ();
+// CHECK-NEXT:     let assumed: *mut () = storage.0.as_mut_ptr() as *mut ();
 // CHECK-NEXT:     let likely: i32 = 29;
 // CHECK-NEXT:     let probable: i32 = 31;
 // CHECK-NEXT:     unsafe { core::hint::assert_unchecked((storage.0[0] as i32) == 0) };

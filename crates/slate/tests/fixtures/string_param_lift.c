@@ -22,11 +22,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn parse_num(s: *mut i8) -> i32 {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::__slate_atoi(
-// CHECK-NEXT:             ((s as *const i8) as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { slate_support::__slate_atoi(s as *const i8) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn forward_num(s: *mut i8) -> i32 {
@@ -34,7 +30,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn text_len(s: *mut i8) -> i32 {
-// CHECK-NEXT:     unsafe { (strlen((s as *const i8) as *const core::ffi::c_char) as u64) as i32 }
+// CHECK-NEXT:     unsafe { (strlen(s as *const core::ffi::c_char) as u64) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

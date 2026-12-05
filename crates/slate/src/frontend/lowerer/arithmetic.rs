@@ -74,10 +74,7 @@ impl FunctionLowerer<'_, '_> {
                 }),
                 rhs: Box::new(Expr::Binary {
                     op: BinOp::Ne,
-                    lhs: Box::new(Expr::Cast {
-                        expr: Box::new(truncated),
-                        ty: wide.clone(),
-                    }),
+                    lhs: Box::new(Expr::cast(truncated, wide.clone())),
                     rhs: Box::new(var(&exact)),
                 }),
             })),

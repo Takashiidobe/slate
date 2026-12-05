@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn release(cell: *mut i32) {
-// CHECK-NEXT:     unsafe { free((cell as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(cell as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -66,7 +66,7 @@ int main(void) {
 // CHECK-NEXT:     } {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { exit(((sum(values.as_slice()) != 8) as i32) as i32) };
+// CHECK-NEXT:     unsafe { exit((sum(values.as_slice()) != 8) as i32) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}

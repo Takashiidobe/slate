@@ -81,7 +81,7 @@ int main(void) {
 // CHECK-NEXT:         strtol(
 // CHECK-NEXT:             text as *const core::ffi::c_char,
 // CHECK-NEXT:             core::ptr::null_mut::<*mut c_char>() as *mut *mut core::ffi::c_char,
-// CHECK-NEXT:             10i32 as i32,
+// CHECK-NEXT:             10i32,
 // CHECK-NEXT:         ) as c_long
 // CHECK-NEXT:     }
 // CHECK-NEXT: }

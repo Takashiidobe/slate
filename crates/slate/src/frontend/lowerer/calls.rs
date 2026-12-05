@@ -352,27 +352,24 @@ impl FunctionLowerer<'_, '_> {
                 && support_result_needs_cast(self.tables.resolve_type(ret))
                 && !matches!(callee, ir::Callee::Direct(id) if self.tables.support_functions[id].shape.ends_with(" -> !"))
             {
-                Expr::Cast {
-                    expr: Box::new(call),
-                    ty: {
-                        let c = if let ir::Callee::Direct(id) = callee {
-                            self.tables.c_types.bindings.get(id).and_then(|c| {
-                                match self.tables.c_types.types.canonical_kind(*c) {
-                                    slate_parser::sema::ctype::CTypeKind::Function {
-                                        ret,
-                                        variadic: _,
-                                        convention: _,
-                                        ..
-                                    } => Some(*ret),
-                                    _ => None,
-                                }
-                            })
-                        } else {
-                            None
-                        };
-                        self.lower_c_type(ret, c)?
-                    },
-                }
+                Expr::cast(call, {
+                    let c = if let ir::Callee::Direct(id) = callee {
+                        self.tables.c_types.bindings.get(id).and_then(|c| {
+                            match self.tables.c_types.types.canonical_kind(*c) {
+                                slate_parser::sema::ctype::CTypeKind::Function {
+                                    ret,
+                                    variadic: _,
+                                    convention: _,
+                                    ..
+                                } => Some(*ret),
+                                _ => None,
+                            }
+                        })
+                    } else {
+                        None
+                    };
+                    self.lower_c_type(ret, c)?
+                })
             } else {
                 call
             }
@@ -408,14 +405,12 @@ impl FunctionLowerer<'_, '_> {
             rust::Type::FnPtr { .. } => {
                 convert_function_pointer(ty, byte_pointer_type(), Box::new(lowered))
             }
-            rust::Type::Prim(Prim::I8 | Prim::I16) => Expr::Cast {
-                expr: Box::new(lowered),
-                ty: rust::Type::Prim(Prim::I32),
-            },
-            rust::Type::Prim(Prim::U8 | Prim::U16) => Expr::Cast {
-                expr: Box::new(lowered),
-                ty: rust::Type::Prim(Prim::U32),
-            },
+            rust::Type::Prim(Prim::I8 | Prim::I16) => {
+                Expr::cast(lowered, rust::Type::Prim(Prim::I32))
+            }
+            rust::Type::Prim(Prim::U8 | Prim::U16) => {
+                Expr::cast(lowered, rust::Type::Prim(Prim::U32))
+            }
             _ => lowered,
         })
     }

@@ -1254,7 +1254,193 @@ impl Path {
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub enum CastOrigin {
+    #[default]
+    Written,
+    Implicit {
+        operand: Type,
+        conversion: ImplicitConversion,
+    },
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum ImplicitConversion {
+    DataPointer,
+    Integer {
+        from: IntegerWidth,
+        to: IntegerWidth,
+        pointer_bits: u32,
+    },
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct IntegerWidth {
+    pub bits: u32,
+    pub signed: bool,
+}
+
+impl IntegerWidth {
+    pub fn of_prim(prim: Prim, pointer_bits: u32) -> Option<IntegerWidth> {
+        let (bits, signed) = match prim.resolved() {
+            Prim::I8 => (8, true),
+            Prim::I16 => (16, true),
+            Prim::I32 => (32, true),
+            Prim::I64 => (64, true),
+            Prim::I128 => (128, true),
+            Prim::Isize => (pointer_bits, true),
+            Prim::U8 => (8, false),
+            Prim::U16 => (16, false),
+            Prim::U32 => (32, false),
+            Prim::U64 => (64, false),
+            Prim::U128 => (128, false),
+            Prim::Usize => (pointer_bits, false),
+            Prim::Bool | Prim::F16 | Prim::F32 | Prim::F64 | Prim::F128 => return None,
+            Prim::Named(_) => unreachable!("resolved prims are never named"),
+        };
+        Some(IntegerWidth { bits, signed })
+    }
+
+    fn holds(self, from: IntegerWidth) -> bool {
+        match (from.signed, self.signed) {
+            (false, true) => self.bits > from.bits,
+            (true, false) => false,
+            _ => self.bits >= from.bits,
+        }
+    }
+}
+
+impl PartialEq for CastOrigin {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for CastOrigin {}
+
+impl PartialOrd for CastOrigin {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for CastOrigin {
+    fn cmp(&self, _: &Self) -> std::cmp::Ordering {
+        std::cmp::Ordering::Equal
+    }
+}
+
+impl std::hash::Hash for CastOrigin {
+    fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
+}
+
+impl ImplicitConversion {
+    fn composes_with(self, target: &Type) -> bool {
+        match self {
+            ImplicitConversion::DataPointer => matches!(
+                target,
+                Type::Ptr { inner, .. } if !matches!(
+                    **inner,
+                    Type::Slice(_) | Type::Str | Type::VaList | Type::Variadic
+                )
+            ),
+            ImplicitConversion::Integer {
+                from,
+                to,
+                pointer_bits,
+            } => {
+                let Type::Prim(prim) = target else {
+                    return false;
+                };
+                IntegerWidth::of_prim(*prim, pointer_bits)
+                    .is_some_and(|target| to.holds(from) || target.bits <= to.bits)
+            }
+        }
+    }
+
+    fn then(self, later: ImplicitConversion) -> ImplicitConversion {
+        match (self, later) {
+            (
+                ImplicitConversion::Integer {
+                    from, pointer_bits, ..
+                },
+                ImplicitConversion::Integer { to, .. },
+            ) => ImplicitConversion::Integer {
+                from,
+                to,
+                pointer_bits,
+            },
+            (_, later) => later,
+        }
+    }
+}
+
+struct Retargeted {
+    operand: Expr,
+    operand_ty: Type,
+    conversion: ImplicitConversion,
+}
+
+fn retarget(expr: Expr, ty: &Type) -> Result<Retargeted, Expr> {
+    match expr {
+        Expr::Cast {
+            expr: inner,
+            origin:
+                CastOrigin::Implicit {
+                    operand,
+                    conversion,
+                },
+            ..
+        } if conversion.composes_with(ty) => Ok(Retargeted {
+            operand: *inner,
+            operand_ty: operand,
+            conversion,
+        }),
+        expr => Err(expr),
+    }
+}
+
 impl Expr {
+    pub fn cast(expr: Expr, ty: Type) -> Expr {
+        let expr = match retarget(expr, &ty) {
+            Ok(retargeted) if retargeted.operand_ty == ty => return retargeted.operand,
+            Ok(retargeted) => retargeted.operand,
+            Err(expr) => expr,
+        };
+        Expr::Cast {
+            expr: Box::new(expr),
+            ty,
+            origin: CastOrigin::Written,
+        }
+    }
+
+    pub fn implicit_cast(
+        expr: Expr,
+        ty: Type,
+        operand: Type,
+        conversion: ImplicitConversion,
+    ) -> Expr {
+        let (expr, operand, conversion) = match retarget(expr, &ty) {
+            Ok(earlier) => (
+                earlier.operand,
+                earlier.operand_ty,
+                earlier.conversion.then(conversion),
+            ),
+            Err(expr) => (expr, operand, conversion),
+        };
+        if operand == ty {
+            return expr;
+        }
+        Expr::Cast {
+            expr: Box::new(expr),
+            ty,
+            origin: CastOrigin::Implicit {
+                operand,
+                conversion,
+            },
+        }
+    }
+
     pub fn var(name: Ident) -> Expr {
         Expr::Var {
             name,
@@ -1457,6 +1643,7 @@ pub enum Expr {
     Cast {
         expr: Box<Expr>,
         ty: Type,
+        origin: CastOrigin,
     },
     Ref {
         mutable: bool,

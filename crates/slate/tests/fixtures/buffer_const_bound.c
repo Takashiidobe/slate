@@ -71,7 +71,7 @@ int main(void) {
 // CHECK-NEXT:         *m.add(2) = 7;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let r2: i32 = sum3(m);
-// CHECK-NEXT:     unsafe { free((m as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(m as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let big: __SlateAlign16<[i32; 6]> = __SlateAlign16(
 // CHECK-NEXT:         [1i32, 2i32, 3i32, 4i32, 5i32, 6i32],
 // CHECK-NEXT:     );

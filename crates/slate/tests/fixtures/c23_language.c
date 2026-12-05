@@ -280,7 +280,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c23_never_return() {
-// CHECK-NEXT:     std::process::exit(99i32 as i32);
+// CHECK-NEXT:     std::process::exit(99i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[thread_local]
@@ -362,14 +362,14 @@ int main(void) {
 // CHECK-NEXT:             + aligned_value.0) as u64)
 // CHECK-NEXT:         .wrapping_add(core::mem::align_of::<i32>() as u64)
 // CHECK-NEXT:         .wrapping_add(α as u64)
-// CHECK-NEXT:         .wrapping_add((utf8_character as i32) as u64)
-// CHECK-NEXT:         .wrapping_add(((utf8_text[0] as u8) as i32) as u64)
-// CHECK-NEXT:         .wrapping_add(((utf8_text[1] as u8) as i32) as u64)
+// CHECK-NEXT:         .wrapping_add(utf8_character as u64)
+// CHECK-NEXT:         .wrapping_add((utf8_text[0] as u8) as u64)
+// CHECK-NEXT:         .wrapping_add((utf8_text[1] as u8) as u64)
 // CHECK-NEXT:         .wrapping_add(empty_struct.first as u64)
 // CHECK-NEXT:         .wrapping_add(empty_array[0] as u64)
 // CHECK-NEXT:         .wrapping_add(qualified_array[0] as u64)
 // CHECK-NEXT:         .wrapping_add(qualified_array[2] as u64)
-// CHECK-NEXT:         .wrapping_add((fixed_value as i32) as u64)
+// CHECK-NEXT:         .wrapping_add(fixed_value as u64)
 // CHECK-NEXT:         .wrapping_add(((wide_value == 8589934591) as i32) as u64)
 // CHECK-NEXT:         .wrapping_add(static_compound_value as u64)
 // CHECK-NEXT:         .wrapping_add(C23_OPTIONAL__2!(7i32) as u64)

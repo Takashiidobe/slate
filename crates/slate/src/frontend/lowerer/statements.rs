@@ -151,10 +151,7 @@ impl FunctionLowerer<'_, '_> {
             None => Stmt::Assign {
                 target: self.lower_place(place)?,
                 value: if self.support_scalar_field(place) {
-                    Expr::Cast {
-                        expr: Box::new(value),
-                        ty: rust::Type::Custom("_".into()),
-                    }
+                    Expr::cast(value, rust::Type::Custom("_".into()))
                 } else {
                     value
                 },
@@ -798,10 +795,7 @@ impl FunctionLowerer<'_, '_> {
                     len: *length as usize,
                 },
                 ty @ (rust::Type::Prim(_) | rust::Type::Ptr { .. }) => Expr::ArrayRepeat {
-                    elem: Box::new(Expr::Cast {
-                        expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                        ty,
-                    }),
+                    elem: Box::new(Expr::cast(Expr::Value(rust::RustValue::I64(0)), ty)),
                     len: *length as usize,
                 },
                 _ => zeroed(),
@@ -813,10 +807,7 @@ impl FunctionLowerer<'_, '_> {
             )]
             ty => match self.lower_type(ty)? {
                 rust::Type::Prim(Prim::Bool) => Expr::Value(rust::RustValue::Bool(false)),
-                ty @ rust::Type::Prim(_) => Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                    ty,
-                },
+                ty @ rust::Type::Prim(_) => Expr::cast(Expr::Value(rust::RustValue::I64(0)), ty),
                 _ => zeroed(),
             },
         })
@@ -984,10 +975,7 @@ impl FunctionLowerer<'_, '_> {
             .ok_or(Invariant::UnknownCallee(cleanup))?;
         let call = Expr::Call {
             func: Box::new(Expr::var(handler.rust.as_str().into())),
-            args: vec![Expr::Cast {
-                expr: Box::new(pointer),
-                ty: rust::Type::Custom("*mut _".into()),
-            }],
+            args: vec![Expr::cast(pointer, rust::Type::Custom("*mut _".into()))],
             binding: CallBinding::Direct {
                 identity: handler.identity,
                 canonical_type: None,
@@ -1013,13 +1001,13 @@ impl FunctionLowerer<'_, '_> {
                 name: pointer,
                 mutable: false,
                 ty: None,
-                init: Some(Expr::Cast {
-                    expr: Box::new(Expr::AddrOf {
+                init: Some(Expr::cast(
+                    Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(Expr::var(target.as_str().into())),
-                    }),
-                    ty: rust::Type::Custom("*mut _".into()),
-                }),
+                    },
+                    rust::Type::Custom("*mut _".into()),
+                )),
             },
             Stmt::Let {
                 origin: rust::LocalOrigin::Synthetic,

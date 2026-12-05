@@ -358,9 +358,9 @@ int main(void) {
 // CHECK-NEXT:             *(core::ptr::addr_of_mut!((*wide).values) as *mut LongDouble).add(2)
 // CHECK-NEXT:         }) != LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 0, 64])
 // CHECK-NEXT:         || (unsafe { (*wide).tag as i32 }) != 4) as i32;
-// CHECK-NEXT:     unsafe { free((wide as *mut ()) as *mut core::ffi::c_void) };
-// CHECK-NEXT:     unsafe { free((bytes as *mut ()) as *mut core::ffi::c_void) };
-// CHECK-NEXT:     unsafe { free((list as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(wide as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(bytes as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(list as *mut core::ffi::c_void) };
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
 // CHECK-EMPTY:

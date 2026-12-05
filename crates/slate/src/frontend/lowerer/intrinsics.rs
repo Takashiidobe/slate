@@ -250,10 +250,7 @@ fn adapt_type(expr: Expr, from: &rust::Type, to: &rust::Type) -> Expr {
             expr: Box::new(expr),
         }
     } else {
-        Expr::Cast {
-            expr: Box::new(expr),
-            ty: to.clone(),
-        }
+        Expr::cast(expr, to.clone())
     }
 }
 

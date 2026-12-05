@@ -23,36 +23,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let s: *const i8 = c"-7xyz".as_ptr();
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::__slate_atoi(
-// CHECK-NEXT:                 (c"42abc".as_ptr() as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::__slate_atoi(
-// CHECK-NEXT:                 (c"  +13 ".as_ptr() as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::__slate_atoi((s as *const core::ffi::c_char) as *const i8)
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::__slate_atoi(
-// CHECK-NEXT:                 (c"nope".as_ptr() as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(c"42abc".as_ptr()) });
+// CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(c"  +13 ".as_ptr()) });
+// CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(s) });
+// CHECK-NEXT:     println!("{}", unsafe { slate_support::__slate_atoi(c"nope".as_ptr()) });
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%ld\n".as_ptr(), "1000000000000".parse::<i64>().unwrap())
 // CHECK-NEXT:     };

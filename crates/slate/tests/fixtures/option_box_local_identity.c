@@ -62,14 +62,14 @@ int main(void) {
 // CHECK-NEXT:             *p = 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         println!("{}", unsafe { *p });
-// CHECK-NEXT:         unsafe { free((p as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:         unsafe { free(p as *mut core::ffi::c_void) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if !q.is_null() {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *q = 2;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         println!("{}", unsafe { *q });
-// CHECK-NEXT:         unsafe { free((q as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:         unsafe { free(q as *mut core::ffi::c_void) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

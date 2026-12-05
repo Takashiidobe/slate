@@ -28,10 +28,9 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(code) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0xd5i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<[u8; 64]>() as u64) as usize) as usize,
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(code) as *mut ()) as *mut u8,
+// CHECK-NEXT:             0xd5u8,
+// CHECK-NEXT:             (core::mem::size_of::<[u8; 64]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {

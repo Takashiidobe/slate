@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn scribble() {
 // CHECK-NEXT:     let mut junk: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8; 256]);
-// CHECK-NEXT:     junk.0[0usize..256usize].fill((0xa5i32 as i32) as u8);
+// CHECK-NEXT:     junk.0[0usize..256usize].fill(0xa5u8);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn inspect() {
@@ -128,18 +128,16 @@ int main(void) {
 // CHECK-NEXT:     let mut pbytes: [u8; 8] = [0u8; 8];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(u) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((bytes.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<small_first>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(u) as *const u8,
+// CHECK-NEXT:             bytes.as_mut_ptr(),
+// CHECK-NEXT:             (core::mem::size_of::<small_first>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(p) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((pbytes.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<padded>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(p) as *const u8,
+// CHECK-NEXT:             pbytes.as_mut_ptr(),
+// CHECK-NEXT:             (core::mem::size_of::<padded>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: u32 = 0;
@@ -172,10 +170,9 @@ int main(void) {
 // CHECK-NEXT:     let mut abytes: [u8; 8] = [0u8; 8];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(ap.0) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((abytes.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<padded>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(ap.0) as *const u8,
+// CHECK-NEXT:             abytes.as_mut_ptr(),
+// CHECK-NEXT:             (core::mem::size_of::<padded>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: u32 = 0;
@@ -207,9 +204,9 @@ int main(void) {
 // CHECK-NEXT:     let mut lbytes: __SlateAlign16<[u8; 32]> = __SlateAlign16([0u8; 32]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((lit as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((lbytes.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<nested>() as u64) as usize) as usize,
+// CHECK-NEXT:             lit as *const u8,
+// CHECK-NEXT:             lbytes.0.as_mut_ptr(),
+// CHECK-NEXT:             (core::mem::size_of::<nested>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: u32 = 0;
@@ -239,10 +236,9 @@ int main(void) {
 // CHECK-NEXT:     let mut nbytes: __SlateAlign16<[u8; 32]> = __SlateAlign16([0u8; 32]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(n) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((nbytes.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<nested>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(n) as *const u8,
+// CHECK-NEXT:             nbytes.0.as_mut_ptr(),
+// CHECK-NEXT:             (core::mem::size_of::<nested>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: u32 = 0;

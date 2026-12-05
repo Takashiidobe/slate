@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (device as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             device as *const core::ffi::c_char,
 // CHECK-NEXT:             c"cpu".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) != 0 {
@@ -87,7 +87,7 @@ int main(void) {
 // CHECK-NEXT: fn length_after() -> u64 {
 // CHECK-NEXT:     let mut name: *mut i8 = c"".as_ptr() as *mut i8;
 // CHECK-NEXT:     fill(&mut name, c"numpy".as_ptr());
-// CHECK-NEXT:     unsafe { strlen((name as *const i8) as *const core::ffi::c_char) as u64 }
+// CHECK-NEXT:     unsafe { strlen(name as *const core::ffi::c_char) as u64 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

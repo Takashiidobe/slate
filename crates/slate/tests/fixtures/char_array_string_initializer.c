@@ -54,9 +54,7 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     padded[i as usize] = b'X';
 // CHECK-NEXT:     (padded[0] as i32) + (padded[i as usize] as i32) + (padded[4] as i32)
 // CHECK-NEXT:         + unsafe {
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             (strlen((padded.as_mut_ptr() as *const i8) as *const core::ffi::c_char)
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             (strlen((padded.as_mut_ptr() as *const u8) as *const core::ffi::c_char)
-// CHECK-NEXT:                 as u64) as i32
+// CHECK-NEXT:             (strlen(padded.as_mut_ptr() as *const core::ffi::c_char) as u64) as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

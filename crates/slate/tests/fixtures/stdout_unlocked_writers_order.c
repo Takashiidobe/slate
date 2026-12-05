@@ -42,7 +42,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { putc_unlocked(b'\n' as i32, slate_support::stdout()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!("c");
-// CHECK-NEXT:     unsafe { putchar_unlocked((b'd' as i32) as i32) as i32 };
+// CHECK-NEXT:     unsafe { putchar_unlocked(b'd' as i32) as i32 };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { fputc_unlocked(b'\n' as i32, slate_support::stdout()) };

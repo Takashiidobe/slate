@@ -145,7 +145,7 @@ int main(void) {
 // CHECK-NEXT:     let mut token: *mut i8 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let end: *mut i8 = unsafe {
 // CHECK-NEXT:         (mempcpy(
-// CHECK-NEXT:             (destination.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:             destination.0.as_mut_ptr() as *mut core::ffi::c_void,
 // CHECK-NEXT:             (b"slate\0".as_ptr() as *const ()) as *const core::ffi::c_void,
 // CHECK-NEXT:             6u64 as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut i8
@@ -160,9 +160,7 @@ int main(void) {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         token_score = token_score * 10
-// CHECK-NEXT:             + unsafe {
-// CHECK-NEXT:                 (strlen((token as *const i8) as *const core::ffi::c_char) as u64) as i32
-// CHECK-NEXT:             };
+// CHECK-NEXT:             + unsafe { (strlen(token as *const core::ffi::c_char) as u64) as i32 };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { memfrob(obscured.as_mut_ptr() as *mut (), 3u64) };
 // CHECK-NEXT:     unsafe { memfrob(obscured.as_mut_ptr() as *mut (), 3u64) };
@@ -171,7 +169,7 @@ int main(void) {
 // CHECK-NEXT:     })
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (destination.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 destination.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"slate".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32)) as i64)
@@ -184,7 +182,7 @@ int main(void) {
 // CHECK-NEXT:                 .offset_from(repeated.as_ptr() as *const i8) as i64
 // CHECK-NEXT:         }
 // CHECK-NEXT:         + unsafe {
-// CHECK-NEXT:             (strchrnul(c"abc".as_ptr() as *const core::ffi::c_char, (b'z' as i32) as i32)
+// CHECK-NEXT:             (strchrnul(c"abc".as_ptr() as *const core::ffi::c_char, b'z' as i32)
 // CHECK-NEXT:                     as *mut i8)
 // CHECK-NEXT:                 .offset_from((c"abc".as_ptr() as *mut i8) as *mut i8) as i64
 // CHECK-NEXT:         }
@@ -199,7 +197,7 @@ int main(void) {
 // CHECK-NEXT:             as i32) as i64)
 // CHECK-NEXT:         + ((((unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (obscured.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 obscured.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"gnu".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32) as i64) + (token_score as i64)
@@ -232,7 +230,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe { argz_extract(argz as *const i8, length, arguments.0.as_mut_ptr()) };
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (arguments.0[1] as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             arguments.0[1] as *const core::ffi::c_char,
 // CHECK-NEXT:             c"two".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -257,11 +255,11 @@ int main(void) {
 // CHECK-NEXT:     unsafe { argz_stringify(argz, length, b',' as i32) };
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (argz as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             argz as *const core::ffi::c_char,
 // CHECK-NEXT:             c"one,two,THREE,four".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
-// CHECK-NEXT:     unsafe { free((argz as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(argz as *mut core::ffi::c_void) };
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -287,7 +285,7 @@ int main(void) {
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (envz_get(envz as *const i8, length, c"ALPHA".as_ptr()) as *const i8)
+// CHECK-NEXT:             envz_get(envz as *const i8, length, c"ALPHA".as_ptr())
 // CHECK-NEXT:                 as *const core::ffi::c_char,
 // CHECK-NEXT:             c"one".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
@@ -309,7 +307,7 @@ int main(void) {
 // CHECK-NEXT:         envz_strip(core::ptr::addr_of_mut!(envz), core::ptr::addr_of_mut!(length))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     total += (length == 0) as i32;
-// CHECK-NEXT:     unsafe { free((envz as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(envz as *mut core::ffi::c_void) };
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:

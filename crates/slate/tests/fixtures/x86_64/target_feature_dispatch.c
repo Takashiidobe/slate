@@ -585,9 +585,9 @@ int main(void) {
 // CHECK-NEXT:     let add: Option<unsafe extern "C-unwind" fn(*mut i32, *const i32, *const i32, u64)> = select_add();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((out.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<[i32; 45]>() as u64) as usize) as usize,
+// CHECK-NEXT:             out.0.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<[i32; 45]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {

@@ -461,12 +461,7 @@ impl FunctionLowerer<'_, '_> {
         let outer = self.written_cast_operand.replace(operand.node.id);
         let lowered = self.lower_value(operand);
         self.written_cast_operand = outer;
-        Some(lowered.and_then(|expr| {
-            Ok(Expr::Cast {
-                expr: Box::new(expr),
-                ty: self.lower_value_type(value)?,
-            })
-        }))
+        Some(lowered.and_then(|expr| Ok(Expr::cast(expr, self.lower_value_type(value)?))))
     }
 
     pub(super) fn lower_promoted_hole(&mut self, value: &ir::Value) -> Option<Result<Expr>> {

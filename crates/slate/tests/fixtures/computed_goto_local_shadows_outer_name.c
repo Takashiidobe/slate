@@ -46,7 +46,7 @@ int main(void) {
 // CHECK-NEXT:     pc = unsafe { [[V_0]].add(1) };
 // CHECK-NEXT:     let mut __slate_state: usize = 8usize;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
-// CHECK-NEXT:         __slate_state = unsafe { table.0[(*[[V_0]] as i32) as usize] as usize };
+// CHECK-NEXT:         __slate_state = unsafe { table.0[*[[V_0]] as usize] as usize };
 // CHECK-NEXT:         match __slate_state {
 // CHECK-NEXT:             6 => {
 // CHECK-NEXT:                 break '[[JOIN_0]];
@@ -69,7 +69,7 @@ int main(void) {
 // CHECK-NEXT:                     acc = acc.wrapping_add(lo.wrapping_mul(100));
 // CHECK-NEXT:                     let mut [[V_1:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_1]].add(1) };
-// CHECK-NEXT:                     __slate_state = unsafe { table.0[(*[[V_1]] as i32) as usize] as usize };
+// CHECK-NEXT:                     __slate_state = unsafe { table.0[*[[V_1]] as usize] as usize };
 // CHECK-NEXT:                     match __slate_state {
 // CHECK-NEXT:                         6 => {
 // CHECK-NEXT:                             break;
@@ -84,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:                     acc = acc.wrapping_add(idx);
 // CHECK-NEXT:                     let mut [[V_3:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_3]].add(1) };
-// CHECK-NEXT:                     __slate_state = unsafe { table.0[(*[[V_3]] as i32) as usize] as usize };
+// CHECK-NEXT:                     __slate_state = unsafe { table.0[*[[V_3]] as usize] as usize };
 // CHECK-NEXT:                     match __slate_state {
 // CHECK-NEXT:                         6 => {
 // CHECK-NEXT:                             break;

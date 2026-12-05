@@ -97,7 +97,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: fn hook(pf: u8, nr: u32) -> i32 {
-// CHECK-NEXT:     (unsafe { keys.0[(pf as i32) as usize][nr as usize].enabled }) + 10
+// CHECK-NEXT:     (unsafe { keys.0[pf as usize][nr as usize].enabled }) + 10
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]

@@ -163,7 +163,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let section: *mut _IMAGE_SECTION_HEADER = (nt as u64)
 // CHECK-NEXT:         .wrapping_add(((24usize as i64) as i32) as u64)
-// CHECK-NEXT:         .wrapping_add(unsafe { ((*nt).FileHeader.SizeOfOptionalHeader as i32) as u64 })
+// CHECK-NEXT:         .wrapping_add(unsafe { (*nt).FileHeader.SizeOfOptionalHeader as u64 })
 // CHECK-NEXT:         as *mut _IMAGE_SECTION_HEADER;
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < unsafe { (*nt).FileHeader.NumberOfSections as i32 } {

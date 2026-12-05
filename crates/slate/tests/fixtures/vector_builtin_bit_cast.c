@@ -166,10 +166,9 @@ int main(void) {
 // CHECK-NEXT:     let mut words: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(floats) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((words.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<[u32; 4]>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(floats) as *const u8,
+// CHECK-NEXT:             words.0.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<[u32; 4]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut rebuilt: core::simd::Simd<f32, 4> = unsafe {
@@ -181,8 +180,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let __slate_printf_arg0 = ((unsafe {
 // CHECK-NEXT:         memcmp(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(rebuilt) as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             (words.0.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(rebuilt) as *const core::ffi::c_void,
+// CHECK-NEXT:             words.0.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             (core::mem::size_of::<[u32; 4]>() as u64) as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;

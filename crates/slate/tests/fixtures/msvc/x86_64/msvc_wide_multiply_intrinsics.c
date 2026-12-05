@@ -49,22 +49,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check_signed(a: i64, b: i64, expected_high: i64, expected_low: i64) -> i32 {
 // CHECK-NEXT:     let mut high: i64 = 0;
-// CHECK-NEXT:     let low: i64 = unsafe {
-// CHECK-NEXT:         _mul128(a as i64, b as i64, core::ptr::addr_of_mut!(high) as *mut i64) as i64
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let low: i64 = unsafe { _mul128(a, b, core::ptr::addr_of_mut!(high)) as i64 };
 // CHECK-NEXT:     if low != expected_low || high != expected_high
-// CHECK-NEXT:         || (unsafe { __mulh(a as i64, b as i64) as i64 }) != expected_high {
+// CHECK-NEXT:         || (unsafe { __mulh(a, b) as i64 }) != expected_high {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     high = !expected_high;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         _mul128(a as i64, b as i64, core::ptr::addr_of_mut!(high) as *mut i64) as i64
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { _mul128(a, b, core::ptr::addr_of_mut!(high)) as i64 };
 // CHECK-NEXT:     (high != expected_high) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn check_unsigned(a: u64, b: u64, expected_high: u64) -> i32 {
-// CHECK-NEXT:     ((unsafe { __umulh(a as u64, b as u64) as u64 }) != expected_high) as i32
+// CHECK-NEXT:     ((unsafe { __umulh(a, b) as u64 }) != expected_high) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

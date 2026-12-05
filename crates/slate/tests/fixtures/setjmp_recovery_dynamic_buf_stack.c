@@ -103,7 +103,7 @@ int main(void) {
 // CHECK-NEXT:     run_case(0i32, 0i32);
 // CHECK-NEXT:     run_case(1i32, 1i32);
 // CHECK-NEXT:     run_case(2i32, 0i32);
-// CHECK-NEXT:     unsafe { free((jb_stack as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(jb_stack as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

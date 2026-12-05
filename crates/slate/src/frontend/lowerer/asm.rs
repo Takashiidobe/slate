@@ -1875,10 +1875,7 @@ impl FunctionLowerer<'_, '_> {
         } else if matches!(source, rust::Type::Prim(_) | rust::Type::Ptr { .. })
             && source != rust::Type::Prim(Prim::F128)
         {
-            Expr::Cast {
-                expr: Box::new(value),
-                ty: bits.clone(),
-            }
+            Expr::cast(value, bits.clone())
         } else {
             Expr::Transmute {
                 from: source,
@@ -1889,10 +1886,7 @@ impl FunctionLowerer<'_, '_> {
         if bits == *scratch {
             return Ok(value);
         }
-        Ok(Expr::Cast {
-            expr: Box::new(value),
-            ty: scratch.clone(),
-        })
+        Ok(Expr::cast(value, scratch.clone()))
     }
 
     fn asm_uncast(&mut self, encoded: Expr, ty: &ir::Type, scratch: &rust::Type) -> Result<Expr> {
@@ -1937,16 +1931,10 @@ impl FunctionLowerer<'_, '_> {
             if target == *scratch {
                 return Ok(value);
             }
-            return Ok(Expr::Cast {
-                expr: Box::new(value),
-                ty: target,
-            });
+            return Ok(Expr::cast(value, target));
         }
         let value = if matches!(bits, rust::Type::Prim(_)) && bits != *scratch {
-            Expr::Cast {
-                expr: Box::new(value),
-                ty: bits.clone(),
-            }
+            Expr::cast(value, bits.clone())
         } else {
             value
         };
@@ -1977,22 +1965,22 @@ impl FunctionLowerer<'_, '_> {
                         rhs: Box::new(Expr::Value(rust::RustValue::TypedUInt(keep, *prim))),
                     },
                     |normalized, offset| {
-                        let byte = Expr::Cast {
-                            expr: Box::new(Expr::Binary {
+                        let byte = Expr::cast(
+                            Expr::Binary {
                                 op: BinOp::Shr,
                                 lhs: Box::new(value.clone()),
                                 rhs: Box::new(Expr::Value((*offset as i64 * 8).into())),
-                            }),
-                            ty: rust::Type::Prim(Prim::U8),
-                        };
-                        let flag = Expr::Cast {
-                            expr: Box::new(Expr::Binary {
+                            },
+                            rust::Type::Prim(Prim::U8),
+                        );
+                        let flag = Expr::cast(
+                            Expr::Binary {
                                 op: BinOp::Ne,
                                 lhs: Box::new(byte),
                                 rhs: Box::new(Expr::Value(0i64.into())),
-                            }),
-                            ty: bits.clone(),
-                        };
+                            },
+                            bits.clone(),
+                        );
                         Expr::Binary {
                             op: BinOp::BitOr,
                             lhs: Box::new(normalized),
@@ -2158,10 +2146,7 @@ impl FunctionLowerer<'_, '_> {
             return self.asm_encode(value, ty, wide);
         }
         self.asm_wide_integer(ty)?;
-        Ok(Expr::Cast {
-            expr: Box::new(value),
-            ty: wide.clone(),
-        })
+        Ok(Expr::cast(value, wide.clone()))
     }
 
     fn asm_pair(
@@ -2186,10 +2171,7 @@ impl FunctionLowerer<'_, '_> {
                 64i64,
             )
         };
-        let cast = |expr: Expr, ty: &rust::Type| Expr::Cast {
-            expr: Box::new(expr),
-            ty: ty.clone(),
-        };
+        let cast = |expr: Expr, ty: &rust::Type| Expr::cast(expr, ty.clone());
         let shift = |op, expr: Expr| Expr::Binary {
             op,
             lhs: Box::new(expr),

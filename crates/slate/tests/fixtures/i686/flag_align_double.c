@@ -281,7 +281,7 @@ int main(void) {
 // CHECK-NEXT:     let mut image: wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(image) as *mut ()) as *mut u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(image) as *mut u8,
 // CHECK-NEXT:             0xaau8,
 // CHECK-NEXT:             (core::mem::size_of::<wide>() as u32) as usize,
 // CHECK-NEXT:         )
@@ -298,7 +298,7 @@ int main(void) {
 // CHECK-NEXT:     let mut n: nested = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(n) as *mut ()) as *mut u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(n) as *mut u8,
 // CHECK-NEXT:             0u8,
 // CHECK-NEXT:             (core::mem::size_of::<nested>() as u32) as usize,
 // CHECK-NEXT:         )
@@ -385,7 +385,7 @@ int main(void) {
 // CHECK-NEXT:     let mut b: bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(b) as *mut ()) as *mut u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *mut u8,
 // CHECK-NEXT:             0u8,
 // CHECK-NEXT:             (core::mem::size_of::<bits>() as u32) as usize,
 // CHECK-NEXT:         )

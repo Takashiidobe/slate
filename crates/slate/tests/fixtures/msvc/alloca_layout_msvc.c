@@ -155,12 +155,9 @@ int main(void) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn probe(n: i32) {
 // CHECK-NEXT:     let __slate_alloca_mark = __slate_alloca::Mark::new();
-// CHECK-NEXT:     let a: *mut i8 = (__slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ())
-// CHECK-NEXT:         as *mut i8;
-// CHECK-NEXT:     let b: *mut i8 = (__slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ())
-// CHECK-NEXT:         as *mut i8;
-// CHECK-NEXT:     let c: *mut i8 = (__slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ())
-// CHECK-NEXT:         as *mut i8;
+// CHECK-NEXT:     let a: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ()) as *mut i8;
+// CHECK-NEXT:     let b: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ()) as *mut i8;
+// CHECK-NEXT:     let c: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ()) as *mut i8;
 // CHECK-NEXT:     let step: i32 = n + 16 - 1 & -16;
 // CHECK-NEXT:     if (unsafe { a.offset_from(b as *mut i8) as i64 }) != (step as i64)
 // CHECK-NEXT:         || (unsafe { b.offset_from(c as *mut i8) as i64 }) != (step as i64)

@@ -425,10 +425,7 @@ impl FunctionLowerer<'_, '_> {
             return Ok(if ty == rust::Type::Prim(rust::Prim::Usize) {
                 query
             } else {
-                Expr::Cast {
-                    expr: Box::new(query),
-                    ty,
-                }
+                Expr::cast(query, ty)
             });
         }
         let mut literal = self.lower_number(&ir::Number::Integer(amount.into()), &value.ty)?;
@@ -910,10 +907,7 @@ impl FunctionLowerer<'_, '_> {
                         rhs: Box::new(literal(0)),
                     }
                 } else {
-                    Expr::Cast {
-                        expr: Box::new(loaded),
-                        ty: rust::Type::Prim(prim),
-                    }
+                    Expr::cast(loaded, rust::Type::Prim(prim))
                 };
                 let setter = Expr::Call {
                     func: Box::new(Expr::var("bitint::store_bits".into())),
@@ -921,10 +915,7 @@ impl FunctionLowerer<'_, '_> {
                         bytes(true),
                         literal(start),
                         literal(u64::from(width)),
-                        Expr::Cast {
-                            expr: Box::new(value()),
-                            ty: rust::Type::Prim(Prim::U128),
-                        },
+                        Expr::cast(value(), rust::Type::Prim(Prim::U128)),
                     ],
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),

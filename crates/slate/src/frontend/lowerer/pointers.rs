@@ -107,20 +107,20 @@ pub(super) fn convert_function_pointer(from: rust::Type, to: rust::Type, expr: B
         (rust::Type::FnPtr { .. }, _) | (_, rust::Type::FnPtr { .. }) if from == to => *expr,
         (rust::Type::FnPtr { .. }, rust::Type::Ptr { .. } | rust::Type::FnPtr { .. })
         | (rust::Type::Ptr { .. }, rust::Type::FnPtr { .. }) => Expr::Transmute { from, to, expr },
-        (rust::Type::FnPtr { .. }, _) => Expr::Cast {
-            expr: Box::new(Expr::Transmute {
+        (rust::Type::FnPtr { .. }, _) => Expr::cast(
+            Expr::Transmute {
                 from,
                 to: usize_ty,
                 expr,
-            }),
-            ty: to,
-        },
+            },
+            to,
+        ),
         (_, rust::Type::FnPtr { .. }) => Expr::Transmute {
             from: usize_ty.clone(),
             to,
-            expr: Box::new(Expr::Cast { expr, ty: usize_ty }),
+            expr: Box::new(Expr::cast(*expr, usize_ty)),
         },
-        _ => Expr::Cast { expr, ty: to },
+        _ => Expr::cast(*expr, to),
     }
 }
 
@@ -133,10 +133,7 @@ impl FunctionLowerer<'_, '_> {
                 to: byte_pointer_type(),
                 expr,
             },
-            _ => Expr::Cast {
-                expr,
-                ty: byte_pointer_type(),
-            },
+            _ => Expr::cast(*expr, byte_pointer_type()),
         })
     }
 
@@ -192,10 +189,7 @@ impl FunctionLowerer<'_, '_> {
                     },
                     _ => rust::RustValue::I64(number as i64),
                 }),
-                None => Expr::Cast {
-                    expr: Box::new(lowered),
-                    ty: rust::Type::Prim(Prim::Usize),
-                },
+                None => Expr::cast(lowered, rust::Type::Prim(Prim::Usize)),
             };
             (if subtract { "sub" } else { "add" }, index)
         } else {
@@ -222,8 +216,8 @@ impl FunctionLowerer<'_, '_> {
                 }],
                 unsafe_: rust::Unsafe(true),
             }),
-            ir::Type::Void => Expr::Cast {
-                expr: Box::new(unsafe_op(Expr::MethodCall {
+            ir::Type::Void => Expr::cast(
+                unsafe_op(Expr::MethodCall {
                     recv: Box::new(self.byte_pointer(pointer)?),
                     method: if wrap
                         || self.in_static_initializer
@@ -243,9 +237,9 @@ impl FunctionLowerer<'_, '_> {
                         index
                     }],
                     unsafe_: rust::Unsafe(false),
-                })),
-                ty: self.lower_value_type(value)?,
-            },
+                }),
+                self.lower_value_type(value)?,
+            ),
             ir::Type::Function { .. } => Expr::Transmute {
                 from: byte_pointer_type(),
                 to: self.lower_type(&value.ty)?,
@@ -295,16 +289,16 @@ impl FunctionLowerer<'_, '_> {
                     .filter(|size| *size != 0)
                     .ok_or_else(|| unsupported_value(value))?,
             };
-            return Ok(Expr::Cast {
-                expr: Box::new(Expr::Value(rust::RustValue::I128(
+            return Ok(Expr::cast(
+                Expr::Value(rust::RustValue::I128(
                     (i128::from(left) - i128::from(right)) / i128::from(stride),
-                ))),
-                ty: self.lower_value_type(value)?,
-            });
+                )),
+                self.lower_value_type(value)?,
+            ));
         }
         Ok(match element {
-            _ if self.tables.variably_modified(element) => Expr::Cast {
-                expr: Box::new(Expr::Binary {
+            _ if self.tables.variably_modified(element) => Expr::cast(
+                Expr::Binary {
                     op: BinOp::Div,
                     lhs: Box::new(unsafe_op(Expr::MethodCall {
                         recv: Box::new(self.byte_pointer(left)?),
@@ -313,45 +307,45 @@ impl FunctionLowerer<'_, '_> {
                         unsafe_: rust::Unsafe(true),
                     })),
                     rhs: Box::new(self.runtime_stride(element)?),
-                }),
-                ty: self.lower_value_type(value)?,
-            },
-            ir::Type::Void => Expr::Cast {
-                expr: Box::new(unsafe_op(Expr::MethodCall {
+                },
+                self.lower_value_type(value)?,
+            ),
+            ir::Type::Void => Expr::cast(
+                unsafe_op(Expr::MethodCall {
                     recv: Box::new(self.byte_pointer(left)?),
                     method: "offset_from".into(),
                     args: vec![self.byte_pointer(right)?],
                     unsafe_: rust::Unsafe(true),
-                })),
-                ty: self.lower_value_type(value)?,
-            },
-            ir::Type::Function { .. } => Expr::Cast {
-                expr: Box::new(Expr::MethodCall {
-                    recv: Box::new(Expr::Cast {
-                        expr: Box::new(self.byte_pointer(left)?),
-                        ty: rust::Type::Prim(Prim::Isize),
-                    }),
-                    method: "wrapping_sub".into(),
-                    args: vec![Expr::Cast {
-                        expr: Box::new(self.byte_pointer(right)?),
-                        ty: rust::Type::Prim(Prim::Isize),
-                    }],
-                    unsafe_: rust::Unsafe(false),
                 }),
-                ty: self.lower_value_type(value)?,
-            },
-            _ => Expr::Cast {
-                expr: Box::new(unsafe_op(Expr::MethodCall {
+                self.lower_value_type(value)?,
+            ),
+            ir::Type::Function { .. } => Expr::cast(
+                Expr::MethodCall {
+                    recv: Box::new(Expr::cast(
+                        self.byte_pointer(left)?,
+                        rust::Type::Prim(Prim::Isize),
+                    )),
+                    method: "wrapping_sub".into(),
+                    args: vec![Expr::cast(
+                        self.byte_pointer(right)?,
+                        rust::Type::Prim(Prim::Isize),
+                    )],
+                    unsafe_: rust::Unsafe(false),
+                },
+                self.lower_value_type(value)?,
+            ),
+            _ => Expr::cast(
+                unsafe_op(Expr::MethodCall {
                     recv: Box::new(self.lower_value(left)?),
                     method: "offset_from".into(),
-                    args: vec![Expr::Cast {
-                        expr: Box::new(self.lower_value(right)?),
-                        ty: self.lower_value_type(left)?,
-                    }],
+                    args: vec![Expr::cast(
+                        self.lower_value(right)?,
+                        self.lower_value_type(left)?,
+                    )],
                     unsafe_: rust::Unsafe(true),
-                })),
-                ty: self.lower_value_type(value)?,
-            },
+                }),
+                self.lower_value_type(value)?,
+            ),
         })
     }
 

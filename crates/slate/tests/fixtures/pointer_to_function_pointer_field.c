@@ -83,7 +83,7 @@ int main(void) {
 // CHECK-NEXT:         println!("{}", unsafe { last_ran });
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((suite.tests as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(suite.tests as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

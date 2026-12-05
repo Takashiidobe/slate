@@ -253,11 +253,9 @@ int main(void) {
 // CHECK-NEXT:     let mut result: f32 = 0 as f32;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(bits) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(value) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<f32>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(bits) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(value) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<f32>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
@@ -270,11 +268,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(result) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(out) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<u32>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(result) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(out) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<u32>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     (out == bits) as i32

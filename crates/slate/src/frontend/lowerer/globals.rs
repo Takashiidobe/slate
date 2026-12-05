@@ -98,10 +98,7 @@ impl FunctionLowerer<'_, '_> {
                     kind: rust::AsmKind::Statement,
                 }),
             ],
-            tail: Some(Box::new(Expr::Cast {
-                expr: Box::new(Expr::var(temp.as_str().into())),
-                ty,
-            })),
+            tail: Some(Box::new(Expr::cast(Expr::var(temp.as_str().into()), ty))),
         })))
     }
 }
@@ -526,16 +523,16 @@ impl FunctionLowerer<'_, '_> {
             inner: Box::new(rust::Type::Unit),
         };
         Ok(Stmt::Expr(Expr::MethodCall {
-            recv: Box::new(Expr::Cast {
-                expr: Box::new(Expr::AddrOf {
+            recv: Box::new(Expr::cast(
+                Expr::AddrOf {
                     mutable: true,
                     expr: Box::new(place),
-                }),
-                ty: rust::Type::Ptr {
+                },
+                rust::Type::Ptr {
                     mutable: true,
                     inner: Box::new(opaque),
                 },
-            }),
+            )),
             method: "write_unaligned".into(),
             args: vec![self.lower_address_integer(value)?],
             unsafe_: rust::Unsafe(true),

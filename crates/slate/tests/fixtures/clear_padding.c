@@ -114,10 +114,9 @@ int main(void) {
 // CHECK-NEXT:     let mut h: holes = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(h) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0xabi32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<holes>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(h) as *mut u8,
+// CHECK-NEXT:             0xabu8,
+// CHECK-NEXT:             (core::mem::size_of::<holes>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     h.c = 1;
@@ -137,10 +136,9 @@ int main(void) {
 // CHECK-NEXT:     let mut n: nested = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(n) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0xcdi32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<nested>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(n) as *mut u8,
+// CHECK-NEXT:             0xcdu8,
+// CHECK-NEXT:             (core::mem::size_of::<nested>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     n.tail = 9;
@@ -160,10 +158,9 @@ int main(void) {
 // CHECK-NEXT:     let mut b: bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(b) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0xffi32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<bits>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *mut u8,
+// CHECK-NEXT:             0xffu8,
+// CHECK-NEXT:             (core::mem::size_of::<bits>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     b.__slate_bits_0.__set_a(1i32);

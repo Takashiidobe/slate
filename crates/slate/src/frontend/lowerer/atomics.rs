@@ -121,10 +121,7 @@ impl AtomicTarget {
     fn to_atomic(&self, value: Expr) -> Expr {
         match self.repr {
             AtomicRepr::Value => value,
-            AtomicRepr::Pointer => Expr::Cast {
-                expr: Box::new(value),
-                ty: self.atomic_ty.clone(),
-            },
+            AtomicRepr::Pointer => Expr::cast(value, self.atomic_ty.clone()),
             AtomicRepr::Bits(_) => method(value, "to_bits", Vec::new()),
         }
     }
@@ -132,10 +129,7 @@ impl AtomicTarget {
     fn to_c(&self, value: Expr) -> Expr {
         match self.repr {
             AtomicRepr::Value => value,
-            AtomicRepr::Pointer => Expr::Cast {
-                expr: Box::new(value),
-                ty: self.ty.clone(),
-            },
+            AtomicRepr::Pointer => Expr::cast(value, self.ty.clone()),
             AtomicRepr::Bits(float) => call(&format!("{float}::from_bits"), vec![value]),
         }
     }
@@ -319,13 +313,13 @@ impl FunctionLowerer<'_, '_> {
             let value = value.map(|value| target.to_atomic(value));
             let access = if place.access.volatile && matches!(target.repr, AtomicRepr::Bits(_)) {
                 self.dependencies.atomic_volatile = true;
-                let address = Expr::Cast {
-                    expr: Box::new(self.lower_address(place, value.is_some())?),
-                    ty: rust::Type::Ptr {
+                let address = Expr::cast(
+                    self.lower_address(place, value.is_some())?,
+                    rust::Type::Ptr {
                         mutable: true,
                         inner: Box::new(target.atomic_ty.clone()),
                     },
-                };
+                );
                 let ptr = call(&format!("{}::from_ptr_raw", target.wrapper), vec![address]);
                 let (method, args) = match value {
                     Some(value) => ("store_volatile", vec![ptr, value, order]),
@@ -370,33 +364,30 @@ impl FunctionLowerer<'_, '_> {
                     expr: Box::new(value),
                 }
             } else if matches!(ty, rust::Type::Ptr { .. }) {
-                Expr::Cast {
-                    expr: Box::new(value),
-                    ty: atomic_ty.clone(),
-                }
+                Expr::cast(value, atomic_ty.clone())
             } else {
                 value
             }
         });
-        let address = Expr::Cast {
-            expr: Box::new(self.lower_address(place, value.is_some())?),
-            ty: rust::Type::Ptr {
+        let address = Expr::cast(
+            self.lower_address(place, value.is_some())?,
+            rust::Type::Ptr {
                 mutable: true,
                 inner: Box::new(atomic_ty.clone()),
             },
-        };
+        );
         let lowered = if matches!(ty, rust::Type::Prim(Prim::I128 | Prim::U128)) {
             if !self.tables.target.triple.contains("linux") {
                 return Err(barrier());
             }
             self.dependencies.libatomic = true;
-            let address = Expr::Cast {
-                expr: Box::new(address),
-                ty: rust::Type::Ptr {
+            let address = Expr::cast(
+                address,
+                rust::Type::Ptr {
                     mutable: true,
                     inner: Box::new(rust::Type::Prim(Prim::U128)),
                 },
-            };
+            );
             let order = Expr::Value(rust::RustValue::I64(match atomic.order {
                 ir::MemoryOrder::Relaxed => 0,
                 ir::MemoryOrder::Consume | ir::MemoryOrder::Acquire => 2,
@@ -409,20 +400,14 @@ impl FunctionLowerer<'_, '_> {
                     "__slate_libatomic::__atomic_store_16",
                     vec![
                         address,
-                        Expr::Cast {
-                            expr: Box::new(value),
-                            ty: rust::Type::Prim(Prim::U128),
-                        },
+                        Expr::cast(value, rust::Type::Prim(Prim::U128)),
                         order,
                     ],
                 ),
-                None => Expr::Cast {
-                    expr: Box::new(call(
-                        "__slate_libatomic::__atomic_load_16",
-                        vec![address, order],
-                    )),
-                    ty: ty.clone(),
-                },
+                None => Expr::cast(
+                    call("__slate_libatomic::__atomic_load_16", vec![address, order]),
+                    ty.clone(),
+                ),
             }
         } else {
             let wrapper = atomic_wrapper(&atomic_ty).ok_or_else(barrier)?;
@@ -464,10 +449,7 @@ impl FunctionLowerer<'_, '_> {
                 expr: Box::new(lowered),
             }
         } else if matches!(ty, rust::Type::Ptr { .. }) {
-            Expr::Cast {
-                expr: Box::new(lowered),
-                ty,
-            }
+            Expr::cast(lowered, ty)
         } else {
             lowered
         };
@@ -515,13 +497,13 @@ impl FunctionLowerer<'_, '_> {
         target: &AtomicTarget,
         write: bool,
     ) -> Result<Expr> {
-        let address = Expr::Cast {
-            expr: Box::new(self.lower_address(place, write)?),
-            ty: rust::Type::Ptr {
+        let address = Expr::cast(
+            self.lower_address(place, write)?,
+            rust::Type::Ptr {
                 mutable: true,
                 inner: Box::new(target.atomic_ty.clone()),
             },
-        };
+        );
         Ok(call(
             &format!("{}::from_ptr", target.wrapper),
             vec![address],

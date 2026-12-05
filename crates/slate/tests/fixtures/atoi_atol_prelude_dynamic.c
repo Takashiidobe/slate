@@ -32,18 +32,13 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut b.0, "+1000000000000zzz");
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut c.0, "9000000000000");
 // CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         slate_support::__slate_atoi(
-// CHECK-NEXT:             ((a.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::__slate_atoi(a.0.as_mut_ptr() as *const i8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%ld\n".as_ptr(),
-// CHECK-NEXT:             slate_support::__slate_atol(
-// CHECK-NEXT:                 ((b.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char)
-// CHECK-NEXT:                     as *const i8,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             slate_support::__slate_atol(b.0.as_mut_ptr() as *const i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -51,10 +46,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%lld\n".as_ptr(),
-// CHECK-NEXT:             slate_support::__slate_atoll(
-// CHECK-NEXT:                 ((c.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char)
-// CHECK-NEXT:                     as *const i8,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             slate_support::__slate_atoll(c.0.as_mut_ptr() as *const i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

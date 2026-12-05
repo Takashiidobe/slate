@@ -17,9 +17,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::setlocale;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         setlocale(6i32 as i32, c"".as_ptr() as *const core::ffi::c_char) as *mut i8
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { setlocale(6i32, c"".as_ptr() as *const core::ffi::c_char) as *mut i8 };
 // CHECK-NEXT:     let lower: i32 = b'q' as i32;
 // CHECK-NEXT:     let upper: i32 = b'Q' as i32;
 // CHECK-NEXT:     println!(

@@ -114,11 +114,7 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     let n: i32 = if argc > 1 {
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::__slate_atoi(
-// CHECK-NEXT:                 ((*argv.add(1) as *const i8) as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { slate_support::__slate_atoi(*argv.add(1) as *const i8) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };

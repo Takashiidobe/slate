@@ -250,8 +250,8 @@ int main(void) {
 // CHECK-NEXT:         16 as usize,
 // CHECK-NEXT:         ((128 as usize) / 8usize).max(16usize),
 // CHECK-NEXT:     ) as *mut ()) as *mut u8;
-// CHECK-NEXT:     unsafe { core::ptr::write_bytes((first as *mut ()) as *mut u8, 3u8, 16 as usize) };
-// CHECK-NEXT:     unsafe { core::ptr::write_bytes((aligned as *mut ()) as *mut u8, 5u8, 16 as usize) };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(first, 3u8, 16 as usize) };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(aligned, 5u8, 16 as usize) };
 // CHECK-NEXT:     (unsafe {
 // CHECK-NEXT:         (*first.add(0) as i32) + (*first.add(15) as i32) + (*aligned.add(0) as i32)
 // CHECK-NEXT:             + (*aligned.add(15) as i32)
@@ -287,8 +287,8 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             (source.0.as_mut_ptr() as *const ()) as *const u8,
-// CHECK-NEXT:             (second.0.as_mut_ptr() as *mut ()) as *mut u8,
+// CHECK-NEXT:             source.0.as_mut_ptr() as *const u8,
+// CHECK-NEXT:             second.0.as_mut_ptr(),
 // CHECK-NEXT:             8 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

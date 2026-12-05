@@ -326,10 +326,9 @@ int main(void) {
 // CHECK-NEXT:     let mut q: Q = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(q) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<Q>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(q) as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<Q>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     q.c = b'q' as i8;
@@ -364,11 +363,10 @@ int main(void) {
 // CHECK-NEXT:     let mut copy: LongDouble = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((((core::ptr::addr_of_mut!(p.l) as *mut LongDouble) as *mut LongDouble)
-// CHECK-NEXT:                 as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(copy) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<LongDouble>() as u64) as usize) as usize,
+// CHECK-NEXT:             ((core::ptr::addr_of_mut!(p.l) as *mut LongDouble) as *mut LongDouble)
+// CHECK-NEXT:                 as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(copy) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<LongDouble>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let same: P = p;

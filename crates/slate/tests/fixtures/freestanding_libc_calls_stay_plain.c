@@ -28,7 +28,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn parse_num(s: *mut i8) -> i32 {
-// CHECK-NEXT:     unsafe { atoi((s as *const i8) as *const core::ffi::c_char) as i32 }
+// CHECK-NEXT:     unsafe { atoi(s as *const core::ffi::c_char) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn text_len(s: *const i8) -> i32 {
@@ -41,28 +41,28 @@ int main(void) {
 // CHECK-NEXT:     let mut src: [i8; 8] = slate_support::__slate_chars(b"1234567\0");
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memcpy(
-// CHECK-NEXT:             (dst.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
-// CHECK-NEXT:             (src.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             dst.as_mut_ptr() as *mut core::ffi::c_void,
+// CHECK-NEXT:             src.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 8]>() as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memset(
-// CHECK-NEXT:             (src.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
-// CHECK-NEXT:             0i32 as i32,
+// CHECK-NEXT:             src.as_mut_ptr() as *mut core::ffi::c_void,
+// CHECK-NEXT:             0i32,
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 8]>() as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let same: bool = (unsafe {
 // CHECK-NEXT:         memcmp(
-// CHECK-NEXT:             (dst.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             dst.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             (b"1234567\0".as_ptr() as *const ()) as *const core::ffi::c_void,
 // CHECK-NEXT:             8u64 as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (dst.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 dst.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"1234567".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0;

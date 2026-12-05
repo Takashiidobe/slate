@@ -308,15 +308,15 @@ impl FunctionLowerer<'_, '_> {
             return Err(Invariant::UnprovenBorrow(value.to_string()).into());
         }
         if self.c_string_of(*id) || local.is_some() {
-            return Ok(Some(Expr::Cast {
-                expr: Box::new(Expr::MethodCall {
+            return Ok(Some(Expr::cast(
+                Expr::MethodCall {
                     recv: Box::new(Expr::var(self.binding_name(*id).as_str().into())),
                     method: "as_ptr".into(),
                     args: Vec::new(),
                     unsafe_: rust::Unsafe(false),
-                }),
-                ty: self.lower_type(&value.ty)?,
-            }));
+                },
+                self.lower_type(&value.ty)?,
+            )));
         }
         let Some(borrow) = self.borrow_of(*id) else {
             return Ok(None);
@@ -484,13 +484,13 @@ impl FunctionLowerer<'_, '_> {
         }
         let mut raw = self.lower_value(value)?;
         if target.nullable || (target.mutable && !mutable) {
-            raw = Expr::Cast {
-                expr: Box::new(raw),
-                ty: rust::Type::Ptr {
+            raw = Expr::cast(
+                raw,
+                rust::Type::Ptr {
                     mutable: target.mutable,
                     inner,
                 },
-            };
+            );
         }
         Ok(if target.nullable {
             unsafe_op(optional::method(

@@ -460,7 +460,10 @@ pub fn collapse_address_of_deref(stmts: &mut [Stmt]) {
 
 pub fn collapse_literal_casts(stmts: &mut [Stmt]) {
     visit_exprs_mut(stmts, &mut |expr| {
-        if let Expr::Cast { expr: inner, ty } = expr {
+        if let Expr::Cast {
+            expr: inner, ty, ..
+        } = expr
+        {
             let literal = std::mem::replace(&mut **inner, Expr::Todo(String::new()));
             **inner = untyped_literal(literal, ty);
         }

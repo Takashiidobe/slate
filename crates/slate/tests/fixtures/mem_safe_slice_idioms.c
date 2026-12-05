@@ -65,18 +65,17 @@ int main(void) {
 // CHECK-NEXT:     let mut self_c: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     self_c.copy_within(0usize..8usize, 0usize);
 // CHECK-NEXT:     let mut dst_d: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
-// CHECK-NEXT:     dst_d[0usize..5usize].fill((0x41i32 as i32) as u8);
+// CHECK-NEXT:     dst_d[0usize..5usize].fill(0x41u8);
 // CHECK-NEXT:     let mut dst_e: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let mut src_e: [u8; 8] = [9, 9, 9, 9, 9, 9, 9, 9];
 // CHECK-NEXT:     dst_e[0usize..4usize].copy_from_slice(&src_e[2usize..6usize]);
 // CHECK-NEXT:     let mut dst_f: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let mut src_f: [u8; 8] = [9, 9, 9, 9, 9, 9, 9, 9];
 // CHECK-NEXT:     let n: i32 = get_n();
-// CHECK-NEXT:     dst_f[0usize..((n as u64) as usize) as usize]
-// CHECK-NEXT:         .copy_from_slice(&src_f[0usize..((n as u64) as usize) as usize]);
+// CHECK-NEXT:     dst_f[0usize..n as usize].copy_from_slice(&src_f[0usize..n as usize]);
 // CHECK-NEXT:     let mut dst_g: [u8; 4] = [0, 0, 0, 0];
 // CHECK-NEXT:     let mut src_g: Vec<u8> = vec![0; 4 as usize];
-// CHECK-NEXT:     src_g[0usize..4usize].fill((5i32 as i32) as u8);
+// CHECK-NEXT:     src_g[0usize..4usize].fill(5u8);
 // CHECK-NEXT:     dst_g[0usize..4usize].copy_from_slice(&src_g[0usize..4usize]);
 // CHECK-NEXT:     drop(src_g);
 // CHECK-NEXT:     for i in 0i32..8i32 {

@@ -56,7 +56,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let page: *mut u16 = code_page();
-// CHECK-NEXT:     if unsafe { ((*NlsAnsiCodePage as i32) as u32) != GetACP() } {
+// CHECK-NEXT:     if unsafe { (*NlsAnsiCodePage as u32) != GetACP() } {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if (unsafe { (*page as i32) != (*NlsAnsiCodePage as i32) })

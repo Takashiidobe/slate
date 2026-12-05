@@ -118,7 +118,7 @@ int main(void) {
 // CHECK-NEXT:         if !([[V_0]] > 4000) {
 // CHECK-NEXT:             let mut [[V_1:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:             pc = unsafe { [[V_1]].add(1) };
-// CHECK-NEXT:             __slate_state = table.0[unsafe { (*[[V_1]] as i32) as usize }] as usize;
+// CHECK-NEXT:             __slate_state = table.0[unsafe { *[[V_1]] as usize }] as usize;
 // CHECK-NEXT:             match __slate_state {
 // CHECK-NEXT:                 22 => {
 // CHECK-NEXT:                     break '[[JOIN_0]];
@@ -147,8 +147,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_3:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_3]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_3]] as i32) as usize }]
-// CHECK-NEXT:                                                                 as usize;
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_3]] as usize }] as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
 // CHECK-NEXT:                                                                     break '[[JOIN_0]];
@@ -166,7 +165,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_5:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_5]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_5]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_5]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -195,7 +194,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_7:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_7]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_7]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_7]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -224,7 +223,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_9:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_9]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_9]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_9]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -253,7 +252,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_11:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_11]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_11]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_11]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -286,7 +285,7 @@ int main(void) {
 // CHECK-NEXT:                                                             } else {
 // CHECK-NEXT:                                                                 let mut [[V_13:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                                 pc = unsafe { [[V_13]].add(1) };
-// CHECK-NEXT:                                                                 __slate_state = table.0[unsafe { (*[[V_13]] as i32) as usize }]
+// CHECK-NEXT:                                                                 __slate_state = table.0[unsafe { *[[V_13]] as usize }]
 // CHECK-NEXT:                                                                     as usize;
 // CHECK-NEXT:                                                                 match __slate_state {
 // CHECK-NEXT:                                                                     22 => {
@@ -316,7 +315,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_15:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_15]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_15]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_15]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -343,7 +342,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_17:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_17]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_17]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_17]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -369,8 +368,7 @@ int main(void) {
 // CHECK-NEXT:                                                     } else {
 // CHECK-NEXT:                                                         let mut [[V_19:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                         pc = unsafe { [[V_19]].add(1) };
-// CHECK-NEXT:                                                         __slate_state = table.0[unsafe { (*[[V_19]] as i32) as usize }]
-// CHECK-NEXT:                                                             as usize;
+// CHECK-NEXT:                                                         __slate_state = table.0[unsafe { *[[V_19]] as usize }] as usize;
 // CHECK-NEXT:                                                         match __slate_state {
 // CHECK-NEXT:                                                             22 => {
 // CHECK-NEXT:                                                                 break '[[JOIN_0]];
@@ -393,7 +391,7 @@ int main(void) {
 // CHECK-NEXT:                                                         } else {
 // CHECK-NEXT:                                                             let mut [[V_21:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                             pc = unsafe { [[V_21]].add(1) };
-// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { (*[[V_21]] as i32) as usize }]
+// CHECK-NEXT:                                                             __slate_state = table.0[unsafe { *[[V_21]] as usize }]
 // CHECK-NEXT:                                                                 as usize;
 // CHECK-NEXT:                                                             match __slate_state {
 // CHECK-NEXT:                                                                 22 => {
@@ -413,7 +411,7 @@ int main(void) {
 // CHECK-NEXT:                                                             } else {
 // CHECK-NEXT:                                                                 let mut [[V_23:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                                                 pc = unsafe { [[V_23]].add(1) };
-// CHECK-NEXT:                                                                 __slate_state = table.0[unsafe { (*[[V_23]] as i32) as usize }]
+// CHECK-NEXT:                                                                 __slate_state = table.0[unsafe { *[[V_23]] as usize }]
 // CHECK-NEXT:                                                                     as usize;
 // CHECK-NEXT:                                                                 match __slate_state {
 // CHECK-NEXT:                                                                     22 => {
@@ -437,7 +435,7 @@ int main(void) {
 // CHECK-NEXT:                                         } else {
 // CHECK-NEXT:                                             let mut [[V_25:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                             pc = unsafe { [[V_25]].add(1) };
-// CHECK-NEXT:                                             __slate_state = table.0[unsafe { (*[[V_25]] as i32) as usize }]
+// CHECK-NEXT:                                             __slate_state = table.0[unsafe { *[[V_25]] as usize }]
 // CHECK-NEXT:                                                 as usize;
 // CHECK-NEXT:                                             match __slate_state {
 // CHECK-NEXT:                                                 22 => {
@@ -457,7 +455,7 @@ int main(void) {
 // CHECK-NEXT:                                     } else {
 // CHECK-NEXT:                                         let mut [[V_27:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                         pc = unsafe { [[V_27]].add(1) };
-// CHECK-NEXT:                                         __slate_state = table.0[unsafe { (*[[V_27]] as i32) as usize }]
+// CHECK-NEXT:                                         __slate_state = table.0[unsafe { *[[V_27]] as usize }]
 // CHECK-NEXT:                                             as usize;
 // CHECK-NEXT:                                         match __slate_state {
 // CHECK-NEXT:                                             22 => {
@@ -477,7 +475,7 @@ int main(void) {
 // CHECK-NEXT:                                 } else {
 // CHECK-NEXT:                                     let mut [[V_29:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                     pc = unsafe { [[V_29]].add(1) };
-// CHECK-NEXT:                                     __slate_state = table.0[unsafe { (*[[V_29]] as i32) as usize }]
+// CHECK-NEXT:                                     __slate_state = table.0[unsafe { *[[V_29]] as usize }]
 // CHECK-NEXT:                                         as usize;
 // CHECK-NEXT:                                     match __slate_state {
 // CHECK-NEXT:                                         22 => {
@@ -497,7 +495,7 @@ int main(void) {
 // CHECK-NEXT:                             } else {
 // CHECK-NEXT:                                 let mut [[V_31:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                                 pc = unsafe { [[V_31]].add(1) };
-// CHECK-NEXT:                                 __slate_state = table.0[unsafe { (*[[V_31]] as i32) as usize }]
+// CHECK-NEXT:                                 __slate_state = table.0[unsafe { *[[V_31]] as usize }]
 // CHECK-NEXT:                                     as usize;
 // CHECK-NEXT:                                 match __slate_state {
 // CHECK-NEXT:                                     22 => {
@@ -517,8 +515,7 @@ int main(void) {
 // CHECK-NEXT:                         } else {
 // CHECK-NEXT:                             let mut [[V_33:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                             pc = unsafe { [[V_33]].add(1) };
-// CHECK-NEXT:                             __slate_state = table.0[unsafe { (*[[V_33]] as i32) as usize }]
-// CHECK-NEXT:                                 as usize;
+// CHECK-NEXT:                             __slate_state = table.0[unsafe { *[[V_33]] as usize }] as usize;
 // CHECK-NEXT:                             match __slate_state {
 // CHECK-NEXT:                                 22 => {
 // CHECK-NEXT:                                     break '[[JOIN_0]];
@@ -537,8 +534,7 @@ int main(void) {
 // CHECK-NEXT:                     } else {
 // CHECK-NEXT:                         let mut [[V_35:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                         pc = unsafe { [[V_35]].add(1) };
-// CHECK-NEXT:                         __slate_state = table.0[unsafe { (*[[V_35]] as i32) as usize }]
-// CHECK-NEXT:                             as usize;
+// CHECK-NEXT:                         __slate_state = table.0[unsafe { *[[V_35]] as usize }] as usize;
 // CHECK-NEXT:                         match __slate_state {
 // CHECK-NEXT:                             22 => {
 // CHECK-NEXT:                                 break '[[JOIN_0]];
@@ -557,7 +553,7 @@ int main(void) {
 // CHECK-NEXT:                 } else {
 // CHECK-NEXT:                     let mut [[V_37:__v[0-9]+]]: *const u8 = pc;
 // CHECK-NEXT:                     pc = unsafe { [[V_37]].add(1) };
-// CHECK-NEXT:                     __slate_state = table.0[unsafe { (*[[V_37]] as i32) as usize }] as usize;
+// CHECK-NEXT:                     __slate_state = table.0[unsafe { *[[V_37]] as usize }] as usize;
 // CHECK-NEXT:                     match __slate_state {
 // CHECK-NEXT:                         22 => {
 // CHECK-NEXT:                             break;

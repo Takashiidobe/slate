@@ -348,7 +348,7 @@ int main(void) {
 // CHECK-NEXT:         set_heap(core::ptr::addr_of_mut!((*v).ms.n), core::ptr::addr_of_mut!((*v).k))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let r: i64 = unsafe { ((*v.add(0)).ms.n as i64) + (*v.add(0)).k + (*v.add(1)).k };
-// CHECK-NEXT:     unsafe { free((v as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(v as *mut core::ffi::c_void) };
 // CHECK-NEXT:     r
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn set_slice(x: &mut i32, y: &mut i64) {

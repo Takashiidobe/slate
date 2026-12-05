@@ -129,10 +129,7 @@ impl FunctionLowerer<'_, '_> {
             binding: CallBinding::Generated,
             unsafe_: rust::Unsafe(false),
         });
-        Ok(Expr::Cast {
-            expr: Box::new(product(factors)),
-            ty: rust::Type::Prim(Prim::Isize),
-        })
+        Ok(Expr::cast(product(factors), rust::Type::Prim(Prim::Isize)))
     }
 
     pub(super) fn lower_vla_let(&mut self, variable: &ir::Variable) -> Result<Stmt> {
@@ -288,29 +285,29 @@ impl FunctionLowerer<'_, '_> {
             PlaceKind::Binding(id) if let Some(pointer) = self.shared_pointers.get(&id) => {
                 Some(Expr::var(pointer.as_str().into()))
             }
-            PlaceKind::Binding(id) => Some(Expr::Cast {
-                expr: Box::new(Expr::MethodCall {
+            PlaceKind::Binding(id) => Some(Expr::cast(
+                Expr::MethodCall {
                     recv: Box::new(self.lower_binding(id)),
                     method: "as_mut_ptr".into(),
                     args: Vec::new(),
                     unsafe_: rust::Unsafe(false),
-                }),
-                ty: rust::Type::Ptr {
+                },
+                rust::Type::Ptr {
                     mutable: true,
                     inner: Box::new(self.lower_type(&place.ty)?),
                 },
-            }),
+            )),
             PlaceKind::Deref(ref pointer) => Some(self.lower_value(pointer)?),
-            PlaceKind::Field { bits: None, .. } => Some(Expr::Cast {
-                expr: Box::new(Expr::Unary {
+            PlaceKind::Field { bits: None, .. } => Some(Expr::cast(
+                Expr::Unary {
                     op: rust::UnaryOp::Raw(rust::Raw::Mut),
                     expr: Box::new(self.lower_place(place)?),
-                }),
-                ty: rust::Type::Ptr {
+                },
+                rust::Type::Ptr {
                     mutable: true,
                     inner: Box::new(self.lower_type(&place.ty)?),
                 },
-            }),
+            )),
             _ => None,
         })
     }

@@ -312,10 +312,10 @@ impl FunctionLowerer<'_, '_> {
             child.lower_block_function(&block.function, &function_name, &captures_ty, loads)?
         };
         self.dependencies.block_items.push(item);
-        let invoke = Expr::Cast {
-            expr: Box::new(Expr::var(function_name.as_str().into())),
-            ty: void_pointer(false),
-        };
+        let invoke = Expr::cast(
+            Expr::var(function_name.as_str().into()),
+            void_pointer(false),
+        );
         if block.captures.is_empty() {
             let literal = format!("{function_name}_literal");
             self.dependencies.block_items.push(Item::Static {
@@ -327,16 +327,16 @@ impl FunctionLowerer<'_, '_> {
                 ty: rust::Type::Custom(format!("{SUPPORT}::Block<()>")),
                 init: support_call("global", vec![invoke]),
             });
-            return Ok(Expr::Cast {
-                expr: Box::new(Expr::Cast {
-                    expr: Box::new(Expr::AddrOf {
+            return Ok(Expr::cast(
+                Expr::cast(
+                    Expr::AddrOf {
                         mutable: false,
                         expr: Box::new(Expr::var(literal.into())),
-                    }),
-                    ty: void_pointer(false),
-                }),
-                ty: void_pointer(true),
-            });
+                    },
+                    void_pointer(false),
+                ),
+                void_pointer(true),
+            ));
         }
         let descriptor = format!("{function_name}_descriptor");
         self.dependencies.block_items.push(Item::Static {

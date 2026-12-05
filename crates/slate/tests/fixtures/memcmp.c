@@ -45,8 +45,8 @@ int main(void) {
 // CHECK-NEXT:     let mut dyn_a: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let mut dyn_b: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let n: i32 = get_count();
-// CHECK-NEXT:     let dyn_result: i32 = ((dyn_a[0usize..((n as u64) as usize) as usize]
-// CHECK-NEXT:         .cmp(&dyn_b[0usize..((n as u64) as usize) as usize]) as i32) == 0) as i32;
+// CHECK-NEXT:     let dyn_result: i32 = ((dyn_a[0usize..n as usize].cmp(&dyn_b[0usize..n as usize])
+// CHECK-NEXT:         as i32) == 0) as i32;
 // CHECK-NEXT:     println!("{} {} {} {}", equal_result, unequal_result, partial_result, dyn_result);
 // CHECK-NEXT:     0
 // CHECK: {{^}}}

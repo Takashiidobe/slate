@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT:             as *mut i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", unsafe { *p.add(0) + *p.add(3) });
-// CHECK-NEXT:     unsafe { free((p as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(p as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

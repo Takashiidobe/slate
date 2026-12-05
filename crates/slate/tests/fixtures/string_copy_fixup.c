@@ -63,9 +63,7 @@ int main(void) {
 // CHECK-NEXT:             append.0.as_mut_ptr(),
 // CHECK-NEXT:             trunc_copy.0.as_mut_ptr(),
 // CHECK-NEXT:             trunc_append.0.as_mut_ptr(),
-// CHECK-NEXT:             strlen(
-// CHECK-NEXT:                 (trunc_append.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:             ) as u64,
+// CHECK-NEXT:             strlen(trunc_append.0.as_mut_ptr() as *const core::ffi::c_char) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

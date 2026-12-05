@@ -215,8 +215,8 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn owned(n: i32) -> i32 {
-// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as u64) as usize];
-// CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill(((b'a' as i32) as i32) as i8);
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; n as usize];
+// CHECK-NEXT:     buf[0usize..n as usize].fill((b'a' as i32) as i8);
 // CHECK-NEXT:     buf[0] = b'x' as i8;
 // CHECK-NEXT:     buf[(n - 1) as usize] = 0;
 // CHECK-NEXT:     let result: i32 = (buf[0] as i32) + (buf[1] as i32) + total(&buf, n);
@@ -232,22 +232,22 @@ int main(void) {
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn early(n: i32, bail: i32) -> i32 {
-// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as u64) as usize];
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; n as usize];
 // CHECK-NEXT:     if bail != 0 {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill((1i32 as i32) as i8);
+// CHECK-NEXT:     buf[0usize..n as usize].fill(1i8);
 // CHECK-NEXT:     let result: i32 = total(&buf, n);
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn leaked(n: i32) -> i32 {
-// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; ((n as u64) as usize) * 1];
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as usize) * 1];
 // CHECK-NEXT:     buf[2] = 9;
 // CHECK-NEXT:     (buf[2] as i32) + (buf[1] as i32)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn offset(n: i32) -> i32 {
-// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as u64) as usize];
-// CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill((4i32 as i32) as i8);
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; n as usize];
+// CHECK-NEXT:     buf[0usize..n as usize].fill(4i8);
 // CHECK-NEXT:     let result: i32 = peek(unsafe { buf.as_mut_ptr().add(2) as *const i8 });
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
@@ -272,8 +272,8 @@ int main(void) {
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn released_early(n: i32) -> i32 {
-// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; (n as u64) as usize];
-// CHECK-NEXT:     buf[0usize..((n as u64) as usize) as usize].fill((3i32 as i32) as i8);
+// CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; n as usize];
+// CHECK-NEXT:     buf[0usize..n as usize].fill(3i8);
 // CHECK-NEXT:     let mut result: i32 = total(&buf, n);
 // CHECK-NEXT:     drop(buf);
 // CHECK-NEXT:     for i in 0..n {
@@ -282,7 +282,7 @@ int main(void) {
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn released_in_branch(n: i32) -> i32 {
-// CHECK-NEXT:     let buf: Vec<i8> = vec![0; ((n as u64) as usize) * 1];
+// CHECK-NEXT:     let buf: Vec<i8> = vec![0; (n as usize) * 1];
 // CHECK-NEXT:     let result: i32 = buf[0] as i32;
 // CHECK-NEXT:     if n > 2 {
 // CHECK-NEXT:         drop(buf);
@@ -299,14 +299,8 @@ int main(void) {
 // CHECK-NEXT:     result
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn escaped(n: i32) -> *mut i8 {
-// CHECK-NEXT:     let buf: *mut i8 = unsafe { (malloc((n as u64) as usize) as *mut ()) as *mut i8 };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((b'z' as i32) as i32) as u8,
-// CHECK-NEXT:             ((n as u64) as usize) as usize,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let buf: *mut i8 = unsafe { (malloc(n as usize) as *mut ()) as *mut i8 };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(buf as *mut u8, (b'z' as i32) as u8, n as usize) };
 // CHECK-NEXT:     buf
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn grown_fallibly(fail: i32) -> i32 {

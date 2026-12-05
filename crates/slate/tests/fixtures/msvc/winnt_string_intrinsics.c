@@ -151,11 +151,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __movsb(
 // I686-PC-WINDOWS-MSVC-NEXT:         __movsb(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             out.0.as_mut_ptr() as *mut u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes.0) as *const u8) as *const u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (n as u64) as usize,
-// I686-PC-WINDOWS-MSVC-NEXT:             out.as_mut_ptr() as *mut u8,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes) as *const u8) as *const u8,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             out.0.as_mut_ptr(),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(bytes.0) as *const u8,
+// I686-PC-WINDOWS-MSVC-NEXT:             out.as_mut_ptr(),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(bytes) as *const u8,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             n as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             n as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
@@ -175,11 +175,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __movsb(
 // I686-PC-WINDOWS-MSVC-NEXT:         __movsb(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes.0) as *mut u8).add(2) as *mut u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes.0) as *const u8) as *const u8,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(10u32) as u64) as usize,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes) as *mut u8).add(2) as *mut u8,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes) as *const u8) as *const u8,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes.0) as *mut u8).add(2),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(bytes.0) as *const u8,
+// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(bytes) as *mut u8).add(2),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(bytes) as *const u8,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(10u32) as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             count(10u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
@@ -195,8 +195,8 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // I686-PC-WINDOWS-MSVC-NEXT:     }
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __stosb(out.0.as_mut_ptr() as *mut u8, 171u8 as u8, half as usize) };
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __stosb(out.as_mut_ptr() as *mut u8, 171u8 as u8, half as usize) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __stosb(out.0.as_mut_ptr(), 171u8, half as usize) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __stosb(out.as_mut_ptr(), 171u8, half as usize) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     for i in 0u32..8u32 {
 // I686-PC-WINDOWS-MSVC-NEXT:     for i in 0u32..8u32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         if (out.0[i as usize] as i32) != 0xab {
@@ -227,11 +227,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __movsw(
 // I686-PC-WINDOWS-MSVC-NEXT:         __movsw(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words.0) as *mut u16).add(1) as *mut u16,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words.0) as *const u16) as *const u16,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(6u32) as u64) as usize,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words) as *mut u16).add(1) as *mut u16,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words) as *const u16) as *const u16,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words.0) as *mut u16).add(1),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(words.0) as *const u16,
+// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words) as *mut u16).add(1),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(words) as *const u16,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(6u32) as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             count(6u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
@@ -250,11 +250,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __stosw(
 // I686-PC-WINDOWS-MSVC-NEXT:         __stosw(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words.0) as *mut u16) as *mut u16,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(words) as *mut u16) as *mut u16,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             48879u16 as u16,
-// I686-PC-WINDOWS-MSVC-NEXT:             48879u16 as u16,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(2u32) as u64) as usize,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(words.0) as *mut u16,
+// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(words) as *mut u16,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             48879u16,
+// I686-PC-WINDOWS-MSVC-NEXT:             48879u16,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(2u32) as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             count(2u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
@@ -283,13 +283,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __movsd(
 // I686-PC-WINDOWS-MSVC-NEXT:         __movsd(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords.0) as *mut u32) as *mut u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             ((core::ptr::addr_of_mut!(dwords.0) as *mut u32).add(2) as *const u32)
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords) as *mut u32) as *mut u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             ((core::ptr::addr_of_mut!(dwords) as *mut u32).add(2) as *const u32)
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 as *const u32,
-// I686-PC-WINDOWS-MSVC-NEXT:                 as *const u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(5u32) as u64) as usize,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(dwords.0) as *mut u32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords.0) as *mut u32).add(2) as *const u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(dwords) as *mut u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords) as *mut u32).add(2) as *const u32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(5u32) as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             count(5u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
@@ -307,11 +305,11 @@ int main(void) { return 0; }
 // I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __stosd(
 // I686-PC-WINDOWS-MSVC-NEXT:         __stosd(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords.0) as *mut u32).add(6) as *mut u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords) as *mut u32).add(6) as *mut u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0xdeadbeefu32 as u32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0xdeadbeefu32 as u32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(2u32) as u64) as usize,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords.0) as *mut u32).add(6),
+// I686-PC-WINDOWS-MSVC-NEXT:             (core::ptr::addr_of_mut!(dwords) as *mut u32).add(6),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0xdeadbeefu32,
+// I686-PC-WINDOWS-MSVC-NEXT:             0xdeadbeefu32,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(2u32) as usize,
 // I686-PC-WINDOWS-MSVC-NEXT:             count(2u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // I686-PC-WINDOWS-MSVC-NEXT:         )
@@ -326,9 +324,9 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     );
 // X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __movsq(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr().add(1) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (qwords.0.as_mut_ptr() as *const u64) as *const u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(4u32) as u64) as usize,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr().add(1),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr() as *const u64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(4u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if qwords.0[0] != 1 || qwords.0[1] != 1 || qwords.0[4] != 1 || qwords.0[5] != 6 {
@@ -336,9 +334,9 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
 // X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         __stosq(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr().add(2) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0x0123456789abcdefu64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (count(3u32) as u64) as usize,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             qwords.0.as_mut_ptr().add(2),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             0x0123456789abcdefu64,
+// X86_64-PC-WINDOWS-MSVC-NEXT:             count(3u32) as usize,
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if qwords.0[1] != 1 || qwords.0[2] != 0x0123456789abcdef

@@ -332,7 +332,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         index = index.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((flexible as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(flexible as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let length: i32 = 3;
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = length as u64;
 // CHECK-NEXT:     let mut variable_length_array: Vec<i32> = vec![0; [[V_0]] as usize];
@@ -344,8 +344,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let vm_total: i32 = c99_vm_sum(
 // CHECK-NEXT:         length,
-// CHECK-NEXT:         ((variable_length_array.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0])
-// CHECK-NEXT:             as *mut [i32; 0],
+// CHECK-NEXT:         (variable_length_array.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let initializer_seed: i32 = 19;
 // CHECK-NEXT:     let nonconstant_initializer: C99Pair = C99Pair {

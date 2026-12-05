@@ -100,10 +100,7 @@ pub(super) fn runtime_export(
         args: definition
             .params
             .iter()
-            .map(|param| Expr::Cast {
-                expr: Box::new(Expr::var(param.name.as_str().into())),
-                ty: param.ty.clone(),
-            })
+            .map(|param| Expr::cast(Expr::var(param.name.as_str().into()), param.ty.clone()))
             .collect(),
         binding: CallBinding::Direct {
             identity,
@@ -120,10 +117,7 @@ pub(super) fn runtime_export(
     };
     let ret = runtime.ret.map(RuntimeType::rust);
     let body = match &ret {
-        Some(ty) => vec![Stmt::Return(Some(Expr::Cast {
-            expr: Box::new(call),
-            ty: ty.clone(),
-        }))],
+        Some(ty) => vec![Stmt::Return(Some(Expr::cast(call, ty.clone())))],
         None => vec![Stmt::Expr(call)],
     };
     Some(FnDef {
@@ -163,9 +157,11 @@ pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -
     .collect::<Vec<_>>();
     let args = params[..arity]
         .iter()
-        .map(|param| Expr::Cast {
-            expr: Box::new(Expr::var(param.name.as_str().into())),
-            ty: rust::Type::Custom("_".into()),
+        .map(|param| {
+            Expr::cast(
+                Expr::var(param.name.as_str().into()),
+                rust::Type::Custom("_".into()),
+            )
         })
         .collect();
     let call = unsafe_op(Expr::Call {
@@ -182,10 +178,10 @@ pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -
                 name: name.name.clone(),
                 mutable: false,
                 ty: None,
-                init: Some(Expr::Cast {
-                    expr: Box::new(Expr::var(name.name.as_str().into())),
-                    ty: rust::Type::Prim(rust::Prim::Usize),
-                }),
+                init: Some(Expr::cast(
+                    Expr::var(name.name.as_str().into()),
+                    rust::Type::Prim(rust::Prim::Usize),
+                )),
             });
         }
         let method = |recv: Expr, method: &str, args: Vec<Expr>| Expr::MethodCall {
@@ -759,15 +755,15 @@ impl FunctionLowerer<'_, '_> {
                 name: self.binding_name(param.value.id),
                 mutable: false,
                 ty: Some(ty.clone()),
-                init: Some(Expr::Cast {
-                    expr: Box::new(Expr::MethodCall {
+                init: Some(Expr::cast(
+                    Expr::MethodCall {
                         recv: Box::new(Expr::var(params[pointer].name.as_str().into())),
                         method: "len".into(),
                         args: Vec::new(),
                         unsafe_: rust::Unsafe(false),
-                    }),
+                    },
                     ty,
-                }),
+                )),
             });
         }
         if !dropped.is_empty() {

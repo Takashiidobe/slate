@@ -135,10 +135,7 @@ impl FunctionLowerer<'_, '_> {
             name: bytes.clone(),
             mutable: false,
             ty: Some(byte_pointer.clone()),
-            init: Some(Expr::Cast {
-                expr: Box::new(base),
-                ty: byte_pointer,
-            }),
+            init: Some(Expr::cast(base, byte_pointer)),
         }];
         let at = |offset: usize| Expr::MethodCall {
             recv: Box::new(Expr::var(bytes.as_str().into())),

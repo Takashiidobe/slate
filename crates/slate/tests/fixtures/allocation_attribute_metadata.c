@@ -69,8 +69,8 @@ int main(void) {
 // CHECK-NEXT:         unsafe { *second },
 // CHECK-NEXT:         unsafe { *zeroed.add(1) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { free((zeroed as *mut ()) as *mut core::ffi::c_void) };
-// CHECK-NEXT:     unsafe { free((values as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(zeroed as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(values as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

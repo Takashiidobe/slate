@@ -95,7 +95,7 @@ int count_vowels(const char *text) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn registry_free(registry: *mut registry) {
-// CHECK-NEXT:     unsafe { free((registry as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(registry as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: pub fn shape_move(shape: *mut shape, dx: i32, dy: i32) {

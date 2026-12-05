@@ -484,20 +484,20 @@ impl FunctionLowerer<'_, '_> {
         if !self.dependencies.erased_fields.contains(&(id.0, index)) {
             return Ok(None);
         }
-        Ok(Some(Expr::Cast {
-            expr: Box::new(Expr::AddrOf {
+        Ok(Some(Expr::cast(
+            Expr::AddrOf {
                 mutable,
                 expr: Box::new(Expr::Field {
                     base: Box::new(self.lower_place(base)?),
                     field: field_name(field, index),
                     union: rust::UnsafeCmp(false),
                 }),
-            }),
-            ty: rust::Type::Ptr {
+            },
+            rust::Type::Ptr {
                 mutable,
                 inner: Box::new(self.lower_type(&place.ty)?),
             },
-        }))
+        )))
     }
 
     pub(super) fn support_scalar_field(&self, place: &ir::Place) -> bool {
@@ -757,18 +757,18 @@ impl FunctionLowerer<'_, '_> {
         if self.tables.address_images.contains(&id) {
             binding = Expr::Unary {
                 op: rust::UnaryOp::Deref(rust::Pointee::Raw),
-                expr: Box::new(Expr::Cast {
-                    expr: Box::new(Expr::AddrOf {
+                expr: Box::new(Expr::cast(
+                    Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(binding),
-                    }),
-                    ty: rust::Type::Ptr {
+                    },
+                    rust::Type::Ptr {
                         mutable: true,
                         inner: Box::new(rust::Type::Custom(super::globals::image_name(
                             &self.binding_name(id),
                         ))),
                     },
-                }),
+                )),
             };
         }
         if self.in_static_initializer && self.tables.weak_address_globals.contains(&id) {
@@ -789,16 +789,16 @@ impl FunctionLowerer<'_, '_> {
         if let Some(record) = self.tables.flexible_globals.get(&id) {
             return Expr::Unary {
                 op: rust::UnaryOp::Deref(rust::Pointee::Raw),
-                expr: Box::new(Expr::Cast {
-                    expr: Box::new(Expr::AddrOf {
+                expr: Box::new(Expr::cast(
+                    Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(binding),
-                    }),
-                    ty: rust::Type::Ptr {
+                    },
+                    rust::Type::Ptr {
                         mutable: true,
                         inner: Box::new(rust::Type::Custom(record.clone())),
                     },
-                }),
+                )),
             };
         }
         if self.tables.over_aligned.contains_key(&id)

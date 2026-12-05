@@ -256,41 +256,23 @@ int main(void) {
 // CHECK-NEXT:     let __slate_alloca_mark = __slate_alloca::Mark::new();
 // CHECK-NEXT:     let buf: *mut u8 = (__slate_alloca::alloca(16 as usize, 16usize) as *mut ())
 // CHECK-NEXT:         as *mut u8;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (3i32 as i32) as u8,
-// CHECK-NEXT:             (16u64 as usize) as usize,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(buf, 3u8, 16 as usize) };
 // CHECK-NEXT:     unsafe { (*buf.add(0) as i32) + (*buf.add(15) as i32) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dyn_alloca(n: i32) -> i32 {
 // CHECK-NEXT:     let __slate_alloca_mark = __slate_alloca::Mark::new();
-// CHECK-NEXT:     let buf: *mut u8 = (__slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ())
+// CHECK-NEXT:     let buf: *mut u8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ())
 // CHECK-NEXT:         as *mut u8;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (7i32 as i32) as u8,
-// CHECK-NEXT:             ((n as u64) as usize) as usize,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(buf, 7u8, n as usize) };
 // CHECK-NEXT:     unsafe { (*buf.add(0) as i32) + (*buf.offset((n - 1) as isize) as i32) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn uninitialized_alloca(n: i32) -> i32 {
 // CHECK-NEXT:     let __slate_alloca_mark = __slate_alloca::Mark::new();
-// CHECK-NEXT:     let buf: *mut u8 = (__slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ())
+// CHECK-NEXT:     let buf: *mut u8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ())
 // CHECK-NEXT:         as *mut u8;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (9i32 as i32) as u8,
-// CHECK-NEXT:             ((n as u64) as usize) as usize,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(buf, 9u8, n as usize) };
 // CHECK-NEXT:     unsafe { (*buf.add(0) as i32) + (*buf.offset((n - 1) as isize) as i32) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -364,7 +346,7 @@ int main(void) {
 // CHECK-NEXT:     let buf: *mut i8 = (if !scratch.is_null() {
 // CHECK-NEXT:         scratch as *mut ()
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         __slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ()
+// CHECK-NEXT:         __slate_alloca::alloca(n as usize, 16usize) as *mut ()
 // CHECK-NEXT:     }) as *mut i8;
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         unsafe {
@@ -380,15 +362,15 @@ int main(void) {
 // CHECK-NEXT:     let b: *mut i8 = (__slate_alloca::alloca(4 as usize, 16usize) as *mut ()) as *mut i8;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((b"abc\0".as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((b as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (4u64 as usize) as usize,
+// CHECK-NEXT:             (b"abc\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:             b as *mut u8,
+// CHECK-NEXT:             4 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     (!a.is_null()
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (b as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 b as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"abc".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32
@@ -399,8 +381,8 @@ int main(void) {
 // CHECK-NEXT:     let mut ok: i32 = 1;
 // CHECK-NEXT:     let mut n: i32 = 1;
 // CHECK-NEXT:     while n < 40 {
-// CHECK-NEXT:         let p: *mut i8 = (__slate_alloca::alloca((n as u64) as usize, 16usize)
-// CHECK-NEXT:             as *mut ()) as *mut i8;
+// CHECK-NEXT:         let p: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ())
+// CHECK-NEXT:             as *mut i8;
 // CHECK-NEXT:         ok &= ((p as u64) & 15 == 0) as i32;
 // CHECK-NEXT:         n += 3;
 // CHECK-NEXT:     }
@@ -431,20 +413,8 @@ int main(void) {
 // CHECK-NEXT:             as *mut u8;
 // CHECK-NEXT:         let b: *mut u8 = (__slate_alloca::alloca(600000 as usize, 16usize) as *mut ())
 // CHECK-NEXT:             as *mut u8;
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::write_bytes(
-// CHECK-NEXT:                 ((a as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 (1i32 as i32) as u8,
-// CHECK-NEXT:                 (600000u64 as usize) as usize,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::write_bytes(
-// CHECK-NEXT:                 ((b as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 (2i32 as i32) as u8,
-// CHECK-NEXT:                 (600000u64 as usize) as usize,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { core::ptr::write_bytes(a, 1u8, 600000 as usize) };
+// CHECK-NEXT:         unsafe { core::ptr::write_bytes(b, 2u8, 600000 as usize) };
 // CHECK-NEXT:         total += unsafe { ((*a.add(599999) as i32) + (*b.add(0) as i32)) as i64 };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total

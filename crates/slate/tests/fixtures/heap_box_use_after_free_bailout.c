@@ -20,7 +20,7 @@ int main(void) {
 // CHECK-NEXT:     let x: *mut i32 = unsafe {
 // CHECK-NEXT:         (malloc((core::mem::size_of::<i32>() as u64) as usize) as *mut ()) as *mut i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { free((x as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(x as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *x = 4;
 // CHECK-NEXT:     }

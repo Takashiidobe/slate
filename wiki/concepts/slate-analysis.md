@@ -394,6 +394,24 @@ nothing after lowering folds them (`(char)127` is `127i32 as i8`): `(size_t)n` i
 across targets. `(int *)(char *)v` keeps both casts, and float or
 narrow-then-widen pairs were never collapsed.
 
+A cast lowering adds on top of an implicit conversion's cast retargets it
+instead of stacking (`slate-gbgp.30`). The generic `Convert` arm and
+`support_argument` build their casts with `Expr::implicit_cast`, which tags
+`Expr::Cast` with `CastOrigin::Implicit`: the operand's spelled Rust type
+(`lower_value_type`, so `c_long` stays `c_long` under `--merge`) and an
+`ImplicitConversion` from the IR (thin data pointer, or integer widths).
+`Expr::cast`, the one constructor every lowering-added cast goes through,
+replaces a tagged inner cast's target when the composition is exact: thin
+pointer to thin pointer, or an integer conversion that keeps every value or
+whose final width is at most the intermediate width (Rust integer `as`
+depends only on the value). It drops the cast when the operand already has
+the target type. So `memcpy(buf, state->next, n)` lowers to
+`copy_nonoverlapping((*state).next as *const u8, buf as *mut u8, n as usize)`.
+Explicit conversions and macro values are never tagged, and `CastOrigin` is
+ignored by equality and hashing, so it never splits `--merge`. Support
+signature spellings are parsed into typed `rust::Type`s (`catalog_type`) so
+the rule sees pointers and primitives.
+
 ## Keys
 
 | Entity                          | Key                                    | Why                                                                                |

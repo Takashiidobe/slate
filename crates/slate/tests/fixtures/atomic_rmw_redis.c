@@ -306,7 +306,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             pthread_join(
-// CHECK-NEXT:                 threads.0[i as usize] as u64,
+// CHECK-NEXT:                 threads.0[i as usize],
 // CHECK-NEXT:                 core::ptr::null_mut::<*mut ()>() as *mut *mut core::ffi::c_void,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         };

@@ -141,7 +141,7 @@ int main(void) {
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         sum = sum
 // CHECK-NEXT:             .wrapping_mul(31)
-// CHECK-NEXT:             .wrapping_add(unsafe { (*bytes.add(i as usize) as i32) as u32 });
+// CHECK-NEXT:             .wrapping_add(unsafe { *bytes.add(i as usize) as u32 });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     sum
 // CHECK-NEXT: }
@@ -417,7 +417,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe { free((h as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(h as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn captured_once(mut n: i32) {
@@ -443,10 +443,10 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             (((&raw mut (*(a.as_mut_ptr() as *mut C)).c as *mut [i8; 0]) as *mut ())
-// CHECK-NEXT:                 as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((b'z' as i32) as i32) as u8,
-// CHECK-NEXT:             (0u64.wrapping_add([[V_0]].wrapping_mul(1)) as usize) as usize,
+// CHECK-NEXT:             ((&raw mut (*(a.as_mut_ptr() as *mut C)).c as *mut [i8; 0]) as *mut ())
+// CHECK-NEXT:                 as *mut u8,
+// CHECK-NEXT:             (b'z' as i32) as u8,
+// CHECK-NEXT:             0u64.wrapping_add([[V_0]].wrapping_mul(1)) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

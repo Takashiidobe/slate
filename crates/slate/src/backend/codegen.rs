@@ -11,7 +11,7 @@ fn expr_prec(expr: &Expr) -> Precedence {
     match expr {
         Expr::Range { .. } => Precedence::Range,
         Expr::Binary { op, .. } => op.precedence(),
-        Expr::Cast { expr, ty } => match suffixed_literal(expr, ty) {
+        Expr::Cast { expr, ty, .. } => match suffixed_literal(expr, ty) {
             Some(literal) if literal.starts_with('-') => Precedence::Prefix,
             Some(_) => Precedence::Atom,
             None => Precedence::Cast,
@@ -44,7 +44,9 @@ fn suffixed_literal(expr: &Expr, ty: &Type) -> Option<String> {
         _ => return None,
     };
     let value = match expr {
-        Expr::Cast { expr, ty: inner } if inner == ty => return suffixed_literal(expr, ty),
+        Expr::Cast {
+            expr, ty: inner, ..
+        } if inner == ty => return suffixed_literal(expr, ty),
         Expr::Value(RustValue::I64(value)) => i128::from(*value),
         Expr::Value(RustValue::I128(value)) => *value,
         Expr::Value(RustValue::U128(value) | RustValue::Radix(value, _)) => {
@@ -172,7 +174,7 @@ fn arm_has_statements(expr: &Expr) -> bool {
 fn is_simple_literal(expr: &Expr) -> bool {
     match expr {
         Expr::Value(_) | Expr::Str(_) | Expr::HexFloat(_) => true,
-        Expr::Cast { expr, ty } => suffixed_literal(expr, ty).is_some(),
+        Expr::Cast { expr, ty, .. } => suffixed_literal(expr, ty).is_some(),
         Expr::Unary {
             op: UnaryOp::Neg,
             expr,
@@ -1732,10 +1734,10 @@ impl Codegen {
                 self.word("const ");
                 self.small_block(|this| this.expr(expr));
             }
-            Expr::Cast { expr, ty } if let Some(literal) = suffixed_literal(expr, ty) => {
+            Expr::Cast { expr, ty, .. } if let Some(literal) = suffixed_literal(expr, ty) => {
                 self.word(literal);
             }
-            Expr::Cast { expr, ty } => self.binary_like(
+            Expr::Cast { expr, ty, .. } => self.binary_like(
                 |this| {
                     if starts_with_brace_expr(expr) {
                         this.parenthesized(expr);

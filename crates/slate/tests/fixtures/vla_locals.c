@@ -192,10 +192,9 @@ int main(void) {
 // CHECK-NEXT:     let mut buf: Vec<i8> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             (((buf.as_mut_ptr() as *mut [i8; 0]) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((b'x' as i32) as i32) as u8,
-// CHECK-NEXT:             ([[V_0]].wrapping_mul(1).wrapping_sub(1) as usize) as usize,
+// CHECK-NEXT:             ((buf.as_mut_ptr() as *mut [i8; 0]) as *mut ()) as *mut u8,
+// CHECK-NEXT:             (b'x' as i32) as u8,
+// CHECK-NEXT:             [[V_0]].wrapping_mul(1).wrapping_sub(1) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
@@ -237,7 +236,6 @@ int main(void) {
 // CHECK-NEXT:     let row: *mut [i32; 0] = unsafe {
 // CHECK-NEXT:         ((grid.as_mut_ptr() as *mut {{\[\[}}i32; 0]; 0]) as *mut [i32; 0])
 // CHECK-NEXT:             .byte_offset(1 * ((([[V_1]] as usize) * core::mem::size_of::<i32>()) as isize))
-// CHECK-NEXT:             as *mut [i32; 0]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut sum: i32 = 0;
 // CHECK-NEXT:     for c in 0..cols {
@@ -328,7 +326,7 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let __slate_printf_arg0 = sum_row(
 // CHECK-NEXT:         length,
-// CHECK-NEXT:         ((values.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0]) as *mut [i32; 0],
+// CHECK-NEXT:         (values.as_mut_ptr() as *mut [i32; 0]) as *mut [i32; 0],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     0

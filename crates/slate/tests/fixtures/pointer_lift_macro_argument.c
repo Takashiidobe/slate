@@ -246,10 +246,9 @@ int main(void) {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::write_bytes(
-// CHECK-NEXT:                 ((core::ptr::addr_of_mut!($x) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                     as *mut u8,
-// CHECK-NEXT:                 (0i32 as i32) as u8,
-// CHECK-NEXT:                 ((core::mem::size_of::<R>() as u64) as usize) as usize,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!($x) as *mut u8,
+// CHECK-NEXT:                 0u8,
+// CHECK-NEXT:                 (core::mem::size_of::<R>() as u64) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     };
@@ -462,7 +461,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn same_body(r: *const R) -> *const R {
-// CHECK-NEXT:     RETURN!(r)
+// CHECK-NEXT:     RETURN!(r);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn raw_returns(r: *const R) -> i32 {

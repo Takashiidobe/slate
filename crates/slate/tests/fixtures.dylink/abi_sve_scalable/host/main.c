@@ -50,10 +50,8 @@ int main(void) {
 // CHECK-NEXT: macro_rules! dl_open {
 // CHECK-NEXT:     ($path:expr) => {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             dlopen(
-// CHECK-NEXT:                 (($path) as *const u8) as *const core::ffi::c_char,
-// CHECK-NEXT:                 (0x00002i32 | 0i32) as i32,
-// CHECK-NEXT:             ) as *mut ()
+// CHECK-NEXT:             dlopen((($path) as *const u8) as *const core::ffi::c_char, 0x00002i32 | 0i32)
+// CHECK-NEXT:                 as *mut ()
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

@@ -276,9 +276,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((s as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((buf.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (slen as usize) as usize,
+// CHECK-NEXT:             s as *const u8,
+// CHECK-NEXT:             buf.0.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             slen as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     buf.0[slen as usize] = b'\0' as i8;
@@ -309,20 +309,18 @@ int main(void) {
 // CHECK-NEXT:         if value > LongDouble([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                     ((b"inf\0".as_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                         as *const u8,
-// CHECK-NEXT:                     ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                     (3u64 as usize) as usize,
+// CHECK-NEXT:                     (b"inf\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:                     buf as *mut u8,
+// CHECK-NEXT:                     3 as usize,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             };
 // CHECK-NEXT:             return 3;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 ((b"-inf\0".as_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                     as *const u8,
-// CHECK-NEXT:                 ((buf as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 (4u64 as usize) as usize,
+// CHECK-NEXT:                 (b"-inf\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:                 buf as *mut u8,
+// CHECK-NEXT:                 4 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         return 4;

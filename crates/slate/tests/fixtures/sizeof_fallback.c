@@ -395,25 +395,23 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((items as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             (3u64.wrapping_mul(core::mem::size_of::<i32>() as u64) as usize) as usize,
+// CHECK-NEXT:             items as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             3u64.wrapping_mul(core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(a) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(b) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<Pair>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(a) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<Pair>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *items.add(2) = b.left + 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let result: i32 = unsafe { *items.add(0) + *items.add(1) + *items.add(2) };
-// CHECK-NEXT:     unsafe { free((items as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(items as *mut core::ffi::c_void) };
 // CHECK-NEXT:     result
 // CHECK-NEXT: }
 // CHECK-EMPTY:

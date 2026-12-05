@@ -26,7 +26,7 @@ int main(void) {
 // CHECK-NEXT:     let mut dst: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     let mut src: [i8; 8] = slate_support::__slate_chars(b"hello\0\0\0");
 // CHECK-NEXT:     dst.0[0usize..6usize].copy_from_slice(&src[0usize..6usize]);
-// CHECK-NEXT:     dst.0[5usize..8usize].fill(((b'A' as i32) as i32) as i8);
+// CHECK-NEXT:     dst.0[5usize..8usize].fill((b'A' as i32) as i8);
 // CHECK-NEXT:     dst.0[8] = 0;
 // CHECK-NEXT:     let mut moved: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     moved.0[0usize..9usize].copy_from_slice(&dst.0[0usize..9usize]);

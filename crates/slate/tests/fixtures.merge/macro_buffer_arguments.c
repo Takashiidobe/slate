@@ -117,10 +117,9 @@ int main(void) {
 // CHECK-NEXT:     ($event:expr, $t:expr, $a:expr) => {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::write_bytes(
-// CHECK-NEXT:                 ((core::ptr::addr_of_mut!($event) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                     as *mut u8,
-// CHECK-NEXT:                 (0i32 as i32) as u8,
-// CHECK-NEXT:                 ((core::mem::size_of::<record>() as size_t) as usize) as usize,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!($event) as *mut u8,
+// CHECK-NEXT:                 0u8,
+// CHECK-NEXT:                 (core::mem::size_of::<record>() as size_t) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         $event.r#type = $t;
@@ -132,9 +131,9 @@ int main(void) {
 // CHECK-NEXT:     ($p:expr, $v:expr, $s:expr) => {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::write_bytes(
-// CHECK-NEXT:                 ((($p) as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 ((($v) as i32) as i32) as u8,
-// CHECK-NEXT:                 ((($s) as size_t) as usize) as usize,
+// CHECK-NEXT:                 (($p) as *mut ()) as *mut u8,
+// CHECK-NEXT:                 (($v) as i32) as u8,
+// CHECK-NEXT:                 (($s) as size_t) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     };

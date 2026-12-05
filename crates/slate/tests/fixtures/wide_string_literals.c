@@ -42,7 +42,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%zu %d %d\n".as_ptr(),
-// CHECK-NEXT:             wcslen(greeting as *const i32) as u64,
+// CHECK-NEXT:             wcslen(greeting) as u64,
 // CHECK-NEXT:             *greeting.add(5),
 // CHECK-NEXT:             *greeting.add(10),
 // CHECK-NEXT:         )

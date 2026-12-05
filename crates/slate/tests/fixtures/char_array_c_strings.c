@@ -79,15 +79,12 @@ int main(void) {
 // CHECK-NEXT:     let mut buf: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((source as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((buf.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (3u64 as usize) as usize,
+// CHECK-NEXT:             source as *const u8,
+// CHECK-NEXT:             buf.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             3 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     buf[3] = 0;
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         (strlen((buf.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as u64)
-// CHECK-NEXT:             as i32
-// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { (strlen(buf.as_mut_ptr() as *const core::ffi::c_char) as u64) as i32 }
 // CHECK: {{^}}}
 // SLATE-FILECHECK-END

@@ -19,7 +19,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::free;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn just_free(p: *mut i32) {
-// CHECK-NEXT:     unsafe { free((p as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(p as *mut core::ffi::c_void) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

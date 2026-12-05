@@ -1365,18 +1365,16 @@ int main(void) {
 // CHECK-NEXT:     let mut nan_raw: [u32; 4] = [0x7fc00000, 0xffc00001, 0x7f800000, 0xff800000];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((nan_raw.as_mut_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((nan_bits.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<[f32; 4]>() as u64) as usize) as usize,
+// CHECK-NEXT:             nan_raw.as_mut_ptr() as *const u8,
+// CHECK-NEXT:             nan_bits.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<[f32; 4]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: core::simd::Simd<f32, 4>;
 // CHECK-NEXT:     let __ret: core::simd::Simd<f32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f32, 4>>(
 // CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 ((nan_bits.as_mut_ptr() as *const ()) as *mut core::simd::Simd<f32, 4>)
-// CHECK-NEXT:                     .read_unaligned(),
+// CHECK-NEXT:                 (nan_bits.as_mut_ptr() as *mut core::simd::Simd<f32, 4>).read_unaligned(),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

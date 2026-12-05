@@ -128,10 +128,7 @@ impl FunctionLowerer<'_, '_> {
         Ok(Some(if declared == used {
             constant
         } else {
-            Expr::Cast {
-                expr: Box::new(constant),
-                ty: used,
-            }
+            Expr::cast(constant, used)
         }))
     }
 
@@ -162,10 +159,7 @@ impl FunctionLowerer<'_, '_> {
         Ok(Some(if declared == target {
             constant
         } else {
-            Expr::Cast {
-                expr: Box::new(constant),
-                ty: target,
-            }
+            Expr::cast(constant, target)
         }))
     }
 

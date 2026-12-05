@@ -33,7 +33,7 @@ int main(void) {
 // CHECK-NEXT: fn use_and_free(y: *mut i32) -> i32 {
 // CHECK-NEXT:     touch(y);
 // CHECK-NEXT:     let v: i32 = unsafe { *y };
-// CHECK-NEXT:     unsafe { free((y as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(y as *mut core::ffi::c_void) };
 // CHECK-NEXT:     v
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -14,6 +14,29 @@ fn record(name: &str, module: &ir::Module) -> Option<String> {
     libc_catalog::record_path(definition, &module.target.triple).map(str::to_string)
 }
 
+fn catalog_type(spelling: &str) -> rust::Type {
+    if let Some(pointee) = spelling.strip_prefix("*const ") {
+        return rust::Type::Ptr {
+            mutable: false,
+            inner: Box::new(catalog_type(pointee)),
+        };
+    }
+    if let Some(pointee) = spelling.strip_prefix("*mut ") {
+        return rust::Type::Ptr {
+            mutable: true,
+            inner: Box::new(catalog_type(pointee)),
+        };
+    }
+    if let Some(prim) = Prim::parse(spelling) {
+        return rust::Type::Prim(prim);
+    }
+    match spelling {
+        "core::ffi::c_void" => rust::Type::CLib(rust::CLibType::VOID),
+        "core::ffi::c_char" => rust::Type::CLib(rust::CLibType::CHAR),
+        _ => rust::Type::Custom(spelling.to_string()),
+    }
+}
+
 fn use_symbol(path: &str, alias: &str) -> Item {
     Item::Use {
         vis: rust::Visibility::Private,
@@ -141,7 +164,7 @@ impl FunctionLowerer<'_, '_> {
     ) -> Result<Expr> {
         let ty = self.tables.resolve_type(&argument.ty);
         let vector = libc_catalog::is_vector_path(expected);
-        let expected = rust::Type::Custom(expected.replace("libc::", "slate_support::"));
+        let expected = catalog_type(&expected.replace("libc::", "slate_support::"));
         if vector
             || matches!(ty, ir::Type::Pointer { pointee, space: _, .. } if matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }))
         {
@@ -151,11 +174,31 @@ impl FunctionLowerer<'_, '_> {
                 expr: Box::new(lowered),
             });
         }
+        let conversion = match (ty, &expected) {
+            (ir::Type::Numeric(_), rust::Type::Prim(prim)) => self
+                .integer_width(&argument.ty)
+                .zip(rust::IntegerWidth::of_prim(
+                    *prim,
+                    self.tables.target.pointer_width,
+                ))
+                .map(|(from, to)| rust::ImplicitConversion::Integer {
+                    from,
+                    to,
+                    pointer_bits: self.tables.target.pointer_width,
+                }),
+            (ir::Type::Pointer { .. }, rust::Type::Ptr { .. }) => {
+                Some(rust::ImplicitConversion::DataPointer)
+            }
+            _ => None,
+        };
+        if let Some(conversion) = conversion {
+            let from = self.lower_value_type(argument)?;
+            return Ok(Expr::implicit_cast(lowered, expected, from, conversion));
+        }
         match ty {
-            ir::Type::Bool | ir::Type::Numeric(_) | ir::Type::Pointer { .. } => Ok(Expr::Cast {
-                expr: Box::new(lowered),
-                ty: expected,
-            }),
+            ir::Type::Bool | ir::Type::Numeric(_) | ir::Type::Pointer { .. } => {
+                Ok(Expr::cast(lowered, expected))
+            }
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "the types `as` converts to the catalog's spelling are listed; any other argument is passed in its own lowered type"
@@ -177,11 +220,13 @@ impl FunctionLowerer<'_, '_> {
         let symbol =
             libc_catalog::lookup(&definition.name, &self.tables.target.triple, Kind::Constant)?;
         self.tables.resolve_type(&value.ty).integer_bits()?;
-        Some(self.lower_value_type(value).map(|ty| Expr::Cast {
-            expr: Box::new(Expr::Path(rust::Path::new(
-                symbol.rust_path.split("::").map(rust::Ident::from),
-            ))),
-            ty,
+        Some(self.lower_value_type(value).map(|ty| {
+            Expr::cast(
+                Expr::Path(rust::Path::new(
+                    symbol.rust_path.split("::").map(rust::Ident::from),
+                )),
+                ty,
+            )
         }))
     }
 }

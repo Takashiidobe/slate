@@ -288,10 +288,9 @@ int main(void) {
 // CHECK-NEXT:     let mut expected: mixed_wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(expected) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<mixed_wide>() as size_t) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(expected) as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<mixed_wide>() as size_t) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     expected.first = value;

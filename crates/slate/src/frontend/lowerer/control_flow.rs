@@ -979,16 +979,16 @@ impl FunctionLowerer<'_, '_> {
 
     pub(super) fn slot_pointer(&self, id: BindingId) -> Expr {
         match self.dispatch_plain.get(&id) {
-            Some((storage, ty)) => Expr::Cast {
-                expr: Box::new(Expr::AddrOf {
+            Some((storage, ty)) => Expr::cast(
+                Expr::AddrOf {
                     mutable: true,
                     expr: Box::new(Expr::var(storage.as_str().into())),
-                }),
-                ty: rust::Type::Ptr {
+                },
+                rust::Type::Ptr {
                     mutable: true,
                     inner: Box::new(ty.clone()),
                 },
-            },
+            ),
             None => Expr::var(self.slot_name(id).into()),
         }
     }
@@ -1247,13 +1247,13 @@ impl FunctionLowerer<'_, '_> {
                 name: self.slot_name(id),
                 mutable: false,
                 ty: Some(pointer.clone()),
-                init: Some(Expr::Cast {
-                    expr: Box::new(Expr::AddrOf {
+                init: Some(Expr::cast(
+                    Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(Expr::var(storage.into())),
-                    }),
-                    ty: pointer,
-                }),
+                    },
+                    pointer,
+                )),
             });
         }
         for variable in &cleanups {
@@ -1370,13 +1370,13 @@ impl FunctionLowerer<'_, '_> {
                                         unsafe_: rust::Unsafe(true),
                                     })]
                                 } else {
-                                    let target = Expr::Cast {
-                                        expr: Box::new(self.slot_pointer(variable.id)),
-                                        ty: rust::Type::Ptr {
+                                    let target = Expr::cast(
+                                        self.slot_pointer(variable.id),
+                                        rust::Type::Ptr {
                                             mutable: true,
                                             inner: Box::new(rust::Type::Prim(Prim::U8)),
                                         },
-                                    };
+                                    );
                                     self.auto_init_writes(&variable.ty, auto, target, false)?
                                 }
                             }
@@ -1489,10 +1489,10 @@ impl FunctionLowerer<'_, '_> {
                             body: vec![self.dispatch_unreachable()],
                         });
                         vec![Stmt::Match {
-                            expr: Expr::Cast {
-                                expr: Box::new(self.lower_value(target)?),
-                                ty: rust::Type::Prim(Prim::Usize),
-                            },
+                            expr: Expr::cast(
+                                self.lower_value(target)?,
+                                rust::Type::Prim(Prim::Usize),
+                            ),
                             arms,
                         }]
                     }

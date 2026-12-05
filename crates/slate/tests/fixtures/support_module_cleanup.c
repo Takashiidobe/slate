@@ -14,9 +14,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut digits: [i8; 4] = slate_support::__slate_chars(b"123\0");
 // CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         slate_support::__slate_atoi(
-// CHECK-NEXT:             ((digits.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:         )
+// CHECK-NEXT:         slate_support::__slate_atoi(digits.as_mut_ptr() as *const i8)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     0

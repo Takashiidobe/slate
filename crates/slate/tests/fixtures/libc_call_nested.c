@@ -98,10 +98,7 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn embedded(n: i32) -> i32 {
 // CHECK-NEXT:     let s: &str = "ab";
 // CHECK-NEXT:     ((slate_support::__slate_strspn(s, "abcd") as u64) as i32)
-// CHECK-NEXT:         + (s
-// CHECK-NEXT:             .bytes()
-// CHECK-NEXT:             .take((n as u64) as usize)
-// CHECK-NEXT:             .eq("abz".bytes().take((n as u64) as usize)) as i32)
+// CHECK-NEXT:         + (s.bytes().take(n as usize).eq("abz".bytes().take(n as usize)) as i32)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn effectful() -> i32 {
 // CHECK-NEXT:     if (unsafe {

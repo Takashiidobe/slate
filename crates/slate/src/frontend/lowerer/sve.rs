@@ -157,10 +157,7 @@ pub(super) fn sve_convert(
                         len: lanes,
                     }),
                     init: Some(Expr::ArrayRepeat {
-                        elem: Box::new(Expr::Cast {
-                            expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                            ty: lane,
-                        }),
+                        elem: Box::new(Expr::cast(Expr::Value(rust::RustValue::I64(0)), lane)),
                         len: lanes as usize,
                     }),
                 },

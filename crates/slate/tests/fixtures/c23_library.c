@@ -584,9 +584,9 @@ int main(void) {
 // CHECK-NEXT:     let mut mutable_phrase: [i8; 12] = slate_support::__slate_chars(b"hello world\0");
 // CHECK-NEXT:     let stop: *mut () = unsafe {
 // CHECK-NEXT:         memccpy(
-// CHECK-NEXT:             (destination.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
-// CHECK-NEXT:             (source.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             (b'c' as i32) as i32,
+// CHECK-NEXT:             destination.as_mut_ptr() as *mut core::ffi::c_void,
+// CHECK-NEXT:             source.as_mut_ptr() as *const core::ffi::c_void,
+// CHECK-NEXT:             b'c' as i32,
 // CHECK-NEXT:             6u64 as usize,
 // CHECK-NEXT:         ) as *mut ()
 // CHECK-NEXT:     };
@@ -610,42 +610,36 @@ int main(void) {
 // CHECK-NEXT:     total += (!first_copy.is_null()
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (first_copy as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 first_copy as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"c23".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32;
 // CHECK-NEXT:     total += (!second_copy.is_null()
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (second_copy as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 second_copy as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"lib".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32;
-// CHECK-NEXT:     unsafe { free((first_copy as *mut ()) as *mut core::ffi::c_void) };
-// CHECK-NEXT:     unsafe { free((second_copy as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(first_copy as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(second_copy as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let const_hit: *const i8 = unsafe {
-// CHECK-NEXT:         (strchr(phrase as *const core::ffi::c_char, (b'w' as i32) as i32) as *mut i8)
-// CHECK-NEXT:             as *const i8
+// CHECK-NEXT:         (strchr(phrase as *const core::ffi::c_char, b'w' as i32) as *mut i8) as *const i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut_hit: *mut i8 = unsafe {
-// CHECK-NEXT:         strchr(
-// CHECK-NEXT:             (mutable_phrase.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:             (b'w' as i32) as i32,
-// CHECK-NEXT:         ) as *mut i8
+// CHECK-NEXT:         strchr(mutable_phrase.as_mut_ptr() as *const core::ffi::c_char, b'w' as i32)
+// CHECK-NEXT:             as *mut i8
 // CHECK-NEXT:     };
 // CHECK-NEXT:     total += (!const_hit.is_null() && !mut_hit.is_null()) as i32;
 // CHECK-NEXT:     total += !unsafe {
-// CHECK-NEXT:         (memchr(
-// CHECK-NEXT:                 (phrase as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                 (b'o' as i32) as i32,
-// CHECK-NEXT:                 11u64 as usize,
-// CHECK-NEXT:             ) as *mut ())
+// CHECK-NEXT:         (memchr(phrase as *const core::ffi::c_void, b'o' as i32, 11u64 as usize)
+// CHECK-NEXT:                 as *mut ())
 // CHECK-NEXT:             .is_null()
 // CHECK-NEXT:     } as i32;
 // CHECK-NEXT:     total += !unsafe {
 // CHECK-NEXT:         (memchr(
-// CHECK-NEXT:                 (mutable_phrase.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:                 (b'o' as i32) as i32,
+// CHECK-NEXT:                 mutable_phrase.as_mut_ptr() as *const core::ffi::c_void,
+// CHECK-NEXT:                 b'o' as i32,
 // CHECK-NEXT:                 11u64 as usize,
 // CHECK-NEXT:             ) as *mut ())
 // CHECK-NEXT:             .is_null()
@@ -659,7 +653,7 @@ int main(void) {
 // CHECK-NEXT:     } as i32;
 // CHECK-NEXT:     total += !unsafe {
 // CHECK-NEXT:         (strstr(
-// CHECK-NEXT:                 (mutable_phrase.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 mutable_phrase.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"world".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as *mut i8)
 // CHECK-NEXT:             .is_null()
@@ -709,34 +703,31 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut total: i32 = ((unsafe {
 // CHECK-NEXT:         gmtime_r(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(timestamp) as *const i64) as *const i64,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(utc) as *mut slate_support::tm,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(timestamp) as *const i64,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(utc),
 // CHECK-NEXT:         ) as *mut slate_support::tm
 // CHECK-NEXT:     }) == core::ptr::addr_of_mut!(utc)) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         localtime_r(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(timestamp) as *const i64) as *const i64,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(local) as *mut slate_support::tm,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(timestamp) as *const i64,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(local),
 // CHECK-NEXT:         ) as *mut slate_support::tm
 // CHECK-NEXT:     }) == core::ptr::addr_of_mut!(local)) as i32;
 // CHECK-NEXT:     total += ((unsafe { timespec_getres(core::ptr::addr_of_mut!(resolution), 1i32) })
 // CHECK-NEXT:         == 1) as i32;
 // CHECK-NEXT:     total += (resolution.tv_sec > 0 || resolution.tv_nsec > 0) as i32;
-// CHECK-NEXT:     total += ((unsafe {
-// CHECK-NEXT:         timegm(core::ptr::addr_of_mut!(utc) as *mut slate_support::tm) as i64
-// CHECK-NEXT:     }) == 0) as i32;
+// CHECK-NEXT:     total += ((unsafe { timegm(core::ptr::addr_of_mut!(utc)) as i64 }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strftime(
 // CHECK-NEXT:             month.0.as_mut_ptr() as *mut core::ffi::c_char,
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 32]>() as u64) as usize,
 // CHECK-NEXT:             c"%OB".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(utc) as *const slate_support::tm)
-// CHECK-NEXT:                 as *const slate_support::tm,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(utc) as *const slate_support::tm,
 // CHECK-NEXT:         ) as u64
 // CHECK-NEXT:     }) == 7) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (month.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             month.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             c"January".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -853,20 +844,19 @@ int main(void) {
 // CHECK-NEXT:         + ((fast_value == 89) as i32) + floating_written
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (float_output.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 float_output.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"1.5".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32)
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (double_output.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 double_output.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"2.5".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32)
 // CHECK-NEXT:         + (((unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (long_double_output.0.as_mut_ptr() as *const i8)
-// CHECK-NEXT:                     as *const core::ffi::c_char,
+// CHECK-NEXT:                 long_double_output.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"3.5".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32)

@@ -26,10 +26,8 @@ int main(void) {
 // CHECK-NEXT:     let fd: i32 = unsafe { mkstemp(path.as_mut_ptr() as *mut core::ffi::c_char) as i32 };
 // CHECK-NEXT:     println!("{}", (fd >= 0) as i32);
 // CHECK-NEXT:     if fd >= 0 {
-// CHECK-NEXT:         unsafe { close(fd as i32) as i32 };
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             unlink((path.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as i32
-// CHECK-NEXT:         };
+// CHECK-NEXT:         unsafe { close(fd) as i32 };
+// CHECK-NEXT:         unsafe { unlink(path.as_mut_ptr() as *const core::ffi::c_char) as i32 };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

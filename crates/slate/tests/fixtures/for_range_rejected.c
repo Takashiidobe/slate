@@ -167,7 +167,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut j: i8 = 0;
 // CHECK-NEXT:     while (j as i32) < 4 {
-// CHECK-NEXT:         s += p[(j as i32) as usize];
+// CHECK-NEXT:         s += p[j as usize];
 // CHECK-NEXT:         j = ((j as i32) + 1) as i8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut k: i32 = 0;

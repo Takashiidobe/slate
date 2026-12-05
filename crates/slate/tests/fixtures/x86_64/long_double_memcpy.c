@@ -218,10 +218,9 @@ int main(void) {
 // CHECK-NEXT:     let mut dst: ld_union = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(src) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<ld_union>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(src) as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<ld_union>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for i in 0i32..10i32 {
@@ -231,11 +230,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(src) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(dst) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<ld_union>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(src) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(dst) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<ld_union>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     for i in 0i32..10i32 {

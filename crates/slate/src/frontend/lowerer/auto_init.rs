@@ -543,13 +543,13 @@ impl FunctionLowerer<'_, '_> {
             }
             ty @ rust::Type::Ptr { .. } => {
                 let bytes = self.target_pointer_bytes();
-                Some(Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::TypedUInt(
+                Some(Expr::cast(
+                    Expr::Value(rust::RustValue::TypedUInt(
                         repeated(leaf, bytes),
                         Prim::Usize,
-                    ))),
+                    )),
                     ty,
-                })
+                ))
             }
             _ => None,
         })
@@ -659,19 +659,19 @@ impl FunctionLowerer<'_, '_> {
 
 pub(super) fn bytes_of(place: Expr) -> Expr {
     {
-        Expr::Cast {
-            expr: Box::new(Expr::Cast {
-                expr: Box::new(Expr::AddrOf {
+        Expr::cast(
+            Expr::cast(
+                Expr::AddrOf {
                     mutable: true,
                     expr: Box::new(place),
-                }),
-                ty: rust::Type::Custom("*mut _".into()),
-            }),
-            ty: rust::Type::Ptr {
+                },
+                rust::Type::Custom("*mut _".into()),
+            ),
+            rust::Type::Ptr {
                 mutable: true,
                 inner: Box::new(rust::Type::Prim(Prim::U8)),
             },
-        }
+        )
     }
 }
 

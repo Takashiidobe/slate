@@ -923,8 +923,7 @@ int main(void) {
 // CHECK-NEXT:     let p: *const u8 = data as *const u8;
 // CHECK-NEXT:     let mut hash: u32 = 2166136261;
 // CHECK-NEXT:     for i in 0..bytes {
-// CHECK-NEXT:         hash = (hash ^ unsafe { (*p.offset(i as isize) as i32) as u32 })
-// CHECK-NEXT:             .wrapping_mul(16777619);
+// CHECK-NEXT:         hash = (hash ^ unsafe { *p.offset(i as isize) as u32 }).wrapping_mul(16777619);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%s %08x\n".as_ptr(), name, hash) };
@@ -1189,20 +1188,16 @@ int main(void) {
 // CHECK-NEXT:     let mut nsnan: u32 = 0xff800001;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(snan) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((fs.0.as_mut_ptr().add(14) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (4u64 as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(snan) as *const u8,
+// CHECK-NEXT:             fs.0.as_mut_ptr().add(14) as *mut u8,
+// CHECK-NEXT:             4 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(nsnan) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((fs.0.as_mut_ptr().add(15) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (4u64 as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(nsnan) as *const u8,
+// CHECK-NEXT:             fs.0.as_mut_ptr().add(15) as *mut u8,
+// CHECK-NEXT:             4 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut ds: __SlateAlign16<[f64; 16]> = __SlateAlign16(
@@ -1228,11 +1223,9 @@ int main(void) {
 // CHECK-NEXT:     let mut dsnan: u64 = 0x7ff4000000000000;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(dsnan) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((ds.0.as_mut_ptr().add(12) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (8u64 as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(dsnan) as *const u8,
+// CHECK-NEXT:             ds.0.as_mut_ptr().add(12) as *mut u8,
+// CHECK-NEXT:             8 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     ds.0[13] = -f32::from_bits(0x7fc00000) as f64;

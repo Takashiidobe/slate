@@ -184,7 +184,7 @@ int main(void) {
 // CHECK-NEXT:     let mut seen: Vec<u8> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     let mut i: u8 = 0;
 // CHECK-NEXT:     while (i as i32) < (count as i32) {
-// CHECK-NEXT:         seen[(i as i32) as usize] = (250 + (i as i32)) as u8;
+// CHECK-NEXT:         seen[i as usize] = (250 + (i as i32)) as u8;
 // CHECK-NEXT:         i = ((i as i32) + 1) as u8;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     seen[((count as i32) - 1) as usize] as i32

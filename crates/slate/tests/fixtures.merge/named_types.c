@@ -137,7 +137,7 @@ int main(void) {
 // CHECK-NEXT:     length: size_t,
 // CHECK-NEXT: ) -> c_ulong {
 // CHECK-NEXT:     if length < 16 {
-// CHECK-NEXT:         value = value.wrapping_add((byte as i32) as c_ulong);
+// CHECK-NEXT:         value = value.wrapping_add(byte as c_ulong);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if value >= 65521 {
 // CHECK-NEXT:         value = value.wrapping_sub(65521);

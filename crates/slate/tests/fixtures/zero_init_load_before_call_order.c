@@ -90,8 +90,7 @@ int main(void) {
 // CHECK-NEXT:     if ret < 0 {
 // CHECK-NEXT:         return ret;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let changes: u32 = old_flags ^ (*dev).flags
-// CHECK-NEXT:         | old_gflags ^ (((*dev).gflags as i32) as u32);
+// CHECK-NEXT:     let changes: u32 = old_flags ^ (*dev).flags | old_gflags ^ ((*dev).gflags as u32);
 // CHECK-NEXT:     notify_flags(dev, old_flags, changes);
 // CHECK-NEXT:     ret
 // CHECK-NEXT: }

@@ -78,7 +78,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         index = index.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((flexible as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(flexible as *mut core::ffi::c_void) };
 // CHECK-NEXT:     if total == 6 { 0 } else { 3 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

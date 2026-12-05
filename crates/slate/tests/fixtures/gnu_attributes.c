@@ -308,7 +308,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_attribute_noreturn() {
-// CHECK-NEXT:     std::process::exit(99i32 as i32);
+// CHECK-NEXT:     std::process::exit(99i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_attribute_returns_twice() -> i32 {

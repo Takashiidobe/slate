@@ -33,14 +33,14 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let utc_result: i32 = ((unsafe {
 // CHECK-NEXT:         gmtime_r(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(timestamp) as *const i64) as *const i64,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(utc) as *mut slate_support::tm,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(timestamp) as *const i64,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(utc),
 // CHECK-NEXT:         ) as *mut slate_support::tm
 // CHECK-NEXT:     }) == core::ptr::addr_of_mut!(utc)) as i32;
 // CHECK-NEXT:     let local_result: i32 = ((unsafe {
 // CHECK-NEXT:         localtime_r(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(timestamp) as *const i64) as *const i64,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(local) as *mut slate_support::tm,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(timestamp) as *const i64,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(local),
 // CHECK-NEXT:         ) as *mut slate_support::tm
 // CHECK-NEXT:     }) == core::ptr::addr_of_mut!(local)) as i32;
 // CHECK-NEXT:     println!("{} {}", utc_result, local_result);

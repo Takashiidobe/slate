@@ -138,10 +138,10 @@ int main(void) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn probe(n: i32) {
 // CHECK-NEXT:     let __slate_alloca_mark = __slate_alloca::Mark::new();
-// CHECK-NEXT:     let a: *mut i8 = (__slate_alloca::alloca(((n as u64) as usize) + 8usize, 32usize)
-// CHECK-NEXT:         as *mut ()) as *mut i8;
-// CHECK-NEXT:     let b: *mut i8 = (__slate_alloca::alloca(((n as u64) as usize) + 8usize, 32usize)
-// CHECK-NEXT:         as *mut ()) as *mut i8;
+// CHECK-NEXT:     let a: *mut i8 = (__slate_alloca::alloca((n as usize) + 8usize, 32usize) as *mut ())
+// CHECK-NEXT:         as *mut i8;
+// CHECK-NEXT:     let b: *mut i8 = (__slate_alloca::alloca((n as usize) + 8usize, 32usize) as *mut ())
+// CHECK-NEXT:         as *mut i8;
 // CHECK-NEXT:     println!("{}: {} {}", n, ((a as u64) % 32) as i32, ((b as u64) % 32) as i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:

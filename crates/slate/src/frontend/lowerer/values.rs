@@ -351,10 +351,7 @@ impl FunctionLowerer<'_, '_> {
         if c_string.is_some() && is_c_char_const_ptr(&ty, self.tables.rust_layout.char_signed) {
             pointer
         } else {
-            Expr::Cast {
-                expr: Box::new(pointer),
-                ty,
-            }
+            Expr::cast(pointer, ty)
         }
     }
 
@@ -410,10 +407,7 @@ impl FunctionLowerer<'_, '_> {
                 Expr::Transmute {
                     from: address.clone(),
                     to: self.lower_type(&value.ty)?,
-                    expr: Box::new(Expr::Cast {
-                        expr: Box::new(Expr::var(name.rust.as_str().into())),
-                        ty: address,
-                    }),
+                    expr: Box::new(Expr::cast(Expr::var(name.rust.as_str().into()), address)),
                 }
             }
             None => return Err(unsupported_value(value)),
@@ -436,10 +430,7 @@ impl FunctionLowerer<'_, '_> {
             return Err(unsupported_value(value));
         };
         let result = self.lower_type(&value.ty)?;
-        let count = |recv: Expr| Expr::Cast {
-            expr: Box::new(bit_count_expr(shape, recv, method)),
-            ty: result.clone(),
-        };
+        let count = |recv: Expr| Expr::cast(bit_count_expr(shape, recv, method), result.clone());
         let fallback = match arguments {
             [_] => return Ok(count(self.lower_value(operand)?)),
             [_, fallback] if method != "count_ones" => fallback,
@@ -657,14 +648,14 @@ impl FunctionLowerer<'_, '_> {
         stmts.push(Stmt::Expr(Expr::MethodCall {
             recv: Box::new(pointer),
             method: "write".into(),
-            args: vec![Expr::Cast {
-                expr: Box::new(Expr::Binary {
+            args: vec![Expr::cast(
+                Expr::Binary {
                     op: BinOp::BitOr,
                     lhs: Box::new(first),
                     rhs: Box::new(second),
-                }),
+                },
                 ty,
-            }],
+            )],
             unsafe_: rust::Unsafe(true),
         }));
         Ok(with_temps(stmts, result))
@@ -687,9 +678,11 @@ impl FunctionLowerer<'_, '_> {
         let bits = self.bind_unless_local(&mut stmts, init);
         let var = || bits.clone();
         let result = self.lower_type(&value.ty)?;
-        let one = || Expr::Cast {
-            expr: Box::new(Expr::Value(rust::RustValue::U128(1))),
-            ty: rust::Type::Prim(Prim::U32),
+        let one = || {
+            Expr::cast(
+                Expr::Value(rust::RustValue::U128(1)),
+                rust::Type::Prim(Prim::U32),
+            )
         };
         let tail = if builtin.starts_with("__builtin_parity") {
             Expr::Binary {
@@ -728,13 +721,7 @@ impl FunctionLowerer<'_, '_> {
                 rhs: Box::new(one()),
             }
         };
-        Ok(with_temps(
-            stmts,
-            Expr::Cast {
-                expr: Box::new(tail),
-                ty: result,
-            },
-        ))
+        Ok(with_temps(stmts, Expr::cast(tail, result)))
     }
 
     fn lower_find_first_set(&mut self, value: &ir::Value, arguments: &[ir::Value]) -> Result<Expr> {
@@ -757,10 +744,10 @@ impl FunctionLowerer<'_, '_> {
             then_expr: Box::new(self.lower_number(&Number::Integer(0u32.into()), &value.ty)?),
             else_expr: Box::new(Expr::Binary {
                 op: BinOp::Add,
-                lhs: Box::new(Expr::Cast {
-                    expr: Box::new(bit_count_expr(shape, bits, "trailing_zeros")),
-                    ty: result,
-                }),
+                lhs: Box::new(Expr::cast(
+                    bit_count_expr(shape, bits, "trailing_zeros"),
+                    result,
+                )),
                 rhs: Box::new(self.lower_number(&Number::Integer(1u32.into()), &value.ty)?),
             }),
         };
@@ -801,10 +788,7 @@ impl FunctionLowerer<'_, '_> {
         } else {
             shifted
         };
-        Ok(Expr::Cast {
-            expr: Box::new(half),
-            ty: rust::Type::Prim(Prim::U64),
-        })
+        Ok(Expr::cast(half, rust::Type::Prim(Prim::U64)))
     }
 
     pub(super) fn lower_evaluation_statements(
@@ -975,14 +959,16 @@ impl FunctionLowerer<'_, '_> {
                 Expr::ArrayLit(
                     units
                         .iter()
-                        .map(|unit| Expr::Cast {
-                            expr: Box::new(Expr::Value(match signed_width {
-                                Some(shift) => {
-                                    rust::RustValue::I128((i128::from(*unit) << shift) >> shift)
-                                }
-                                None => rust::RustValue::U128(u128::from(*unit)),
-                            })),
-                            ty: element.clone(),
+                        .map(|unit| {
+                            Expr::cast(
+                                Expr::Value(match signed_width {
+                                    Some(shift) => {
+                                        rust::RustValue::I128((i128::from(*unit) << shift) >> shift)
+                                    }
+                                    None => rust::RustValue::U128(u128::from(*unit)),
+                                }),
+                                element.clone(),
+                            )
                         })
                         .collect(),
                 )
@@ -1312,15 +1298,15 @@ impl FunctionLowerer<'_, '_> {
                 } else if ty == rust::Type::Prim(Prim::F16) {
                     Expr::Call {
                         func: Box::new(Expr::var("f16::from_bits".into())),
-                        args: vec![Expr::Cast {
-                            expr: Box::new(Expr::MethodCall {
+                        args: vec![Expr::cast(
+                            Expr::MethodCall {
                                 recv: Box::new(read),
                                 method: "to_bits".into(),
                                 args: Vec::new(),
                                 unsafe_: rust::Unsafe(false),
-                            }),
-                            ty: rust::Type::Prim(Prim::U16),
-                        }],
+                            },
+                            rust::Type::Prim(Prim::U16),
+                        )],
                         binding: CallBinding::Generated,
                         unsafe_: rust::Unsafe(false),
                     }
@@ -1464,10 +1450,9 @@ impl FunctionLowerer<'_, '_> {
                         args: Vec::new(),
                         unsafe_: rust::Unsafe(false),
                     },
-                    None if self.support_scalar_field(place) => Expr::Cast {
-                        expr: Box::new(self.lower_place(place)?),
-                        ty: self.lower_type(&place.ty)?,
-                    },
+                    None if self.support_scalar_field(place) => {
+                        Expr::cast(self.lower_place(place)?, self.lower_type(&place.ty)?)
+                    }
                     None => self.lower_place(place)?,
                 };
                 let lowered = if matches!(value.ty, ir::Type::VaList) {
@@ -1493,39 +1478,33 @@ impl FunctionLowerer<'_, '_> {
             ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. }
                 if let Some(address) = self.vla_address(place)? =>
             {
-                Expr::Cast {
-                    expr: Box::new(address),
-                    ty: self.lower_value_type(value)?,
-                }
+                Expr::cast(address, self.lower_value_type(value)?)
             }
             ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. }
                 if let Some(address) = self.erased_field_address(place, true)? =>
             {
-                unsafe_op(Expr::Cast {
-                    expr: Box::new(address),
-                    ty: self.lower_value_type(value)?,
-                })
+                unsafe_op(Expr::cast(address, self.lower_value_type(value)?))
             }
             ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. }
                 if let PlaceKind::Field { bits: None, .. } = place.kind
                     && let Some(offset) = self.tables.null_place_offset(place) =>
             {
-                Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::Usize(offset as usize))),
-                    ty: self.lower_value_type(value)?,
-                }
+                Expr::cast(
+                    Expr::Value(rust::RustValue::Usize(offset as usize)),
+                    self.lower_value_type(value)?,
+                )
             }
             ValueKind::AddressOf(place) => match place.kind {
                 PlaceKind::Deref(ref pointer) if self.pending_macro_wraps(place.id).is_empty() => {
                     self.lower_value(pointer)?
                 }
-                _ if self.shared_root(place) => Expr::Cast {
-                    expr: Box::new(Expr::AddrOf {
+                _ if self.shared_root(place) => Expr::cast(
+                    Expr::AddrOf {
                         mutable: false,
                         expr: Box::new(self.lower_place(place)?),
-                    }),
-                    ty: self.lower_value_type(value)?,
-                },
+                    },
+                    self.lower_value_type(value)?,
+                ),
                 _ => {
                     let address = Expr::AddrOf {
                         mutable: !matches!(
@@ -1643,10 +1622,10 @@ impl FunctionLowerer<'_, '_> {
                     && self.tables.is_long_double(&operand.ty)
                     && let Some(integer) = self.tables.fold_integer(value) =>
             {
-                Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::U128(integer as u128))),
-                    ty: self.lower_value_type(value)?,
-                }
+                Expr::cast(
+                    Expr::Value(rust::RustValue::U128(integer as u128)),
+                    self.lower_value_type(value)?,
+                )
             }
             ValueKind::Convert {
                 kind: ir::ConversionKind::PtrToInt,
@@ -1655,10 +1634,10 @@ impl FunctionLowerer<'_, '_> {
             } if self.tables.wide_int(&value.ty).is_none()
                 && let Some(offset) = self.tables.null_address_offset(operand) =>
             {
-                Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::Usize(offset as usize))),
-                    ty: self.lower_value_type(value)?,
-                }
+                Expr::cast(
+                    Expr::Value(rust::RustValue::Usize(offset as usize)),
+                    self.lower_value_type(value)?,
+                )
             }
             ValueKind::Convert { .. }
                 if self.in_static_initializer
@@ -1840,6 +1819,7 @@ impl FunctionLowerer<'_, '_> {
                     && let Expr::Cast {
                         expr: query,
                         ty: queried,
+                        ..
                     } = &mut expr
                     && matches!(**query, Expr::LayoutQuery { .. } | Expr::ConstBlock(_))
                 {
@@ -1849,13 +1829,33 @@ impl FunctionLowerer<'_, '_> {
                         return Ok(expr);
                     }
                 }
-                let added = *reason != ir::ConversionReason::Explicit
-                    && !self.tables.macro_values.contains_key(&operand.node.id)
-                    && integer_prim(&from);
+                let implicit = *reason != ir::ConversionReason::Explicit
+                    && !self.tables.macro_values.contains_key(&operand.node.id);
+                let added = implicit && integer_prim(&from);
                 let Some((_, _, container)) = odd_width(self.tables.resolve_type(&value.ty)) else {
                     let target = self.lower_value_type(value)?;
                     if added && integer_prim(&target) {
-                        return Ok(cast_integer(expr, target));
+                        return Ok(match self.implicit_integer(operand, value) {
+                            Some(conversion) => Expr::implicit_cast(
+                                untyped_literal(expr, &target),
+                                target,
+                                self.lower_value_type(operand)?,
+                                conversion,
+                            ),
+                            None => cast_integer(expr, target),
+                        });
+                    }
+                    if implicit
+                        && *kind == ir::ConversionKind::PointerCast
+                        && thin_pointer(&from)
+                        && thin_pointer(&target)
+                    {
+                        return Ok(Expr::implicit_cast(
+                            expr,
+                            target,
+                            self.lower_value_type(operand)?,
+                            rust::ImplicitConversion::DataPointer,
+                        ));
                     }
                     return Ok(convert_function_pointer(from, target, Box::new(expr)));
                 };
@@ -1881,10 +1881,7 @@ impl FunctionLowerer<'_, '_> {
                 if is_c_char_const_ptr(&ty, self.tables.rust_layout.char_signed) {
                     pointer
                 } else {
-                    Expr::Cast {
-                        expr: Box::new(pointer),
-                        ty,
-                    }
+                    Expr::cast(pointer, ty)
                 }
             }
             ValueKind::ArrayDecay { place, .. } => {
@@ -1901,8 +1898,8 @@ impl FunctionLowerer<'_, '_> {
                             self.tables.resolve_type(&place.ty),
                             ir::Type::Array { length: None, .. }
                         ) {
-                        Expr::Cast {
-                            expr: Box::new(Expr::AddrOf {
+                        Expr::cast(
+                            Expr::AddrOf {
                                 mutable: !matches!(
                                     self.tables.resolve_type(&value.ty),
                                     ir::Type::Pointer {
@@ -1912,9 +1909,9 @@ impl FunctionLowerer<'_, '_> {
                                     }
                                 ),
                                 expr: Box::new(array),
-                            }),
+                            },
                             ty,
-                        }
+                        )
                     } else {
                         let mutable = !self.shared_root(place)
                             && !matches!(
@@ -1943,10 +1940,7 @@ impl FunctionLowerer<'_, '_> {
                         }) {
                             pointer
                         } else {
-                            Expr::Cast {
-                                expr: Box::new(pointer),
-                                ty,
-                            }
+                            Expr::cast(pointer, ty)
                         }
                     };
                     return Ok(if self.place_is_unsafe(place) {
@@ -2301,13 +2295,13 @@ impl FunctionLowerer<'_, '_> {
                 if let (ValueKind::LabelAddress(left), ValueKind::LabelAddress(right)) =
                     (&left.node.value, &right.node.value) =>
             {
-                Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::I64(
+                Expr::cast(
+                    Expr::Value(rust::RustValue::I64(
                         control_flow::label_code(*left) as i64
                             - control_flow::label_code(*right) as i64,
-                    ))),
-                    ty: self.lower_value_type(value)?,
-                }
+                    )),
+                    self.lower_value_type(value)?,
+                )
             }
             ValueKind::PointerDifference {
                 left,
@@ -2365,10 +2359,10 @@ impl FunctionLowerer<'_, '_> {
                         return Ok(Expr::Binary {
                             op: BinOp::Eq,
                             lhs: Box::new(lowered),
-                            rhs: Box::new(Expr::Cast {
-                                expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                                ty: self.lower_type(&operand.ty)?,
-                            }),
+                            rhs: Box::new(Expr::cast(
+                                Expr::Value(rust::RustValue::I64(0)),
+                                self.lower_type(&operand.ty)?,
+                            )),
                         });
                     }
                     ir::FloatClassTest::Signaling => {
@@ -2396,12 +2390,10 @@ impl FunctionLowerer<'_, '_> {
             }
             ValueKind::Null => self.lower_null(value)?,
             ValueKind::Block(block) => self.lower_block_literal(block)?,
-            ValueKind::LabelAddress(id) => Expr::Cast {
-                expr: Box::new(Expr::Value(rust::RustValue::Usize(
-                    control_flow::label_code(*id),
-                ))),
-                ty: self.lower_value_type(value)?,
-            },
+            ValueKind::LabelAddress(id) => Expr::cast(
+                Expr::Value(rust::RustValue::Usize(control_flow::label_code(*id))),
+                self.lower_value_type(value)?,
+            ),
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
                 arguments,
@@ -2517,15 +2509,15 @@ impl FunctionLowerer<'_, '_> {
                 };
                 self.uses_alloca = true;
                 self.dependencies.alloca = true;
-                Expr::Cast {
-                    expr: Box::new(Expr::Call {
+                Expr::cast(
+                    Expr::Call {
                         func: Box::new(Expr::var("__slate_alloca::alloca".into())),
                         args: vec![size, align],
                         binding: CallBinding::Generated,
                         unsafe_: rust::Unsafe(false),
-                    }),
-                    ty: self.lower_value_type(value)?,
-                }
+                    },
+                    self.lower_value_type(value)?,
+                )
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
@@ -2549,12 +2541,14 @@ impl FunctionLowerer<'_, '_> {
                 let [dst, src, size] = arguments.as_slice() else {
                     return Err(unsupported_value(value));
                 };
-                let bytes = |mutable, expr| Expr::Cast {
-                    expr: Box::new(expr),
-                    ty: rust::Type::Ptr {
-                        mutable,
-                        inner: Box::new(rust::Type::Prim(Prim::U8)),
-                    },
+                let bytes = |mutable, expr| {
+                    Expr::cast(
+                        expr,
+                        rust::Type::Ptr {
+                            mutable,
+                            inner: Box::new(rust::Type::Prim(Prim::U8)),
+                        },
+                    )
                 };
                 unsafe_op(Expr::Call {
                     func: Box::new(Expr::var("core::ptr::copy_nonoverlapping".into())),
@@ -2580,16 +2574,16 @@ impl FunctionLowerer<'_, '_> {
                 let buffer_type = rust::Type::Custom("__slate_builtin_setjmp::Buffer".into());
                 let slot = |buf| Expr::Unary {
                     op: rust::UnaryOp::Deref(rust::Pointee::Raw),
-                    expr: Box::new(Expr::Cast {
-                        expr: Box::new(buf),
-                        ty: rust::Type::Ptr {
+                    expr: Box::new(Expr::cast(
+                        buf,
+                        rust::Type::Ptr {
                             mutable: true,
                             inner: Box::new(rust::Type::Ptr {
                                 mutable: true,
                                 inner: Box::new(buffer_type.clone()),
                             }),
                         },
-                    }),
+                    )),
                 };
                 let call = |function: &str, args| Expr::Call {
                     func: Box::new(Expr::var(
@@ -2618,20 +2612,17 @@ impl FunctionLowerer<'_, '_> {
                                 target: slot(self.lower_value(buf)?),
                                 value: env_ptr(),
                             }],
-                            tail: Some(Box::new(Expr::Cast {
-                                expr: Box::new(call("_setjmp", vec![env_ptr()])),
-                                ty: self.lower_value_type(value)?,
-                            })),
+                            tail: Some(Box::new(Expr::cast(
+                                call("_setjmp", vec![env_ptr()]),
+                                self.lower_value_type(value)?,
+                            ))),
                         }))
                     }
                     [buf, result] => unsafe_op(call(
                         "_longjmp",
                         vec![
                             slot(self.lower_value(buf)?),
-                            Expr::Cast {
-                                expr: Box::new(self.lower_value(result)?),
-                                ty: rust::Type::Prim(Prim::I32),
-                            },
+                            Expr::cast(self.lower_value(result)?, rust::Type::Prim(Prim::I32)),
                         ],
                     )),
                     _ => return Err(unsupported_value(value)),
@@ -2815,10 +2806,7 @@ impl FunctionLowerer<'_, '_> {
                 let Some(pointer) = arguments.first() else {
                     return Err(unsupported_value(value));
                 };
-                Expr::Cast {
-                    expr: Box::new(self.lower_value(pointer)?),
-                    ty: self.lower_value_type(value)?,
-                }
+                Expr::cast(self.lower_value(pointer)?, self.lower_value_type(value)?)
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
@@ -3123,20 +3111,20 @@ impl FunctionLowerer<'_, '_> {
             {
                 let member_ty = self.lower_type(&member.value.ty)?;
                 stmts.push(Stmt::Expr(Expr::MethodCall {
-                    recv: Box::new(Expr::Cast {
-                        expr: Box::new(Expr::AddrOf {
+                    recv: Box::new(Expr::cast(
+                        Expr::AddrOf {
                             mutable: true,
                             expr: Box::new(Expr::Field {
                                 base: Box::new(base.clone()),
                                 field: field_name(index)?,
                                 union: rust::UnsafeCmp(false),
                             }),
-                        }),
-                        ty: rust::Type::Ptr {
+                        },
+                        rust::Type::Ptr {
                             mutable: true,
                             inner: Box::new(member_ty),
                         },
-                    }),
+                    )),
                     method: "write_unaligned".into(),
                     args: vec![self.lower_value(&member.value)?],
                     unsafe_: rust::Unsafe(true),
@@ -3277,10 +3265,7 @@ impl FunctionLowerer<'_, '_> {
             rust::Type::Prim(Prim::Bool) => Expr::Value(rust::RustValue::Bool(false)),
             rust::Type::Prim(Prim::F32) => Expr::HexFloat("0.0f32".into()),
             rust::Type::Prim(Prim::F64) => Expr::HexFloat("0.0f64".into()),
-            ty @ rust::Type::Prim(_) => Expr::Cast {
-                expr: Box::new(Expr::Value(rust::RustValue::I64(0))),
-                ty,
-            },
+            ty @ rust::Type::Prim(_) => Expr::cast(Expr::Value(rust::RustValue::I64(0)), ty),
             ty @ rust::Type::Ptr { .. } => optional::null_pointer(&ty),
             _ => return Ok(None),
         };
@@ -3533,10 +3518,7 @@ impl FunctionLowerer<'_, '_> {
                 unsafe_: rust::Unsafe(false),
             }));
         }
-        let args = vec![Expr::Cast {
-            expr: Box::new(lowered),
-            ty: rust::Type::Prim(prim),
-        }];
+        let args = vec![Expr::cast(lowered, rust::Type::Prim(prim))];
         Ok(Some(self.call_c_bridge(
             shim,
             vec![rust::Type::Prim(prim)],
@@ -3597,15 +3579,9 @@ impl FunctionLowerer<'_, '_> {
 
     pub(super) fn narrow_integer(&mut self, expr: Expr, ty: &ir::Type) -> Result<Expr> {
         let Some((width, signed, container)) = odd_width(self.tables.resolve_type(ty)) else {
-            return Ok(Expr::Cast {
-                expr: Box::new(expr),
-                ty: self.lower_type(ty)?,
-            });
+            return Ok(Expr::cast(expr, self.lower_type(ty)?));
         };
-        let contained = Box::new(Expr::Cast {
-            expr: Box::new(expr),
-            ty: rust::Type::Prim(container),
-        });
+        let contained = Box::new(Expr::cast(expr, rust::Type::Prim(container)));
         Ok(if signed {
             let shift = Box::new(Expr::Value(rust::RustValue::I64(i64::from(
                 prim_width(container) - width,
@@ -3623,10 +3599,10 @@ impl FunctionLowerer<'_, '_> {
             Expr::Binary {
                 op: BinOp::BitAnd,
                 lhs: contained,
-                rhs: Box::new(Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::U128((1u128 << width) - 1))),
-                    ty: rust::Type::Prim(container),
-                }),
+                rhs: Box::new(Expr::cast(
+                    Expr::Value(rust::RustValue::U128((1u128 << width) - 1)),
+                    rust::Type::Prim(container),
+                )),
             }
         })
     }
@@ -3639,7 +3615,7 @@ impl FunctionLowerer<'_, '_> {
         if let ValueKind::Constant(Number::FloatBits(bits)) = value.node.value {
             return exponent_literal(spelling, &value.ty, bits).unwrap_or(literal);
         }
-        let Expr::Cast { expr, ty } = &literal else {
+        let Expr::Cast { expr, ty, .. } = &literal else {
             return literal;
         };
         let spelled = match (&**expr, literal_radix(spellings, value)) {
@@ -3674,10 +3650,7 @@ impl FunctionLowerer<'_, '_> {
             }
             _ => return literal,
         };
-        Expr::Cast {
-            expr: Box::new(spelled),
-            ty: ty.clone(),
-        }
+        Expr::cast(spelled, ty.clone())
     }
 
     pub(super) fn lower_number(&mut self, number: &Number, ty: &ir::Type) -> Result<Expr> {
@@ -3757,10 +3730,7 @@ impl FunctionLowerer<'_, '_> {
         if matches!(value, rust::RustValue::Bool(_)) && ty == rust::Type::Prim(rust::Prim::Bool) {
             return Ok(Expr::Value(value));
         }
-        Ok(Expr::Cast {
-            expr: Box::new(Expr::Value(value)),
-            ty,
-        })
+        Ok(Expr::cast(Expr::Value(value), ty))
     }
 }
 
@@ -3840,6 +3810,29 @@ pub(super) fn unsupported_constant(number: &Number) -> Failure {
 }
 
 impl FunctionLowerer<'_, '_> {
+    pub(super) fn integer_width(&self, ty: &ir::Type) -> Option<rust::IntegerWidth> {
+        match *self.tables.resolve_type(ty) {
+            ir::Type::Numeric(ir::NumericType::Integer {
+                width: bits @ (8 | 16 | 32 | 64 | 128),
+                signed,
+                bit_precise: false,
+            }) => Some(rust::IntegerWidth { bits, signed }),
+            _ => None,
+        }
+    }
+
+    fn implicit_integer(
+        &self,
+        operand: &ir::Value,
+        value: &ir::Value,
+    ) -> Option<rust::ImplicitConversion> {
+        Some(rust::ImplicitConversion::Integer {
+            from: self.integer_width(&operand.ty)?,
+            to: self.integer_width(&value.ty)?,
+            pointer_bits: self.tables.target.pointer_width,
+        })
+    }
+
     fn opaque_null_operand<'v>(
         &self,
         left: &'v ir::Value,

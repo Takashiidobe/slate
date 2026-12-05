@@ -287,16 +287,14 @@ int main(void) {
 // CHECK-NEXT:     let arguments: *mut GNUArguments = unsafe { (*state).input as *mut GNUArguments };
 // CHECK-NEXT:     if key == (b'n' as i32) {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*arguments).number = slate_support::__slate_atoi(
-// CHECK-NEXT:                 ((argument as *const i8) as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:             );
+// CHECK-NEXT:             (*arguments).number = slate_support::__slate_atoi(argument as *const i8);
 // CHECK-NEXT:         }
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if key == 0 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (*arguments).positional += ((strcmp(
-// CHECK-NEXT:                 (argument as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 argument as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"item".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32) == 0) as i32;
 // CHECK-NEXT:         }
@@ -374,13 +372,11 @@ int main(void) {
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = unsafe {
 // CHECK-NEXT:             getopt_long(
-// CHECK-NEXT:                 3i32 as i32,
-// CHECK-NEXT:                 (arguments.0.as_mut_ptr() as *const *mut i8)
-// CHECK-NEXT:                     as *const *mut core::ffi::c_char,
+// CHECK-NEXT:                 3i32,
+// CHECK-NEXT:                 arguments.0.as_mut_ptr() as *const *mut core::ffi::c_char,
 // CHECK-NEXT:                 c"fn:".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:                 (options.0.as_mut_ptr() as *const slate_support::option)
-// CHECK-NEXT:                     as *const slate_support::option,
-// CHECK-NEXT:                 core::ptr::null_mut::<i32>() as *mut i32,
+// CHECK-NEXT:                 options.0.as_mut_ptr() as *const slate_support::option,
+// CHECK-NEXT:                 core::ptr::null_mut::<i32>(),
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         };
 // CHECK-NEXT:         option = [[V_0]];
@@ -388,11 +384,7 @@ int main(void) {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         if option == (b'n' as i32) {
-// CHECK-NEXT:             number_value = unsafe {
-// CHECK-NEXT:                 slate_support::__slate_atoi(
-// CHECK-NEXT:                     ((optarg as *const i8) as *const core::ffi::c_char) as *const i8,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
+// CHECK-NEXT:             number_value = unsafe { slate_support::__slate_atoi(optarg as *const i8) };
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             if option == (b'f' as i32) {
 // CHECK-NEXT:                 flag_value = 1;
@@ -501,7 +493,7 @@ int main(void) {
 // CHECK-NEXT:     total += (!found.is_null()
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 ((*found).data as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 (*found).data as *const core::ffi::c_char,
 // CHECK-NEXT:                 c"24".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32;

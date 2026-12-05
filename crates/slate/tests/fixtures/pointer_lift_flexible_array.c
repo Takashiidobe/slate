@@ -293,7 +293,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     heap_set(full, 7i32);
 // CHECK-NEXT:     println!("{}", heap_get(full));
-// CHECK-NEXT:     unsafe { free((full as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(full as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

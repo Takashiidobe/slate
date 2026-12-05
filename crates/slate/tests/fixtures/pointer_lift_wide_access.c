@@ -207,9 +207,9 @@ int main(void) {
 // CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((p.as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((out.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (16u64 as usize) as usize,
+// CHECK-NEXT:             p.as_ptr() as *const u8,
+// CHECK-NEXT:             out.0.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             16 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     out.0[3]
@@ -219,29 +219,23 @@ int main(void) {
 // CHECK-NEXT:     let mut out: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((p.as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((out.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (bytes as usize) as usize,
+// CHECK-NEXT:             p.as_ptr() as *const u8,
+// CHECK-NEXT:             out.0.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             bytes as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     out.0[3]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn fill(p: &mut [i32]) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((p.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             (16u64 as usize) as usize,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(p.as_mut_ptr() as *mut u8, 0u8, 16 as usize) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn compare(p: &[i32], q: &[i32]) -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memcmp(
-// CHECK-NEXT:             (p.as_ptr() as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             (q.as_ptr() as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             p.as_ptr() as *const core::ffi::c_void,
+// CHECK-NEXT:             q.as_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             16u64 as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }
@@ -255,10 +249,9 @@ int main(void) {
 // CHECK-NEXT:     let mut out: R = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             (((p as *const R) as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(out) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<R>() as u64) as usize) as usize,
+// CHECK-NEXT:             (p as *const R) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(out) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<R>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     out.m
@@ -292,11 +285,9 @@ int main(void) {
 // CHECK-NEXT:     let mut out: i32 = 0;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             (((core::ptr::addr_of!((*p).m) as *const i32) as *const ())
-// CHECK-NEXT:                 as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(out) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             ((core::mem::size_of::<i32>() as u64) as usize) as usize,
+// CHECK-NEXT:             (core::ptr::addr_of!((*p).m) as *const i32) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(out) as *mut u8,
+// CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     out

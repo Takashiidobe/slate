@@ -122,7 +122,7 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         prefix(&window.0[0usize..2usize])
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { free((heap as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(heap as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

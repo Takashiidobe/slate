@@ -350,13 +350,12 @@ int main(void) {
 // CHECK-NEXT:         setenv(
 // CHECK-NEXT:             c"SLATE_GNU_LIBC_VALUE".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             c"ready".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             1i32 as i32,
+// CHECK-NEXT:             1i32,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (secure_getenv(c"SLATE_GNU_LIBC_VALUE".as_ptr()) as *const i8)
-// CHECK-NEXT:                 as *const core::ffi::c_char,
+// CHECK-NEXT:             secure_getenv(c"SLATE_GNU_LIBC_VALUE".as_ptr()) as *const core::ffi::c_char,
 // CHECK-NEXT:             c"ready".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -375,19 +374,19 @@ int main(void) {
 // CHECK-NEXT:     total += (!directory.is_null()
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (directory as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:                 (current.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 directory as *const core::ffi::c_char,
+// CHECK-NEXT:                 current.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32;
 // CHECK-NEXT:     total += (!canonical.is_null()
 // CHECK-NEXT:         && (unsafe {
 // CHECK-NEXT:             strcmp(
-// CHECK-NEXT:                 (canonical as *const i8) as *const core::ffi::c_char,
-// CHECK-NEXT:                 (current.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 canonical as *const core::ffi::c_char,
+// CHECK-NEXT:                 current.0.as_mut_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0) as i32;
-// CHECK-NEXT:     unsafe { free((directory as *mut ()) as *mut core::ffi::c_void) };
-// CHECK-NEXT:     unsafe { free((canonical as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(directory as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(canonical as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: *mut i8;
 // CHECK-NEXT:     let __old: &core::ffi::CStr = c"slate";
 // CHECK-NEXT:     let __len: u64 = (__old.count_bytes() as u64).wrapping_add(1);
@@ -396,17 +395,16 @@ int main(void) {
 // CHECK-NEXT:     [[V_0]] = ({
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 (((__old.as_ptr() as *const i8) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:                 ((__new as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 (__len as usize) as usize,
+// CHECK-NEXT:                 (__old.as_ptr() as *const i8) as *const u8,
+// CHECK-NEXT:                 __new as *mut u8,
+// CHECK-NEXT:                 __len as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         ((__new as *mut ()) as *mut core::ffi::c_void) as *mut ()
+// CHECK-NEXT:         __new as *mut ()
 // CHECK-NEXT:     }) as *mut i8;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             ([[V_0]] as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             [[V_0]] as *const core::ffi::c_char,
 // CHECK-NEXT:             c"slate".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -421,17 +419,16 @@ int main(void) {
 // CHECK-NEXT:     [[V_1]] = ({
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 (((__old.as_ptr() as *const i8) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:                 ((__new as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:                 (__len as usize) as usize,
+// CHECK-NEXT:                 (__old.as_ptr() as *const i8) as *const u8,
+// CHECK-NEXT:                 __new as *mut u8,
+// CHECK-NEXT:                 __len as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         ((__new as *mut ()) as *mut core::ffi::c_void) as *mut ()
+// CHECK-NEXT:         __new as *mut ()
 // CHECK-NEXT:     }) as *mut i8;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             ([[V_1]] as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             [[V_1]] as *const core::ffi::c_char,
 // CHECK-NEXT:             c"slate".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -451,9 +448,7 @@ int main(void) {
 // CHECK-NEXT:     epoch.tm_year = 70;
 // CHECK-NEXT:     epoch.tm_mon = 0;
 // CHECK-NEXT:     epoch.tm_mday = 1;
-// CHECK-NEXT:     let timestamp: i64 = unsafe {
-// CHECK-NEXT:         timegm(core::ptr::addr_of_mut!(epoch) as *mut slate_support::tm) as i64
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let timestamp: i64 = unsafe { timegm(core::ptr::addr_of_mut!(epoch)) as i64 };
 // CHECK-NEXT:     total += (timestamp == 0) as i32;
 // CHECK-NEXT:     local.tm_year = 70;
 // CHECK-NEXT:     local.tm_mon = 0;
@@ -477,7 +472,7 @@ int main(void) {
 // CHECK-NEXT:         fnmatch(
 // CHECK-NEXT:             c"file-+(one|two).c".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             c"file-two.c".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             (1i32 << 5i32) as i32,
+// CHECK-NEXT:             1i32 << 5i32,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     unsafe {
@@ -532,13 +527,13 @@ int main(void) {
 // CHECK-NEXT:     total += (paths.gl_pathc == 2) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (*paths.gl_pathv.add(0) as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             *paths.gl_pathv.add(0) as *const core::ffi::c_char,
 // CHECK-NEXT:             c"/dev/null".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (*paths.gl_pathv.add(1) as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             *paths.gl_pathv.add(1) as *const core::ffi::c_char,
 // CHECK-NEXT:             c"/dev/zero".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -554,15 +549,13 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_0]]: __SlateRecord_dlfcn_h_88 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let page_size: i64 = unsafe {
-// CHECK-NEXT:         sysconf((slate_support::_SC_PAGESIZE as i32) as i32) as i64
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let page_size: i64 = unsafe { sysconf(slate_support::_SC_PAGESIZE as i32) as i64 };
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     total += ((unsafe { getauxval(6u64) }) == (page_size as u64)) as i32;
-// CHECK-NEXT:     total += unsafe { (gettid() == ((syscall(186i64 as i64) as i64) as i32)) as i32 };
+// CHECK-NEXT:     total += unsafe { (gettid() == ((syscall(186i64) as i64) as i32)) as i32 };
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         getentropy(
-// CHECK-NEXT:             (random_bytes.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:             random_bytes.as_mut_ptr() as *mut core::ffi::c_void,
 // CHECK-NEXT:             (core::mem::size_of::<[u8; 8]>() as u64) as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;

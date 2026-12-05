@@ -169,10 +169,9 @@ int main(void) {
 // CHECK-NEXT:     let cookie: *mut GNUCookie = state as *mut GNUCookie;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((buffer as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             (((*cookie).bytes.as_mut_ptr().add((*cookie).length as usize) as *mut ())
-// CHECK-NEXT:                 as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (size as usize) as usize,
+// CHECK-NEXT:             buffer as *const u8,
+// CHECK-NEXT:             (*cookie).bytes.as_mut_ptr().add((*cookie).length as usize) as *mut u8,
+// CHECK-NEXT:             size as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
@@ -204,11 +203,11 @@ int main(void) {
 // CHECK-NEXT:     }) == 6) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (formatted as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             formatted as *const core::ffi::c_char,
 // CHECK-NEXT:             c"gnu:23".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
-// CHECK-NEXT:     unsafe { free((formatted as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(formatted as *mut core::ffi::c_void) };
 // CHECK-NEXT:     let stream: *mut slate_support::FILE = unsafe {
 // CHECK-NEXT:         open_memstream(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(stream_data),
@@ -230,12 +229,12 @@ int main(void) {
 // CHECK-NEXT:     total += (stream_size == 8) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (stream_data as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             stream_data as *const core::ffi::c_char,
 // CHECK-NEXT:             c"slate-24".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { slate_support::fclose(stream) }) == 0) as i32;
-// CHECK-NEXT:     unsafe { free((stream_data as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(stream_data as *mut core::ffi::c_void) };
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -246,8 +245,7 @@ int main(void) {
 // CHECK-NEXT:     let stream: *mut slate_support::FILE = unsafe {
 // CHECK-NEXT:         fmemopen(
 // CHECK-NEXT:             source.as_mut_ptr() as *mut (),
-// CHECK-NEXT:             strlen((source.as_mut_ptr() as *const i8) as *const core::ffi::c_char)
-// CHECK-NEXT:                 as u64,
+// CHECK-NEXT:             strlen(source.as_mut_ptr() as *const core::ffi::c_char) as u64,
 // CHECK-NEXT:             c"r".as_ptr(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -263,7 +261,7 @@ int main(void) {
 // CHECK-NEXT:     }) == 6) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (line as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             line as *const core::ffi::c_char,
 // CHECK-NEXT:             c"alpha|".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
@@ -272,14 +270,14 @@ int main(void) {
 // CHECK-NEXT:     }) == 5) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (line as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             line as *const core::ffi::c_char,
 // CHECK-NEXT:             c"beta\n".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { __freading(stream) }) != 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { __fbufsize(stream) }) > 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { slate_support::fclose(stream) }) == 0) as i32;
-// CHECK-NEXT:     unsafe { free((line as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(line as *mut core::ffi::c_void) };
 // CHECK-NEXT:     total
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -312,7 +310,7 @@ int main(void) {
 // CHECK-NEXT:     total += (cookie.length == 8) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         memcmp(
-// CHECK-NEXT:             (cookie.bytes.as_mut_ptr() as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             cookie.bytes.as_mut_ptr() as *const core::ffi::c_void,
 // CHECK-NEXT:             (b"cookie:7\0".as_ptr() as *const ()) as *const core::ffi::c_void,
 // CHECK-NEXT:             8u64 as usize,
 // CHECK-NEXT:         ) as i32

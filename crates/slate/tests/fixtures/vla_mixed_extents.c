@@ -220,7 +220,7 @@ int main(void) { return mixed(2, 3); }
 // CHECK-NEXT:         2i32,
 // CHECK-NEXT:         width,
 // CHECK-NEXT:         (a.as_mut_ptr() as *mut {{\[\[}}[i32; 0]; 6]; 0]) as *mut {{\[\[}}i32; 0]; 6],
-// CHECK-NEXT:         p as *mut {{\[\[}}i32; 0]; 6],
+// CHECK-NEXT:         p,
 // CHECK-NEXT:     )
 // CHECK-NEXT: }
 // CHECK-EMPTY:

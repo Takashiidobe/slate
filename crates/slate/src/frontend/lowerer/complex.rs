@@ -205,10 +205,7 @@ impl FunctionLowerer<'_, '_> {
         let name = match (is_f80(from), is_f80(to)) {
             (true, true) => return Ok(expr),
             (false, false) => {
-                return Ok(Expr::Cast {
-                    expr: Box::new(expr),
-                    ty: target,
-                });
+                return Ok(Expr::cast(expr, target));
             }
             (false, true) => long_double::f80_cast_from_name(&source),
             (true, false) => long_double::f80_cast_to_name(&target),

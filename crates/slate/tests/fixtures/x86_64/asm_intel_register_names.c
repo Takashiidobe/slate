@@ -96,7 +96,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %lu %lu %u %u\n".as_ptr(),
-// CHECK-NEXT:             (read_ds() != ((ds as i32) as u64)) as i32,
+// CHECK-NEXT:             (read_ds() != (ds as u64)) as i32,
 // CHECK-NEXT:             add_three(4u64),
 // CHECK-NEXT:             add_counter(2u64),
 // CHECK-NEXT:             eax,

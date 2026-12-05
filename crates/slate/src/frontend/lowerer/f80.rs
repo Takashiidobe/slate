@@ -306,10 +306,10 @@ impl FunctionLowerer<'_, '_> {
             mutable: false,
             inner: Box::new(rust::Type::Unit),
         };
-        let args = std::iter::once(Ok(Expr::Cast {
-            expr: Box::new(Expr::var(callee.into())),
-            ty: code_pointer.clone(),
-        }))
+        let args = std::iter::once(Ok(Expr::cast(
+            Expr::var(callee.into()),
+            code_pointer.clone(),
+        )))
         .chain(arguments.iter().map(|argument| self.lower_value(argument)))
         .collect::<Result<Vec<_>>>()?;
         Ok(self.call_long_double_bridge(
@@ -438,10 +438,7 @@ impl FunctionLowerer<'_, '_> {
                 noreturn: false,
                 safe: false,
             });
-        Ok(Expr::Cast {
-            expr: Box::new(Expr::var(entry.into())),
-            ty: code_pointer(),
-        })
+        Ok(Expr::cast(Expr::var(entry.into()), code_pointer()))
     }
 
     pub(super) fn lower_long_double_indirect_call(

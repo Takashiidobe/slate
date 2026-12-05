@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:     a = a.shl_bits(i as usize);
 // CHECK-NEXT:     a = a.shr_bits(u as usize);
 // CHECK-NEXT:     a = a.shl_bits(l as usize);
-// CHECK-NEXT:     a = a.shr_bits((s as i32) as usize);
+// CHECK-NEXT:     a = a.shr_bits(s as usize);
 // CHECK-NEXT:     a = a.shl_bits(ull as usize);
 // CHECK-NEXT:     a = a
 // CHECK-NEXT:         .wrapping_add(

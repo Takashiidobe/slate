@@ -362,7 +362,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__errno_location() as *mut i32) }
 // CHECK-NEXT:             + (((if false {
-// CHECK-NEXT:                 unsafe { isgraph((b'a' as i32) as i32) as i32 }
+// CHECK-NEXT:                 unsafe { isgraph(b'a' as i32) as i32 }
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 (((b'a' as i32) as u32).wrapping_sub(0x21) < 0x5e) as i32
 // CHECK-NEXT:             }) != 0) as i32);
@@ -376,7 +376,7 @@ int main(void) {
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *_errno() }
-// CHECK-NEXT:             + (((unsafe { isgraph((b'a' as i32) as i32) as i32 }) != 0) as i32);
+// CHECK-NEXT:             + (((unsafe { isgraph(b'a' as i32) as i32 }) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

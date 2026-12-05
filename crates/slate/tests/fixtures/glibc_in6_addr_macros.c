@@ -102,10 +102,9 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::write_bytes(
-// CHECK-NEXT:                 ((core::ptr::addr_of_mut!(address) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                     as *mut u8,
-// CHECK-NEXT:                 (0i32 as i32) as u8,
-// CHECK-NEXT:                 ((core::mem::size_of::<sockaddr_in6>() as u64) as usize) as usize,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(address) as *mut u8,
+// CHECK-NEXT:                 0u8,
+// CHECK-NEXT:                 (core::mem::size_of::<sockaddr_in6>() as u64) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         address.sin6_family = 10;
@@ -121,10 +120,7 @@ int main(void) {
 // CHECK-NEXT:         for byte in 0i32..16i32 {
 // CHECK-NEXT:             sum = sum
 // CHECK-NEXT:                 .wrapping_add(
-// CHECK-NEXT:                     unsafe {
-// CHECK-NEXT:                         (address.sin6_addr.__in6_u.__u6_addr8[byte as usize] as i32)
-// CHECK-NEXT:                             as u32
-// CHECK-NEXT:                     },
+// CHECK-NEXT:                     unsafe { address.sin6_addr.__in6_u.__u6_addr8[byte as usize] as u32 },
 // CHECK-NEXT:                 );
 // CHECK-NEXT:         }
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -289,7 +289,7 @@ int main(void) { return 0; }
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::ptr::addr_of_mut!(g_shared) as *mut *mut (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             )
 // X86_64-PC-WINDOWS-MSVC-NEXT:             .swap(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 (core::ptr::addr_of_mut!(b) as *mut ()) as *mut (),
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::ptr::addr_of_mut!(b) as *mut (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::sync::atomic::Ordering::SeqCst,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ) as *mut ()
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
@@ -303,7 +303,7 @@ int main(void) { return 0; }
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 core::ptr::addr_of_mut!(g_shared) as *mut *mut (),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             )
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             .swap(
-// AARCH64-PC-WINDOWS-MSVC-NEXT:                 (core::ptr::addr_of_mut!(b) as *mut ()) as *mut (),
+// AARCH64-PC-WINDOWS-MSVC-NEXT:                 core::ptr::addr_of_mut!(b) as *mut (),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 core::sync::atomic::Ordering::SeqCst,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             ) as *mut ()
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     };
@@ -320,7 +320,7 @@ int main(void) { return 0; }
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     let [[V_2:__v[0-9]+]]: i32 = 2;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     let [[V_3:__v[0-9]+]]: u8 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU8::from_ptr(
-// CHECK-NEXT:                 (((core::ptr::addr_of_mut!(flags) as *mut i32) as *mut i32) as *mut u8)
+// CHECK-NEXT:                 ((core::ptr::addr_of_mut!(flags) as *mut i32) as *mut u8)
 // X86_64-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_2]] >> 3i32) as isize) as *mut u8,
 // I686-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_1]] >> 3i32) as isize) as *mut u8,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_2]] >> 3i32) as isize) as *mut u8,
@@ -345,7 +345,7 @@ int main(void) { return 0; }
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     let [[V_4:__v[0-9]+]]: i32 = 2;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     let [[V_5:__v[0-9]+]]: u8 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU8::from_ptr(
-// CHECK-NEXT:                 (((core::ptr::addr_of_mut!(flags) as *mut i32) as *mut i32) as *mut u8)
+// CHECK-NEXT:                 ((core::ptr::addr_of_mut!(flags) as *mut i32) as *mut u8)
 // X86_64-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_4]] >> 3i32) as isize) as *mut u8,
 // I686-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_3]] >> 3i32) as isize) as *mut u8,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_4]] >> 3i32) as isize) as *mut u8,
@@ -370,7 +370,7 @@ int main(void) { return 0; }
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     let [[V_6:__v[0-9]+]]: i32 = 3;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     let [[V_7:__v[0-9]+]]: u8 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicU8::from_ptr(
-// CHECK-NEXT:                 (((core::ptr::addr_of_mut!(flags) as *mut i32) as *mut i32) as *mut u8)
+// CHECK-NEXT:                 ((core::ptr::addr_of_mut!(flags) as *mut i32) as *mut u8)
 // X86_64-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_6]] >> 3i32) as isize) as *mut u8,
 // I686-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_5]] >> 3i32) as isize) as *mut u8,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                     .wrapping_offset(([[V_6]] >> 3i32) as isize) as *mut u8,

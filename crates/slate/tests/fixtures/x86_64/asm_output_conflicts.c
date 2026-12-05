@@ -192,7 +192,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         pair.first = [[T_0]];
 // CHECK-NEXT:     }
-// CHECK-NEXT:     pair.first.wrapping_mul(10).wrapping_add((carry as i32) as u32)
+// CHECK-NEXT:     pair.first.wrapping_mul(10).wrapping_add(carry as u32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn repeated_destination() -> u32 {

@@ -161,8 +161,8 @@ int main(void) {
 // CHECK-NEXT: ) -> i32 {
 // CHECK-NEXT:     ((unsafe {
 // CHECK-NEXT:         memcmp(
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(a) as *const ()) as *const core::ffi::c_void,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(b) as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(a) as *const core::ffi::c_void,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *const core::ffi::c_void,
 // CHECK-NEXT:             16u64 as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32
@@ -360,9 +360,9 @@ int main(void) {
 // CHECK-NEXT:     let mut packed: [unaligned_msg; 2] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((packed.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<[unaligned_msg; 2]>() as u64) as usize) as usize,
+// CHECK-NEXT:             packed.as_mut_ptr() as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<[unaligned_msg; 2]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[T_8]] = 0x7fu32;

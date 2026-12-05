@@ -157,19 +157,19 @@ impl FunctionLowerer<'_, '_> {
             .ok_or_else(unsupported)?;
         let vector = self.lower_type(&base.ty)?;
         let element = self.lower_type(&ir::Type::Numeric(element))?;
-        let address = Expr::Cast {
-            expr: Box::new(Expr::Cast {
-                expr: Box::new(self.lower_address(base, mutable)?),
-                ty: rust::Type::Ptr {
+        let address = Expr::cast(
+            Expr::cast(
+                self.lower_address(base, mutable)?,
+                rust::Type::Ptr {
                     mutable,
                     inner: Box::new(vector),
                 },
-            }),
-            ty: rust::Type::Ptr {
+            ),
+            rust::Type::Ptr {
                 mutable,
                 inner: Box::new(element),
             },
-        };
+        );
         let lanes: Vec<_> = lanes.into_iter().map(lane_index).collect();
         let lanes = match index {
             Some(index) => vec![Expr::Index {
@@ -402,10 +402,10 @@ impl FunctionLowerer<'_, '_> {
         let mut bits = |operand: &ir::Value| -> Result<Expr> {
             Ok(Expr::Binary {
                 op: BinOp::BitAnd,
-                lhs: Box::new(Expr::Cast {
-                    expr: Box::new(self.lower_value(operand)?),
-                    ty: rust::Type::Prim(Prim::U128),
-                }),
+                lhs: Box::new(Expr::cast(
+                    self.lower_value(operand)?,
+                    rust::Type::Prim(Prim::U128),
+                )),
                 rhs: Box::new(Expr::Value(rust::RustValue::U128(mask))),
             })
         };
@@ -605,10 +605,7 @@ impl FunctionLowerer<'_, '_> {
         };
         let mask = Expr::Unary {
             op: rust::UnaryOp::Neg,
-            expr: Box::new(Expr::Cast {
-                expr: Box::new(compare),
-                ty: lane,
-            }),
+            expr: Box::new(Expr::cast(compare, lane)),
         };
         let temp = self.next_temp();
         stmts.push(Stmt::Let {
@@ -717,10 +714,7 @@ impl FunctionLowerer<'_, '_> {
                     method: "map".into(),
                     args: vec![Expr::Closure {
                         params: vec!["__lane".into()],
-                        body: Box::new(Expr::Cast {
-                            expr: Box::new(Expr::var("__lane".into())),
-                            ty: lane,
-                        }),
+                        body: Box::new(Expr::cast(Expr::var("__lane".into()), lane)),
                     }],
                     unsafe_: rust::Unsafe(false),
                 }],
@@ -788,13 +782,10 @@ impl FunctionLowerer<'_, '_> {
         if is_slate_vector(&self.lower_type(&value.ty)?) {
             return Err(unsupported_value(value));
         }
-        let bits = Expr::Cast {
-            expr: Box::new(Expr::Cast {
-                expr: Box::new(self.lower_value(mask)?),
-                ty: rust::Type::Prim(unsigned),
-            }),
-            ty: rust::Type::Prim(Prim::U64),
-        };
+        let bits = Expr::cast(
+            Expr::cast(self.lower_value(mask)?, rust::Type::Prim(unsigned)),
+            rust::Type::Prim(Prim::U64),
+        );
         let mask = Expr::Call {
             func: Box::new(Expr::var(
                 format!("core::simd::Mask::<i{lane_width}, {lanes}>::from_bitmask").into(),
@@ -858,15 +849,15 @@ impl FunctionLowerer<'_, '_> {
             binding: CallBinding::Generated,
             unsafe_: rust::Unsafe(false),
         };
-        Ok(Expr::Cast {
-            expr: Box::new(Expr::MethodCall {
+        Ok(Expr::cast(
+            Expr::MethodCall {
                 recv: Box::new(negative),
                 method: "to_bitmask".into(),
                 args: vec![],
                 unsafe_: rust::Unsafe(false),
-            }),
-            ty: self.lower_type(&value.ty)?,
-        })
+            },
+            self.lower_type(&value.ty)?,
+        ))
     }
 
     pub(super) fn lower_masked_load(
@@ -878,13 +869,13 @@ impl FunctionLowerer<'_, '_> {
             return Err(unsupported_value(value));
         };
         let (enable, lane) = self.lane_enable(value, &value.ty, mask)?;
-        let pointer = Expr::Cast {
-            expr: Box::new(self.lower_value(pointer)?),
-            ty: rust::Type::Ptr {
+        let pointer = Expr::cast(
+            self.lower_value(pointer)?,
+            rust::Type::Ptr {
                 mutable: false,
                 inner: Box::new(lane),
             },
-        };
+        );
         Ok(Expr::Call {
             func: Box::new(Expr::var("core::simd::Simd::load_select_ptr".into())),
             args: vec![pointer, enable, self.lower_value(passthrough)?],
@@ -902,13 +893,13 @@ impl FunctionLowerer<'_, '_> {
             return Err(unsupported_value(value));
         };
         let (enable, lane) = self.lane_enable(value, &vector.ty, mask)?;
-        let pointer = Expr::Cast {
-            expr: Box::new(self.lower_value(pointer)?),
-            ty: rust::Type::Ptr {
+        let pointer = Expr::cast(
+            self.lower_value(pointer)?,
+            rust::Type::Ptr {
                 mutable: true,
                 inner: Box::new(lane),
             },
-        };
+        );
         Ok(Expr::Call {
             func: Box::new(Expr::var("core::simd::Simd::store_select_ptr".into())),
             args: vec![self.lower_value(vector)?, pointer, enable],
@@ -956,13 +947,10 @@ impl FunctionLowerer<'_, '_> {
             return Err(unsupported_value(value));
         }
         let lane = self.lower_type(&ir::Type::Numeric(element))?;
-        let bits = Expr::Cast {
-            expr: Box::new(Expr::Cast {
-                expr: Box::new(self.lower_value(mask)?),
-                ty: rust::Type::Prim(unsigned),
-            }),
-            ty: rust::Type::Prim(Prim::U64),
-        };
+        let bits = Expr::cast(
+            Expr::cast(self.lower_value(mask)?, rust::Type::Prim(unsigned)),
+            rust::Type::Prim(Prim::U64),
+        );
         let enable = Expr::Call {
             func: Box::new(Expr::var(
                 format!("core::simd::Mask::<i{lane_width}, {lanes}>::from_bitmask").into(),

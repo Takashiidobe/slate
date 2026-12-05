@@ -141,9 +141,7 @@ int main(void) {
 // CHECK-NEXT:     let aligned: *mut () = unsafe { memalign(64u64, 80u64) };
 // CHECK-NEXT:     let page: *mut () = unsafe { valloc(1u64) };
 // CHECK-NEXT:     let rounded: *mut () = unsafe { pvalloc(1u64) };
-// CHECK-NEXT:     let page_size: i64 = unsafe {
-// CHECK-NEXT:         sysconf((slate_support::_SC_PAGESIZE as i32) as i32) as i64
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let page_size: i64 = unsafe { sysconf(slate_support::_SC_PAGESIZE as i32) as i64 };
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     for index in 0i32..4i32 {
 // CHECK-NEXT:         unsafe {
@@ -160,7 +158,7 @@ int main(void) {
 // CHECK-NEXT:     total += (!rounded.is_null() && (rounded as u64) % (page_size as u64) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe { malloc_usable_size(rounded) }) >= (page_size as u64)) as i32;
 // CHECK-NEXT:     total += ((unsafe { mallopt(-5i32, 1i32) }) != 0) as i32;
-// CHECK-NEXT:     unsafe { free((values as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(values as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free(aligned as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free(page as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe { free(rounded as *mut core::ffi::c_void) };
@@ -194,9 +192,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((b"gnu\0".as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             (((*__o).next_free as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((__len as u64) as usize) as usize,
+// CHECK-NEXT:             (b"gnu\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:             (*__o).next_free as *mut u8,
+// CHECK-NEXT:             __len as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
@@ -258,9 +256,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((b"libc\0".as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             (((*__o).next_free as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((__len as u64) as usize) as usize,
+// CHECK-NEXT:             (b"libc\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:             (*__o).next_free as *mut u8,
+// CHECK-NEXT:             __len as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
@@ -315,13 +313,13 @@ int main(void) {
 // CHECK-NEXT:     let second: *mut i8 = [[V_3]] as *mut i8;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (first as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             first as *const core::ffi::c_char,
 // CHECK-NEXT:             c"gnu".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         strcmp(
-// CHECK-NEXT:             (second as *const i8) as *const core::ffi::c_char,
+// CHECK-NEXT:             second as *const core::ffi::c_char,
 // CHECK-NEXT:             c"libc".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32;

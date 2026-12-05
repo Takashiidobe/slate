@@ -87,8 +87,8 @@ int main(void) {
 // CHECK-NEXT:                     c"%u %u %llu %llu\n".as_ptr(),
 // CHECK-NEXT:                     $W,
 // CHECK-NEXT:                     n,
-// CHECK-NEXT:                     x.rotate_left((n as $T) as u32) as $T,
-// CHECK-NEXT:                     x.rotate_right((n as $T) as u32) as $T,
+// CHECK-NEXT:                     x.rotate_left(n) as $T,
+// CHECK-NEXT:                     x.rotate_right(n) as $T,
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             };
 // CHECK-NEXT:             slate_support::__slate_flush_stdout();

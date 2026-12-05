@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut target: i32 = 7;
-// CHECK-NEXT:     state.pointer = core::ptr::addr_of_mut!(target) as *mut i32;
+// CHECK-NEXT:     state.pointer = core::ptr::addr_of_mut!(target);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(
 // CHECK-NEXT:             core::ptr::addr_of_mut!((*once(
@@ -117,7 +117,7 @@ int main(void) {
 // CHECK-NEXT:         || (unsafe { calls }) != 1 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let all: *mut State = core::ptr::addr_of_mut!(state) as *mut State;
+// CHECK-NEXT:     let all: *mut State = core::ptr::addr_of_mut!(state);
 // CHECK-NEXT:     unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!((*all).before), 31i32) };
 // CHECK-NEXT:     if (unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*all).before)) }) != 31 {
 // CHECK-NEXT:         return 2;

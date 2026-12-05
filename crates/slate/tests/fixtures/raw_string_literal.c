@@ -51,7 +51,7 @@ second)";
 // CHECK-NEXT:             c"%zu %zu %zu %d\n".as_ptr(),
 // CHECK-NEXT:             plain.count_bytes() as u64,
 // CHECK-NEXT:             core::mem::size_of::<[i8; 3]>() as u64,
-// CHECK-NEXT:             wcslen(wide as *const i32) as u64,
+// CHECK-NEXT:             wcslen(wide) as u64,
 // CHECK-NEXT:             *wide.add(1) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

@@ -58,7 +58,7 @@ int main(void) {
 // CHECK-NEXT:         *x.add(0) = 10;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", unsafe { *x.add(0) });
-// CHECK-NEXT:     unsafe { free((x as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(x as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -87,7 +87,7 @@ int main(void) {
 // CHECK-NEXT:     let mut values: [i32; 3] = [3, 1, 2];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         qsort(
-// CHECK-NEXT:             (values.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:             values.as_mut_ptr() as *mut core::ffi::c_void,
 // CHECK-NEXT:             3u64 as usize,
 // CHECK-NEXT:             (core::mem::size_of::<i32>() as u64) as usize,
 // CHECK-NEXT:             core::mem::transmute::<Option<unsafe extern "C-unwind" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*const core::ffi::c_void, *const core::ffi::c_void) -> i32>>(
@@ -105,26 +105,26 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut byte: i8 = b'x' as i8;
 // CHECK-NEXT:     let mut descriptors: [i32; 2] = [0i32; 2];
-// CHECK-NEXT:     if (unsafe { pipe(descriptors.as_mut_ptr() as *mut i32) as i32 }) != 0 {
+// CHECK-NEXT:     if (unsafe { pipe(descriptors.as_mut_ptr()) as i32 }) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let written: i64 = unsafe {
 // CHECK-NEXT:         write(
-// CHECK-NEXT:             descriptors[1] as i32,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(byte) as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             descriptors[1],
+// CHECK-NEXT:             core::ptr::addr_of_mut!(byte) as *const core::ffi::c_void,
 // CHECK-NEXT:             1u64 as usize,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut result: i8 = 0;
 // CHECK-NEXT:     let received: i64 = unsafe {
 // CHECK-NEXT:         read(
-// CHECK-NEXT:             descriptors[0] as i32,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(result) as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:             descriptors[0],
+// CHECK-NEXT:             core::ptr::addr_of_mut!(result) as *mut core::ffi::c_void,
 // CHECK-NEXT:             1u64 as usize,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { close(descriptors[0] as i32) as i32 };
-// CHECK-NEXT:     unsafe { close(descriptors[1] as i32) as i32 };
+// CHECK-NEXT:     unsafe { close(descriptors[0]) as i32 };
+// CHECK-NEXT:     unsafe { close(descriptors[1]) as i32 };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -146,10 +146,8 @@ int main(void) {
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         ((unsafe {
 // CHECK-NEXT:             memcmp(
-// CHECK-NEXT:                 (core::ptr::addr_of!(in6addr_any) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void,
-// CHECK-NEXT:                 (core::ptr::addr_of!(in6addr_loopback) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void,
+// CHECK-NEXT:                 core::ptr::addr_of!(in6addr_any) as *const core::ffi::c_void,
+// CHECK-NEXT:                 core::ptr::addr_of!(in6addr_loopback) as *const core::ffi::c_void,
 // CHECK-NEXT:                 (core::mem::size_of::<in6_addr>() as u64) as usize,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) != 0) as i32

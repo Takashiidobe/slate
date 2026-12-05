@@ -51,19 +51,16 @@ pub(super) fn raw_view(binding: Expr, borrow: Borrow, raw: rust::Type) -> Expr {
             rust::Type::Ptr {
                 mutable: true,
                 inner,
-            } if !borrow.mutable => Expr::Cast {
-                expr: Box::new(binding),
-                ty: rust::Type::Ptr {
+            } if !borrow.mutable => Expr::cast(
+                binding,
+                rust::Type::Ptr {
                     mutable: false,
                     inner: inner.clone(),
                 },
-            },
+            ),
             _ => binding,
         };
-        return Expr::Cast {
-            expr: Box::new(binding),
-            ty: raw,
-        };
+        return Expr::cast(binding, raw);
     }
     let pointer = method(
         binding,
@@ -75,10 +72,7 @@ pub(super) fn raw_view(binding: Expr, borrow: Borrow, raw: rust::Type) -> Expr {
         Vec::new(),
     );
     match raw {
-        rust::Type::Ptr { mutable, .. } if mutable != borrow.mutable => Expr::Cast {
-            expr: Box::new(pointer),
-            ty: raw,
-        },
+        rust::Type::Ptr { mutable, .. } if mutable != borrow.mutable => Expr::cast(pointer, raw),
         _ => pointer,
     }
 }

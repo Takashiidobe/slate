@@ -43,9 +43,7 @@ int main(void) {
 // CHECK-NEXT:     let mut name: __SlateAlign16<[i8; 31]> = __SlateAlign16(
 // CHECK-NEXT:         slate_support::__slate_chars(b"slate_stdio_file_ownership.tmp\0"),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         remove((name.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as i32
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { remove(name.0.as_mut_ptr() as *const core::ffi::c_char) as i32 };
 // CHECK-NEXT:     let f: *mut slate_support::FILE = unsafe {
 // CHECK-NEXT:         slate_support::fopen(name.0.as_mut_ptr() as *const i8, c"w".as_ptr())
 // CHECK-NEXT:     };
@@ -76,9 +74,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::fputs(buf.0.as_mut_ptr() as *const i8, slate_support::stdout())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         remove((name.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as i32
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { remove(name.0.as_mut_ptr() as *const core::ffi::c_char) as i32 };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

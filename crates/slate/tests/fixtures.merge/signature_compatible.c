@@ -214,7 +214,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn quit(code: i32) {
-// CHECK-NEXT:     std::process::exit(code as i32);
+// CHECK-NEXT:     std::process::exit(code);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

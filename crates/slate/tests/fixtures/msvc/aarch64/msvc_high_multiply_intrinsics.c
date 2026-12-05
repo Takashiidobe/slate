@@ -29,11 +29,11 @@ int main(void) {
 // CHECK-NEXT: use slate_support::__mulh;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn signed_high(a: i64, b: i64) -> i64 {
-// CHECK-NEXT:     unsafe { __mulh(a as i64, b as i64) as i64 }
+// CHECK-NEXT:     unsafe { __mulh(a, b) as i64 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn unsigned_high(a: u64, b: u64) -> u64 {
-// CHECK-NEXT:     unsafe { __umulh(a as u64, b as u64) as u64 }
+// CHECK-NEXT:     unsafe { __umulh(a, b) as u64 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

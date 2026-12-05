@@ -33,12 +33,12 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn consume_text(text: *mut i8, len: i32) -> i32 {
-// CHECK-NEXT:     unsafe { strlen((text as *const i8) as *const core::ffi::c_char) as u64 };
+// CHECK-NEXT:     unsafe { strlen(text as *const core::ffi::c_char) as u64 };
 // CHECK-NEXT:     let mut score: i32 = 0;
 // CHECK-NEXT:     for i in 0..len {
 // CHECK-NEXT:         score += unsafe { (*text.offset(i as isize) as u8) as i32 };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((text as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(text as *mut core::ffi::c_void) };
 // CHECK-NEXT:     score
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -54,9 +54,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((b"abc\0".as_ptr() as *const ()) as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:             ((text as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((len as u64) as usize) as usize,
+// CHECK-NEXT:             (b"abc\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:             text as *mut u8,
+// CHECK-NEXT:             len as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let score: i32 = forward_text_owner(text, len);

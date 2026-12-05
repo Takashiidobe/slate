@@ -286,7 +286,7 @@ int main(void) {
 // CHECK-NEXT:             hidden_buffer_return(-1i32).is_null() as i32
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((fresh as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(fresh as *mut core::ffi::c_void) };
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -337,7 +337,7 @@ int main(void) {
 // CHECK-NEXT:         println!("{} {}", in_loop(6i32), unsafe { trace });
 // CHECK-NEXT:         println!("{} {}", with_goto(1i32), with_goto(-1i32));
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { free((buffer as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(buffer as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

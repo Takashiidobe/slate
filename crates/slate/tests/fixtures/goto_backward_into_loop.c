@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT:                         i = 0;
 // CHECK-NEXT:                         while i < 3 {
 // CHECK-NEXT:                             while 1 > unsafe { d as i32 } {
-// CHECK-NEXT:                                 if (unsafe { c[(b as i32) as usize] }) != 0 {
+// CHECK-NEXT:                                 if (unsafe { c[b as usize] }) != 0 {
 // CHECK-NEXT:                                     break;
 // CHECK-NEXT:                                 }
 // CHECK-NEXT:                             }

@@ -34,7 +34,7 @@ int main(void) {
 // CHECK-NEXT:     backward_buf.copy_within(1usize..6usize, 0usize);
 // CHECK-NEXT:     let mut dyn_buf: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 // CHECK-NEXT:     let n: i32 = get_count();
-// CHECK-NEXT:     dyn_buf.copy_within(1usize..(1usize + (((n as u64) as usize) as usize)), 0usize);
+// CHECK-NEXT:     dyn_buf.copy_within(1usize..(1usize + (n as usize)), 0usize);
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         print!("{} ", forward_buf[i as usize] as i32);
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());

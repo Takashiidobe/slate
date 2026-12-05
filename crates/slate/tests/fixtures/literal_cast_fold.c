@@ -101,7 +101,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let s: [i16; 3] = [1, 2, 3];
-// CHECK-NEXT:     (p.x as i64) + p.y + ((s[2] as i32) as i64)
+// CHECK-NEXT:     (p.x as i64) + p.y + (s[2] as i64)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn text(n: i32) -> *const i8 {
 // CHECK-NEXT:     (if n != 0 { c"yes".as_ptr() as *mut i8 } else { c"no".as_ptr() as *mut i8 })

@@ -99,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:     (x & 0xf0)
 // CHECK-NEXT:         .wrapping_add(wide as u32)
 // CHECK-NEXT:         .wrapping_add(narrow as u32)
-// CHECK-NEXT:         .wrapping_add((wrapped as i32) as u32)
+// CHECK-NEXT:         .wrapping_add(wrapped as u32)
 // CHECK-NEXT:         .wrapping_add(negative as u32)
 // CHECK-NEXT:         .wrapping_add(all as u32)
 // CHECK-NEXT: }

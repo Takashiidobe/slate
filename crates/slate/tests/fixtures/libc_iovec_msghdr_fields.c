@@ -94,64 +94,51 @@ int main(void) {
 // CHECK-NEXT:     let mut pair: [i32; 2] = [0i32; 2];
 // CHECK-NEXT:     out.0[0].iov_base = (first.as_mut_ptr() as *mut ()) as _;
 // CHECK-NEXT:     out.0[0].iov_len = unsafe {
-// CHECK-NEXT:         (strlen((first.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as u64)
-// CHECK-NEXT:             as _
+// CHECK-NEXT:         (strlen(first.as_mut_ptr() as *const core::ffi::c_char) as u64) as _
 // CHECK-NEXT:     };
 // CHECK-NEXT:     out.0[1].iov_base = (second.as_mut_ptr() as *mut ()) as _;
 // CHECK-NEXT:     out.0[1].iov_len = unsafe {
-// CHECK-NEXT:         (strlen((second.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as u64)
-// CHECK-NEXT:             as _
+// CHECK-NEXT:         (strlen(second.as_mut_ptr() as *const core::ffi::c_char) as u64) as _
 // CHECK-NEXT:     };
 // CHECK-NEXT:     r#in.0[0].iov_base = (a.as_mut_ptr() as *mut ()) as _;
 // CHECK-NEXT:     r#in.0[0].iov_len = 6u64 as _;
 // CHECK-NEXT:     r#in.0[1].iov_base = (b.as_mut_ptr() as *mut ()) as _;
 // CHECK-NEXT:     r#in.0[1].iov_len = 5u64 as _;
 // CHECK-NEXT:     if (unsafe {
-// CHECK-NEXT:         socketpair(
-// CHECK-NEXT:             1i32 as i32,
-// CHECK-NEXT:             (slate_support::SOCK_STREAM as i32) as i32,
-// CHECK-NEXT:             0i32 as i32,
-// CHECK-NEXT:             pair.as_mut_ptr() as *mut i32,
-// CHECK-NEXT:         ) as i32
+// CHECK-NEXT:         socketpair(1i32, slate_support::SOCK_STREAM as i32, 0i32, pair.as_mut_ptr())
+// CHECK-NEXT:             as i32
 // CHECK-NEXT:     }) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(send_message) as *mut ())
-// CHECK-NEXT:                 as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<slate_support::msghdr>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(send_message) as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<slate_support::msghdr>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     send_message.msg_iov = out.0.as_mut_ptr();
 // CHECK-NEXT:     send_message.msg_iovlen = 2u64 as _;
 // CHECK-NEXT:     if (unsafe {
 // CHECK-NEXT:         sendmsg(
-// CHECK-NEXT:             pair[0] as i32,
-// CHECK-NEXT:             (core::ptr::addr_of_mut!(send_message) as *const slate_support::msghdr)
-// CHECK-NEXT:                 as *const slate_support::msghdr,
-// CHECK-NEXT:             0i32 as i32,
+// CHECK-NEXT:             pair[0],
+// CHECK-NEXT:             core::ptr::addr_of_mut!(send_message) as *const slate_support::msghdr,
+// CHECK-NEXT:             0i32,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     }) != 11 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(receive_message) as *mut ())
-// CHECK-NEXT:                 as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<slate_support::msghdr>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(receive_message) as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<slate_support::msghdr>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     receive_message.msg_iov = r#in.0.as_mut_ptr();
 // CHECK-NEXT:     receive_message.msg_iovlen = 2u64 as _;
 // CHECK-NEXT:     if (unsafe {
-// CHECK-NEXT:         recvmsg(
-// CHECK-NEXT:             pair[1] as i32,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(receive_message) as *mut slate_support::msghdr,
-// CHECK-NEXT:             0i32 as i32,
-// CHECK-NEXT:         ) as i64
+// CHECK-NEXT:         recvmsg(pair[1], core::ptr::addr_of_mut!(receive_message), 0i32) as i64
 // CHECK-NEXT:     }) != 11 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
@@ -167,8 +154,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe { close(pair[0] as i32) as i32 };
-// CHECK-NEXT:     unsafe { close(pair[1] as i32) as i32 };
+// CHECK-NEXT:     unsafe { close(pair[0]) as i32 };
+// CHECK-NEXT:     unsafe { close(pair[1]) as i32 };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -39,39 +39,30 @@ int main(int argc, char **argv, char **envp) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8, envp: *mut *mut i8) -> i32 {
 // CHECK-NEXT:     println!("envp {} argc {}", (envp == unsafe { environ }) as i32, argc);
-// CHECK-NEXT:     let len: u64 = unsafe {
-// CHECK-NEXT:         strlen((*argv.add(0) as *const i8) as *const core::ffi::c_char) as u64
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((*argv.add(0) as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             (len as usize) as usize,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let len: u64 = unsafe { strlen(*argv.add(0) as *const core::ffi::c_char) as u64 };
+// CHECK-NEXT:     unsafe { core::ptr::write_bytes(*argv.add(0) as *mut u8, 0u8, len as usize) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             ((b"renamed\0".as_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((*argv.add(0) as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             ((if len < 7 { len } else { 7u64 }) as usize) as usize,
+// CHECK-NEXT:             (b"renamed\0".as_ptr() as *const ()) as *const u8,
+// CHECK-NEXT:             *argv.add(0) as *mut u8,
+// CHECK-NEXT:             (if len < 7 { len } else { 7u64 }) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
 // CHECK-NEXT:     let fd: i32 = unsafe {
 // CHECK-NEXT:         open(
 // CHECK-NEXT:             c"/proc/self/cmdline".as_ptr() as *const core::ffi::c_char,
-// CHECK-NEXT:             (slate_support::O_RDONLY as i32) as i32,
+// CHECK-NEXT:             slate_support::O_RDONLY as i32,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let n: i64 = unsafe {
 // CHECK-NEXT:         read(
-// CHECK-NEXT:             fd as i32,
-// CHECK-NEXT:             (buf.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:             fd,
+// CHECK-NEXT:             buf.0.as_mut_ptr() as *mut core::ffi::c_void,
 // CHECK-NEXT:             (core::mem::size_of::<[i8; 64]>() as u64).wrapping_sub(1) as usize,
 // CHECK-NEXT:         ) as i64
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { close(fd as i32) as i32 };
+// CHECK-NEXT:     unsafe { close(fd) as i32 };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %s\n".as_ptr(), (n > 0) as i32, buf.0.as_mut_ptr())

@@ -71,7 +71,7 @@ int main(void) {
 // CHECK-NEXT:         ),
 // CHECK-NEXT:         table_first(values.0.as_slice())
 // CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { free((heap as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(heap as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

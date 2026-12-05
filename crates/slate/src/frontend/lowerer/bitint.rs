@@ -183,9 +183,11 @@ impl FunctionLowerer<'_, '_> {
         let operation = builtin.trim_start_matches("__builtin_stdc_");
         let bits = self.next_temp();
         let var = |name: &str| Expr::var(name.into());
-        let u32_literal = |value: u32| Expr::Cast {
-            expr: Box::new(Expr::Value(rust::RustValue::U128(u128::from(value)))),
-            ty: rust::Type::Prim(Prim::U32),
+        let u32_literal = |value: u32| {
+            Expr::cast(
+                Expr::Value(rust::RustValue::U128(u128::from(value))),
+                rust::Type::Prim(Prim::U32),
+            )
         };
         let binary = |op: BinOp, lhs: Expr, rhs: Expr| Expr::Binary {
             op,
@@ -224,10 +226,7 @@ impl FunctionLowerer<'_, '_> {
         let operand_value = self.lower_value(operand)?;
         let result = self.lower_type(&value.ty)?;
         let counted = |recv: Expr, method: &str| bit_count_expr(shape, recv, method);
-        let finish = |expr: Expr| Expr::Cast {
-            expr: Box::new(expr),
-            ty: result.clone(),
-        };
+        let finish = |expr: Expr| Expr::cast(expr, result.clone());
         let first = |this: &mut Self, source: Expr, method: &str| -> Expr {
             let count = this.next_temp();
             Expr::Block(Box::new(rust::Block {
@@ -332,9 +331,11 @@ impl FunctionLowerer<'_, '_> {
             args,
             unsafe_: rust::Unsafe(false),
         };
-        let modulus = |width: u32| Expr::Cast {
-            expr: Box::new(Expr::Value(rust::RustValue::U128(u128::from(width)))),
-            ty: rust::Type::Prim(Prim::U32),
+        let modulus = |width: u32| {
+            Expr::cast(
+                Expr::Value(rust::RustValue::U128(u128::from(width))),
+                rust::Type::Prim(Prim::U32),
+            )
         };
         let remainder = |width: u32| match self.tables.wide_int(&count_ty) {
             Some(wide) => call(
@@ -373,10 +374,7 @@ impl FunctionLowerer<'_, '_> {
                         rhs: Box::new(Expr::Value(rust::RustValue::U128(u128::from(width)))),
                     }
                 };
-                Expr::Cast {
-                    expr: Box::new(reduced),
-                    ty: rust::Type::Prim(Prim::U32),
-                }
+                Expr::cast(reduced, rust::Type::Prim(Prim::U32))
             }
         };
         if let Some(wide) = self.tables.wide_int(&operand.ty) {
@@ -402,9 +400,11 @@ impl FunctionLowerer<'_, '_> {
                 };
                 let (operand_name, shift_name) = (self.next_temp(), self.next_temp());
                 let var = |name: &str| Expr::var(name.into());
-                let literal = |value: u32| Expr::Cast {
-                    expr: Box::new(Expr::Value(rust::RustValue::U128(u128::from(value)))),
-                    ty: rust::Type::Prim(Prim::U32),
+                let literal = |value: u32| {
+                    Expr::cast(
+                        Expr::Value(rust::RustValue::U128(u128::from(value))),
+                        rust::Type::Prim(Prim::U32),
+                    )
                 };
                 let rotated = Expr::Binary {
                     op: BinOp::BitOr,
@@ -513,10 +513,7 @@ impl FunctionLowerer<'_, '_> {
             ir::FloatType::F64 => method(expr, "to_f64", Vec::new()),
             ir::FloatType::F16 => from_bits(
                 "f16",
-                Expr::Cast {
-                    expr: Box::new(ieee(expr, 10, 5)),
-                    ty: rust::Type::Prim(Prim::U16),
-                },
+                Expr::cast(ieee(expr, 10, 5), rust::Type::Prim(Prim::U16)),
             ),
             ir::FloatType::F128 => from_bits("f128", ieee(expr, 112, 15)),
             _ => Expr::Call {
@@ -530,15 +527,15 @@ impl FunctionLowerer<'_, '_> {
 
     fn float_to_wide_int(&self, wide: WideInt, kind: ir::FloatType, expr: Expr) -> Expr {
         let ieee = |frac: i64, exp: i64| {
-            let bits = Expr::Cast {
-                expr: Box::new(Expr::MethodCall {
+            let bits = Expr::cast(
+                Expr::MethodCall {
                     recv: Box::new(expr.clone()),
                     method: "to_bits".into(),
                     args: Vec::new(),
                     unsafe_: rust::Unsafe(false),
-                }),
-                ty: rust::Type::Prim(Prim::U128),
-            };
+                },
+                rust::Type::Prim(Prim::U128),
+            );
             wide.call(
                 "from_ieee_bits",
                 vec![
@@ -829,9 +826,11 @@ impl FunctionLowerer<'_, '_> {
         } else {
             (0, (1i128 << width) - 1)
         };
-        let bound = |bound: i128| Expr::Cast {
-            expr: Box::new(Expr::Value(rust::RustValue::I128(bound))),
-            ty: rust::Type::Prim(container),
+        let bound = |bound: i128| {
+            Expr::cast(
+                Expr::Value(rust::RustValue::I128(bound)),
+                rust::Type::Prim(container),
+            )
         };
         Ok(Expr::MethodCall {
             recv: Box::new(saturated),
@@ -962,16 +961,15 @@ pub(super) fn bit_count_expr(shape: BitShape, recv: Expr, method: &str) -> Expr 
         return call(recv, method, Vec::new());
     };
     let unsigned = unsigned_prim(container);
-    let literal = |value: u128, prim: Prim| Expr::Cast {
-        expr: Box::new(Expr::Value(rust::RustValue::U128(value))),
-        ty: rust::Type::Prim(prim),
+    let literal = |value: u128, prim: Prim| {
+        Expr::cast(
+            Expr::Value(rust::RustValue::U128(value)),
+            rust::Type::Prim(prim),
+        )
     };
     let view = Expr::Binary {
         op: BinOp::BitAnd,
-        lhs: Box::new(Expr::Cast {
-            expr: Box::new(recv),
-            ty: rust::Type::Prim(unsigned),
-        }),
+        lhs: Box::new(Expr::cast(recv, rust::Type::Prim(unsigned))),
         rhs: Box::new(literal((1u128 << width) - 1, unsigned)),
     };
     let count = call(view, method, Vec::new());

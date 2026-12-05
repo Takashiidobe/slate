@@ -362,10 +362,7 @@ pub(super) fn method_call(recv: Expr, method: &str, args: Vec<Expr>) -> Expr {
 }
 
 pub(super) fn cast(expr: Expr, ty: rust::Type) -> Expr {
-    Expr::Cast {
-        expr: Box::new(expr),
-        ty,
-    }
+    Expr::cast(expr, ty)
 }
 
 pub(super) fn usize_lit(n: u64) -> Expr {

@@ -599,16 +599,15 @@ int main(void) {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         let mut bits: [u64; 2] = [0u64; 2];
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 ((parts.0.as_mut_ptr() as *const ()) as *const core::ffi::c_void)
-// I686-UNKNOWN-LINUX-GNU-NEXT:                 ((parts.as_mut_ptr() as *const ()) as *const core::ffi::c_void)
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 ((parts.as_mut_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                     as *const u8,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 ((bits.0.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 ((core::mem::size_of::<[u64; 2]>() as u64) as usize) as usize,
-// I686-UNKNOWN-LINUX-GNU-NEXT:                 ((bits.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// I686-UNKNOWN-LINUX-GNU-NEXT:                 ((core::mem::size_of::<[u64; 2]>() as u32) as usize) as usize,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 ((bits.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 ((core::mem::size_of::<[u64; 2]>() as u64) as usize) as usize,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 parts.0.as_mut_ptr() as *const u8,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 bits.0.as_mut_ptr() as *mut u8,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (core::mem::size_of::<[u64; 2]>() as u64) as usize,
+// I686-UNKNOWN-LINUX-GNU-NEXT:                 parts.as_mut_ptr() as *const u8,
+// I686-UNKNOWN-LINUX-GNU-NEXT:                 bits.as_mut_ptr() as *mut u8,
+// I686-UNKNOWN-LINUX-GNU-NEXT:                 (core::mem::size_of::<[u64; 2]>() as u32) as usize,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 parts.as_mut_ptr() as *const u8,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 bits.as_mut_ptr() as *mut u8,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (core::mem::size_of::<[u64; 2]>() as u64) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         hash = hash.wrapping_mul(31).wrapping_add(bits.0[0] ^ bits.0[1].wrapping_mul(7));
@@ -651,12 +650,11 @@ int main(void) {
 // CHECK-NEXT:         let mut bitsf: [u32; 2] = [0u32; 2];
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 ((partsf.as_mut_ptr() as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                     as *const u8,
-// CHECK-NEXT:                 ((bitsf.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 ((core::mem::size_of::<[u32; 2]>() as u64) as usize) as usize,
-// I686-UNKNOWN-LINUX-GNU-NEXT:                 ((core::mem::size_of::<[u32; 2]>() as u32) as usize) as usize,
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 ((core::mem::size_of::<[u32; 2]>() as u64) as usize) as usize,
+// CHECK-NEXT:                 partsf.as_mut_ptr() as *const u8,
+// CHECK-NEXT:                 bitsf.as_mut_ptr() as *mut u8,
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:                 (core::mem::size_of::<[u32; 2]>() as u64) as usize,
+// I686-UNKNOWN-LINUX-GNU-NEXT:                 (core::mem::size_of::<[u32; 2]>() as u32) as usize,
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:                 (core::mem::size_of::<[u32; 2]>() as u64) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         hashf = hashf

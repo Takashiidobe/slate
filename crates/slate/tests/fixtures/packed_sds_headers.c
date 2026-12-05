@@ -324,10 +324,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:             (((init.as_ptr() as *const i8) as *const ()) as *const core::ffi::c_void)
-// CHECK-NEXT:                 as *const u8,
-// CHECK-NEXT:             ((s as *mut ()) as *mut core::ffi::c_void) as *mut u8,
-// CHECK-NEXT:             (len.wrapping_add(1) as usize) as usize,
+// CHECK-NEXT:             (init.as_ptr() as *const i8) as *const u8,
+// CHECK-NEXT:             s as *mut u8,
+// CHECK-NEXT:             len.wrapping_add(1) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     s
@@ -337,14 +336,14 @@ int main(void) {
 // CHECK-NEXT:     match (unsafe { *s.offset(-1 as isize) as i32 }) & 7 {
 // CHECK-NEXT:         1 => {
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*SDS_HDR__2!(s)).len = (((*SDS_HDR__2!(s)).len as i32) as u64)
-// CHECK-NEXT:                     .wrapping_add(inc) as u8;
+// CHECK-NEXT:                 (*SDS_HDR__2!(s)).len = ((*SDS_HDR__2!(s)).len as u64).wrapping_add(inc)
+// CHECK-NEXT:                     as u8;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         2 => {
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*SDS_HDR!(s)).len = (((*SDS_HDR!(s)).len as i32) as u64)
-// CHECK-NEXT:                     .wrapping_add(inc) as u16;
+// CHECK-NEXT:                 (*SDS_HDR!(s)).len = ((*SDS_HDR!(s)).len as u64).wrapping_add(inc)
+// CHECK-NEXT:                     as u16;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         4 => {
@@ -460,7 +459,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             free(
-// CHECK-NEXT:                 (s
+// CHECK-NEXT:                 s
 // CHECK-NEXT:                     .sub(
 // CHECK-NEXT:                         (if types[i as usize] == 1 {
 // CHECK-NEXT:                             3u64
@@ -469,12 +468,12 @@ int main(void) {
 // CHECK-NEXT:                         } else {
 // CHECK-NEXT:                             17u64
 // CHECK-NEXT:                         }) as usize,
-// CHECK-NEXT:                     ) as *mut ()) as *mut core::ffi::c_void,
+// CHECK-NEXT:                     ) as *mut core::ffi::c_void,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buffer: __SlateAlign16<[u8; 64]> = __SlateAlign16([0u8; 64]);
-// CHECK-NEXT:     buffer.0[0usize..64usize].fill((0i32 as i32) as u8);
+// CHECK-NEXT:     buffer.0[0usize..64usize].fill(0u8);
 // CHECK-NEXT:     let mut used: u64 = 0;
 // CHECK-NEXT:     for i in 1i32..(3i32 + 1) {
 // CHECK-NEXT:         let header: *mut payloadHeader = unsafe {
@@ -496,11 +495,9 @@ int main(void) {
 // CHECK-NEXT:         let mut header: payloadHeader = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
-// CHECK-NEXT:                 ((buffer.0.as_mut_ptr().add(offset as usize) as *const ())
-// CHECK-NEXT:                     as *const core::ffi::c_void) as *const u8,
-// CHECK-NEXT:                 ((core::ptr::addr_of_mut!(header) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                     as *mut u8,
-// CHECK-NEXT:                 ((core::mem::size_of::<payloadHeader>() as u64) as usize) as usize,
+// CHECK-NEXT:                 buffer.0.as_mut_ptr().add(offset as usize) as *const u8,
+// CHECK-NEXT:                 core::ptr::addr_of_mut!(header) as *mut u8,
+// CHECK-NEXT:                 (core::mem::size_of::<payloadHeader>() as u64) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -522,10 +519,9 @@ int main(void) {
 // CHECK-NEXT:     let mut holder: holder = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
-// CHECK-NEXT:             ((core::ptr::addr_of_mut!(holder) as *mut ()) as *mut core::ffi::c_void)
-// CHECK-NEXT:                 as *mut u8,
-// CHECK-NEXT:             (0i32 as i32) as u8,
-// CHECK-NEXT:             ((core::mem::size_of::<holder>() as u64) as usize) as usize,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(holder) as *mut u8,
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             (core::mem::size_of::<holder>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     holder.tag = b'h' as i8;

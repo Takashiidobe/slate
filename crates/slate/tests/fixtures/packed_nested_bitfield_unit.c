@@ -123,10 +123,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mark(a: *mut alt, bit: u32) {
 // CHECK-NEXT:     let [[T_0]] = (unsafe {
-// CHECK-NEXT:         (core::ptr::read_unaligned(
+// CHECK-NEXT:         core::ptr::read_unaligned(
 // CHECK-NEXT:                 core::ptr::addr_of!((*a).[[SLATE_ANON_0]].[[SLATE_ANON_1]].__slate_bits_0),
 // CHECK-NEXT:             )
-// CHECK-NEXT:             .__get_flags() as i32) as u32
+// CHECK-NEXT:             .__get_flags()
 // CHECK-NEXT:     }) | bit;
 // CHECK-NEXT:     let mut [[T_1]] = unsafe {
 // CHECK-NEXT:         core::ptr::read_unaligned(
@@ -219,7 +219,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe { free((heap as *mut ()) as *mut core::ffi::c_void) };
+// CHECK-NEXT:     unsafe { free(heap as *mut core::ffi::c_void) };
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

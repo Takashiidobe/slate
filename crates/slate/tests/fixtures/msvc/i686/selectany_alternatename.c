@@ -54,8 +54,8 @@ int main(void) {
 // CHECK-NEXT:     // Buffer overrun
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (memcpy(
-// CHECK-NEXT:             (_S1 as *mut ()) as *mut core::ffi::c_void,
-// CHECK-NEXT:             (_S2 as *const ()) as *const core::ffi::c_void,
+// CHECK-NEXT:             _S1 as *mut core::ffi::c_void,
+// CHECK-NEXT:             _S2 as *const core::ffi::c_void,
 // CHECK-NEXT:             _N.wrapping_mul(core::mem::size_of::<u16>() as u32) as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut u16
 // CHECK-NEXT:     }

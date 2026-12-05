@@ -59,24 +59,8 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT: fn check_cpuid() {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut basic: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut extended: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid((basic.0.as_mut_ptr() as *mut i32) as *mut i32, 0i32 as i32) };
-// I686-PC-WINDOWS-MSVC-NEXT:     let mut basic: [u32; 4] = [0u32; 4];
-// I686-PC-WINDOWS-MSVC-NEXT:     let mut extended: [u32; 4] = [0u32; 4];
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid((basic.as_mut_ptr() as *mut i32) as *mut i32, 0i32 as i32) };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe {
-// I686-PC-WINDOWS-MSVC-NEXT:     unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         __cpuidex(
-// I686-PC-WINDOWS-MSVC-NEXT:         __cpuidex(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             (extended.0.as_mut_ptr() as *mut i32) as *mut i32,
-// I686-PC-WINDOWS-MSVC-NEXT:             (extended.as_mut_ptr() as *mut i32) as *mut i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
-// I686-PC-WINDOWS-MSVC-NEXT:             0i32 as i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         )
-// I686-PC-WINDOWS-MSVC-NEXT:         )
-// X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// I686-PC-WINDOWS-MSVC-NEXT:     };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.0.as_mut_ptr() as *mut i32, 0i32) };
+// X86_64-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.0.as_mut_ptr() as *mut i32, 0i32, 0i32) };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if basic.0[0] == 0 || basic.0[0] != extended.0[0] || basic.0[1] != extended.0[1] {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // X86_64-PC-WINDOWS-MSVC-NEXT:     }
@@ -85,13 +69,13 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn check_wide() {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let mut high: u64 = 0;
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let low: u64 = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0x100000000u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             0x100000000u64 as u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::ptr::addr_of_mut!(high) as *mut u64,
-// X86_64-PC-WINDOWS-MSVC-NEXT:         ) as u64
+// X86_64-PC-WINDOWS-MSVC-NEXT:         _umul128(0x100000000u64, 0x100000000u64, core::ptr::addr_of_mut!(high)) as u64
 // X86_64-PC-WINDOWS-MSVC-NEXT:     };
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if low != 0 || high != 1 {
+// I686-PC-WINDOWS-MSVC-NEXT:     let mut basic: [u32; 4] = [0u32; 4];
+// I686-PC-WINDOWS-MSVC-NEXT:     let mut extended: [u32; 4] = [0u32; 4];
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuid(basic.as_mut_ptr() as *mut i32, 0i32) };
+// I686-PC-WINDOWS-MSVC-NEXT:     unsafe { __cpuidex(extended.as_mut_ptr() as *mut i32, 0i32, 0i32) };
 // I686-PC-WINDOWS-MSVC-NEXT:     if basic[0] == 0 || basic[0] != extended[0] || basic[1] != extended[1] {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
 // I686-PC-WINDOWS-MSVC-NEXT:         std::process::abort();
