@@ -428,6 +428,7 @@ pub enum Abi {
     FastcallUnwind,
     ThiscallUnwind,
     VectorcallUnwind,
+    AapcsUnwind,
     X86Interrupt,
     Rust,
 }
@@ -443,6 +444,7 @@ impl Abi {
             Abi::FastcallUnwind => "fastcall-unwind",
             Abi::ThiscallUnwind => "thiscall-unwind",
             Abi::VectorcallUnwind => "vectorcall-unwind",
+            Abi::AapcsUnwind => "aapcs-unwind",
             Abi::X86Interrupt => "x86-interrupt",
             Abi::Rust => "Rust",
         }
@@ -457,6 +459,7 @@ impl Abi {
             Abi::FastcallUnwind => "fastcall",
             Abi::ThiscallUnwind => "thiscall",
             Abi::VectorcallUnwind => "vectorcall",
+            Abi::AapcsUnwind => "aapcs",
             Abi::X86Interrupt => "x86-interrupt",
         }
     }

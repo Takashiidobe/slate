@@ -378,9 +378,12 @@ impl<'a> AbiClassifier<'a> {
             (CallConv::Win64, AbiConvention::Aapcs64) => return AbiConvention::WinArm64,
             (CallConv::Win64, _) => return AbiConvention::Win64,
             (CallConv::SysV64, _) => return AbiConvention::SysV64,
+            (CallConv::Aapcs, _) => return AbiConvention::Aapcs32,
+            (CallConv::AapcsVfp, _) if variadic => return AbiConvention::Aapcs32,
+            (CallConv::AapcsVfp, _) => return AbiConvention::Aapcs32HardFloat,
             #[expect(
                 slate::sensitive_wildcard,
-                reason = "only ms_abi and sysv_abi switch the platform argument classification; the rest use the target's"
+                reason = "only ms_abi, sysv_abi and pcs switch the platform argument classification; the rest use the target's"
             )]
             _ => {}
         }

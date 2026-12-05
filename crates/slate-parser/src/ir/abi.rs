@@ -43,6 +43,8 @@ pub enum CallConv {
     PreserveMost,
     PreserveAll,
     PreserveNone,
+    Aapcs,
+    AapcsVfp,
 }
 
 impl CallConv {
@@ -59,6 +61,8 @@ impl CallConv {
             Self::PreserveMost => "preserve_most",
             Self::PreserveAll => "preserve_all",
             Self::PreserveNone => "preserve_none",
+            Self::Aapcs => "aapcs",
+            Self::AapcsVfp => "aapcs_vfp",
         }
     }
 
@@ -69,7 +73,9 @@ impl CallConv {
             | Self::SysV64
             | Self::PreserveMost
             | Self::PreserveAll
-            | Self::PreserveNone => true,
+            | Self::PreserveNone
+            | Self::Aapcs
+            | Self::AapcsVfp => true,
             Self::X86Stdcall
             | Self::X86Fastcall
             | Self::X86Vectorcall

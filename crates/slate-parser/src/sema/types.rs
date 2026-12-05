@@ -2585,7 +2585,7 @@ impl TypeResolver {
         &self,
         attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
     ) -> Option<CallConv> {
-        use crate::ast::CallingConvention as Convention;
+        use crate::ast::{CallingConvention as Convention, PcsConvention};
         let target = self.dialect.target();
         let family = target.family;
         let windows = target.os == TargetOs::Windows;
@@ -2604,6 +2604,12 @@ impl TypeResolver {
                     Convention::PreserveMost if preserve_family => Some(CallConv::PreserveMost),
                     Convention::PreserveAll if preserve_family => Some(CallConv::PreserveAll),
                     Convention::PreserveNone if preserve_family => Some(CallConv::PreserveNone),
+                    Convention::Pcs(pcs) if family == TargetFamily::Arm32 && !windows => {
+                        Some(match pcs {
+                            PcsConvention::Aapcs => CallConv::Aapcs,
+                            PcsConvention::AapcsVfp => CallConv::AapcsVfp,
+                        })
+                    }
                     Convention::PreserveMost
                     | Convention::PreserveAll
                     | Convention::PreserveNone

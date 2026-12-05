@@ -1,7 +1,7 @@
 use super::borrows::c_string_type;
 use super::*;
 use slate_parser::sema::ctype::CTypeKind;
-use slate_parser::target_info::{TargetFamily, TargetOs};
+use slate_parser::target_info::{TargetEnvironment, TargetFamily, TargetOs};
 
 pub(super) fn codegen_builtin(metadata: &[(String, String)]) -> bool {
     let entry = |name: &str| {
@@ -284,6 +284,12 @@ impl Tables<'_> {
             (ir::CallConv::X86Stdcall, TargetFamily::X86) => Some(rust::Abi::StdcallUnwind),
             (ir::CallConv::X86Fastcall, TargetFamily::X86) => Some(rust::Abi::FastcallUnwind),
             (ir::CallConv::X86Thiscall, TargetFamily::X86) => Some(rust::Abi::ThiscallUnwind),
+            (ir::CallConv::Aapcs, TargetFamily::Arm32) => Some(rust::Abi::AapcsUnwind),
+            (ir::CallConv::AapcsVfp, TargetFamily::Arm32)
+                if self.target.environment == TargetEnvironment::GnuEabiHf =>
+            {
+                Some(rust::Abi::CUnwind)
+            }
             (
                 ir::CallConv::Win64
                 | ir::CallConv::SysV64
@@ -294,7 +300,9 @@ impl Tables<'_> {
                 | ir::CallConv::X86Regcall
                 | ir::CallConv::PreserveMost
                 | ir::CallConv::PreserveAll
-                | ir::CallConv::PreserveNone,
+                | ir::CallConv::PreserveNone
+                | ir::CallConv::Aapcs
+                | ir::CallConv::AapcsVfp,
                 _,
             ) => None,
         }
@@ -311,7 +319,9 @@ impl Tables<'_> {
             | ir::CallConv::X86Thiscall
             | ir::CallConv::Win64
             | ir::CallConv::SysV64
-            | ir::CallConv::PreserveNone => false,
+            | ir::CallConv::PreserveNone
+            | ir::CallConv::Aapcs
+            | ir::CallConv::AapcsVfp => false,
         }
     }
 

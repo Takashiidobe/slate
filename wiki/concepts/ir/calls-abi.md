@@ -245,6 +245,13 @@ across an extern boundary (`transparent_union_call.c`).
   can carry a translated function's address. `preserve_none` passes arguments
   in other registers (r12, r13, ... on x86-64), so Slate rejects it everywhere
   (`fixtures.dylink.unsupported/preserve_{none,all}_boundary`).
+- `pcs("aapcs")` and `pcs("aapcs-vfp")` are function type conventions on 32-bit
+  Arm off Windows (`fn aapcs(f32) -> f32`, `aapcs_vfp`), distinct from the
+  default even where the registers match, and ignored on other targets. They
+  select `AbiConvention::Aapcs32` and `Aapcs32HardFloat` (base AAPCS when
+  variadic). Slate lowers `aapcs` to `extern "aapcs-unwind"`, and `aapcs_vfp`
+  to `"C-unwind"` on `gnueabihf`, where rustc's C is the VFP variant; it rejects
+  `aapcs_vfp` on soft-float triples (`fixtures/arm/calling_convention_pcs_aapcs.c`).
 - Placement follows clang: a specifier or trailing attribute goes to the
   innermost function declarator (or a function typedef in the specifiers); one
   on a pointer or grouped declarator goes to the function type beneath. One on a

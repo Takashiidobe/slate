@@ -170,7 +170,7 @@ access_prefix = "volatile " | "atomic " | "volatile atomic " ;
 ptr_space     = "ptr32_sptr" | "ptr32_uptr" | "ptr64" ;
 fn_type       = "fn" [ " " call_conv ] "(" [ fn_params ] ") -> " type ;
 call_conv     = "stdcall" | "fastcall" | "vectorcall" | "regcall" | "thiscall" | "ms_abi" | "sysv_abi"
-              | "preserve_most" | "preserve_all" | "preserve_none" ;
+              | "preserve_most" | "preserve_all" | "preserve_none" | "aapcs" | "aapcs_vfp" ;
 fn_params     = "unprototyped" | type { ", " type } [ ", ..." ] | "..." ;
 ```
 <!-- ANCHOR_END: types -->
