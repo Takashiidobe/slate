@@ -91,7 +91,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let text: [u8; 13] = slate_support::__slate_chars(b"hello, world\0");
+// CHECK-NEXT:     let text: [u8; 13] = *b"hello, world\0";
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let seen: i32 = ADD_TO!(total, 5i32);
 // CHECK-NEXT:     ADD_TO__2!(total, seen);

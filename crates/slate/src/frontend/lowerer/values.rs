@@ -948,6 +948,14 @@ impl FunctionLowerer<'_, '_> {
                 }) = **element
                     && let Ok(bytes) = units.iter().map(|unit| u8::try_from(*unit)).collect()
                 {
+                    if let rust::Type::Array { elem, .. } = self.lower_value_type(value)?
+                        && *elem == rust::Type::Prim(Prim::U8)
+                    {
+                        return Ok(Expr::Unary {
+                            op: rust::UnaryOp::Deref(rust::Pointee::Ref),
+                            expr: Box::new(Expr::ByteStr(bytes)),
+                        });
+                    }
                     return Ok(libc_calls::support_call(
                         "__slate_chars",
                         vec![Expr::ByteStr(bytes)],

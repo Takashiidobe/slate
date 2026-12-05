@@ -259,9 +259,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_builtin_memory() -> i32 {
-// CHECK-NEXT:     let mut source: __SlateAlign16<[u8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         slate_support::__slate_chars(b"abcdefghijklmno\0"),
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut source: __SlateAlign16<[u8; 16]> = __SlateAlign16(*b"abcdefghijklmno\0");
 // CHECK-NEXT:     let mut first: __SlateAlign16<[u8; 32]> = __SlateAlign16(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [u8; 32] = unsafe { core::mem::zeroed() };

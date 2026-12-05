@@ -42,8 +42,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut alpha: [i8; 4] = slate_support::__slate_chars(b"abc\0");
 // CHECK-NEXT:     let mut beta: [i8; 4] = slate_support::__slate_chars(b"abd\0");
-// CHECK-NEXT:     let mut bytes_a: [u8; 3] = slate_support::__slate_chars(b"\xff\x01\0");
-// CHECK-NEXT:     let mut bytes_b: [u8; 3] = slate_support::__slate_chars(b"\xff\x02\0");
+// CHECK-NEXT:     let mut bytes_a: [u8; 3] = *b"\xff\x01\0";
+// CHECK-NEXT:     let mut bytes_b: [u8; 3] = *b"\xff\x02\0";
 // CHECK-NEXT:     let mut hay: [i8; 7] = slate_support::__slate_chars(b"abacad\0");
 // CHECK-NEXT:     let mut sub: [i8; 4] = slate_support::__slate_chars(b"aca\0");
 // CHECK-NEXT:     let mut empty: [i8; 1] = slate_support::__slate_chars(b"\0");

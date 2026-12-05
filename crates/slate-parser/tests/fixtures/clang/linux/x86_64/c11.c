@@ -454,8 +454,8 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_c11_once_total:[0-9]+]] c11_once_total: i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 3> [storage=static] = code_units<array<i8, 3>>([119, 120, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_utf8_text:[0-9]+]] utf8_text: array<i8, 3> [storage=static] [const] = code_units<array<i8, 3>>([206, 169, 0]) [linkage=internal];
-// DEFAULT-NEXT:     global %[[VALUE_utf16_text:[0-9]+]] utf16_text: array<u16, 2> [storage=static] [const] = code_units<array<u16, 2>>([937, 0]) [linkage=internal] [c="const char16_t[]"];
-// DEFAULT-NEXT:     global %[[VALUE_utf32_text:[0-9]+]] utf32_text: array<u32, 2> [storage=static] [const] = code_units<array<u32, 2>>([128578, 0]) [linkage=internal] [c="const char32_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_utf16_text:[0-9]+]] utf16_text: array<u16, 2> [storage=static] [const] = code_units<array<u16, 2>>([937, 0]) [c="const char16_t[2]"] [linkage=internal] [c="const char16_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_utf32_text:[0-9]+]] utf32_text: array<u32, 2> [storage=static] [const] = code_units<array<u32, 2>>([128578, 0]) [c="const char32_t[2]"] [linkage=internal] [c="const char32_t[]"];
 // DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 2> [storage=static] = code_units<array<i8, 2>>([65, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 2> [storage=static] = code_units<array<i8, 2>>([66, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_4:[0-9]+]] .str[[VALUE_str_4]]: array<i8, 24> [storage=static] = code_units<array<i8, 24>>([115, 108, 97, 116, 101, 45, 99, 49, 49, 45, 101, 120, 99, 108, 117, 115, 105, 118, 101, 46, 116, 109, 112, 0]) [linkage=internal];

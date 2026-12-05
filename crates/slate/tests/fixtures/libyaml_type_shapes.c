@@ -67,10 +67,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut input: [u8; 4] = slate_support::__slate_chars(b"abc\0");
-// CHECK-NEXT:     let tag: __SlateAlign16<[u8; 22]> = __SlateAlign16(
-// CHECK-NEXT:         slate_support::__slate_chars(b"tag:yaml.org,2002:str\0"),
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut input: [u8; 4] = *b"abc\0";
+// CHECK-NEXT:     let tag: __SlateAlign16<[u8; 22]> = __SlateAlign16(*b"tag:yaml.org,2002:str\0");
 // CHECK-NEXT:     let mut buffer: [u8; 4] = [0u8; 4];
 // CHECK-NEXT:     let mut size_read: u64 = 0;
 // CHECK-NEXT:     let mut parser: __SlateRecord_libyaml_type_shapes_c_7 = unsafe {

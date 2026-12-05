@@ -261,7 +261,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_c23_thread_value:[0-9]+]] c23_thread_value: i32 [storage=thread] = const<i32>(53) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_c23_never_flag:[0-9]+]] c23_never_flag: volatile i32 [storage=static] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_c23_file_constant:[0-9]+]] c23_file_constant: i32 [storage=static] [const] [constexpr] = const<i32>(59) [linkage=internal];
-// DEFAULT-NEXT:     global %[[VALUE_utf8_text:[0-9]+]] utf8_text: array<u8, 3> [storage=static] [const] = code_units<array<u8, 3>>([206, 169, 0]) [linkage=internal] [c="const char8_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_utf8_text:[0-9]+]] utf8_text: array<u8, 3> [storage=static] [const] = code_units<array<u8, 3>>([206, 169, 0]) [c="const char8_t[3]"] [linkage=internal] [c="const char8_t[]"];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 19> [storage=static] = code_units<array<i8, 19>>([37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 32, 37, 100, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE___status:[0-9]+]] __status: i32) -> void [linkage=external] [noreturn];

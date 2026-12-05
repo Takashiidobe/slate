@@ -134,7 +134,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static message: [u8; 16] = slate_support::__slate_chars(b"hello from svc\n\0");
+// CHECK-NEXT: static message: [u8; 16] = *b"hello from svc\n\0";
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(

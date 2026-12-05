@@ -87,8 +87,8 @@ int main(void) {
 // DEFAULT-NEXT:         return const<i32>(1);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
-// DEFAULT-NEXT:         let %[[VALUE_input:[0-9]+]] input: array<u8, 4> [storage=automatic] = code_units<array<u8, 4>>([97, 98, 99, 0]) [c="yaml_char_t[]"];
-// DEFAULT-NEXT:         let %[[VALUE_tag:[0-9]+]] tag: array<u8, 22> [storage=automatic] [align=16] = code_units<array<u8, 22>>([116, 97, 103, 58, 121, 97, 109, 108, 46, 111, 114, 103, 44, 50, 48, 48, 50, 58, 115, 116, 114, 0]) [c="yaml_char_t[]"];
+// DEFAULT-NEXT:         let %[[VALUE_input:[0-9]+]] input: array<u8, 4> [storage=automatic] = code_units<array<u8, 4>>([97, 98, 99, 0]) [c="yaml_char_t[4]"] [c="yaml_char_t[]"];
+// DEFAULT-NEXT:         let %[[VALUE_tag:[0-9]+]] tag: array<u8, 22> [storage=automatic] [align=16] = code_units<array<u8, 22>>([116, 97, 103, 58, 121, 97, 109, 108, 46, 111, 114, 103, 44, 50, 48, 48, 50, 58, 115, 116, 114, 0]) [c="yaml_char_t[22]"] [c="yaml_char_t[]"];
 // DEFAULT-NEXT:         let %[[VALUE_buffer_2:[0-9]+]] buffer: array<u8, 4> [storage=automatic] = aggregate<array<u8, 4>, zero_fill=true>(index0 = reinterpret<u8, reason=assign, fits=unknown>(truncate<i8, reason=assign, fits=always>(const<i32>(0))) [c="yaml_char_t"]) [c="yaml_char_t[4]"];
 // DEFAULT-NEXT:         let %[[VALUE_size_read_2:[0-9]+]] size_read: u64 [storage=automatic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(const<i32>(0)));
 // DEFAULT-NEXT:         let %[[VALUE_parser:[0-9]+]] parser: @type[[TYPE0]] [storage=automatic] [c="parser_t"];

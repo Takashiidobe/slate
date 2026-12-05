@@ -42,7 +42,7 @@ int main(void) {
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     type @type[[TYPE_wchar_t:[0-9]+]] wchar_t = i32;
-// DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([196, 0]) [linkage=external] [c="wchar_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_x:[0-9]+]] x: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([196, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // DEFAULT-NEXT:     global %[[VALUE_y:[0-9]+]] y: i32 [storage=static] = reinterpret<i32, reason=assign>(const<i32>(196)) [c="wchar_t"] [linkage=external] [c="wchar_t"];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE0:[0-9]+]] <unnamed>: i32) -> void [linkage=external] [noreturn];

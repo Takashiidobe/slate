@@ -62,7 +62,7 @@ int widen(char c) { return c; }
 // DEFAULT-NEXT:     global %[[VALUE_wide_string_size:[0-9]+]] wide_string_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, array<i32, 3>>(12) [c="__size_t"])) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wchar_negative:[0-9]+]] wchar_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(neg<i32>(const<i32>(1))) [c="wchar_t"], reinterpret<i32>(const<i32>(0)) [c="wchar_t"])) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_wchar_width:[0-9]+]] wchar_width: i32 [storage=static] = const<i32>(32) [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [linkage=external] [c="wchar_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // DEFAULT-NEXT:     fn %[[VALUE_widen:[0-9]+]] @widen(%[[VALUE_c:[0-9]+]] c: i8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return widen<i32>(read<i8>(%[[VALUE_c]]));
 // DEFAULT-NEXT:     }
@@ -99,7 +99,7 @@ int widen(char c) { return c; }
 // UNSIGNED-NEXT:     global %[[VALUE_wide_string_size:[0-9]+]] wide_string_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, array<i32, 3>>(12) [c="__size_t"])) [linkage=external];
 // UNSIGNED-NEXT:     global %[[VALUE_wchar_negative:[0-9]+]] wchar_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(neg<i32>(const<i32>(1))) [c="wchar_t"], reinterpret<i32>(const<i32>(0)) [c="wchar_t"])) [linkage=external];
 // UNSIGNED-NEXT:     global %[[VALUE_wchar_width:[0-9]+]] wchar_width: i32 [storage=static] = const<i32>(32) [linkage=external];
-// UNSIGNED-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [linkage=external] [c="wchar_t[]"];
+// UNSIGNED-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // UNSIGNED-NEXT:     fn %[[VALUE_widen:[0-9]+]] @widen(%[[VALUE_c:[0-9]+]] c: u8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // UNSIGNED-NEXT:         return reinterpret<i32>(widen<u32>(read<u8>(%[[VALUE_c]])));
 // UNSIGNED-NEXT:     }
@@ -136,7 +136,7 @@ int widen(char c) { return c; }
 // NOSIGNED-NEXT:     global %[[VALUE_wide_string_size:[0-9]+]] wide_string_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, array<i32, 3>>(12) [c="__size_t"])) [linkage=external];
 // NOSIGNED-NEXT:     global %[[VALUE_wchar_negative:[0-9]+]] wchar_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(neg<i32>(const<i32>(1))) [c="wchar_t"], reinterpret<i32>(const<i32>(0)) [c="wchar_t"])) [linkage=external];
 // NOSIGNED-NEXT:     global %[[VALUE_wchar_width:[0-9]+]] wchar_width: i32 [storage=static] = const<i32>(32) [linkage=external];
-// NOSIGNED-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [linkage=external] [c="wchar_t[]"];
+// NOSIGNED-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // NOSIGNED-NEXT:     fn %[[VALUE_widen:[0-9]+]] @widen(%[[VALUE_c:[0-9]+]] c: u8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // NOSIGNED-NEXT:         return reinterpret<i32>(widen<u32>(read<u8>(%[[VALUE_c]])));
 // NOSIGNED-NEXT:     }
@@ -173,7 +173,7 @@ int widen(char c) { return c; }
 // RESIGNED-NEXT:     global %[[VALUE_wide_string_size:[0-9]+]] wide_string_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, array<i32, 3>>(12) [c="__size_t"])) [linkage=external];
 // RESIGNED-NEXT:     global %[[VALUE_wchar_negative:[0-9]+]] wchar_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(neg<i32>(const<i32>(1))) [c="wchar_t"], reinterpret<i32>(const<i32>(0)) [c="wchar_t"])) [linkage=external];
 // RESIGNED-NEXT:     global %[[VALUE_wchar_width:[0-9]+]] wchar_width: i32 [storage=static] = const<i32>(32) [linkage=external];
-// RESIGNED-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [linkage=external] [c="wchar_t[]"];
+// RESIGNED-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // RESIGNED-NEXT:     fn %[[VALUE_widen:[0-9]+]] @widen(%[[VALUE_c:[0-9]+]] c: i8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // RESIGNED-NEXT:         return widen<i32>(read<i8>(%[[VALUE_c]]));
 // RESIGNED-NEXT:     }
@@ -210,7 +210,7 @@ int widen(char c) { return c; }
 // SHORT-NEXT:     global %[[VALUE_wide_string_size:[0-9]+]] wide_string_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, array<u16, 3>>(6) [c="__size_t"])) [linkage=external];
 // SHORT-NEXT:     global %[[VALUE_wchar_negative:[0-9]+]] wchar_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(widen<u32>(reinterpret<u16>(truncate<i16>(neg<i32>(const<i32>(1)))) [c="wchar_t"])), const<i32>(0))) [linkage=external];
 // SHORT-NEXT:     global %[[VALUE_wchar_width:[0-9]+]] wchar_width: i32 [storage=static] = const<i32>(16) [linkage=external];
-// SHORT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<u16, 2> [storage=static] = code_units<array<u16, 2>>([65535, 0]) [linkage=external] [c="wchar_t[]"];
+// SHORT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<u16, 2> [storage=static] = code_units<array<u16, 2>>([65535, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // SHORT-NEXT:     fn %[[VALUE_widen:[0-9]+]] @widen(%[[VALUE_c:[0-9]+]] c: i8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // SHORT-NEXT:         return widen<i32>(read<i8>(%[[VALUE_c]]));
 // SHORT-NEXT:     }
@@ -247,7 +247,7 @@ int widen(char c) { return c; }
 // UNSHORT-NEXT:     global %[[VALUE_wide_string_size:[0-9]+]] wide_string_size: i32 [storage=static] = reinterpret<i32>(truncate<u32>(size_of<u64, array<i32, 3>>(12) [c="__size_t"])) [linkage=external];
 // UNSHORT-NEXT:     global %[[VALUE_wchar_negative:[0-9]+]] wchar_negative: i32 [storage=static] = from_bool<i32>(lt<i32>(reinterpret<i32>(neg<i32>(const<i32>(1))) [c="wchar_t"], reinterpret<i32>(const<i32>(0)) [c="wchar_t"])) [linkage=external];
 // UNSHORT-NEXT:     global %[[VALUE_wchar_width:[0-9]+]] wchar_width: i32 [storage=static] = const<i32>(32) [linkage=external];
-// UNSHORT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [linkage=external] [c="wchar_t[]"];
+// UNSHORT-NEXT:     global %[[VALUE_wide:[0-9]+]] wide: array<i32, 2> [storage=static] = code_units<array<i32, 2>>([65535, 0]) [c="wchar_t[2]"] [linkage=external] [c="wchar_t[]"];
 // UNSHORT-NEXT:     fn %[[VALUE_widen:[0-9]+]] @widen(%[[VALUE_c:[0-9]+]] c: i8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // UNSHORT-NEXT:         return widen<i32>(read<i8>(%[[VALUE_c]]));
 // UNSHORT-NEXT:     }

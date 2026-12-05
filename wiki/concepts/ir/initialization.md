@@ -103,7 +103,10 @@ Braced and string initializers lower to
   is GNU `array<T, 0>`. `sizeof` in `static_assert` uses
   `TypeResolver::inferred_array_length`, the same walk without checking.
 - `char`-like arrays from a string (or `{"..."}`) stay `code_units` on the
-  declared array type, zero-padded or truncated.
+  declared array type, zero-padded or truncated. The node's C type is the
+  completed declared array (`byte_t[4]`, `char[3]`), not the literal's
+  `char[N]`, so lowering can tell plain `char` from `signed char` and
+  `unsigned char`.
 - GNU cast to union `(union U)x` is `aggregate<@U>(fieldN = x)` with no
   conversion node; `N` is the first named member whose unqualified type is
   exactly `x`'s after lvalue conversion (so `long` doesn't match `int`). A

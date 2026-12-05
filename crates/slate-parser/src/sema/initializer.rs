@@ -1156,13 +1156,21 @@ impl TypeResolver {
         units.push(0);
         let length = length.unwrap_or(units.len() as u64);
         units.resize(length as usize, 0);
-        Ok(Value {
+        let value = Value {
             ty: Type::Array {
                 element,
                 length: Some(length),
             },
             node: e.derive(ValueKind::CodeUnits(units)),
-        })
+        };
+        if let Some((c_element, _)) = self.ctypes.element(c) {
+            let sized = self.ctypes.qual(CTypeKind::Array {
+                element: c_element,
+                extent: Extent::Fixed(length),
+            });
+            self.record_c_type(&value.node, sized);
+        }
+        Ok(value)
     }
 }
 

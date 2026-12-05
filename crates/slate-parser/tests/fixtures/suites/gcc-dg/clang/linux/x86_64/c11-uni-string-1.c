@@ -142,9 +142,9 @@ main (void)
 // DEFAULT-NEXT:     type @type[[TYPE_size_t:[0-9]+]] size_t = u64;
 // DEFAULT-NEXT:     global %[[VALUE_su8:[0-9]+]] su8: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([97, 196, 141, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_su8a:[0-9]+]] su8a: array<i8, 4> [storage=static] [const] = code_units<array<i8, 4>>([97, 196, 141, 0]) [linkage=external];
-// DEFAULT-NEXT:     global %[[VALUE_su16:[0-9]+]] su16: array<u16, 2> [storage=static] [const] = code_units<array<u16, 2>>([1383, 0]) [linkage=external] [c="const char16_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_su16:[0-9]+]] su16: array<u16, 2> [storage=static] [const] = code_units<array<u16, 2>>([1383, 0]) [c="const char16_t[2]"] [linkage=external] [c="const char16_t[]"];
 // DEFAULT-NEXT:     global %[[VALUE_su16a:[0-9]+]] su16a: array<u16, 2> [storage=static] [const] = aggregate<array<u16, 2>, zero_fill=false>(index0 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(1383))) [c="char16_t"], index1 = reinterpret<u16, reason=assign, fits=unknown>(truncate<i16, reason=assign, fits=always>(const<i32>(0))) [c="char16_t"]) [linkage=external] [c="const char16_t[]"];
-// DEFAULT-NEXT:     global %[[VALUE_su32:[0-9]+]] su32: array<u32, 2> [storage=static] [const] = code_units<array<u32, 2>>([291, 0]) [linkage=external] [c="const char32_t[]"];
+// DEFAULT-NEXT:     global %[[VALUE_su32:[0-9]+]] su32: array<u32, 2> [storage=static] [const] = code_units<array<u32, 2>>([291, 0]) [c="const char32_t[2]"] [linkage=external] [c="const char32_t[]"];
 // DEFAULT-NEXT:     global %[[VALUE_su32a:[0-9]+]] su32a: array<u32, 2> [storage=static] [const] = aggregate<array<u32, 2>, zero_fill=false>(index0 = reinterpret<u32, reason=assign, fits=always>(const<i32>(291)) [c="char32_t"], index1 = reinterpret<u32, reason=assign, fits=always>(const<i32>(0)) [c="char32_t"]) [linkage=external] [c="const char32_t[]"];
 // DEFAULT-NEXT:     global %[[VALUE_tu:[0-9]+]] tu: array<i8, 5> [storage=static] [const] = code_units<array<i8, 5>>([40, 82, 41, 97, 0]) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_tua:[0-9]+]] tua: array<i8, 5> [storage=static] [const] = code_units<array<i8, 5>>([40, 82, 41, 97, 0]) [linkage=external];

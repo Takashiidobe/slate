@@ -32,26 +32,25 @@ int main(void) {
 // X86_64-UNKNOWN-LINUX-GNU-EMPTY:
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: static copyright: __SlateAlign16<[i8; 47]> = __SlateAlign16(
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_chars(b" inflate 1.3.1 Copyright 1995-2024 Mark Adler \0"),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static copyright: [u8; 47] = slate_support::__slate_chars(
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     b" inflate 1.3.1 Copyright 1995-2024 Mark Adler \0",
-// CHECK-NEXT: );
+// X86_64-UNKNOWN-LINUX-GNU-NEXT: );
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static copyright: [u8; 47] = *b" inflate 1.3.1 Copyright 1995-2024 Mark Adler \0";
 // CHECK-EMPTY:
-// CHECK-NEXT: static tag: [u8; 4] = slate_support::__slate_chars(b"\x01\xfe\"\0");
+// CHECK-NEXT: static tag: [u8; 4] = *b"\x01\xfe\"\0";
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut truncated: [i8; 3] = slate_support::__slate_chars(b"abc");
 // CHECK-EMPTY:
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: static mut table: {{\[\[}}i8; 4]; 2] = [
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static mut table: {{\[\[}}u8; 4]; 2] = [
-// CHECK-NEXT:     slate_support::__slate_chars(b"ab\0\0"),
-// CHECK-NEXT:     slate_support::__slate_chars(b"cde\0"),
-// CHECK-NEXT: ];
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_chars(b"ab\0\0"),
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     slate_support::__slate_chars(b"cde\0"),
+// X86_64-UNKNOWN-LINUX-GNU-NEXT: ];
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT: static mut table: {{\[\[}}u8; 4]; 2] = [*b"ab\0\0", *b"cde\0"];
 // CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::strlen;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn local(i: i32) -> i32 {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let mut padded: [i8; 8] = slate_support::__slate_chars(b"tab\t\\\0\0\0");
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     padded[i as usize] = b'X' as i8;
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mut padded: [u8; 8] = slate_support::__slate_chars(b"tab\t\\\0\0\0");
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mut padded: [u8; 8] = *b"tab\t\\\0\0\0";
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     padded[i as usize] = b'X';
 // CHECK-NEXT:     (padded[0] as i32) + (padded[i as usize] as i32) + (padded[4] as i32)
 // CHECK-NEXT:         + unsafe {
