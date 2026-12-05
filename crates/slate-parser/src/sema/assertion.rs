@@ -1188,6 +1188,7 @@ impl Checker<'_> {
             is_noreturn: false,
             is_constexpr: false,
             attributes: Vec::new(),
+            type_macro: None,
         };
         let _ = self.types.resolve(&specifiers, &Declarator::Abstract);
     }

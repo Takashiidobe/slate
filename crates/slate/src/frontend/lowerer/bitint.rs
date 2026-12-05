@@ -199,12 +199,14 @@ impl FunctionLowerer<'_, '_> {
             then_expr: Box::new(then_expr),
             else_expr: Box::new(else_expr),
         };
-        let bind = |name: &str, init: Expr| Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: name.to_string(),
-            mutable: false,
-            ty: None,
-            init: Some(init),
+        let bind = |name: &str, init: Expr| {
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.to_string(),
+                false,
+                None,
+                Some(init),
+            )
         };
         let inverse = if operation.ends_with("_ones")
             || operation == "first_leading_zero"
@@ -430,20 +432,20 @@ impl FunctionLowerer<'_, '_> {
                 let tail = self.narrow_integer(rotated, &operand.ty)?;
                 Ok(Expr::Block(Box::new(rust::Block {
                     stmts: vec![
-                        Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: operand_name,
-                            mutable: false,
-                            ty: None,
-                            init: Some(recv),
-                        },
-                        Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: shift_name,
-                            mutable: false,
-                            ty: None,
-                            init: Some(remainder(width)),
-                        },
+                        Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            operand_name,
+                            false,
+                            None,
+                            Some(recv),
+                        ),
+                        Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            shift_name,
+                            false,
+                            None,
+                            Some(remainder(width)),
+                        ),
                     ],
                     tail: Some(Box::new(tail)),
                 })))
@@ -737,12 +739,14 @@ impl FunctionLowerer<'_, '_> {
         };
         let [exact, narrowed] = [self.next_temp(), self.next_temp()];
         let var = |name: &String| Expr::var(name.as_str().into());
-        let bind = |name: &String, ty: Option<rust::Type>, init: Expr| Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: name.clone(),
-            mutable: false,
-            ty,
-            init: Some(init),
+        let bind = |name: &String, ty: Option<rust::Type>, init: Expr| {
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.clone(),
+                false,
+                ty,
+                Some(init),
+            )
         };
         let accumulator_type = Some(accumulator.rust_type());
         let left_value = self.lower_value(left)?;

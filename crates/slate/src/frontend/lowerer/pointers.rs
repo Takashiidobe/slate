@@ -356,13 +356,13 @@ impl FunctionLowerer<'_, '_> {
             return Ok(lowered);
         }
         Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: "__slate_function".into(),
-                mutable: false,
-                ty: Some(self.lower_type(&value.ty)?),
-                init: Some(lowered),
-            }],
+            stmts: vec![Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                "__slate_function",
+                false,
+                Some(self.lower_type(&value.ty)?),
+                Some(lowered),
+            )],
             tail: Some(Box::new(Expr::var("__slate_function".into()))),
         })))
     }

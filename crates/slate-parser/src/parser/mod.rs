@@ -32,6 +32,7 @@ use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::Path;
 use std::rc::Rc;
+use std::sync::Arc;
 
 trait Cursor {
     type Error;
@@ -130,6 +131,7 @@ pub struct Parser {
     line_starts: HashMap<FileId, Vec<usize>>,
     nesting: Cell<u32>,
     discarded_asserts: RefCell<HashMap<NodeId, DiscardedAssert>>,
+    macros: RefCell<MacroInvocations>,
 }
 
 #[derive(Clone, Copy)]
@@ -329,6 +331,51 @@ impl Parser {
         self.input.note_type_range(tokens, start, end);
     }
 
+    pub(crate) fn type_macro(
+        &self,
+        tokens: &[Span<Token>],
+        start: usize,
+        end: usize,
+    ) -> Option<Arc<str>> {
+        let base = self.input.position(tokens, 0)?;
+        let all = &self.input.tokens;
+        let (start, end) = (base + start, base + end);
+        let body = |token: &Span<Token>, expansion| {
+            token
+                .macro_nesting
+                .as_ref()
+                .and_then(|nesting| nesting.site_of(expansion))
+                .is_some_and(|site| site.argument.is_none())
+        };
+        let outside = |position: Option<usize>, expansion| {
+            position
+                .and_then(|position| all.get(position))
+                .is_none_or(|token| {
+                    token
+                        .macro_nesting
+                        .as_ref()
+                        .is_none_or(|nesting| nesting.site_of(expansion).is_none())
+                })
+        };
+        let macros = self.macros.borrow();
+        all.get(start)?
+            .macro_nesting
+            .as_ref()?
+            .iter()
+            .filter(|link| {
+                let definition = macros.definition(link.expansion);
+                definition.parameters.is_none()
+                    && definition.provenance.system_header.is_none()
+                    && all[start..end]
+                        .iter()
+                        .all(|token| body(token, link.expansion))
+                    && outside(start.checked_sub(1), link.expansion)
+                    && outside(Some(end), link.expansion)
+            })
+            .last()
+            .map(|link| macros.definition(link.expansion).name.clone())
+    }
+
     pub(crate) fn note_type_name(
         &self,
         tokens: &[Span<Token>],
@@ -384,6 +431,7 @@ impl Parser {
             line_starts: HashMap::new(),
             nesting: Cell::new(0),
             discarded_asserts: RefCell::default(),
+            macros: RefCell::default(),
         }
     }
 

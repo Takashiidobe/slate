@@ -2731,6 +2731,13 @@ impl TypeResolver {
             ));
         }
         let base = self.base(&specifiers.ty)?;
+        let base = match &specifiers.type_macro {
+            Some(name) => self.ctypes.qual(CTypeKind::Macro {
+                name: name.to_string(),
+                underlying: base,
+            }),
+            None => base,
+        };
         let base = self.qualify(base, &specifiers.qualifiers)?;
         let convention = self.calling_convention(&specifiers.attributes);
         let resolved = match convention {

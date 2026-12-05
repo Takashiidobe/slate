@@ -58,13 +58,13 @@ impl FunctionLowerer<'_, '_> {
                 return Ok(None);
             };
             return Ok(Some(Expr::Block(Box::new(rust::Block {
-                stmts: vec![Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: temp,
-                    mutable: false,
-                    ty: None,
-                    init: Some(dst.clone()),
-                }],
+                stmts: vec![Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    temp,
+                    false,
+                    None,
+                    Some(dst.clone()),
+                )],
                 tail: Some(Box::new(lowered)),
             }))));
         }

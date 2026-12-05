@@ -249,13 +249,19 @@ pub enum CTypeKind {
         spelling: String,
         underlying: QualType,
     },
+    Macro {
+        name: String,
+        underlying: QualType,
+    },
     AtomicSpecifier(QualType),
 }
 
 impl CTypeKind {
     pub fn sugared(&self) -> Option<QualType> {
         match self {
-            Self::Typedef { underlying, .. } | Self::TypeOf { underlying, .. } => Some(*underlying),
+            Self::Typedef { underlying, .. }
+            | Self::TypeOf { underlying, .. }
+            | Self::Macro { underlying, .. } => Some(*underlying),
             Self::AtomicSpecifier(inner) => Some(inner.with(Qualifiers::ATOMIC)),
             Self::Void
             | Self::Bool
@@ -306,6 +312,7 @@ impl CTypeKind {
             | Self::Function { .. }
             | Self::Typedef { .. }
             | Self::TypeOf { .. }
+            | Self::Macro { .. }
             | Self::AtomicSpecifier(_) => None,
         }
     }
@@ -335,6 +342,7 @@ impl CTypeKind {
             | Self::Function { .. }
             | Self::Typedef { .. }
             | Self::TypeOf { .. }
+            | Self::Macro { .. }
             | Self::AtomicSpecifier(_) => None,
         }
     }
@@ -461,9 +469,9 @@ impl CTypes {
 
     fn canonical_form(&mut self, kind: &CTypeKind) -> Option<QualType> {
         match kind {
-            CTypeKind::Typedef { underlying, .. } | CTypeKind::TypeOf { underlying, .. } => {
-                Some(self.canonical(*underlying))
-            }
+            CTypeKind::Typedef { underlying, .. }
+            | CTypeKind::TypeOf { underlying, .. }
+            | CTypeKind::Macro { underlying, .. } => Some(self.canonical(*underlying)),
             CTypeKind::AtomicSpecifier(inner) => {
                 Some(self.canonical(*inner).with(Qualifiers::ATOMIC))
             }
@@ -573,6 +581,13 @@ impl CTypes {
         q
     }
 
+    pub fn without_macro(&self, mut q: QualType) -> QualType {
+        while let CTypeKind::Macro { underlying, .. } = *self.kind(q.ty) {
+            q = underlying.with(q.quals);
+        }
+        q
+    }
+
     pub fn unqualified(&mut self, q: QualType) -> QualType {
         let bare = q.local_unqualified();
         if self.quals(bare).is_empty() {
@@ -600,6 +615,7 @@ impl CTypes {
             } => Some(*alignment),
             CTypeKind::Typedef { underlying, .. }
             | CTypeKind::TypeOf { underlying, .. }
+            | CTypeKind::Macro { underlying, .. }
             | CTypeKind::Array {
                 element: underlying,
                 ..

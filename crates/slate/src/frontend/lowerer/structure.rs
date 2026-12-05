@@ -1514,12 +1514,8 @@ pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)
         let ident = Ident::new(name.as_str());
         let total = body.iter_mut().map(|stmt| mentions(stmt, ident)).sum();
         let sunk = total > 0
-            && sink_into(body, ident, total, &mut |init| Stmt::Let {
-                origin,
-                name: name.clone(),
-                mutable: *mutable,
-                ty: ty.clone(),
-                init: Some(init),
+            && sink_into(body, ident, total, &mut |init| {
+                Stmt::local(origin, name.clone(), *mutable, ty.clone(), Some(init))
             });
         if !sunk {
             body.insert(index, declaration);

@@ -43,13 +43,13 @@ impl FunctionLowerer<'_, '_> {
                 Default::default(),
             );
             let pointer = self.shared_pointer(variable.binding);
-            outer.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: pointer.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(self.lower_address(&place, true)?),
-            });
+            outer.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                pointer.clone(),
+                false,
+                None,
+                Some(self.lower_address(&place, true)?),
+            ));
             shared.push((variable.binding, pointer));
         }
         let mut body = Vec::new();
@@ -80,13 +80,13 @@ impl FunctionLowerer<'_, '_> {
                     Default::default(),
                 );
                 let pointer = self.firstprivate_pointer(private.copy.id);
-                outer.push(Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: pointer.clone(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(self.lower_address(&place, false)?),
-                });
+                outer.push(Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    pointer.clone(),
+                    false,
+                    None,
+                    Some(self.lower_address(&place, false)?),
+                ));
                 body.push(Stmt::Assign {
                     target: self.lower_binding(private.copy.id),
                     value: Expr::Call {

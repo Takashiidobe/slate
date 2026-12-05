@@ -38,6 +38,7 @@ impl BuildScript {
             ret: None,
             noreturn: false,
             body: self.body,
+            ret_spelling: Default::default(),
         });
         item_to_string(&main)
     }

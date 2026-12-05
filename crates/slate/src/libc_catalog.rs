@@ -126,7 +126,9 @@ pub fn shape(
                     }
                     c = Some(*underlying);
                 }
-                CTypeKind::TypeOf { underlying, .. } => c = Some(*underlying),
+                CTypeKind::TypeOf { underlying, .. } | CTypeKind::Macro { underlying, .. } => {
+                    c = Some(*underlying)
+                }
                 CTypeKind::Char => return Some("core::ffi::c_char".into()),
                 #[expect(
                     slate::sensitive_wildcard,

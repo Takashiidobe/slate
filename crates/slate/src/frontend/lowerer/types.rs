@@ -582,6 +582,7 @@ impl FunctionLowerer<'_, '_> {
             {
                 return Err(unsupported_record(name, &format!("field {index}")).at(Site::of(field)));
             }
+            let mut spelling = rust::Spelling::default();
             let (field_name, ty, offset, size, field_align) = if field.bit_width.is_some() {
                 let Some(unit) = layout.field_units[index] else {
                     continue;
@@ -602,8 +603,10 @@ impl FunctionLowerer<'_, '_> {
                 let (size, field_align) = self.tables.storage_of(&field.ty).ok_or_else(|| {
                     unsupported_record(name, &format!("layout of {}", field.ty)).at(Site::of(field))
                 })?;
+                let c = self.tables.c_types.nodes.get(&field.id).copied();
+                spelling = type_spelling(&self.tables.c_types.types, c);
                 let ty = self
-                    .lower_c_type(&field.ty, self.tables.c_types.nodes.get(&field.id).copied())
+                    .lower_c_type(&field.ty, c)
                     .map_err(|error| error.at(Site::of(field)))?;
                 let field_align = if byte_layout {
                     1
@@ -653,6 +656,7 @@ impl FunctionLowerer<'_, '_> {
                 comments: std::mem::take(&mut pending),
                 name: field_name.into(),
                 ty,
+                spelling: std::mem::take(&mut spelling),
             });
         }
         if layout.align < align {
@@ -941,6 +945,7 @@ impl FunctionLowerer<'_, '_> {
                     name: "value".into(),
                     mutable: false,
                     ty: self.lower_type(&field.ty)?,
+                    spelling: Default::default(),
                 }],
                 ret: None,
                 body: setter,
@@ -1456,7 +1461,9 @@ pub(super) fn known_c_name(types: &CTypes, mut c: QualType, target: &str) -> Opt
                 }
                 *underlying
             }
-            CTypeKind::TypeOf { underlying, .. } => *underlying,
+            CTypeKind::TypeOf { underlying, .. } | CTypeKind::Macro { underlying, .. } => {
+                *underlying
+            }
             CTypeKind::AtomicSpecifier(inner) => *inner,
             CTypeKind::Char => return Some("c_char"),
             CTypeKind::Int {
@@ -1583,12 +1590,20 @@ fn byte_array(len: u64) -> rust::Type {
     }
 }
 
+pub(super) fn type_spelling(types: &CTypes, c: Option<QualType>) -> rust::Spelling {
+    rust::Spelling(c.and_then(|c| match types.kind(c.ty) {
+        CTypeKind::Macro { name, .. } => Some(name.clone()),
+        _ => None,
+    }))
+}
+
 fn padding_field(position: usize, len: u64) -> rust::RecordField {
     rust::RecordField {
         cfg: None,
         comments: Vec::new(),
         name: format!("__slate_pad_{position}").into(),
         ty: byte_array(len),
+        spelling: Default::default(),
     }
 }
 

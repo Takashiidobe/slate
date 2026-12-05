@@ -47,6 +47,13 @@ correct.
   (`sema/expression.rs`). Predicates over integers or complex domains go
   through `integer()` / `complex_domain()`, whose `IntegerKind` and
   `ComplexDomain` are small enough to list at each use.
+- A new `CTypeKind` sugar variant: match it wherever `TypeOf` is matched
+  (`sugared`, `canonical_form`, `typedef_alignment`, `render.rs`, `mangle.rs`,
+  `layout.rs`, `type_class`, and in `crates/slate` `known_c_name` and
+  `libc_catalog::shape`). Sugar that must not change conversions also needs a
+  check like `CTypes::without_macro` in `kept_integer_conversion`
+  (`sema/operand.rs`), which keeps a `reinterpret` whenever the sugared type
+  changes.
 - `TypeSpecifier`: `base()` (`sema/types.rs`), plus the AST sites.
 - `ir::FloatType` (a format): `float_to_integer` (`sema/fold.rs`), `float_rank`
   (`sema/ctype/arith.rs`). Not caught: `Display`, `exact_integer_bits`,

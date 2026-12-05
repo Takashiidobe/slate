@@ -390,6 +390,7 @@ impl FunctionLowerer<'_, '_> {
                 name: format!("arg{index}"),
                 mutable: false,
                 ty: ty.clone(),
+                spelling: Default::default(),
             });
         }
         let mut hasher = std::collections::hash_map::DefaultHasher::new();

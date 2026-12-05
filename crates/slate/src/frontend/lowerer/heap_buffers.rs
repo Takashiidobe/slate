@@ -40,33 +40,33 @@ impl FunctionLowerer<'_, '_> {
                     } = self.tables.resolve_type(&variable.ty) =>
             {
                 self.dependencies.vec_ext = true;
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Source,
-                    name: self.binding_name(variable.id),
-                    mutable: false,
-                    ty: Some(rust::Type::Option(Box::new(rust::Type::Generic {
+                Stmt::local(
+                    rust::LocalOrigin::Source,
+                    self.binding_name(variable.id),
+                    false,
+                    Some(rust::Type::Option(Box::new(rust::Type::Generic {
                         name: "Vec".into(),
                         args: vec![self.lower_type(pointee)?],
                     }))),
-                    init: Some(generated_call(
+                    Some(generated_call(
                         "Vec::try_filled",
                         vec![
                             usize_of(self.lower_value(size)?),
                             Expr::Value(rust::RustValue::I64(0)),
                         ],
                     )),
-                }
+                )
             }
             (HeapAction::AllocationFailed, ir::Statement::If { then_body, .. }) => {
                 let owner = self.binding_name(fact.owner);
                 let value = Expr::var(owner.as_str().into());
                 let present = some_pattern(&owner);
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Source,
-                    name: owner,
-                    mutable: true,
-                    ty: None,
-                    init: Some(Expr::Match {
+                Stmt::local(
+                    rust::LocalOrigin::Source,
+                    owner,
+                    true,
+                    None,
+                    Some(Expr::Match {
                         expr: Box::new(value.clone()),
                         arms: vec![
                             rust::ExprMatchArm {
@@ -82,7 +82,7 @@ impl FunctionLowerer<'_, '_> {
                             },
                         ],
                     }),
-                }
+                )
             }
             (HeapAction::TryResize, ir::Statement::Let(result))
                 if let Some(initializer) = &result.initializer
@@ -97,13 +97,13 @@ impl FunctionLowerer<'_, '_> {
                         Expr::Value(rust::RustValue::I64(0)),
                     ],
                 );
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: self.binding_name(result.id),
-                    mutable: false,
-                    ty: Some(rust::Type::Prim(Prim::Bool)),
-                    init: Some(method(resized, "is_none", vec![])),
-                }
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    self.binding_name(result.id),
+                    false,
+                    Some(rust::Type::Prim(Prim::Bool)),
+                    Some(method(resized, "is_none", vec![])),
+                )
             }
             (HeapAction::ResizeFailed(result), ir::Statement::If { then_body, .. }) => Stmt::If {
                 cond: Expr::var(self.binding_name(result).into()),
@@ -143,16 +143,16 @@ impl FunctionLowerer<'_, '_> {
                         args: vec![element],
                     };
                 }
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Source,
-                    name: self.binding_name(variable.id),
-                    mutable: true,
-                    ty: Some(rust::Type::Option(Box::new(rust::Type::Generic {
+                Stmt::local(
+                    rust::LocalOrigin::Source,
+                    self.binding_name(variable.id),
+                    true,
+                    Some(rust::Type::Option(Box::new(rust::Type::Generic {
                         name: "Vec".into(),
                         args: vec![element],
                     }))),
-                    init: Some(Expr::Value(rust::RustValue::None)),
-                }
+                    Some(Expr::Value(rust::RustValue::None)),
+                )
             }
             (
                 GuardedHeapStatement::Allocate {
@@ -188,17 +188,17 @@ impl FunctionLowerer<'_, '_> {
                 } else {
                     "try_reserve_len"
                 };
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: self.binding_name(result.id),
-                    mutable: false,
-                    ty: Some(rust::Type::Prim(Prim::Bool)),
-                    init: Some(method(
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    self.binding_name(result.id),
+                    false,
+                    Some(rust::Type::Prim(Prim::Bool)),
+                    Some(method(
                         method(Expr::var(self.binding_name(binding).into()), name, args),
                         "is_none",
                         vec![],
                     )),
-                }
+                )
             }
             (GuardedHeapStatement::ResizeFailed(result), ir::Statement::If { then_body, .. }) => {
                 Stmt::If {
@@ -392,19 +392,19 @@ impl FunctionLowerer<'_, '_> {
         let mutable = self
             .borrow_of(variable.id)
             .is_some_and(|borrow| borrow.mutable);
-        Ok(Some(Stmt::Let {
-            origin: rust::LocalOrigin::Source,
-            name: self.binding_name(variable.id),
+        Ok(Some(Stmt::local(
+            rust::LocalOrigin::Source,
+            self.binding_name(variable.id),
             mutable,
-            ty: Some(rust::Type::Generic {
+            Some(rust::Type::Generic {
                 name: "Vec".into(),
                 args: vec![element],
             }),
-            init: Some(Expr::VecRepeat {
+            Some(Expr::VecRepeat {
                 elem: Box::new(Expr::Value(rust::RustValue::I64(0))),
                 len: Box::new(size),
             }),
-        }))
+        )))
     }
 
     pub(super) fn lower_reallocation(

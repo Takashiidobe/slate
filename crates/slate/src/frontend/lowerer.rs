@@ -800,6 +800,7 @@ impl<'m> ModuleLowerer<'m> {
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 })],
+                ret_spelling: Default::default(),
             }));
             self.items.push(Item::Static {
                 comments: Vec::new(),

@@ -6,7 +6,7 @@ use crate::backend::engine::unlabeled_jump;
 use crate::backend::link::signatures::{self, UnitCompiles};
 use crate::backend::rust_ast::{
     Attr, Cfg, CrateAttr, Expr, ExternDecl, FnDef, Item, MacroOutcome, MacroParam, Program,
-    Runtime, Stmt, TraitRef, macro_template_base,
+    Runtime, Stmt, TraitRef, Type, macro_template_base,
 };
 use crate::backend::{self, Exports};
 use crate::compile_commands::CompileCommand;
@@ -1374,6 +1374,49 @@ struct MergedUnit {
     spliced: Vec<(String, usize)>,
 }
 
+impl MergedUnit {
+    fn bind(
+        &mut self,
+        binding: Item,
+        on: Vec<BTreeSet<u32>>,
+        cfg: impl FnOnce(&[BTreeSet<u32>]) -> Option<Cfg>,
+        spelled: &mut Vec<(usize, Vec<BTreeSet<u32>>)>,
+    ) {
+        if let Item::TypeAlias { name, .. } = &binding
+            && !name.starts_with("__Slate")
+        {
+            match spelled
+                .iter_mut()
+                .find(|(at, _)| self.entries[*at].item == binding)
+            {
+                Some((_, known)) => {
+                    for (all, variant) in known.iter_mut().zip(on) {
+                        all.extend(variant);
+                    }
+                }
+                None => {
+                    spelled.push((self.entries.len(), on));
+                    self.entries.push(MergedEntry {
+                        cfg: None,
+                        key: item_key(&binding),
+                        item: binding,
+                        binding: true,
+                    });
+                }
+            }
+            return;
+        }
+        let cfg = cfg(&on);
+        self.gated += usize::from(cfg.is_some());
+        self.entries.push(MergedEntry {
+            cfg,
+            key: item_key(&binding),
+            item: binding,
+            binding: true,
+        });
+    }
+}
+
 fn hoist_values(key: &str, values: &[Value]) -> Option<super::hoist::Hoisted> {
     if key.contains('#') {
         return None;
@@ -1454,7 +1497,7 @@ fn splice_values(
                 })
                 .collect::<Option<Vec<_>>>()?;
             super::splice::splice_record(&variants, gate)
-                .map(|record| (Item::Record(record), Vec::new()))
+                .map(|(record, bindings)| (Item::Record(record), bindings))
         }
         _ => None,
     }
@@ -1549,6 +1592,7 @@ fn merge_unit(
     };
     let cfg_of = |on: &[BTreeSet<u32>]| cfg_within(on, &cares);
     let unscoped = unscoped_macros(targets, index);
+    let mut spelled = Vec::new();
     for key in order {
         let values = table.remove(&key).expect("ordered key is in the table");
         if values.len() > 1
@@ -1561,14 +1605,7 @@ fn merge_unit(
                 for (all, variant) in on.iter_mut().zip(&value.on) {
                     all.extend(variant);
                 }
-                let cfg = cfg_of(&value.on);
-                out.gated += usize::from(cfg.is_some());
-                out.entries.push(MergedEntry {
-                    cfg,
-                    key: item_key(&binding),
-                    item: binding,
-                    binding: true,
-                });
+                out.bind(binding, value.on.clone(), cfg_of, &mut spelled);
             }
             let cfg = cfg_of(&on);
             out.gated += usize::from(cfg.is_some());
@@ -1596,14 +1633,8 @@ fn merge_unit(
             if let Some((item, bindings)) = splice_values(&key, &values, &mut gate, &unscoped) {
                 out.spliced.push((key.clone(), values.len()));
                 for (on, binding) in bindings {
-                    let cfg = cfg_of(&union_on(&values, &on, targets.len()));
-                    out.gated += usize::from(cfg.is_some());
-                    out.entries.push(MergedEntry {
-                        cfg,
-                        key: item_key(&binding),
-                        item: binding,
-                        binding: true,
-                    });
+                    let on = union_on(&values, &on, targets.len());
+                    out.bind(binding, on, cfg_of, &mut spelled);
                 }
                 let all: Variants = (0..values.len()).collect();
                 let cfg = cfg_of(&union_on(&values, &all, targets.len()));
@@ -1633,6 +1664,11 @@ fn merge_unit(
                 binding: false,
             });
         }
+    }
+    for (at, on) in spelled {
+        let cfg = cfg_of(&on);
+        out.gated += usize::from(cfg.is_some());
+        out.entries[at].cfg = cfg;
     }
     out
 }
@@ -1925,7 +1961,15 @@ fn same_except_added_section(
     }
     let holds_here = |cfg: &Cfg| holds(cfg, atoms);
     if let (Item::Record(merged), Item::Record(direct)) = (merged, direct) {
-        return super::splice::resolve_record(merged, &holds_here) == *direct;
+        let mut resolved = super::splice::resolve_record(merged, &holds_here);
+        for field in &mut resolved.fields {
+            if let Type::Custom(name) = &field.ty
+                && let Some(Item::TypeAlias { ty, .. }) = bindings.get(name.as_str())
+            {
+                field.ty = ty.clone();
+            }
+        }
+        return resolved == *direct;
     }
     let (Item::Fn(merged), Item::Fn(direct)) = (merged, direct) else {
         return false;

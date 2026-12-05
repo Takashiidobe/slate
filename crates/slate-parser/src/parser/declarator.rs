@@ -111,11 +111,26 @@ impl<'a> DeclaratorParser<'a> {
         let mut set = TypeSpecifierSet::default();
         let start = self.pos;
         let mut end = start;
-        while self.take_type_specifier(&mut set)? {
+        let mut keywords_between = false;
+        loop {
+            let resumed = self.pos;
+            if !self.take_type_specifier(&mut set)? {
+                break;
+            }
+            keywords_between |= resumed != end;
             end = self.pos;
             self.parse_specifier_keywords(specifiers)?;
         }
         self.note_type_range(start, end);
+        specifiers.type_macro = None;
+        if !keywords_between
+            && !self.tokens[start..end]
+                .iter()
+                .any(|token| token.value == Token::LBrace)
+            && let Some(parser) = self.context.parser()
+        {
+            specifiers.type_macro = parser.type_macro(self.tokens, start, end);
+        }
         if set.shape.is_empty() {
             return Err(match self.peek().cloned() {
                 Some(token) => {

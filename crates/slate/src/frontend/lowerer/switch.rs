@@ -477,13 +477,13 @@ impl FunctionLowerer<'_, '_> {
             selector_init
         } else {
             let name = self.next_temp();
-            prelude.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: name.clone(),
-                mutable: false,
-                ty: Some(selector_type),
-                init: Some(selector_init),
-            });
+            prelude.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.clone(),
+                false,
+                Some(selector_type),
+                Some(selector_init),
+            ));
             Expr::var(name.into())
         };
         let case = self.next_temp();
@@ -639,13 +639,13 @@ fn case_loop(
         pattern: rust::Pattern::Wildcard,
         body: vec![Stmt::Break(Some(label.clone()))],
     });
-    body_prefix.push(Stmt::Let {
-        origin: rust::LocalOrigin::Synthetic,
-        name: case.clone(),
-        mutable: true,
-        ty: Some(rust::Type::Prim(Prim::I64)),
-        init: Some(init),
-    });
+    body_prefix.push(Stmt::local(
+        rust::LocalOrigin::Synthetic,
+        case.clone(),
+        true,
+        Some(rust::Type::Prim(Prim::I64)),
+        Some(init),
+    ));
     let mut body = vec![Stmt::Match {
         expr: Expr::var(case.into()),
         arms: match_arms,

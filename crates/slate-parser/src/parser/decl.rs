@@ -333,7 +333,7 @@ impl Parser {
         &mut self,
         mut input: ParserInput,
         root_file: FileId,
-        mut macros: MacroInvocations,
+        macros: MacroInvocations,
         discarded: Vec<DiscardedCondition>,
     ) -> Result<TranslationUnit, ParseError> {
         if self.flavor().is_msvc()
@@ -360,7 +360,10 @@ impl Parser {
         let input = self.input.clone();
         let mut position = 0;
         let code = &input.tokens[..input.code_end];
-        let mut decls = self.parse_decls(code, &mut position, false)?;
+        self.macros.replace(macros);
+        let parsed = self.parse_decls(code, &mut position, false);
+        let mut macros = self.macros.take();
+        let mut decls = parsed?;
         for annotation in input.take_remaining() {
             decls.push(self.declaration_annotation(annotation)?);
         }
@@ -740,6 +743,7 @@ pub(super) fn specifiers_with_type(ty: TypeSpecifier) -> DeclarationSpecifiers {
         is_noreturn: false,
         is_constexpr: false,
         attributes: Vec::new(),
+        type_macro: None,
     }
 }
 

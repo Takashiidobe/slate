@@ -134,13 +134,13 @@ impl FunctionLowerer<'_, '_> {
 
     pub(super) fn lower_vla_let(&mut self, variable: &ir::Variable) -> Result<Stmt> {
         let (storage, buffer) = self.vla_buffer(variable)?;
-        Ok(Stmt::Let {
-            origin: rust::LocalOrigin::Source,
-            name: self.binding_name(variable.id),
-            mutable: true,
-            ty: Some(storage),
-            init: Some(buffer),
-        })
+        Ok(Stmt::local(
+            rust::LocalOrigin::Source,
+            self.binding_name(variable.id),
+            true,
+            Some(storage),
+            Some(buffer),
+        ))
     }
 
     fn record_buffer_layout(&mut self, ty: &ir::Type) -> Result<Option<(rust::Type, Expr)>> {
@@ -236,18 +236,18 @@ impl FunctionLowerer<'_, '_> {
             storage.clone(),
             Expr::Block(Box::new(rust::Block {
                 stmts: vec![
-                    Stmt::Let {
-                        origin: rust::LocalOrigin::Synthetic,
-                        name: buffer.into(),
-                        mutable: true,
-                        ty: Some(storage),
-                        init: Some(Expr::Call {
+                    Stmt::local(
+                        rust::LocalOrigin::Synthetic,
+                        buffer,
+                        true,
+                        Some(storage),
+                        Some(Expr::Call {
                             func: Box::new(Expr::var("Vec::with_capacity".into())),
                             args: vec![count.clone()],
                             binding: CallBinding::Generated,
                             unsafe_: rust::Unsafe(false),
                         }),
-                    },
+                    ),
                     Stmt::Expr(Expr::MethodCall {
                         recv: Box::new(Expr::MethodCall {
                             recv: Box::new(Expr::var(buffer.into())),

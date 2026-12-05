@@ -660,6 +660,7 @@ pub struct RecordField {
     pub comments: Vec<Comment>,
     pub name: Ident,
     pub ty: Type,
+    pub spelling: Spelling,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -711,6 +712,7 @@ pub struct FnDef {
     pub name: String,
     pub params: Vec<FnParam>,
     pub ret: Option<Type>,
+    pub ret_spelling: Spelling,
     pub noreturn: bool,
     pub body: Vec<Stmt>,
 }
@@ -721,6 +723,34 @@ pub struct FnParam {
     pub name: String,
     pub mutable: bool,
     pub ty: Type,
+    pub spelling: Spelling,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Spelling(pub Option<String>);
+
+impl PartialEq for Spelling {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for Spelling {}
+
+impl PartialOrd for Spelling {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Spelling {
+    fn cmp(&self, _: &Self) -> std::cmp::Ordering {
+        std::cmp::Ordering::Equal
+    }
+}
+
+impl std::hash::Hash for Spelling {
+    fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -1000,6 +1030,7 @@ pub enum Stmt {
         name: String,
         mutable: bool,
         ty: Option<Type>,
+        spelling: Spelling,
         init: Option<Expr>,
     },
     LetElse {
@@ -2121,6 +2152,30 @@ impl Program {
 }
 
 impl Stmt {
+    pub fn local(
+        origin: LocalOrigin,
+        name: impl Into<String>,
+        mutable: bool,
+        ty: Option<Type>,
+        init: Option<Expr>,
+    ) -> Self {
+        Self::Let {
+            origin,
+            name: name.into(),
+            mutable,
+            ty,
+            spelling: Spelling::default(),
+            init,
+        }
+    }
+
+    pub fn with_spelling(mut self, spelling: Spelling) -> Self {
+        if let Self::Let { spelling: slot, .. } = &mut self {
+            *slot = spelling;
+        }
+        self
+    }
+
     pub fn render(&self) -> String {
         crate::backend::codegen::stmt_to_string(self)
     }

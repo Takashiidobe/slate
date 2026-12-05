@@ -166,6 +166,7 @@ impl<'a> Mangler<'a> {
             | CTypeKind::BlockPointer(_)
             | CTypeKind::Typedef { .. }
             | CTypeKind::TypeOf { .. }
+            | CTypeKind::Macro { .. }
             | CTypeKind::AtomicSpecifier(_) => None,
         }
     }
@@ -196,6 +197,7 @@ fn is_builtin(kind: &CTypeKind) -> bool {
         | CTypeKind::Function { .. }
         | CTypeKind::Typedef { .. }
         | CTypeKind::TypeOf { .. }
+        | CTypeKind::Macro { .. }
         | CTypeKind::AtomicSpecifier(_) => false,
     }
 }

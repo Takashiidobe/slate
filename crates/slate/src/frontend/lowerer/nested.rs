@@ -93,6 +93,7 @@ impl FunctionLowerer<'_, '_> {
                         mutable: true,
                         inner: Box::new(pointee),
                     },
+                    spelling: Default::default(),
                 });
                 child.shared_pointers.insert(capture.id, pointer);
                 child.captured.insert(capture.id);

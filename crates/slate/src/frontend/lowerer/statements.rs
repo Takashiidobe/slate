@@ -69,32 +69,32 @@ impl FunctionLowerer<'_, '_> {
             let pointer_var = || Expr::var(pointer.as_str().into());
             return Ok(Stmt::Scope {
                 body: vec![
-                    Stmt::Let {
-                        origin: rust::LocalOrigin::Synthetic,
-                        name: operand.clone(),
-                        mutable: false,
-                        ty: None,
-                        init: Some(value),
-                    },
-                    Stmt::Let {
-                        origin: rust::LocalOrigin::Synthetic,
-                        name: pointer.clone(),
-                        mutable: false,
-                        ty: None,
-                        init: Some(address),
-                    },
-                    Stmt::Let {
-                        origin: rust::LocalOrigin::Synthetic,
-                        name: copy.clone(),
-                        mutable: true,
-                        ty: None,
-                        init: Some(Expr::MethodCall {
+                    Stmt::local(
+                        rust::LocalOrigin::Synthetic,
+                        operand.clone(),
+                        false,
+                        None,
+                        Some(value),
+                    ),
+                    Stmt::local(
+                        rust::LocalOrigin::Synthetic,
+                        pointer.clone(),
+                        false,
+                        None,
+                        Some(address),
+                    ),
+                    Stmt::local(
+                        rust::LocalOrigin::Synthetic,
+                        copy.clone(),
+                        true,
+                        None,
+                        Some(Expr::MethodCall {
                             recv: Box::new(pointer_var()),
                             method: "read_unaligned".into(),
                             args: Vec::new(),
                             unsafe_: rust::Unsafe(true),
                         }),
-                    },
+                    ),
                     assignment,
                     Stmt::Expr(Expr::MethodCall {
                         recv: Box::new(pointer_var()),
@@ -132,13 +132,13 @@ impl FunctionLowerer<'_, '_> {
                 let operand = self.next_temp();
                 Stmt::Scope {
                     body: vec![
-                        Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: operand.clone(),
-                            mutable: false,
-                            ty: None,
-                            init: Some(value),
-                        },
+                        Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            operand.clone(),
+                            false,
+                            None,
+                            Some(value),
+                        ),
                         Stmt::Expr(Expr::MethodCall {
                             recv: Box::new(storage),
                             method: setter,
@@ -192,16 +192,16 @@ impl FunctionLowerer<'_, '_> {
                 ty,
                 initializer,
                 ..
-            } => Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: self.binding_name(*id),
-                mutable: self.binding_requires_mut(*id),
-                ty: Some(self.lower_binding_type(ty, *id)?),
-                init: initializer
+            } => Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                self.binding_name(*id),
+                self.binding_requires_mut(*id),
+                Some(self.lower_binding_type(ty, *id)?),
+                initializer
                     .as_ref()
                     .map(|value| self.lower_value(value))
                     .transpose()?,
-            },
+            ),
             ir::Statement::Let(variable) if self.range_index(variable.id) => {
                 Stmt::Block(rust::Block::default())
             }
@@ -245,13 +245,13 @@ impl FunctionLowerer<'_, '_> {
                         ),
                         LocalString::CStr(bytes) => (borrows::c_string_type(), Expr::CStr(bytes)),
                     };
-                    return Ok(Stmt::Let {
-                        origin: rust::LocalOrigin::Source,
-                        name: self.binding_name(variable.id),
-                        mutable: false,
-                        ty: Some(ty),
-                        init: Some(init),
-                    });
+                    return Ok(Stmt::local(
+                        rust::LocalOrigin::Source,
+                        self.binding_name(variable.id),
+                        false,
+                        Some(ty),
+                        Some(init),
+                    ));
                 }
                 if let Some(owned) = self.lower_owned_let(variable)? {
                     return Ok(owned);
@@ -380,14 +380,22 @@ impl FunctionLowerer<'_, '_> {
                 }
                 let mutable =
                     self.after_declaration.is_some() || self.binding_requires_mut(variable.id);
+                let spelling = match alignment {
+                    Some(_) => rust::Spelling::default(),
+                    None => types::type_spelling(
+                        &self.tables.c_types.types,
+                        self.tables.c_types.bindings.get(&variable.id).copied(),
+                    ),
+                };
                 let init = match (&variable.initializer, init) {
                     (Some(initializer), Some(init)) => {
-                        return Ok(initialized_let(initializer, name, mutable, ty, init));
+                        return Ok(initialized_let(initializer, name, mutable, ty, init)
+                            .with_spelling(spelling));
                     }
                     (_, init) => init,
                 };
-                Stmt::Let {
-                    origin: if variable.initializer.is_none()
+                Stmt::local(
+                    if variable.initializer.is_none()
                         && variable.auto_init.is_none()
                         && variable.cleanup.is_none()
                         && self.after_declaration.is_none()
@@ -398,9 +406,10 @@ impl FunctionLowerer<'_, '_> {
                     },
                     name,
                     mutable,
-                    ty: Some(ty),
+                    Some(ty),
                     init,
-                }
+                )
+                .with_spelling(spelling)
             }
             ir::Statement::Expression(value) => match &value.node.value {
                 ValueKind::Void | ValueKind::VaEnd { .. } => Stmt::Block(rust::Block::default()),
@@ -996,25 +1005,25 @@ impl FunctionLowerer<'_, '_> {
         let pointer = format!("__slate_cleanup_ptr_{}", self.local_index(variable.id));
         let call = self.cleanup_call(cleanup, Expr::var(pointer.as_str().into()))?;
         Ok([
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: pointer,
-                mutable: false,
-                ty: None,
-                init: Some(Expr::cast(
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                pointer,
+                false,
+                None,
+                Some(Expr::cast(
                     Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(Expr::var(target.as_str().into())),
                     },
                     rust::Type::Custom("*mut _".into()),
                 )),
-            },
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: format!("__slate_cleanup_{}", self.local_index(variable.id)),
-                mutable: false,
-                ty: None,
-                init: Some(Expr::Call {
+            ),
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                format!("__slate_cleanup_{}", self.local_index(variable.id)),
+                false,
+                None,
+                Some(Expr::Call {
                     func: Box::new(Expr::var("::slate_support::Guard".into())),
                     args: vec![Expr::Ref {
                         mutable: true,
@@ -1026,7 +1035,7 @@ impl FunctionLowerer<'_, '_> {
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 }),
-            },
+            ),
         ])
     }
 
@@ -1066,23 +1075,23 @@ impl FunctionLowerer<'_, '_> {
                 Stmt::Assign {
                     target: Expr::Var { name: target, .. },
                     value,
-                } if target.as_str() == name => Stmt::Let {
-                    origin: rust::LocalOrigin::Source,
+                } if target.as_str() == name => Stmt::local(
+                    rust::LocalOrigin::Source,
                     name,
-                    mutable: false,
-                    ty: Some(ty),
-                    init: Some(value),
-                },
+                    false,
+                    Some(ty),
+                    Some(value),
+                ),
                 lowered => {
                     before.insert(
                         0,
-                        Stmt::Let {
-                            origin: rust::LocalOrigin::SourceUninitialized,
+                        Stmt::local(
+                            rust::LocalOrigin::SourceUninitialized,
                             name,
-                            mutable: true,
-                            ty: Some(ty),
-                            init: None,
-                        },
+                            true,
+                            Some(ty),
+                            None,
+                        ),
                     );
                     lowered
                 }
@@ -1153,13 +1162,13 @@ fn initialized_let(
                 else_value,
             }
         }
-        init => Stmt::Let {
-            origin: rust::LocalOrigin::Source,
+        init => Stmt::local(
+            rust::LocalOrigin::Source,
             name,
             mutable,
-            ty: Some(ty),
-            init: Some(init),
-        },
+            Some(ty),
+            Some(init),
+        ),
     }
 }
 

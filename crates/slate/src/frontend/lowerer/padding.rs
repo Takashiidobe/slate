@@ -130,13 +130,13 @@ impl FunctionLowerer<'_, '_> {
             mutable: true,
             inner: Box::new(rust::Type::Prim(Prim::U8)),
         };
-        let mut stmts = vec![Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: bytes.clone(),
-            mutable: false,
-            ty: Some(byte_pointer.clone()),
-            init: Some(Expr::cast(base, byte_pointer)),
-        }];
+        let mut stmts = vec![Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            bytes.clone(),
+            false,
+            Some(byte_pointer.clone()),
+            Some(Expr::cast(base, byte_pointer)),
+        )];
         let at = |offset: usize| Expr::MethodCall {
             recv: Box::new(Expr::var(bytes.as_str().into())),
             method: "add".into(),

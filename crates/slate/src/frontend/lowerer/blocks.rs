@@ -121,18 +121,18 @@ impl FunctionLowerer<'_, '_> {
         let value = self.lower_binding_type(ty, id)?;
         self.byref.insert(id);
         self.byref_slots.insert(id);
-        Ok(Stmt::Let {
-            origin: rust::LocalOrigin::Source,
-            name: self.binding_name(id),
-            mutable: true,
-            ty: Some(rust::Type::Generic {
+        Ok(Stmt::local(
+            rust::LocalOrigin::Source,
+            self.binding_name(id),
+            true,
+            Some(rust::Type::Generic {
                 name: format!("{SUPPORT}::ByrefSlot"),
                 args: vec![value],
             }),
-            init: Some(Expr::var(
+            Some(Expr::var(
                 format!("{SUPPORT}::ByrefSlot::new()").as_str().into(),
             )),
-        })
+        ))
     }
 
     pub(super) fn init_byref_slot(&mut self, variable: &ir::Variable) -> Result<Stmt> {
@@ -178,39 +178,39 @@ impl FunctionLowerer<'_, '_> {
         self.byref.insert(variable.id);
         let name = self.binding_name(variable.id);
         let slot = format!("{name}_byref");
-        self.reserve(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: slot.as_str().into(),
-            mutable: true,
-            ty: Some(rust::Type::Generic {
+        self.reserve(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            slot.as_str(),
+            true,
+            Some(rust::Type::Generic {
                 name: "core::mem::MaybeUninit".into(),
                 args: vec![ty.clone()],
             }),
-            init: Some(Expr::var("core::mem::MaybeUninit::uninit()".into())),
-        });
-        self.after_declaration = Some(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: format!("{name}_scope").as_str().into(),
-            mutable: false,
-            ty: None,
-            init: Some(support_call("scope", vec![Expr::var(name.as_str().into())])),
-        });
-        self.pending.push(Stmt::Let {
-            origin: rust::LocalOrigin::Source,
-            name: name.clone(),
-            mutable: false,
-            ty: Some(rust::Type::Ptr {
+            Some(Expr::var("core::mem::MaybeUninit::uninit()".into())),
+        ));
+        self.after_declaration = Some(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            format!("{name}_scope"),
+            false,
+            None,
+            Some(support_call("scope", vec![Expr::var(name.as_str().into())])),
+        ));
+        self.pending.push(Stmt::local(
+            rust::LocalOrigin::Source,
+            name.clone(),
+            false,
+            Some(rust::Type::Ptr {
                 mutable: true,
                 inner: Box::new(ty),
             }),
-            init: Some(unsafe_op(support_call(
+            Some(unsafe_op(support_call(
                 "byref",
                 vec![Expr::AddrOf {
                     mutable: true,
                     expr: Box::new(Expr::var(slot.as_str().into())),
                 }],
             ))),
-        });
+        ));
         self.store_byref(Expr::var(name.as_str().into()), variable)
     }
 
@@ -260,27 +260,28 @@ impl FunctionLowerer<'_, '_> {
             } else {
                 (value_ty, self.lower_binding(capture.id))
             };
-            loads.push(Stmt::Let {
-                origin: rust::LocalOrigin::Source,
-                name: self.binding_name(capture.id),
-                mutable: !capture.by_reference
+            loads.push(Stmt::local(
+                rust::LocalOrigin::Source,
+                self.binding_name(capture.id),
+                !capture.by_reference
                     && self.requires_mut(
                         self.tables
                             .facts
                             .block_capture(block.function.id, capture.id),
                     ),
-                ty: Some(ty.clone()),
-                init: Some(Expr::Field {
+                Some(ty.clone()),
+                Some(Expr::Field {
                     base: Box::new(Expr::var("__captures".into())),
                     field: field.clone(),
                     union: rust::UnsafeCmp(false),
                 }),
-            });
+            ));
             fields.push(rust::RecordField {
                 cfg: None,
                 comments: Vec::new(),
                 name: field.as_str().into(),
                 ty,
+                spelling: Default::default(),
             });
             inits.push((field, init));
         }
@@ -360,15 +361,15 @@ impl FunctionLowerer<'_, '_> {
             },
         });
         let slot = format!("{function_name}_slot");
-        self.reserve(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: slot.as_str().into(),
-            mutable: true,
-            ty: Some(rust::Type::Custom(format!(
+        self.reserve(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            slot.as_str(),
+            true,
+            Some(rust::Type::Custom(format!(
                 "core::mem::MaybeUninit<{SUPPORT}::Block<{captures_name}>>"
             ))),
-            init: Some(Expr::var("core::mem::MaybeUninit::uninit()".into())),
-        });
+            Some(Expr::var("core::mem::MaybeUninit::uninit()".into())),
+        ));
         Ok(unsafe_op(support_call(
             "stack",
             vec![
@@ -407,6 +408,7 @@ impl FunctionLowerer<'_, '_> {
             name: "__block".into(),
             mutable: false,
             ty: void_pointer(true),
+            spelling: Default::default(),
         }];
         for param in fixed {
             params.push(FnParam {
@@ -414,6 +416,7 @@ impl FunctionLowerer<'_, '_> {
                 name: self.binding_name(param.value.id),
                 mutable: self.binding_requires_mut(param.value.id),
                 ty: self.lower_type(&param.ty)?,
+                spelling: Default::default(),
             });
         }
         let variadic = matches!(
@@ -426,6 +429,7 @@ impl FunctionLowerer<'_, '_> {
                 name: calls::VA_ARGS.into(),
                 mutable: true,
                 ty: rust::Type::Variadic,
+                spelling: Default::default(),
             });
         }
         let ret = function
@@ -435,12 +439,12 @@ impl FunctionLowerer<'_, '_> {
             .transpose()?;
         let mut statements = Vec::new();
         if !loads.is_empty() {
-            statements.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: "__captures".into(),
-                mutable: false,
-                ty: Some(captures_ty.clone()),
-                init: Some(unsafe_op(Expr::Call {
+            statements.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                "__captures",
+                false,
+                Some(captures_ty.clone()),
+                Some(unsafe_op(Expr::Call {
                     func: Box::new(Expr::GenericPath {
                         path: rust::Path::new([SUPPORT, "captures"].map(rust::Ident::from)),
                         type_args: vec![captures_ty.clone()],
@@ -449,7 +453,7 @@ impl FunctionLowerer<'_, '_> {
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 })),
-            });
+            ));
         }
         statements.extend(loads);
         self.dispatch_params = params.clone();
@@ -477,6 +481,7 @@ impl FunctionLowerer<'_, '_> {
             ret,
             noreturn: false,
             body: statements,
+            ret_spelling: Default::default(),
         }))
     }
 
@@ -514,13 +519,13 @@ impl FunctionLowerer<'_, '_> {
         }
         let callee = self.lower_value(block)?;
         Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: temp.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(callee),
-            }],
+            stmts: vec![Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                temp.clone(),
+                false,
+                None,
+                Some(callee),
+            )],
             tail: Some(Box::new(Expr::Call {
                 func: Box::new(Expr::MethodCall {
                     recv: Box::new(Expr::Transmute {

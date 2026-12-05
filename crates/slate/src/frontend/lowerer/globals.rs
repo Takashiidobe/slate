@@ -74,13 +74,13 @@ impl FunctionLowerer<'_, '_> {
         let temp = self.next_temp();
         Ok(Expr::Block(Box::new(rust::Block {
             stmts: vec![
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: temp.clone(),
-                    mutable: false,
-                    ty: Some(rust::Type::Prim(Prim::Usize)),
-                    init: None,
-                },
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    temp.clone(),
+                    false,
+                    Some(rust::Type::Prim(Prim::Usize)),
+                    None,
+                ),
                 Stmt::InlineAsm(rust::InlineAsm {
                     template: AsmTemplate::new().with(match register {
                         RegisterGlobal::X86(register) => asm_out::x86::Syntax::Intel
@@ -456,30 +456,30 @@ impl FunctionLowerer<'_, '_> {
         let storage = self.next_temp();
         let pointer = self.next_temp();
         let mut stmts = vec![
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: storage.clone(),
-                mutable: true,
-                ty: Some(maybe_uninit(image)),
-                init: Some(Expr::Call {
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                storage.clone(),
+                true,
+                Some(maybe_uninit(image)),
+                Some(Expr::Call {
                     func: Box::new(Expr::var("core::mem::MaybeUninit::zeroed".into())),
                     args: Vec::new(),
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 }),
-            },
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: pointer.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(Expr::MethodCall {
+            ),
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                pointer.clone(),
+                false,
+                None,
+                Some(Expr::MethodCall {
                     recv: Box::new(Expr::var(storage.as_str().into())),
                     method: "as_mut_ptr".into(),
                     args: Vec::new(),
                     unsafe_: rust::Unsafe(false),
                 }),
-            },
+            ),
         ];
         let mut base = Expr::Unary {
             op: rust::UnaryOp::Deref(rust::Pointee::Raw),

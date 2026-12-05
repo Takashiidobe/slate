@@ -43,12 +43,14 @@ impl FunctionLowerer<'_, '_> {
         }
         let [lhs, rhs, exact] = [self.next_temp(), self.next_temp(), self.next_temp()];
         let var = |name: &String| Expr::var(name.as_str().into());
-        let bind = |name: &String, init: Expr| Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: name.clone(),
-            mutable: false,
-            ty: Some(wide.clone()),
-            init: Some(init),
+        let bind = |name: &String, init: Expr| {
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.clone(),
+                false,
+                Some(wide.clone()),
+                Some(init),
+            )
         };
         let call = |method: String| Expr::MethodCall {
             recv: Box::new(var(&lhs)),
@@ -104,13 +106,13 @@ impl FunctionLowerer<'_, '_> {
         let truncated = self.narrow_integer(var(), &result.ty)?;
         Ok(Expr::Block(Box::new(rust::Block {
             stmts: vec![
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: exact.clone(),
-                    mutable: false,
-                    ty: Some(wide.clone()),
-                    init: Some(init),
-                },
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    exact.clone(),
+                    false,
+                    Some(wide.clone()),
+                    Some(init),
+                ),
                 self.lower_assignment(result, truncated.clone())?,
             ],
             tail: Some(Box::new(Expr::Binary {

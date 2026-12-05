@@ -1023,31 +1023,31 @@ impl FunctionLowerer<'_, '_> {
         let call = self.cleanup_call(cleanup, Expr::var(pointer.as_str().into()))?;
         let call = unsafe_op(call);
         Ok([
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: pointer,
-                mutable: false,
-                ty: None,
-                init: Some(self.slot_pointer(variable.id)),
-            },
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: format!("__slate_cleanup_armed_{index}"),
-                mutable: false,
-                ty: None,
-                init: Some(Expr::Call {
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                pointer,
+                false,
+                None,
+                Some(self.slot_pointer(variable.id)),
+            ),
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                format!("__slate_cleanup_armed_{index}"),
+                false,
+                None,
+                Some(Expr::Call {
                     func: Box::new(Expr::var("core::cell::Cell::new".into())),
                     args: vec![Expr::Value(rust::RustValue::Bool(false))],
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 }),
-            },
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: format!("__slate_cleanup_{index}"),
-                mutable: false,
-                ty: None,
-                init: Some(Expr::Call {
+            ),
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                format!("__slate_cleanup_{index}"),
+                false,
+                None,
+                Some(Expr::Call {
                     func: Box::new(Expr::var("::slate_support::Guard".into())),
                     args: vec![Expr::Ref {
                         mutable: true,
@@ -1071,7 +1071,7 @@ impl FunctionLowerer<'_, '_> {
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 }),
-            },
+            ),
         ])
     }
 
@@ -1165,39 +1165,39 @@ impl FunctionLowerer<'_, '_> {
             }
             if self.tables.variably_modified(ir_ty) {
                 storage_positions.insert(id, lowered.len());
-                lowered.push(Stmt::Let {
-                    origin: if self.tables.bindings.contains_key(&id) {
+                lowered.push(Stmt::local(
+                    if self.tables.bindings.contains_key(&id) {
                         rust::LocalOrigin::Source
                     } else {
                         rust::LocalOrigin::Synthetic
                     },
-                    name: self.vla_name(id),
-                    mutable: true,
-                    ty: Some(self.vla_vec_type(ir_ty)?),
-                    init: Some(Expr::Call {
+                    self.vla_name(id),
+                    true,
+                    Some(self.vla_vec_type(ir_ty)?),
+                    Some(Expr::Call {
                         func: Box::new(Expr::var("Vec::new".into())),
                         args: Vec::new(),
                         binding: CallBinding::Generated,
                         unsafe_: rust::Unsafe(false),
                     }),
-                });
+                ));
                 continue;
             }
             if let Some(ty) = plain.remove(&id) {
                 let storage =
                     unshadowing_name(self.binding_name(id), &self.dispatch_params, &outer_names);
                 storage_positions.insert(id, lowered.len());
-                lowered.push(Stmt::Let {
-                    origin: if self.tables.bindings.contains_key(&id) {
+                lowered.push(Stmt::local(
+                    if self.tables.bindings.contains_key(&id) {
                         rust::LocalOrigin::Source
                     } else {
                         rust::LocalOrigin::Synthetic
                     },
-                    name: storage.clone(),
-                    mutable: true,
-                    ty: Some(ty.clone()),
-                    init: Some(self.zero_value(ir_ty)?),
-                });
+                    storage.clone(),
+                    true,
+                    Some(ty.clone()),
+                    Some(self.zero_value(ir_ty)?),
+                ));
                 if let Some(facts) = self.tables.facts.binding(id)
                     && let Some(mutability) = &facts.mutability
                     && !mutability.exposed
@@ -1219,42 +1219,42 @@ impl FunctionLowerer<'_, '_> {
             let storage =
                 unshadowing_name(self.binding_name(id), &self.dispatch_params, &outer_names);
             storage_positions.insert(id, lowered.len());
-            lowered.push(Stmt::Let {
-                origin: if self.tables.bindings.contains_key(&id) {
+            lowered.push(Stmt::local(
+                if self.tables.bindings.contains_key(&id) {
                     rust::LocalOrigin::Source
                 } else {
                     rust::LocalOrigin::Synthetic
                 },
-                name: storage.clone(),
-                mutable: true,
-                ty: Some(rust::Type::Generic {
+                storage.clone(),
+                true,
+                Some(rust::Type::Generic {
                     name: "core::mem::MaybeUninit".into(),
                     args: vec![stored],
                 }),
-                init: Some(Expr::Call {
+                Some(Expr::Call {
                     func: Box::new(Expr::var("core::mem::MaybeUninit::uninit".into())),
                     args: Vec::new(),
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 }),
-            });
+            ));
             let pointer = rust::Type::Ptr {
                 mutable: true,
                 inner: Box::new(ty),
             };
-            lowered.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: self.slot_name(id),
-                mutable: false,
-                ty: Some(pointer.clone()),
-                init: Some(Expr::cast(
+            lowered.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                self.slot_name(id),
+                false,
+                Some(pointer.clone()),
+                Some(Expr::cast(
                     Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(Expr::var(storage.into())),
                     },
                     pointer,
                 )),
-            });
+            ));
         }
         for variable in &cleanups {
             lowered.extend(self.dispatch_cleanup_guard(variable)?);
@@ -1461,13 +1461,13 @@ impl FunctionLowerer<'_, '_> {
                         if let Some(name) = temp {
                             dispatch.insert(
                                 0,
-                                Stmt::Let {
-                                    origin: rust::LocalOrigin::Synthetic,
+                                Stmt::local(
+                                    rust::LocalOrigin::Synthetic,
                                     name,
-                                    mutable: false,
-                                    ty: Some(ty),
-                                    init: Some(init),
-                                },
+                                    false,
+                                    Some(ty),
+                                    Some(init),
+                                ),
                             );
                         }
                         dispatch
@@ -1500,21 +1500,21 @@ impl FunctionLowerer<'_, '_> {
                         let single = labels.len() == 1;
                         let mut body = Vec::new();
                         if !labels.is_empty() {
-                            body.push(Stmt::Let {
-                                origin: rust::LocalOrigin::Synthetic,
-                                name: ASM_TARGET.into(),
-                                mutable: true,
-                                ty: Some(rust::Type::Prim(if single {
+                            body.push(Stmt::local(
+                                rust::LocalOrigin::Synthetic,
+                                ASM_TARGET,
+                                true,
+                                Some(rust::Type::Prim(if single {
                                     Prim::Bool
                                 } else {
                                     Prim::Usize
                                 })),
-                                init: Some(Expr::Value(if single {
+                                Some(Expr::Value(if single {
                                     rust::RustValue::Bool(false)
                                 } else {
                                     rust::RustValue::Usize(0)
                                 })),
-                            });
+                            ));
                         }
                         body.push(self.lower_asm(statement, asm, labels.len(), entry)?);
                         let mut dispatch = jump(next);
@@ -1573,13 +1573,13 @@ impl FunctionLowerer<'_, '_> {
             super::structure::structure(&numbered, entry as i64, &label, "__slate_state".into())
         {
             if structured.keeps_state {
-                lowered.push(Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: "__slate_state".into(),
-                    mutable: true,
-                    ty: Some(rust::Type::Prim(Prim::Usize)),
-                    init: Some(state(entry)),
-                });
+                lowered.push(Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    "__slate_state",
+                    true,
+                    Some(rust::Type::Prim(Prim::Usize)),
+                    Some(state(entry)),
+                ));
             }
             super::structure::push_labeled(&mut lowered, label, structured.body);
             super::structure::sink_declarations(&mut lowered, &sinkable);
@@ -1592,13 +1592,13 @@ impl FunctionLowerer<'_, '_> {
             super::structure::sink_declarations(&mut lowered, &sinkable);
             return Ok(lowered);
         }
-        lowered.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: "__slate_state".into(),
-            mutable: true,
-            ty: Some(rust::Type::Prim(Prim::Usize)),
-            init: Some(state(entry)),
-        });
+        lowered.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            "__slate_state",
+            true,
+            Some(rust::Type::Prim(Prim::Usize)),
+            Some(state(entry)),
+        ));
         lowered.push(Stmt::Loop {
             label: Some(rust::Label::new("__slate_dispatch")),
             body: vec![Stmt::Match {

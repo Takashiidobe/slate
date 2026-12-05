@@ -380,32 +380,32 @@ impl FunctionLowerer<'_, '_> {
         let pointer_var = || Expr::var(pointer.as_str().into());
         Ok(Some(Stmt::Block(rust::Block {
             stmts: vec![
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: operand.clone(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(value.clone()),
-                },
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: pointer.clone(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(self.lower_address(base, true)?),
-                },
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: vector.clone(),
-                    mutable: true,
-                    ty: None,
-                    init: Some(Expr::MethodCall {
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    operand.clone(),
+                    false,
+                    None,
+                    Some(value.clone()),
+                ),
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    pointer.clone(),
+                    false,
+                    None,
+                    Some(self.lower_address(base, true)?),
+                ),
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    vector.clone(),
+                    true,
+                    None,
+                    Some(Expr::MethodCall {
                         recv: Box::new(pointer_var()),
                         method: "read_unaligned".into(),
                         args: Vec::new(),
                         unsafe_: rust::Unsafe(true),
                     }),
-                },
+                ),
                 Stmt::Assign {
                     target: Expr::Index {
                         base: Box::new(Expr::var(vector.as_str().into())),
@@ -874,25 +874,25 @@ impl FunctionLowerer<'_, '_> {
         let unit = self.next_temp();
         Ok(Some(Stmt::Scope {
             body: vec![
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: operand.clone(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(value),
-                },
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: unit.clone(),
-                    mutable: true,
-                    ty: None,
-                    init: Some(Expr::Call {
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    operand.clone(),
+                    false,
+                    None,
+                    Some(value),
+                ),
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    unit.clone(),
+                    true,
+                    None,
+                    Some(Expr::Call {
                         func: Box::new(Expr::var(read.into())),
                         args: vec![address.clone()],
                         binding: CallBinding::Generated,
                         unsafe_: rust::Unsafe(true),
                     }),
-                },
+                ),
                 Stmt::Expr(Expr::MethodCall {
                     recv: Box::new(Expr::var(unit.as_str().into())),
                     method: setter,
@@ -992,13 +992,13 @@ impl FunctionLowerer<'_, '_> {
                 ir::Type::Vector { .. }
             )
         {
-            self.hoisted.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: name.clone(),
-                mutable: true,
-                ty: Some(ty),
-                init: Some(zeroed()),
-            });
+            self.hoisted.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.clone(),
+                true,
+                Some(ty),
+                Some(zeroed()),
+            ));
             let place = slot;
             let mut stmts = Vec::new();
             self.fill_aggregate(&initializer.ty, members, &place, true, &mut stmts)?;
@@ -1045,13 +1045,13 @@ impl FunctionLowerer<'_, '_> {
             });
             return Ok(slot);
         }
-        self.hoisted.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
+        self.hoisted.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
             name,
-            mutable: true,
-            ty: Some(ty),
-            init: Some(zeroed()),
-        });
+            true,
+            Some(ty),
+            Some(zeroed()),
+        ));
         Ok(Expr::Unary {
             op: rust::UnaryOp::Deref(rust::Pointee::Raw),
             expr: Box::new(Expr::Block(Box::new(rust::Block {

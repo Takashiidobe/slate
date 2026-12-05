@@ -72,16 +72,16 @@ pub(super) fn stdout_flush_stmt() -> Stmt {
         mutable: true,
         expr: Box::new(path_call(&["std", "io", "stdout"], Vec::new())),
     };
-    Stmt::Let {
-        origin: LocalOrigin::Synthetic,
-        name: "_".into(),
-        mutable: false,
-        ty: None,
-        init: Some(path_call(
+    Stmt::local(
+        LocalOrigin::Synthetic,
+        "_",
+        false,
+        None,
+        Some(path_call(
             &["std", "io", "Write", "flush"],
             vec![stdout_ref],
         )),
-    }
+    )
 }
 
 pub(super) fn c_stdout_flush_stmt() -> Stmt {
@@ -146,13 +146,13 @@ fn print_macro(
     for (index, arg) in values.into_iter().enumerate() {
         if hoist && needs_hoist(&arg) {
             let name = format!("__slate_printf_arg{index}");
-            hoisted.push(Stmt::Let {
-                origin: LocalOrigin::Synthetic,
-                name: name.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(arg),
-            });
+            hoisted.push(Stmt::local(
+                LocalOrigin::Synthetic,
+                name.clone(),
+                false,
+                None,
+                Some(arg),
+            ));
             macro_args.push(Expr::var(Ident::from(name)));
         } else {
             macro_args.push(arg);

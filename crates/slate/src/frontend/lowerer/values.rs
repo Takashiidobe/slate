@@ -521,13 +521,13 @@ impl FunctionLowerer<'_, '_> {
 
     fn bind_temp(&mut self, stmts: &mut Vec<Stmt>, init: Expr) -> Expr {
         let name = self.next_temp();
-        stmts.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: name.clone(),
-            mutable: false,
-            ty: None,
-            init: Some(init),
-        });
+        stmts.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            name.clone(),
+            false,
+            None,
+            Some(init),
+        ));
         Expr::var(name.into())
     }
 
@@ -551,12 +551,14 @@ impl FunctionLowerer<'_, '_> {
         };
         let [pointer, bits] = [self.next_temp(), self.next_temp()];
         let var = |name: &String| Expr::var(name.as_str().into());
-        let bind = |name: &String, ty, init| Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: name.clone(),
-            mutable: false,
-            ty,
-            init: Some(init),
+        let bind = |name: &String, ty, init| {
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.clone(),
+                false,
+                ty,
+                Some(init),
+            )
         };
         let status = |n| Expr::Value(rust::RustValue::TypedUInt(n, Prim::U8));
         let count = Expr::MethodCall {
@@ -858,13 +860,13 @@ impl FunctionLowerer<'_, '_> {
         Ok(Expr::Block(Box::new(rust::Block {
             tail: Some(Box::new(Expr::var(result.as_str().into()))),
             stmts: vec![
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: result,
-                    mutable: false,
-                    ty: None,
-                    init: Some(expr),
-                },
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    result,
+                    false,
+                    None,
+                    Some(expr),
+                ),
                 Stmt::Expr(noreturn_unreachable()),
             ],
         })))
@@ -1412,18 +1414,18 @@ impl FunctionLowerer<'_, '_> {
                     let (copy, read) =
                         self.with_erased_copy(erased, |lowerer| lowerer.lower_value(value))?;
                     return Ok(Expr::Block(Box::new(rust::Block {
-                        stmts: vec![Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: copy,
-                            mutable: false,
-                            ty: None,
-                            init: Some(Expr::MethodCall {
+                        stmts: vec![Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            copy,
+                            false,
+                            None,
+                            Some(Expr::MethodCall {
                                 recv: Box::new(address),
                                 method: "read_unaligned".into(),
                                 args: Vec::new(),
                                 unsafe_: rust::Unsafe(true),
                             }),
-                        }],
+                        )],
                         tail: Some(Box::new(read)),
                     })));
                 }
@@ -2192,13 +2194,13 @@ impl FunctionLowerer<'_, '_> {
                     ty @ rust::Type::FnPtr { .. } => {
                         let temp = self.next_temp();
                         Expr::Block(Box::new(rust::Block {
-                            stmts: vec![Stmt::Let {
-                                origin: rust::LocalOrigin::Synthetic,
-                                name: temp.clone(),
-                                mutable: false,
-                                ty: Some(ty),
-                                init: Some(select),
-                            }],
+                            stmts: vec![Stmt::local(
+                                rust::LocalOrigin::Synthetic,
+                                temp.clone(),
+                                false,
+                                Some(ty),
+                                Some(select),
+                            )],
                             tail: Some(Box::new(Expr::var(temp.into()))),
                         }))
                     }
@@ -2596,13 +2598,13 @@ impl FunctionLowerer<'_, '_> {
                 match arguments.as_slice() {
                     [buf] => {
                         let env = self.next_temp();
-                        self.hoisted.push(Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: env.clone(),
-                            mutable: true,
-                            ty: Some(buffer_type.clone()),
-                            init: Some(zeroed()),
-                        });
+                        self.hoisted.push(Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            env.clone(),
+                            true,
+                            Some(buffer_type.clone()),
+                            Some(zeroed()),
+                        ));
                         let env_ptr = || Expr::AddrOf {
                             mutable: true,
                             expr: Box::new(Expr::var(env.as_str().into())),
@@ -2830,13 +2832,13 @@ impl FunctionLowerer<'_, '_> {
                     }
                     (Some("__builtin_prefetch"), Some(address)) => {
                         Expr::Block(Box::new(rust::Block {
-                            stmts: vec![Stmt::Let {
-                                origin: rust::LocalOrigin::Synthetic,
-                                name: "_".into(),
-                                mutable: false,
-                                ty: None,
-                                init: Some(self.lower_value(address)?),
-                            }],
+                            stmts: vec![Stmt::local(
+                                rust::LocalOrigin::Synthetic,
+                                "_",
+                                false,
+                                None,
+                                Some(self.lower_value(address)?),
+                            )],
                             tail: None,
                         }))
                     }
@@ -3146,20 +3148,20 @@ impl FunctionLowerer<'_, '_> {
                     let index = self.next_temp();
                     let position = || Expr::var(index.as_str().into());
                     stmts.extend([
-                        Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: element.clone(),
-                            mutable: false,
-                            ty: None,
-                            init: Some(self.lower_value(&member.value)?),
-                        },
-                        Stmt::Let {
-                            origin: rust::LocalOrigin::Synthetic,
-                            name: index.clone(),
-                            mutable: true,
-                            ty: Some(rust::Type::Prim(Prim::Usize)),
-                            init: Some(Expr::Value(rust::RustValue::U128(start.into()))),
-                        },
+                        Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            element.clone(),
+                            false,
+                            None,
+                            Some(self.lower_value(&member.value)?),
+                        ),
+                        Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            index.clone(),
+                            true,
+                            Some(rust::Type::Prim(Prim::Usize)),
+                            Some(Expr::Value(rust::RustValue::U128(start.into()))),
+                        ),
                         Stmt::While {
                             label: None,
                             cond: Expr::Binary {
@@ -3420,13 +3422,13 @@ impl FunctionLowerer<'_, '_> {
             });
         }
         let target = self.next_temp();
-        let mut stmts = vec![Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: target.clone(),
-            mutable: true,
-            ty: Some(lowered_ty),
-            init: Some(zeroed()),
-        }];
+        let mut stmts = vec![Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            target.clone(),
+            true,
+            Some(lowered_ty),
+            Some(zeroed()),
+        )];
         self.fill_aggregate(
             ty,
             members,

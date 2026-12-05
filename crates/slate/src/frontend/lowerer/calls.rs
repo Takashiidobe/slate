@@ -289,13 +289,13 @@ impl FunctionLowerer<'_, '_> {
             for index in pinned {
                 let arg = &mut args[index];
                 let temp = self.next_temp();
-                evaluated.push(Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: temp.clone(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(std::mem::replace(arg, Expr::var(temp.as_str().into()))),
-                });
+                evaluated.push(Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    temp.clone(),
+                    false,
+                    None,
+                    Some(std::mem::replace(arg, Expr::var(temp.as_str().into()))),
+                ));
             }
         }
         if evaluated.is_empty()
@@ -466,6 +466,7 @@ impl FunctionLowerer<'_, '_> {
                         name: format!("_{index}"),
                         mutable: false,
                         ty,
+                        spelling: Default::default(),
                     })
                     .collect(),
                 variadic: false,

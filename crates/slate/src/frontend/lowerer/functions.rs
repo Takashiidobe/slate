@@ -1,6 +1,6 @@
 use super::borrows::c_string_type;
 use super::*;
-use slate_parser::sema::ctype::CTypeKind;
+use slate_parser::sema::ctype::{CTypeKind, QualType};
 use slate_parser::target_info::{TargetEnvironment, TargetFamily, TargetOs};
 
 pub(super) fn codegen_builtin(metadata: &[(String, String)]) -> bool {
@@ -93,6 +93,7 @@ pub(super) fn runtime_export(
             name: param.name.clone(),
             mutable: false,
             ty: ty.rust(),
+            spelling: Default::default(),
         })
         .collect::<Vec<_>>();
     let call = Expr::Call {
@@ -131,6 +132,7 @@ pub(super) fn runtime_export(
         ret,
         noreturn: false,
         body,
+        ret_spelling: Default::default(),
     })
 }
 
@@ -153,6 +155,7 @@ pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -
         name: name.into(),
         mutable: false,
         ty,
+        spelling: Default::default(),
     })
     .collect::<Vec<_>>();
     let args = params[..arity]
@@ -173,16 +176,16 @@ pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -
     let mut body = Vec::new();
     let call = if huge_stack {
         for name in &params[1..arity.max(1)] {
-            body.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: name.name.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(Expr::cast(
+            body.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.name.clone(),
+                false,
+                None,
+                Some(Expr::cast(
                     Expr::var(name.name.as_str().into()),
                     rust::Type::Prim(rust::Prim::Usize),
                 )),
-            });
+            ));
         }
         let method = |recv: Expr, method: &str, args: Vec<Expr>| Expr::MethodCall {
             recv: Box::new(recv),
@@ -247,6 +250,7 @@ pub(super) fn main_wrapper(arity: usize, huge_stack: bool, returns_void: bool) -
         ret: Some(rust::Type::Prim(rust::Prim::I32)),
         noreturn: false,
         body,
+        ret_spelling: Default::default(),
     })
 }
 
@@ -591,6 +595,7 @@ impl FunctionLowerer<'_, '_> {
                         name: self.binding_name(parameter.value.id),
                         mutable: false,
                         ty: ty.map_err(|e| e.used_at(Site::of(parameter)))?,
+                        spelling: Default::default(),
                     })
                 })
                 .collect::<Result<Vec<_>>>()?,
@@ -642,6 +647,7 @@ impl FunctionLowerer<'_, '_> {
             ret,
             noreturn: decl.noreturn,
             body: vec![Stmt::Return(Some(call))],
+            ret_spelling: Default::default(),
         };
         Ok((abi, rust::ExternDecl::Fn(decl), Some(shim)))
     }
@@ -672,19 +678,26 @@ impl FunctionLowerer<'_, '_> {
         let mut params = fixed
             .iter()
             .map(|param| {
+                let c = self.tables.c_types.nodes.get(&param.id).copied();
+                let (ty, spelling) = match self.borrow_of(param.value.id) {
+                    _ if self.c_string_of(param.value.id) => {
+                        (Ok(c_string_type()), rust::Spelling::default())
+                    }
+                    Some(borrow) => (
+                        self.borrow_type(&param.ty, borrow),
+                        rust::Spelling::default(),
+                    ),
+                    None => (
+                        self.lower_c_type(&param.ty, c),
+                        types::type_spelling(&self.tables.c_types.types, c),
+                    ),
+                };
                 Ok(FnParam {
                     comments: self.claim_comments(param.id),
                     name: self.binding_name(param.value.id),
                     mutable: self.binding_requires_mut(param.value.id),
-                    ty: match self.borrow_of(param.value.id) {
-                        _ if self.c_string_of(param.value.id) => Ok(c_string_type()),
-                        Some(borrow) => self.borrow_type(&param.ty, borrow),
-                        None => self.lower_c_type(
-                            &param.ty,
-                            self.tables.c_types.nodes.get(&param.id).copied(),
-                        ),
-                    }
-                    .map_err(|e| e.used_at(Site::of(param)))?,
+                    ty: ty.map_err(|e| e.used_at(Site::of(param)))?,
+                    spelling,
                 })
             })
             .collect::<Result<Vec<_>>>()?;
@@ -698,6 +711,7 @@ impl FunctionLowerer<'_, '_> {
                 } else {
                     rust::Type::Variadic
                 },
+                spelling: Default::default(),
             });
         }
         if function.semantics.naked {
@@ -715,6 +729,7 @@ impl FunctionLowerer<'_, '_> {
                 ret,
                 noreturn: function.semantics.noreturn,
                 body: vec![self.lower_naked_body(body)?],
+                ret_spelling: Default::default(),
             }));
         }
         self.dispatch_params = params.clone();
@@ -728,13 +743,13 @@ impl FunctionLowerer<'_, '_> {
             .map(|(param, lowered)| {
                 lowered.mutable = false;
                 let name = self.binding_name(param.value.id);
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: name.clone(),
-                    mutable: true,
-                    ty: None,
-                    init: Some(Expr::var(name.as_str().into())),
-                }
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    name.clone(),
+                    true,
+                    None,
+                    Some(Expr::var(name.as_str().into())),
+                )
             })
             .collect();
         statements.splice(0..0, rebound);
@@ -750,12 +765,12 @@ impl FunctionLowerer<'_, '_> {
                 continue;
             }
             let ty = params[index].ty.clone();
-            lengths.push(Stmt::Let {
-                origin: rust::LocalOrigin::Source,
-                name: self.binding_name(param.value.id),
-                mutable: false,
-                ty: Some(ty.clone()),
-                init: Some(Expr::cast(
+            lengths.push(Stmt::local(
+                rust::LocalOrigin::Source,
+                self.binding_name(param.value.id),
+                false,
+                Some(ty.clone()),
+                Some(Expr::cast(
                     Expr::MethodCall {
                         recv: Box::new(Expr::var(params[pointer].name.as_str().into())),
                         method: "len".into(),
@@ -764,7 +779,7 @@ impl FunctionLowerer<'_, '_> {
                     },
                     ty,
                 )),
-            });
+            ));
         }
         if !dropped.is_empty() {
             let mut index = 0;
@@ -777,18 +792,18 @@ impl FunctionLowerer<'_, '_> {
         if self.uses_alloca {
             statements.insert(
                 0,
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: "__slate_alloca_mark".into(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(Expr::Call {
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    "__slate_alloca_mark",
+                    false,
+                    None,
+                    Some(Expr::Call {
                         func: Box::new(Expr::var("__slate_alloca::Mark::new".into())),
                         args: Vec::new(),
                         binding: CallBinding::Generated,
                         unsafe_: rust::Unsafe(false),
                     }),
-                },
+                ),
             );
         }
         if interrupt
@@ -801,19 +816,19 @@ impl FunctionLowerer<'_, '_> {
             frame.mutable = true;
             statements.insert(
                 0,
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Source,
-                    name: original,
-                    mutable: false,
-                    ty: Some(rust::Type::Ptr {
+                Stmt::local(
+                    rust::LocalOrigin::Source,
+                    original,
+                    false,
+                    Some(rust::Type::Ptr {
                         mutable: true,
                         inner: Box::new(pointee),
                     }),
-                    init: Some(Expr::AddrOf {
+                    Some(Expr::AddrOf {
                         mutable: true,
                         expr: Box::new(Expr::var("__slate_interrupt_frame".into())),
                     }),
-                },
+                ),
             );
         }
         let ends_in_return = structure::always_returns(&statements)
@@ -860,6 +875,7 @@ impl FunctionLowerer<'_, '_> {
             ret,
             noreturn: function.semantics.noreturn,
             body: statements,
+            ret_spelling: self.return_spelling(function),
         }))
     }
 
@@ -883,7 +899,13 @@ impl FunctionLowerer<'_, '_> {
                 .find(|(key, _)| key == "c_return")
                 .map(|(_, value)| value.clone())
         });
-        let c_return = self.tables.c_types.nodes.get(&function.id).and_then(|c| {
+        self.lower_c_type(ty, self.c_return(function))
+            .map(Some)
+            .map_err(|e| e.returned_by(Site::of(function), returns))
+    }
+
+    fn c_return(&self, function: &slate_parser::ast::Span<ir::Function>) -> Option<QualType> {
+        self.tables.c_types.nodes.get(&function.id).and_then(|c| {
             let types = &self.tables.c_types.types;
             match types.kind(types.desugar(*c).ty) {
                 CTypeKind::Function {
@@ -894,9 +916,13 @@ impl FunctionLowerer<'_, '_> {
                 } => Some(*ret),
                 _ => None,
             }
-        });
-        self.lower_c_type(ty, c_return)
-            .map(Some)
-            .map_err(|e| e.returned_by(Site::of(function), returns))
+        })
+    }
+
+    fn return_spelling(&self, function: &slate_parser::ast::Span<ir::Function>) -> rust::Spelling {
+        if self.returns.is_some() {
+            return rust::Spelling::default();
+        }
+        types::type_spelling(&self.tables.c_types.types, self.c_return(function))
     }
 }

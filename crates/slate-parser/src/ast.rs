@@ -2092,6 +2092,8 @@ pub struct DeclarationSpecifiers {
     pub is_constexpr: bool,
     #[debug(skip_if = Vec::is_empty)]
     pub attributes: Vec<Span<Attribute>>,
+    #[debug(skip)]
+    pub type_macro: Option<Arc<str>>,
 }
 
 impl DeclarationSpecifiers {

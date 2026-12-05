@@ -1,7 +1,7 @@
 use crate::backend::rust_ast::{
-    BinOp, Block, Expr, FnDef, Ident, Item, Prim, RustValue, Stmt, Type,
+    BinOp, Block, Expr, FnDef, Ident, Item, Prim, RustValue, Spelling, Stmt, Type,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Hoisted {
     pub function: FnDef,
@@ -10,7 +10,7 @@ pub struct Hoisted {
 
 enum Slot<'a> {
     Expr(&'a mut Expr, Option<&'a Type>),
-    Type(&'a mut Type),
+    Type(&'a mut Type, Option<&'a str>),
 }
 
 #[derive(PartialEq, Clone)]
@@ -22,10 +22,20 @@ enum Value {
 struct Leaf {
     value: Value,
     const_ty: Option<Type>,
+    spelling: Option<String>,
+}
+
+fn walk_spelled(ty: &mut Type, spelling: &Spelling, f: &mut impl FnMut(Slot<'_>)) {
+    f(Slot::Type(ty, spelling.0.as_deref()));
+    walk_inner(ty, f);
 }
 
 fn walk_type(ty: &mut Type, f: &mut impl FnMut(Slot<'_>)) {
-    f(Slot::Type(ty));
+    f(Slot::Type(ty, None));
+    walk_inner(ty, f);
+}
+
+fn walk_inner(ty: &mut Type, f: &mut impl FnMut(Slot<'_>)) {
     match ty {
         Type::Ref { inner, .. } | Type::Ptr { inner, .. } => walk_type(inner, f),
         Type::Slice(inner) | Type::Complex(inner) | Type::Option(inner) => walk_type(inner, f),
@@ -148,12 +158,14 @@ fn walk_expr(
 fn walk_stmts(stmts: &mut [Stmt], ret: Option<&Type>, f: &mut impl FnMut(Slot<'_>)) {
     for stmt in stmts {
         match stmt {
-            Stmt::Let { ty, init, .. } => {
+            Stmt::Let {
+                ty, init, spelling, ..
+            } => {
                 if let Some(init) = init {
                     walk_expr(init, ty.as_ref(), ret, f);
                 }
                 if let Some(ty) = ty {
-                    walk_type(ty, f);
+                    walk_spelled(ty, spelling, f);
                 }
             }
             Stmt::Assign { target, value } | Stmt::CompoundAssign { target, value, .. } => {
@@ -198,10 +210,10 @@ fn walk_stmts(stmts: &mut [Stmt], ret: Option<&Type>, f: &mut impl FnMut(Slot<'_
 fn walk_fn(function: &mut FnDef, f: &mut impl FnMut(Slot<'_>)) {
     let ret = function.ret.clone();
     for param in &mut function.params {
-        walk_type(&mut param.ty, f);
+        walk_spelled(&mut param.ty, &param.spelling, f);
     }
     if let Some(ret) = &mut function.ret {
-        walk_type(ret, f);
+        walk_spelled(ret, &function.ret_spelling, f);
     }
     walk_stmts(&mut function.body, ret.as_ref(), f);
 }
@@ -267,13 +279,15 @@ fn shell_and_leaves(function: &FnDef) -> (FnDef, Vec<Leaf>) {
             leaves.push(Leaf {
                 const_ty: const_type(&literal, expected),
                 value: Value::Literal(literal),
+                spelling: None,
             });
         }
-        Slot::Type(ty) => {
+        Slot::Type(ty, spelling) => {
             if let Type::Prim(prim) = ty {
                 leaves.push(Leaf {
                     value: Value::Prim(*prim),
                     const_ty: None,
+                    spelling: spelling.map(str::to_string),
                 });
                 *ty = Type::Unit;
             }
@@ -283,11 +297,11 @@ fn shell_and_leaves(function: &FnDef) -> (FnDef, Vec<Leaf>) {
     (shell, leaves)
 }
 
-fn binding(name: &str, sites: &[usize], leaves: &[Leaf]) -> Option<Item> {
+fn binding(name: &str, spelled: Option<&str>, sites: &[usize], leaves: &[Leaf]) -> Option<Item> {
     let first = &leaves[sites[0]];
     match &first.value {
         Value::Prim(prim) => Some(Item::TypeAlias {
-            name: format!("__SlateHoist_{name}"),
+            name: spelled.map_or_else(|| format!("__SlateHoist_{name}"), str::to_string),
             ty: Type::Prim(*prim),
         }),
         Value::Literal(literal) => {
@@ -333,9 +347,21 @@ pub fn hoist(variants: &[&FnDef]) -> Option<Hoisted> {
         return None;
     }
     let name = &variants[0].name;
+    let spellings: BTreeSet<Option<&str>> = sites
+        .iter()
+        .flat_map(|&at| {
+            leaves
+                .iter()
+                .map(move |leaves| leaves[at].spelling.as_deref())
+        })
+        .collect();
+    let spelled = match spellings.into_iter().collect::<Vec<_>>().as_slice() {
+        [Some(spelled)] => Some(*spelled),
+        _ => None,
+    };
     let bindings = leaves
         .iter()
-        .map(|leaves| binding(name, &sites, leaves))
+        .map(|leaves| binding(name, spelled, &sites, leaves))
         .collect::<Option<Vec<Item>>>()?;
     let bound = binding_name(&bindings[0]);
     let mut function = variants[0].clone();
@@ -347,7 +373,7 @@ pub fn hoist(variants: &[&FnDef]) -> Option<Hoisted> {
             }
             position += 1;
         }
-        Slot::Type(ty) if matches!(ty, Type::Prim(_)) => {
+        Slot::Type(ty, _) if matches!(ty, Type::Prim(_)) => {
             if sites.contains(&position) {
                 *ty = Type::Custom(bound.to_string());
             }
@@ -367,7 +393,7 @@ pub fn expand(function: &mut FnDef, bindings: &BTreeMap<&str, &Item>) {
                 *expr = init.clone();
             }
         }
-        Slot::Type(ty) => {
+        Slot::Type(ty, _) => {
             if let Type::Custom(name) = ty
                 && let Some(Item::TypeAlias { ty: bound, .. }) = bindings.get(name.as_str())
             {

@@ -178,13 +178,13 @@ impl FunctionLowerer<'_, '_> {
             return init;
         }
         let temp = self.next_temp();
-        stmts.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: temp.clone(),
-            mutable: false,
-            ty: None,
-            init: Some(init),
-        });
+        stmts.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            temp.clone(),
+            false,
+            None,
+            Some(init),
+        ));
         Expr::var(temp.as_str().into())
     }
 

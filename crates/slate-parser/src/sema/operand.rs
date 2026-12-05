@@ -343,7 +343,8 @@ impl TypeResolver {
         else {
             return None;
         };
-        (operand.value.ty == to && self.ctypes.unqualified(operand.c) != c)
+        let from = self.ctypes.unqualified(operand.c);
+        (operand.value.ty == to && self.ctypes.without_macro(from) != self.ctypes.without_macro(c))
             .then_some((ConversionKind::Reinterpret, ConversionSema::Exact))
     }
 

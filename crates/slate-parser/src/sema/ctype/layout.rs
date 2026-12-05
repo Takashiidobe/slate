@@ -90,6 +90,7 @@ impl CTypes {
             },
             CTypeKind::Typedef { .. }
             | CTypeKind::TypeOf { .. }
+            | CTypeKind::Macro { .. }
             | CTypeKind::AtomicSpecifier(_) => Type::Void,
         }
     }
@@ -150,6 +151,7 @@ impl CTypes {
             | CTypeKind::Function { .. }
             | CTypeKind::Typedef { .. }
             | CTypeKind::TypeOf { .. }
+            | CTypeKind::Macro { .. }
             | CTypeKind::AtomicSpecifier(_) => NumericType::integer(target.int_width, true),
         }
     }

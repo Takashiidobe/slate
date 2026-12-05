@@ -53,13 +53,7 @@ fn var(name: &str) -> Expr {
 }
 
 fn let_stmt(name: &str, init: Expr) -> Stmt {
-    Stmt::Let {
-        origin: rust::LocalOrigin::Synthetic,
-        name: name.into(),
-        mutable: false,
-        ty: None,
-        init: Some(init),
-    }
+    Stmt::local(rust::LocalOrigin::Synthetic, name, false, None, Some(init))
 }
 
 fn identity_closure(name: &str) -> Expr {

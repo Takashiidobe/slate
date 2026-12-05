@@ -23,7 +23,17 @@ erasing one through `layout`.
 - `CTypes` interns `CTypeKind` into `CTypeId`s. `QualType` = id + `Qualifiers`
   (const, volatile, restrict, `_Atomic`).
 - Sugar: `Typedef{name, underlying}`, `TypeOf{spelling, underlying}`,
-  `AtomicSpecifier(inner)`; only for spelling and `typedef_chain`.
+  `Macro{name, underlying}`, `AtomicSpecifier(inner)`; only for spelling and
+  `typedef_chain`.
+- `Macro` wraps a declaration's base type when an object-like macro from a user
+  header expands to exactly its type specifiers (`#define file_off off64_t`).
+  The parser records the name in `DeclarationSpecifiers::type_macro`
+  (`Parser::type_macro`); `resolve_declared` wraps the base. It is invisible:
+  renders as the expansion, and `kept_integer_conversion` compares through
+  `CTypes::without_macro`, so it adds no `reinterpret`. Slate reads it into the
+  non-printing `rust_ast::Spelling` of params, returns, fields and locals, which
+  `--merge` uses to bind one cfg'd `type file_off` per unit instead of
+  positional `__SlateHoist_*` aliases.
 - Each entry stores its canonical `QualType` at intern time;
   `canonical(q) = entry.canonical ∪ q.quals`.
   - `_Atomic(T)` canonicalizes to `T` + atomic qualifier.

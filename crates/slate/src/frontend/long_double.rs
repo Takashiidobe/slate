@@ -51,6 +51,7 @@ fn f80_assign_impl(trait_: StdTrait, shim: &str) -> Item {
             name: shim_param("o"),
             mutable: false,
             ty: Type::LongDouble,
+            spelling: Default::default(),
         }],
         ret: None,
         body: Expr::Block(Box::new(crate::backend::rust_ast::Block {
@@ -80,6 +81,7 @@ fn f80_binop_impl(trait_: StdTrait, shim: &str) -> Item {
             name: shim_param("o"),
             mutable: false,
             ty: Type::LongDouble,
+            spelling: Default::default(),
         }],
         ret: Some(Type::LongDouble),
         body: f80_call(
@@ -139,6 +141,7 @@ fn f80_partial_eq_impl() -> Item {
                 mutable: false,
                 inner: Box::new(Type::LongDouble),
             },
+            spelling: Default::default(),
         }],
         ret: Some(Type::Prim(Prim::Bool)),
         body: f80_call(
@@ -214,6 +217,7 @@ fn f80_partial_ord_impl() -> Item {
                 mutable: false,
                 inner: Box::new(Type::LongDouble),
             },
+            spelling: Default::default(),
         }],
         ret: Some(ordering()),
         body,
@@ -241,6 +245,7 @@ fn f80_param(name: &str, ty: Type) -> FnParam {
         name: shim_param(name),
         mutable: false,
         ty,
+        spelling: Default::default(),
     }
 }
 

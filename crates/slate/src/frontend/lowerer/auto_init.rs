@@ -415,12 +415,12 @@ fn emit(writes: &[Write], base: &str, depth: usize) -> Vec<Stmt> {
             } => {
                 let index = format!("__slate_auto_index{depth}");
                 let element = format!("{BYTES}{depth}");
-                let mut stmts = vec![Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: element.clone(),
-                    mutable: false,
-                    ty: None,
-                    init: Some(Expr::MethodCall {
+                let mut stmts = vec![Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    element.clone(),
+                    false,
+                    None,
+                    Some(Expr::MethodCall {
                         recv: Box::new(Expr::var(base.into())),
                         method: "add".into(),
                         args: vec![Expr::Binary {
@@ -434,7 +434,7 @@ fn emit(writes: &[Write], base: &str, depth: usize) -> Vec<Stmt> {
                         }],
                         unsafe_: rust::Unsafe(true),
                     }),
-                }];
+                )];
                 stmts.extend(emit(body, &element, depth + 1));
                 Stmt::For {
                     label: None,
@@ -610,13 +610,13 @@ impl FunctionLowerer<'_, '_> {
         }
         stmts.insert(
             0,
-            Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: BYTES.into(),
-                mutable: false,
-                ty: None,
-                init: Some(target),
-            },
+            Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                BYTES,
+                false,
+                None,
+                Some(target),
+            ),
         );
         Ok(stmts)
     }

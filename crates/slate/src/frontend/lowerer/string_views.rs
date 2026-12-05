@@ -418,13 +418,13 @@ impl FunctionLowerer<'_, '_> {
             return Ok(bound);
         }
         let temp = self.next_temp();
-        stmts.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: temp.clone(),
-            mutable: false,
-            ty: None,
-            init: Some(bound),
-        });
+        stmts.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            temp.clone(),
+            false,
+            None,
+            Some(bound),
+        ));
         Ok(Expr::var(temp.as_str().into()))
     }
 

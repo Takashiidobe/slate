@@ -3998,6 +3998,7 @@ pub(super) fn type_class(ctypes: &CTypes, q: QualType) -> Option<i32> {
         | CTypeKind::Function { .. }
         | CTypeKind::Typedef { .. }
         | CTypeKind::TypeOf { .. }
+        | CTypeKind::Macro { .. }
         | CTypeKind::AtomicSpecifier(_) => return None,
     })
 }

@@ -126,7 +126,9 @@ impl CTypes {
                     chain.push(name.clone());
                     *underlying
                 }
-                CTypeKind::TypeOf { underlying, .. } => *underlying,
+                CTypeKind::TypeOf { underlying, .. } | CTypeKind::Macro { underlying, .. } => {
+                    *underlying
+                }
                 CTypeKind::AtomicSpecifier(inner)
                 | CTypeKind::Pointer(inner, _)
                 | CTypeKind::BlockPointer(inner) => *inner,
@@ -157,6 +159,7 @@ impl Printer<'_> {
             }
             CTypeKind::Typedef { name, .. } => self.base(q.quals, name, declarator),
             CTypeKind::TypeOf { spelling, .. } => self.base(q.quals, spelling, declarator),
+            CTypeKind::Macro { underlying, .. } => self.print(underlying.with(q.quals), declarator),
             CTypeKind::AtomicSpecifier(inner) => {
                 let inner = self.print(*inner, Declarator::empty());
                 self.base(
@@ -314,6 +317,7 @@ impl Printer<'_> {
             | CTypeKind::Function { .. }
             | CTypeKind::Typedef { .. }
             | CTypeKind::TypeOf { .. }
+            | CTypeKind::Macro { .. }
             | CTypeKind::AtomicSpecifier(_) => String::new(),
         }
     }

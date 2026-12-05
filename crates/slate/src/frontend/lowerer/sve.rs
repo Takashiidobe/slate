@@ -148,19 +148,19 @@ pub(super) fn sve_convert(
         let lanes_name = "__sve_lanes";
         rust::Block {
             stmts: vec![
-                Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: lanes_name.into(),
-                    mutable: true,
-                    ty: Some(rust::Type::Array {
+                Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    lanes_name,
+                    true,
+                    Some(rust::Type::Array {
                         elem: Box::new(lane.clone()),
                         len: lanes,
                     }),
-                    init: Some(Expr::ArrayRepeat {
+                    Some(Expr::ArrayRepeat {
                         elem: Box::new(Expr::cast(Expr::Value(rust::RustValue::I64(0)), lane)),
                         len: lanes as usize,
                     }),
-                },
+                ),
                 Stmt::Expr(arch_call(
                     &format!("svst1_{suffix}"),
                     vec![

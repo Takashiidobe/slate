@@ -197,18 +197,18 @@ impl FunctionLowerer<'_, '_> {
         } else {
             let ty = self.lower_type(&place.ty)?;
             let name = self.next_temp();
-            stmts.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: name.clone(),
-                mutable: false,
-                ty: Some(ty.clone()),
-                init: Some(Expr::Call {
+            stmts.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                name.clone(),
+                false,
+                Some(ty.clone()),
+                Some(Expr::Call {
                     func: Box::new(vector_constructor(&ty, "from_array")),
                     args: vec![Expr::ArrayLit(reads.collect())],
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
                 }),
-            });
+            ));
             Expr::var(name.as_str().into())
         };
         Ok(Some(Expr::Block(Box::new(rust::Block {
@@ -570,13 +570,13 @@ impl FunctionLowerer<'_, '_> {
                 lowered
             } else {
                 let vector = self.next_temp();
-                stmts.push(Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: vector.clone(),
-                    mutable: false,
-                    ty: Some(self.lower_type(&operand.ty)?),
-                    init: Some(lowered),
-                });
+                stmts.push(Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    vector.clone(),
+                    false,
+                    Some(self.lower_type(&operand.ty)?),
+                    Some(lowered),
+                ));
                 Expr::var(vector.into())
             };
             let array = Expr::MethodCall {
@@ -608,12 +608,12 @@ impl FunctionLowerer<'_, '_> {
             expr: Box::new(Expr::cast(compare, lane)),
         };
         let temp = self.next_temp();
-        stmts.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: temp.clone(),
-            mutable: false,
-            ty: Some(result.clone()),
-            init: Some(Expr::Call {
+        stmts.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            temp.clone(),
+            false,
+            Some(result.clone()),
+            Some(Expr::Call {
                 func: Box::new(vector_constructor(&result, "from_array")),
                 args: vec![Expr::Call {
                     func: Box::new(Expr::var("core::array::from_fn".into())),
@@ -627,7 +627,7 @@ impl FunctionLowerer<'_, '_> {
                 binding: CallBinding::Generated,
                 unsafe_: rust::Unsafe(false),
             }),
-        });
+        ));
         Ok(Expr::Block(Box::new(rust::Block {
             stmts,
             tail: Some(Box::new(Expr::var(temp.into()))),

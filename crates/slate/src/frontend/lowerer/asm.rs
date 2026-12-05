@@ -1798,13 +1798,13 @@ impl FunctionLowerer<'_, '_> {
         let temp = self.next_temp();
         if let Some(captures) = &mut self.asm_captures {
             captures.temps.insert(value.node.id, temp.clone());
-            captures.stmts.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: temp.clone(),
-                mutable: false,
-                ty: None,
-                init: Some(init),
-            });
+            captures.stmts.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                temp.clone(),
+                false,
+                None,
+                Some(init),
+            ));
         }
         Ok(Some(Expr::var(temp.into())))
     }
@@ -1848,13 +1848,13 @@ impl FunctionLowerer<'_, '_> {
         let temp = self.next_temp();
         let output = Expr::var(temp.as_str().into());
         let decoded = self.asm_decode(output.clone(), &scratch, &place.ty)?;
-        prefix.push(Stmt::Let {
-            origin: rust::LocalOrigin::Synthetic,
-            name: temp,
-            mutable: false,
-            ty: Some(scratch),
-            init: None,
-        });
+        prefix.push(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            temp,
+            false,
+            Some(scratch),
+            None,
+        ));
         self.asm_writeback(place, decoded, prefix, writebacks)?;
         Ok(output)
     }
@@ -2198,13 +2198,13 @@ impl FunctionLowerer<'_, '_> {
         let halves = match input {
             Some(input) => {
                 let temp = self.next_temp();
-                prefix.push(Stmt::Let {
-                    origin: rust::LocalOrigin::Synthetic,
-                    name: temp.clone(),
-                    mutable: false,
-                    ty: Some(wide.clone()),
-                    init: Some(input),
-                });
+                prefix.push(Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    temp.clone(),
+                    false,
+                    Some(wide.clone()),
+                    Some(input),
+                ));
                 let whole = Expr::var(temp.as_str().into());
                 Some([
                     cast(whole.clone(), &half),
@@ -2217,13 +2217,13 @@ impl FunctionLowerer<'_, '_> {
             ir::AsmOperandKind::Out { place, .. } | ir::AsmOperandKind::InOut { place, .. } => {
                 let [low_temp, high_temp] = [self.next_temp(), self.next_temp()];
                 for temp in [&low_temp, &high_temp] {
-                    prefix.push(Stmt::Let {
-                        origin: rust::LocalOrigin::Synthetic,
-                        name: temp.clone(),
-                        mutable: false,
-                        ty: Some(half.clone()),
-                        init: None,
-                    });
+                    prefix.push(Stmt::local(
+                        rust::LocalOrigin::Synthetic,
+                        temp.clone(),
+                        false,
+                        Some(half.clone()),
+                        None,
+                    ));
                 }
                 let [low_value, high_value] =
                     [&low_temp, &high_temp].map(|temp| Expr::var(temp.as_str().into()));
@@ -2322,13 +2322,13 @@ impl FunctionLowerer<'_, '_> {
         let mut spill = |this: &mut Self, ty: &ir::Type, init: Expr, mutable: bool| {
             let bytes = this.asm_spill_bytes(register, ty)?;
             let temp = this.next_temp();
-            prefix.push(Stmt::Let {
-                origin: rust::LocalOrigin::Synthetic,
-                name: temp.clone(),
+            prefix.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                temp.clone(),
                 mutable,
-                ty: Some(this.lower_type(ty)?),
-                init: Some(init),
-            });
+                Some(this.lower_type(ty)?),
+                Some(init),
+            ));
             operands.push(rust::AsmOperand::In {
                 reg: rust::AsmReg::Class("reg".into()),
                 value: Expr::AddrOf {
@@ -2655,13 +2655,13 @@ impl FunctionLowerer<'_, '_> {
                         } => self.asm_address(place, true)?,
                         ir::AsmOperandKind::In(value) => {
                             let temp = self.next_temp();
-                            prefix.push(Stmt::Let {
-                                origin: rust::LocalOrigin::Synthetic,
-                                name: temp.clone(),
-                                mutable: false,
-                                ty: Some(self.lower_type(&value.ty)?),
-                                init: Some(self.lower_value(value)?),
-                            });
+                            prefix.push(Stmt::local(
+                                rust::LocalOrigin::Synthetic,
+                                temp.clone(),
+                                false,
+                                Some(self.lower_type(&value.ty)?),
+                                Some(self.lower_value(value)?),
+                            ));
                             Expr::AddrOf {
                                 mutable: false,
                                 expr: Box::new(Expr::var(temp.as_str().into())),
