@@ -1202,8 +1202,14 @@ fn build_batch_with(
             command.env(key, value);
         }
     }
-    let o = command
-        .output()
+    let mut inputs = Vec::new();
+    collect_cargo_inputs(project, Some(bin_dir), &mut inputs);
+    inputs.extend(
+        cases
+            .iter()
+            .map(|case| bin_dir.join(format!("{}.rs", bin_name(&case.name)))),
+    );
+    let o = cached_cargo_output(&mut command, &mut inputs, target_dir)
         .map_err(|e| format!("spawn {}: {e}", cargo()))?;
 
     Ok(parse_batch_build(&o))
@@ -1261,9 +1267,12 @@ fn build_project_release_inner(
             command.env(key, value);
         }
     }
-    let output = command
-        .output()
-        .map_err(|e| format!("spawn {}: {e}", cargo()))?;
+    let output = cached_cargo_output(
+        &mut command,
+        &mut crate_inputs(crate_dir),
+        &test_target_dir_for_project(crate_dir),
+    )
+    .map_err(|e| format!("spawn {}: {e}", cargo()))?;
     let build = parse_batch_build(&output);
     match build.artifacts.values().next() {
         Some(executable) if output.status.success() => Ok(executable.clone()),
@@ -1272,7 +1281,9 @@ fn build_project_release_inner(
 }
 
 pub fn build_project_staticlib(crate_dir: &Path) -> Result<PathBuf, String> {
-    let output = Command::new(cargo())
+    let target_dir = test_target_dir_for_project(crate_dir);
+    let mut command = Command::new(cargo());
+    command
         .args([
             "build",
             "--release",
@@ -1282,8 +1293,8 @@ pub fn build_project_staticlib(crate_dir: &Path) -> Result<PathBuf, String> {
         ])
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
-        .arg(test_target_dir_for_project(crate_dir))
-        .output()
+        .arg(&target_dir);
+    let output = cached_cargo_output(&mut command, &mut crate_inputs(crate_dir), &target_dir)
         .map_err(|e| format!("spawn {}: {e}", cargo()))?;
     let build = parse_batch_build(&output);
     let archive = String::from_utf8_lossy(&output.stdout)
@@ -1325,6 +1336,214 @@ pub fn link_c_with_archive(
             String::from_utf8_lossy(&output.stderr)
         ))
     }
+}
+
+const CARGO_INPUT_EXTENSIONS: &[&str] = &["rs", "toml", "lock", "c", "h", "S", "s", "ld"];
+
+fn collect_cargo_inputs(dir: &Path, skip: Option<&Path>, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
+        if kind.is_dir() {
+            let name = entry.file_name();
+            if Some(path.as_path()) != skip
+                && !matches!(name.to_str(), Some("target" | "filecheck" | "runs"))
+            {
+                collect_cargo_inputs(&path, skip, out);
+            }
+        } else if path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| CARGO_INPUT_EXTENSIONS.contains(&ext))
+        {
+            out.push(path);
+        }
+    }
+}
+
+fn hash_files(hasher: &mut impl std::hash::Hasher, files: &mut [PathBuf]) {
+    use std::hash::Hash;
+    files.sort();
+    for file in files.iter() {
+        file.hash(hasher);
+        std::fs::read(file).unwrap_or_default().hash(hasher);
+    }
+}
+
+fn cargo_environment_key() -> u64 {
+    static KEY: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *KEY.get_or_init(|| {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::hash::DefaultHasher::new();
+        for tool in [cargo(), "rustc".into()] {
+            Command::new(tool)
+                .arg("-vV")
+                .output()
+                .map(|output| output.stdout)
+                .unwrap_or_default()
+                .hash(&mut hasher);
+        }
+        let mut vendor = Vec::new();
+        collect_cargo_inputs(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor"),
+            None,
+            &mut vendor,
+        );
+        hash_files(&mut hasher, &mut vendor);
+        let mut configs: Vec<PathBuf> = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .map(|dir| dir.join(".cargo/config.toml"))
+            .chain(
+                std::env::var_os("CARGO_HOME")
+                    .map(PathBuf::from)
+                    .or_else(|| {
+                        std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cargo"))
+                    })
+                    .map(|home| home.join("config.toml")),
+            )
+            .filter(|path| path.is_file())
+            .collect();
+        hash_files(&mut hasher, &mut configs);
+        let mut environment: Vec<(String, String)> = std::env::vars()
+            .filter(|(key, _)| key.starts_with("CARGO_") || key.starts_with("RUST"))
+            .filter(|(key, _)| !key.starts_with("CARGO_BIN_EXE_") && key != "RUST_BACKTRACE")
+            .collect();
+        environment.sort();
+        environment.hash(&mut hasher);
+        hasher.finish()
+    })
+}
+
+fn artifact_stamp(path: &Path) -> Option<(u64, u128)> {
+    let metadata = std::fs::metadata(path).ok()?;
+    let modified = metadata
+        .modified()
+        .ok()?
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_nanos();
+    Some((metadata.len(), modified))
+}
+
+fn cargo_artifacts(stdout: &[u8]) -> Vec<PathBuf> {
+    String::from_utf8_lossy(stdout)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|message| message["reason"].as_str() == Some("compiler-artifact"))
+        .flat_map(|message| {
+            let mut paths: Vec<serde_json::Value> =
+                message["filenames"].as_array().cloned().unwrap_or_default();
+            paths.push(message["executable"].clone());
+            paths
+        })
+        .filter_map(|path| path.as_str().map(PathBuf::from))
+        .collect()
+}
+
+fn has_compile_error(stdout: &[u8]) -> bool {
+    String::from_utf8_lossy(stdout)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .any(|message| {
+            message["reason"].as_str() == Some("compiler-message")
+                && message["message"]["level"].as_str() == Some("error")
+        })
+}
+
+fn cached_cargo_output(
+    command: &mut Command,
+    inputs: &mut [PathBuf],
+    target_dir: &Path,
+) -> std::io::Result<std::process::Output> {
+    use std::hash::{Hash, Hasher};
+    use std::os::unix::process::ExitStatusExt;
+    let mut hasher = std::hash::DefaultHasher::new();
+    cargo_environment_key().hash(&mut hasher);
+    let mut args = command.get_args().peekable();
+    while let Some(arg) = args.next() {
+        if arg == "--jobs" {
+            args.next();
+            continue;
+        }
+        arg.hash(&mut hasher);
+    }
+    let mut overrides: Vec<_> = command.get_envs().collect();
+    overrides.sort();
+    overrides.hash(&mut hasher);
+    hash_files(&mut hasher, inputs);
+    let entry = target_dir
+        .join(".slate-cargo-cache")
+        .join(format!("{:016x}.json", hasher.finish()));
+
+    if let Some(cached) = std::fs::read(&entry)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+    {
+        let artifacts_unchanged = cached["artifacts"].as_array().is_some_and(|artifacts| {
+            artifacts.iter().all(|artifact| {
+                let path = Path::new(artifact[0].as_str().unwrap_or_default());
+                artifact_stamp(path).is_some_and(|(len, modified)| {
+                    artifact[1].as_u64() == Some(len)
+                        && artifact[2].as_str() == Some(modified.to_string().as_str())
+                })
+            })
+        });
+        if artifacts_unchanged {
+            return Ok(std::process::Output {
+                status: std::process::ExitStatus::from_raw(
+                    (cached["status"].as_i64().unwrap_or(1) as i32) << 8,
+                ),
+                stdout: cached["stdout"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .as_bytes()
+                    .to_vec(),
+                stderr: cached["stderr"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .as_bytes()
+                    .to_vec(),
+            });
+        }
+    }
+
+    let output = command.output()?;
+    let code = output.status.code();
+    if code == Some(0) || (code.is_some() && has_compile_error(&output.stdout)) {
+        let artifacts: Option<Vec<serde_json::Value>> = cargo_artifacts(&output.stdout)
+            .iter()
+            .map(|path| {
+                artifact_stamp(path)
+                    .map(|(len, modified)| serde_json::json!([path, len, modified.to_string()]))
+            })
+            .collect();
+        if let Some(artifacts) = artifacts {
+            let record = serde_json::json!({
+                "status": code,
+                "stdout": String::from_utf8_lossy(&output.stdout),
+                "stderr": String::from_utf8_lossy(&output.stderr),
+                "artifacts": artifacts,
+            });
+            if std::fs::create_dir_all(entry.parent().unwrap()).is_ok() {
+                let temporary = entry.with_extension(format!("tmp-{}", std::process::id()));
+                if std::fs::write(&temporary, record.to_string()).is_ok() {
+                    let _ = std::fs::rename(&temporary, &entry);
+                }
+            }
+        }
+    }
+    Ok(output)
+}
+
+fn crate_inputs(project: &Path) -> Vec<PathBuf> {
+    let mut inputs = Vec::new();
+    collect_cargo_inputs(project, None, &mut inputs);
+    inputs
 }
 
 fn parse_batch_build(output: &std::process::Output) -> BatchBuild {
@@ -1423,7 +1642,8 @@ pub fn build_multi_bin_batch(cases: &[MultiBinCase], project: &Path) -> Result<B
     let target_dir = test_target_dir_for_project(project);
     std::fs::create_dir_all(&target_dir)
         .map_err(|e| format!("create {}: {e}", target_dir.display()))?;
-    let o = Command::new(cargo())
+    let mut command = Command::new(cargo());
+    command
         .args([
             "build",
             "--quiet",
@@ -1435,8 +1655,8 @@ pub fn build_multi_bin_batch(cases: &[MultiBinCase], project: &Path) -> Result<B
         .arg("--jobs")
         .arg(test_jobs().to_string())
         .arg("--target-dir")
-        .arg(&target_dir)
-        .output()
+        .arg(&target_dir);
+    let o = cached_cargo_output(&mut command, &mut crate_inputs(project), &target_dir)
         .map_err(|e| format!("spawn {}: {e}", cargo()))?;
     Ok(parse_batch_build(&o))
 }
