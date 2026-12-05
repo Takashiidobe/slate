@@ -25,6 +25,8 @@ impl FunctionLowerer<'_, '_> {
         Ok(match self.tables.resolve_type(signature) {
             ir::Type::Function {
                 return_type: Some(ret),
+                variadic: _,
+                convention: _,
                 ..
             } => self.lower_type(ret)?,
             _ => rust::Type::Unit,
@@ -187,7 +189,10 @@ impl FunctionLowerer<'_, '_> {
                 else {
                     return Ok(None);
                 };
-                let ir::Type::Pointer { pointee, .. } = self.tables.resolve_type(&value.ty) else {
+                let ir::Type::Pointer {
+                    pointee, space: _, ..
+                } = self.tables.resolve_type(&value.ty)
+                else {
                     return Ok(None);
                 };
                 if !byte_integer(self.tables.resolve_type(pointee)) {

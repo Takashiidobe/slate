@@ -17,3 +17,4 @@ stacker = "0.1.25"
 [lints.clippy]
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
+unneeded_wildcard_pattern = "allow"

@@ -795,7 +795,12 @@ impl Context {
             UnaryOp::Minus => UnaryArithOp::Neg,
             _ => UnaryArithOp::Not,
         };
-        if let Type::Vector { element, .. } = operand.ty {
+        if let Type::Vector {
+            element,
+            scalable: _,
+            ..
+        } = operand.ty
+        {
             let semantics = match (element, arith) {
                 (NumericType::Float(_), _) | (NumericType::Integer { .. }, UnaryArithOp::Not) => {
                     ArithSema::Exact
@@ -882,7 +887,13 @@ impl Context {
         right: Value,
     ) -> Result<Resolved, ResolveError> {
         let (left, right) = self.vector_operands(left, right)?;
-        let Type::Vector { element, lanes, .. } = left.ty else {
+        let Type::Vector {
+            element,
+            lanes,
+            scalable: _,
+            ..
+        } = left.ty
+        else {
             return Err(ResolveError::Internal("vector arithmetic conversion"));
         };
         let compare = match op {
@@ -1007,7 +1018,12 @@ impl Context {
     }
 
     fn splat(&self, value: Value, to: Type) -> Result<Value, ResolveError> {
-        let Type::Vector { element, .. } = to else {
+        let Type::Vector {
+            element,
+            scalable: _,
+            ..
+        } = to
+        else {
             return Err(ResolveError::Internal("vector arithmetic conversion"));
         };
         match value.ty {
@@ -2028,7 +2044,14 @@ fn vector_rule(
     target: &TargetInfo,
 ) -> Result<(), ResolveError> {
     let element = match (left, right) {
-        (Type::Vector { element, .. }, Type::Vector { .. }) => {
+        (
+            Type::Vector {
+                element,
+                scalable: _,
+                ..
+            },
+            Type::Vector { .. },
+        ) => {
             if target.storage_of(left.clone())?.size_bytes
                 != target.storage_of(right.clone())?.size_bytes
             {
@@ -2038,16 +2061,29 @@ fn vector_rule(
             }
             element
         }
-        (Type::Vector { element, .. }, scalar) | (scalar, Type::Vector { element, .. }) => {
-            match scalar {
-                Type::Numeric(_) | Type::Bool => element,
-                _ => {
-                    return Err(ResolveError::Rejected(
-                        "vector operand must be a vector or a scalar",
-                    ));
-                }
+        (
+            Type::Vector {
+                element,
+                scalable: _,
+                ..
+            },
+            scalar,
+        )
+        | (
+            scalar,
+            Type::Vector {
+                element,
+                scalable: _,
+                ..
+            },
+        ) => match scalar {
+            Type::Numeric(_) | Type::Bool => element,
+            _ => {
+                return Err(ResolveError::Rejected(
+                    "vector operand must be a vector or a scalar",
+                ));
             }
-        }
+        },
         _ => return Err(ResolveError::Internal("vector arithmetic conversion")),
     };
     match op {
@@ -2072,6 +2108,7 @@ pub(super) fn unary_rule(op: UnaryOp, operand: &Type) -> Result<(), ResolveError
     match operand {
         Type::Vector {
             element: NumericType::Float(_),
+            scalable: _,
             ..
         } if complement => Err(ResolveError::Rejected(
             "bitwise complement of a floating vector",

@@ -35,8 +35,9 @@ impl FunctionLowerer<'_, '_> {
             (HeapAction::TryAllocate, ir::Statement::Let(variable))
                 if let Some(initializer) = &variable.initializer
                     && let Some((Known::Malloc, [size])) = self.allocator_call(initializer)
-                    && let ir::Type::Pointer { pointee, .. } =
-                        self.tables.resolve_type(&variable.ty) =>
+                    && let ir::Type::Pointer {
+                        pointee, space: _, ..
+                    } = self.tables.resolve_type(&variable.ty) =>
             {
                 self.dependencies.vec_ext = true;
                 Stmt::Let {
@@ -131,7 +132,9 @@ impl FunctionLowerer<'_, '_> {
     ) -> Result<Stmt> {
         Ok(match (action, statement) {
             (GuardedHeapStatement::Declare, ir::Statement::Let(variable))
-                if let ir::Type::Pointer { pointee, .. } = &variable.ty =>
+                if let ir::Type::Pointer {
+                    pointee, space: _, ..
+                } = &variable.ty =>
             {
                 let mut element = self.lower_type(pointee)?;
                 if self.tables.facts.heap_has_uninitialized_slots(variable.id) {
@@ -379,7 +382,10 @@ impl FunctionLowerer<'_, '_> {
             },
             _ => return Err(Invariant::UnprovenBorrow(initializer.to_string()).into()),
         };
-        let ir::Type::Pointer { pointee, .. } = self.tables.resolve_type(&variable.ty) else {
+        let ir::Type::Pointer {
+            pointee, space: _, ..
+        } = self.tables.resolve_type(&variable.ty)
+        else {
             return Err(Invariant::UnprovenBorrow(variable.ty.to_string()).into());
         };
         let element = self.lower_type(pointee)?;

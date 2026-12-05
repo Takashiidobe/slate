@@ -94,7 +94,11 @@ fn map_vector_lanes(ty: &rust::Type, vector: Expr, map: Expr) -> Expr {
 impl Tables<'_> {
     pub(super) fn vector_element(&self, ty: &ir::Type) -> Option<ir::NumericType> {
         match self.resolve_type(ty) {
-            ir::Type::Vector { element, .. } => Some(*element),
+            ir::Type::Vector {
+                element,
+                scalable: _,
+                ..
+            } => Some(*element),
             _ => None,
         }
     }
@@ -460,7 +464,9 @@ impl FunctionLowerer<'_, '_> {
                 .contains(&true)
         {
             let width = match self.tables.resolve_type(&left.ty) {
-                ir::Type::Vector { lanes, .. } => u64::from(*lanes),
+                ir::Type::Vector {
+                    lanes, scalable: _, ..
+                } => u64::from(*lanes),
                 _ => return Err(unsupported_value(value)),
             };
             let mut stmts = Vec::new();
@@ -749,7 +755,12 @@ impl FunctionLowerer<'_, '_> {
             return Err(unsupported_value(value));
         };
         let (
-            ir::Type::Vector { element, lanes, .. },
+            ir::Type::Vector {
+                element,
+                lanes,
+                scalable: _,
+                ..
+            },
             ir::Type::Numeric(ir::NumericType::Integer { width, .. }),
         ) = (
             self.tables.resolve_type(&value.ty).clone(),
@@ -817,6 +828,7 @@ impl FunctionLowerer<'_, '_> {
                         ..
                     },
                 lanes,
+                scalable: _,
                 ..
             },
             ir::Type::Numeric(ir::NumericType::Integer { .. }),
@@ -912,7 +924,12 @@ impl FunctionLowerer<'_, '_> {
         mask: &ir::Value,
     ) -> Result<(Expr, rust::Type)> {
         let (
-            ir::Type::Vector { element, lanes, .. },
+            ir::Type::Vector {
+                element,
+                lanes,
+                scalable: _,
+                ..
+            },
             ir::Type::Numeric(ir::NumericType::Integer { width, .. }),
         ) = (
             self.tables.resolve_type(vector).clone(),

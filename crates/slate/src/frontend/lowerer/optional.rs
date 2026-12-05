@@ -371,9 +371,9 @@ impl FunctionLowerer<'_, '_> {
             return None;
         };
         let object_pointer = |value: &ir::Value| match self.tables.resolve_type(&value.ty) {
-            ir::Type::Pointer { pointee, .. } => {
-                !matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. })
-            }
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } => !matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }),
             ir::Type::BlockPointer { .. } => true,
             #[expect(
                 slate::sensitive_wildcard,

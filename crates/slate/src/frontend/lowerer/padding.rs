@@ -90,7 +90,10 @@ impl FunctionLowerer<'_, '_> {
         value: &ir::Value,
         pointer: &ir::Value,
     ) -> Result<Expr> {
-        let ir::Type::Pointer { pointee, .. } = self.tables.resolve_type(&pointer.ty) else {
+        let ir::Type::Pointer {
+            pointee, space: _, ..
+        } = self.tables.resolve_type(&pointer.ty)
+        else {
             return Err(unsupported_value(value));
         };
         let pointee = pointee.clone();

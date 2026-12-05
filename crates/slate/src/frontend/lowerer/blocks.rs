@@ -490,6 +490,7 @@ impl FunctionLowerer<'_, '_> {
             parameters,
             return_type,
             variadic,
+            convention: _,
             ..
         } = self.tables.resolve_type(signature)
         else {

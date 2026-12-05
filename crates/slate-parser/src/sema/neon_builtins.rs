@@ -205,7 +205,12 @@ impl Lowerer {
         let value = match op {
             NeonOp::LaneRead => {
                 let Some((vector, lanes)) = arguments.first().and_then(|vector| match vector.ty {
-                    Type::Vector { element, lanes, .. } => Some((element, lanes)),
+                    Type::Vector {
+                        element,
+                        lanes,
+                        scalable: _,
+                        ..
+                    } => Some((element, lanes)),
                     _ => None,
                 }) else {
                     return Ok(Err((returned, ty, arguments)));
@@ -294,7 +299,13 @@ impl Lowerer {
                 let [scalar, vector, _]: [Value; 3] = arguments
                     .try_into()
                     .map_err(|_| ResolveError::Internal("neon lane write operand count"))?;
-                let Type::Vector { element, lanes, .. } = vector.ty else {
+                let Type::Vector {
+                    element,
+                    lanes,
+                    scalable: _,
+                    ..
+                } = vector.ty
+                else {
                     return Err(ResolveError::Internal("neon lane write vector"));
                 };
                 let vector_type = vector.ty.clone();
@@ -354,7 +365,13 @@ impl Lowerer {
                     return Ok(Err((returned, ty, arguments)));
                 };
                 let (_, source) = shape;
-                let Type::Vector { element, lanes, .. } = source else {
+                let Type::Vector {
+                    element,
+                    lanes,
+                    scalable: _,
+                    ..
+                } = source
+                else {
                     return Err(ResolveError::Internal("neon splat vector"));
                 };
                 let vector = arguments
@@ -462,7 +479,10 @@ impl Lowerer {
                 let [vector]: [Value; 1] = arguments
                     .try_into()
                     .map_err(|_| ResolveError::Internal("neon f16 across operand count"))?;
-                let Type::Vector { lanes, .. } = vector.ty else {
+                let Type::Vector {
+                    lanes, scalable: _, ..
+                } = vector.ty
+                else {
                     return Ok(Err((returned, ty, vec![vector])));
                 };
                 let element = NumericType::Float(FloatType::F16);
@@ -526,7 +546,13 @@ impl Lowerer {
     }
 
     fn neon_across(&mut self, e: &Expr, op: NeonOp, vector: Value) -> Result<Value, ResolveError> {
-        let Type::Vector { element, lanes, .. } = vector.ty else {
+        let Type::Vector {
+            element,
+            lanes,
+            scalable: _,
+            ..
+        } = vector.ty
+        else {
             return Err(ResolveError::Internal("neon across-vector operand"));
         };
         let float = matches!(element, NumericType::Float(_));
@@ -608,12 +634,18 @@ impl Lowerer {
                     .vector_convert(value, ty, ConversionReason::Explicit)
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let Type::Vector { element, .. } = operand else {
+        let Type::Vector {
+            element,
+            scalable: _,
+            ..
+        } = operand
+        else {
             return Err(ResolveError::Internal("neon vector shape"));
         };
         let Type::Vector {
             element: result_element,
             lanes,
+            scalable: _,
             ..
         } = result
         else {
@@ -712,7 +744,13 @@ impl Lowerer {
         lane: u32,
         operands: Vec<Value>,
     ) -> Result<Value, ResolveError> {
-        let Type::Vector { element, lanes, .. } = vector else {
+        let Type::Vector {
+            element,
+            lanes,
+            scalable: _,
+            ..
+        } = vector
+        else {
             return Err(ResolveError::Internal("neon memory vector"));
         };
         let scalar = Type::Numeric(element);
@@ -856,9 +894,12 @@ impl Lowerer {
 
     fn neon_place(&mut self, e: &Expr, pointer: Value, ty: &Type, index: Option<u32>) -> Place {
         let (element, bytes) = match ty {
-            Type::Vector { element, lanes, .. } => {
-                (*element, element_bytes(*element) * u64::from(*lanes))
-            }
+            Type::Vector {
+                element,
+                lanes,
+                scalable: _,
+                ..
+            } => (*element, element_bytes(*element) * u64::from(*lanes)),
             Type::Numeric(element) => (*element, element_bytes(*element)),
             #[expect(
                 slate::sensitive_wildcard,
@@ -931,6 +972,7 @@ impl Lowerer {
     ) -> Result<Value, ResolveError> {
         let Type::Vector {
             element: element @ NumericType::Integer { width, signed, .. },
+            scalable: _,
             ..
         } = vector
         else {

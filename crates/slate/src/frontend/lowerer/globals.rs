@@ -397,7 +397,7 @@ impl Tables<'_> {
                 .iter()
                 .any(|member| self.holds_integer_function_pointer(&member.value)),
             _ => {
-                matches!(self.resolve_type(&value.ty), ir::Type::Pointer { pointee, .. }
+                matches!(self.resolve_type(&value.ty), ir::Type::Pointer { pointee, space: _, .. }
                     if matches!(self.resolve_type(pointee), ir::Type::Function { .. }))
                     && self
                         .fold_pointer_address(value)

@@ -40,6 +40,9 @@ impl<'tcx> LateLintPass<'tcx> for SensitiveFieldRest {
             }
             _ => return,
         };
+        if mentioned.is_empty() {
+            return;
+        }
         let Some(variant) = pattern_variant(cx, pat) else {
             return;
         };
@@ -49,7 +52,7 @@ impl<'tcx> LateLintPass<'tcx> for SensitiveFieldRest {
             .filter(|(index, field)| {
                 !mentioned.contains(&index.as_usize()) && has_sensitive_attr(cx.tcx, field.did)
             })
-            .map(|(_, field)| field.name.to_string())
+            .map(|(_, field)| format!("{}::{}", variant.name, field.name))
             .collect();
         if skipped.is_empty() {
             return;

@@ -154,6 +154,8 @@ impl FunctionLowerer<'_, '_> {
                 if let ir::Type::Function {
                     prototyped: false,
                     return_type,
+                    variadic: _,
+                    convention: _,
                     ..
                 } = self.tables.resolve_type(signature)
                 {
@@ -194,6 +196,7 @@ impl FunctionLowerer<'_, '_> {
             ir::Type::Function {
                 parameters,
                 variadic: true,
+                convention: _,
                 ..
             } => Some(parameters.len()),
             _ => None,
@@ -209,7 +212,7 @@ impl FunctionLowerer<'_, '_> {
             if self.macro_template_check && self.through_macro_wrap(argument) {
                 holes.push(args.len());
             }
-            if matches!(self.tables.resolve_type(&argument.ty), ir::Type::Pointer { pointee, .. } if matches!(**pointee, ir::Type::Function { .. }))
+            if matches!(self.tables.resolve_type(&argument.ty), ir::Type::Pointer { pointee, space: _, .. } if matches!(**pointee, ir::Type::Function { .. }))
             {
                 kept.push(args.len());
             }
@@ -330,6 +333,8 @@ impl FunctionLowerer<'_, '_> {
             if let Some(vector) = vector_return
                 && let ir::Type::Function {
                     return_type: Some(ret),
+                    variadic: _,
+                    convention: _,
                     ..
                 } = self.tables.resolve_type(signature)
             {
@@ -340,6 +345,8 @@ impl FunctionLowerer<'_, '_> {
                 }
             } else if let ir::Type::Function {
                 return_type: Some(ret),
+                variadic: _,
+                convention: _,
                 ..
             } = self.tables.resolve_type(signature)
                 && support_result_needs_cast(self.tables.resolve_type(ret))
@@ -352,7 +359,10 @@ impl FunctionLowerer<'_, '_> {
                             self.tables.c_types.bindings.get(id).and_then(|c| {
                                 match self.tables.c_types.types.canonical_kind(*c) {
                                     slate_parser::sema::ctype::CTypeKind::Function {
-                                        ret, ..
+                                        ret,
+                                        variadic: _,
+                                        convention: _,
+                                        ..
                                     } => Some(*ret),
                                     _ => None,
                                 }

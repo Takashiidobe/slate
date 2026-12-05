@@ -102,13 +102,29 @@ uncovers.
 ### `slate::sensitive_field_rest`
 
 Fires on a struct or tuple-struct pattern whose `..` skips a field marked
-`#[slate::sensitive]`. Mark a field when code that destructures the struct
-usually has to act on it (a flag that changes layout or ABI, like SVE
-`scalable`).
+`#[slate::sensitive]`. A pattern that names no field at all (`Vector { .. }`,
+`Pointer(..)`) only tests the variant and does not fire. Mark a field when code
+that destructures the struct usually has to act on it (a flag that changes
+layout or ABI, like SVE `scalable`).
+
+Marked fields:
+
+| Field | Why |
+| --- | --- |
+| `CTypeKind::Vector.scalable`, `ir::Type::Vector.scalable` | fixed-length SVE vectors differ from GNU vectors in mangling and calling convention |
+| `CTypeKind::Pointer.1`, `ir::Type::Pointer.space` | MS `__ptr32`/`__ptr64` pointers have a different width from the target's pointers |
+| `CTypeKind::Function`/`ir::Type::Function` `variadic`, `convention` | a rebuilt signature must keep `...` and the calling convention |
+| `CTypeKind::Int.signed`, `CTypeKind::BitInt.signed` | signedness changes every arithmetic and conversion |
+
+A survey of other candidates (`ordering`, `subtract`, `semantics`, `abi`,
+`union`, `Typedef.alignment`) found only IR walkers that correctly ignore the
+field, so they stay unmarked.
 
 Resolve by binding the field, or by writing `field: _` to record that it was
-considered. Opting out with an expect is acceptable only for code that is
-correct for every value of the field (printing, hashing).
+considered. Clippy's `unneeded_wildcard_pattern` would strip `field: _` next to
+`..`, so it is allowed in the crates' `Cargo.toml`. Opting out with an expect is
+acceptable only for code that is correct for every value of the field
+(printing, hashing).
 
 ## Adding a lint
 

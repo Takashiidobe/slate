@@ -224,7 +224,12 @@ impl Lowerer {
                 self.captured(e, captures, value)
             }
             Expansion::MaskToVector => {
-                let Type::Vector { element, .. } = result else {
+                let Type::Vector {
+                    element,
+                    scalable: _,
+                    ..
+                } = result
+                else {
                     return Err(ResolveError::Internal("mask to vector result"));
                 };
                 let ones = self.value(
@@ -366,10 +371,12 @@ impl Lowerer {
                 let name = match &result {
                     Type::Vector {
                         element: NumericType::Float(FloatType::F64),
+                        scalable: _,
                         ..
                     } => "llvm.x86.avx512.vfmaddsub.pd.512",
                     Type::Vector {
                         element: NumericType::Float(FloatType::F32),
+                        scalable: _,
                         ..
                     } => "llvm.x86.avx512.vfmaddsub.ps.512",
                     _ => return Ok(Err((returned, ty, arguments))),
@@ -596,6 +603,7 @@ impl Lowerer {
         let Type::Vector {
             element: NumericType::Integer { width, .. },
             lanes,
+            scalable: _,
             ..
         } = left.ty
         else {
@@ -649,6 +657,7 @@ impl Lowerer {
         let Type::Vector {
             element: NumericType::Float(float),
             lanes,
+            scalable: _,
             ..
         } = left.ty
         else {
@@ -740,6 +749,7 @@ impl Lowerer {
         let Type::Vector {
             element: NumericType::Float(float),
             lanes,
+            scalable: _,
             ..
         } = place.ty
         else {
@@ -822,7 +832,12 @@ impl Lowerer {
     }
 
     fn splat_constant(&mut self, e: &Expr, ty: &Type, value: BigUint) -> Value {
-        let Type::Vector { element, .. } = ty else {
+        let Type::Vector {
+            element,
+            scalable: _,
+            ..
+        } = ty
+        else {
             return self.mask_constant(e, ty, value);
         };
         let scalar = self.mask_constant(e, &Type::Numeric(*element), value);
@@ -935,7 +950,11 @@ impl Lowerer {
             NumericType::Integer { .. } => Number::Integer(0u32.into()),
         };
         Ok(match ty {
-            Type::Vector { element, .. } => {
+            Type::Vector {
+                element,
+                scalable: _,
+                ..
+            } => {
                 let zero = self.value(
                     e,
                     Type::Numeric(*element),
@@ -966,13 +985,21 @@ fn intrinsic(name: &str, arguments: Vec<Value>) -> ValueKind {
 
 fn lanes_of(ty: &Type) -> Option<u32> {
     match ty {
-        Type::Vector { lanes, .. } => Some(*lanes),
+        Type::Vector {
+            lanes, scalable: _, ..
+        } => Some(*lanes),
         _ => None,
     }
 }
 
 fn byte_count(ty: &Type) -> Option<u32> {
-    let Type::Vector { element, lanes, .. } = ty else {
+    let Type::Vector {
+        element,
+        lanes,
+        scalable: _,
+        ..
+    } = ty
+    else {
         return None;
     };
     let bits = match element {

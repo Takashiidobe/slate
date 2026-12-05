@@ -645,7 +645,13 @@ impl Lowerer {
             .ok_or(ResolveError::Internal("function definition declarator"))?;
         let c_return = self.types.render(return_c).spelling;
         let ty = self.types.object_type(resolved, "void function type")?;
-        let Type::Function { return_type, .. } = &ty else {
+        let Type::Function {
+            return_type,
+            variadic: _,
+            convention: _,
+            ..
+        } = &ty
+        else {
             return Err(ResolveError::Internal("function definition declarator"));
         };
         let return_type = return_type.as_ref().map(|ty| (**ty).clone());
@@ -1499,6 +1505,7 @@ impl Lowerer {
                 parameters: parameter_types,
                 variadic,
                 prototyped,
+                convention: _,
                 ..
             } = &ty
             {

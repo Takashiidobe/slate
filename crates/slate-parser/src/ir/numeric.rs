@@ -13,6 +13,7 @@ pub enum Type {
     Vector {
         element: NumericType,
         lanes: u32,
+        #[slate::sensitive]
         scalable: Option<String>,
     },
     VaList,
@@ -22,6 +23,7 @@ pub enum Type {
         pointee: Box<Type>,
         is_const: bool,
         access: super::Access,
+        #[slate::sensitive]
         space: PointerSpace,
     },
     BlockPointer {
@@ -38,8 +40,10 @@ pub enum Type {
     Function {
         return_type: Option<Box<Type>>,
         parameters: Vec<Type>,
+        #[slate::sensitive]
         variadic: bool,
         prototyped: bool,
+        #[slate::sensitive]
         convention: super::CallConv,
     },
 }

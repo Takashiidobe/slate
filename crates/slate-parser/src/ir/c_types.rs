@@ -45,7 +45,11 @@ impl CTypeTable {
                 }
             }
             PlaceKind::Lane { base, .. } => match self.types.canonical_kind(self.place(base)?) {
-                CTypeKind::Vector { element, .. } => Some(*element),
+                CTypeKind::Vector {
+                    element,
+                    scalable: _,
+                    ..
+                } => Some(*element),
                 _ => None,
             },
             PlaceKind::Swizzle { .. } => None,

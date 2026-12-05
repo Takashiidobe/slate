@@ -227,7 +227,7 @@ impl Tables<'_> {
     }
 
     fn is_file_pointer(&self, ty: &ir::Type) -> bool {
-        matches!(self.resolve_type(ty), ir::Type::Pointer { pointee, .. } if self.is_file(pointee))
+        matches!(self.resolve_type(ty), ir::Type::Pointer { pointee, space: _, .. } if self.is_file(pointee))
     }
 
     fn matches_arg(&self, ty: &ir::Type, arg: Arg) -> bool {
@@ -235,7 +235,7 @@ impl Tables<'_> {
             Arg::File => self.is_file_pointer(ty),
             Arg::Text => matches!(
                 self.resolve_type(ty),
-                ir::Type::Pointer { pointee, is_const: true, .. }
+                ir::Type::Pointer { pointee, is_const: true, space: _, .. }
                     if matches!(
                         self.resolve_type(pointee),
                         ir::Type::Numeric(ir::NumericType::Integer { width: 8, .. })
@@ -251,7 +251,7 @@ impl Tables<'_> {
             ),
             Arg::IntPointer => matches!(
                 self.resolve_type(ty),
-                ir::Type::Pointer { pointee, is_const: false, .. }
+                ir::Type::Pointer { pointee, is_const: false, space: _, .. }
                     if self.matches_arg(pointee, Arg::Int)
             ),
         }

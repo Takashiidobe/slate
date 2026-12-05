@@ -1295,7 +1295,12 @@ impl TypeResolver {
             (DerivedSignature::Reduction(class), Some(first)) if arity == 1 => {
                 const OPERAND: ResolveError =
                     ResolveError::Rejected("reduction builtin operand type");
-                let CTypeKind::Vector { element, .. } = *self.ctypes.canonical_kind(first) else {
+                let CTypeKind::Vector {
+                    element,
+                    scalable: _,
+                    ..
+                } = *self.ctypes.canonical_kind(first)
+                else {
                     return Err(OPERAND);
                 };
                 let operand = self.classified_operand(first, class).map_err(|_| OPERAND)?;
@@ -1321,7 +1326,11 @@ impl TypeResolver {
         class: OperandClass,
     ) -> Result<QualType, ResolveError> {
         let component = match self.ctypes.canonical_kind(operand) {
-            CTypeKind::Vector { element, .. } => *element,
+            CTypeKind::Vector {
+                element,
+                scalable: _,
+                ..
+            } => *element,
             _ => operand,
         };
         let accepted = match class {

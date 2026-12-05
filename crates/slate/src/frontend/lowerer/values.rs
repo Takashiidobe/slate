@@ -1439,7 +1439,11 @@ impl FunctionLowerer<'_, '_> {
                     let address = Expr::AddrOf {
                         mutable: !matches!(
                             self.tables.resolve_type(&value.ty),
-                            ir::Type::Pointer { is_const: true, .. }
+                            ir::Type::Pointer {
+                                is_const: true,
+                                space: _,
+                                ..
+                            }
                         ),
                         expr: Box::new(self.lower_place(place)?),
                     };
@@ -1763,7 +1767,11 @@ impl FunctionLowerer<'_, '_> {
                             expr: Box::new(Expr::AddrOf {
                                 mutable: !matches!(
                                     self.tables.resolve_type(&value.ty),
-                                    ir::Type::Pointer { is_const: true, .. }
+                                    ir::Type::Pointer {
+                                        is_const: true,
+                                        space: _,
+                                        ..
+                                    }
                                 ),
                                 expr: Box::new(array),
                             }),
@@ -1771,7 +1779,14 @@ impl FunctionLowerer<'_, '_> {
                         }
                     } else {
                         let mutable = !self.shared_root(place)
-                            && !matches!(value.ty, ir::Type::Pointer { is_const: true, .. });
+                            && !matches!(
+                                value.ty,
+                                ir::Type::Pointer {
+                                    is_const: true,
+                                    space: _,
+                                    ..
+                                }
+                            );
                         let element = match self.tables.resolve_type(&place.ty) {
                             ir::Type::Array { element, .. } => self.lower_type(element).ok(),
                             _ => None,
@@ -2792,7 +2807,13 @@ impl FunctionLowerer<'_, '_> {
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
-                signature: signature @ ir::Type::Function { parameters, .. },
+                signature:
+                    signature @ ir::Type::Function {
+                        parameters,
+                        variadic: _,
+                        convention: _,
+                        ..
+                    },
                 arguments,
                 ..
             } if self.tables.names.get(id).is_some_and(|name| {
@@ -2826,7 +2847,13 @@ impl FunctionLowerer<'_, '_> {
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
-                signature: ir::Type::Function { parameters, .. },
+                signature:
+                    ir::Type::Function {
+                        parameters,
+                        variadic: _,
+                        convention: _,
+                        ..
+                    },
                 arguments,
                 ..
             } if self
@@ -3152,7 +3179,13 @@ impl FunctionLowerer<'_, '_> {
                 ir: ty.to_string(),
             })
         };
-        if let ir::Type::Vector { element, lanes, .. } = self.tables.resolve_type(ty) {
+        if let ir::Type::Vector {
+            element,
+            lanes,
+            scalable: _,
+            ..
+        } = self.tables.resolve_type(ty)
+        {
             let vector = self.lower_type(ty)?;
             let array = ir::Type::Array {
                 element: Box::new(ir::Type::Numeric(*element)),
@@ -3674,9 +3707,9 @@ impl FunctionLowerer<'_, '_> {
             _ => return None,
         };
         match self.tables.resolve_type(&pointer.ty) {
-            ir::Type::Pointer { pointee, .. }
-                if !matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }) =>
-            {
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } if !matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }) => {
                 Some(pointer)
             }
             _ => None,

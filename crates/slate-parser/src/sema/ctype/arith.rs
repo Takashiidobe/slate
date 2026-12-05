@@ -152,11 +152,15 @@ impl CTypes {
                     CTypeKind::UChar
                 }
             }
-            CTypeKind::Int { rank, .. } => CTypeKind::Int {
+            CTypeKind::Int {
+                rank, signed: _, ..
+            } => CTypeKind::Int {
                 rank: *rank,
                 signed,
             },
-            CTypeKind::BitInt { width, .. } => CTypeKind::BitInt {
+            CTypeKind::BitInt {
+                width, signed: _, ..
+            } => CTypeKind::BitInt {
                 width: *width,
                 signed,
             },

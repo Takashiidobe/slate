@@ -374,7 +374,7 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_null(&mut self, value: &ir::Value) -> Result<Expr> {
-        if matches!(&value.ty, ir::Type::Pointer { pointee, .. } if matches!(**pointee, ir::Type::Function { .. }))
+        if matches!(&value.ty, ir::Type::Pointer { pointee, space: _, .. } if matches!(**pointee, ir::Type::Function { .. }))
         {
             self.lower_type(&value.ty)?;
             return Ok(Expr::var("None".into()));

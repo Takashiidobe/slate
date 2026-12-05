@@ -385,7 +385,10 @@ enum Use {
 }
 
 fn tracked_pointer(ty: &Type) -> Option<bool> {
-    let Type::Pointer { pointee, .. } = ty else {
+    let Type::Pointer {
+        pointee, space: _, ..
+    } = ty
+    else {
         return None;
     };
     if matches!(**pointee, Type::Function { .. }) {
@@ -458,7 +461,7 @@ impl Walker<'_, '_> {
             binding,
             kind,
             byte_elements,
-            opaque_pointee: matches!(ty, Type::Pointer { pointee, .. } if **pointee == Type::Void),
+            opaque_pointee: matches!(ty, Type::Pointer { pointee, space: _, .. } if **pointee == Type::Void),
             size,
             span: 0,
             flags: 0,

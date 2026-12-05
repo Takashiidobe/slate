@@ -42,7 +42,13 @@ impl Lowerer {
             .function_parts(signature)
             .ok_or(ResolveError::Internal("block signature"))?;
         let ty = self.types.object_type(signature, "void block type")?;
-        let Type::Function { return_type, .. } = &ty else {
+        let Type::Function {
+            return_type,
+            variadic: _,
+            convention: _,
+            ..
+        } = &ty
+        else {
             return Err(ResolveError::Internal("block signature"));
         };
         let return_type = return_type.as_ref().map(|ty| (**ty).clone());

@@ -199,7 +199,13 @@ pub fn shape(
                 };
                 let (cparams, cret) = c
                     .and_then(|c| match ctypes.types.kind(c.ty) {
-                        CTypeKind::Function { params, ret, .. } => Some((params.as_slice(), *ret)),
+                        CTypeKind::Function {
+                            params,
+                            ret,
+                            variadic: _,
+                            convention: _,
+                            ..
+                        } => Some((params.as_slice(), *ret)),
                         _ => None,
                     })
                     .map_or((&[][..], None), |(params, ret)| (params, Some(ret)));

@@ -50,6 +50,8 @@ impl Lowerer {
         let Type::Function {
             return_type,
             parameters,
+            variadic: _,
+            convention: _,
             ..
         } = ir
         else {
@@ -673,7 +675,12 @@ impl<'a> AbiClassifier<'a> {
             {
                 AbiChunk::Float(format)
             }
-            Type::Vector { element, lanes, .. } => AbiChunk::Vector { element, lanes },
+            Type::Vector {
+                element,
+                lanes,
+                scalable: _,
+                ..
+            } => AbiChunk::Vector { element, lanes },
             Type::Numeric(_)
             | Type::Void
             | Type::Bool

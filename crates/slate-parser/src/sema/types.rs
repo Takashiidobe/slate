@@ -787,7 +787,12 @@ impl TypeResolver {
         let mismatch =
             ResolveError::Rejected("type of machine mode does not match type of base type");
         let kind = match self.ctypes.canonical_kind(base).clone() {
-            CTypeKind::Vector { element, bytes, .. } => {
+            CTypeKind::Vector {
+                element,
+                bytes,
+                scalable: _,
+                ..
+            } => {
                 let element = self.machine_mode(element, mode)?;
                 let element_bytes = self.storage(self.ir_type(element))?.size_bytes;
                 if bytes % element_bytes != 0 {

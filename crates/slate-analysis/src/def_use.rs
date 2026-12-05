@@ -670,7 +670,7 @@ impl Walker<'_> {
             operand,
             ..
         } = &value.node.value
-            && matches!((&operand.ty, &value.ty), (Type::Pointer { pointee: from, .. }, Type::Pointer { pointee: to, .. }) if from == to)
+            && matches!((&operand.ty, &value.ty), (Type::Pointer { pointee: from, space: _, .. }, Type::Pointer { pointee: to, space: _, .. }) if from == to)
         {
             self.captures(&value.ty);
             value = operand;
@@ -885,11 +885,15 @@ pub(crate) fn captured(ty: &Type) -> Vec<BindingId> {
                 pending.push(element);
             }
             Type::Array { element, .. } => pending.push(element),
-            Type::Pointer { pointee, .. } => pending.push(pointee),
+            Type::Pointer {
+                pointee, space: _, ..
+            } => pending.push(pointee),
             Type::BlockPointer { function } => pending.push(function),
             Type::Function {
                 return_type,
                 parameters,
+                variadic: _,
+                convention: _,
                 ..
             } => {
                 pending.extend(return_type.as_deref());

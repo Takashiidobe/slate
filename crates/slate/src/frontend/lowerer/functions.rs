@@ -845,7 +845,12 @@ impl FunctionLowerer<'_, '_> {
         let c_return = self.tables.c_types.nodes.get(&function.id).and_then(|c| {
             let types = &self.tables.c_types.types;
             match types.kind(types.desugar(*c).ty) {
-                CTypeKind::Function { ret, .. } => Some(*ret),
+                CTypeKind::Function {
+                    ret,
+                    variadic: _,
+                    convention: _,
+                    ..
+                } => Some(*ret),
                 _ => None,
             }
         });

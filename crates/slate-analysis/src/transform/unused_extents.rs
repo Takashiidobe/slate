@@ -225,11 +225,15 @@ fn unbind(ty: &mut Type, unused: &HashSet<BindingId>) {
             unbind(element, unused);
         }
         Type::Array { element, .. } => unbind(element, unused),
-        Type::Pointer { pointee, .. } => unbind(pointee, unused),
+        Type::Pointer {
+            pointee, space: _, ..
+        } => unbind(pointee, unused),
         Type::BlockPointer { function } => unbind(function, unused),
         Type::Function {
             return_type,
             parameters,
+            variadic: _,
+            convention: _,
             ..
         } => {
             if let Some(ty) = return_type {

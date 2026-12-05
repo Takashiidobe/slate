@@ -108,9 +108,12 @@ impl<'a> Mangler<'a> {
                 Some(format!("C{}", self.ty(QualType::new(component))?))
             }
             CTypeKind::Imaginary(kind) => Some(format!("G{}", float(kind)?)),
-            CTypeKind::Vector { element, lanes, .. } => {
-                Some(format!("Dv{}_{}", lanes, self.ty(element)?))
-            }
+            CTypeKind::Vector {
+                element,
+                lanes,
+                scalable: None,
+                ..
+            } => Some(format!("Dv{}_{}", lanes, self.ty(element)?)),
             CTypeKind::NullPtr => Some("Dn".into()),
             CTypeKind::Record { id, .. } | CTypeKind::Enum(id) => {
                 let id = self.types.tag_class(id);
@@ -136,6 +139,7 @@ impl<'a> Mangler<'a> {
                 ret,
                 params,
                 variadic,
+                convention: _,
                 ..
             } => {
                 let mut out = String::from("F");
@@ -153,6 +157,9 @@ impl<'a> Mangler<'a> {
                 Some(out)
             }
             CTypeKind::FixedPoint(_)
+            | CTypeKind::Vector {
+                scalable: Some(_), ..
+            }
             | CTypeKind::VaList
             | CTypeKind::Sizeless(_)
             | CTypeKind::Pointer(..)

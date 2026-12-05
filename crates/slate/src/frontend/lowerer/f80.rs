@@ -173,10 +173,14 @@ impl Tables<'_> {
 
     pub(super) fn function_type_passes_long_double(&self, ty: &ir::Type) -> bool {
         match self.resolve_type(ty) {
-            ir::Type::Pointer { pointee, .. } => self.function_type_passes_long_double(pointee),
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } => self.function_type_passes_long_double(pointee),
             ir::Type::Function {
                 parameters,
                 return_type,
+                variadic: _,
+                convention: _,
                 ..
             } => parameters
                 .iter()
@@ -192,8 +196,14 @@ impl Tables<'_> {
 
     pub(super) fn is_variadic_function_pointer(&self, ty: &ir::Type) -> bool {
         match self.resolve_type(ty) {
-            ir::Type::Pointer { pointee, .. } => self.is_variadic_function_pointer(pointee),
-            ir::Type::Function { variadic, .. } => *variadic,
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } => self.is_variadic_function_pointer(pointee),
+            ir::Type::Function {
+                variadic,
+                convention: _,
+                ..
+            } => *variadic,
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "only function pointers reach a callee signature; block pointers are lowered through their own invoke shim"
@@ -329,13 +339,17 @@ impl FunctionLowerer<'_, '_> {
             })
         };
         let function = match self.tables.resolve_type(ty) {
-            ir::Type::Pointer { pointee, .. } => self.tables.resolve_type(pointee),
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } => self.tables.resolve_type(pointee),
             function => function,
         };
         let ir::Type::Function {
             parameters,
             return_type,
             prototyped: true,
+            variadic: _,
+            convention: _,
             ..
         } = function
         else {

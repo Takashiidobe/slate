@@ -117,6 +117,7 @@ impl Lowerer {
             parameters,
             variadic,
             prototyped,
+            convention: _,
             ..
         } = &ty
         else {
@@ -176,6 +177,7 @@ impl Lowerer {
             parameters,
             variadic,
             prototyped,
+            convention: _,
             ..
         } = &ty
         else {
@@ -1569,14 +1571,19 @@ impl Lowerer {
 
     pub(super) fn pointee(&self, ty: &Type) -> Result<Type, ResolveError> {
         match ty {
-            Type::Pointer { pointee, .. } => Ok((**pointee).clone()),
+            Type::Pointer {
+                pointee, space: _, ..
+            } => Ok((**pointee).clone()),
             _ => Err(ResolveError::Internal("expected pointer")),
         }
     }
 
     pub(super) fn deref(&self, pointer: Operand) -> Result<Lvalue, ResolveError> {
         let Type::Pointer {
-            pointee, access, ..
+            pointee,
+            access,
+            space: _,
+            ..
         } = &pointer.ty
         else {
             return Err(ResolveError::Internal("expected pointer"));
@@ -1985,7 +1992,12 @@ impl Lowerer {
 
     fn vector_parts(&mut self, vector: QualType) -> Result<(QualType, u32), ResolveError> {
         match self.types.ctypes.canonical_kind(vector) {
-            CTypeKind::Vector { element, lanes, .. } => Ok((*element, *lanes)),
+            CTypeKind::Vector {
+                element,
+                lanes,
+                scalable: _,
+                ..
+            } => Ok((*element, *lanes)),
             _ => Err(ResolveError::Internal("expected a vector operand")),
         }
     }

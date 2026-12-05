@@ -42,10 +42,14 @@ impl<'m> Tables<'m> {
 
     pub(super) fn function_type_has_vector(&self, ty: &ir::Type) -> bool {
         match self.resolve_type(ty) {
-            ir::Type::Pointer { pointee, .. } => self.function_type_has_vector(pointee),
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } => self.function_type_has_vector(pointee),
             ir::Type::Function {
                 parameters,
                 return_type,
+                variadic: _,
+                convention: _,
                 ..
             } => parameters
                 .iter()
@@ -57,6 +61,10 @@ impl<'m> Tables<'m> {
             )]
             _ => false,
         }
+    }
+
+    pub(super) fn foreign_width(&self, space: ir::PointerSpace) -> bool {
+        space.width(self.target.pointer_width) != self.target.pointer_width
     }
 
     pub(super) fn scalable_name<'a>(&'a self, ty: &'a ir::Type) -> Option<&'a str> {
@@ -996,6 +1004,9 @@ impl FunctionLowerer<'_, '_> {
         let types = &tables.c_types.types;
         let shape = types.kind(types.desugar(c).ty);
         match (ty, shape) {
+            (ir::Type::Pointer { space, .. }, _) if tables.foreign_width(*space) => {
+                Err(unsupported_type(ty))
+            }
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "a defined IR type lowers from its definition whatever the C shape"
@@ -1017,30 +1028,45 @@ impl FunctionLowerer<'_, '_> {
             }
             (
                 ir::Type::Pointer {
-                    pointee, is_const, ..
+                    pointee,
+                    is_const,
+                    space: _,
+                    ..
                 },
                 CTypeKind::Pointer(c_pointee, _),
             ) if tables.is_file(pointee) => self.lower_type(ty),
             (
                 ir::Type::Pointer {
-                    pointee, is_const, ..
+                    pointee,
+                    is_const,
+                    space: _,
+                    ..
                 },
                 CTypeKind::Pointer(c_pointee, _),
             ) if !matches!(**pointee, ir::Type::Function { .. }) => Ok(rust::Type::Ptr {
                 mutable: !is_const,
                 inner: Box::new(self.lower_c_type(pointee, Some(*c_pointee))?),
             }),
-            (ir::Type::Pointer { pointee, .. }, CTypeKind::Pointer(c_pointee, _)) => {
+            (
+                ir::Type::Pointer {
+                    pointee, space: _, ..
+                },
+                CTypeKind::Pointer(c_pointee, _),
+            ) => {
                 let lowered = self.lower_type(ty)?;
                 let (
                     ir::Type::Function {
                         return_type,
                         parameters,
+                        variadic: _,
+                        convention: _,
                         ..
                     },
                     CTypeKind::Function {
                         ret: c_ret,
                         params: c_params,
+                        variadic: _,
+                        convention: _,
                         ..
                     },
                     rust::Type::FnPtr { abi, params, ret },
@@ -1200,7 +1226,12 @@ impl FunctionLowerer<'_, '_> {
                 self.dependencies.long_double = true;
                 return Ok(rust::Type::LongDouble);
             }
-            ir::Type::Pointer { pointee, .. } if matches!(**pointee, ir::Type::Function { .. }) => {
+            ir::Type::Pointer { space, .. } if self.tables.foreign_width(*space) => {
+                return Err(unsupported_type(ty));
+            }
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } if matches!(**pointee, ir::Type::Function { .. }) => {
                 let ir::Type::Function {
                     return_type,
                     parameters,
@@ -1257,7 +1288,10 @@ impl FunctionLowerer<'_, '_> {
                 });
             }
             ir::Type::Pointer {
-                pointee, is_const, ..
+                pointee,
+                is_const,
+                space: _,
+                ..
             } if self.tables.is_file(pointee) => {
                 return Ok(rust::Type::Ptr {
                     mutable: !is_const,
@@ -1265,7 +1299,10 @@ impl FunctionLowerer<'_, '_> {
                 });
             }
             ir::Type::Pointer {
-                pointee, is_const, ..
+                pointee,
+                is_const,
+                space: _,
+                ..
             } => {
                 return Ok(rust::Type::Ptr {
                     mutable: !is_const,
@@ -1291,7 +1328,12 @@ impl FunctionLowerer<'_, '_> {
                     len: 0,
                 });
             }
-            ir::Type::Vector { element, lanes, .. } => {
+            ir::Type::Vector {
+                element,
+                lanes,
+                scalable: _,
+                ..
+            } => {
                 if odd_width(&ir::Type::Numeric(*element)).is_some() {
                     return Err(unsupported_type(ty));
                 }

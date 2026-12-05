@@ -113,14 +113,16 @@ pub fn fixed_array_position(value: &Value) -> Option<(&Place, u64, u64)> {
 
 pub(super) fn pointee(ty: &Type) -> Option<&Type> {
     match ty {
-        Type::Pointer { pointee, .. } => Some(pointee),
+        Type::Pointer {
+            pointee, space: _, ..
+        } => Some(pointee),
         #[expect(slate::sensitive_wildcard, reason = "only pointers have a pointee")]
         _ => None,
     }
 }
 
 pub(super) fn same_pointee(from: &Type, to: &Type) -> bool {
-    matches!((from, to), (Type::Pointer { pointee: left, .. }, Type::Pointer { pointee: right, .. }) if left == right)
+    matches!((from, to), (Type::Pointer { pointee: left, space: _, .. }, Type::Pointer { pointee: right, space: _, .. }) if left == right)
 }
 
 impl Walker<'_, '_> {

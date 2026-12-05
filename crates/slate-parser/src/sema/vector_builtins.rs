@@ -23,7 +23,10 @@ impl Lowerer {
                 let [left, right, pointer]: [Value; 3] = arguments
                     .try_into()
                     .map_err(|_| ResolveError::Internal("overflow builtin argument count"))?;
-                let Type::Pointer { pointee, .. } = &pointer.ty else {
+                let Type::Pointer {
+                    pointee, space: _, ..
+                } = &pointer.ty
+                else {
                     return Err(ResolveError::Internal("overflow builtin result pointer"));
                 };
                 ValueKind::Overflow {
@@ -151,6 +154,7 @@ impl Lowerer {
                     Type::Vector {
                         element: NumericType::Integer { width, .. },
                         lanes,
+                        scalable: _,
                         ..
                     } => Some((*width, *lanes)),
                     _ => None,
@@ -185,6 +189,7 @@ impl Lowerer {
                 let Type::Vector {
                     element: NumericType::Integer { width: 64, .. },
                     lanes,
+                    scalable: _,
                     ..
                 } = result_type
                 else {
@@ -270,7 +275,12 @@ impl Lowerer {
         wide: &Type,
         signed: bool,
     ) -> Result<Value, ResolveError> {
-        let Type::Vector { element, .. } = wide else {
+        let Type::Vector {
+            element,
+            scalable: _,
+            ..
+        } = wide
+        else {
             return Err(ResolveError::Internal("widening multiply lane type"));
         };
         let wide_vector =
@@ -333,6 +343,7 @@ impl Lowerer {
             element,
             mut lanes,
             mut bytes,
+            scalable: _,
             ..
         } = *self.types.ctypes.canonical_kind(vector_c)
         else {
@@ -446,7 +457,12 @@ fn intrinsic(name: &str, arguments: Vec<Value>) -> ValueKind {
 
 fn lanewise_element(ty: &Type) -> Option<NumericType> {
     match ty {
-        Type::Vector { element, .. } | Type::Numeric(element) => Some(*element),
+        Type::Vector {
+            element,
+            scalable: _,
+            ..
+        }
+        | Type::Numeric(element) => Some(*element),
         #[expect(
             slate::sensitive_wildcard,
             reason = "lanewise builtins take vectors and real scalars; every other operand type has no lane element and is rejected by the caller"
@@ -457,7 +473,9 @@ fn lanewise_element(ty: &Type) -> Option<NumericType> {
 
 fn vector_lanes(ty: &Type) -> Option<u32> {
     match ty {
-        Type::Vector { lanes, .. } => Some(*lanes),
+        Type::Vector {
+            lanes, scalable: _, ..
+        } => Some(*lanes),
         _ => None,
     }
 }

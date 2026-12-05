@@ -39,7 +39,7 @@ LL |     matches!(k, Kind::Int | Kind::Float)
    |
    = help: list the variants, or `#[expect(slate::sensitive_wildcard, reason = "...")]` on the arm or item
 
-warning: `..` skips sensitive field `scalable`
+warning: `..` skips sensitive field `Vector::scalable`
   --> $DIR/main.rs:134:9
    |
 LL |     let Vector { lanes, .. } = v;

@@ -1324,7 +1324,10 @@ impl Lowerer {
         {
             return true;
         }
-        let Type::Pointer { pointee, .. } = &pointer.ty else {
+        let Type::Pointer {
+            pointee, space: _, ..
+        } = &pointer.ty
+        else {
             return false;
         };
         self.types
@@ -1341,7 +1344,13 @@ impl Lowerer {
         if let Some(function) = self.module.functions.iter().find(|f| f.name == NAME) {
             return Ok(function.value.id);
         }
-        let Type::Function { parameters, .. } = signature else {
+        let Type::Function {
+            parameters,
+            variadic: _,
+            convention: _,
+            ..
+        } = signature
+        else {
             return Err(ResolveError::Internal("libatomic signature"));
         };
         let fixed = parameters
@@ -1438,7 +1447,10 @@ impl Lowerer {
             }
             return self.apply_conversion(CastKind::IntToPtr, computed, place.c, explicit);
         }
-        if let Type::Pointer { pointee, .. } = &place.ty {
+        if let Type::Pointer {
+            pointee, space: _, ..
+        } = &place.ty
+        {
             let operand = self.converted(call, Slot::Argument(1), operand)?;
             let subtract = matches!(op, FetchOp::Sub);
             let element = if byte_offsets {

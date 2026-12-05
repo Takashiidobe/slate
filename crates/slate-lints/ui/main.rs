@@ -140,4 +140,8 @@ fn rest_considered(v: &Vector) -> u32 {
     *lanes
 }
 
+fn rest_variant_test(v: &Vector) -> bool {
+    matches!(v, Vector { .. })
+}
+
 fn main() {}

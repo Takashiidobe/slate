@@ -198,10 +198,12 @@ pub enum CTypeKind {
     UChar,
     Int {
         rank: IntRank,
+        #[slate::sensitive]
         signed: bool,
     },
     BitInt {
         width: u32,
+        #[slate::sensitive]
         signed: bool,
     },
     Float(FloatKind),
@@ -212,6 +214,7 @@ pub enum CTypeKind {
         element: QualType,
         lanes: u32,
         bytes: u64,
+        #[slate::sensitive]
         scalable: Option<&'static str>,
     },
     VaList,
@@ -222,7 +225,7 @@ pub enum CTypeKind {
         union: bool,
     },
     Enum(TypeId),
-    Pointer(QualType, PointerSpace),
+    Pointer(QualType, #[slate::sensitive] PointerSpace),
     BlockPointer(QualType),
     Array {
         element: QualType,
@@ -231,8 +234,10 @@ pub enum CTypeKind {
     Function {
         ret: QualType,
         params: Vec<QualType>,
+        #[slate::sensitive]
         variadic: bool,
         prototyped: bool,
+        #[slate::sensitive]
         convention: CallConv,
     },
     Typedef {
@@ -670,6 +675,7 @@ impl CTypes {
                 params,
                 variadic,
                 prototyped,
+                convention: _,
                 ..
             } => Some((*ret, params, *variadic, *prototyped)),
             _ => None,
@@ -678,7 +684,11 @@ impl CTypes {
 
     pub fn function_convention(&self, q: QualType) -> CallConv {
         match self.kind(self.desugar(q).ty) {
-            CTypeKind::Function { convention, .. } => *convention,
+            CTypeKind::Function {
+                convention,
+                variadic: _,
+                ..
+            } => *convention,
             _ => CallConv::C,
         }
     }
@@ -686,7 +696,11 @@ impl CTypes {
     pub fn with_convention(&mut self, q: QualType, convention: CallConv) -> Option<QualType> {
         let q = self.desugar(q);
         let rebuilt = match self.kind(q.ty).clone() {
-            CTypeKind::Function { variadic: true, .. } if !convention.admits_variadic() => {
+            CTypeKind::Function {
+                variadic: true,
+                convention: _,
+                ..
+            } if !convention.admits_variadic() => {
                 return Some(q);
             }
             CTypeKind::Function {
@@ -694,6 +708,7 @@ impl CTypes {
                 params,
                 variadic,
                 prototyped,
+                convention: _,
                 ..
             } => CTypeKind::Function {
                 ret,
@@ -761,7 +776,12 @@ impl CTypes {
                 matches!(extent, Extent::Variable(binding) if matches(*binding))
                     || self.any_variable_extent(*element, matches)
             }
-            CTypeKind::Function { ret, .. } => self.any_variable_extent(*ret, matches),
+            CTypeKind::Function {
+                ret,
+                variadic: _,
+                convention: _,
+                ..
+            } => self.any_variable_extent(*ret, matches),
             #[expect(
                 slate::sensitive_wildcard,
                 reason = "C 6.7.6: a variably modified type is an array with a variable extent or a pointer, array, or function return derived from one"

@@ -355,7 +355,7 @@ impl Walker<'_, '_> {
             return;
         }
         if arguments.iter().any(|argument| {
-            matches!(&argument.ty, Type::Pointer { pointee, .. } if matches!(**pointee, Type::Function { .. }))
+            matches!(&argument.ty, Type::Pointer { pointee, space: _, .. } if matches!(**pointee, Type::Function { .. }))
         }) {
             self.opaque = true;
         }

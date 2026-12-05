@@ -7,7 +7,7 @@ The crate is outside the Cargo workspace and builds against rustc internals.
 | --- | --- |
 | `slate::crate_wide_allow` | An `#![allow(...)]` at the crate root. Denied by default. |
 | `slate::sensitive_wildcard` | A `_`, binding, or `matches!` catch-all over a `#[slate::sensitive]` enum when the arms name two or more variants. Single-variant projections and arms that return `Err(..)` or diverge are exempt. |
-| `slate::sensitive_field_rest` | A `{ .. }` or `( .. )` pattern that skips a `#[slate::sensitive]` field. |
+| `slate::sensitive_field_rest` | A `{ .. }` or `( .. )` pattern that names at least one field and skips a `#[slate::sensitive]` one. |
 
 Policy (when to mark, how to resolve a hit, when an `#[expect]` is acceptable):
 [wiki/concepts/linting.md](../../wiki/concepts/linting.md).

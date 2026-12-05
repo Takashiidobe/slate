@@ -143,7 +143,7 @@ impl FunctionLowerer<'_, '_> {
         let vector = libc_catalog::is_vector_path(expected);
         let expected = rust::Type::Custom(expected.replace("libc::", "slate_support::"));
         if vector
-            || matches!(ty, ir::Type::Pointer { pointee, .. } if matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }))
+            || matches!(ty, ir::Type::Pointer { pointee, space: _, .. } if matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }))
         {
             return Ok(Expr::Transmute {
                 from: self.lower_type(&argument.ty)?,

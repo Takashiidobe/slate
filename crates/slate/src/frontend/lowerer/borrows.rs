@@ -2,7 +2,7 @@ use super::*;
 use slate_analysis::Borrow;
 
 pub(super) fn same_pointee(from: &ir::Type, to: &ir::Type) -> bool {
-    matches!((from, to), (ir::Type::Pointer { pointee: left, .. }, ir::Type::Pointer { pointee: right, .. }) if left == right)
+    matches!((from, to), (ir::Type::Pointer { pointee: left, space: _, .. }, ir::Type::Pointer { pointee: right, space: _, .. }) if left == right)
 }
 
 pub(super) fn c_string_type() -> rust::Type {
@@ -178,7 +178,10 @@ impl FunctionLowerer<'_, '_> {
     }
 
     fn packed_pointee(&self, pointer: &ir::Value) -> bool {
-        let ir::Type::Pointer { pointee, .. } = self.tables.resolve_type(&pointer.ty) else {
+        let ir::Type::Pointer {
+            pointee, space: _, ..
+        } = self.tables.resolve_type(&pointer.ty)
+        else {
             return false;
         };
         matches!(

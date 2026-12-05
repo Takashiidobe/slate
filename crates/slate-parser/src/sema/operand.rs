@@ -434,6 +434,7 @@ impl TypeResolver {
                     element,
                     lanes,
                     bytes,
+                    scalable: _,
                     ..
                 } = self.ctypes.canonical_kind(c).clone()
                 else {

@@ -131,7 +131,12 @@ impl CTypes {
                 | CTypeKind::Pointer(inner, _)
                 | CTypeKind::BlockPointer(inner) => *inner,
                 CTypeKind::Array { element, .. } => *element,
-                CTypeKind::Function { ret, .. } => *ret,
+                CTypeKind::Function {
+                    ret,
+                    variadic: _,
+                    convention: _,
+                    ..
+                } => *ret,
                 #[expect(
                     slate::sensitive_wildcard,
                     reason = "the chain follows sugar and declarator-derived types, whose spelling wraps the inner type's; any other kind is spelled by its own name and ends the chain"
@@ -287,7 +292,12 @@ impl Printer<'_> {
                     bytes * 8
                 }
             ),
-            CTypeKind::Vector { element, bytes, .. } => format!(
+            CTypeKind::Vector {
+                element,
+                bytes,
+                scalable: _,
+                ..
+            } => format!(
                 "{} __attribute__((vector_size({bytes})))",
                 self.print(*element, Declarator::empty())
             ),

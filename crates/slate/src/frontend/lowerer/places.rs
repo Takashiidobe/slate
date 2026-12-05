@@ -517,7 +517,9 @@ impl FunctionLowerer<'_, '_> {
             return false;
         }
         match tables.resolve_type(&place.ty) {
-            ir::Type::Pointer { pointee, .. } => {
+            ir::Type::Pointer {
+                pointee, space: _, ..
+            } => {
                 matches!(tables.resolve_type(pointee), ir::Type::Void)
             }
             ir::Type::Numeric(ir::NumericType::Integer { .. }) => tables

@@ -67,6 +67,7 @@ syntax-highlight = ["miette/syntect-highlighter"]
 large_enum_variant = "allow"
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
+unneeded_wildcard_pattern = "allow"
 result_large_err = "allow"
 
 [dev-dependencies]

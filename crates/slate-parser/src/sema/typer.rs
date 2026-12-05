@@ -354,6 +354,7 @@ impl TypeResolver {
             element,
             lanes,
             bytes,
+            scalable: _,
             ..
         } = *self.ctypes.canonical_kind(vector)
         else {
@@ -386,6 +387,7 @@ impl TypeResolver {
             element,
             lanes,
             bytes,
+            scalable: _,
             ..
         } = *self.ctypes.canonical_kind(left)
         else {
@@ -395,6 +397,7 @@ impl TypeResolver {
             let CTypeKind::Vector {
                 element: mask_element,
                 lanes: mask_lanes,
+                scalable: _,
                 ..
             } = *self.ctypes.canonical_kind(right)
             else {
@@ -430,7 +433,11 @@ impl TypeResolver {
 
     fn vector_element(&self, vector: QualType) -> Option<QualType> {
         match self.ctypes.canonical_kind(vector) {
-            CTypeKind::Vector { element, .. } => Some(*element),
+            CTypeKind::Vector {
+                element,
+                scalable: _,
+                ..
+            } => Some(*element),
             _ => None,
         }
     }
@@ -878,7 +885,9 @@ impl TypeResolver {
                 let from = self.operand_type(value)?;
                 let to = self.type_name(ty)?;
                 let lanes = |c| match self.ctypes.canonical_kind(c) {
-                    CTypeKind::Vector { lanes, .. } => Ok(*lanes),
+                    CTypeKind::Vector {
+                        lanes, scalable: _, ..
+                    } => Ok(*lanes),
                     _ => Err(ResolveError::Rejected("expected a vector operand")),
                 };
                 if lanes(from)? != lanes(to)? {
