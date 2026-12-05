@@ -392,7 +392,12 @@ plus an interned `HideSet`; file tokens start empty.
   `__is_identifier(x)` answer from `has_checks/clang.rs` (generated,
   [generated-sources](generated-sources.md)): clang's warning groups, and its
   keywords sorted by the C modes that reserve them (`asm` gnu only, `typeof` gnu
-  or C23, `restrict` C99+).
+  or C23, `restrict` C99+). `__has_constexpr_builtin(x)` answers from the same
+  file's `CONSTEXPR_BUILTINS`, which is separate from `__has_builtin`'s list:
+  `__builtin_trap` and `printf` are builtins but not constexpr. Each entry is
+  `Always`, `Microsoft` (`__popcnt`, `_rotl`; needs `microsoft_extensions`),
+  `X86` or `X86_64` (`__builtin_ia32_*`, by `TargetFamily`). The C standard
+  does not change the answer.
 - clang only: `__is_target_arch/vendor/os/environment` answer from the target
   triple with clang's `PPMacroExpansion.cpp` rules (case-insensitive; `arm`
   matches `thumb`, `armv7` matches `thumbv7` but `armv6` does not; `unknown`

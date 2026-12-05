@@ -1,5 +1,6 @@
 use crate::compiler_args::{CompilerFlavor, LanguageStandard};
 use crate::sanitizers::Sanitizers;
+use crate::target_info::TargetFamily;
 
 mod clang;
 mod target;
@@ -15,6 +16,27 @@ enum KeywordModes {
     Gnu,
     GnuOrC99,
     GnuOrC23,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum ConstexprModes {
+    Always,
+    Microsoft,
+    X86,
+    X86_64,
+}
+
+pub(super) fn has_constexpr_builtin(name: &str, family: TargetFamily, microsoft: bool) -> bool {
+    let Ok(index) = clang::CONSTEXPR_BUILTINS.binary_search_by(|(builtin, _)| (*builtin).cmp(name))
+    else {
+        return false;
+    };
+    match clang::CONSTEXPR_BUILTINS[index].1 {
+        ConstexprModes::Always => true,
+        ConstexprModes::Microsoft => microsoft,
+        ConstexprModes::X86 => family.is_x86(),
+        ConstexprModes::X86_64 => family == TargetFamily::X86_64,
+    }
 }
 
 pub(super) fn has_warning(option: &str) -> bool {

@@ -31,6 +31,9 @@ int defines__has_extension;
 #ifdef __has_declspec_attribute
 int defines__has_declspec_attribute;
 #endif
+#ifdef __has_constexpr_builtin
+int defines__has_constexpr_builtin;
+#endif
 #ifdef __has_warning
 int defines__has_warning;
 #endif

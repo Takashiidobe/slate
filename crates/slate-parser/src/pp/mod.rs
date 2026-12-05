@@ -2347,6 +2347,9 @@ fn expand_has_checks(tokens: &[Span<Token>], dialect: &Dialect) -> Vec<Span<Toke
     let has_declspec_attribute = |name: &str| {
         (microsoft && attribute_support::declspec_registered(name, flavor, target)) as i64
     };
+    let has_constexpr_builtin = |name: &str| {
+        has_checks::has_constexpr_builtin(name, dialect.target().family, microsoft) as i64
+    };
     let has_warning = |option: &str| has_checks::has_warning(option) as i64;
     let gnu_keywords = dialect.features().keyword_asm.is_accepted();
     let is_identifier =
@@ -2370,6 +2373,7 @@ fn expand_has_checks(tokens: &[Span<Token>], dialect: &Dialect) -> Vec<Span<Toke
                 "__has_c_attribute" => Some(&has_c_attribute),
                 "__has_cpp_attribute" => Some(&has_cpp_attribute),
                 "__has_builtin" => Some(&has_builtin),
+                "__has_constexpr_builtin" => Some(&has_constexpr_builtin),
                 "__has_feature" => Some(&has_feature),
                 "__has_extension" => Some(&has_extension),
                 "__has_declspec_attribute" => Some(&has_declspec_attribute),
@@ -2434,6 +2438,7 @@ fn is_defined_operator(name: &str, flavor: CompilerFlavor) -> bool {
                 CompilerFlavor::Clang => matches!(
                     name,
                     "__building_module"
+                        | "__has_constexpr_builtin"
                         | "__has_declspec_attribute"
                         | "__has_warning"
                         | "__is_identifier"

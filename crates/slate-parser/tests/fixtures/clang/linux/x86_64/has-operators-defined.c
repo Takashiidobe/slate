@@ -31,6 +31,9 @@ int defines__has_extension;
 #ifdef __has_declspec_attribute
 int defines__has_declspec_attribute;
 #endif
+#ifdef __has_constexpr_builtin
+int defines__has_constexpr_builtin;
+#endif
 #ifdef __has_warning
 int defines__has_warning;
 #endif
@@ -73,6 +76,7 @@ int defines__building_module;
 // DEFAULT-NEXT:     global %[[VALUE_defines__has_feature:[0-9]+]] defines__has_feature: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_defines__has_extension:[0-9]+]] defines__has_extension: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_defines__has_declspec_attribute:[0-9]+]] defines__has_declspec_attribute: i32 [storage=static] [linkage=external];
+// DEFAULT-NEXT:     global %[[VALUE_defines__has_constexpr_builtin:[0-9]+]] defines__has_constexpr_builtin: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_defines__has_warning:[0-9]+]] defines__has_warning: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_defines__is_identifier:[0-9]+]] defines__is_identifier: i32 [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_defines__building_module:[0-9]+]] defines__building_module: i32 [storage=static] [linkage=external];
