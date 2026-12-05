@@ -50,10 +50,7 @@ int main(void) {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             48i8, 49i8, 50i8, 51i8, 52i8, 53i8, 54i8, 55i8, 56i8, 57i8, 97i8, 98i8, 99i8,
-// CHECK-NEXT:             100i8, 101i8, 0i8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"0123456789abcde\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     let n: u64 = unsafe { fwrite(buf.0.as_mut_ptr() as *const (), 1u64, 15u64, f) };

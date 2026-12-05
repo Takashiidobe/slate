@@ -58,10 +58,7 @@ int main(void) {
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn initialized(name: &core::ffi::CStr) -> i32 {
 // CHECK-NEXT:     let mut greeting: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             104i8, 105i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:             0i8, 0i8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"hi\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     slate_support::__slate_strcat(&mut greeting.0, " ");
 // CHECK-NEXT:     if slate_support::__slate_c_str(&greeting.0) == c"hi " {
@@ -74,7 +71,7 @@ int main(void) {
 // CHECK-NEXT:         + ((slate_support::__slate_c_str(&greeting.0) > name) as i32)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn written() -> i32 {
-// CHECK-NEXT:     let mut buf: [i8; 8] = [97, 98, 99, 0, 0, 0, 0, 0];
+// CHECK-NEXT:     let mut buf: [i8; 8] = slate_support::__slate_chars(b"abc\0\0\0\0\0");
 // CHECK-NEXT:     buf[1] = 0;
 // CHECK-NEXT:     (slate_support::__slate_c_str(&buf).count_bytes() as u64) as i32
 // CHECK: {{^}}}

@@ -574,16 +574,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn c23_memory() -> i32 {
-// CHECK-NEXT:     let mut source: [i8; 7] = [97, 98, 99, 100, 101, 102, 0];
+// CHECK-NEXT:     let mut source: [i8; 7] = slate_support::__slate_chars(b"abcdef\0");
 // CHECK-NEXT:     let mut destination: [i8; 8] = {
 // CHECK-NEXT:         let mut [[T_0]]: [i8; 8] = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut secret: [i8; 7] = [115, 101, 99, 114, 101, 116, 0];
+// CHECK-NEXT:     let mut secret: [i8; 7] = slate_support::__slate_chars(b"secret\0");
 // CHECK-NEXT:     let phrase: *const i8 = c"hello world".as_ptr();
-// CHECK-NEXT:     let mut mutable_phrase: [i8; 12] = [
-// CHECK-NEXT:         104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 0,
-// CHECK-NEXT:     ];
+// CHECK-NEXT:     let mut mutable_phrase: [i8; 12] = slate_support::__slate_chars(b"hello world\0");
 // CHECK-NEXT:     let stop: *mut () = unsafe {
 // CHECK-NEXT:         memccpy(
 // CHECK-NEXT:             (destination.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,

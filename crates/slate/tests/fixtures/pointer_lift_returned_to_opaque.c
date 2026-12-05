@@ -33,8 +33,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut a: [i8; 6] = [97, 108, 112, 104, 97, 0];
-// CHECK-NEXT:     let mut b: [i8; 5] = [98, 101, 116, 97, 0];
+// CHECK-NEXT:     let mut a: [i8; 6] = slate_support::__slate_chars(b"alpha\0");
+// CHECK-NEXT:     let mut b: [i8; 5] = slate_support::__slate_chars(b"beta\0");
 // CHECK-NEXT:     let x: i32 = 3;
 // CHECK-NEXT:     let y: i32 = 4;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

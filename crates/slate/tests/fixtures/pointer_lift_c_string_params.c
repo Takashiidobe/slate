@@ -72,7 +72,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut buffer: [i8; 8] = [119, 104, 105, 108, 115, 116, 0, 0];
+// CHECK-NEXT:     let mut buffer: [i8; 8] = slate_support::__slate_chars(b"whilst\0\0");
 // CHECK-NEXT:     println!("{} {}", keyword_length(c"if"), keyword_length(c"while"));
 // CHECK-NEXT:     let __slate_printf_arg1 = prefix(buffer.as_mut_ptr() as *const i8, c"wh");
 // CHECK-NEXT:     println!("{} {}", prefix(c"while".as_ptr(), c"wh"), __slate_printf_arg1);

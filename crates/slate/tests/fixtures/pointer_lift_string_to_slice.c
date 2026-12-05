@@ -131,8 +131,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut word: [i8; 4] = [97, 98, 99, 0];
-// CHECK-NEXT:     let mut other: [i8; 4] = [120, 121, 122, 0];
+// CHECK-NEXT:     let mut word: [i8; 4] = slate_support::__slate_chars(b"abc\0");
+// CHECK-NEXT:     let mut other: [i8; 4] = slate_support::__slate_chars(b"xyz\0");
 // CHECK-NEXT:     let tail: *const i8 = longer(other.as_mut_ptr() as *const i8);
 // CHECK-NEXT:     let head: *const i8 = same(other.as_mut_ptr() as *const i8);
 // CHECK-NEXT:     println!(

@@ -260,10 +260,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_builtin_memory() -> i32 {
 // CHECK-NEXT:     let mut source: __SlateAlign16<[u8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 103u8, 104u8, 105u8, 106u8, 107u8,
-// CHECK-NEXT:             108u8, 109u8, 110u8, 111u8, 0u8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"abcdefghijklmno\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut first: __SlateAlign16<[u8; 32]> = __SlateAlign16(
 // CHECK-NEXT:         {

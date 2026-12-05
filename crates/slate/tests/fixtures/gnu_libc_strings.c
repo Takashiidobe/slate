@@ -138,9 +138,9 @@ int main(void) {
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut repeated: [i8; 5] = [97, 98, 99, 97, 0];
-// CHECK-NEXT:     let mut obscured: [i8; 4] = [103, 110, 117, 0];
-// CHECK-NEXT:     let mut tokens: [i8; 6] = [97, 58, 58, 98, 99, 0];
+// CHECK-NEXT:     let mut repeated: [i8; 5] = slate_support::__slate_chars(b"abca\0");
+// CHECK-NEXT:     let mut obscured: [i8; 4] = slate_support::__slate_chars(b"gnu\0");
+// CHECK-NEXT:     let mut tokens: [i8; 6] = slate_support::__slate_chars(b"a::bc\0");
 // CHECK-NEXT:     let mut cursor: *mut i8 = tokens.as_mut_ptr();
 // CHECK-NEXT:     let mut token: *mut i8 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let end: *mut i8 = unsafe {

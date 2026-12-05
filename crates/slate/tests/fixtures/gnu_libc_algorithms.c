@@ -321,9 +321,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_getopt_extensions() -> i32 {
-// CHECK-NEXT:     let mut program: [i8; 6] = [112, 114, 111, 98, 101, 0];
-// CHECK-NEXT:     let mut number: [i8; 11] = [45, 45, 110, 117, 109, 98, 101, 114, 61, 55, 0];
-// CHECK-NEXT:     let mut flag: [i8; 3] = [45, 102, 0];
+// CHECK-NEXT:     let mut program: [i8; 6] = slate_support::__slate_chars(b"probe\0");
+// CHECK-NEXT:     let mut number: [i8; 11] = slate_support::__slate_chars(b"--number=7\0");
+// CHECK-NEXT:     let mut flag: [i8; 3] = slate_support::__slate_chars(b"-f\0");
 // CHECK-NEXT:     let mut arguments: __SlateAlign16<[*mut i8; 4]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             program.as_mut_ptr(),
@@ -436,9 +436,9 @@ int main(void) {
 // CHECK-NEXT:         let mut [[T_2]]: GNUArguments = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut program: [i8; 6] = [112, 114, 111, 98, 101, 0];
-// CHECK-NEXT:     let mut option: [i8; 11] = [45, 45, 110, 117, 109, 98, 101, 114, 61, 53, 0];
-// CHECK-NEXT:     let mut item: [i8; 5] = [105, 116, 101, 109, 0];
+// CHECK-NEXT:     let mut program: [i8; 6] = slate_support::__slate_chars(b"probe\0");
+// CHECK-NEXT:     let mut option: [i8; 11] = slate_support::__slate_chars(b"--number=5\0");
+// CHECK-NEXT:     let mut item: [i8; 5] = slate_support::__slate_chars(b"item\0");
 // CHECK-NEXT:     let mut arguments: __SlateAlign16<[*mut i8; 4]> = __SlateAlign16(
 // CHECK-NEXT:         [
 // CHECK-NEXT:             program.as_mut_ptr(),

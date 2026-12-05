@@ -46,13 +46,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str10: [i8; 15] = [
-// CHECK-NEXT:     80, 65, 82, 80, 79, 82, 84, 95, 83, 69, 82, 73, 65, 76, 0,
-// CHECK-NEXT: ];
+// CHECK-NEXT: static mut __slate_str10: [i8; 15] = slate_support::__slate_chars(b"PARPORT_SERIAL\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str11: [i8; 16] = [
-// CHECK-NEXT:     83, 69, 82, 73, 65, 76, 95, 56, 50, 53, 48, 95, 77, 73, 68, 0,
-// CHECK-NEXT: ];
+// CHECK-NEXT: static mut __slate_str11: [i8; 16] = slate_support::__slate_chars(b"SERIAL_8250_MID\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table: core::mem::MaybeUninit<__SlateImage_table> = {
 // CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: core::mem::MaybeUninit<__SlateImage_table> = core::mem::MaybeUninit::zeroed();
@@ -87,7 +83,7 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str12: [i8; 6] = [112, 108, 97, 105, 110, 0];
+// CHECK-NEXT: static mut __slate_str12: [i8; 6] = slate_support::__slate_chars(b"plain\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut plain: core::mem::MaybeUninit<__SlateImage_plain> = {
 // CHECK-NEXT:     let mut [[T_0]]: core::mem::MaybeUninit<__SlateImage_plain> = core::mem::MaybeUninit::zeroed();
@@ -103,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str13: [i8; 6] = [119, 104, 111, 108, 101, 0];
+// CHECK-NEXT: static mut __slate_str13: [i8; 6] = slate_support::__slate_chars(b"whole\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut whole: *const [i8; 6] = core::ptr::addr_of_mut!(__slate_str13)
 // CHECK-NEXT:     as *const [i8; 6];
@@ -144,7 +140,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str14: [i8; 6] = [108, 111, 99, 97, 108, 0];
+// CHECK-NEXT: static mut __slate_str14: [i8; 6] = slate_support::__slate_chars(b"local\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(

@@ -40,17 +40,17 @@ int main(void) {
 // CHECK-NEXT: use slate_support::strstr;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut alpha: [i8; 4] = [97, 98, 99, 0];
-// CHECK-NEXT:     let mut beta: [i8; 4] = [97, 98, 100, 0];
-// CHECK-NEXT:     let mut bytes_a: [u8; 3] = [255, 1, 0];
-// CHECK-NEXT:     let mut bytes_b: [u8; 3] = [255, 2, 0];
-// CHECK-NEXT:     let mut hay: [i8; 7] = [97, 98, 97, 99, 97, 100, 0];
-// CHECK-NEXT:     let mut sub: [i8; 4] = [97, 99, 97, 0];
-// CHECK-NEXT:     let mut empty: [i8; 1] = [0];
-// CHECK-NEXT:     let mut set: [i8; 3] = [99, 120, 0];
-// CHECK-NEXT:     let mut prefix: [i8; 3] = [97, 98, 0];
-// CHECK-NEXT:     let mut reject: [i8; 3] = [99, 100, 0];
-// CHECK-NEXT:     let mut utf8: [i8; 4] = [104, -61, -87, 0];
+// CHECK-NEXT:     let mut alpha: [i8; 4] = slate_support::__slate_chars(b"abc\0");
+// CHECK-NEXT:     let mut beta: [i8; 4] = slate_support::__slate_chars(b"abd\0");
+// CHECK-NEXT:     let mut bytes_a: [u8; 3] = slate_support::__slate_chars(b"\xff\x01\0");
+// CHECK-NEXT:     let mut bytes_b: [u8; 3] = slate_support::__slate_chars(b"\xff\x02\0");
+// CHECK-NEXT:     let mut hay: [i8; 7] = slate_support::__slate_chars(b"abacad\0");
+// CHECK-NEXT:     let mut sub: [i8; 4] = slate_support::__slate_chars(b"aca\0");
+// CHECK-NEXT:     let mut empty: [i8; 1] = slate_support::__slate_chars(b"\0");
+// CHECK-NEXT:     let mut set: [i8; 3] = slate_support::__slate_chars(b"cx\0");
+// CHECK-NEXT:     let mut prefix: [i8; 3] = slate_support::__slate_chars(b"ab\0");
+// CHECK-NEXT:     let mut reject: [i8; 3] = slate_support::__slate_chars(b"cd\0");
+// CHECK-NEXT:     let mut utf8: [i8; 4] = slate_support::__slate_chars(b"h\xc3\xa9\0");
 // CHECK-NEXT:     let second_byte: i32 = 0xa9;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

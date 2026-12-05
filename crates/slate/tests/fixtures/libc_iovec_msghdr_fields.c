@@ -79,8 +79,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut first: [i8; 7] = [104, 101, 108, 108, 111, 32, 0];
-// CHECK-NEXT:     let mut second: [i8; 6] = [119, 111, 114, 108, 100, 0];
+// CHECK-NEXT:     let mut first: [i8; 7] = slate_support::__slate_chars(b"hello \0");
+// CHECK-NEXT:     let mut second: [i8; 6] = slate_support::__slate_chars(b"world\0");
 // CHECK-NEXT:     let mut out: __SlateAlign16<[slate_support::iovec; 2]> = __SlateAlign16(
 // CHECK-NEXT:         unsafe { core::mem::zeroed() },
 // CHECK-NEXT:     );

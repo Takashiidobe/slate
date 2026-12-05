@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut data: [c_char; 4] = [97, 98, 99, 0];
+// CHECK-NEXT:     let mut data: [c_char; 4] = slate_support::__slate_chars(b"abc\0");
 // CHECK-NEXT:     let mut strides: [c_long; 1] = [1];
 // CHECK-NEXT:     let plain: view = view {
 // CHECK-NEXT:         buf: data.as_mut_ptr() as *mut c_char,

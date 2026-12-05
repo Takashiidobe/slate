@@ -68,7 +68,7 @@ int main(void) {
 // CHECK-NEXT:     tag: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut text: [i8; 4] = [97, 47, 98, 0];
+// CHECK-NEXT: static mut text: [i8; 4] = slate_support::__slate_chars(b"a/b\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn find(mut s: *const i8, c: i32) -> *mut i8 {
 // CHECK-NEXT:     while (unsafe { *s }) != 0 {

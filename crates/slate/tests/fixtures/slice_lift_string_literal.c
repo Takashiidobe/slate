@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
-// CHECK-NEXT:     let mut buffer: [i8; 6] = [73, 78, 73, 84, 89, 0];
+// CHECK-NEXT:     let mut buffer: [i8; 6] = slate_support::__slate_chars(b"INITY\0");
 // CHECK-NEXT:     let mut numbers: [i32; 3] = [4, 5, 6];
 // CHECK-NEXT:     let p: *const i8 = (if argc > 100 {
 // CHECK-NEXT:         unsafe { *argv.add(0) }

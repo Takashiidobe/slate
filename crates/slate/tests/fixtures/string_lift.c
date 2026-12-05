@@ -15,8 +15,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut greeting: [i8; 4] = [104, -61, -87, 0];
-// CHECK-NEXT:     let mut mutate: [i8; 4] = [97, 98, 99, 0];
+// CHECK-NEXT:     let mut greeting: [i8; 4] = slate_support::__slate_chars(b"h\xc3\xa9\0");
+// CHECK-NEXT:     let mut mutate: [i8; 4] = slate_support::__slate_chars(b"abc\0");
 // CHECK-NEXT:     let p: *mut i8 = mutate.as_mut_ptr();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *p = b'Z' as i8;

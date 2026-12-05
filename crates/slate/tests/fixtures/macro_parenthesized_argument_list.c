@@ -77,7 +77,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut debug_layer: u32 = 0x10;
 // CHECK-EMPTY:
-// CHECK-NEXT: static module_name: [i8; 5] = [117, 110, 105, 116, 0];
+// CHECK-NEXT: static module_name: [i8; 5] = slate_support::__slate_chars(b"unit\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn debug_print(
 // CHECK-NEXT:     level: u32,

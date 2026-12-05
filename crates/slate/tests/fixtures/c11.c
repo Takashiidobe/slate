@@ -934,7 +934,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static utf8_text: [i8; 3] = [-50, -87, 0];
+// CHECK-NEXT: static utf8_text: [i8; 3] = slate_support::__slate_chars(b"\xce\xa9\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static utf16_text: [u16; 2] = [937, 0];
 // CHECK-EMPTY:

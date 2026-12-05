@@ -59,13 +59,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut abc: [i8; 4] = [97, 98, 99, 0];
-// CHECK-NEXT:     let mut abd: [i8; 4] = [97, 98, 100, 0];
-// CHECK-NEXT:     let mut text: [i8; 7] = [97, 98, 99, 100, 101, 102, 0];
-// CHECK-NEXT:     let mut span: [i8; 7] = [97, 98, 97, 99, 97, 100, 0];
-// CHECK-NEXT:     let mut accept: [i8; 3] = [97, 98, 0];
-// CHECK-NEXT:     let mut empty: [i8; 1] = [0];
-// CHECK-NEXT:     let mut reject: [i8; 3] = [99, 100, 0];
+// CHECK-NEXT:     let mut abc: [i8; 4] = slate_support::__slate_chars(b"abc\0");
+// CHECK-NEXT:     let mut abd: [i8; 4] = slate_support::__slate_chars(b"abd\0");
+// CHECK-NEXT:     let mut text: [i8; 7] = slate_support::__slate_chars(b"abcdef\0");
+// CHECK-NEXT:     let mut span: [i8; 7] = slate_support::__slate_chars(b"abacad\0");
+// CHECK-NEXT:     let mut accept: [i8; 3] = slate_support::__slate_chars(b"ab\0");
+// CHECK-NEXT:     let mut empty: [i8; 1] = slate_support::__slate_chars(b"\0");
+// CHECK-NEXT:     let mut reject: [i8; 3] = slate_support::__slate_chars(b"cd\0");
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

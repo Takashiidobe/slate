@@ -33,17 +33,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut copy: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     let mut append: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             102i8, 111i8, 111i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:             0i8, 0i8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"foo\0\0\0\0\0\0\0\0\0\0\0\0\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut trunc_copy: __SlateAlign16<[i8; 16]> = __SlateAlign16([0i8; 16]);
 // CHECK-NEXT:     let mut trunc_append: __SlateAlign16<[i8; 16]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             112i8, 114i8, 101i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:             0i8, 0i8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"pre\0\0\0\0\0\0\0\0\0\0\0\0\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     slate_support::__slate_strcpy(&mut copy.0, "abc");
 // CHECK-NEXT:     slate_support::__slate_strcat(&mut append.0, "bar");

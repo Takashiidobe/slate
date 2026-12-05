@@ -47,7 +47,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static narrow: [i8; 3] = [-61, -87, 0];
+// CHECK-NEXT: static narrow: [i8; 3] = slate_support::__slate_chars(b"\xc3\xa9\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut __slate_str6: [u16; 2] = [233, 0];
 // CHECK-EMPTY:

@@ -85,9 +85,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[linkage = "weak"]
 // CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: static banner: [i8; 14] = [
-// CHECK-NEXT:     76, 105, 110, 117, 120, 32, 118, 101, 114, 115, 105, 111, 110, 0,
-// CHECK-NEXT: ];
+// CHECK-NEXT: static banner: [i8; 14] = slate_support::__slate_chars(b"Linux version\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     unsafe {

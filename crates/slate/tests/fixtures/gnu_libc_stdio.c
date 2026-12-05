@@ -236,7 +236,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_memory_stdio() -> i32 {
-// CHECK-NEXT:     let mut source: [i8; 12] = [97, 108, 112, 104, 97, 124, 98, 101, 116, 97, 10, 0];
+// CHECK-NEXT:     let mut source: [i8; 12] = slate_support::__slate_chars(b"alpha|beta\n\0");
 // CHECK-NEXT:     let mut line: *mut i8 = core::ptr::null_mut::<i8>();
 // CHECK-NEXT:     let mut capacity: u64 = 0;
 // CHECK-NEXT:     let stream: *mut slate_support::FILE = unsafe {

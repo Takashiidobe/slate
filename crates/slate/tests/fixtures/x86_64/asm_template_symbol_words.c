@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut src: [i8; 6] = [104, 101, 108, 108, 111, 0];
+// CHECK-NEXT:     let mut src: [i8; 6] = slate_support::__slate_chars(b"hello\0");
 // CHECK-NEXT:     let mut dst: [i8; 6] = [0i8; 6];
 // CHECK-NEXT:     movsb(
 // CHECK-NEXT:         dst.as_mut_ptr() as *mut (),

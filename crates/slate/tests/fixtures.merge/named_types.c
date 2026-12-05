@@ -255,7 +255,7 @@ int main(void) {
 // CHECK-NEXT:     [[T_0]].wide = 4u64;
 // CHECK-NEXT:     [[T_0]].tag = b'x' as c_char;
 // CHECK-NEXT:     [[T_0]].name = c"shared".as_ptr();
-// CHECK-NEXT:     [[T_0]].label = [97i8, 98i8, 99i8, 0i8];
+// CHECK-NEXT:     [[T_0]].label = slate_support::__slate_chars(b"abc\0");
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:

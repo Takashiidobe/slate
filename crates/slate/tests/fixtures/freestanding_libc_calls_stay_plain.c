@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C" fn main() -> i32 {
 // CHECK-NEXT:     let mut dst: [i8; 8] = [0i8; 8];
-// CHECK-NEXT:     let mut src: [i8; 8] = [49, 50, 51, 52, 53, 54, 55, 0];
+// CHECK-NEXT:     let mut src: [i8; 8] = slate_support::__slate_chars(b"1234567\0");
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         memcpy(
 // CHECK-NEXT:             (dst.as_mut_ptr() as *mut ()) as *mut core::ffi::c_void,

@@ -32,7 +32,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static text: [i8; 3] = [-50, -87, 0];
+// CHECK-NEXT: static text: [i8; 3] = slate_support::__slate_chars(b"\xce\xa9\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(

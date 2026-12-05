@@ -47,8 +47,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut x: [i8; 4] = [97, 98, 99, 0];
-// CHECK-NEXT:     let mut y: [i8; 4] = [97, 98, 100, 0];
+// CHECK-NEXT:     let mut x: [i8; 4] = slate_support::__slate_chars(b"abc\0");
+// CHECK-NEXT:     let mut y: [i8; 4] = slate_support::__slate_chars(b"abd\0");
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         cmp_texts(x.as_ptr(), 3i32, y.as_ptr(), 3i32),

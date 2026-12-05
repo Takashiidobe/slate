@@ -23,7 +23,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut text: [i8; 6] = [104, 101, 108, 108, 111, 0];
+// CHECK-NEXT:     let mut text: [i8; 6] = slate_support::__slate_chars(b"hello\0");
 // CHECK-NEXT:     set_data(core::ptr::addr_of_mut!(text) as *mut ());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

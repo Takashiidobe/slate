@@ -26,20 +26,16 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut whole: [i8; 3] = [52, 50, 0];
-// CHECK-NEXT:     let mut whole_long: [i8; 7] = [45, 49, 50, 51, 52, 53, 0];
-// CHECK-NEXT:     let mut whole_unsigned: [i8; 3] = [55, 55, 0];
-// CHECK-NEXT:     let mut leading: [i8; 10] = [32, 32, 45, 49, 55, 116, 97, 105, 108, 0];
-// CHECK-NEXT:     let mut empty: [i8; 1] = [0];
+// CHECK-NEXT:     let mut whole: [i8; 3] = slate_support::__slate_chars(b"42\0");
+// CHECK-NEXT:     let mut whole_long: [i8; 7] = slate_support::__slate_chars(b"-12345\0");
+// CHECK-NEXT:     let mut whole_unsigned: [i8; 3] = slate_support::__slate_chars(b"77\0");
+// CHECK-NEXT:     let mut leading: [i8; 10] = slate_support::__slate_chars(b"  -17tail\0");
+// CHECK-NEXT:     let mut empty: [i8; 1] = slate_support::__slate_chars(b"\0");
 // CHECK-NEXT:     let mut large: __SlateAlign16<[i8; 31]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8,
-// CHECK-NEXT:             57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8, 57i8,
-// CHECK-NEXT:             57i8, 57i8, 57i8, 57i8, 0i8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"999999999999999999999999999999\0"),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut flt: [i8; 13] = [32, 32, 45, 51, 46, 53, 101, 50, 114, 101, 115, 116, 0];
-// CHECK-NEXT:     let mut end_source: [i8; 7] = [49, 50, 116, 97, 105, 108, 0];
+// CHECK-NEXT:     let mut flt: [i8; 13] = slate_support::__slate_chars(b"  -3.5e2rest\0");
+// CHECK-NEXT:     let mut end_source: [i8; 7] = slate_support::__slate_chars(b"12tail\0");
 // CHECK-NEXT:     let mut end: *mut i8 = core::ptr::null_mut::<i8>();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

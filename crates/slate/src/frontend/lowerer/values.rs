@@ -941,6 +941,19 @@ impl FunctionLowerer<'_, '_> {
                 let ir::Type::Array { element, .. } = &value.ty else {
                     return Err(unsupported_value(value));
                 };
+                if let ir::Type::Numeric(ir::NumericType::Integer {
+                    width: 8,
+                    bit_precise: false,
+                    ..
+                }) = **element
+                    && let Ok(bytes) = units.iter().map(|unit| u8::try_from(*unit)).collect()
+                {
+                    return Ok(libc_calls::support_call(
+                        "__slate_chars",
+                        vec![Expr::ByteStr(bytes)],
+                        false,
+                    ));
+                }
                 let signed_width = match **element {
                     ir::Type::Numeric(ir::NumericType::Integer {
                         width,

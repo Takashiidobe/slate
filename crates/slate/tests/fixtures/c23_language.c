@@ -404,7 +404,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static utf8_text: [u8; 3] = [206, 169, 0];
+// CHECK-NEXT: static utf8_text: [u8; 3] = slate_support::__slate_chars(b"\xce\xa9\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(

@@ -134,9 +134,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static message: [u8; 16] = [
-// CHECK-NEXT:     104, 101, 108, 108, 111, 32, 102, 114, 111, 109, 32, 115, 118, 99, 10, 0,
-// CHECK-NEXT: ];
+// CHECK-NEXT: static message: [u8; 16] = slate_support::__slate_chars(b"hello from svc\n\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(

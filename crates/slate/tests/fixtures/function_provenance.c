@@ -556,8 +556,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut a: [i8; 8] = [97, 0, 0, 0, 0, 0, 0, 0];
-// CHECK-NEXT:     let mut b: [i8; 8] = [98, 0, 0, 0, 0, 0, 0, 0];
+// CHECK-NEXT:     let mut a: [i8; 8] = slate_support::__slate_chars(b"a\0\0\0\0\0\0\0");
+// CHECK-NEXT:     let mut b: [i8; 8] = slate_support::__slate_chars(b"b\0\0\0\0\0\0\0");
 // CHECK-NEXT:     let end: *mut i8 = a.as_mut_ptr();
 // CHECK-NEXT:     let count: u64 = 1;
 // CHECK-NEXT:     let number: i32 = 1;

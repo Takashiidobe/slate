@@ -94,7 +94,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut pair: Pair = Pair { left: 8i32, right: 9i32 };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut name: [i8; 6] = [115, 108, 97, 116, 101, 0];
+// CHECK-NEXT: static mut name: [i8; 6] = slate_support::__slate_chars(b"slate\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut counter_ptr: *mut i32 = core::ptr::addr_of_mut!(counter);
 // CHECK-EMPTY:

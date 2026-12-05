@@ -58,7 +58,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   large_arrays.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 4 targets
-// CHECK-NEXT: unit large_arrays: 35 items, 17 gated, 1 duplicated functions
+// CHECK-NEXT: unit large_arrays: 32 items, 13 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:read_crossing: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 3 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
@@ -88,15 +88,6 @@ int main(void) {
 // CHECK-NEXT: #[cfg(any(target_arch = "x86", windows))]
 // CHECK-NEXT: static crossing: [c_long; 3] = [1, 2, 3];
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(not(target_arch = "aarch64"))]
-// CHECK-NEXT: static larger: __SlateAlign32<[c_char; 32]> = __SlateAlign32(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         108i8, 97i8, 114i8, 103i8, 101i8, 114i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8,
-// CHECK-NEXT:     ],
-// CHECK-NEXT: );
-// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(target_arch = "x86_64"))]
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: struct __SlateAlignLargeArray<T>(T);
@@ -106,52 +97,21 @@ int main(void) {
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(target_arch = "x86_64"))]
+// CHECK-NEXT: static explicit_large: __SlateAlign16<[c_char; 32]> = __SlateAlign16(
+// CHECK-NEXT:     slate_support::__slate_chars(
+// CHECK-NEXT:         b"explicit\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+// CHECK-NEXT:     ),
+// CHECK-NEXT: );
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(target_arch = "x86_64"))]
+// CHECK-NEXT: static opted_out: __SlateAlignLargeArray<[c_char; 32]> = __SlateAlignLargeArray(
+// CHECK-NEXT:     slate_support::__slate_chars(
+// CHECK-NEXT:         b"opted out\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+// CHECK-NEXT:     ),
+// CHECK-NEXT: );
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(target_arch = "x86_64"))]
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_arch = "aarch64")]
-// CHECK-NEXT: static explicit_large: __SlateAlign16<[c_char; 32]> = __SlateAlign16(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         101u8, 120u8, 112u8, 108u8, 105u8, 99u8, 105u8, 116u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-// CHECK-NEXT:         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-// CHECK-NEXT:         0u8, 0u8, 0u8,
-// CHECK-NEXT:     ],
-// CHECK-NEXT: );
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_arch = "aarch64")]
-// CHECK-NEXT: static larger: __SlateAlign32<[c_char; 32]> = __SlateAlign32(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         108u8, 97u8, 114u8, 103u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-// CHECK-NEXT:         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-// CHECK-NEXT:         0u8, 0u8,
-// CHECK-NEXT:     ],
-// CHECK-NEXT: );
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_arch = "aarch64")]
-// CHECK-NEXT: static opted_out: __SlateAlignLargeArray<[c_char; 32]> = __SlateAlignLargeArray(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         111u8, 112u8, 116u8, 101u8, 100u8, 32u8, 111u8, 117u8, 116u8, 0u8, 0u8, 0u8, 0u8,
-// CHECK-NEXT:         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-// CHECK-NEXT:         0u8, 0u8, 0u8,
-// CHECK-NEXT:     ],
-// CHECK-NEXT: );
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_arch = "x86")]
-// CHECK-NEXT: static explicit_large: __SlateAlign16<[c_char; 32]> = __SlateAlign16(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         101i8, 120i8, 112i8, 108i8, 105i8, 99i8, 105i8, 116i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8,
-// CHECK-NEXT:     ],
-// CHECK-NEXT: );
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_arch = "x86")]
-// CHECK-NEXT: static opted_out: __SlateAlignLargeArray<[c_char; 32]> = __SlateAlignLargeArray(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         111i8, 112i8, 116i8, 101i8, 100i8, 32i8, 111i8, 117i8, 116i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8,
-// CHECK-NEXT:     ],
-// CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_arch = "x86_64")]
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -159,19 +119,15 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_arch = "x86_64")]
 // CHECK-NEXT: static explicit_large: __SlateAlignLargeArray<[c_char; 32]> = __SlateAlignLargeArray(
-// CHECK-NEXT:     [
-// CHECK-NEXT:         101i8, 120i8, 112i8, 108i8, 105i8, 99i8, 105i8, 116i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:         0i8, 0i8, 0i8,
-// CHECK-NEXT:     ],
+// CHECK-NEXT:     slate_support::__slate_chars(
+// CHECK-NEXT:         b"explicit\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+// CHECK-NEXT:     ),
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_arch = "x86_64")]
-// CHECK-NEXT: static opted_out: [c_char; 32] = [
-// CHECK-NEXT:     111i8, 112i8, 116i8, 101i8, 100i8, 32i8, 111i8, 117i8, 116i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:     0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8,
-// CHECK-NEXT:     0i8, 0i8,
-// CHECK-NEXT: ];
+// CHECK-NEXT: static opted_out: [c_char; 32] = slate_support::__slate_chars(
+// CHECK-NEXT:     b"opted out\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+// CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -303,6 +259,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static descriptor: __SlateConst<*const code> = __SlateConst(
 // CHECK-NEXT:     core::ptr::addr_of!(table.0) as *const code,
+// CHECK-NEXT: );
+// CHECK-EMPTY:
+// CHECK-NEXT: static larger: __SlateAlign32<[c_char; 32]> = __SlateAlign32(
+// CHECK-NEXT:     slate_support::__slate_chars(
+// CHECK-NEXT:         b"larger\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+// CHECK-NEXT:     ),
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static small: [u8; 15] = [1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];

@@ -38,19 +38,22 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut greeting: [i8; 6] = [104, 101, 108, 108, 111, 0];
+// CHECK-NEXT: static mut greeting: [i8; 6] = slate_support::__slate_chars(b"hello\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut padded: [i8; 8] = [97, 98, 0, 0, 0, 0, 0, 0];
+// CHECK-NEXT: static mut padded: [i8; 8] = slate_support::__slate_chars(b"ab\0\0\0\0\0\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static label: [i8; 6] = [108, 97, 98, 101, 108, 0];
+// CHECK-NEXT: static label: [i8; 6] = slate_support::__slate_chars(b"label\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut grid: {{\[\[}}i8; 4]; 2] = {{\[\[}}97, 98, 99, 0], [120, 121, 122, 0]];
+// CHECK-NEXT: static mut grid: {{\[\[}}i8; 4]; 2] = [
+// CHECK-NEXT:     slate_support::__slate_chars(b"abc\0"),
+// CHECK-NEXT:     slate_support::__slate_chars(b"xyz\0"),
+// CHECK-NEXT: ];
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut words: __SlateAlign16<[*const i8; 3]> = __SlateAlign16(
 // CHECK-NEXT:     [c"zero".as_ptr(), c"one".as_ptr(), c"two".as_ptr()],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut high: [i8; 4] = [-128, -1, 127, 0];
+// CHECK-NEXT: static mut high: [i8; 4] = slate_support::__slate_chars(b"\x80\xff\x7f\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn total(mut s: *const i8) -> i32 {
 // CHECK-NEXT:     let mut sum: i32 = 0;
@@ -62,7 +65,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut local: [i8; 6] = [108, 111, 99, 97, 108, 0];
+// CHECK-NEXT:     let mut local: [i8; 6] = slate_support::__slate_chars(b"local\0");
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         greeting[0] = b'j' as i8;
 // CHECK-NEXT:         padded[2] = b'c' as i8;

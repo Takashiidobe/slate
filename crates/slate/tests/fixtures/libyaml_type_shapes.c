@@ -67,12 +67,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut input: [u8; 4] = [97, 98, 99, 0];
+// CHECK-NEXT:     let mut input: [u8; 4] = slate_support::__slate_chars(b"abc\0");
 // CHECK-NEXT:     let tag: __SlateAlign16<[u8; 22]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             116u8, 97u8, 103u8, 58u8, 121u8, 97u8, 109u8, 108u8, 46u8, 111u8, 114u8,
-// CHECK-NEXT:             103u8, 44u8, 50u8, 48u8, 48u8, 50u8, 58u8, 115u8, 116u8, 114u8, 0u8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"tag:yaml.org,2002:str\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut buffer: [u8; 4] = [0u8; 4];
 // CHECK-NEXT:     let mut size_read: u64 = 0;

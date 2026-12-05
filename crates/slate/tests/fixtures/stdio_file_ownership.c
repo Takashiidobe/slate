@@ -41,11 +41,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut name: __SlateAlign16<[i8; 31]> = __SlateAlign16(
-// CHECK-NEXT:         [
-// CHECK-NEXT:             115i8, 108i8, 97i8, 116i8, 101i8, 95i8, 115i8, 116i8, 100i8, 105i8, 111i8,
-// CHECK-NEXT:             95i8, 102i8, 105i8, 108i8, 101i8, 95i8, 111i8, 119i8, 110i8, 101i8, 114i8,
-// CHECK-NEXT:             115i8, 104i8, 105i8, 112i8, 46i8, 116i8, 109i8, 112i8, 0i8,
-// CHECK-NEXT:         ],
+// CHECK-NEXT:         slate_support::__slate_chars(b"slate_stdio_file_ownership.tmp\0"),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         remove((name.0.as_mut_ptr() as *const i8) as *const core::ffi::c_char) as i32

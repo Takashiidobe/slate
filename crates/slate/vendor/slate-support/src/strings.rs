@@ -59,6 +59,16 @@ pub fn __slate_c_str(bytes: &[c_char]) -> &CStr {
     }
 }
 
+mod sealed {
+    pub trait Byte: Copy {}
+    impl Byte for i8 {}
+    impl Byte for u8 {}
+}
+
+pub const fn __slate_chars<T: sealed::Byte, const N: usize>(bytes: &[u8; N]) -> [T; N] {
+    unsafe { core::mem::transmute_copy(bytes) }
+}
+
 pub fn __slate_strcpy(dst: &mut [c_char], src: impl AsRef<[u8]>) {
     let src = src.as_ref();
     for (to, from) in dst[..src.len()].iter_mut().zip(src) {

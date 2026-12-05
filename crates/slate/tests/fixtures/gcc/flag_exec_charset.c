@@ -52,7 +52,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let text: [i8; 7] = [-63, -87, -16, -7, 64, 90, 0];
+// CHECK-NEXT:     let text: [i8; 7] = slate_support::__slate_chars(b"\xc1\xa9\xf0\xf9@Z\0");
 // CHECK-NEXT:     let mut i: u32 = 0;
 // CHECK-NEXT:     while (i as u64) < (core::mem::size_of::<[i8; 7]>() as u64) {
 // CHECK-NEXT:         put_hex((text[i as usize] as u8) as u32);

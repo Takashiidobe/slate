@@ -381,7 +381,7 @@ int main(void) {
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static array: array_member = array_member {
-// CHECK-NEXT:     text: [97i8, 98i8, 99i8, 0i8],
+// CHECK-NEXT:     text: slate_support::__slate_chars(b"abc\0"),
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static partial_static: partial = {

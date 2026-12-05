@@ -141,8 +141,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut a: [i8; 6] = [115, 108, 97, 116, 101, 0];
-// CHECK-NEXT:     let mut b: [i8; 6] = [115, 108, 97, 116, 102, 0];
+// CHECK-NEXT:     let mut a: [i8; 6] = slate_support::__slate_chars(b"slate\0");
+// CHECK-NEXT:     let mut b: [i8; 6] = slate_support::__slate_chars(b"slatf\0");
 // CHECK-NEXT:     let mut word: u32 = 0;
 // CHECK-NEXT:     set_bit(5i32, core::ptr::addr_of_mut!(word) as *mut ());
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

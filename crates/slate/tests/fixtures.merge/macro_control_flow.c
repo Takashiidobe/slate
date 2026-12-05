@@ -171,7 +171,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut text: [c_char; 4] = [97, 98, 99, 0];
+// CHECK-NEXT:     let mut text: [c_char; 4] = slate_support::__slate_chars(b"abc\0");
 // CHECK-NEXT:     let buffer: *mut i32 = guarded_buffer(5i32);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

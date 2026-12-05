@@ -58,8 +58,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut e: event = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     e.r#type = 1;
-// CHECK-NEXT:     let mut h: [i8; 2] = [72, 0];
-// CHECK-NEXT:     let mut s: [i8; 2] = [83, 0];
+// CHECK-NEXT:     let mut h: [i8; 2] = slate_support::__slate_chars(b"H\0");
+// CHECK-NEXT:     let mut s: [i8; 2] = slate_support::__slate_chars(b"S\0");
 // CHECK-NEXT:     e.data.tag.handle = h.as_mut_ptr();
 // CHECK-NEXT:     e.data.tag.suffix = s.as_mut_ptr();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -347,9 +347,9 @@ int main(void) {
 // CHECK-NEXT:     },
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut buffer_a: [i8; 8] = [102, 105, 114, 115, 116, 0, 0, 0];
+// CHECK-NEXT: static mut buffer_a: [i8; 8] = slate_support::__slate_chars(b"first\0\0\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut buffer_b: [i8; 8] = [115, 101, 99, 111, 110, 100, 0, 0];
+// CHECK-NEXT: static mut buffer_b: [i8; 8] = slate_support::__slate_chars(b"second\0\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static pick: __SlateConst<*mut i8> = __SlateConst(
 // X86_64-PC-WINDOWS-MSVC-NEXT:     core::ptr::addr_of_mut!(buffer_a) as *mut i8,
