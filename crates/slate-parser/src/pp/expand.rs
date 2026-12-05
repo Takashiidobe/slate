@@ -1190,7 +1190,11 @@ impl Preprocessor<'_> {
         .with_macro_nesting(stamp.nesting.clone());
         joined.digraph = pasted.digraph;
         let trace = self.trace_merged([&left, right]);
-        Ok(std::iter::once(PPToken::from(joined).with_trace(trace))
+        let pasted = PPToken {
+            end: stamp.end,
+            ..PPToken::from(joined)
+        };
+        Ok(std::iter::once(pasted.with_trace(trace))
             .chain(right_tokens.into_iter().skip(1))
             .collect())
     }
