@@ -1115,11 +1115,11 @@ impl TypeResolver {
         self.constant_zero(value, c, anchor)
     }
 
-    pub(super) fn constant_zero(
+    pub(super) fn constant_zero<T: Clone>(
         &mut self,
         value: Value,
         c: QualType,
-        anchor: &Expr,
+        anchor: &Span<T>,
     ) -> Result<Value, ResolveError> {
         if matches!(&value.node.value, ValueKind::Aggregate { members, zero_fill: true } if members.is_empty())
             && matches!(self.shape(&value.ty)?, Shape::Scalar)
@@ -1131,11 +1131,13 @@ impl TypeResolver {
                 });
             }
             let integer = self.ctypes.int();
-            let operand = self.operand(
-                anchor,
-                integer,
-                ValueKind::Constant(Number::Integer(0u8.into())),
-            );
+            let operand = super::operand::Operand {
+                value: Value {
+                    ty: self.ir_type(integer),
+                    node: anchor.derive(ValueKind::Constant(Number::Integer(0u8.into()))),
+                },
+                c: integer,
+            };
             let context = super::numeric::Context::for_dialect(self.dialect());
             return self
                 .arithmetic_conversion(&context, operand, c, ConversionReason::Assign)

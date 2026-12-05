@@ -664,6 +664,29 @@ impl Checker<'_> {
                 {
                     self.types.declare_constant(declarator.id, value);
                 }
+                if declaration.specifiers.is_constexpr
+                    && let Some(Initializer::List(items)) = &declarator.initializer
+                    && items.is_empty()
+                {
+                    let empty = Value {
+                        ty: self.types.ir_type(completed),
+                        node: declarator.derive(ValueKind::Aggregate {
+                            members: Vec::new(),
+                            zero_fill: true,
+                        }),
+                    };
+                    if let Ok(value) = self.types.constant_zero(empty, completed, declarator)
+                        && super::types::is_folded(&value)
+                    {
+                        self.types.declare_constant(
+                            declarator.id,
+                            super::operand::Operand {
+                                value,
+                                c: completed,
+                            },
+                        );
+                    }
+                }
                 if self.types.flavor().is_clang()
                     && let Some(Initializer::Expr(expr)) = &declarator.initializer
                     && ice_shape(self.types, expr).is_constant()
