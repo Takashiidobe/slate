@@ -51,6 +51,21 @@ Run the profile for each crate you changed, and `merge` when you touched
 change, because `slate` only covers x86_64. The crate instructions describe
 single-fixture runs.
 
+Run only what the change can reach, and never rerun to "be sure":
+
+- Run the profile the user names, otherwise the changed crate's. Say in the
+  hand-off which profiles did not run.
+- A one-fixture fix gets a `SLATE_DIFF_FIXTURE=<name>` run, not the profile. A
+  `--merge`-only change runs `--test project_merge`. Never overlap long jobs.
+- No rerun after fmt, clippy, renames, FileCheck regens, ratchet `git mv`
+  promotions (move any `#include`/`#embed` sidecars with the `.c`), or a fix
+  the previous run already proved. Type-only refactors need `cargo check`.
+- Skip fmt and clippy when no `.rs` file changed.
+- Redirect long runs to a scratch file once and grep it; don't rerun to reshape
+  output.
+- "Close it, it's done": confirm by reading code, no test run.
+- A corpus-found gap is verified by its fixture; don't rerun the corpus project.
+
 While working on one flavor's behavior (compiler options, for example the cl.exe
 options in the `slate-3amj.5` epic), iterate with that flavor's profile. Each
 runs both crates' fixtures for one flavor: slate-parser's `<flavor>/`,
@@ -111,21 +126,15 @@ Search in this order before reading or re-deriving anything:
 
 Then pick the tool by what you are searching:
 
-- Any Rust code: always the LSP (rust-analyzer), never grep, sed, rg, or
-  `cat` on `.rs` files. Load it with `ToolSearch("select:LSP")` once per
-  session. `workspaceSymbol` finds a function by name, `goToDefinition` and
-  `findReferences` follow it, `incomingCalls`/`outgoingCalls` trace callers,
-  `hover` gives types, and `documentSymbol` gives an enum's variants or a
-  file's outline. Put the cursor on the identifier itself (for example the
-  variant name line, not its `#[error]` attribute). Read only the lines the LSP
-  points at. The SCIP index (`tools/scip/scip.py`) is stale for any file you
-  edited this session or `status` lists as changed.
+- Any Rust code: the SCIP index first, always:
+  `python3 tools/scip/scip.py def|hover|refs|callers|outline|search <name>`.
+  Never grep, sed, rg, or `cat` `.rs` files. Read only the lines it points at.
+  If `status` shows the index is far behind HEAD, run `scip.py build-background`.
+- The LSP (rust-analyzer, `ToolSearch("select:LSP")`) only for files you edited
+  this session or that `scip.py status` lists as changed. It returns nothing
+  while indexing: wait about 5 seconds and retry, never fall back to grep.
 - Everything else (wiki, fixtures, C sources, `.beads`): grep. Quote globs; the
   shell is fish and an unquoted `--include=*.rs` errors.
-
-rust-analyzer returns nothing or "no references" while it is still indexing, and
-the first call after startup often fails. Wait about 5 seconds and retry before
-you fall back to grep.
 
 ## Shell
 
