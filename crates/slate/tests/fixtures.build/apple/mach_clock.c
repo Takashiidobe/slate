@@ -8,7 +8,7 @@ int clock_scale(mach_timebase_info_t info) { return mach_timebase_info(info); }
 unsigned int clock_numerator(mach_timebase_info_data_t *info) { return info->numer; }
 unsigned int clock_denominator(struct mach_timebase_info *info) { return info->denom; }
 
-// SLATE-FILECHECK-BEGIN x86_64-apple-darwin
+// SLATE-FILECHECK-BEGIN x86_64-apple-darwin aarch64-apple-darwin
 // CHECK: {{^}}
 // CHECK-NEXT: use slate_support::mach::mach_time::mach_timebase_info;
 // CHECK-NEXT: use slate_support::mach::mach_time::mach_wait_until;

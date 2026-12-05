@@ -46,7 +46,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let add_i: i32 = (2147483647i32 - 5i32).saturating_add(10i32);
+// CHECK-NEXT:     let add_i: i32 = ((slate_support::INT_MAX as i32) - 5).saturating_add(10i32);
 // CHECK-NEXT:     println!("{}", add_i);
 // CHECK-NEXT:     let add_i_no_sat: i32 = 2i32.saturating_add(3i32);
 // CHECK-NEXT:     println!("{}", add_i_no_sat);
@@ -84,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:             ) == 0) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let va: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [2147483647i32, 1i32, -2147483647i32 - 1i32, 0i32],
+// CHECK-NEXT:         [slate_support::INT_MAX as i32, 1i32, slate_support::INT_MIN as i32, 0i32],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let vb: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [10i32, 1i32, -10i32, 0i32],

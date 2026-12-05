@@ -110,7 +110,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.1f %.1f\n".as_ptr(),
-// CHECK-NEXT:             (2147483647i32 as f32) as f64,
+// CHECK-NEXT:             ((slate_support::INT_MAX as i32) as f32) as f64,
 // CHECK-NEXT:             (16777217i32 as f32) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -120,7 +120,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%.1f %.1f\n".as_ptr(),
 // CHECK-NEXT:             4294967295u32 as f64,
-// CHECK-NEXT:             (-2147483647i32 - 1i32) as f64,
+// CHECK-NEXT:             (slate_support::INT_MIN as i32) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

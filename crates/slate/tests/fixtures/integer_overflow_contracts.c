@@ -96,14 +96,14 @@ int main(void) {
 // CHECK-NEXT:     let mut unsigned_out: u32 = 0;
 // CHECK-NEXT:     let mut ll_out: i64 = 0;
 // CHECK-NEXT:     let a: i32 = ({
-// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i128 = (2147483647 as i128) + (1 as i128);
+// CHECK-NEXT:         let [[T_0:__t[0-9]+]]: i128 = ((slate_support::INT_MAX as i32) as i128) + 1;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(wide) = [[T_0]] as i64;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         (([[T_0]] as i64) as i128) != [[T_0]]
 // CHECK-NEXT:     }) as i32;
 // CHECK-NEXT:     let b: i32 = ({
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = (2147483647 as i128) + (1 as i128);
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i128 = ((slate_support::INT_MAX as i32) as i128) + 1;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(narrow) = [[T_1]] as i32;
 // CHECK-NEXT:         }

@@ -105,8 +105,12 @@ int main(void) {
 // CHECK-NEXT:     r#in.0[1].iov_base = (b.as_mut_ptr() as *mut ()) as _;
 // CHECK-NEXT:     r#in.0[1].iov_len = 5u64 as _;
 // CHECK-NEXT:     if (unsafe {
-// CHECK-NEXT:         socketpair(1i32, slate_support::SOCK_STREAM as i32, 0i32, pair.as_mut_ptr())
-// CHECK-NEXT:             as i32
+// CHECK-NEXT:         socketpair(
+// CHECK-NEXT:             slate_support::AF_UNIX as i32,
+// CHECK-NEXT:             slate_support::SOCK_STREAM as i32,
+// CHECK-NEXT:             0i32,
+// CHECK-NEXT:             pair.as_mut_ptr(),
+// CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }

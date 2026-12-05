@@ -520,7 +520,7 @@ int main(void) {
 // CHECK-NEXT:         (([[T_2]] as i32) as i128) != [[T_2]]
 // CHECK-NEXT:     } && result == 42) as i32;
 // CHECK-NEXT:     total += ({
-// CHECK-NEXT:         let [[T_3]]: i128 = (2147483647 as i128) + (1 as i128);
+// CHECK-NEXT:         let [[T_3]]: i128 = ((slate_support::INT_MAX as i32) as i128) + 1;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *core::ptr::addr_of_mut!(result) = [[T_3]] as i32;
 // CHECK-NEXT:         }

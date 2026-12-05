@@ -107,10 +107,10 @@ int main(void) {
 // CHECK-NEXT:                 (core::mem::size_of::<sockaddr_in6>() as u64) as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         address.sin6_family = 10;
+// CHECK-NEXT:         address.sin6_family = (slate_support::AF_INET6 as i32) as u16;
 // CHECK-NEXT:         if (unsafe {
 // CHECK-NEXT:             inet_pton(
-// CHECK-NEXT:                 10i32,
+// CHECK-NEXT:                 slate_support::AF_INET6 as i32,
 // CHECK-NEXT:                 inputs.0[i as usize],
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(address.sin6_addr) as *mut (),
 // CHECK-NEXT:             )

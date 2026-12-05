@@ -25,7 +25,10 @@ int main(void) {
 // CHECK-NEXT: use slate_support::setlocale;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     unsafe { setlocale(6i32, c"".as_ptr() as *const core::ffi::c_char) as *mut i8 };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         setlocale(slate_support::LC_ALL as i32, c"".as_ptr() as *const core::ffi::c_char)
+// CHECK-NEXT:             as *mut i8
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let c: i8 = b'A' as i8;
 // CHECK-NEXT:     if (unsafe { slate_support::isalpha(c as i32) }) != 0 {
 // CHECK-NEXT:         println!("yes");

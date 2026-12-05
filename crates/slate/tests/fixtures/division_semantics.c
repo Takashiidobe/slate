@@ -69,8 +69,8 @@ int main(void) {
 // CHECK-NEXT:             [7i32, -2i32],
 // CHECK-NEXT:             [-7i32, -2i32],
 // CHECK-NEXT:             [0i32, 5i32],
-// CHECK-NEXT:             [-2147483647i32 - 1i32, 2i32],
-// CHECK-NEXT:             [2147483647i32, -1i32],
+// CHECK-NEXT:             [slate_support::INT_MIN as i32, 2i32],
+// CHECK-NEXT:             [slate_support::INT_MAX as i32, -1i32],
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut i: u32 = 0;

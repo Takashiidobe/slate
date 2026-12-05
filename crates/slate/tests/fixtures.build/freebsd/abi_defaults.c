@@ -109,7 +109,7 @@ unsigned int cpu_capacity(void) { return CPU_SETSIZE; }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn cpu_capacity() -> u32 {
-// CHECK-NEXT:     1024
+// CHECK-NEXT:     (slate_support::CPU_SETSIZE as i32) as u32
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

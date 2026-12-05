@@ -8,6 +8,8 @@ use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
 use slate::libc_catalog::{self, Kind};
 use slate_parser::ir::{self, TypeDefinitionKind};
+use slate_parser::lexer::Token;
+use slate_parser::pp::PPNodeKind;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fmt::Write,
@@ -28,6 +30,89 @@ pub struct TargetSymbols {
     pub rejected: Vec<String>,
 }
 
+fn macro_name(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('_')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+}
+
+const PROBE_MARKER: &str = "__slate_probe_";
+
+fn integer_macros(probe: &Path, args: &[String], names: BTreeSet<String>) -> Result<Vec<String>> {
+    let names: Vec<String> = names.into_iter().collect();
+    let text: String = names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| format!("{PROBE_MARKER}{index} {name};\n"))
+        .collect();
+    std::fs::write(probe, text)?;
+    let Ok((unit, _)) = slate::frontend::preprocess_traced(probe, slate::target::parse_args(args)?)
+    else {
+        return Ok(Vec::new());
+    };
+    let mut expansions: Vec<(usize, Vec<&Token>)> = Vec::new();
+    for node in unit.nodes() {
+        let PPNodeKind::Code { tokens, .. } = &node.value else {
+            continue;
+        };
+        for token in tokens {
+            if let Token::Ident(name) = &token.value
+                && let Some(index) = name
+                    .strip_prefix(PROBE_MARKER)
+                    .and_then(|index| index.parse::<usize>().ok())
+            {
+                expansions.push((index, Vec::new()));
+            } else if let Some((_, expansion)) = expansions.last_mut() {
+                expansion.push(&token.value);
+            }
+        }
+    }
+    Ok(expansions
+        .into_iter()
+        .filter_map(|(index, expansion)| {
+            let [body @ .., Token::Semi] = expansion.as_slice() else {
+                return None;
+            };
+            (body.iter().any(|token| matches!(token, Token::IntLit(_)))
+                && body.iter().all(|token| integer_token(token)))
+            .then(|| names[index].clone())
+        })
+        .collect())
+}
+
+fn integer_token(token: &Token) -> bool {
+    matches!(
+        token,
+        Token::IntLit(_)
+            | Token::LParen
+            | Token::RParen
+            | Token::Plus
+            | Token::Minus
+            | Token::Star
+            | Token::Slash
+            | Token::Percent
+            | Token::Bang
+            | Token::Tilde
+            | Token::Less
+            | Token::Greater
+            | Token::LessEqual
+            | Token::GreaterEqual
+            | Token::EqualEqual
+            | Token::NotEqual
+            | Token::Amp
+            | Token::Caret
+            | Token::Pipe
+            | Token::AndAnd
+            | Token::OrOr
+            | Token::ShiftLeft
+            | Token::ShiftRight
+            | Token::Question
+            | Token::Colon
+    )
+}
+
 pub fn collect(
     target: &str,
     work: &Path,
@@ -37,6 +122,7 @@ pub fn collect(
 ) -> Result<TargetSymbols> {
     let source = work.join(format!("symbols-{target}.c"));
     std::fs::write(&source, "")?;
+    let probe = work.join(format!("macros-{target}.c"));
     let mut candidates = BTreeMap::new();
     let mut rejected = BTreeSet::new();
     for header in crate::c_side::HEADERS
@@ -51,58 +137,22 @@ pub fn collect(
                 Ok(result) => result,
                 Err(_) => continue,
             };
-        let mut definitions = BTreeMap::new();
+        let mut defined = BTreeSet::new();
         for event in &trace.events {
             if event.skipped || event.command_line {
                 continue;
             }
-            if event.kind == slate_parser::pp::MacroEventKind::Undef {
-                definitions.remove(&event.name);
-                continue;
-            }
-            if event.name.starts_with('_')
-                || !event
-                    .name
-                    .chars()
-                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
-            {
-                continue;
-            }
-            let Some(path) = unit.files().get_path(event.loc.file) else {
-                continue;
-            };
-            let Ok(text) = std::fs::read_to_string(path) else {
-                continue;
-            };
-            let offset = event.loc.offset.min(text.len());
-            let start = text[..offset].rfind('\n').map_or(0, |n| n + 1);
-            let line = text[start..].lines().next().unwrap_or("");
-            let Some(at) = line.find(&event.name) else {
-                continue;
-            };
-            let replacement = &line[at + event.name.len()..];
-            if replacement.starts_with('(') {
-                continue;
-            }
-            let replacement = replacement
-                .split("/*")
-                .next()
-                .unwrap_or("")
-                .split("//")
-                .next()
-                .unwrap_or("")
-                .trim();
-            if replacement.chars().any(|c| c.is_ascii_digit())
-                && replacement.chars().all(|c| {
-                    c.is_ascii_digit()
-                        || c.is_ascii_whitespace()
-                        || "abcdefABCDEFxXuUlL()+-*/%~!<>&|^".contains(c)
-                })
-            {
-                definitions.insert(event.name.clone(), replacement.to_string());
+            match event.kind {
+                slate_parser::pp::MacroEventKind::Undef => {
+                    defined.remove(&event.name);
+                }
+                slate_parser::pp::MacroEventKind::Define if macro_name(&event.name) => {
+                    defined.insert(event.name.clone());
+                }
+                slate_parser::pp::MacroEventKind::Define => {}
             }
         }
-        let macros: Vec<String> = definitions.into_keys().collect();
+        let macros = integer_macros(&probe, &args, defined)?;
         let module = unit.parse_module_all_declarations().ok().or_else(|| {
             let (unit, _) =
                 slate::frontend::preprocess_traced(&source, slate::target::parse_args(&args).ok()?)

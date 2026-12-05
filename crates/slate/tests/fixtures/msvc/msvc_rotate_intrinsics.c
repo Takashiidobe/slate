@@ -140,8 +140,8 @@ int main(void) {
 // CHECK-NEXT:         || check32(v32, 31i32, 0xc0000001u32, 7u32) != 0
 // CHECK-NEXT:         || check32(v32, 33i32, 7u32, 0xc0000001u32) != 0
 // CHECK-NEXT:         || check32(v32, -1i32, 0xc0000001u32, 7u32) != 0
-// CHECK-NEXT:         || check32(v32, -2147483647i32 - 1i32, v32, v32) != 0;
-// CHECK-NEXT:     if [[V_0]] || check32(v32, 2147483647i32, 0xc0000001u32, 7u32) != 0 {
+// CHECK-NEXT:         || check32(v32, slate_support::INT_MIN as i32, v32, v32) != 0;
+// CHECK-NEXT:     if [[V_0]] || check32(v32, slate_support::INT_MAX as i32, 0xc0000001u32, 7u32) != 0 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = check64(v64, 0i32, v64, v64) != 0
@@ -149,8 +149,10 @@ int main(void) {
 // CHECK-NEXT:         || check64(v64, 63i32, 0xc000000000000001u64, 7u64) != 0
 // CHECK-NEXT:         || check64(v64, 65i32, 7u64, 0xc000000000000001u64) != 0
 // CHECK-NEXT:         || check64(v64, -1i32, 0xc000000000000001u64, 7u64) != 0
-// CHECK-NEXT:         || check64(v64, -2147483647i32 - 1i32, v64, v64) != 0;
-// CHECK-NEXT:     if [[V_1]] || check64(v64, 2147483647i32, 0xc000000000000001u64, 7u64) != 0 {
+// CHECK-NEXT:         || check64(v64, slate_support::INT_MIN as i32, v64, v64) != 0;
+// CHECK-NEXT:     if [[V_1]]
+// CHECK-NEXT:         || check64(v64, slate_support::INT_MAX as i32, 0xc000000000000001u64, 7u64)
+// CHECK-NEXT:             != 0 {
 // CHECK-NEXT:         return 4;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if check_indirect() != 0 { 5 } else { 0 }

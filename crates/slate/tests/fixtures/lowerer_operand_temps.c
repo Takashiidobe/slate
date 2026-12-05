@@ -485,7 +485,7 @@ int main(void) {
 // CHECK-NEXT:         9223372036854775807u64.wrapping_mul(2u64).wrapping_add(1),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     overflow(
-// CHECK-NEXT:         2147483647i32,
+// CHECK-NEXT:         slate_support::INT_MAX as i32,
 // CHECK-NEXT:         2147483647u32.wrapping_mul(2u32).wrapping_add(1),
 // CHECK-NEXT:         -3i64,
 // CHECK-NEXT:         4u64,
@@ -494,7 +494,7 @@ int main(void) {
 // CHECK-NEXT:     bit_builtins(0i32, 0u32);
 // CHECK-NEXT:     bit_builtins(-8i32, 12u32);
 // CHECK-NEXT:     bit_builtins(
-// CHECK-NEXT:         -2147483647i32 - 1i32,
+// CHECK-NEXT:         slate_support::INT_MIN as i32,
 // CHECK-NEXT:         2147483647u32.wrapping_mul(2u32).wrapping_add(1),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     bit_fields(
