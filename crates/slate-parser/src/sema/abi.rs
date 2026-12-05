@@ -348,6 +348,10 @@ impl<'a> AbiClassifier<'a> {
                 AbiConvention::X86Cdecl | AbiConvention::X86Win32,
                 CallConv::C | CallConv::X86Stdcall,
             ) if !variadic => self.target.abi.default_regparm,
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "-mregparm reaches only non-variadic cdecl and stdcall signatures on i686; every other convention passes none"
+            )]
             _ => 0,
         };
         let sse_float = |operand: &AbiOperand| {
@@ -374,6 +378,10 @@ impl<'a> AbiClassifier<'a> {
             (CallConv::Win64, AbiConvention::Aapcs64) => return AbiConvention::WinArm64,
             (CallConv::Win64, _) => return AbiConvention::Win64,
             (CallConv::SysV64, _) => return AbiConvention::SysV64,
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only ms_abi and sysv_abi switch the platform argument classification; the rest use the target's"
+            )]
             _ => {}
         }
         match self.target.profile.convention {

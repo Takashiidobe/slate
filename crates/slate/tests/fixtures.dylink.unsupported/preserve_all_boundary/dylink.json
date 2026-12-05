@@ -1,0 +1,4 @@
+{
+  "platforms": ["x86_64-unknown-linux-gnu"],
+  "args": ["-O2"]
+}

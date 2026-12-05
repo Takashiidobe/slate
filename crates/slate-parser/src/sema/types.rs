@@ -358,6 +358,10 @@ impl TypeResolver {
             (false, CallConv::SysV64) if windows => Err(ResolveError::Rejected(
                 "'va_start' used in System V ABI function",
             )),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only win64 and sysv64 change the va_list kind; the rest use the target's"
+            )]
             _ => Ok(()),
         }
     }
@@ -2581,42 +2585,55 @@ impl TypeResolver {
         &self,
         attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
     ) -> Option<CallConv> {
+        use crate::ast::CallingConvention as Convention;
         let target = self.dialect.target();
         let family = target.family;
         let windows = target.os == TargetOs::Windows;
         let x86 = family == TargetFamily::X86;
         let x86_family = family.is_x86();
+        let preserve_family = matches!(family, TargetFamily::X86_64 | TargetFamily::AArch64);
         attributes
             .into_iter()
             .filter_map(|attribute| match &attribute.value {
                 Attribute::CallingConvention(convention) => match convention {
-                    crate::ast::CallingConvention::MsAbi if windows => Some(CallConv::C),
-                    crate::ast::CallingConvention::MsAbi
-                        if matches!(family, TargetFamily::X86_64 | TargetFamily::AArch64) =>
+                    Convention::MsAbi if windows => Some(CallConv::C),
+                    Convention::MsAbi if preserve_family => Some(CallConv::Win64),
+                    Convention::SysVAbi if !windows => Some(CallConv::C),
+                    Convention::SysVAbi if family == TargetFamily::X86_64 => Some(CallConv::SysV64),
+                    Convention::MsAbi | Convention::SysVAbi => None,
+                    Convention::PreserveMost if preserve_family => Some(CallConv::PreserveMost),
+                    Convention::PreserveAll if preserve_family => Some(CallConv::PreserveAll),
+                    Convention::PreserveNone if preserve_family => Some(CallConv::PreserveNone),
+                    Convention::PreserveMost
+                    | Convention::PreserveAll
+                    | Convention::PreserveNone
+                    | Convention::RegParm(_)
+                    | Convention::Pcs(_) => None,
+                    Convention::Cdecl
+                    | Convention::Vectorcall
+                    | Convention::Regcall
+                    | Convention::Stdcall
+                    | Convention::Fastcall
+                    | Convention::Thiscall
+                        if !x86_family =>
                     {
-                        Some(CallConv::Win64)
+                        None
                     }
-                    crate::ast::CallingConvention::SysVAbi if !windows => Some(CallConv::C),
-                    crate::ast::CallingConvention::SysVAbi if family == TargetFamily::X86_64 => {
-                        Some(CallConv::SysV64)
-                    }
-                    _ if !x86_family => None,
-                    crate::ast::CallingConvention::Cdecl
+                    Convention::Cdecl
                         if family == TargetFamily::X86_64
                             && target.abi.default_convention == CallConv::Win64 =>
                     {
                         Some(CallConv::Win64)
                     }
-                    crate::ast::CallingConvention::Cdecl => Some(CallConv::C),
-                    crate::ast::CallingConvention::Vectorcall => Some(CallConv::X86Vectorcall),
-                    crate::ast::CallingConvention::Regcall => Some(CallConv::X86Regcall),
-                    crate::ast::CallingConvention::Stdcall if x86 => Some(CallConv::X86Stdcall),
-                    crate::ast::CallingConvention::Fastcall if x86 => Some(CallConv::X86Fastcall),
-                    crate::ast::CallingConvention::Thiscall if x86 => Some(CallConv::X86Thiscall),
-                    crate::ast::CallingConvention::Stdcall
-                    | crate::ast::CallingConvention::Fastcall
-                    | crate::ast::CallingConvention::Thiscall => Some(CallConv::C),
-                    _ => None,
+                    Convention::Cdecl => Some(CallConv::C),
+                    Convention::Vectorcall => Some(CallConv::X86Vectorcall),
+                    Convention::Regcall => Some(CallConv::X86Regcall),
+                    Convention::Stdcall if x86 => Some(CallConv::X86Stdcall),
+                    Convention::Fastcall if x86 => Some(CallConv::X86Fastcall),
+                    Convention::Thiscall if x86 => Some(CallConv::X86Thiscall),
+                    Convention::Stdcall | Convention::Fastcall | Convention::Thiscall => {
+                        Some(CallConv::C)
+                    }
                 },
                 _ => None,
             })

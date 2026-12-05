@@ -235,6 +235,16 @@ across an extern boundary (`transparent_union_call.c`).
 - On x86 and x86-64, `__regcall` and `__attribute__((regcall))` preserve
   `regcall` in function types and call signatures. Slate reports a lowering
   barrier because Rust has no corresponding `extern` ABI.
+- Clang's `preserve_most`, `preserve_all` and `preserve_none` are function type
+  conventions on x86-64 and AArch64 (`fn preserve_none(i32, i32) -> i32`), kept
+  on variadic functions, and ignored on other targets. `preserve_most` and
+  `preserve_all` pass arguments as the C convention does but make the callee
+  save more registers, so Slate lowers a call to a native declaration as
+  `extern "C-unwind"`. It rejects their definitions, whose native callers keep
+  values in caller-saved registers across the call, and pointers to them, which
+  can carry a translated function's address. `preserve_none` passes arguments
+  in other registers (r12, r13, ... on x86-64), so Slate rejects it everywhere
+  (`fixtures.dylink.unsupported/preserve_{none,all}_boundary`).
 - Placement follows clang: a specifier or trailing attribute goes to the
   innermost function declarator (or a function typedef in the specifiers); one
   on a pointer or grouped declarator goes to the function type beneath. One on a

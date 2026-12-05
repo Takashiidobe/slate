@@ -284,7 +284,34 @@ impl Tables<'_> {
             (ir::CallConv::X86Stdcall, TargetFamily::X86) => Some(rust::Abi::StdcallUnwind),
             (ir::CallConv::X86Fastcall, TargetFamily::X86) => Some(rust::Abi::FastcallUnwind),
             (ir::CallConv::X86Thiscall, TargetFamily::X86) => Some(rust::Abi::ThiscallUnwind),
-            _ => None,
+            (
+                ir::CallConv::Win64
+                | ir::CallConv::SysV64
+                | ir::CallConv::X86Vectorcall
+                | ir::CallConv::X86Stdcall
+                | ir::CallConv::X86Fastcall
+                | ir::CallConv::X86Thiscall
+                | ir::CallConv::X86Regcall
+                | ir::CallConv::PreserveMost
+                | ir::CallConv::PreserveAll
+                | ir::CallConv::PreserveNone,
+                _,
+            ) => None,
+        }
+    }
+
+    fn callee_saves_superset(convention: ir::CallConv) -> bool {
+        match convention {
+            ir::CallConv::PreserveMost | ir::CallConv::PreserveAll => true,
+            ir::CallConv::C
+            | ir::CallConv::X86Stdcall
+            | ir::CallConv::X86Fastcall
+            | ir::CallConv::X86Vectorcall
+            | ir::CallConv::X86Regcall
+            | ir::CallConv::X86Thiscall
+            | ir::CallConv::Win64
+            | ir::CallConv::SysV64
+            | ir::CallConv::PreserveNone => false,
         }
     }
 
@@ -364,6 +391,14 @@ impl Tables<'_> {
             }
             .into())
         };
+        if Self::callee_saves_superset(convention) {
+            return match function.body {
+                None => Ok(rust::Abi::CUnwind),
+                Some(_) => unsupported(format!(
+                    "{convention} definition native callers expect to preserve caller-saved registers"
+                )),
+            };
+        }
         let Some(abi) = self.convention_abi(convention) else {
             return unsupported(format!("{convention} calling convention"));
         };

@@ -29,6 +29,7 @@ impl fmt::Display for AbiConvention {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[slate::sensitive]
 pub enum CallConv {
     #[default]
     C,
@@ -39,6 +40,9 @@ pub enum CallConv {
     X86Thiscall,
     Win64,
     SysV64,
+    PreserveMost,
+    PreserveAll,
+    PreserveNone,
 }
 
 impl CallConv {
@@ -52,11 +56,26 @@ impl CallConv {
             Self::X86Thiscall => "thiscall",
             Self::Win64 => "ms_abi",
             Self::SysV64 => "sysv_abi",
+            Self::PreserveMost => "preserve_most",
+            Self::PreserveAll => "preserve_all",
+            Self::PreserveNone => "preserve_none",
         }
     }
 
     pub fn admits_variadic(self) -> bool {
-        matches!(self, Self::C | Self::Win64 | Self::SysV64)
+        match self {
+            Self::C
+            | Self::Win64
+            | Self::SysV64
+            | Self::PreserveMost
+            | Self::PreserveAll
+            | Self::PreserveNone => true,
+            Self::X86Stdcall
+            | Self::X86Fastcall
+            | Self::X86Vectorcall
+            | Self::X86Regcall
+            | Self::X86Thiscall => false,
+        }
     }
 }
 

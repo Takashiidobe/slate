@@ -1345,6 +1345,7 @@ pub enum SmeKind {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+#[slate::sensitive]
 pub enum CallingConvention {
     Cdecl,
     Stdcall,

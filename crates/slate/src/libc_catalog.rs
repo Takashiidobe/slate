@@ -195,6 +195,10 @@ pub fn shape(
                 let abi = match convention {
                     ir::CallConv::C => "C",
                     ir::CallConv::X86Stdcall => "stdcall",
+                    #[expect(
+                        slate::sensitive_wildcard,
+                        reason = "the catalog spells only the C and stdcall pointers libc headers use; None leaves any other signature out of the catalog"
+                    )]
                     _ => return None,
                 };
                 let (cparams, cret) = c
