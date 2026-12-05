@@ -51,7 +51,7 @@ const STD_MACROS: &[&str] = &[
 ];
 
 pub(crate) fn is_valid_macro_name(name: &str) -> bool {
-    !is_rust_keyword(name) && !STD_MACROS.contains(&name)
+    name != "_" && !is_rust_keyword(name) && !STD_MACROS.contains(&name)
 }
 
 fn expr_calls_template(expr: &Expr, names: &BTreeSet<String>) -> bool {
@@ -871,7 +871,109 @@ pub fn assign_template_names<'a>(programs: impl Iterator<Item = &'a mut Program>
     }
     for program in &mut programs {
         rename_templates(&mut program.items, &renamed);
+        constant_templates(&mut program.items);
     }
+}
+
+fn taken_names(items: &mut [Item], taken: &mut HashSet<String>) {
+    for item in items.iter_mut() {
+        match item {
+            Item::Fn(func) => {
+                taken.insert(func.name.clone());
+                taken.extend(func.params.iter().map(|param| param.name.clone()));
+            }
+            Item::Static { name, .. } | Item::Const { name, .. } | Item::TypeAlias { name, .. } => {
+                taken.insert(name.clone());
+            }
+            Item::Cfg { item, .. } => taken_names(std::slice::from_mut(item), taken),
+            Item::InlineMod { items, .. } => taken_names(items, taken),
+            _ => {}
+        }
+    }
+    each_body(items, &mut |body| {
+        for stmt in body {
+            visit_names(stmt, |name, _| {
+                taken.insert(name.to_string());
+            });
+        }
+    });
+}
+
+fn constant_template(item: &Item, taken: &HashSet<String>) -> Option<Item> {
+    let Item::MacroRules {
+        name,
+        params,
+        body,
+        value: true,
+        constant: Some(ty),
+        ..
+    } = item
+    else {
+        return None;
+    };
+    let [Stmt::Return(Some(init))] = body.as_slice() else {
+        return None;
+    };
+    (params.is_empty() && !taken.contains(name) && const_evaluable(init)).then(|| Item::Const {
+        attrs: Vec::new(),
+        name: name.clone(),
+        ty: ty.clone(),
+        init: init.clone(),
+    })
+}
+
+fn const_evaluable(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Value(_)
+            | Expr::HexFloat(_)
+            | Expr::Unary { .. }
+            | Expr::Binary { .. }
+            | Expr::Cast { .. }
+    ) && child_exprs(expr).into_iter().all(const_evaluable)
+}
+
+fn convert_constant_templates(
+    items: &mut [Item],
+    taken: &HashSet<String>,
+    converted: &mut HashSet<String>,
+) {
+    for item in items {
+        match item {
+            Item::Cfg { item, .. } => {
+                convert_constant_templates(std::slice::from_mut(item), taken, converted)
+            }
+            Item::InlineMod { items, .. } => convert_constant_templates(items, taken, converted),
+            _ => {
+                if let Some(constant) = constant_template(item, taken) {
+                    if let Item::Const { name, .. } = &constant {
+                        converted.insert(name.clone());
+                    }
+                    *item = constant;
+                }
+            }
+        }
+    }
+}
+
+fn constant_templates(items: &mut [Item]) {
+    let mut taken = HashSet::new();
+    taken_names(items, &mut taken);
+    let mut converted = HashSet::new();
+    convert_constant_templates(items, &taken, &mut converted);
+    if converted.is_empty() {
+        return;
+    }
+    each_body(items, &mut |body| {
+        visit_exprs_mut(body, &mut |expr| {
+            if let Expr::Macro { name, args } = expr
+                && args.is_empty()
+                && converted.contains(name)
+            {
+                *expr = Expr::var(Ident::new(name.as_str()));
+            }
+        });
+    });
 }
 
 fn each_stmt_list(stmts: &mut Vec<Stmt>, visit: &mut impl FnMut(&mut Vec<Stmt>)) {
@@ -1090,6 +1192,7 @@ pub fn ungate_empty_macro_calls(items: &mut Vec<Item>, equivalent: &dyn Fn(&Cfg,
                 body: Vec::new(),
                 value: false,
                 returns: false,
+                constant: None,
             }),
         };
         items.insert(last + 1, empty);

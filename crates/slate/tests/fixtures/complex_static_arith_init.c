@@ -86,6 +86,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const NAN: f32 = f32::from_bits(0x7fc00000);
+// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     safe fn __slate_f80_add(__a: LongDouble, __b: LongDouble) -> LongDouble;
 // CHECK-NEXT:     safe fn __slate_f80_sub(__a: LongDouble, __b: LongDouble) -> LongDouble;
@@ -448,7 +450,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let den: num_complex::Complex<f64> = num_complex::Complex {
 // CHECK-NEXT:         re: 0.0f64,
-// CHECK-NEXT:         im: f32::from_bits(0x7fc00000) as f64,
+// CHECK-NEXT:         im: NAN as f64,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let numf: num_complex::Complex<f32> = num_complex::Complex {
 // CHECK-NEXT:         re: 1.0f32,
@@ -456,7 +458,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let denf: num_complex::Complex<f32> = num_complex::Complex {
 // CHECK-NEXT:         re: 0.0f32,
-// CHECK-NEXT:         im: f32::from_bits(0x7fc00000),
+// CHECK-NEXT:         im: NAN,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show_d(
 // CHECK-NEXT:         c"f_add".as_ptr(),

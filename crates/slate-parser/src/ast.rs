@@ -923,6 +923,7 @@ pub struct MacroDefinition {
     pub variadic: bool,
     pub replacement: String,
     pub provenance: Provenance,
+    pub from_source: bool,
     pub comments: Vec<Loc>,
 }
 

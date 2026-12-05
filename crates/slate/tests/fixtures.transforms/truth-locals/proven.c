@@ -52,10 +52,10 @@ int mostly_truth_uses(int a, int b) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @macro_literal(%{{[0-9]+}} a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// CHECK-NEXT:     let %[[V_FLAG:[0-9]+]] flag: bool [storage=automatic] = const<bool>(false);
+// CHECK-NEXT:     let %[[V_FLAG:[0-9]+]] flag: i32 [storage=automatic] = const<i32>(0);
 // CHECK-NEXT:     if ne<i32>(read<i32>(%[[V_A:[0-9]+]]), const<i32>(0))
-// CHECK-NEXT:         write<bool>(%[[V_FLAG]], const<bool>(true));
-// CHECK-NEXT:     return conditional<i32>(read<bool>(%[[V_FLAG]]), const<i32>(1), const<i32>(0));
+// CHECK-NEXT:         write<i32>(%[[V_FLAG]], const<i32>(1));
+// CHECK-NEXT:     return conditional<i32>(ne<i32>(read<i32>(%[[V_FLAG]]), const<i32>(0)), const<i32>(1), const<i32>(0));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @literal_flag(%{{[0-9]+}} n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // CHECK-NEXT:     let %[[V_FOUND:[0-9]+]] found: bool [storage=automatic] = const<bool>(false);

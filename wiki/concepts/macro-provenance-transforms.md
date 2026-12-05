@@ -42,6 +42,15 @@ them is the default; inlining one is a fallback, never a transform's goal.
   so the passes see an intact region.
 - **Inline versus template is lowering's choice**, not a transform's. No pass
   re-runs on an expansion after it is inlined unless a fixture needs it.
+- **Object-like constants are kept.** `macro_keep` keeps an object-like value
+  expansion whose definition is `from_source` and whose value is numeric
+  literal arithmetic (`Constant`, `Unary`, `Arith`, `Convert`). It lowers as a
+  template, and `assign_template_names` turns a template whose body is
+  const-evaluable into `const W: T = ...;` with `W` at each use, unless the name
+  is bound anywhere in the program. Passes treat it like any kept expansion:
+  `a ? TRUE : FALSE` is no longer folded to `a != 0`. Under `--merge` the
+  per-target `const` items are gated like `macro_rules!` families, so a body
+  that differs only by such a constant is shared.
 
 ## Check
 

@@ -225,6 +225,12 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const SDS_TYPE_16: i32 = 2i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const SDS_TYPE_64: i32 = 4i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const SDS_TYPE_8: i32 = 1i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct sdshdr8 {
@@ -289,7 +295,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sdsnew(init: &core::ffi::CStr, r#type: i32) -> *mut i8 {
 // CHECK-NEXT:     let len: u64 = init.count_bytes() as u64;
-// CHECK-NEXT:     let header: u64 = if r#type == 1 { 3 } else if r#type == 2 { 5 } else { 17 };
+// CHECK-NEXT:     let header: u64 = if r#type == SDS_TYPE_8 {
+// CHECK-NEXT:         3
+// CHECK-NEXT:     } else if r#type == SDS_TYPE_16 {
+// CHECK-NEXT:         5
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         17
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let memory: *mut i8 = unsafe {
 // CHECK-NEXT:         (malloc(header.wrapping_add(len).wrapping_add(16) as usize) as *mut ())
 // CHECK-NEXT:             as *mut i8
@@ -442,7 +454,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let types: [i32; 3] = [1, 2, 4];
+// CHECK-NEXT:     let types: [i32; 3] = [SDS_TYPE_8, SDS_TYPE_16, SDS_TYPE_64];
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let s: *mut i8 = sdsnew(c"hello", types[i as usize]);
 // CHECK-NEXT:         sdsinclen(s, 2u64);
@@ -461,9 +473,9 @@ int main(void) {
 // CHECK-NEXT:             free(
 // CHECK-NEXT:                 s
 // CHECK-NEXT:                     .sub(
-// CHECK-NEXT:                         (if types[i as usize] == 1 {
+// CHECK-NEXT:                         (if types[i as usize] == SDS_TYPE_8 {
 // CHECK-NEXT:                             3u64
-// CHECK-NEXT:                         } else if types[i as usize] == 2 {
+// CHECK-NEXT:                         } else if types[i as usize] == SDS_TYPE_16 {
 // CHECK-NEXT:                             5u64
 // CHECK-NEXT:                         } else {
 // CHECK-NEXT:                             17u64

@@ -31,9 +31,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   hoist_fallback.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit hoist_fallback: 8 items, 5 gated, 2 duplicated functions
-// CHECK-NEXT:   duplicated fn:two_values: 2 variants
-// CHECK-NEXT:   duplicated fn:mixed_types: 2 variants
+// CHECK-NEXT: unit hoist_fallback: 10 items, 5 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:two_statements: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
@@ -46,33 +44,26 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn mixed_types(wide: u64, narrow: i32) -> u64 {
-// CHECK-NEXT:     if wide == 3 { (narrow + 3) as u64 } else { 0 }
-// CHECK-NEXT: }
+// CHECK-NEXT: const FIRST: i32 = 3i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn two_values() -> i32 {
-// CHECK-NEXT:     3 * 10 + 4
-// CHECK-NEXT: }
+// CHECK-NEXT: const SECOND: i32 = 4i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn mixed_types(wide: u64, narrow: i32) -> u64 {
-// CHECK-NEXT:     if wide == 1 { (narrow + 1) as u64 } else { 0 }
-// CHECK-NEXT: }
+// CHECK-NEXT: const FIRST: i32 = 1i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn two_values() -> i32 {
-// CHECK-NEXT:     1 * 10 + 2
-// CHECK-NEXT: }
+// CHECK-NEXT: const SECOND: i32 = 2i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[unsafe(no_mangle)]
+// CHECK-NEXT: extern "C-unwind" fn mixed_types(wide: u64, narrow: i32) -> u64 {
+// CHECK-NEXT:     if wide == (FIRST as u64) { (narrow + FIRST) as u64 } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -82,6 +73,11 @@ int main(void) {
 // CHECK-NEXT:         value += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     value
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[unsafe(no_mangle)]
+// CHECK-NEXT: extern "C-unwind" fn two_values() -> i32 {
+// CHECK-NEXT:     FIRST * 10 + SECOND
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

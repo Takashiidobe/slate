@@ -38,6 +38,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const MAX_DEPTH: i32 = 8i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! THROW {
 // CHECK-NEXT:     ($v:expr) => {
 // CHECK-NEXT:         let __v: i32 = (unsafe { jb_top }) - 1;
@@ -97,7 +99,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         jb_stack = (malloc(
-// CHECK-NEXT:             (core::mem::size_of::<[__jmp_buf_tag; 1]>() as u64).wrapping_mul(8) as usize,
+// CHECK-NEXT:             (core::mem::size_of::<[__jmp_buf_tag; 1]>() as u64)
+// CHECK-NEXT:                 .wrapping_mul(MAX_DEPTH as u64) as usize,
 // CHECK-NEXT:         ) as *mut ()) as *mut [__jmp_buf_tag; 1];
 // CHECK-NEXT:     }
 // CHECK-NEXT:     run_case(0i32, 0i32);

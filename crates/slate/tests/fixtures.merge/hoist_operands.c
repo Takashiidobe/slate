@@ -41,13 +41,9 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 2 compiles
 // CHECK-NEXT:   hoist_operands.c: [alpha] 2 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit hoist_operands: 20 items, 12 gated, 1 duplicated functions
-// CHECK-NEXT:   duplicated fn:repeated: 2 variants
-// CHECK-NEXT:   hoisted fn:number: 2 variants
-// CHECK-NEXT:   hoisted fn:in_cast: 2 variants
+// CHECK-NEXT: unit hoist_operands: 15 items, 6 gated, 0 duplicated functions
 // CHECK-NEXT:   hoisted fn:name: 2 variants
-// CHECK-NEXT:   hoisted fn:gated: 2 variants
-// CHECK-NEXT:   spliced fn:__slate_main: 4 variants
+// CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -55,50 +51,26 @@ int main(void) {
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(all(unix, feature = "alpha"))]
-// CHECK-NEXT: const __SLATE_HOIST_gated: i32 = 295;
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(all(windows, feature = "alpha"))]
-// CHECK-NEXT: const __SLATE_HOIST_gated: i32 = 387;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(feature = "alpha")]
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn gated() -> i32 {
-// CHECK-NEXT:     __SLATE_HOIST_gated + 1
+// CHECK-NEXT:     NUMBER + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn repeated(value: i32) -> i32 {
-// CHECK-NEXT:     if value == 295 { 295 } else { 0 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: const __SLATE_HOIST_in_cast: i32 = 295;
+// CHECK-NEXT: const NUMBER: i32 = 295i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: const __SLATE_HOIST_name: &core::ffi::CStr = c"unix";
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: const __SLATE_HOIST_number: i32 = 295;
-// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: extern "C-unwind" fn repeated(value: i32) -> i32 {
-// CHECK-NEXT:     if value == 387 { 387 } else { 0 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: const __SLATE_HOIST_in_cast: i32 = 387;
+// CHECK-NEXT: const NUMBER: i32 = 387i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: const __SLATE_HOIST_name: &core::ffi::CStr = c"windows";
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: const __SLATE_HOIST_number: i32 = 387;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -108,7 +80,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn in_cast() -> i32 {
-// CHECK-NEXT:     ((__SLATE_HOIST_in_cast as i32) as u64) as i32
+// CHECK-NEXT:     (NUMBER as u64) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -118,7 +90,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn number() -> i32 {
-// CHECK-NEXT:     __SLATE_HOIST_number
+// CHECK-NEXT:     NUMBER
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[unsafe(no_mangle)]
+// CHECK-NEXT: extern "C-unwind" fn repeated(value: i32) -> i32 {
+// CHECK-NEXT:     if value == NUMBER { NUMBER } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -140,28 +117,14 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::puts(name()) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     #[cfg(all(unix, feature = "alpha"))]
+// CHECK-NEXT:     #[cfg(feature = "alpha")]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         if gated() != 295 + 1 {
+// CHECK-NEXT:         if gated() != NUMBER + 1 {
 // CHECK-NEXT:             return 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return number() + in_cast() + repeated(295i32) - 3 * 295
-// CHECK-NEXT:             + (same_type_everywhere(2 as c_long) as i32) - 4;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(all(windows, feature = "alpha"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         if gated() != 387 + 1 {
-// CHECK-NEXT:             return 1;
-// CHECK-NEXT:         }
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return number() + in_cast() + repeated(387i32) - 3 * 387
-// CHECK-NEXT:             + (same_type_everywhere(2 as c_long) as i32) - 4;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     number() + in_cast() + repeated(NUMBER) - 3 * NUMBER
+// CHECK-NEXT:         + (same_type_everywhere(2 as c_long) as i32) - 4
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

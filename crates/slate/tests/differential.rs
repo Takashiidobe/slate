@@ -1126,17 +1126,19 @@ fn run_clang_sources(project: &Path, work: &str, args: &[&str], sources: &[&str]
 fn manifest_targets_use_their_own_compile_commands() {
     let project = matrix_fixture("generated");
     let manifest = project.join("manifest.json");
-    for (target, constant) in [
-        ("linux-x86_64", "100 + 1 + 7"),
-        ("linux-x86_64-gcc", "100 + 1 + 7"),
-        ("windows-x86_64", "100 + 2 + 0"),
+    for (target, sum, config) in [
+        ("linux-x86_64", "100 + CONFIG_VALUE + 7", 1),
+        ("linux-x86_64-gcc", "100 + CONFIG_VALUE + 7", 1),
+        ("windows-x86_64", "100 + CONFIG_VALUE + TARGET_EXTRA", 2),
     ] {
         let work = format!("manifest-{target}");
         let (crate_dir, result) =
             translate_manifest(&work, &manifest, &project, &["--manifest-target", target]);
         result.unwrap_or_else(|error| panic!("{target}: {error}"));
         let value = std::fs::read_to_string(crate_dir.join("src/value.rs")).expect("read value.rs");
-        assert!(value.contains(constant), "{target}: {value}");
+        assert!(value.contains(sum), "{target}: {value}");
+        let constant = format!("const CONFIG_VALUE: i32 = {config}i32;");
+        assert!(value.contains(&constant), "{target}: {value}");
     }
 }
 

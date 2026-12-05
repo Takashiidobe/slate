@@ -205,6 +205,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const C89_CONDITIONAL_VALUE: i32 = 13i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     safe fn __slate_f80_add(__a: LongDouble, __b: LongDouble) -> LongDouble;
 // CHECK-NEXT:     safe fn __slate_f80_sub(__a: LongDouble, __b: LongDouble) -> LongDouble;
@@ -556,7 +558,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { c89_const_global },
 // CHECK-NEXT:         unsafe { core::ptr::read_volatile(core::ptr::addr_of!(c89_volatile_global)) },
 // CHECK-NEXT:         unsafe { c89_joined_value },
-// CHECK-NEXT:         13i32,
+// CHECK-NEXT:         C89_CONDITIONAL_VALUE,
 // CHECK-NEXT:         standard_macro,
 // CHECK-NEXT:         signed_value,
 // CHECK-NEXT:         unsigned_value as i32,

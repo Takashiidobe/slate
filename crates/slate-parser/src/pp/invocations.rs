@@ -246,6 +246,7 @@ impl InvocationRecorder {
             variadic: recorded.definition.variadic,
             replacement: tokens_source(recorded.definition.replacement.values()),
             provenance: recorded.provenance,
+            from_source: recorded.definition.from_source,
             comments: recorded.definition.comments.clone(),
         });
         self.definitions

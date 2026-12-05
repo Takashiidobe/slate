@@ -82,6 +82,7 @@ impl FunctionLowerer<'_, '_> {
             site,
             template,
             false,
+            None,
             |this, template, params, args| {
                 this.check_macro_template(body, None, template, params, args)
             },
@@ -229,6 +230,10 @@ impl FunctionLowerer<'_, '_> {
             self.dependencies.macro_expansions_seen.insert(expansion);
             return constant;
         }
+        let constant = match self.tables.macros.definition(expansion).parameters {
+            None => Some(self.lower_value_type(value)?),
+            Some(_) => None,
+        };
         self.open_macro_site(expansion);
         let lowered = self.lower_value(value);
         let site = self.close_macro_site();
@@ -238,6 +243,7 @@ impl FunctionLowerer<'_, '_> {
             site,
             template,
             true,
+            constant,
             |this, template, params, args| {
                 this.check_macro_template(&[], Some(value), template, params, args)
             },
@@ -297,6 +303,7 @@ impl FunctionLowerer<'_, '_> {
         site: MacroSite,
         mut template: Vec<Stmt>,
         value: bool,
+        constant: Option<rust::Type>,
         check: impl FnOnce(&mut Self, &[Stmt], &[rust::MacroParam], &[Expr]) -> Result<()>,
     ) -> Result<Expr> {
         let definition = self.tables.macros.definition(expansion);
@@ -419,6 +426,7 @@ impl FunctionLowerer<'_, '_> {
                     body: template,
                     value,
                     returns,
+                    constant,
                 },
             );
         }

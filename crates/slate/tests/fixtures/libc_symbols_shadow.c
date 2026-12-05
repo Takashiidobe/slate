@@ -23,6 +23,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! dg-options: -fno-builtin
+// CHECK-NEXT: const O_RDONLY: i32 = 123i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     #[link_name = "getppid"]
 // CHECK-NEXT:     fn parent_id() -> i32;
@@ -37,7 +39,7 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         unsafe { function.unwrap()(3i32) },
-// CHECK-NEXT:         123i32,
+// CHECK-NEXT:         O_RDONLY,
 // CHECK-NEXT:         ((unsafe { parent_id() }) > 0) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT:     0

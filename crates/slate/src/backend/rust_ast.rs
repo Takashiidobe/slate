@@ -138,6 +138,7 @@ pub enum Item {
         body: Vec<Stmt>,
         value: bool,
         returns: bool,
+        constant: Option<Type>,
     },
     Cfg {
         cfg: Cfg,

@@ -26,6 +26,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const ALLOCA_ALIGN: i32 = 16i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_alloca {
 // CHECK-NEXT:     use std::alloc::{Layout, alloc, dealloc, handle_alloc_error};
 // CHECK-NEXT:     use core::cell::UnsafeCell;
@@ -150,7 +152,7 @@ int main(void) {
 // CHECK-NEXT:         n,
 // CHECK-NEXT:         unsafe { (a.offset_from(b as *mut i8) as i64) as i32 },
 // CHECK-NEXT:         unsafe { (b.offset_from(c as *mut i8) as i64) as i32 },
-// CHECK-NEXT:         ((c as u64) % 16) as i32
+// CHECK-NEXT:         ((c as u64) % (ALLOCA_ALIGN as u64)) as i32
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:

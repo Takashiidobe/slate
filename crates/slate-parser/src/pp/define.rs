@@ -191,6 +191,7 @@ impl Preprocessor<'_> {
             variadic,
             replacement,
             builtin: false,
+            from_source: self.source_files.contains(&directive.loc.file),
             comments: std::mem::take(&mut self.define_comments),
         };
         if let Some((warning, message)) = self.redefinition_warning(&name, Some(&definition)) {

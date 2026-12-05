@@ -202,6 +202,11 @@ and which has no argument ranges.
   `#define` in a system header. Reachability keeps those comment declarations
   even in a header, and Slate places them on the macro's `macro_rules!`
   ([comment placement](comment-placement.md#macro-definitions)).
+  `from_source` is true when the `#define` is in a file the preprocessor read
+  as source: the main file, an `#include`d header or an `-include` file. It is
+  false for compiler predefines, driver-injected macros (`_OPENMP`,
+  `_REENTRANT`) and command-line `-D`, which all come from synthesized buffers.
+  Slate lifts an object-like constant to a `const` only when it is `true`.
 - `MacroExpansion`: `definition`, `parent`, `empty` (the replacement list
   substituted to no tokens) and `spelled`. `parent` is the expansion whose body
   holds the call, or failing that the one whose argument is being prescanned.

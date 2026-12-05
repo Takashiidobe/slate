@@ -58,6 +58,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const GNU_PRAGMA_ONCE_VALUE: i32 = 5i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut gnu_pragma_inner_macro: i32 = 11;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut gnu_pragma_outer_macro: i32 = 7;
@@ -93,7 +95,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {} {} {} {} {}",
-// CHECK-NEXT:         5i32,
+// CHECK-NEXT:         GNU_PRAGMA_ONCE_VALUE,
 // CHECK-NEXT:         unsafe { gnu_pragma_inner_macro },
 // CHECK-NEXT:         unsafe { gnu_pragma_outer_macro },
 // CHECK-NEXT:         core::mem::size_of::<GNUPragmaPacked>() as i32,

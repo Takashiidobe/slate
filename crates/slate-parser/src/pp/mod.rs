@@ -301,6 +301,7 @@ pub struct MacroDef {
     pub variadic: bool,
     pub replacement: Vec<Span<Token>>,
     pub builtin: bool,
+    pub from_source: bool,
     pub comments: Vec<Loc>,
 }
 
@@ -397,6 +398,7 @@ pub struct Preprocessor<'a> {
     pub(crate) line_starts: HashMap<FileId, Vec<usize>>,
     pragma_once: HashSet<PathBuf>,
     included_files: HashSet<PathBuf>,
+    source_files: HashSet<FileId>,
     include_guards: HashMap<FileId, String>,
     pushed_macros: HashMap<String, Vec<Option<MacroEntry>>>,
     poisoned: HashSet<String>,
@@ -431,6 +433,7 @@ impl<'a> Preprocessor<'a> {
             line_starts: HashMap::new(),
             pragma_once: HashSet::new(),
             included_files: HashSet::new(),
+            source_files: HashSet::new(),
             include_guards: HashMap::new(),
             pushed_macros: HashMap::new(),
             poisoned: HashSet::new(),
@@ -823,6 +826,7 @@ impl<'a> Preprocessor<'a> {
                 variadic: false,
                 replacement: Vec::new(),
                 builtin: true,
+                from_source: false,
                 comments: Vec::new(),
             };
             self.macros.insert(
@@ -1340,6 +1344,7 @@ impl<'a> Preprocessor<'a> {
         let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
         let file = self.files.intern(canon.clone(), HeaderKind::User);
         self.main_file = Some(file);
+        self.source_files.insert(file);
         self.open_stack.push(canon);
         let nodes = self
             .parse_source(src, file)
@@ -1351,6 +1356,7 @@ impl<'a> Preprocessor<'a> {
     pub fn parse_str(&mut self, name: &str, src: &str) -> Result<Vec<PPNode>, PPError> {
         let file = self.files.intern(PathBuf::from(name), HeaderKind::User);
         self.main_file = Some(file);
+        self.source_files.insert(file);
         self.parse_source(src, file)
             .map_err(|failure| self.render_error(failure))
     }

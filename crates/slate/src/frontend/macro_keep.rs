@@ -27,6 +27,7 @@ struct Survey<'a> {
     has_jump: bool,
     reserves_storage: HashSet<MacroExpansionId>,
     argument_values: HashMap<(MacroExpansionId, usize), String>,
+    constants: HashSet<MacroExpansionId>,
 }
 
 impl Survey<'_> {
@@ -152,7 +153,14 @@ impl Visitor for Survey<'_> {
             MacroWrap::Value(expansion) if value.ty == Type::Void => {
                 self.reject(expansion, "void_value")
             }
-            MacroWrap::Value(_) => {}
+            MacroWrap::Value(expansion) => {
+                if self.macros.definition(expansion).parameters.is_none()
+                    && matches!(value.ty, Type::Bool | Type::Numeric(_))
+                    && constant_value(value)
+                {
+                    self.constants.insert(expansion);
+                }
+            }
         }
     }
 
@@ -428,6 +436,7 @@ pub(super) fn kept_expansions(module: &mut Module) -> HashSet<MacroExpansionId> 
     let split = std::mem::take(&mut module.macro_rejections);
     let mut rejections = HashMap::new();
     let mut seen = HashSet::new();
+    let mut constants = HashSet::new();
     for function in &mut module.functions {
         let Some(body) = &mut function.value.body else {
             continue;
@@ -442,6 +451,7 @@ pub(super) fn kept_expansions(module: &mut Module) -> HashSet<MacroExpansionId> 
             has_jump: false,
             reserves_storage: HashSet::new(),
             argument_values: HashMap::new(),
+            constants: HashSet::new(),
         };
         walk_body_with_macros(body, &module.macro_values, &mut survey);
         if survey.has_jump {
@@ -451,9 +461,16 @@ pub(super) fn kept_expansions(module: &mut Module) -> HashSet<MacroExpansionId> 
         }
         rejections.extend(survey.unfit);
         seen.extend(survey.seen);
+        constants.extend(survey.constants);
     }
     for id in &seen {
-        if let Some(reason) = definition_unfit(module.macros.definition(*id)) {
+        let definition = module.macros.definition(*id);
+        let unfit = if constants.contains(id) {
+            constant_definition_unfit(definition)
+        } else {
+            definition_unfit(definition)
+        };
+        if let Some(reason) = unfit {
             rejections.entry(*id).or_insert(reason);
         }
     }
@@ -484,6 +501,31 @@ pub(super) fn definition_unfit(definition: &MacroDefinition) -> Option<&'static 
         Some("reserved_param_name")
     } else {
         None
+    }
+}
+
+fn constant_definition_unfit(definition: &MacroDefinition) -> Option<&'static str> {
+    if !definition.from_source || definition.provenance.system_header.is_some() {
+        Some("system_header")
+    } else if !is_valid_macro_template_base(&definition.name) {
+        Some("reserved_macro_name")
+    } else {
+        None
+    }
+}
+
+fn constant_value(value: &Value) -> bool {
+    match &value.node.value {
+        ValueKind::Constant(_) => true,
+        ValueKind::Unary { operand, .. } | ValueKind::Convert { operand, .. } => {
+            constant_value(operand)
+        }
+        ValueKind::Arith { left, right, .. } => constant_value(left) && constant_value(right),
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only literal arithmetic is a constant; any other kind reads, writes or calls"
+        )]
+        _ => false,
     }
 }
 

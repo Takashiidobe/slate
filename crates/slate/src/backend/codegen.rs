@@ -425,6 +425,7 @@ impl Codegen {
                 body,
                 value: is_value,
                 returns,
+                constant: _,
             } => {
                 for comment in comments {
                     self.comment(comment);

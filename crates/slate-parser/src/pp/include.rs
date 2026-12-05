@@ -155,6 +155,7 @@ impl Preprocessor<'_> {
             return Err(PPFailure::at(directive, PPErrorKind::IncludeTooDeep));
         }
         let src = read_source(&resolved).map_err(|kind| PPFailure::at(directive, kind))?;
+        self.source_files.insert(file);
         self.included_files.insert(once_key.clone());
         self.open_stack.push(once_key);
         let enclosing_system_header = self.outermost_system_header;

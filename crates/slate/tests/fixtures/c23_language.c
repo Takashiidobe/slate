@@ -221,6 +221,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: const _: () = __SLATE_WARNING_0;
 // CHECK-EMPTY:
+// CHECK-NEXT: const C23_DECIMAL_VALUE: i32 = 0i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_ELIFDEF_VALUE: i32 = 23i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_ELIFNDEF_VALUE: i32 = 29i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_HAS_EMBED_VALUE: i32 = 1i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_HAS_INCLUDE_VALUE: i32 = 1i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! C23_OPTIONAL {
 // CHECK-NEXT:     ($base:expr, $__VA_ARGS__:expr) => {
 // CHECK-NEXT:         ($base) + $__VA_ARGS__
@@ -232,6 +242,10 @@ int main(void) {
 // CHECK-NEXT:         $base
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_REPRODUCIBLE_VALUE: i32 = 0i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_STORAGE_COMPOUND_VALUE: i32 = 0i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! C23_TYPE_KIND {
 // CHECK-NEXT:     () => {
@@ -256,6 +270,8 @@ int main(void) {
 // CHECK-NEXT:         3i32
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: const C23_UNSEQUENCED_VALUE: i32 = 0i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: static c23_embedded: [u8; 3] = [67, 50, 51];
 // CHECK-EMPTY:
@@ -379,7 +395,9 @@ int main(void) {
 // CHECK-NEXT:         .wrapping_add(C23_TYPE_KIND__4!() as u64)
 // CHECK-NEXT:         .wrapping_add(C23_TYPE_KIND!() as u64) as i32;
 // CHECK-NEXT:     let attribute_total: i32 = c23_nodiscard_value();
-// CHECK-NEXT:     let preprocessor_total: i32 = 23 + 29 + 1 + 1 + 0 + 0 + 0 + 0
+// CHECK-NEXT:     let preprocessor_total: i32 = C23_ELIFDEF_VALUE + C23_ELIFNDEF_VALUE
+// CHECK-NEXT:         + C23_HAS_INCLUDE_VALUE + C23_HAS_EMBED_VALUE + C23_REPRODUCIBLE_VALUE
+// CHECK-NEXT:         + C23_UNSEQUENCED_VALUE + C23_DECIMAL_VALUE + C23_STORAGE_COMPOUND_VALUE
 // CHECK-NEXT:         + (c23_embedded[0] as i32) + (c23_embedded[1] as i32) + (c23_embedded[2] as i32);
 // CHECK-NEXT:     let type_total: i32 = (null_value.is_null() as i32) + (null_pointer.is_none() as i32)
 // CHECK-NEXT:         + (boolean_value as i32) + (!false_value as i32) + unsafe { c23_thread_value };

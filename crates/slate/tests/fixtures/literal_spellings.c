@@ -59,6 +59,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const MASK: u32 = 0xf0u32;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -96,7 +98,7 @@ int main(void) {
 // CHECK-NEXT:     x |= 0x8000;
 // CHECK-NEXT:     x ^= 0b00101;
 // CHECK-NEXT:     x = x.wrapping_add((0x076dc419i32 & 0x0200i32) as u32);
-// CHECK-NEXT:     (x & 0xf0)
+// CHECK-NEXT:     (x & MASK)
 // CHECK-NEXT:         .wrapping_add(wide as u32)
 // CHECK-NEXT:         .wrapping_add(narrow as u32)
 // CHECK-NEXT:         .wrapping_add(wrapped as u32)

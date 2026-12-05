@@ -34,6 +34,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "/Zc:preprocessor" }
+// CHECK-NEXT: const ALLOCA_ALIGN: i32 = 16i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_alloca {
 // CHECK-NEXT:     use std::alloc::{Layout, alloc, dealloc, handle_alloc_error};
 // CHECK-NEXT:     use core::cell::UnsafeCell;
@@ -158,10 +160,10 @@ int main(void) {
 // CHECK-NEXT:     let a: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ()) as *mut i8;
 // CHECK-NEXT:     let b: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ()) as *mut i8;
 // CHECK-NEXT:     let c: *mut i8 = (__slate_alloca::alloca(n as usize, 16usize) as *mut ()) as *mut i8;
-// CHECK-NEXT:     let step: i32 = n + 16 - 1 & -16;
+// CHECK-NEXT:     let step: i32 = n + ALLOCA_ALIGN - 1 & -ALLOCA_ALIGN;
 // CHECK-NEXT:     if (unsafe { a.offset_from(b as *mut i8) as i64 }) != (step as i64)
 // CHECK-NEXT:         || (unsafe { b.offset_from(c as *mut i8) as i64 }) != (step as i64)
-// CHECK-NEXT:         || (c as u64) % 16 != 0 {
+// CHECK-NEXT:         || (c as u64) % (ALLOCA_ALIGN as u64) != 0 {
 // CHECK-NEXT:         unsafe { abort() };
 // CHECK-NEXT:     }
 // CHECK-NEXT: }

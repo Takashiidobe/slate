@@ -299,6 +299,16 @@ int main(void) {
 // CHECK-NEXT: #![feature(thread_local)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const C11_ANALYZABLE_VALUE: i32 = 0i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C11_ATOMICS_VALUE: i32 = 1i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C11_COMPLEX_VALUE: i32 = 1i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C11_LIB_EXT1_VALUE: i32 = 0i32;
+// CHECK-EMPTY:
+// CHECK-NEXT: const C11_THREADS_VALUE: i32 = 1i32;
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! C11_TYPE_KIND {
 // CHECK-NEXT:     () => {
 // CHECK-NEXT:         22i32
@@ -316,6 +326,8 @@ int main(void) {
 // CHECK-NEXT:         33i32
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: const C11_VLA_VALUE: i32 = 1i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn cimag([[ARG_0:arg[0-9]+]]: num_complex::Complex<f64>) -> f64;
@@ -777,7 +789,8 @@ int main(void) {
 // CHECK-NEXT:             .add(1)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let static_assert_total: i32 = 1;
-// CHECK-NEXT:     let optional_total: i32 = 0 + 0 + 1 + 1 + 1 + 1;
+// CHECK-NEXT:     let optional_total: i32 = C11_ANALYZABLE_VALUE + C11_LIB_EXT1_VALUE
+// CHECK-NEXT:         + C11_ATOMICS_VALUE + C11_COMPLEX_VALUE + C11_THREADS_VALUE + C11_VLA_VALUE;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *core::ptr::addr_of_mut!(c11_atomic_total) = 5;
 // CHECK-NEXT:         c11_thread_local_value = 17;

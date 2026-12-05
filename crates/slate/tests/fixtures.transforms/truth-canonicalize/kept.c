@@ -22,7 +22,7 @@ int user_variable_kept(int a) {
 // CHECK-NEXT:     return from_bool<i32, reason=return>(ne<i32>(from_bool<i32, reason=explicit>(lt<i32>(read<i32>(%[[V_A:[0-9]+]]), read<i32>(%[[V_B:[0-9]+]]))), const<i32>(0)));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @object_macro_arms_folded(%{{[0-9]+}} a: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// CHECK-NEXT:     return from_bool<i32, reason=assign>(ne<i32>(read<i32>(%[[V_A:[0-9]+]]), const<i32>(0)));
+// CHECK-NEXT:     return conditional<i32>(ne<i32>(read<i32>(%[[V_A:[0-9]+]]), const<i32>(0)), const<i32>(1), const<i32>(0));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn %{{[0-9]+}} @macro_test_kept(%{{[0-9]+}} a: i32, %{{[0-9]+}} b: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // CHECK-NEXT:     return from_bool<i32, reason=return>(ne<i32>(from_bool<i32, reason=promotion>(lt<i32>(read<i32>(%[[V_A:[0-9]+]]), read<i32>(%[[V_B:[0-9]+]]))), const<i32>(0)));

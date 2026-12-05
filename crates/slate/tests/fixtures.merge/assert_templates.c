@@ -48,7 +48,7 @@ int main(void) {
 // CHECK-NEXT:   assert_templates.c: [] 1 compiled
 // CHECK-NEXT:   units/assert_templates_ndebug.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit assert_templates: 13 items, 2 gated, 0 duplicated functions
+// CHECK-NEXT: unit assert_templates: 14 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit assert_templates_ndebug: 4 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 5 function-like, 5 lifted at least once (expansions counted per distinct compile)
@@ -86,6 +86,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: const LIMIT: i32 = 20i32;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: macro_rules! IS_POSITIVE {
@@ -128,13 +131,8 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         assert!(IS_POSITIVE!(n));
 // CHECK-NEXT:         assert!(IS_POSITIVE!(n + 1), "positive");
+// CHECK-NEXT:         assert!(n < LIMIT);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         assert!(n > 0);
-// CHECK-NEXT:         assert!(n + 1 > 0, "positive");
-// CHECK-NEXT:     }
-// CHECK-NEXT:     assert!(n < 20);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -151,6 +149,9 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
+// CHECK-NEXT:         assert!(n > 0);
+// CHECK-NEXT:         assert!(n + 1 > 0, "positive");
+// CHECK-NEXT:         assert!(n < 20);
 // CHECK-NEXT:         println!("{} {} {}", kind(1i32), checked(n), unsafe { ndebug_unit(0i32) });
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
