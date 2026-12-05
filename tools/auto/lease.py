@@ -111,6 +111,9 @@ def cmd_next(_args):
     if isinstance(claimed, list):
         claimed = claimed[0] if claimed else None
     if not claimed:
+        driver = os.environ.get("SLATE_AUTO_DRIVER_PID")
+        if driver:
+            (ROOT / ".auto" / f"queue-empty-{driver}").touch()
         print("EXIT: queue empty")
         sys.exit(4)
     lease["ticket"] = claimed["id"]

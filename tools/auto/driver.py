@@ -64,7 +64,7 @@ def run_session(n, args, remaining_s):
     ]
     if args.model:
         cmd += ["--model", args.model]
-    env = dict(os.environ, SLATE_AUTO="1")
+    env = dict(os.environ, SLATE_AUTO="1", SLATE_AUTO_DRIVER_PID=str(os.getpid()))
     if args.compact_window:
         env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = str(args.compact_window)
     print(f"session {n}: log {log}; transcript {TRANSCRIPT}", flush=True)
@@ -199,7 +199,7 @@ def loop(args, deadline):
         if near_limit():
             print("5-hour usage limit reached or nearly used; stopping", flush=True)
             break
-        query = ["bd", "ready", "--label", "auto", "--exclude-type", "epic", "--json", "-n", "1"]
+        query = ["bd", "ready", "--label", "auto", "--exclude-type", "epic", "--unassigned", "--json", "-n", "1"]
         if args.dry_run:
             query += ["--exclude-label", "auto-dry"]
         if not json.loads(sh(*query).stdout or "[]"):
@@ -213,6 +213,11 @@ def loop(args, deadline):
             rescue(held, args.dry_run, limited)
         print(f"session {n} exit {code}{' (usage limit)' if limited else ''}", flush=True)
         if limited:
+            break
+        empty_marker = ROOT / ".auto" / f"queue-empty-{os.getpid()}"
+        if empty_marker.exists():
+            empty_marker.unlink()
+            print("queue empty: a session found nothing it could claim; stopping", flush=True)
             break
 
 
