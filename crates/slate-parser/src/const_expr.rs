@@ -2374,6 +2374,25 @@ impl<'a> Parser<'a> {
                         arrow: false,
                     }
                 }
+                Some(Token::Arrow) if self.context.dialect().flavor().is_gcc() => {
+                    self.take();
+                    let index = self.node(
+                        ExprKind::IntegerLiteral(IntegerLiteral::decimal(0)),
+                        self.position - 1,
+                    );
+                    let element = self.node(
+                        ExprKind::Index {
+                            base: member,
+                            index,
+                        },
+                        member_start,
+                    );
+                    ExprKind::Member {
+                        base: element,
+                        field: self.expect_field_name()?,
+                        arrow: false,
+                    }
+                }
                 Some(Token::LBracket) => {
                     self.take();
                     let index = self.parse_comma()?;
