@@ -155,10 +155,12 @@ fn walk_expr(
             walk_expr(else_expr, expected, ret, f);
         }
         Expr::Block(block) | Expr::Unsafe(block) => walk_block(block, ret, f),
-        Expr::Cast { expr, ty, .. } => {
+        Expr::Cast {
+            expr, ty, spelling, ..
+        } => {
             let operand = is_literal(expr).then_some(&*ty);
             walk_expr(expr, operand, ret, f);
-            walk_type(ty, f);
+            walk_spelled(ty, spelling, f);
         }
         Expr::Transmute { from, to, expr } => {
             walk_type(from, f);
@@ -399,6 +401,14 @@ pub fn hoist(variants: &[&FnDef]) -> Option<Hoisted> {
         _ => {}
     });
     Some(Hoisted { function, bindings })
+}
+
+pub fn body_holes(body: &mut [Stmt], f: &mut impl FnMut(&mut Type, &str)) {
+    walk_stmts(body, None, &mut |slot| {
+        if let Slot::Type(ty, Some(name)) = slot {
+            f(ty, name);
+        }
+    });
 }
 
 pub fn expand_type(ty: &mut Type, bindings: &BTreeMap<&str, &Item>) {

@@ -1970,9 +1970,8 @@ fn same_except_added_section(
     let (Item::Fn(merged), Item::Fn(direct)) = (merged, direct) else {
         return false;
     };
-    let mut expanded = merged.clone();
-    super::hoist::expand(&mut expanded, bindings);
-    let mut resolved = super::splice::resolve_function(&expanded, &holds_here);
+    let mut resolved = super::splice::resolve_function(merged, &holds_here);
+    super::hoist::expand(&mut resolved, bindings);
     resolved
         .attrs
         .retain(|attr| !matches!(attr, Attr::LinkSection(_)) || direct.attrs.contains(attr));

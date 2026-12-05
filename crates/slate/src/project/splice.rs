@@ -728,18 +728,22 @@ impl SpelledAliases {
             return false;
         };
         for (name, actual) in holes {
-            let types = self
-                .types
-                .entry(name.to_string())
-                .or_insert_with(|| vec![None; self.variants]);
-            match &types[variant] {
-                Some(known) if known != actual => {
-                    self.conflicting.insert(name.to_string());
-                }
-                _ => types[variant] = Some(actual.clone()),
-            }
+            self.record(variant, name, actual);
         }
         true
+    }
+
+    fn record(&mut self, variant: usize, name: &str, actual: &Type) {
+        let types = self
+            .types
+            .entry(name.to_string())
+            .or_insert_with(|| vec![None; self.variants]);
+        match &types[variant] {
+            Some(known) if known != actual => {
+                self.conflicting.insert(name.to_string());
+            }
+            _ => types[variant] = Some(actual.clone()),
+        }
     }
 
     fn differing(&self) -> BTreeSet<String> {
@@ -891,6 +895,18 @@ pub fn splice_function(
         .iter()
         .map(|function| function.body.clone())
         .collect();
+    let mut aliases = SpelledAliases::new(variants.len());
+    for (variant, body) in bodies.iter_mut().enumerate() {
+        super::hoist::body_holes(body, &mut |ty, name| aliases.record(variant, name, ty));
+    }
+    let differing = aliases.differing();
+    for body in &mut bodies {
+        super::hoist::body_holes(body, &mut |ty, name| {
+            if differing.contains(name) {
+                *ty = Type::Custom(name.to_string());
+            }
+        });
+    }
     let mut original = HashSet::new();
     for body in &mut bodies {
         names_in(body, &mut original);
@@ -950,7 +966,7 @@ pub fn splice_function(
         }
     }
     gate_sections(&mut function, variants, &all, gate);
-    let mut bindings = Vec::new();
+    let mut bindings = aliases.bindings(|name| differing.contains(name));
     if let Some(ret) = &mut function.ret {
         bind_position(
             format!("__SlateRet_{}", variants[0].name),

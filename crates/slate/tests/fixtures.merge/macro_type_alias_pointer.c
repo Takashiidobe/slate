@@ -85,12 +85,7 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(target_os = "macos")]
-// CHECK-NEXT:     let mut value: off_t = 3;
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     let mut value: off64_t = 3;
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let mut value: i64 = 3;
+// CHECK-NEXT:     let mut value: file_off = 3;
 // CHECK-NEXT:     let holder: holder = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: holder = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].have = 1u32;

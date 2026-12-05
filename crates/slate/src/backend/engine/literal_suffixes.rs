@@ -95,10 +95,16 @@ pub(crate) fn untyped_literal(expr: Expr, ty: &Type) -> Expr {
 
 pub(crate) fn cast_integer(expr: Expr, ty: Type) -> Expr {
     match Expr::cast(expr, ty) {
-        Expr::Cast { expr, ty, origin } => Expr::Cast {
+        Expr::Cast {
+            expr,
+            ty,
+            origin,
+            spelling,
+        } => Expr::Cast {
             expr: Box::new(untyped_literal(*expr, &ty)),
             ty,
             origin,
+            spelling,
         },
         expr => expr,
     }

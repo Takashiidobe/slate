@@ -844,8 +844,15 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_value(&mut self, value: &ir::Value) -> Result<Expr> {
-        let expr = stacker::maybe_grow(512 << 10, 16 << 20, || self.lower_value_node(value))
+        let mut expr = stacker::maybe_grow(512 << 10, 16 << 20, || self.lower_value_node(value))
             .map_err(|error| error.at(Site::of(&value.node)))?;
+        if let Expr::Cast { ty, spelling, .. } = &mut expr {
+            *spelling = types::type_spelling(
+                &self.tables.c_types.types,
+                self.tables.c_types.value(value),
+                ty,
+            );
+        }
         if self.discarded_call == Some(value.node.id)
             || !matches!(
                 value.node.value,

@@ -1472,6 +1472,7 @@ impl Expr {
             expr: Box::new(expr),
             ty,
             origin: CastOrigin::Written,
+            spelling: Spelling::default(),
         }
     }
 
@@ -1499,6 +1500,7 @@ impl Expr {
                 operand,
                 conversion,
             },
+            spelling: Spelling::default(),
         }
     }
 
@@ -1705,6 +1707,7 @@ pub enum Expr {
         expr: Box<Expr>,
         ty: Type,
         origin: CastOrigin,
+        spelling: Spelling,
     },
     Ref {
         mutable: bool,

@@ -89,36 +89,14 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     #[cfg(target_os = "macos")]
 // CHECK-NEXT:     let mut cursor: cursor = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: cursor = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].have = 0u32;
-// CHECK-NEXT:         [[T_0]].pos = 10 as off_t;
-// CHECK-NEXT:         [[T_0]].start = 4 as off_t;
+// CHECK-NEXT:         [[T_0]].pos = 10 as file_off;
+// CHECK-NEXT:         [[T_0]].start = 4 as file_off;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(target_os = "macos")]
-// CHECK-NEXT:     let moved: off_t = advance(&mut cursor, 5 as off_t);
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     let mut cursor: cursor = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: cursor = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].have = 0u32;
-// CHECK-NEXT:         [[T_1]].pos = 10 as off64_t;
-// CHECK-NEXT:         [[T_1]].start = 4 as off64_t;
-// CHECK-NEXT:         [[T_1]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     let moved: off64_t = advance(&mut cursor, 5 as off64_t);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let mut cursor: cursor = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: cursor = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].have = 0u32;
-// CHECK-NEXT:         [[T_2]].pos = 10i64;
-// CHECK-NEXT:         [[T_2]].start = 4i64;
-// CHECK-NEXT:         [[T_2]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     let moved: i64 = advance(&mut cursor, 5i64);
+// CHECK-NEXT:     let moved: file_off = advance(&mut cursor, 5 as file_off);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
