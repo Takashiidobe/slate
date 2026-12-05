@@ -131,14 +131,12 @@ int main(void) {
 // CHECK-NEXT:         unsafe { __compiletime_assert_1() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: bool = if fr == LIKELY && *slot < n {
-// CHECK-NEXT:             let [[V_1:__v[0-9]+]]: i32 = tries + 1;
-// CHECK-NEXT:             tries = [[V_1]];
-// CHECK-NEXT:             [[V_1]] < 3
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             false
-// CHECK-NEXT:         };
-// CHECK-NEXT:         if [[V_0]] {
+// CHECK-NEXT:         if fr == LIKELY && *slot < n
+// CHECK-NEXT:             && {
+// CHECK-NEXT:                 let [[V_0:__v[0-9]+]]: i32 = tries + 1;
+// CHECK-NEXT:                 tries = [[V_0]];
+// CHECK-NEXT:                 [[V_0]] < 3
+// CHECK-NEXT:             } {
 // CHECK-NEXT:             *slot += 1;
 // CHECK-NEXT:             continue;
 // CHECK-NEXT:         }

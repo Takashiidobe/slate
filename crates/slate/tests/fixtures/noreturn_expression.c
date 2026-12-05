@@ -27,7 +27,7 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.die")]
 // CHECK-NEXT: extern "C-unwind" fn die() -> i32 {
 // CHECK-NEXT:     unsafe { _Exit(0i32) };
-// CHECK-NEXT:     unsafe { core::hint::unreachable_unchecked() }
+// CHECK-NEXT:     unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut die_handler: Option<unsafe extern "C-unwind" fn() -> i32> = Some(die);
@@ -36,7 +36,7 @@ int main(void) {
 // CHECK-NEXT:     if ok < 0 {
 // CHECK-NEXT:         return unsafe { die_handler.unwrap()() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if ok != 0 {
+// CHECK-NEXT:     if ok != 0 {
 // CHECK-NEXT:         42
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         1
@@ -45,8 +45,7 @@ int main(void) {
 // CHECK-NEXT:                 unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:                 [[T_0]]
 // CHECK-NEXT:             }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

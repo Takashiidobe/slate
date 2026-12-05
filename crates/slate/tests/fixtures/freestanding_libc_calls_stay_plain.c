@@ -66,9 +66,8 @@ int main(void) {
 // CHECK-NEXT:                 c"1234567".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }) == 0;
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = same && (src[0] as i32) == 0
-// CHECK-NEXT:         && text_len(dst.as_mut_ptr() as *const i8) == 7;
-// CHECK-NEXT:     !([[V_0]] && parse_num(dst.as_mut_ptr()) == 1234567) as i32
+// CHECK-NEXT:     !(same && (src[0] as i32) == 0 && text_len(dst.as_mut_ptr() as *const i8) == 7
+// CHECK-NEXT:         && parse_num(dst.as_mut_ptr()) == 1234567) as i32
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

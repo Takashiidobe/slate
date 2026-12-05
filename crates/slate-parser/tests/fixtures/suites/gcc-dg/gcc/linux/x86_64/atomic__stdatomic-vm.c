@@ -147,29 +147,29 @@ main (void)
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(2))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE9:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr:[0-9]+]] __atomic_load_ptr: ptr<atomic ptr<vla<i32, %[[VALUE6]]>>> [storage=automatic] = ptr_offset<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>, subtract=false, element=ptr<vla<i32, %[[VALUE6]]>>, overflow=ub>(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE_q]]), call<i32, signature=fn() -> i32>(%[[VALUE_func]]));
 // DEFAULT-NEXT:             const<i32>(0);
 // DEFAULT-NEXT:             let %[[VALUE10:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] = read<ptr<vla<i32, %[[VALUE6]]>>, atomic=seq_cst>(deref(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_load_ptr]])));
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp:[0-9]+]] __atomic_load_tmp: ptr<vla<i32, %[[VALUE6]]>> [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(deref(addr_of<ptr<ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_load_tmp]])), read<ptr<vla<i32, %[[VALUE6]]>>, atomic=seq_cst>(deref(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_load_ptr]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE9]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE9]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(3))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE11:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_2:[0-9]+]] __atomic_load_ptr: ptr<atomic ptr<vla<i32, %[[VALUE6]]>>> [storage=automatic] = ptr_offset<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>, subtract=false, element=ptr<vla<i32, %[[VALUE6]]>>, overflow=ub>(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE_q]]), call<i32, signature=fn() -> i32>(%[[VALUE_func]]));
 // DEFAULT-NEXT:             const<i32>(0);
 // DEFAULT-NEXT:             let %[[VALUE12:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] = read<ptr<vla<i32, %[[VALUE6]]>>, atomic=seq_cst>(deref(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_load_ptr_2]])));
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_2:[0-9]+]] __atomic_load_tmp: ptr<vla<i32, %[[VALUE6]]>> [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(deref(addr_of<ptr<ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_load_tmp_2]])), read<ptr<vla<i32, %[[VALUE6]]>>, atomic=seq_cst>(deref(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_load_ptr_2]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE11]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_load_tmp_2]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE11]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_load_tmp_2]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(4))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE13:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr:[0-9]+]] __atomic_exchange_ptr: ptr<atomic ptr<vla<i32, %[[VALUE6]]>>> [storage=automatic] = ptr_offset<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>, subtract=false, element=ptr<vla<i32, %[[VALUE6]]>>, overflow=ub>(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE_q]]), call<i32, signature=fn() -> i32>(%[[VALUE_func]]));
 // DEFAULT-NEXT:             const<i32>(0);
@@ -180,11 +180,11 @@ main (void)
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp:[0-9]+]] __atomic_exchange_tmp: ptr<vla<i32, %[[VALUE6]]>> [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE16:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] = update<ptr<vla<i32, %[[VALUE6]]>>, result=old, atomic=seq_cst>(deref(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_exchange_ptr]])), read<ptr<vla<i32, %[[VALUE6]]>>>(deref(addr_of<ptr<ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_exchange_val]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(deref(addr_of<ptr<ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_exchange_tmp]])), read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE16]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE13]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE13]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(5))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE17:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE17:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_2:[0-9]+]] __atomic_exchange_ptr: ptr<atomic ptr<vla<i32, %[[VALUE6]]>>> [storage=automatic] = ptr_offset<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>, subtract=false, element=ptr<vla<i32, %[[VALUE6]]>>, overflow=ub>(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE_q]]), call<i32, signature=fn() -> i32>(%[[VALUE_func]]));
 // DEFAULT-NEXT:             const<i32>(0);
@@ -195,7 +195,7 @@ main (void)
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_2:[0-9]+]] __atomic_exchange_tmp: ptr<vla<i32, %[[VALUE6]]>> [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE20:[0-9]+]]: ptr<vla<i32, %[[VALUE6]]>> [synthetic] = update<ptr<vla<i32, %[[VALUE6]]>>, result=old, atomic=seq_cst>(deref(read<ptr<atomic ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_exchange_ptr_2]])), read<ptr<vla<i32, %[[VALUE6]]>>>(deref(addr_of<ptr<ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_exchange_val_2]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(deref(addr_of<ptr<ptr<vla<i32, %[[VALUE6]]>>>>(%[[VALUE___atomic_exchange_tmp_2]])), read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE20]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE17]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE17]], read<ptr<vla<i32, %[[VALUE6]]>>>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i32>(read<i32>(%[[VALUE_count]]), const<i32>(6))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

@@ -655,7 +655,7 @@ int main(void) {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_2_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let fib: *mut __slate_blocks::Byref<*mut core::ffi::c_void> = __captures.c0;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = if [[V_0]] < 2 {
+// CHECK-NEXT:     if [[V_0]] < 2 {
 // CHECK-NEXT:         [[V_0]]
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         ({
@@ -676,8 +676,7 @@ int main(void) {
 // CHECK-NEXT:                         .unwrap()([[T_1]], [[V_0]] - 2)
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_1]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_2_descriptor: __slate_blocks::Descriptor = __slate_blocks::descriptor::<__slate_block_2_captures>(
@@ -708,8 +707,8 @@ int main(void) {
 // CHECK-NEXT:     &[],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: extern "C-unwind" fn __slate_block_4(__block: *mut core::ffi::c_void, [[V_2:__v[0-9]+]]: i32) -> i32 {
-// CHECK-NEXT:     -[[V_2]]
+// CHECK-NEXT: extern "C-unwind" fn __slate_block_4(__block: *mut core::ffi::c_void, [[V_1:__v[0-9]+]]: i32) -> i32 {
+// CHECK-NEXT:     -[[V_1]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_4_literal: __slate_blocks::Block<()> = unsafe {
@@ -724,8 +723,8 @@ int main(void) {
 // CHECK-NEXT:     __slate_blocks::global(__slate_block_5 as *const core::ffi::c_void)
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: extern "C-unwind" fn __slate_block_6(__block: *mut core::ffi::c_void, [[V_2]]: i32) -> i32 {
-// CHECK-NEXT:     [[V_2]]
+// CHECK-NEXT: extern "C-unwind" fn __slate_block_6(__block: *mut core::ffi::c_void, [[V_1]]: i32) -> i32 {
+// CHECK-NEXT:     [[V_1]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_6_literal: __slate_blocks::Block<()> = unsafe {
@@ -739,15 +738,15 @@ int main(void) {
 // CHECK-NEXT:     c1: *mut __slate_blocks::Byref<i32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: extern "C-unwind" fn __slate_block_7(__block: *mut core::ffi::c_void, [[V_2]]: i32) {
+// CHECK-NEXT: extern "C-unwind" fn __slate_block_7(__block: *mut core::ffi::c_void, [[V_1]]: i32) {
 // CHECK-NEXT:     let __captures: __slate_block_7_captures = unsafe {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_7_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let sum: *mut __slate_blocks::Byref<i64> = __captures.c0;
 // CHECK-NEXT:     let calls: *mut __slate_blocks::Byref<i32> = __captures.c1;
-// CHECK-NEXT:     if [[V_2]] % 2 != 0 {
+// CHECK-NEXT:     if [[V_1]] % 2 != 0 {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *__slate_blocks::value(sum) += [[V_2]] as i64;
+// CHECK-NEXT:             *__slate_blocks::value(sum) += [[V_1]] as i64;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
@@ -779,9 +778,9 @@ int main(void) {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_8_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let r#box: *mut __slate_blocks::Byref<__SlateRecord_block_more_c_59> = __captures.c0;
-// CHECK-NEXT:     for [[V_3:__v[0-9]+]] in 0i32..3i32 {
+// CHECK-NEXT:     for [[V_2:__v[0-9]+]] in 0i32..3i32 {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             (*__slate_blocks::value(r#box)).v[[[V_3]] as usize] += 10;
+// CHECK-NEXT:             (*__slate_blocks::value(r#box)).v[[[V_2]] as usize] += 10;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
@@ -802,12 +801,12 @@ int main(void) {
 // CHECK-NEXT:     c0: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: extern "C-unwind" fn __slate_block_9(__block: *mut core::ffi::c_void, [[V_3]]: f64) -> f64 {
+// CHECK-NEXT: extern "C-unwind" fn __slate_block_9(__block: *mut core::ffi::c_void, [[V_2]]: f64) -> f64 {
 // CHECK-NEXT:     let __captures: __slate_block_9_captures = unsafe {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_9_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let scale: f64 = __captures.c0;
-// CHECK-NEXT:     [[V_3]] * scale
+// CHECK-NEXT:     [[V_2]] * scale
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_9_descriptor: __slate_blocks::Descriptor = __slate_blocks::descriptor::<__slate_block_9_captures>(

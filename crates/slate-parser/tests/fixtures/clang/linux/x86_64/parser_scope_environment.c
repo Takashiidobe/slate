@@ -109,10 +109,10 @@ void attribute_scope(void) {
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_statement_expression:[0-9]+]] @statement_expression() -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: u64 [synthetic] [c="__size_t"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE_T_4:[0-9]+]] T: i32 [storage=automatic] = const<i32>(1);
-// DEFAULT-NEXT:             write<u64>(%[[VALUE1]], size_of<u64, i32>(4) [c="__size_t"]);
+// DEFAULT-NEXT:             write<u64>(%[[VALUE1]], size_of<u64, i32>(4) [c="__size_t"]) [c="__size_t"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=unknown>(add<u64, overflow=wrap>(read<u64>(%[[VALUE1]]) [c="__size_t"], size_of<u64, i32>(4) [c="__size_t"]) [c="__size_t"]));
 // DEFAULT-NEXT:     }

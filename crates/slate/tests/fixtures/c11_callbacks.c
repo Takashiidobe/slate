@@ -51,12 +51,11 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(argument) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if thread_created == (thrd_success as i32) {
+// CHECK-NEXT:     let thread_joined: i32 = if thread_created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(thread_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let thread_joined: i32 = [[V_0]];
 // CHECK-NEXT:     let mut control: __SlateRecord_thread_shared_types_h_109 = __SlateRecord_thread_shared_types_h_109 {
 // CHECK-NEXT:         __data: 0,
 // CHECK-NEXT:     };

@@ -746,7 +746,6 @@ int main(void) {
 // CHECK-NEXT:     let mut thread_key: u32 = 0;
 // CHECK-NEXT:     let mut thread_increment: i32 = 7;
 // CHECK-NEXT:     let mut thread_result: i32 = 0;
-// CHECK-NEXT:     let mut concurrency_total: i32 = 0;
 // CHECK-NEXT:     let mut limits_total: i32 = 0;
 // CHECK-NEXT:     let mut alignment_total: i32 = (core::mem::align_of::<i32>() as i32)
 // CHECK-NEXT:         + (core::mem::align_of::<C11OverAligned>() as i32)
@@ -791,12 +790,11 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(thread_increment) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if thread_created == (thrd_success as i32) {
+// CHECK-NEXT:     let thread_joined: i32 = if thread_created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(thread_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let thread_joined: i32 = [[V_0]];
 // CHECK-NEXT:     let atomic_total: i32 = unsafe {
 // CHECK-NEXT:         core::sync::atomic::AtomicI32::from_ptr(
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(c11_atomic_total) as *mut i32,
@@ -807,7 +805,7 @@ int main(void) {
 // CHECK-NEXT:         + ((thread_joined == (thrd_success as i32)) as i32) + thread_result
 // CHECK-NEXT:         + unsafe { c11_thread_local_value }
 // CHECK-NEXT:         + (((unsafe { *slate_support::errno_location() }) == 0) as i32);
-// CHECK-NEXT:     concurrency_total = 0;
+// CHECK-NEXT:     let mut concurrency_total: i32 = 0;
 // CHECK-NEXT:     if (unsafe { mtx_init(core::ptr::addr_of_mut!(mutex), mtx_plain as i32) })
 // CHECK-NEXT:         == (thrd_success as i32) {
 // CHECK-NEXT:         concurrency_total += 1;

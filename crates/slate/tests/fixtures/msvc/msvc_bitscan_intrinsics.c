@@ -54,10 +54,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_1]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_0]].write([[T_1]].trailing_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_0]].write([[T_1]].trailing_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }) == 0u8 || index != 4 {
 // CHECK-NEXT:         return 1;
@@ -68,10 +66,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_3]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_2]].write(31 - [[T_3]].leading_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_2]].write(31 - [[T_3]].leading_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }) == 0u8 || index != 31 {
 // CHECK-NEXT:         return 2;
@@ -82,10 +78,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_5]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_4]].write([[T_5]].trailing_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_4]].write([[T_5]].trailing_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     if index != 4 {
@@ -97,10 +91,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_7]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_6]].write([[T_7]].trailing_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_6]].write([[T_7]].trailing_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }) != 0u8
 // CHECK-NEXT:         || ({
@@ -109,10 +101,8 @@ int main(void) {
 // CHECK-NEXT:             if [[T_9]] == 0 {
 // CHECK-NEXT:                 0u8
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 {
-// CHECK-NEXT:                     unsafe { [[T_8]].write(31 - [[T_9]].leading_zeros()) };
-// CHECK-NEXT:                     1u8
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 unsafe { [[T_8]].write(31 - [[T_9]].leading_zeros()) };
+// CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }) != 0u8) as i32
 // CHECK-NEXT: }
@@ -125,10 +115,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_1]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_0]].write([[T_1]].trailing_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_0]].write([[T_1]].trailing_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }) == 0u8 || index != 32 {
 // CHECK-NEXT:         return 1;
@@ -139,10 +127,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_3]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_2]].write(63 - [[T_3]].leading_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_2]].write(63 - [[T_3]].leading_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }) == 0u8 || index != 63 {
 // CHECK-NEXT:         return 2;
@@ -153,10 +139,8 @@ int main(void) {
 // CHECK-NEXT:         if [[T_5]] == 0 {
 // CHECK-NEXT:             0u8
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 unsafe { [[T_4]].write([[T_5]].trailing_zeros()) };
-// CHECK-NEXT:                 1u8
-// CHECK-NEXT:             }
+// CHECK-NEXT:             unsafe { [[T_4]].write([[T_5]].trailing_zeros()) };
+// CHECK-NEXT:             1u8
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }) != 0u8
 // CHECK-NEXT:         || ({
@@ -165,10 +149,8 @@ int main(void) {
 // CHECK-NEXT:             if [[T_7]] == 0 {
 // CHECK-NEXT:                 0u8
 // CHECK-NEXT:             } else {
-// CHECK-NEXT:                 {
-// CHECK-NEXT:                     unsafe { [[T_6]].write(63 - [[T_7]].leading_zeros()) };
-// CHECK-NEXT:                     1u8
-// CHECK-NEXT:                 }
+// CHECK-NEXT:                 unsafe { [[T_6]].write(63 - [[T_7]].leading_zeros()) };
+// CHECK-NEXT:                 1u8
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }) != 0u8) as i32
 // CHECK-NEXT: }

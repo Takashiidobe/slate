@@ -72,8 +72,8 @@ int main(void) {
 // CHECK-NEXT:   libc_spellings.c: [] 1 compiled
 // CHECK-NEXT:   units/libc_spellings_address.c: [] 1 compiled
 // CHECK-NEXT: total: 12 compiles across 6 targets
-// CHECK-NEXT: unit libc_spellings: 14 items, 7 gated, 1 duplicated functions
-// CHECK-NEXT:   duplicated fn:hand_written: 3 variants
+// CHECK-NEXT: unit libc_spellings: 13 items, 6 gated, 1 duplicated functions
+// CHECK-NEXT:   duplicated fn:hand_written: 2 variants
 // CHECK-NEXT:   spliced fn:graph_at: 3 variants
 // CHECK-NEXT:   spliced fn:classify: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
@@ -182,15 +182,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
 // CHECK-NEXT: fn __sbmaskrune(_c: i32, _f: c_ulong) -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = if _c < 0 || _c >= unsafe { __mb_sb_limit } {
-// CHECK-NEXT:         0
+// CHECK-NEXT:     (if _c < 0 || _c >= unsafe { __mb_sb_limit } {
+// CHECK-NEXT:         0 as c_ulong
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         (unsafe {
 // CHECK-NEXT:             *((*__getCurrentRuneLocale()).__runetype.as_ptr() as *const c_ulong)
 // CHECK-NEXT:                 .offset(_c as isize)
 // CHECK-NEXT:         }) & _f
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]] as i32
+// CHECK-NEXT:     }) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "freebsd")]
@@ -265,13 +264,12 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
 // CHECK-NEXT: fn __istype(_c: i32, _f: c_ulong) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = if isascii(_c) != 0 {
+// CHECK-NEXT:     if isascii(_c) != 0 {
 // CHECK-NEXT:         ((unsafe { _DefaultRuneLocale.__runetype[_c as usize] as c_ulong }) & _f != 0)
 // CHECK-NEXT:             as i32
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         ((unsafe { __maskrune(_c, _f) }) != 0) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_os = "macos")]
@@ -395,19 +393,9 @@ int main(void) {
 // CHECK-NEXT: #![feature(thread_local)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(any(target_os = "macos", target_env = "gnu"))]
+// CHECK-NEXT: #[cfg(not(target_env = "musl"))]
 // CHECK-NEXT: fn hand_written(c: i32) -> i32 {
 // CHECK-NEXT:     if false { unsafe { slate_support::isgraph(c) } } else { 7 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-// CHECK-NEXT: fn hand_written(c: i32) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = if false {
-// CHECK-NEXT:         unsafe { slate_support::isgraph(c) }
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         7
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "gnu")]
@@ -478,9 +466,9 @@ int main(void) {
 // CHECK-NEXT:         *location = 7;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let before: i32 = unsafe { *slate_support::errno_location() };
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *mut i32 = unsafe { slate_support::errno_location() };
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut i32 = unsafe { slate_support::errno_location() };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         *[[V_1]] += 1;
+// CHECK-NEXT:         *[[V_0]] += 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let missing: *mut slate_support::FILE = unsafe {
 // CHECK-NEXT:         slate_support::fopen(c"/nonexistent/slate".as_ptr(), c"r".as_ptr())
@@ -618,39 +606,37 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     let [[V_0]]: i32 = if false {
-// CHECK-NEXT:         let [[V_1]]: i32 = *position;
-// CHECK-NEXT:         *position = [[V_1]] + 1;
-// CHECK-NEXT:         unsafe { slate_support::isgraph(*text.offset([[V_1]] as isize) as i32) }
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: i32 = *position;
-// CHECK-NEXT:         *position = [[V_2]] + 1;
-// CHECK-NEXT:         ((unsafe { (*text.offset([[V_2]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
-// CHECK-NEXT:             as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return ([[V_0]] != 0) as i32;
-// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: *const u16 = unsafe { *__ctype_b_loc() };
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *const u16 = unsafe { *__ctype_b_loc() };
 // CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:     let [[V_0]]: i32 = *position;
 // CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         *position = [[V_4]] + 1;
+// CHECK-NEXT:         *position = [[V_0]] + 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "gnu")]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         return ((unsafe {
-// CHECK-NEXT:             *[[V_3]].offset((*text.offset([[V_4]] as isize) as i32) as isize) as i32
+// CHECK-NEXT:             *[[V_1]].offset((*text.offset([[V_0]] as isize) as i32) as isize) as i32
 // CHECK-NEXT:         }) & (((_ISgraph as i32) as u16) as i32) != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "linux"))]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         return ((unsafe { slate_support::isgraph(*text.offset([[V_4]] as isize) as i32) })
+// CHECK-NEXT:         return ((unsafe { slate_support::isgraph(*text.offset([[V_0]] as isize) as i32) })
 // CHECK-NEXT:             != 0) as i32;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(target_env = "musl")]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         return ((if false {
+// CHECK-NEXT:             let [[V_2:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:             *position = [[V_2]] + 1;
+// CHECK-NEXT:             unsafe { slate_support::isgraph(*text.offset([[V_2]] as isize) as i32) }
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             let [[V_3:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:             *position = [[V_3]] + 1;
+// CHECK-NEXT:             ((unsafe { (*text.offset([[V_3]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
+// CHECK-NEXT:                 as i32
+// CHECK-NEXT:         }) != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

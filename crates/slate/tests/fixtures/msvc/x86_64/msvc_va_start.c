@@ -139,28 +139,27 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut total: i64 = 0;
 // CHECK-NEXT:     for i in 0..n {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = if (core::mem::size_of::<i32>() as u64)
+// CHECK-NEXT:         total += (if (core::mem::size_of::<i32>() as u64)
 // CHECK-NEXT:             > (core::mem::size_of::<i64>() as u64)
 // CHECK-NEXT:             || (core::mem::size_of::<i32>() as u64)
 // CHECK-NEXT:                 & (core::mem::size_of::<i32>() as u64).wrapping_sub(1) != 0 {
+// CHECK-NEXT:             let [[V_0:__v[0-9]+]]: *mut i8 = unsafe {
+// CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
+// CHECK-NEXT:             };
+// CHECK-NEXT:             ap = [[V_0]];
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(*([[V_0]].sub((core::mem::size_of::<i64>() as u64) as usize)
+// CHECK-NEXT:                     as *mut *mut i32))
+// CHECK-NEXT:             }
+// CHECK-NEXT:         } else {
 // CHECK-NEXT:             let [[V_1:__v[0-9]+]]: *mut i8 = unsafe {
 // CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:             };
 // CHECK-NEXT:             ap = [[V_1]];
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *(*([[V_1]].sub((core::mem::size_of::<i64>() as u64) as usize)
-// CHECK-NEXT:                     as *mut *mut i32))
+// CHECK-NEXT:                 *([[V_1]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut i32)
 // CHECK-NEXT:             }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             let [[V_2:__v[0-9]+]]: *mut i8 = unsafe {
-// CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             ap = [[V_2]];
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *([[V_2]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut i32)
-// CHECK-NEXT:             }
-// CHECK-NEXT:         };
-// CHECK-NEXT:         total += [[V_0]] as i64;
+// CHECK-NEXT:         }) as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     ap = core::ptr::null_mut::<i8>();
 // CHECK-NEXT:     total
@@ -176,72 +175,69 @@ int main(void) {
 // CHECK-NEXT:     let mut copy: *mut i8 = ap;
 // CHECK-NEXT:     let mut total: f64 = 0i32 as f64;
 // CHECK-NEXT:     for i in 0..n {
-// CHECK-NEXT:         let [[V_0]]: f64 = if (core::mem::size_of::<f64>() as u64)
+// CHECK-NEXT:         total += if (core::mem::size_of::<f64>() as u64)
 // CHECK-NEXT:             > (core::mem::size_of::<i64>() as u64)
 // CHECK-NEXT:             || (core::mem::size_of::<f64>() as u64)
 // CHECK-NEXT:                 & (core::mem::size_of::<f64>() as u64).wrapping_sub(1) != 0 {
+// CHECK-NEXT:             let [[V_0]]: *mut i8 = unsafe {
+// CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
+// CHECK-NEXT:             };
+// CHECK-NEXT:             ap = [[V_0]];
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 *(*([[V_0]].sub((core::mem::size_of::<i64>() as u64) as usize)
+// CHECK-NEXT:                     as *mut *mut f64))
+// CHECK-NEXT:             }
+// CHECK-NEXT:         } else {
 // CHECK-NEXT:             let [[V_1]]: *mut i8 = unsafe {
 // CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:             };
 // CHECK-NEXT:             ap = [[V_1]];
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *(*([[V_1]].sub((core::mem::size_of::<i64>() as u64) as usize)
-// CHECK-NEXT:                     as *mut *mut f64))
+// CHECK-NEXT:                 *([[V_1]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut f64)
 // CHECK-NEXT:             }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             let [[V_2]]: *mut i8 = unsafe {
+// CHECK-NEXT:         };
+// CHECK-NEXT:         let b: big = if (core::mem::size_of::<big>() as u64)
+// CHECK-NEXT:             > (core::mem::size_of::<i64>() as u64)
+// CHECK-NEXT:             || (core::mem::size_of::<big>() as u64)
+// CHECK-NEXT:                 & (core::mem::size_of::<big>() as u64).wrapping_sub(1) != 0 {
+// CHECK-NEXT:             let [[V_2:__v[0-9]+]]: *mut i8 = unsafe {
 // CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:             };
 // CHECK-NEXT:             ap = [[V_2]];
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *([[V_2]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut f64)
-// CHECK-NEXT:             }
-// CHECK-NEXT:         };
-// CHECK-NEXT:         total += [[V_0]];
-// CHECK-NEXT:         let [[V_3:__v[0-9]+]]: big = if (core::mem::size_of::<big>() as u64)
-// CHECK-NEXT:             > (core::mem::size_of::<i64>() as u64)
-// CHECK-NEXT:             || (core::mem::size_of::<big>() as u64)
-// CHECK-NEXT:                 & (core::mem::size_of::<big>() as u64).wrapping_sub(1) != 0 {
-// CHECK-NEXT:             let [[V_4:__v[0-9]+]]: *mut i8 = unsafe {
-// CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
-// CHECK-NEXT:             };
-// CHECK-NEXT:             ap = [[V_4]];
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *(*([[V_4]].sub((core::mem::size_of::<i64>() as u64) as usize)
+// CHECK-NEXT:                 *(*([[V_2]].sub((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:                     as *mut *mut big))
 // CHECK-NEXT:             }
 // CHECK-NEXT:         } else {
-// CHECK-NEXT:             let [[V_5:__v[0-9]+]]: *mut i8 = unsafe {
+// CHECK-NEXT:             let [[V_3:__v[0-9]+]]: *mut i8 = unsafe {
 // CHECK-NEXT:                 ap.add((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:             };
-// CHECK-NEXT:             ap = [[V_5]];
+// CHECK-NEXT:             ap = [[V_3]];
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *([[V_5]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut big)
+// CHECK-NEXT:                 *([[V_3]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut big)
 // CHECK-NEXT:             }
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let b: big = [[V_3]];
 // CHECK-NEXT:         total += (b.a + b.b + b.c) as f64;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: f64 = if (core::mem::size_of::<f64>() as u64)
+// CHECK-NEXT:     total += if (core::mem::size_of::<f64>() as u64)
 // CHECK-NEXT:         > (core::mem::size_of::<i64>() as u64)
 // CHECK-NEXT:         || (core::mem::size_of::<f64>() as u64)
 // CHECK-NEXT:             & (core::mem::size_of::<f64>() as u64).wrapping_sub(1) != 0 {
-// CHECK-NEXT:         let [[V_7:__v[0-9]+]]: *mut i8 = unsafe {
+// CHECK-NEXT:         let [[V_4:__v[0-9]+]]: *mut i8 = unsafe {
 // CHECK-NEXT:             copy.add((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:         };
-// CHECK-NEXT:         copy = [[V_7]];
+// CHECK-NEXT:         copy = [[V_4]];
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             *(*([[V_7]].sub((core::mem::size_of::<i64>() as u64) as usize)
+// CHECK-NEXT:             *(*([[V_4]].sub((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:                 as *mut *mut f64))
 // CHECK-NEXT:         }
 // CHECK-NEXT:     } else {
-// CHECK-NEXT:         let [[V_8:__v[0-9]+]]: *mut i8 = unsafe {
+// CHECK-NEXT:         let [[V_5:__v[0-9]+]]: *mut i8 = unsafe {
 // CHECK-NEXT:             copy.add((core::mem::size_of::<i64>() as u64) as usize)
 // CHECK-NEXT:         };
-// CHECK-NEXT:         copy = [[V_8]];
-// CHECK-NEXT:         unsafe { *([[V_8]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut f64) }
+// CHECK-NEXT:         copy = [[V_5]];
+// CHECK-NEXT:         unsafe { *([[V_5]].sub((core::mem::size_of::<i64>() as u64) as usize) as *mut f64) }
 // CHECK-NEXT:     };
-// CHECK-NEXT:     total += [[V_6]];
 // CHECK-NEXT:     copy = core::ptr::null_mut::<i8>();
 // CHECK-NEXT:     ap = core::ptr::null_mut::<i8>();
 // CHECK-NEXT:     total

@@ -604,12 +604,7 @@ int main(void) {
 // CHECK-NEXT:     let list: [i32; 2] = [[[V_5]], [[V_6]]];
 // CHECK-NEXT:     reset();
 // CHECK-NEXT:     let [[V_7]]: i32 = unsafe { g };
-// CHECK-NEXT:     let [[V_8:__v[0-9]+]]: i32 = if (unsafe { kept }) != 0 {
-// CHECK-NEXT:         change()
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let conditional: i32 = [[V_7]] + [[V_8]];
+// CHECK-NEXT:     let conditional: i32 = [[V_7]] + if (unsafe { kept }) != 0 { change() } else { 0 };
 // CHECK-NEXT:     reset();
 // CHECK-NEXT:     let nested: i32 = pair(unsafe { g }, pair(unsafe { g }, change()));
 // CHECK-NEXT:     println!(

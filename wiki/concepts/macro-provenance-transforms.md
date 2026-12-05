@@ -79,7 +79,7 @@ expansion.
 | debug-asserts | before keep | removes an effectful `NDEBUG` assert; an expansion that loses a wrapped node or whose body becomes empty is rejected (`effectful_debug_assert`) | same | removes | yes |
 | structure-goto | after strip | not entered (`children` skips `MacroExpansion`); a goto in a macro makes keep reject it (`control_transfer`) | not entered | restructures; moves regions whole | yes |
 | truth-canonicalize | after strip | blocked (expansion depth) | blocked (hole depth) | rewrites; keeps a protected macro value and negates around it | yes |
-| inline-temps | before keep, after strip | inlines a temp whose definition and use are in the same body (`expansion_body`, `TemplateBlocks`); a temp read in a nested region or hole is not inlined (`nested_depth`) | moved whole, never entered | inlines | yes |
+| inline-temps | before keep, after strip | inlines a temp whose definition and use are in the same body (`expansion_body`, `TemplateBlocks`); a temp read in a nested region or hole is not inlined (`nested_depth`); a temp written in both arms of the next `if` becomes a `conditional`/`&&`/`\|\|` initializer only when that `if` touches no region (`Scan::regions`), since its arms move into a new value | moved whole, never entered | inlines | yes |
 | temp-copies | after strip | a copy made in a region, or whose temporary is used in one, is kept | same, place holes too | replaces and removes | yes |
 | const-fold | after strip | blocked (depth); comparisons with a wrapped operand are left | blocked | folds | yes |
 | do-while-zero | before keep, after strip | unwraps a body's own `do { } while (0)`; every node stays in the body | not entered | unwraps | yes |

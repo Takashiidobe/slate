@@ -237,12 +237,7 @@ int main(void) {
 // CHECK-NEXT:     if c != 0 {
 // CHECK-NEXT:         p = a as *const item;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if c != 0 {
-// CHECK-NEXT:         get_one_arm(p)
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         -1
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     if c != 0 { get_one_arm(p) } else { -1 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.twice")]

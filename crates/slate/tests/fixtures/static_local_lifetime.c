@@ -183,12 +183,7 @@ int main(void) {
 // CHECK-NEXT:             deepest = n;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0]]: i32 = if n == 0 {
-// CHECK-NEXT:         unsafe { deepest }
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         depth(n - 1)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     if n == 0 { unsafe { deepest } } else { depth(n - 1) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut deepest: i32 = unsafe { core::mem::zeroed() };

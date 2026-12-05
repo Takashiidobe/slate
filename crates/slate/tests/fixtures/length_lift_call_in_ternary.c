@@ -37,12 +37,11 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let values: [i32; 3] = [1, 2, 5];
 // CHECK-NEXT:     report((sum(values.as_slice()) != 8) as i32);
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if sum(values.as_slice()) > 2 {
+// CHECK-NEXT:     let picked: i32 = if sum(values.as_slice()) > 2 {
 // CHECK-NEXT:         sum(values.as_slice())
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let picked: i32 = [[V_0]];
 // CHECK-NEXT:     println!("picked {}", picked);
 // CHECK-NEXT:     (sum(values.as_slice()) != 8) as i32
 // CHECK-NEXT: }

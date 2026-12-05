@@ -889,6 +889,7 @@ impl Hoister {
             ty: ty.clone(),
             node: source.derive(ValueKind::Void),
         };
+        self.inherit_c_type(source.id, template.node.id);
         let kind = match value.node.value {
             ValueKind::Store {
                 place,

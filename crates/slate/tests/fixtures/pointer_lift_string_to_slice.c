@@ -70,12 +70,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn guarded(t: *const i8) -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if (unsafe { strlen(t as *const core::ffi::c_char) as u64 }) > 1 {
+// CHECK-NEXT:     if (unsafe { strlen(t as *const core::ffi::c_char) as u64 }) > 1 {
 // CHECK-NEXT:         ends(t)
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn inner(t: *const i8) -> i32 {
@@ -88,12 +87,11 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn copied(t: *const i8) -> i32 {
 // CHECK-NEXT:     let u: *const i8 = t;
-// CHECK-NEXT:     let [[V_0]]: i32 = if (unsafe { strlen(u as *const core::ffi::c_char) as u64 }) > 1 {
+// CHECK-NEXT:     if (unsafe { strlen(u as *const core::ffi::c_char) as u64 }) > 1 {
 // CHECK-NEXT:         forwards(u)
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn first(t: &i8) -> i32 {
@@ -101,21 +99,19 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn checked(t: *const i8) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = if (unsafe { strlen(t as *const core::ffi::c_char) as u64 }) != 0 {
+// CHECK-NEXT:     if (unsafe { strlen(t as *const core::ffi::c_char) as u64 }) != 0 {
 // CHECK-NEXT:         first(unsafe { &(*t) })
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn uncalled(t: *const i8) -> i32 {
-// CHECK-NEXT:     let [[V_0]]: i32 = if (unsafe { strlen(t as *const core::ffi::c_char) as u64 }) > 1 {
+// CHECK-NEXT:     if (unsafe { strlen(t as *const core::ffi::c_char) as u64 }) > 1 {
 // CHECK-NEXT:         (unsafe { *t.add(1) as i32 }) + ends(t)
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pair(t: &[i8]) -> i32 {

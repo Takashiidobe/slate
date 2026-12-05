@@ -680,7 +680,7 @@ int main(void) {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_0_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let fib: *mut __slate_blocks::Byref<*mut core::ffi::c_void> = __captures.c0;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = if [[V_0]] < 2 {
+// CHECK-NEXT:     if [[V_0]] < 2 {
 // CHECK-NEXT:         [[V_0]]
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         ({
@@ -701,8 +701,7 @@ int main(void) {
 // CHECK-NEXT:                         .unwrap()([[T_1]], [[V_0]] - 2)
 // CHECK-NEXT:                 }
 // CHECK-NEXT:             }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_1]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_0_descriptor: __slate_blocks::Descriptor = __slate_blocks::descriptor::<__slate_block_0_captures>(
@@ -726,7 +725,7 @@ int main(void) {
 // CHECK-NEXT:         __slate_blocks::captures::<__slate_block_1_captures>(__block)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let depth: *mut __slate_blocks::Byref<*mut core::ffi::c_void> = __captures.c0;
-// CHECK-NEXT:     let [[V_1]]: i32 = if [[V_0]] != 0 {
+// CHECK-NEXT:     if [[V_0]] != 0 {
 // CHECK-NEXT:         ({
 // CHECK-NEXT:             let [[T_0]] = unsafe { *__slate_blocks::value(depth) };
 // CHECK-NEXT:             unsafe {
@@ -738,8 +737,7 @@ int main(void) {
 // CHECK-NEXT:         }) + 1
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_1]]
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static __slate_block_1_descriptor: __slate_blocks::Descriptor = __slate_blocks::descriptor::<__slate_block_1_captures>(

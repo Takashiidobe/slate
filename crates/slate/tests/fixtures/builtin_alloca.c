@@ -359,15 +359,13 @@ int main(void) {
 // CHECK-NEXT:     sum_frame(&f)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn ternary_alloca(scratch: Option<&mut [i8]>, n: i32) -> i32 {
+// CHECK-NEXT: fn ternary_alloca(scratch: *mut i8, n: i32) -> i32 {
 // CHECK-NEXT:     let __slate_alloca_mark = __slate_alloca::Mark::new();
-// CHECK-NEXT:     let mut scratch = scratch;
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut () = if let Some(scratch) = scratch.as_deref_mut() {
-// CHECK-NEXT:         scratch.as_mut_ptr() as *mut ()
+// CHECK-NEXT:     let buf: *mut i8 = (if !scratch.is_null() {
+// CHECK-NEXT:         scratch as *mut ()
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         __slate_alloca::alloca((n as u64) as usize, 16usize) as *mut ()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let buf: *mut i8 = [[V_0]] as *mut i8;
+// CHECK-NEXT:     }) as *mut i8;
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *buf.offset(i as isize) = i as i8;
@@ -468,10 +466,11 @@ int main(void) {
 // CHECK-NEXT:     let __slate_printf_arg0 = branch_alloca(2i32, argv.as_mut_ptr() as *const i32, 5i32);
 // CHECK-NEXT:     let __slate_printf_arg1 = branch_alloca(2i32, argv.as_mut_ptr() as *const i32, 1i32);
 // CHECK-NEXT:     println!("{} {}", __slate_printf_arg0, __slate_printf_arg1);
+// CHECK-NEXT:     let __slate_printf_arg0 = ternary_alloca(scratch.as_mut_ptr(), 8i32);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {}",
-// CHECK-NEXT:         ternary_alloca(Some(scratch.as_mut_slice()), 8i32),
-// CHECK-NEXT:         ternary_alloca(None, 20i32)
+// CHECK-NEXT:         __slate_printf_arg0,
+// CHECK-NEXT:         ternary_alloca(core::ptr::null_mut::<i8>(), 20i32)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", zero_alloca(), aligned_alloca());
 // CHECK-NEXT:     println!("{}", recursive_alloca(100i32));

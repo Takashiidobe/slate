@@ -374,7 +374,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn guarded_buffer(n: i32) -> *mut i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: *mut () = if n < 0 {
+// CHECK-NEXT:     let p: *mut i32 = (if n < 0 {
 // CHECK-NEXT:         core::ptr::null_mut::<()>()
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         unsafe {
@@ -383,8 +383,7 @@ int main(void) {
 // CHECK-NEXT:                     as usize,
 // CHECK-NEXT:             ) as *mut ()
 // CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let p: *mut i32 = [[V_0]] as *mut i32;
+// CHECK-NEXT:     }) as *mut i32;
 // CHECK-NEXT:     NULL_GUARD__2!(p);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *p.add(0) = n;
@@ -458,7 +457,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn value_position(a: i32) -> i32 {
-// CHECK-NEXT:     let mut [[V_0]]: i32;
+// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
 // CHECK-NEXT:     if a < 0 {
 // CHECK-NEXT:         return -2;
 // CHECK-NEXT:     }

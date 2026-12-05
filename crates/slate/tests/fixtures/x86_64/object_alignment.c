@@ -146,10 +146,9 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..32i32 {
 // CHECK-NEXT:         block.0[i as usize] = (i + depth) as u8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = aligned(row.0.as_mut_ptr() as *const (), 16u64) != 0
-// CHECK-NEXT:         && aligned(line.0.as_mut_ptr() as *const (), 64u64) != 0;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] && aligned(block.0.as_mut_ptr() as *const (), 16u64) != 0;
-// CHECK-NEXT:     let mut ok: bool = [[V_1]]
+// CHECK-NEXT:     let mut ok: bool = aligned(row.0.as_mut_ptr() as *const (), 16u64) != 0
+// CHECK-NEXT:         && aligned(line.0.as_mut_ptr() as *const (), 64u64) != 0
+// CHECK-NEXT:         && aligned(block.0.as_mut_ptr() as *const (), 16u64) != 0
 // CHECK-NEXT:         && aligned(core::ptr::addr_of_mut!(word.0) as *const (), 16u64) != 0;
 // CHECK-NEXT:     ok = ok
 // CHECK-NEXT:         && sum_vectors(row.0.as_mut_ptr() as *const u64, 4i32)
@@ -168,9 +167,9 @@ int main(void) {
 // CHECK-NEXT:         if aligned(values.0.as_mut_ptr() as *const (), 16u64) == 0 {
 // CHECK-NEXT:             return -1;
 // CHECK-NEXT:         }
-// CHECK-NEXT:         let [[V_2:__v[0-9]+]]: u64 = sum_vectors(values.0.as_mut_ptr() as *const u64, 2i32);
-// CHECK-NEXT:         values.0[0] = values.0[0].wrapping_add([[V_2]]);
-// CHECK-NEXT:         let [[V_1]]: i32 = count + 1;
+// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: u64 = sum_vectors(values.0.as_mut_ptr() as *const u64, 2i32);
+// CHECK-NEXT:         values.0[0] = values.0[0].wrapping_add([[V_0]]);
+// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = count + 1;
 // CHECK-NEXT:         count = [[V_1]];
 // CHECK-NEXT:         if [[V_1]] >= n {
 // CHECK-NEXT:             break;

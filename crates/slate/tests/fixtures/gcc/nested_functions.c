@@ -192,24 +192,14 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *__slate_capture_0 += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if k == 0 {
-// CHECK-NEXT:         1
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         parity__is_odd(__slate_capture_0, k - 1)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     if k == 0 { 1 } else { parity__is_odd(__slate_capture_0, k - 1) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn parity__is_odd(__slate_capture_0: *mut i32, k: i32) -> i32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *__slate_capture_0 += 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_0]]: i32 = if k == 0 {
-// CHECK-NEXT:         0
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         parity__is_even(__slate_capture_0, k - 1)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     if k == 0 { 0 } else { parity__is_even(__slate_capture_0, k - 1) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn aggregates() -> i32 {
@@ -238,8 +228,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum_vla(mut n: i32) -> i32 {
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: u64 = n as u64;
-// CHECK-NEXT:     let mut data: Vec<i32> = vec![0; [[V_1]] as usize];
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: u64 = n as u64;
+// CHECK-NEXT:     let mut data: Vec<i32> = vec![0; [[V_0]] as usize];
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < n {
 // CHECK-NEXT:         unsafe {
@@ -265,9 +255,9 @@ int main(void) {
 // CHECK-NEXT:     let mut acc: i32 = 0;
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         with_goto__add(core::ptr::addr_of_mut!(acc), n);
-// CHECK-NEXT:         let [[V_0]]: i32 = n - 1;
-// CHECK-NEXT:         n = [[V_0]];
-// CHECK-NEXT:         if [[V_0]] <= 0 {
+// CHECK-NEXT:         let [[V_1:__v[0-9]+]]: i32 = n - 1;
+// CHECK-NEXT:         n = [[V_1]];
+// CHECK-NEXT:         if [[V_1]] <= 0 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
@@ -367,8 +357,8 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     println!("{}", counter(1i32));
 // CHECK-NEXT:     println!("{}", grandparent(1i32));
-// CHECK-NEXT:     let [[V_1]]: i32 = parity(5i32);
-// CHECK-NEXT:     println!("{} {}", parity(4i32), [[V_1]]);
+// CHECK-NEXT:     let [[V_0]]: i32 = parity(5i32);
+// CHECK-NEXT:     println!("{} {}", parity(4i32), [[V_0]]);
 // CHECK-NEXT:     println!("{}", aggregates());
 // CHECK-NEXT:     println!("{}", sum_vla(5i32));
 // CHECK-NEXT:     println!("{}", with_goto(4i32));

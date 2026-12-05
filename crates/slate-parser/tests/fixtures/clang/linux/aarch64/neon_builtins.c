@@ -39,34 +39,34 @@ void load_quad(int32_t out[16], const int32_t *in) { __builtin_neon_vld1q_x4_v(o
 // DEFAULT-NEXT:     type @type[[TYPE_float16_t:[0-9]+]] float16_t = f16;
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vabsh_f16:[0-9]+]] @__builtin_neon_vabsh_f16(%[[VALUE0:[0-9]+]] <unnamed>: f16) -> f16 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_absolute:[0-9]+]] @absolute(%[[VALUE_x:[0-9]+]] x: f16 [c="float16_t"]) -> f16 [linkage=external] [fallthrough=ub_if_used] [c="float16_t(float16_t)"] {
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: f16 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: f16 [synthetic] [c="float16_t"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___ret:[0-9]+]] __ret: f16 [storage=automatic] [c="float16_t"];
 // DEFAULT-NEXT:             let %[[VALUE___s0:[0-9]+]] __s0: f16 [storage=automatic] = read<f16>(%[[VALUE_x]]) [c="float16_t"] [c="float16_t"];
 // DEFAULT-NEXT:             write<f16>(%[[VALUE___ret]], bit_cast<f16, reason=explicit>(call<f16, signature=fn(f16) -> f16>(%[[VALUE___builtin_neon_vabsh_f16]], read<f16>(%[[VALUE___s0]]))) [c="float16_t"]) [c="float16_t"];
-// DEFAULT-NEXT:             write<f16>(%[[VALUE1]], read<f16>(%[[VALUE___ret]]) [c="float16_t"]);
+// DEFAULT-NEXT:             write<f16>(%[[VALUE1]], read<f16>(%[[VALUE___ret]]) [c="float16_t"]) [c="float16_t"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return read<f16>(%[[VALUE1]]) [c="float16_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vcvth_f16_s64:[0-9]+]] @__builtin_neon_vcvth_f16_s64(%[[VALUE2:[0-9]+]] <unnamed>: i64) -> f16 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_from_wide:[0-9]+]] @from_wide(%[[VALUE_x_2:[0-9]+]] x: i64 [c="int64_t"]) -> f16 [linkage=external] [fallthrough=ub_if_used] [c="float16_t(int64_t)"] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: f16 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: f16 [synthetic] [c="float16_t"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___ret_2:[0-9]+]] __ret: f16 [storage=automatic] [c="float16_t"];
 // DEFAULT-NEXT:             let %[[VALUE___s0_2:[0-9]+]] __s0: i64 [storage=automatic] = read<i64>(%[[VALUE_x_2]]) [c="int64_t"] [c="int64_t"];
 // DEFAULT-NEXT:             write<f16>(%[[VALUE___ret_2]], bit_cast<f16, reason=explicit>(call<f16, signature=fn(i64) -> f16>(%[[VALUE___builtin_neon_vcvth_f16_s64]], reinterpret<i64, reason=arg>(read<i64>(%[[VALUE___s0_2]]) [c="int64_t"]))) [c="float16_t"]) [c="float16_t"];
-// DEFAULT-NEXT:             write<f16>(%[[VALUE3]], read<f16>(%[[VALUE___ret_2]]) [c="float16_t"]);
+// DEFAULT-NEXT:             write<f16>(%[[VALUE3]], read<f16>(%[[VALUE___ret_2]]) [c="float16_t"]) [c="float16_t"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return read<f16>(%[[VALUE3]]) [c="float16_t"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vcvth_n_f16_s32:[0-9]+]] @__builtin_neon_vcvth_n_f16_s32(%[[VALUE4:[0-9]+]] <unnamed>: i32, %[[VALUE5:[0-9]+]] <unnamed>: i32) -> f16 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fixed_point:[0-9]+]] @fixed_point(%[[VALUE_x_3:[0-9]+]] x: i32 [c="int32_t"]) -> f16 [linkage=external] [fallthrough=ub_if_used] [c="float16_t(int32_t)"] {
-// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: f16 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: f16 [synthetic] [c="float16_t"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___ret_3:[0-9]+]] __ret: f16 [storage=automatic] [c="float16_t"];
 // DEFAULT-NEXT:             let %[[VALUE___s0_3:[0-9]+]] __s0: i32 [storage=automatic] = read<i32>(%[[VALUE_x_3]]) [c="int32_t"] [c="int32_t"];
 // DEFAULT-NEXT:             write<f16>(%[[VALUE___ret_3]], bit_cast<f16, reason=explicit>(call<f16, signature=fn(i32, i32) -> f16>(%[[VALUE___builtin_neon_vcvth_n_f16_s32]], reinterpret<i32, reason=arg>(read<i32>(%[[VALUE___s0_3]]) [c="int32_t"]), const<i32>(2))) [c="float16_t"]) [c="float16_t"];
-// DEFAULT-NEXT:             write<f16>(%[[VALUE6]], read<f16>(%[[VALUE___ret_3]]) [c="float16_t"]);
+// DEFAULT-NEXT:             write<f16>(%[[VALUE6]], read<f16>(%[[VALUE___ret_3]]) [c="float16_t"]) [c="float16_t"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return read<f16>(%[[VALUE6]]) [c="float16_t"];
 // DEFAULT-NEXT:     }

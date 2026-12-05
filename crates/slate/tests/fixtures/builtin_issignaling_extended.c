@@ -232,23 +232,19 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = signal16(f16::from_bits(0x7d00)) == 0
-// CHECK-NEXT:         || signal16(f16::from_bits(0x7e00)) != 0;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] || signal16(f16::INFINITY) != 0;
-// CHECK-NEXT:     if [[V_1]] || signal16(1.5f32 as f16) != 0 {
+// CHECK-NEXT:     if signal16(f16::from_bits(0x7d00)) == 0 || signal16(f16::from_bits(0x7e00)) != 0
+// CHECK-NEXT:         || signal16(f16::INFINITY) != 0 || signal16(1.5f32 as f16) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: bool = signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 255, 127])) == 0
-// CHECK-NEXT:         || signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 127])) != 0;
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: bool = [[V_2]]
-// CHECK-NEXT:         || signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 127])) != 0;
-// CHECK-NEXT:     if [[V_3]] || signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 192])) != 0 {
+// CHECK-NEXT:     if signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 160, 255, 127])) == 0
+// CHECK-NEXT:         || signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 192, 255, 127])) != 0
+// CHECK-NEXT:         || signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 255, 127])) != 0
+// CHECK-NEXT:         || signal_long(LongDouble([0, 0, 0, 0, 0, 0, 0, 128, 0, 192])) != 0 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: bool = signal128(f128::from_bits(0x7fff4000000000000000000000000000)) == 0
-// CHECK-NEXT:         || signal128(f128::from_bits(0x7fff8000000000000000000000000000)) != 0;
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: bool = [[V_4]] || signal128(f128::INFINITY) != 0;
-// CHECK-NEXT:     if [[V_5]] || signal128(3f128) != 0 {
+// CHECK-NEXT:     if signal128(f128::from_bits(0x7fff4000000000000000000000000000)) == 0
+// CHECK-NEXT:         || signal128(f128::from_bits(0x7fff8000000000000000000000000000)) != 0
+// CHECK-NEXT:         || signal128(f128::INFINITY) != 0 || signal128(3f128) != 0 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0

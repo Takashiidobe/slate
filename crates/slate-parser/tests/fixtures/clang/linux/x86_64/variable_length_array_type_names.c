@@ -54,13 +54,13 @@ int cast(int n, void *p) {
 // IR-NEXT:         return reinterpret<u64, reason=return>(mul<u64, overflow=wrap>(read<u64>(%[[VALUE3]]) [c="__size_t"], mul<u64, overflow=wrap>(read<u64>(%[[VALUE4]]) [c="__size_t"], const<u64>(4) [c="__size_t"])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_branch:[0-9]+]] @branch(%[[VALUE_c:[0-9]+]] c: i32, %[[VALUE_n_3:[0-9]+]] n: i32) -> u64 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: u64 [synthetic];
+// IR-NEXT:         let %[[VALUE5:[0-9]+]]: u64 [synthetic] [c="__size_t"];
 // IR-NEXT:         if ne<i32>(read<i32>(%[[VALUE_c]]), const<i32>(0))
 // IR-NEXT:             let %[[VALUE6:[0-9]+]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n_3]]))) [c="__size_t"];
-// IR-NEXT:             write<u64>(%[[VALUE5]], mul<u64, overflow=wrap>(read<u64>(%[[VALUE6]]) [c="__size_t"], const<u64>(4) [c="__size_t"]));
+// IR-NEXT:             write<u64>(%[[VALUE5]], mul<u64, overflow=wrap>(read<u64>(%[[VALUE6]]) [c="__size_t"], const<u64>(4) [c="__size_t"])) [c="__size_t"];
 // IR-NEXT:         else
-// IR-NEXT:             write<u64>(%[[VALUE5]], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0))) [c="__size_t"]);
-// IR-NEXT:         return reinterpret<u64, reason=return>(read<u64>(%[[VALUE5]]));
+// IR-NEXT:             write<u64>(%[[VALUE5]], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(const<i32>(0))) [c="__size_t"]) [c="__size_t"];
+// IR-NEXT:         return reinterpret<u64, reason=return>(read<u64>(%[[VALUE5]]) [c="__size_t"]);
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_pointer:[0-9]+]] @pointer(%[[VALUE_n_4:[0-9]+]] n: i32) -> u64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return reinterpret<u64, reason=return>(add<u64, overflow=wrap>(size_of<u64, ptr<vla<i32, %[[VALUE7:[0-9]+]]>>>(8) [c="__size_t"], align_of<u64, vla<array<i32, 2>, %[[VALUE8:[0-9]+]]>>(4) [c="__size_t"]) [c="__size_t"]);

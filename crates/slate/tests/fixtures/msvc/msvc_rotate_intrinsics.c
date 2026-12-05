@@ -124,35 +124,33 @@ int main(void) {
 // CHECK-NEXT:     let v16: u16 = 32771;
 // CHECK-NEXT:     let v32: u32 = 0x80000003;
 // CHECK-NEXT:     let v64: u64 = 0x8000000000000003;
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = check8(v8, 0u8, v8, v8) != 0 || check8(v8, 8u8, v8, v8) != 0;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] || check8(v8, 7u8, 193u8, 7u8) != 0;
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: bool = [[V_1]] || check8(v8, 9u8, 7u8, 193u8) != 0;
-// CHECK-NEXT:     if [[V_2]] || check8(v8, 255u8, 193u8, 7u8) != 0 {
+// CHECK-NEXT:     if check8(v8, 0u8, v8, v8) != 0 || check8(v8, 8u8, v8, v8) != 0
+// CHECK-NEXT:         || check8(v8, 7u8, 193u8, 7u8) != 0 || check8(v8, 9u8, 7u8, 193u8) != 0
+// CHECK-NEXT:         || check8(v8, 255u8, 193u8, 7u8) != 0 {
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_3:__v[0-9]+]]: bool = check16(v16, 0u8, v16, v16) != 0
-// CHECK-NEXT:         || check16(v16, 16u8, v16, v16) != 0;
-// CHECK-NEXT:     let [[V_4:__v[0-9]+]]: bool = [[V_3]] || check16(v16, 15u8, 49153u16, 7u16) != 0;
-// CHECK-NEXT:     let [[V_5:__v[0-9]+]]: bool = [[V_4]] || check16(v16, 17u8, 7u16, 49153u16) != 0;
-// CHECK-NEXT:     if [[V_5]] || check16(v16, 255u8, 49153u16, 7u16) != 0 {
+// CHECK-NEXT:     if check16(v16, 0u8, v16, v16) != 0 || check16(v16, 16u8, v16, v16) != 0
+// CHECK-NEXT:         || check16(v16, 15u8, 49153u16, 7u16) != 0
+// CHECK-NEXT:         || check16(v16, 17u8, 7u16, 49153u16) != 0
+// CHECK-NEXT:         || check16(v16, 255u8, 49153u16, 7u16) != 0 {
 // CHECK-NEXT:         return 2;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_6:__v[0-9]+]]: bool = check32(v32, 0i32, v32, v32) != 0
-// CHECK-NEXT:         || check32(v32, 32i32, v32, v32) != 0;
-// CHECK-NEXT:     let [[V_7:__v[0-9]+]]: bool = [[V_6]] || check32(v32, 31i32, 0xc0000001u32, 7u32) != 0;
-// CHECK-NEXT:     let [[V_8:__v[0-9]+]]: bool = [[V_7]] || check32(v32, 33i32, 7u32, 0xc0000001u32) != 0;
-// CHECK-NEXT:     let [[V_9:__v[0-9]+]]: bool = [[V_8]] || check32(v32, -1i32, 0xc0000001u32, 7u32) != 0;
-// CHECK-NEXT:     let [[V_10:__v[0-9]+]]: bool = [[V_9]] || check32(v32, -2147483647i32 - 1i32, v32, v32) != 0;
-// CHECK-NEXT:     if [[V_10]] || check32(v32, 2147483647i32, 0xc0000001u32, 7u32) != 0 {
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = check32(v32, 0i32, v32, v32) != 0
+// CHECK-NEXT:         || check32(v32, 32i32, v32, v32) != 0
+// CHECK-NEXT:         || check32(v32, 31i32, 0xc0000001u32, 7u32) != 0
+// CHECK-NEXT:         || check32(v32, 33i32, 7u32, 0xc0000001u32) != 0
+// CHECK-NEXT:         || check32(v32, -1i32, 0xc0000001u32, 7u32) != 0
+// CHECK-NEXT:         || check32(v32, -2147483647i32 - 1i32, v32, v32) != 0;
+// CHECK-NEXT:     if [[V_0]] || check32(v32, 2147483647i32, 0xc0000001u32, 7u32) != 0 {
 // CHECK-NEXT:         return 3;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let [[V_11:__v[0-9]+]]: bool = check64(v64, 0i32, v64, v64) != 0
-// CHECK-NEXT:         || check64(v64, 64i32, v64, v64) != 0;
-// CHECK-NEXT:     let [[V_12:__v[0-9]+]]: bool = [[V_11]] || check64(v64, 63i32, 0xc000000000000001u64, 7u64) != 0;
-// CHECK-NEXT:     let [[V_13:__v[0-9]+]]: bool = [[V_12]] || check64(v64, 65i32, 7u64, 0xc000000000000001u64) != 0;
-// CHECK-NEXT:     let [[V_14:__v[0-9]+]]: bool = [[V_13]] || check64(v64, -1i32, 0xc000000000000001u64, 7u64) != 0;
-// CHECK-NEXT:     let [[V_15:__v[0-9]+]]: bool = [[V_14]] || check64(v64, -2147483647i32 - 1i32, v64, v64) != 0;
-// CHECK-NEXT:     if [[V_15]] || check64(v64, 2147483647i32, 0xc000000000000001u64, 7u64) != 0 {
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = check64(v64, 0i32, v64, v64) != 0
+// CHECK-NEXT:         || check64(v64, 64i32, v64, v64) != 0
+// CHECK-NEXT:         || check64(v64, 63i32, 0xc000000000000001u64, 7u64) != 0
+// CHECK-NEXT:         || check64(v64, 65i32, 7u64, 0xc000000000000001u64) != 0
+// CHECK-NEXT:         || check64(v64, -1i32, 0xc000000000000001u64, 7u64) != 0
+// CHECK-NEXT:         || check64(v64, -2147483647i32 - 1i32, v64, v64) != 0;
+// CHECK-NEXT:     if [[V_1]] || check64(v64, 2147483647i32, 0xc000000000000001u64, 7u64) != 0 {
 // CHECK-NEXT:         return 4;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     if check_indirect() != 0 { 5 } else { 0 }

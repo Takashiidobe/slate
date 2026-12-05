@@ -145,14 +145,12 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 4 => {
 // CHECK-NEXT:                     out -= 2;
-// CHECK-NEXT:                     let [[V_3:__v[0-9]+]]: bool = if out < -50 {
-// CHECK-NEXT:                         true
-// CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_4:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                         n = [[V_4]] - 1;
-// CHECK-NEXT:                         [[V_4]] == 0
-// CHECK-NEXT:                     };
-// CHECK-NEXT:                     if [[V_3]] {
+// CHECK-NEXT:                     if out < -50
+// CHECK-NEXT:                         || {
+// CHECK-NEXT:                             let [[V_3:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                             n = [[V_3]] - 1;
+// CHECK-NEXT:                             [[V_3]] == 0
+// CHECK-NEXT:                         } {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 0;
@@ -169,9 +167,9 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 6 => {
 // CHECK-NEXT:                     out *= 2;
-// CHECK-NEXT:                     let [[V_5:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_5]] - 1;
-// CHECK-NEXT:                     if [[V_5]] == 0 {
+// CHECK-NEXT:                     let [[V_4:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_4]] - 1;
+// CHECK-NEXT:                     if [[V_4]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 3;
@@ -186,9 +184,9 @@ int main(void) {
 // CHECK-NEXT:             match mode {
 // CHECK-NEXT:                 0 => {
 // CHECK-NEXT:                     out += 1;
-// CHECK-NEXT:                     let [[V_6:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_6]] - 1;
-// CHECK-NEXT:                     if [[V_6]] == 0 {
+// CHECK-NEXT:                     let [[V_5:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_5]] - 1;
+// CHECK-NEXT:                     if [[V_5]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     out *= 3;
@@ -208,9 +206,9 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 1 => {
 // CHECK-NEXT:                     out *= 3;
-// CHECK-NEXT:                     let [[V_7:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_7]] - 1;
-// CHECK-NEXT:                     if [[V_7]] == 0 {
+// CHECK-NEXT:                     let [[V_6:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_6]] - 1;
+// CHECK-NEXT:                     if [[V_6]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     out += 5;
@@ -234,32 +232,30 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 3 => {
 // CHECK-NEXT:                     out ^= 7;
-// CHECK-NEXT:                     let [[V_8:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_8]] - 1;
-// CHECK-NEXT:                     if [[V_8]] == 0 {
+// CHECK-NEXT:                     let [[V_7:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_7]] - 1;
+// CHECK-NEXT:                     if [[V_7]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 4;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 4 => {
 // CHECK-NEXT:                     out -= 2;
-// CHECK-NEXT:                     let [[V_9:__v[0-9]+]]: bool = if out < -50 {
-// CHECK-NEXT:                         true
-// CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_10:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                         n = [[V_10]] - 1;
-// CHECK-NEXT:                         [[V_10]] == 0
-// CHECK-NEXT:                     };
-// CHECK-NEXT:                     if [[V_9]] {
+// CHECK-NEXT:                     if out < -50
+// CHECK-NEXT:                         || {
+// CHECK-NEXT:                             let [[V_8:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                             n = [[V_8]] - 1;
+// CHECK-NEXT:                             [[V_8]] == 0
+// CHECK-NEXT:                         } {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 0;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 6 => {
 // CHECK-NEXT:                     out *= 2;
-// CHECK-NEXT:                     let [[V_11:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_11]] - 1;
-// CHECK-NEXT:                     if [[V_11]] == 0 {
+// CHECK-NEXT:                     let [[V_9:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_9]] - 1;
+// CHECK-NEXT:                     if [[V_9]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 3;
@@ -274,9 +270,9 @@ int main(void) {
 // CHECK-NEXT:             match mode {
 // CHECK-NEXT:                 0 => {
 // CHECK-NEXT:                     out += 1;
-// CHECK-NEXT:                     let [[V_12:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_12]] - 1;
-// CHECK-NEXT:                     if [[V_12]] == 0 {
+// CHECK-NEXT:                     let [[V_10:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_10]] - 1;
+// CHECK-NEXT:                     if [[V_10]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     out ^= 7;
@@ -289,23 +285,21 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 3 => {
 // CHECK-NEXT:                     out ^= 7;
-// CHECK-NEXT:                     let [[V_13:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_13]] - 1;
-// CHECK-NEXT:                     if [[V_13]] == 0 {
+// CHECK-NEXT:                     let [[V_11:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_11]] - 1;
+// CHECK-NEXT:                     if [[V_11]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 4;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 4 => {
 // CHECK-NEXT:                     out -= 2;
-// CHECK-NEXT:                     let [[V_14:__v[0-9]+]]: bool = if out < -50 {
-// CHECK-NEXT:                         true
-// CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_15:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                         n = [[V_15]] - 1;
-// CHECK-NEXT:                         [[V_15]] == 0
-// CHECK-NEXT:                     };
-// CHECK-NEXT:                     if [[V_14]] {
+// CHECK-NEXT:                     if out < -50
+// CHECK-NEXT:                         || {
+// CHECK-NEXT:                             let [[V_12:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                             n = [[V_12]] - 1;
+// CHECK-NEXT:                             [[V_12]] == 0
+// CHECK-NEXT:                         } {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 0;
@@ -322,9 +316,9 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 6 => {
 // CHECK-NEXT:                     out *= 2;
-// CHECK-NEXT:                     let [[V_16:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_16]] - 1;
-// CHECK-NEXT:                     if [[V_16]] == 0 {
+// CHECK-NEXT:                     let [[V_13:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_13]] - 1;
+// CHECK-NEXT:                     if [[V_13]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 3;
@@ -339,9 +333,9 @@ int main(void) {
 // CHECK-NEXT:             match mode {
 // CHECK-NEXT:                 0 => {
 // CHECK-NEXT:                     out += 1;
-// CHECK-NEXT:                     let [[V_17:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_17]] - 1;
-// CHECK-NEXT:                     if [[V_17]] == 0 {
+// CHECK-NEXT:                     let [[V_14:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_14]] - 1;
+// CHECK-NEXT:                     if [[V_14]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     out ^= 7;
@@ -354,32 +348,30 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 3 => {
 // CHECK-NEXT:                     out ^= 7;
-// CHECK-NEXT:                     let [[V_18:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_18]] - 1;
-// CHECK-NEXT:                     if [[V_18]] == 0 {
+// CHECK-NEXT:                     let [[V_15:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_15]] - 1;
+// CHECK-NEXT:                     if [[V_15]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 4;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 4 => {
 // CHECK-NEXT:                     out -= 2;
-// CHECK-NEXT:                     let [[V_19:__v[0-9]+]]: bool = if out < -50 {
-// CHECK-NEXT:                         true
-// CHECK-NEXT:                     } else {
-// CHECK-NEXT:                         let [[V_20:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                         n = [[V_20]] - 1;
-// CHECK-NEXT:                         [[V_20]] == 0
-// CHECK-NEXT:                     };
-// CHECK-NEXT:                     if [[V_19]] {
+// CHECK-NEXT:                     if out < -50
+// CHECK-NEXT:                         || {
+// CHECK-NEXT:                             let [[V_16:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                             n = [[V_16]] - 1;
+// CHECK-NEXT:                             [[V_16]] == 0
+// CHECK-NEXT:                         } {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 0;
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 6 => {
 // CHECK-NEXT:                     out *= 2;
-// CHECK-NEXT:                     let [[V_21:__v[0-9]+]]: i32 = n;
-// CHECK-NEXT:                     n = [[V_21]] - 1;
-// CHECK-NEXT:                     if [[V_21]] == 0 {
+// CHECK-NEXT:                     let [[V_17:__v[0-9]+]]: i32 = n;
+// CHECK-NEXT:                     n = [[V_17]] - 1;
+// CHECK-NEXT:                     if [[V_17]] == 0 {
 // CHECK-NEXT:                         break;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                     mode = 3;

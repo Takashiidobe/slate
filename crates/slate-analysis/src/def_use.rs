@@ -104,6 +104,13 @@ impl DefUse {
         )
     }
 
+    pub fn written_twice_then_read(&self, binding: BindingId) -> bool {
+        matches!(
+            self.uses.get(&binding).map(Vec::as_slice),
+            Some([(_, Access::Write), (_, Access::Write), (_, Access::Read)])
+        )
+    }
+
     pub fn only_read(&self, binding: BindingId) -> bool {
         self.uses
             .get(&binding)

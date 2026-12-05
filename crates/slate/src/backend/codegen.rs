@@ -165,6 +165,10 @@ fn macro_list_hole(expr: &Expr) -> Option<&str> {
     }
 }
 
+fn arm_has_statements(expr: &Expr) -> bool {
+    matches!(expr, Expr::Block(block) if !block.stmts.is_empty())
+}
+
 fn is_simple_literal(expr: &Expr) -> bool {
     match expr {
         Expr::Value(_) | Expr::Str(_) | Expr::HexFloat(_) => true,
@@ -1876,6 +1880,29 @@ impl Codegen {
     }
 
     fn expr_if(&mut self, expr: &Expr) {
+        if let Expr::If {
+            cond,
+            then_expr,
+            else_expr,
+        } = expr
+            && !matches!(**else_expr, Expr::If { .. })
+            && (arm_has_statements(then_expr) || arm_has_statements(else_expr))
+        {
+            self.open_block();
+            self.word("if ");
+            self.condition(cond);
+            self.word(" {");
+            self.p.hardbreak();
+            self.arm_body(then_expr);
+            self.close_block();
+            self.word(" else ");
+            self.open_block();
+            self.word("{");
+            self.p.hardbreak();
+            self.arm_body(else_expr);
+            self.close_block();
+            return;
+        }
         self.p.cbox(INDENT);
         let mut current = expr;
         loop {
@@ -1900,6 +1927,15 @@ impl Codegen {
             break;
         }
         self.p.end();
+    }
+
+    fn arm_body(&mut self, expr: &Expr) {
+        if let Expr::Block(block) = expr {
+            self.block(block);
+        } else {
+            self.expr(expr);
+            self.p.hardbreak();
+        }
     }
 
     fn branch_block(&mut self, expr: &Expr) {

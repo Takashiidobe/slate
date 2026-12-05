@@ -113,21 +113,21 @@ clear (atomic_int *i)
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_load:[0-9]+]] @load(%[[VALUE_i_2:[0-9]+]] i: ptr<atomic i32> [c="atomic_int *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(atomic_int *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_j:[0-9]+]] j: atomic i32 [storage=automatic] [c="atomic_int"];
-// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: i32 [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr:[0-9]+]] __atomic_load_ptr: ptr<atomic i32> [storage=automatic] = read<ptr<atomic i32>>(%[[VALUE_i_2]]) [c="atomic_int *"] [c="atomic_int *"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp:[0-9]+]] __atomic_load_tmp: i32 [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE___atomic_load_tmp]])), read<i32, atomic=release>(deref(read<ptr<atomic i32>>(%[[VALUE___atomic_load_ptr]]))) [c="atomic_int"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], read<i32>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i32>(%[[VALUE0]], read<i32>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         write<i32, atomic=seq_cst>(%[[VALUE_j]], reinterpret<i32, reason=assign>(read<i32>(%[[VALUE0]]) [c="typeof((cast)0, *__atomic_load_ptr)"])) [c="atomic_int"];
 // DEFAULT-NEXT:         let %[[VALUE_k:[0-9]+]] k: atomic i32 [storage=automatic] [c="atomic_int"];
-// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE1:[0-9]+]]: i32 [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_2:[0-9]+]] __atomic_load_ptr: ptr<atomic i32> [storage=automatic] = read<ptr<atomic i32>>(%[[VALUE_i_2]]) [c="atomic_int *"] [c="atomic_int *"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_2:[0-9]+]] __atomic_load_tmp: i32 [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE___atomic_load_tmp_2]])), read<i32, atomic=acq_rel>(deref(read<ptr<atomic i32>>(%[[VALUE___atomic_load_ptr_2]]))) [c="atomic_int"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i32>(%[[VALUE1]], read<i32>(%[[VALUE___atomic_load_tmp_2]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i32>(%[[VALUE1]], read<i32>(%[[VALUE___atomic_load_tmp_2]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         write<i32, atomic=seq_cst>(%[[VALUE_k]], reinterpret<i32, reason=assign>(read<i32>(%[[VALUE1]]) [c="typeof((cast)0, *__atomic_load_ptr)"])) [c="atomic_int"];
 // DEFAULT-NEXT:     }

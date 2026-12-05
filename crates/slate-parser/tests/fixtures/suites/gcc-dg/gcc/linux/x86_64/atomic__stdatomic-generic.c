@@ -105,26 +105,26 @@ main ()
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<const void>, ptr<const void>, u64) -> i32>(%[[VALUE_memcmp]], pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<atomic @type[[TYPE_test]]>>(%[[VALUE_a]]) [c="_Atomic test_struct *"]), pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE_zero]]) [c="test_struct *"]), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_size]]))) [c="__size_t"]), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: @type[[TYPE_test]] [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: @type[[TYPE_test]] [synthetic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr:[0-9]+]] __atomic_exchange_ptr: ptr<atomic @type[[TYPE_test]]> [storage=automatic] = addr_of<ptr<atomic @type[[TYPE_test]]>>(%[[VALUE_a]]) [c="_Atomic test_struct *"] [c="_Atomic test_struct *"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val:[0-9]+]] __atomic_exchange_val: @type[[TYPE_test]] [storage=automatic] = copy<@type[[TYPE_test]], reason=assign>(read<@type[[TYPE_test]]>(%[[VALUE_ones]]) [c="test_struct"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp:[0-9]+]] __atomic_exchange_tmp: @type[[TYPE_test]] [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: @type[[TYPE_test]] [synthetic] = update<@type[[TYPE_test]], result=old, atomic=seq_cst>(deref(read<ptr<atomic @type[[TYPE_test]]>>(%[[VALUE___atomic_exchange_ptr]])), read<@type[[TYPE_test]]>(deref(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE___atomic_exchange_val]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="_Atomic test_struct"] [c="_Atomic test_struct"];
 // DEFAULT-NEXT:             write<@type[[TYPE_test]]>(deref(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE___atomic_exchange_tmp]])), read<@type[[TYPE_test]]>(%[[VALUE4]]) [c="_Atomic test_struct"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<@type[[TYPE_test]]>(%[[VALUE3]], read<@type[[TYPE_test]]>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<@type[[TYPE_test]]>(%[[VALUE3]], read<@type[[TYPE_test]]>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         write<@type[[TYPE_test]]>(%[[VALUE_c]], copy<@type[[TYPE_test]], reason=assign>(read<@type[[TYPE_test]]>(%[[VALUE3]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="test_struct"]) [c="test_struct"];
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<const void>, ptr<const void>, u64) -> i32>(%[[VALUE_memcmp]], pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE_c]]) [c="test_struct *"]), pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE_zero]]) [c="test_struct *"]), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_size]]))) [c="__size_t"]), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<const void>, ptr<const void>, u64) -> i32>(%[[VALUE_memcmp]], pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<atomic @type[[TYPE_test]]>>(%[[VALUE_a]]) [c="_Atomic test_struct *"]), pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE_ones]]) [c="test_struct *"]), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_size]]))) [c="__size_t"]), const<i32>(0))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: @type[[TYPE_test]] [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: @type[[TYPE_test]] [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr:[0-9]+]] __atomic_load_ptr: ptr<atomic @type[[TYPE_test]]> [storage=automatic] = addr_of<ptr<atomic @type[[TYPE_test]]>>(%[[VALUE_a]]) [c="_Atomic test_struct *"] [c="_Atomic test_struct *"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp:[0-9]+]] __atomic_load_tmp: @type[[TYPE_test]] [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<@type[[TYPE_test]]>(deref(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE___atomic_load_tmp]])), read<@type[[TYPE_test]], atomic=relaxed>(deref(read<ptr<atomic @type[[TYPE_test]]>>(%[[VALUE___atomic_load_ptr]]))) [c="_Atomic test_struct"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<@type[[TYPE_test]]>(%[[VALUE5]], read<@type[[TYPE_test]]>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<@type[[TYPE_test]]>(%[[VALUE5]], read<@type[[TYPE_test]]>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         write<@type[[TYPE_test]]>(%[[VALUE_b]], copy<@type[[TYPE_test]], reason=assign>(read<@type[[TYPE_test]]>(%[[VALUE5]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="test_struct"]) [c="test_struct"];
 // DEFAULT-NEXT:         if ne<i32>(call<i32, signature=fn(ptr<const void>, ptr<const void>, u64) -> i32>(%[[VALUE_memcmp]], pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE_b]]) [c="test_struct *"]), pointer_cast<ptr<const void>, reason=arg>(addr_of<ptr<@type[[TYPE_test]]>>(%[[VALUE_ones]]) [c="test_struct *"]), reinterpret<u64, reason=arg, fits=unknown>(widen<i64, reason=arg>(read<i32>(%[[VALUE_size]]))) [c="__size_t"]), const<i32>(0))

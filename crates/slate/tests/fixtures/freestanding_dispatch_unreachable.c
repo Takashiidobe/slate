@@ -75,14 +75,12 @@ int main(void) {
 // CHECK-NEXT: fn retry(slot: &mut i32, n: i32) -> i32 {
 // CHECK-NEXT:     let mut tries: i32 = 0;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: bool = if *slot < n {
-// CHECK-NEXT:             let [[V_1:__v[0-9]+]]: i32 = tries + 1;
-// CHECK-NEXT:             tries = [[V_1]];
-// CHECK-NEXT:             [[V_1]] < 3
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             false
-// CHECK-NEXT:         };
-// CHECK-NEXT:         if [[V_0]] {
+// CHECK-NEXT:         if *slot < n
+// CHECK-NEXT:             && {
+// CHECK-NEXT:                 let [[V_0:__v[0-9]+]]: i32 = tries + 1;
+// CHECK-NEXT:                 tries = [[V_0]];
+// CHECK-NEXT:                 [[V_0]] < 3
+// CHECK-NEXT:             } {
 // CHECK-NEXT:             *slot += 1;
 // CHECK-NEXT:             continue;
 // CHECK-NEXT:         }

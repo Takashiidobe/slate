@@ -423,12 +423,11 @@ int main(void) {
 // CHECK-NEXT:             &mut d,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         let mut out: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: i32 = if ok != 0 {
+// CHECK-NEXT:         let n: i32 = if ok != 0 {
 // CHECK-NEXT:             ld2string(out.0.as_mut_ptr(), core::mem::size_of::<[i8; 64]>() as u64, d)
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             0
 // CHECK-NEXT:         };
-// CHECK-NEXT:         let n: i32 = [[V_0]];
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             slate_support::printf(c"%d %.*s\n".as_ptr(), ok, n, out.0.as_mut_ptr())

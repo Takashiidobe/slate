@@ -237,8 +237,11 @@ impl Context<'_> {
     fn list(&self, body: &mut Vec<Span<Statement>>, mut tail: Option<&mut Value>) {
         let mut index = 0;
         while index < body.len() {
-            let Some(site) = self.site(&body[index].value, &body[index + 1..], tail.as_deref())
-            else {
+            let site = match self.site(&body[index].value, &body[index + 1..], tail.as_deref()) {
+                Some(site) => Some(site),
+                None => self.branch_site(body, index, tail.as_deref()),
+            };
+            let Some(site) = site else {
                 index += 1;
                 continue;
             };
@@ -269,6 +272,137 @@ impl Context<'_> {
         following: &[Span<Statement>],
         tail: Option<&Value>,
     ) -> Option<Site> {
+        let Statement::Temporary { id, .. } = statement else {
+            return None;
+        };
+        if !self.def_use.single_read(*id) {
+            return None;
+        }
+        self.initializer_site(statement, following, tail)
+    }
+
+    fn branch_site(
+        &self,
+        body: &mut Vec<Span<Statement>>,
+        index: usize,
+        tail: Option<&Value>,
+    ) -> Option<Site> {
+        let Statement::Temporary {
+            id,
+            ty,
+            initializer: None,
+            unsequenced: false,
+        } = &body[index].value
+        else {
+            return None;
+        };
+        let (id, ty) = (*id, ty.clone());
+        if !self.def_use.written_twice_then_read(id) {
+            return None;
+        }
+        let branches = body.get(index + 1)?;
+        let Statement::If {
+            condition,
+            then_body,
+            else_body: Some(else_body),
+            folded: None,
+        } = &branches.value
+        else {
+            return None;
+        };
+        let mut region = Scan::new(self, None);
+        region.statement(&branches.value);
+        if region.regions {
+            return None;
+        }
+        let then_value = branch_value(then_body, id, &ty)?;
+        let else_value = branch_value(else_body, id, &ty)?;
+        let kind = match (&then_value.node.value, &else_value.node.value) {
+            (_, ValueKind::Constant(Number::Bool(false)))
+                if ty == Type::Bool && condition.ty == Type::Bool =>
+            {
+                ValueKind::Logical {
+                    op: LogicalOp::And,
+                    left: Box::new(condition.clone()),
+                    right: Box::new(then_value),
+                }
+            }
+            (ValueKind::Constant(Number::Bool(true)), _)
+                if ty == Type::Bool && condition.ty == Type::Bool =>
+            {
+                ValueKind::Logical {
+                    op: LogicalOp::Or,
+                    left: Box::new(condition.clone()),
+                    right: Box::new(else_value),
+                }
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only a bool arm that is the short-circuit constant rejoins as && or ||"
+            )]
+            _ => ValueKind::Conditional {
+                condition: Box::new(condition.clone()),
+                then_value: Box::new(then_value),
+                else_value: Box::new(else_value),
+            },
+        };
+        let candidate = Statement::Temporary {
+            id,
+            ty: ty.clone(),
+            initializer: Some(Value {
+                ty,
+                node: branches.derive(kind),
+            }),
+            unsequenced: false,
+        };
+        let site = self.initializer_site(&candidate, &body[index + 2..], tail)?;
+        body[index].value = candidate;
+        body.remove(index + 1);
+        if let Statement::Temporary {
+            initializer: Some(initializer),
+            ..
+        } = &mut body[index].value
+        {
+            self.arms(initializer);
+        }
+        Some(site)
+    }
+
+    fn arms(&self, value: &mut Value) {
+        let arms = match &mut value.node.value {
+            ValueKind::Conditional {
+                then_value,
+                else_value,
+                ..
+            } => vec![then_value, else_value],
+            ValueKind::Logical { right, .. } => vec![right],
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "branch_site builds only conditionals and logical operators"
+            )]
+            _ => Vec::new(),
+        };
+        for arm in arms {
+            let ValueKind::StatementExpression(evaluation) = &mut arm.node.value else {
+                continue;
+            };
+            self.list(&mut evaluation.statements, Some(&mut evaluation.value));
+            self.statements_nested(&mut evaluation.statements);
+            if evaluation.statements.is_empty()
+                && let ValueKind::StatementExpression(evaluation) =
+                    std::mem::replace(&mut arm.node.value, ValueKind::Void)
+            {
+                **arm = evaluation.value;
+            }
+        }
+    }
+
+    fn initializer_site(
+        &self,
+        statement: &Statement,
+        following: &[Span<Statement>],
+        tail: Option<&Value>,
+    ) -> Option<Site> {
         let Statement::Temporary {
             id,
             ty,
@@ -280,7 +414,6 @@ impl Context<'_> {
         };
         if initializer.ty != *ty
             || literal_address(initializer)
-            || !self.def_use.single_read(*id)
             || self.record_captures.contains(id)
         {
             return None;
@@ -321,6 +454,37 @@ impl Context<'_> {
         own.value(tail?);
         (own.found && own.accepts(producer, &between.summary)).then_some(Site::Tail)
     }
+}
+
+fn branch_value(body: &[Span<Statement>], temporary: BindingId, ty: &Type) -> Option<Value> {
+    let (last, earlier) = body.split_last()?;
+    let Statement::Write {
+        place:
+            Place {
+                kind: PlaceKind::Binding(target),
+                access,
+                ..
+            },
+        value,
+        ordering: None,
+        unsequenced: false,
+    } = &last.value
+    else {
+        return None;
+    };
+    if *target != temporary || !plain(access) || value.ty != *ty {
+        return None;
+    }
+    if earlier.is_empty() {
+        return Some(value.clone());
+    }
+    Some(Value {
+        ty: ty.clone(),
+        node: last.derive(ValueKind::StatementExpression(Box::new(Evaluation {
+            statements: earlier.to_vec(),
+            value: value.clone(),
+        }))),
+    })
 }
 
 fn literal_address(value: &Value) -> bool {
@@ -443,6 +607,7 @@ struct Scan<'c, 'a> {
     conditional: bool,
     conditional_depth: u32,
     nested_depth: u32,
+    regions: bool,
 }
 
 impl<'c, 'a> Scan<'c, 'a> {
@@ -456,6 +621,7 @@ impl<'c, 'a> Scan<'c, 'a> {
             conditional: false,
             conditional_depth: 0,
             nested_depth: 0,
+            regions: false,
         }
     }
 
@@ -517,6 +683,7 @@ impl<'c, 'a> Scan<'c, 'a> {
 
     fn nested<T>(&mut self, scan: impl FnOnce(&mut Self) -> T) -> T {
         self.nested_depth += 1;
+        self.regions = true;
         let result = scan(self);
         self.nested_depth -= 1;
         result

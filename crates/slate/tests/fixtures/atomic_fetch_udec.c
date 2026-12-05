@@ -32,10 +32,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = check(0u32, 7u32, 7u32) != 0 || check(8u32, 7u32, 7u32) != 0;
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: bool = [[V_0]] || check(7u32, 7u32, 6u32) != 0;
-// CHECK-NEXT:     let [[V_2:__v[0-9]+]]: bool = [[V_1]] || check(1u32, 7u32, 0u32) != 0;
-// CHECK-NEXT:     ([[V_2]] || check(0xffffffffu32, 0x80000000u32, 0x80000000u32) != 0) as i32
+// CHECK-NEXT:     (check(0u32, 7u32, 7u32) != 0 || check(8u32, 7u32, 7u32) != 0
+// CHECK-NEXT:         || check(7u32, 7u32, 6u32) != 0 || check(1u32, 7u32, 0u32) != 0
+// CHECK-NEXT:         || check(0xffffffffu32, 0x80000000u32, 0x80000000u32) != 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

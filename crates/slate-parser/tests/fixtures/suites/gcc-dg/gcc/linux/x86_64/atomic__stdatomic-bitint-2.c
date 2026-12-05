@@ -517,12 +517,12 @@ main ()
 // DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: i575b [synthetic] = update<i575b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i575b>>(%[[VALUE_v]])), add<i575b, overflow=wrap>(old<i575b>, widen<i575b, reason=arg>(const<i572b>(7196090098608011755205055682070541953902689411792805630101863619558545582022760829169235622333653743217332966939875542415224317593660770300818700993340012969018217868600175))));
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE6]]), const<i575b>(43576824748409044508421925960326542714460281590856076988819568532251621565288359196329114508224401902755999970243440799304012017195734405274550937917412426520723560712112699))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE7:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i575b>(%[[VALUE7]], read<i575b>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i575b>(%[[VALUE7]], read<i575b>(%[[VALUE___atomic_load_tmp]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE7]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i575b>(50772914847017056263626981642397084668362971002648882618921432151810167147311120025498350130558055645973332937183316341719236334789395175575369638910752439489741778580712874) [c="typeof((cast)0, *__atomic_load_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
@@ -555,12 +555,12 @@ main ()
 // DEFAULT-NEXT:         let %[[VALUE14:[0-9]+]]: i575b [synthetic] = update<i575b, result=old, atomic=seq_cst>(deref(addr_of<ptr<atomic i575b>>(%[[VALUE_v]])), sub<i575b, overflow=wrap>(old<i575b>, const<i575b>(49406467535448986167225179068150076098092817730200780462287871488076089290458383699602612866098591282427581289588523598202726797161439183859560135056424525356253246480887928)));
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE14]]), const<i575b>(61613298821172980080833943222149943601970205795910300955010606485738697355341562584447859386994342786734176611552061113466447383207492245852620383385192484985222264201066349))
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE15:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_2:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_2:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_2]])), read<i575b, atomic=acquire>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_2]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i575b>(%[[VALUE15]], read<i575b>(%[[VALUE___atomic_load_tmp_2]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i575b>(%[[VALUE15]], read<i575b>(%[[VALUE___atomic_load_tmp_2]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE15]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(const<i573b>(12206831285723993913608764153999867503877388065709520492722734997662608064883178884845246520895751504306595321963537515263720586046053061993060248328767959628969017720178421)) [c="typeof((cast)0, *__atomic_load_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
@@ -780,48 +780,48 @@ main ()
 // DEFAULT-NEXT:             let %[[VALUE___atomic_store_tmp_4:[0-9]+]] __atomic_store_tmp: i575b [storage=automatic] = widen<i575b, reason=assign>(neg<i568b, overflow=ub>(const<i568b>(285679222948993342888321238830899996788334328454283006589115162661816862491992700267590986826514460282130796141107636816730207482542791159837024986802592659048696136633096))) [c="typeof((cast)0, *__atomic_store_ptr)"] [c="typeof((cast)0, *__atomic_store_ptr)"];
 // DEFAULT-NEXT:             write<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_store_ptr_4]])), read<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_store_tmp_4]]))) [c="typeof((cast)0, *__atomic_store_ptr)"]);
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         let %[[VALUE67:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE67:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val:[0-9]+]] __atomic_exchange_val: i575b [storage=automatic] = widen<i575b, reason=assign>(const<i572b>(5310030317361876753340683501073244375280341322936688061997080395958520351093955920782059690068348979597317732862920837580508090330213951646930178946470395395144632931547601)) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp:[0-9]+]] __atomic_exchange_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE68:[0-9]+]]: i575b [synthetic] = update<i575b, result=old, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_exchange_ptr]])), read<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_exchange_val]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:             write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_exchange_tmp]])), read<i575b>(%[[VALUE68]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i575b>(%[[VALUE67]], read<i575b>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i575b>(%[[VALUE67]], read<i575b>(%[[VALUE___atomic_exchange_tmp]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         let %[[VALUE69:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE67]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], widen<i575b, reason=usual_arith>(neg<i568b, overflow=ub>(const<i568b>(285679222948993342888321238830899996788334328454283006589115162661816862491992700267590986826514460282130796141107636816730207482542791159837024986802592659048696136633096))) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             write<bool>(%[[VALUE69]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE70:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE70:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_3:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_3:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_3]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_3]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i575b>(%[[VALUE70]], read<i575b>(%[[VALUE___atomic_load_tmp_3]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i575b>(%[[VALUE70]], read<i575b>(%[[VALUE___atomic_load_tmp_3]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<bool>(%[[VALUE69]], ne<i575b>(read<i575b>(%[[VALUE70]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(const<i572b>(5310030317361876753340683501073244375280341322936688061997080395958520351093955920782059690068348979597317732862920837580508090330213951646930178946470395395144632931547601)) [c="typeof((cast)0, *__atomic_load_ptr)"]));
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE69]])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
-// DEFAULT-NEXT:         let %[[VALUE71:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE71:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_ptr_2:[0-9]+]] __atomic_exchange_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_val_2:[0-9]+]] __atomic_exchange_val: i575b [storage=automatic] = widen<i575b, reason=assign>(neg<i572b, overflow=ub>(const<i572b>(4427613371507571222951705350055906255006016685171218855857415580222001757304647519678682295710994407542058879878792272713121656498918585491540313864044915269100507689612649))) [c="typeof((cast)0, *__atomic_exchange_ptr)"] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE___atomic_exchange_tmp_2:[0-9]+]] __atomic_exchange_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:             let %[[VALUE72:[0-9]+]]: i575b [synthetic] = update<i575b, result=old, atomic=relaxed>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_exchange_ptr_2]])), read<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_exchange_val_2]]))) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
 // DEFAULT-NEXT:             write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_exchange_tmp_2]])), read<i575b>(%[[VALUE72]])) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
-// DEFAULT-NEXT:             write<i575b>(%[[VALUE71]], read<i575b>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]);
+// DEFAULT-NEXT:             write<i575b>(%[[VALUE71]], read<i575b>(%[[VALUE___atomic_exchange_tmp_2]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"]) [c="typeof((cast)0, *__atomic_exchange_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         let %[[VALUE73:[0-9]+]]: bool [synthetic];
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE71]]) [c="typeof((cast)0, *__atomic_exchange_ptr)"], widen<i575b, reason=usual_arith>(const<i572b>(5310030317361876753340683501073244375280341322936688061997080395958520351093955920782059690068348979597317732862920837580508090330213951646930178946470395395144632931547601)) [c="typeof((cast)0, *__atomic_exchange_ptr)"])
 // DEFAULT-NEXT:             write<bool>(%[[VALUE73]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE74:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE74:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_4:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_4:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_4]])), read<i575b, atomic=acquire>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_4]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i575b>(%[[VALUE74]], read<i575b>(%[[VALUE___atomic_load_tmp_4]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i575b>(%[[VALUE74]], read<i575b>(%[[VALUE___atomic_load_tmp_4]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<bool>(%[[VALUE73]], ne<i575b>(read<i575b>(%[[VALUE74]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(neg<i572b, overflow=ub>(const<i572b>(4427613371507571222951705350055906255006016685171218855857415580222001757304647519678682295710994407542058879878792272713121656498918585491540313864044915269100507689612649))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE73]])
@@ -840,12 +840,12 @@ main ()
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE_count]]), widen<i575b, reason=usual_arith>(neg<i572b, overflow=ub>(const<i572b>(4427613371507571222951705350055906255006016685171218855857415580222001757304647519678682295710994407542058879878792272713121656498918585491540313864044915269100507689612649))))
 // DEFAULT-NEXT:             write<bool>(%[[VALUE77]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE78:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE78:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_5:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_5:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_5]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_5]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i575b>(%[[VALUE78]], read<i575b>(%[[VALUE___atomic_load_tmp_5]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i575b>(%[[VALUE78]], read<i575b>(%[[VALUE___atomic_load_tmp_5]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<bool>(%[[VALUE77]], ne<i575b>(read<i575b>(%[[VALUE78]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(neg<i572b, overflow=ub>(const<i572b>(4427613371507571222951705350055906255006016685171218855857415580222001757304647519678682295710994407542058879878792272713121656498918585491540313864044915269100507689612649))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE77]])
@@ -863,12 +863,12 @@ main ()
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE_count]]), widen<i575b, reason=usual_arith>(neg<i572b, overflow=ub>(const<i572b>(4427613371507571222951705350055906255006016685171218855857415580222001757304647519678682295710994407542058879878792272713121656498918585491540313864044915269100507689612649))))
 // DEFAULT-NEXT:             write<bool>(%[[VALUE81]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE82:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE82:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_6:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_6:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_6]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_6]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i575b>(%[[VALUE82]], read<i575b>(%[[VALUE___atomic_load_tmp_6]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i575b>(%[[VALUE82]], read<i575b>(%[[VALUE___atomic_load_tmp_6]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<bool>(%[[VALUE81]], ne<i575b>(read<i575b>(%[[VALUE82]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(const<i573b>(8894166061872682036448354332319628975793195843703235778626260413018342611721096976767565811189387129127069300488196032026080940074010266394902215699511191435840967345778707)) [c="typeof((cast)0, *__atomic_load_ptr)"]));
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE81]])
@@ -887,12 +887,12 @@ main ()
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE_count]]), widen<i575b, reason=usual_arith>(const<i573b>(8894166061872682036448354332319628975793195843703235778626260413018342611721096976767565811189387129127069300488196032026080940074010266394902215699511191435840967345778707)))
 // DEFAULT-NEXT:             write<bool>(%[[VALUE85]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE86:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE86:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_7:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_7:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_7]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_7]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i575b>(%[[VALUE86]], read<i575b>(%[[VALUE___atomic_load_tmp_7]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i575b>(%[[VALUE86]], read<i575b>(%[[VALUE___atomic_load_tmp_7]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<bool>(%[[VALUE85]], ne<i575b>(read<i575b>(%[[VALUE86]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(const<i573b>(8894166061872682036448354332319628975793195843703235778626260413018342611721096976767565811189387129127069300488196032026080940074010266394902215699511191435840967345778707)) [c="typeof((cast)0, *__atomic_load_ptr)"]));
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE85]])
@@ -910,12 +910,12 @@ main ()
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE_count]]), widen<i575b, reason=usual_arith>(const<i573b>(8894166061872682036448354332319628975793195843703235778626260413018342611721096976767565811189387129127069300488196032026080940074010266394902215699511191435840967345778707)))
 // DEFAULT-NEXT:             write<bool>(%[[VALUE89]], const<bool>(true));
 // DEFAULT-NEXT:         else
-// DEFAULT-NEXT:             let %[[VALUE90:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE90:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_ptr_8:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:                 let %[[VALUE___atomic_load_tmp_8:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:                 write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_8]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_8]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:                 write<i575b>(%[[VALUE90]], read<i575b>(%[[VALUE___atomic_load_tmp_8]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:                 write<i575b>(%[[VALUE90]], read<i575b>(%[[VALUE___atomic_load_tmp_8]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             write<bool>(%[[VALUE89]], ne<i575b>(read<i575b>(%[[VALUE90]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(neg<i574b, overflow=ub>(const<i574b>(20263258027145541347005514871938569231358927704236809883668741851321168433670480594273940614283839738125120292424689828120954658857299483460682957837178666219043928324493674))) [c="typeof((cast)0, *__atomic_load_ptr)"]));
 // DEFAULT-NEXT:         if read<bool>(%[[VALUE89]])
@@ -940,12 +940,12 @@ main ()
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             yield not<bool>(read<bool>(%[[VALUE93]]));
 // DEFAULT-NEXT:         };
-// DEFAULT-NEXT:         let %[[VALUE95:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE95:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_10:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_10:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_10]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_10]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i575b>(%[[VALUE95]], read<i575b>(%[[VALUE___atomic_load_tmp_10]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i575b>(%[[VALUE95]], read<i575b>(%[[VALUE___atomic_load_tmp_10]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE95]]) [c="typeof((cast)0, *__atomic_load_ptr)"], widen<i575b, reason=usual_arith>(neg<i574b, overflow=ub>(const<i574b>(16824575484325699317676901385039269892159088498214546587270561270194949883633525226852471340383622963413347929825603645704031605186035732198289398312096220637875507777951270))) [c="typeof((cast)0, *__atomic_load_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);
@@ -969,12 +969,12 @@ main ()
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:             yield not<bool>(read<bool>(%[[VALUE98]]));
 // DEFAULT-NEXT:         };
-// DEFAULT-NEXT:         let %[[VALUE100:[0-9]+]]: i575b [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE100:[0-9]+]]: i575b [synthetic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_ptr_12:[0-9]+]] __atomic_load_ptr: ptr<atomic i575b> [storage=automatic] = addr_of<ptr<atomic i575b>>(%[[VALUE_v]]);
 // DEFAULT-NEXT:             let %[[VALUE___atomic_load_tmp_12:[0-9]+]] __atomic_load_tmp: i575b [storage=automatic] [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:             write<i575b>(deref(addr_of<ptr<i575b>>(%[[VALUE___atomic_load_tmp_12]])), read<i575b, atomic=seq_cst>(deref(read<ptr<atomic i575b>>(%[[VALUE___atomic_load_ptr_12]])))) [c="typeof((cast)0, *__atomic_load_ptr)"];
-// DEFAULT-NEXT:             write<i575b>(%[[VALUE100]], read<i575b>(%[[VALUE___atomic_load_tmp_12]]) [c="typeof((cast)0, *__atomic_load_ptr)"]);
+// DEFAULT-NEXT:             write<i575b>(%[[VALUE100]], read<i575b>(%[[VALUE___atomic_load_tmp_12]]) [c="typeof((cast)0, *__atomic_load_ptr)"]) [c="typeof((cast)0, *__atomic_load_ptr)"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         if ne<i575b>(read<i575b>(%[[VALUE100]]) [c="typeof((cast)0, *__atomic_load_ptr)"], const<i575b>(38526723524241510681596040872921046258686913522346460153630827191928894145888653494477560089471384963669990319834214183931637273421742229314636944667809470545896815521952826) [c="typeof((cast)0, *__atomic_load_ptr)"])
 // DEFAULT-NEXT:             call<void, signature=fn() -> void>(%[[VALUE_abort]]);

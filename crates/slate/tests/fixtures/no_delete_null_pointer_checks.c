@@ -127,12 +127,7 @@ int main(void) {
 // CHECK-NEXT:     callback: Option<unsafe extern "C-unwind" fn(*mut i32) -> i32>,
 // CHECK-NEXT:     p: *mut i32,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if callback != None {
-// CHECK-NEXT:         unsafe { callback.unwrap()(p) }
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         0
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]]
+// CHECK-NEXT:     if callback != None { unsafe { callback.unwrap()(p) } } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

@@ -11,13 +11,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut i8) -> i32 {
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if argc == 1 {
+// CHECK-NEXT:     let r: i32 = if argc == 1 {
 // CHECK-NEXT:         0
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         std::process::abort();
-// CHECK-NEXT:         0
+// CHECK-NEXT:         0i32
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let r: i32 = [[V_0]];
 // CHECK-NEXT:     println!("{}", r);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

@@ -84,14 +84,14 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: @type[[TYPE_int3]] [storage=automatic] [c="int3"];
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic] [c="int3 *"];
 // DEFAULT-NEXT:         {
-// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic];
+// DEFAULT-NEXT:             let %[[VALUE4:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic] [c="int3 *"];
 // DEFAULT-NEXT:             {
 // DEFAULT-NEXT:                 call<@type[[TYPE_int3]], signature=fn() -> @type[[TYPE_int3]], abi=sysv64() -> native_c>(%[[VALUE_one]]) [c="int3"];
-// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]], addr_of<ptr<@type[[TYPE_int3]]>>(%[[VALUE_a]]) [c="int3 *"]);
+// DEFAULT-NEXT:                 write<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]], addr_of<ptr<@type[[TYPE_int3]]>>(%[[VALUE_a]]) [c="int3 *"]) [c="int3 *"];
 // DEFAULT-NEXT:             }
-// DEFAULT-NEXT:             write<ptr<@type[[TYPE_int3]]>>(%[[VALUE3]], read<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]]) [c="int3 *"]);
+// DEFAULT-NEXT:             write<ptr<@type[[TYPE_int3]]>>(%[[VALUE3]], read<ptr<@type[[TYPE_int3]]>>(%[[VALUE4]]) [c="int3 *"]) [c="int3 *"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         let %[[VALUE5:[0-9]+]]: ptr<@type[[TYPE_int3]]> [synthetic] = read<ptr<@type[[TYPE_int3]]>>(%[[VALUE3]]) [c="int3 *"] [c="int3 *"];
 // DEFAULT-NEXT:         write<@type[[TYPE_int3]]>(deref(read<ptr<@type[[TYPE_int3]]>>(%[[VALUE5]])), copy<@type[[TYPE_int3]], reason=assign>(call<@type[[TYPE_int3]], signature=fn() -> @type[[TYPE_int3]], abi=sysv64() -> native_c>(%[[VALUE_zero]]) [c="int3"]) [c="int3"]) [c="int3"];

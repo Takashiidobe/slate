@@ -79,12 +79,12 @@ __rt_mutex_slowlock (int p1) {
 // DEFAULT-NEXT:             increment: omitted
 // DEFAULT-NEXT:             body:
 // DEFAULT-NEXT:                 {
-// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<i32> [synthetic];
+// DEFAULT-NEXT:                     let %[[VALUE4:[0-9]+]]: ptr<i32> [synthetic] [c="typeof(int *)"];
 // DEFAULT-NEXT:                     {
 // DEFAULT-NEXT:                         asm "" [dialect=att] [options=pure,nomem,nostack] {
 // DEFAULT-NEXT:                             lateout 0 "r" [reg] width 64 place<ptr<i32>>(%[[VALUE_a]]);
 // DEFAULT-NEXT:                         }
-// DEFAULT-NEXT:                         write<ptr<i32>>(%[[VALUE4]], read<ptr<i32>>(%[[VALUE_a]]) [c="typeof(int *)"]);
+// DEFAULT-NEXT:                         write<ptr<i32>>(%[[VALUE4]], read<ptr<i32>>(%[[VALUE_a]]) [c="typeof(int *)"]) [c="typeof(int *)"];
 // DEFAULT-NEXT:                     }
 // DEFAULT-NEXT:                     write<i32>(%[[VALUE_c]], ptr_to_int<i32, reason=assign>(read<ptr<i32>>(%[[VALUE4]]) [c="typeof(int *)"]));
 // DEFAULT-NEXT:                     if ne<i32>(call<i32, signature=fn(i32) -> i32>(%[[VALUE_try_to_take_rt_mutex]], read<i32>(%[[VALUE_c]])), const<i32>(0))

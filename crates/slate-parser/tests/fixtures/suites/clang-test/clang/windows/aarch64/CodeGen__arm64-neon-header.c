@@ -39,11 +39,11 @@ int32x4x4_t test_vld1q_s32_x4(int32_t const *a) {
 // DEFAULT-NEXT:     type @type[[TYPE_int32x4x4_t_2:[0-9]+]] int32x4x4_t = @type[[TYPE_int32x4x4_t]];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vld1q_x4_v:[0-9]+]] @__builtin_neon_vld1q_x4_v(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE2:[0-9]+]] <unnamed>: i32) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_test_vld1q_s32_x4:[0-9]+]] @test_vld1q_s32_x4(%[[VALUE_a:[0-9]+]] a: ptr<const i32> [c="const int32_t *"]) -> @type[[TYPE_int32x4x4_t]] [linkage=external] [abi=win_arm64(scalar) -> native_c] [fallthrough=ub_if_used] [c="int32x4x4_t(const int32_t *)"] {
-// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: @type[[TYPE_int32x4x4_t]] [synthetic];
+// DEFAULT-NEXT:         let %[[VALUE3:[0-9]+]]: @type[[TYPE_int32x4x4_t]] [synthetic] [c="int32x4x4_t"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___ret:[0-9]+]] __ret: @type[[TYPE_int32x4x4_t]] [storage=automatic] [c="int32x4x4_t"];
 // DEFAULT-NEXT:             call<void, signature=fn(ptr<void>, ptr<const void>, i32) -> void>(%[[VALUE___builtin_neon_vld1q_x4_v]], pointer_cast<ptr<void>, reason=arg>(addr_of<ptr<@type[[TYPE_int32x4x4_t]]>>(%[[VALUE___ret]]) [c="int32x4x4_t *"]), pointer_cast<ptr<const void>, reason=arg>(read<ptr<const i32>>(%[[VALUE_a]]) [c="const int32_t *"]), const<i32>(34));
-// DEFAULT-NEXT:             write<@type[[TYPE_int32x4x4_t]]>(%[[VALUE3]], read<@type[[TYPE_int32x4x4_t]]>(%[[VALUE___ret]]) [c="int32x4x4_t"]);
+// DEFAULT-NEXT:             write<@type[[TYPE_int32x4x4_t]]>(%[[VALUE3]], read<@type[[TYPE_int32x4x4_t]]>(%[[VALUE___ret]]) [c="int32x4x4_t"]) [c="int32x4x4_t"];
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return copy<@type[[TYPE_int32x4x4_t]], reason=return>(read<@type[[TYPE_int32x4x4_t]]>(%[[VALUE3]]) [c="int32x4x4_t"]) [c="int32x4x4_t"];
 // DEFAULT-NEXT:     }
