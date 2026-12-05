@@ -104,6 +104,10 @@ Slate derives from the pointee layout which bytes and bit-field bits are data
 - `__builtin_add_overflow`, `__builtin_sub_overflow`, `__builtin_mul_overflow`
 - `__builtin_umul_overflow`, `__builtin_umull_overflow`,
   `__builtin_umulll_overflow`
+- `__builtin_addc{b,s,,l,ll}`, `__builtin_subc{b,s,,l,ll}`: retained calls.
+  Slate wraps `x op y` then `op carry`, with the full-width carry-in, and
+  stores the OR of both steps' carry (0 or 1) through the out-pointer
+  (`lower_carry_chain` in `lowerer/values.rs`).
 - `__builtin_rotateleft{8,16,32,64}`, `__builtin_rotateright{8,16,32,64}`
 - `__builtin_stdc_rotate_left`, `__builtin_stdc_rotate_right`: retained calls
   preserve both operand types, return the first unsigned integer type, and

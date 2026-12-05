@@ -171,6 +171,7 @@ pub(super) fn open_coded_builtin(builtin: &str) -> bool {
         || shift64_op(builtin).is_some()
         || shift128_op(builtin).is_some()
         || is_stdc_bit(builtin)
+        || carry_chain_op(builtin).is_some()
         || matches!(
             builtin,
             "__builtin_elementwise_abs"
@@ -180,6 +181,16 @@ pub(super) fn open_coded_builtin(builtin: &str) -> bool {
                 | "__builtin_setjmp"
                 | "__builtin_longjmp"
         )
+}
+
+fn carry_chain_op(builtin: &str) -> Option<BinOp> {
+    match builtin {
+        "__builtin_addcb" | "__builtin_addcs" | "__builtin_addc" | "__builtin_addcl"
+        | "__builtin_addcll" => Some(BinOp::Add),
+        "__builtin_subcb" | "__builtin_subcs" | "__builtin_subc" | "__builtin_subcl"
+        | "__builtin_subcll" => Some(BinOp::Sub),
+        _ => None,
+    }
 }
 
 fn bit_scan_builtin(builtin: &str) -> Option<(&'static str, Option<i64>)> {
@@ -599,6 +610,64 @@ impl FunctionLowerer<'_, '_> {
                 }))),
             })),
         })))
+    }
+
+    fn lower_carry_chain(
+        &mut self,
+        value: &ir::Value,
+        arguments: &[ir::Value],
+        op: BinOp,
+    ) -> Result<Expr> {
+        let [lhs, rhs, carry_in, carry_out] = arguments else {
+            return Err(unsupported_value(value));
+        };
+        let ty = self.lower_value_type(value)?;
+        let mut stmts = Vec::new();
+        let lhs = self.lower_value(lhs)?;
+        let lhs = self.bind_unless_local(&mut stmts, lhs);
+        let rhs = self.lower_value(rhs)?;
+        let rhs = self.bind_unless_local(&mut stmts, rhs);
+        let carry_in = self.lower_value(carry_in)?;
+        let carry_in = self.bind_unless_local(&mut stmts, carry_in);
+        let pointer = self.lower_value(carry_out)?;
+        let pointer = self.bind_unless_local(&mut stmts, pointer);
+        let method = match op {
+            BinOp::Add => "wrapping_add",
+            _ => "wrapping_sub",
+        };
+        let step = |recv: &Expr, arg: &Expr| Expr::MethodCall {
+            recv: Box::new(recv.clone()),
+            method: method.into(),
+            args: vec![arg.clone()],
+            unsafe_: rust::Unsafe(false),
+        };
+        let less = |lhs: &Expr, rhs: &Expr| Expr::Binary {
+            op: BinOp::Lt,
+            lhs: Box::new(lhs.clone()),
+            rhs: Box::new(rhs.clone()),
+        };
+        let partial = step(&lhs, &rhs);
+        let partial = self.bind_temp(&mut stmts, partial);
+        let result = step(&partial, &carry_in);
+        let result = self.bind_temp(&mut stmts, result);
+        let (first, second) = match op {
+            BinOp::Add => (less(&partial, &lhs), less(&result, &partial)),
+            _ => (less(&lhs, &rhs), less(&partial, &carry_in)),
+        };
+        stmts.push(Stmt::Expr(Expr::MethodCall {
+            recv: Box::new(pointer),
+            method: "write".into(),
+            args: vec![Expr::Cast {
+                expr: Box::new(Expr::Binary {
+                    op: BinOp::BitOr,
+                    lhs: Box::new(first),
+                    rhs: Box::new(second),
+                }),
+                ty,
+            }],
+            unsafe_: rust::Unsafe(true),
+        }));
+        Ok(with_temps(stmts, result))
     }
 
     fn lower_parity_or_clrsb(
@@ -2550,6 +2619,13 @@ impl FunctionLowerer<'_, '_> {
                 self.tables.builtin_name(*id).and_then(bit_scan_builtin) =>
             {
                 self.lower_bit_scan(value, arguments, method, max_index)?
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if let Some(op) = self.tables.builtin_name(*id).and_then(carry_chain_op) => {
+                self.lower_carry_chain(value, arguments, op)?
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
