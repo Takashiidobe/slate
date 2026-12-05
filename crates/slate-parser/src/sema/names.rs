@@ -137,6 +137,7 @@ struct Resolver {
     errors: Vec<ResolveError>,
     omp_regions: Vec<OmpRegionFrame>,
     discarded_asserts: HashMap<crate::ast::NodeId, crate::ast::DiscardedAssert>,
+    library_roots: HashMap<crate::ast::NodeId, String>,
 }
 
 struct OnlyVisibleNames<'r>(&'r Resolver);
@@ -220,6 +221,23 @@ impl Resolver {
             errors: Vec::new(),
             omp_regions: Vec::new(),
             discarded_asserts: unit.discarded_asserts.clone(),
+            library_roots: unit
+                .macros
+                .library_calls()
+                .map(|call| (call.root, call.name.to_owned()))
+                .collect(),
+        }
+    }
+
+    fn library_call(&mut self, node: crate::ast::NodeId) {
+        let Some(name) = self.library_roots.get(&node) else {
+            return;
+        };
+        if let Some(entry) = self.lookup_ordinary(name)
+            && entry.kind == BindingKind::Function
+        {
+            let function = entry.id;
+            self.resolution.library_calls.insert(node, function);
         }
     }
 
@@ -595,6 +613,7 @@ impl Resolver {
 
     fn expr(&mut self, expr: &Expr) -> Result<(), ResolveError> {
         self.discarded_assert(expr.id)?;
+        self.library_call(expr.id);
         match &expr.value {
             ExprKind::Identifier(name) => self.reference_ordinary(name, expr),
             ExprKind::Cast { ty, value }

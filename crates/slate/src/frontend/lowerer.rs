@@ -24,7 +24,6 @@ mod comment_text;
 mod comments;
 mod complex;
 mod control_flow;
-mod ctype;
 mod dispatch_merge;
 mod enumerators;
 mod errors;

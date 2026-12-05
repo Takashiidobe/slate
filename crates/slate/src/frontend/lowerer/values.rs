@@ -915,9 +915,6 @@ impl FunctionLowerer<'_, '_> {
         if let Some(stream) = self.lower_stdio_stream(value) {
             return Ok(stream);
         }
-        if let Some(call) = self.lower_ctype_macro(value)? {
-            return Ok(call);
-        }
         if let Some(lowered) = self.lower_complex_value(value)? {
             return Ok(lowered);
         }

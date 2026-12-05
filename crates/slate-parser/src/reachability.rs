@@ -12,6 +12,7 @@ pub fn filter_translation_unit(
     let mut reachability = Reachability::new(tu);
     reachability.mark_roots(root_file, forced_roots);
     reachability.mark_macro_comments(macros);
+    reachability.mark_library_macros(macros);
     TranslationUnit {
         macro_type_arguments: tu.macro_type_arguments.clone(),
         discarded_asserts: tu.discarded_asserts.clone(),
@@ -592,6 +593,12 @@ impl<'a> Reachability<'a> {
             | MsAsmExpr::Segment { operand, .. }
             | MsAsmExpr::Decorated { operand, .. }
             | MsAsmExpr::Operator { operand, .. } => self.mark_ms_asm_expr(operand),
+        }
+    }
+
+    fn mark_library_macros(&mut self, macros: &MacroInvocations) {
+        for (_, definition) in macros.library_macro_expansions() {
+            self.mark_name(&definition.name);
         }
     }
 

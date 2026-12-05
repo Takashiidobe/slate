@@ -24,6 +24,7 @@ enum Projection {
 pub(super) struct Lowerer {
     pub macro_structure: super::macro_structure::MacroStructure,
     pub library_asserts: super::library_assert::LibraryAsserts,
+    pub library_calls: super::library_call::LibraryCalls,
     pub open_macros: Vec<crate::ast::MacroExpansionId>,
     pub macro_value_hole: Option<crate::ast::NodeId>,
     pub context: Context,
@@ -2890,6 +2891,11 @@ impl Lowerer {
         }
         if let Some(assert) = self.library_asserts.discarded_at(e.id) {
             return Ok(self.discarded_assert(e, assert.as_deref()));
+        }
+        if let Some(call) = self.library_calls.at(e.id)
+            && let Some(value) = self.library_call(e, &call)?
+        {
+            return Ok(value);
         }
         if let ExprKind::Call { callee, arguments } = &e.value {
             if self.in_constant_initializer

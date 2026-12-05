@@ -1049,6 +1049,85 @@ impl MacroInvocations {
             .filter(|link| self.expansion(link.expansion).spelled.is_some())
             .last()
     }
+
+    pub fn library_macro_expansions(
+        &self,
+    ) -> impl Iterator<Item = (&MacroExpansion, &MacroDefinition)> {
+        self.expansions.iter().filter_map(|expansion| {
+            let definition = &self.definitions[expansion.definition.0 as usize];
+            definition.provenance.system_header?;
+            let parameters = definition.parameters.as_ref()?;
+            (!definition.variadic
+                && parameters.len() == 1
+                && expansion.spelled.is_some()
+                && CHARACTER_FUNCTIONS.contains(&&*definition.name))
+            .then_some((expansion, definition))
+        })
+    }
+
+    pub fn library_calls(&self) -> impl Iterator<Item = LibraryMacroCall<'_>> {
+        self.library_macro_expansions()
+            .filter_map(|(expansion, definition)| {
+                let Some(MacroCover::Expr(root)) = expansion.cover else {
+                    return None;
+                };
+                let parameters = definition.parameters.as_ref()?;
+                let arguments = (0..parameters.len())
+                    .map(|index| {
+                        expansion
+                            .argument_uses
+                            .iter()
+                            .find_map(|used| match used.cover {
+                                MacroCover::Expr(node) if used.argument == index => Some(node),
+                                _ => None,
+                            })
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                Some(LibraryMacroCall {
+                    root,
+                    name: &definition.name,
+                    arguments,
+                })
+            })
+    }
+}
+
+const CHARACTER_FUNCTIONS: &[&str] = &[
+    "isalnum",
+    "isalpha",
+    "isblank",
+    "iscntrl",
+    "isdigit",
+    "isgraph",
+    "islower",
+    "isprint",
+    "ispunct",
+    "isspace",
+    "isupper",
+    "isxdigit",
+    "tolower",
+    "toupper",
+    "iswalnum",
+    "iswalpha",
+    "iswblank",
+    "iswcntrl",
+    "iswdigit",
+    "iswgraph",
+    "iswlower",
+    "iswprint",
+    "iswpunct",
+    "iswspace",
+    "iswupper",
+    "iswxdigit",
+    "towlower",
+    "towupper",
+];
+
+#[derive(Debug, Clone)]
+pub struct LibraryMacroCall<'m> {
+    pub root: NodeId,
+    pub name: &'m str,
+    pub arguments: Vec<NodeId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

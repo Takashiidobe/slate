@@ -72,18 +72,15 @@ int main(void) {
 // CHECK-NEXT:   libc_spellings.c: [] 1 compiled
 // CHECK-NEXT:   units/libc_spellings_address.c: [] 1 compiled
 // CHECK-NEXT: total: 12 compiles across 6 targets
-// CHECK-NEXT: unit libc_spellings: 13 items, 6 gated, 1 duplicated functions
-// CHECK-NEXT:   duplicated fn:hand_written: 2 variants
-// CHECK-NEXT:   spliced fn:graph_at: 3 variants
-// CHECK-NEXT:   spliced fn:classify: 2 variants
+// CHECK-NEXT: unit libc_spellings: 9 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit libc_spellings_address: 37 items, 35 gated, 2 duplicated functions
+// CHECK-NEXT: unit libc_spellings_address: 36 items, 34 gated, 2 duplicated functions
 // CHECK-NEXT:   duplicated fn:isdigit: 2 variants
 // CHECK-NEXT:   duplicated fn:isgraph: 2 variants
-// CHECK-NEXT:   spliced fn:count_digits: 6 variants
+// CHECK-NEXT:   spliced fn:count_digits: 5 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
-// CHECK-NEXT: signatures: 7 shared symbols, 0 mismatches
+// CHECK-NEXT: signatures: 6 shared symbols, 0 mismatches
 // CHECK-NEXT: exit: 0
 // CHECK-NEXT: file libc_spellings_address.rs
 // CHECK-NEXT: #[cfg(any(target_os = "macos", target_os = "freebsd"))]
@@ -98,13 +95,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(target_os = "android", target_os = "macos")))]
 // CHECK-NEXT: use slate_support::isdigit;
-// CHECK-NEXT: #[cfg(any(target_env = "musl", windows))]
+// CHECK-NEXT: #[cfg(not(any(target_os = "android", target_os = "macos")))]
 // CHECK-NEXT: use slate_support::isgraph;
 // CHECK-NEXT: #[cfg(target_os = "linux")]
 // CHECK-NEXT: use slate_support::__errno_location;
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "gnu")]
-// CHECK-NEXT: const _ISgraph: u32 = 32768;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "gnu")]
 // CHECK-NEXT: unsafe extern "C" {
@@ -338,9 +332,9 @@ int main(void) {
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__error() as *mut i32) }
-// CHECK-NEXT:             + ((__sbistype(b'a' as i32, 0x00000800 as c_ulong) != 0) as i32);
+// CHECK-NEXT:             + (((unsafe { isgraph(b'a' as i32) as i32 }) != 0) as i32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
+// CHECK-NEXT:     #[cfg(target_os = "linux")]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         return count(
 // CHECK-NEXT:             unsafe {
@@ -349,23 +343,7 @@ int main(void) {
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__errno_location() as *mut i32) }
-// CHECK-NEXT:             + (((unsafe { *(*__ctype_b_loc()).add(97) as i32 })
-// CHECK-NEXT:                 & (((_ISgraph as i32) as u16) as i32) != 0) as i32);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return count(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(i32) -> i32>>(
-// CHECK-NEXT:                     isdigit as *const (),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         ) + unsafe { *(__errno_location() as *mut i32) }
-// CHECK-NEXT:             + (((if false {
-// CHECK-NEXT:                 unsafe { isgraph(b'a' as i32) as i32 }
-// CHECK-NEXT:             } else {
-// CHECK-NEXT:                 (((b'a' as i32) as u32).wrapping_sub(0x21) < 0x5e) as i32
-// CHECK-NEXT:             }) != 0) as i32);
+// CHECK-NEXT:             + (((unsafe { isgraph(b'a' as i32) as i32 }) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
@@ -392,37 +370,6 @@ int main(void) {
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![feature(thread_local)]
 // CHECK-NEXT: #![no_main]
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT: fn hand_written(c: i32) -> i32 {
-// CHECK-NEXT:     if false { unsafe { slate_support::isgraph(c) } } else { 7 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "gnu")]
-// CHECK-NEXT: const _ISgraph: u32 = 32768;
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "gnu")]
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __ctype_b_loc() -> *mut *const u16;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "musl")]
-// CHECK-NEXT: fn __isspace(_c: i32) -> i32 {
-// CHECK-NEXT:     (_c == (b' ' as i32) || (_c as u32).wrapping_sub(b'\t' as u32) < 5) as i32
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(target_env = "musl")]
-// CHECK-NEXT: fn hand_written(c: i32) -> i32 {
-// CHECK-NEXT:     if false {
-// CHECK-NEXT:         if false {
-// CHECK-NEXT:             unsafe { slate_support::isgraph(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             ((c as u32).wrapping_sub(0x21) < 0x5e) as i32
-// CHECK-NEXT:         }
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         7
-// CHECK-NEXT:     }
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -518,126 +465,28 @@ int main(void) {
 // CHECK-NEXT: fn classify(c: i32) -> i32 {
 // CHECK-NEXT:     let mut bits: i32 = 0;
 // CHECK-NEXT:     bits |= ((unsafe { slate_support::isalnum(c) }) != 0) as i32;
-// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::isalpha(c) }) != 0 { 2 } else { 0 };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         bits |= if (if false {
-// CHECK-NEXT:             unsafe { slate_support::isalpha(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             (((c as u32) | 32).wrapping_sub(b'a' as u32) < 26) as i32
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             2
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::isalpha(c) }) != 0 { 2 } else { 0 };
 // CHECK-NEXT:     bits |= if (unsafe { slate_support::isblank(c) }) != 0 { 4 } else { 0 };
 // CHECK-NEXT:     bits |= if (unsafe { slate_support::iscntrl(c) }) != 0 { 8 } else { 0 };
-// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::isdigit(c) }) != 0 { 16 } else { 0 };
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::isgraph(c) }) != 0 { 32 } else { 0 };
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::islower(c) }) != 0 { 64 } else { 0 };
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::isprint(c) }) != 0 { 128 } else { 0 };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         bits |= if (if false {
-// CHECK-NEXT:             unsafe { slate_support::isdigit(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             ((c as u32).wrapping_sub(b'0' as u32) < 10) as i32
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             16
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0
-// CHECK-NEXT:         };
-// CHECK-NEXT:         bits |= if (if false {
-// CHECK-NEXT:             unsafe { slate_support::isgraph(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             ((c as u32).wrapping_sub(0x21) < 0x5e) as i32
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             32
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0
-// CHECK-NEXT:         };
-// CHECK-NEXT:         bits |= if (if false {
-// CHECK-NEXT:             unsafe { slate_support::islower(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             ((c as u32).wrapping_sub(b'a' as u32) < 26) as i32
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             64
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0
-// CHECK-NEXT:         };
-// CHECK-NEXT:         bits |= if (if false {
-// CHECK-NEXT:             unsafe { slate_support::isprint(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             ((c as u32).wrapping_sub(0x20) < 0x5f) as i32
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             128
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::isdigit(c) }) != 0 { 16 } else { 0 };
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::isgraph(c) }) != 0 { 32 } else { 0 };
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::islower(c) }) != 0 { 64 } else { 0 };
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::isprint(c) }) != 0 { 128 } else { 0 };
 // CHECK-NEXT:     bits |= if (unsafe { slate_support::ispunct(c) }) != 0 { 256 } else { 0 };
-// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::isspace(c) }) != 0 { 512 } else { 0 };
-// CHECK-NEXT:         bits |= if (unsafe { slate_support::isupper(c) }) != 0 { 1024 } else { 0 };
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         bits |= if __isspace(c) != 0 { 512 } else { 0 };
-// CHECK-NEXT:         bits |= if (if false {
-// CHECK-NEXT:             unsafe { slate_support::isupper(c) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             ((c as u32).wrapping_sub(b'A' as u32) < 26) as i32
-// CHECK-NEXT:         }) != 0 {
-// CHECK-NEXT:             1024
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             0
-// CHECK-NEXT:         };
-// CHECK-NEXT:     }
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::isspace(c) }) != 0 { 512 } else { 0 };
+// CHECK-NEXT:     bits |= if (unsafe { slate_support::isupper(c) }) != 0 { 1024 } else { 0 };
 // CHECK-NEXT:     bits |= if (unsafe { slate_support::isxdigit(c) }) != 0 { 2048 } else { 0 };
 // CHECK-NEXT:     bits
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn graph_at(text: *const c_char, position: &mut i32) -> i32 {
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: *const u16 = unsafe { *__ctype_b_loc() };
-// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT:     let [[V_0]]: i32 = *position;
-// CHECK-NEXT:     #[cfg(not(target_env = "musl"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         *position = [[V_0]] + 1;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "gnu")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return ((unsafe {
-// CHECK-NEXT:             *[[V_1]].offset((*text.offset([[V_0]] as isize) as i32) as isize) as i32
-// CHECK-NEXT:         }) & (((_ISgraph as i32) as u16) as i32) != 0) as i32;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(not(target_os = "linux"))]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return ((unsafe { slate_support::isgraph(*text.offset([[V_0]] as isize) as i32) })
-// CHECK-NEXT:             != 0) as i32;
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(target_env = "musl")]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         return ((if false {
-// CHECK-NEXT:             let [[V_2:__v[0-9]+]]: i32 = *position;
-// CHECK-NEXT:             *position = [[V_2]] + 1;
-// CHECK-NEXT:             unsafe { slate_support::isgraph(*text.offset([[V_2]] as isize) as i32) }
-// CHECK-NEXT:         } else {
-// CHECK-NEXT:             let [[V_3:__v[0-9]+]]: i32 = *position;
-// CHECK-NEXT:             *position = [[V_3]] + 1;
-// CHECK-NEXT:             ((unsafe { (*text.offset([[V_3]] as isize) as u32).wrapping_sub(0x21) }) < 0x5e)
-// CHECK-NEXT:                 as i32
-// CHECK-NEXT:         }) != 0) as i32;
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let [[V_1:__v[0-9]+]]: i32 = *position;
+// CHECK-NEXT:     *position = [[V_1]] + 1;
+// CHECK-NEXT:     ((unsafe { slate_support::isgraph(*text.offset([[V_1]] as isize) as i32) }) != 0) as i32
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn hand_written(c: i32) -> i32 {
+// CHECK-NEXT:     if false { unsafe { slate_support::isgraph(c) } } else { 7 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {

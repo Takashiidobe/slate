@@ -48,6 +48,7 @@ pub struct NameResolution {
     pub block_ranges: foldhash::HashMap<crate::ast::NodeId, std::ops::Range<u32>>,
     pub nested_function_ranges: foldhash::HashMap<crate::ast::NodeId, std::ops::Range<u32>>,
     pub discarded_asserts: foldhash::HashMap<crate::ast::NodeId, crate::ast::DiscardedAssert>,
+    pub library_calls: foldhash::HashMap<crate::ast::NodeId, BindingId>,
 }
 
 impl fmt::Display for NameResolution {

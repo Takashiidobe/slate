@@ -4,6 +4,7 @@ use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::initializer::InitializerSource;
 use super::library_assert::LibraryAsserts;
+use super::library_call::LibraryCalls;
 use super::macro_structure::MacroStructure;
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
@@ -75,6 +76,7 @@ fn resolve_module(
     module.linker_options = types.pragmas.linker_options().to_vec();
     let defined_symbols = defined_symbols(unit, &names);
     let library_asserts = LibraryAsserts::of(unit, &names, &types.checked_discarded_asserts);
+    let library_calls = LibraryCalls::of(unit, &names);
     let mut lower = Lowerer {
         types,
         module,
@@ -101,6 +103,7 @@ fn resolve_module(
         compound_start: false,
         macro_structure,
         library_asserts,
+        library_calls,
         open_macros: Vec::new(),
         macro_value_hole: None,
         reserved_extents: HashMap::new(),

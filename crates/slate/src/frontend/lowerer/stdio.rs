@@ -1,4 +1,4 @@
-use slate_parser::target_info::{Endian, TargetOs};
+use slate_parser::target_info::TargetOs;
 
 use super::*;
 use crate::backend::engine::shadow::visit_names;
@@ -116,8 +116,6 @@ pub(super) struct StdioBindings {
     pub(super) functions: HashMap<BindingId, &'static str>,
     pub(super) stream_globals: HashMap<BindingId, &'static str>,
     pub(super) android_streams: Option<BindingId>,
-    pub(super) glibc_ctype_table: Option<BindingId>,
-    pub(super) freebsd_ctype_test: Option<BindingId>,
     pub(super) unreachable: HashSet<BindingId>,
 }
 
@@ -290,14 +288,6 @@ impl Tables<'_> {
         .then_some(binding)
     }
 
-    fn system_function(&self, module: &ir::Module, name: &str) -> Option<BindingId> {
-        module
-            .functions
-            .iter()
-            .find(|function| function.name == name && function.provenance.system_header.is_some())
-            .map(|function| function.value.id)
-    }
-
     pub(super) fn bind_stdio(&mut self, module: &ir::Module) {
         if self.target.char_signed != self.rust_layout.char_signed {
             return;
@@ -357,15 +347,6 @@ impl Tables<'_> {
             .into_iter()
             .map(|(id, binding)| (id, binding.support))
             .collect();
-        if matches!(self.target.os, TargetOs::Linux)
-            && matches!(self.target.endian, Endian::Little)
-            && !self.target.triple.contains("musl")
-        {
-            self.stdio.glibc_ctype_table = self.system_function(module, "__ctype_b_loc");
-        }
-        if matches!(self.target.os, TargetOs::FreeBsd) {
-            self.stdio.freebsd_ctype_test = self.system_function(module, "__sbistype");
-        }
     }
 }
 

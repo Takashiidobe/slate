@@ -21,6 +21,7 @@ mod footprint;
 pub(crate) mod function;
 mod initializer;
 mod library_assert;
+mod library_call;
 mod macro_structure;
 mod module;
 mod ms_asm;
