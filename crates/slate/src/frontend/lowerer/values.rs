@@ -852,6 +852,17 @@ impl FunctionLowerer<'_, '_> {
                 self.tables.c_types.value(value),
                 ty,
             );
+            if spelling.0.is_some()
+                && let Ok(named) = self.lower_value_type(value)
+                && named.same_resolved(ty)
+            {
+                *spelling = types::type_spelling(
+                    &self.tables.c_types.types,
+                    self.tables.c_types.value(value),
+                    &named,
+                );
+                *ty = named;
+            }
         }
         if self.discarded_call == Some(value.node.id)
             || !matches!(

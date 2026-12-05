@@ -3629,6 +3629,27 @@ impl Type {
         self.aligned_inner().unwrap_or(self)
     }
 
+    pub fn same_resolved(&self, other: &Type) -> bool {
+        match (self, other) {
+            (Type::Prim(left), Type::Prim(right)) => left.resolved() == right.resolved(),
+            (
+                Type::Ptr { mutable, inner },
+                Type::Ptr {
+                    mutable: other_mutable,
+                    inner: other_inner,
+                },
+            ) => mutable == other_mutable && inner.same_resolved(other_inner),
+            (
+                Type::Array { elem, len },
+                Type::Array {
+                    elem: other_elem,
+                    len: other_len,
+                },
+            ) => len == other_len && elem.same_resolved(other_elem),
+            _ => self == other,
+        }
+    }
+
     pub fn render(&self) -> String {
         crate::backend::codegen::type_to_string(self)
     }

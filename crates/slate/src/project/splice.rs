@@ -715,12 +715,18 @@ struct SpelledAliases {
 }
 
 impl SpelledAliases {
-    fn new(variants: usize) -> Self {
+    fn new(variants: usize, banned: &BTreeSet<String>) -> Self {
         Self {
             types: BTreeMap::new(),
-            conflicting: BTreeSet::new(),
+            conflicting: banned.clone(),
             variants,
         }
+    }
+
+    fn has_conflict(&self) -> bool {
+        self.types
+            .keys()
+            .any(|name| self.conflicting.contains(name))
     }
 
     fn add(&mut self, variant: usize, ty: &Type, spelling: &Spelling) -> bool {
@@ -793,6 +799,7 @@ fn bind_spelled(
     slots: &[(&Type, &Spelling)],
     slot: &mut Type,
     bindings: &mut Vec<(Variants, Item)>,
+    banned: &BTreeSet<String>,
 ) -> bool {
     let Some(spelled) = slots[0].1.0.as_ref() else {
         return false;
@@ -803,13 +810,13 @@ fn bind_spelled(
     {
         return false;
     }
-    let mut aliases = SpelledAliases::new(slots.len());
+    let mut aliases = SpelledAliases::new(slots.len(), banned);
     for (variant, (ty, spelling)) in slots.iter().enumerate() {
         if !aliases.add(variant, ty, spelling) {
             return false;
         }
     }
-    if !aliases.conflicting.is_empty() {
+    if aliases.has_conflict() {
         return false;
     }
     *slot = spelled.clone();
@@ -822,6 +829,7 @@ fn bind_position<'a>(
     slots: impl Iterator<Item = (&'a Type, &'a Spelling)>,
     slot: &mut Type,
     bindings: &mut Vec<(Variants, Item)>,
+    banned: &BTreeSet<String>,
 ) {
     let slots: Vec<(&Type, &Spelling)> = slots.collect();
     let mut groups: Vec<(&Type, Variants)> = Vec::new();
@@ -833,7 +841,7 @@ fn bind_position<'a>(
             None => groups.push((ty, Variants::from([variant]))),
         }
     }
-    if groups.len() == 1 || bind_spelled(&slots, slot, bindings) {
+    if groups.len() == 1 || bind_spelled(&slots, slot, bindings, banned) {
         return;
     }
     *slot = Type::Custom(name.clone());
@@ -885,6 +893,7 @@ pub fn splice_function(
     variants: &[&FnDef],
     gate: &mut impl FnMut(&Variants, &Variants) -> Option<Cfg>,
     unscoped_macro: &dyn Fn(&str) -> bool,
+    banned: &BTreeSet<String>,
 ) -> Option<Spliced> {
     let shape = signature(variants[0]);
     if variants.iter().any(|variant| signature(variant) != shape) {
@@ -895,7 +904,7 @@ pub fn splice_function(
         .iter()
         .map(|function| function.body.clone())
         .collect();
-    let mut aliases = SpelledAliases::new(variants.len());
+    let mut aliases = SpelledAliases::new(variants.len(), banned);
     for (variant, body) in bodies.iter_mut().enumerate() {
         super::hoist::body_holes(body, &mut |ty, name| aliases.record(variant, name, ty));
     }
@@ -975,6 +984,7 @@ pub fn splice_function(
                 .filter_map(|variant| variant.ret.as_ref().map(|ret| (ret, &variant.ret_spelling))),
             ret,
             &mut bindings,
+            banned,
         );
     }
     for (position, param) in function.params.iter_mut().enumerate() {
@@ -986,6 +996,7 @@ pub fn splice_function(
             }),
             &mut param.ty,
             &mut bindings,
+            banned,
         );
     }
     Some(Spliced { function, bindings })
@@ -1001,6 +1012,7 @@ fn record_shape(record: &RecordDef) -> RecordDef {
 pub fn splice_record(
     variants: &[&RecordDef],
     gate: &mut impl FnMut(&Variants, &Variants) -> Option<Cfg>,
+    banned: &BTreeSet<String>,
 ) -> Option<(RecordDef, Vec<(Variants, Item)>)> {
     let shape = record_shape(variants[0]);
     if variants
@@ -1009,7 +1021,7 @@ pub fn splice_record(
     {
         return None;
     }
-    let mut aliases = SpelledAliases::new(variants.len());
+    let mut aliases = SpelledAliases::new(variants.len(), banned);
     for (variant, record) in variants.iter().enumerate() {
         for field in &record.fields {
             aliases.add(variant, &field.ty, &field.spelling);

@@ -1372,6 +1372,7 @@ struct MergedUnit {
     duplicated: Vec<(String, usize)>,
     hoisted: Vec<(String, usize)>,
     spliced: Vec<(String, usize)>,
+    overlapping: BTreeSet<String>,
 }
 
 impl MergedUnit {
@@ -1385,6 +1386,17 @@ impl MergedUnit {
         if let Item::TypeAlias { name, .. } = &binding
             && !name.starts_with("__Slate")
         {
+            let overlaps = spelled.iter().any(|(at, known)| {
+                matches!(&self.entries[*at].item, Item::TypeAlias { name: other, .. } if other == name)
+                    && self.entries[*at].item != binding
+                    && known
+                        .iter()
+                        .zip(&on)
+                        .any(|(known, variant)| !known.is_disjoint(variant))
+            });
+            if overlaps {
+                self.overlapping.insert(name.clone());
+            }
             match spelled
                 .iter_mut()
                 .find(|(at, _)| self.entries[*at].item == binding)
@@ -1417,7 +1429,11 @@ impl MergedUnit {
     }
 }
 
-fn hoist_values(key: &str, values: &[Value]) -> Option<super::hoist::Hoisted> {
+fn hoist_values(
+    key: &str,
+    values: &[Value],
+    banned: &BTreeSet<String>,
+) -> Option<super::hoist::Hoisted> {
     if key.contains('#') {
         return None;
     }
@@ -1428,7 +1444,7 @@ fn hoist_values(key: &str, values: &[Value]) -> Option<super::hoist::Hoisted> {
             _ => None,
         })
         .collect::<Option<Vec<_>>>()?;
-    super::hoist::hoist(&variants)
+    super::hoist::hoist(&variants, banned)
 }
 
 fn unscoped_macros(targets: &[TargetBuild], index: usize) -> HashSet<String> {
@@ -1472,6 +1488,7 @@ fn splice_values(
     values: &[Value],
     gate: &mut impl FnMut(&Variants, &Variants) -> Option<Cfg>,
     unscoped: &HashSet<String>,
+    banned: &BTreeSet<String>,
 ) -> Option<(Item, Vec<(Variants, Item)>)> {
     if key.contains('#') {
         return None;
@@ -1485,7 +1502,7 @@ fn splice_values(
                     _ => None,
                 })
                 .collect::<Option<Vec<_>>>()?;
-            super::splice::splice_function(&variants, gate, &|name| unscoped.contains(name))
+            super::splice::splice_function(&variants, gate, &|name| unscoped.contains(name), banned)
                 .map(|spliced| (Item::Fn(spliced.function), spliced.bindings))
         }
         Item::Record(_) => {
@@ -1496,7 +1513,7 @@ fn splice_values(
                     _ => None,
                 })
                 .collect::<Option<Vec<_>>>()?;
-            super::splice::splice_record(&variants, gate)
+            super::splice::splice_record(&variants, gate, banned)
                 .map(|(record, bindings)| (Item::Record(record), bindings))
         }
         _ => None,
@@ -1518,6 +1535,23 @@ fn merge_unit(
     index: usize,
     targets: &[TargetBuild],
     conditions: &TargetConditions,
+) -> MergedUnit {
+    let mut banned = BTreeSet::new();
+    loop {
+        let merged = merge_unit_with(stem, index, targets, conditions, &banned);
+        if merged.overlapping.is_subset(&banned) {
+            return merged;
+        }
+        banned.extend(merged.overlapping);
+    }
+}
+
+fn merge_unit_with(
+    stem: &str,
+    index: usize,
+    targets: &[TargetBuild],
+    conditions: &TargetConditions,
+    banned: &BTreeSet<String>,
 ) -> MergedUnit {
     let mut order: Vec<String> = Vec::new();
     let mut table: HashMap<String, Vec<Value>> = HashMap::new();
@@ -1571,6 +1605,7 @@ fn merge_unit(
         duplicated: Vec::new(),
         hoisted: Vec::new(),
         spliced: Vec::new(),
+        overlapping: BTreeSet::new(),
     };
     let cfg_within = |on: &[BTreeSet<u32>], within: &[BTreeSet<u32>]| -> Option<Cfg> {
         let mut groups: BTreeMap<Option<Cfg>, u64> = BTreeMap::new();
@@ -1597,7 +1632,7 @@ fn merge_unit(
         let values = table.remove(&key).expect("ordered key is in the table");
         if values.len() > 1
             && key.starts_with("fn:")
-            && let Some(hoisted) = hoist_values(&key, &values)
+            && let Some(hoisted) = hoist_values(&key, &values, banned)
         {
             out.hoisted.push((key.clone(), values.len()));
             let mut on = vec![BTreeSet::new(); targets.len()];
@@ -1630,7 +1665,9 @@ fn merge_unit(
                     })
                     .clone()
             };
-            if let Some((item, bindings)) = splice_values(&key, &values, &mut gate, &unscoped) {
+            if let Some((item, bindings)) =
+                splice_values(&key, &values, &mut gate, &unscoped, banned)
+            {
                 out.spliced.push((key.clone(), values.len()));
                 for (on, binding) in bindings {
                     let on = union_on(&values, &on, targets.len());

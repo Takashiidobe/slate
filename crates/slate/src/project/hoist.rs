@@ -345,7 +345,7 @@ fn binding_name(item: &Item) -> &str {
     }
 }
 
-pub fn hoist(variants: &[&FnDef]) -> Option<Hoisted> {
+pub fn hoist(variants: &[&FnDef], banned: &BTreeSet<String>) -> Option<Hoisted> {
     let (shells, leaves): (Vec<FnDef>, Vec<Vec<Leaf>>) = variants
         .iter()
         .map(|variant| shell_and_leaves(variant))
@@ -375,7 +375,7 @@ pub fn hoist(variants: &[&FnDef]) -> Option<Hoisted> {
         })
         .collect();
     let spelled = match spellings.into_iter().collect::<Vec<_>>().as_slice() {
-        [Some(spelled)] => Some(*spelled),
+        [Some(spelled)] if !banned.contains(*spelled) => Some(*spelled),
         _ => None,
     };
     let bindings = leaves
