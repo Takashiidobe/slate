@@ -48,7 +48,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     static mut slate_abs_ref: Option<unsafe extern "C-unwind" fn(i32) -> i32>;
+// CHECK-NEXT:     static slate_abs_ref: Option<unsafe extern "C-unwind" fn(i32) -> i32>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: core::arch::global_asm!(

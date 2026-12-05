@@ -30,7 +30,7 @@ int main(void) {
 // CHECK-NEXT: use crate::__slate_unit_routines::sub;
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     static mut api: api_routines;
+// CHECK-NEXT:     static api: api_routines;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn apply(

@@ -47,8 +47,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     static mut optind: i32;
-// CHECK-NEXT:     static mut in6addr_any: in6_addr;
-// CHECK-NEXT:     static mut in6addr_loopback: in6_addr;
+// CHECK-NEXT:     static in6addr_any: in6_addr;
+// CHECK-NEXT:     static in6addr_loopback: in6_addr;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]

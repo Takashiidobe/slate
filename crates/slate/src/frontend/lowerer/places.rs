@@ -140,7 +140,9 @@ impl Tables<'_> {
             return self.place_is_read_only(array);
         }
         match &place.kind {
-            PlaceKind::Binding(id) => self.read_only.contains(id),
+            PlaceKind::Binding(id) => {
+                self.read_only.contains(id) || self.read_only_externs.contains(id)
+            }
             PlaceKind::Field { base, .. }
             | PlaceKind::Lane { base, .. }
             | PlaceKind::ComplexPart { base, .. } => self.place_is_read_only(base),

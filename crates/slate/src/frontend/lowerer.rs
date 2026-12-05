@@ -123,6 +123,7 @@ struct Tables<'m> {
     flexible_globals: HashMap<BindingId, String>,
     address_images: HashSet<BindingId>,
     read_only: HashSet<BindingId>,
+    read_only_externs: HashSet<BindingId>,
     sync_wrapped: HashSet<BindingId>,
     indirect_globals: HashSet<BindingId>,
     weak_address_globals: HashSet<BindingId>,
@@ -1092,6 +1093,7 @@ impl<'m> ModuleLowerer<'m> {
             flexible_globals: HashMap::new(),
             address_images: HashSet::new(),
             read_only: HashSet::new(),
+            read_only_externs: HashSet::new(),
             sync_wrapped: HashSet::new(),
             indirect_globals: statics
                 .iter()
@@ -1196,6 +1198,19 @@ impl<'m> ModuleLowerer<'m> {
                     && matches!(variable.storage, ir::StorageDuration::Static)
                     && !tables.address_images.contains(&variable.id)
                     && !tables.flexible_globals.contains_key(&variable.id)
+            })
+            .map(|global| global.variable.id)
+            .collect();
+        tables.read_only_externs = statics
+            .iter()
+            .filter(|global| {
+                let variable = &global.variable;
+                !global.definition
+                    && variable.is_const
+                    && !global.common
+                    && !global.symbol.weak
+                    && !variable.access.atomic
+                    && matches!(variable.storage, ir::StorageDuration::Static)
             })
             .map(|global| global.variable.id)
             .collect();
@@ -1383,7 +1398,7 @@ impl<'m> ModuleLowerer<'m> {
                 }
                 Ok((ty, None)) => self.externs.push(rust::ExternDecl::Static {
                     attrs: linked,
-                    mutable: true,
+                    mutable: !self.tables.read_only_externs.contains(&global.variable.id),
                     name,
                     ty,
                 }),

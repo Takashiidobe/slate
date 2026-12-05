@@ -18,8 +18,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     static mut slate_cs_start: [i8; 0];
-// CHECK-NEXT:     static mut slate_cs_end: [i8; 0];
+// CHECK-NEXT:     static slate_cs_start: [i8; 0];
+// CHECK-NEXT:     static slate_cs_end: [i8; 0];
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
