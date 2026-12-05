@@ -55,16 +55,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! STORE__2 {
-// CHECK-NEXT:     ($p:expr, $i:expr, $v:expr) => {
-// CHECK-NEXT:         if !$p.is_null() {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 *$p.offset(($i) as isize) = $v;
-// CHECK-NEXT:             }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! STORE {
 // CHECK-NEXT:     ($p:expr, $i:expr, $v:expr) => {
 // CHECK-NEXT:         if !$p.is_null() {
@@ -162,7 +152,7 @@ int main(void) {
 // CHECK-NEXT:     let b: i32 = [[V_1]];
 // CHECK-NEXT:     let mut slots: [i32; 3] = [0i32; 3];
 // CHECK-NEXT:     let sp: *mut i32 = slots.as_mut_ptr();
-// CHECK-NEXT:     STORE__2!(sp, 1i32, 6i32);
+// CHECK-NEXT:     STORE!(sp, 1i32, 6i32);
 // CHECK-NEXT:     store_null(2i32);
 // CHECK-NEXT:     println!("{} {} {} {}", a, b, prev as i32, slots[1]);
 // CHECK-NEXT:     0

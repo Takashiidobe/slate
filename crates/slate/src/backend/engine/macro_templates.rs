@@ -750,8 +750,93 @@ fn each_call_name(stmts: &mut [Stmt], visit: &mut impl FnMut(&mut String)) {
     });
 }
 
+fn each_rules<'a>(items: &'a [Item], visit: &mut impl FnMut(&'a Item)) {
+    for item in items {
+        match item {
+            Item::MacroRules { .. } => visit(item),
+            Item::Cfg { item, .. } => each_rules(std::slice::from_ref(item), visit),
+            Item::InlineMod { items, .. } => each_rules(items, visit),
+            _ => {}
+        }
+    }
+}
+
+fn identical_templates<'a>(rules: impl IntoIterator<Item = &'a Item>) -> HashMap<String, String> {
+    let rules: Vec<&Item> = rules.into_iter().collect();
+    let mut leaders: HashMap<String, String> = HashMap::new();
+    loop {
+        type Shape<'b> = (&'b str, &'b [MacroParam], bool, bool, Vec<Stmt>);
+        let mut seen: HashMap<Shape, &str> = HashMap::new();
+        let mut next: HashMap<String, String> = HashMap::new();
+        for rule in &rules {
+            let Item::MacroRules {
+                name,
+                params,
+                body,
+                value,
+                returns,
+                ..
+            } = rule
+            else {
+                continue;
+            };
+            let Some(base) = macro_template_base(name) else {
+                continue;
+            };
+            let mut body = body.clone();
+            each_call_name(&mut body, &mut |call| {
+                if let Some(leader) = leaders.get(call.as_str()) {
+                    call.clone_from(leader);
+                }
+            });
+            let leader = *seen
+                .entry((base, params, *value, *returns, body))
+                .or_insert(name);
+            if leader != name {
+                next.insert(name.clone(), leader.to_string());
+            }
+        }
+        if next == leaders {
+            return leaders;
+        }
+        leaders = next;
+    }
+}
+
+fn drop_repeated_rules(items: &mut Vec<Item>) {
+    let ungated: HashSet<Item> = items
+        .iter()
+        .filter(|item| matches!(item, Item::MacroRules { .. }))
+        .cloned()
+        .collect();
+    let mut kept: HashSet<Item> = HashSet::new();
+    items.retain(|item| match item {
+        Item::MacroRules { .. } => kept.insert(item.clone()),
+        Item::Cfg { item: inner, .. } if matches!(**inner, Item::MacroRules { .. }) => {
+            !ungated.contains(&**inner) && kept.insert(item.clone())
+        }
+        _ => true,
+    });
+    for item in items {
+        if let Item::InlineMod { items, .. } = item {
+            drop_repeated_rules(items);
+        }
+    }
+}
+
 pub fn assign_template_names<'a>(programs: impl Iterator<Item = &'a mut Program>) {
     let mut programs: Vec<&mut Program> = programs.collect();
+    let mut rules = Vec::new();
+    for program in &programs {
+        each_rules(&program.items, &mut |rule| rules.push(rule.clone()));
+    }
+    let leaders = identical_templates(&rules);
+    if !leaders.is_empty() {
+        for program in &mut programs {
+            rename_templates(&mut program.items, &leaders);
+            drop_repeated_rules(&mut program.items);
+        }
+    }
     let mut uses: BTreeMap<String, usize> = BTreeMap::new();
     for program in &mut programs {
         each_rules_name(&mut program.items, &mut |name| {

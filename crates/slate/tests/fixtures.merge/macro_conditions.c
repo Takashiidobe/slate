@@ -96,7 +96,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d %d\n".as_ptr(),
 // CHECK-NEXT:                 EXPLICIT!(i) as i32,
-// CHECK-NEXT:                 EXPLICIT__2!(m) as i32,
+// CHECK-NEXT:                 EXPLICIT!(m) as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:             WHEN!(m != 0) as i32,
 // CHECK-NEXT:             WHEN!(!p.is_null()) as i32
 // CHECK-NEXT:         );
-// CHECK-NEXT:         println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT__2!(m) as i32);
+// CHECK-NEXT:         println!("{} {}", EXPLICIT!(i) as i32, EXPLICIT!(m) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), TWICE!(i), TWICE__2!(m)) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -137,12 +137,6 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! EXPLICIT {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         (unsafe { verbose }) > 1 && ($c) != 0
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! EXPLICIT__2 {
 // CHECK-NEXT:     ($c:expr) => {
 // CHECK-NEXT:         (unsafe { verbose }) > 1 && ($c) != 0
 // CHECK-NEXT:     };
