@@ -26,8 +26,25 @@ struct Leaf {
 }
 
 fn walk_spelled(ty: &mut Type, spelling: &Spelling, f: &mut impl FnMut(Slot<'_>)) {
-    f(Slot::Type(ty, spelling.0.as_deref()));
-    walk_inner(ty, f);
+    match &spelling.0 {
+        Some(spelled) if spelling.holes(ty).is_some() => walk_paired(ty, spelled, f),
+        _ => walk_type(ty, f),
+    }
+}
+
+fn walk_paired(ty: &mut Type, spelled: &Type, f: &mut impl FnMut(Slot<'_>)) {
+    let hole = match spelled {
+        Type::Custom(name) if spelled != ty => Some(name.as_str()),
+        _ => None,
+    };
+    f(Slot::Type(ty, hole));
+    match (ty, spelled) {
+        (Type::Ptr { inner, .. }, Type::Ptr { inner: spelled, .. })
+        | (Type::Array { elem: inner, .. }, Type::Array { elem: spelled, .. }) => {
+            walk_paired(inner, spelled, f);
+        }
+        (ty, _) => walk_inner(ty, f),
+    }
 }
 
 fn walk_type(ty: &mut Type, f: &mut impl FnMut(Slot<'_>)) {
@@ -382,6 +399,17 @@ pub fn hoist(variants: &[&FnDef]) -> Option<Hoisted> {
         _ => {}
     });
     Some(Hoisted { function, bindings })
+}
+
+pub fn expand_type(ty: &mut Type, bindings: &BTreeMap<&str, &Item>) {
+    walk_type(ty, &mut |slot| {
+        if let Slot::Type(ty, _) = slot
+            && let Type::Custom(name) = ty
+            && let Some(Item::TypeAlias { ty: bound, .. }) = bindings.get(name.as_str())
+        {
+            *ty = bound.clone();
+        }
+    });
 }
 
 pub fn expand(function: &mut FnDef, bindings: &BTreeMap<&str, &Item>) {

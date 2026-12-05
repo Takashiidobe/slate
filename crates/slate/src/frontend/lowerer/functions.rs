@@ -687,10 +687,14 @@ impl FunctionLowerer<'_, '_> {
                         self.borrow_type(&param.ty, borrow),
                         rust::Spelling::default(),
                     ),
-                    None => (
-                        self.lower_c_type(&param.ty, c),
-                        types::type_spelling(&self.tables.c_types.types, c),
-                    ),
+                    None => {
+                        let ty = self.lower_c_type(&param.ty, c);
+                        let spelling = ty.as_ref().map_or_else(
+                            |_| rust::Spelling::default(),
+                            |ty| types::type_spelling(&self.tables.c_types.types, c, ty),
+                        );
+                        (ty, spelling)
+                    }
                 };
                 Ok(FnParam {
                     comments: self.claim_comments(param.id),
@@ -864,6 +868,7 @@ impl FunctionLowerer<'_, '_> {
             Some(ir::Inlining::Never) => Some(rust::Attr::Inline(rust::InlineHint::Never)),
             Some(ir::Inlining::Hint) | None => None,
         };
+        let ret_spelling = self.return_spelling(function, ret.as_ref());
         Ok(Item::Fn(FnDef {
             comments: self.claim_comments(function.id),
             unsafe_: variadic || target_feature.is_some(),
@@ -875,7 +880,7 @@ impl FunctionLowerer<'_, '_> {
             ret,
             noreturn: function.semantics.noreturn,
             body: statements,
-            ret_spelling: self.return_spelling(function),
+            ret_spelling,
         }))
     }
 
@@ -919,10 +924,16 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
-    fn return_spelling(&self, function: &slate_parser::ast::Span<ir::Function>) -> rust::Spelling {
-        if self.returns.is_some() {
-            return rust::Spelling::default();
+    fn return_spelling(
+        &self,
+        function: &slate_parser::ast::Span<ir::Function>,
+        ret: Option<&rust::Type>,
+    ) -> rust::Spelling {
+        match ret {
+            Some(ret) if self.returns.is_none() => {
+                types::type_spelling(&self.tables.c_types.types, self.c_return(function), ret)
+            }
+            _ => rust::Spelling::default(),
         }
-        types::type_spelling(&self.tables.c_types.types, self.c_return(function))
     }
 }

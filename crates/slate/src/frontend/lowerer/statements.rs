@@ -385,6 +385,7 @@ impl FunctionLowerer<'_, '_> {
                     None => types::type_spelling(
                         &self.tables.c_types.types,
                         self.tables.c_types.bindings.get(&variable.id).copied(),
+                        &ty,
                     ),
                 };
                 let init = match (&variable.initializer, init) {

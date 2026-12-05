@@ -708,30 +708,130 @@ fn differs_with_borrow<'a>(mut types: impl Iterator<Item = &'a Type>) -> bool {
     differs && borrowed
 }
 
+struct SpelledAliases {
+    types: BTreeMap<String, Vec<Option<Type>>>,
+    conflicting: BTreeSet<String>,
+    variants: usize,
+}
+
+impl SpelledAliases {
+    fn new(variants: usize) -> Self {
+        Self {
+            types: BTreeMap::new(),
+            conflicting: BTreeSet::new(),
+            variants,
+        }
+    }
+
+    fn add(&mut self, variant: usize, ty: &Type, spelling: &Spelling) -> bool {
+        let Some(holes) = spelling.holes(ty) else {
+            return false;
+        };
+        for (name, actual) in holes {
+            let types = self
+                .types
+                .entry(name.to_string())
+                .or_insert_with(|| vec![None; self.variants]);
+            match &types[variant] {
+                Some(known) if known != actual => {
+                    self.conflicting.insert(name.to_string());
+                }
+                _ => types[variant] = Some(actual.clone()),
+            }
+        }
+        true
+    }
+
+    fn differing(&self) -> BTreeSet<String> {
+        self.types
+            .iter()
+            .filter(|(name, types)| {
+                let distinct: BTreeSet<&Type> = types.iter().flatten().collect();
+                !self.conflicting.contains(*name) && distinct.len() > 1
+            })
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
+    fn bindings(self, keep: impl Fn(&str) -> bool) -> Vec<(Variants, Item)> {
+        let mut bindings = Vec::new();
+        for (name, types) in self.types {
+            if !keep(&name) {
+                continue;
+            }
+            let mut groups: Vec<(Type, Variants)> = Vec::new();
+            for (variant, ty) in types.into_iter().enumerate() {
+                let Some(ty) = ty else {
+                    continue;
+                };
+                match groups.iter_mut().find(|(known, _)| *known == ty) {
+                    Some((_, on)) => {
+                        on.insert(variant);
+                    }
+                    None => groups.push((ty, Variants::from([variant]))),
+                }
+            }
+            for (ty, on) in groups {
+                bindings.push((
+                    on,
+                    Item::TypeAlias {
+                        name: name.clone(),
+                        ty,
+                    },
+                ));
+            }
+        }
+        bindings
+    }
+}
+
+fn bind_spelled(
+    slots: &[(&Type, &Spelling)],
+    slot: &mut Type,
+    bindings: &mut Vec<(Variants, Item)>,
+) -> bool {
+    let Some(spelled) = slots[0].1.0.as_ref() else {
+        return false;
+    };
+    if slots
+        .iter()
+        .any(|(_, spelling)| spelling.0.as_ref() != Some(spelled))
+    {
+        return false;
+    }
+    let mut aliases = SpelledAliases::new(slots.len());
+    for (variant, (ty, spelling)) in slots.iter().enumerate() {
+        if !aliases.add(variant, ty, spelling) {
+            return false;
+        }
+    }
+    if !aliases.conflicting.is_empty() {
+        return false;
+    }
+    *slot = spelled.clone();
+    bindings.extend(aliases.bindings(|_| true));
+    true
+}
+
 fn bind_position<'a>(
     name: String,
-    types: impl Iterator<Item = (&'a Type, &'a Spelling)>,
+    slots: impl Iterator<Item = (&'a Type, &'a Spelling)>,
     slot: &mut Type,
     bindings: &mut Vec<(Variants, Item)>,
 ) {
+    let slots: Vec<(&Type, &Spelling)> = slots.collect();
     let mut groups: Vec<(&Type, Variants)> = Vec::new();
-    let mut spellings = BTreeSet::new();
-    for (variant, (ty, spelling)) in types.enumerate() {
-        spellings.insert(spelling.0.as_deref());
-        match groups.iter_mut().find(|(known, _)| *known == ty) {
+    for (variant, (ty, _)) in slots.iter().enumerate() {
+        match groups.iter_mut().find(|(known, _)| known == ty) {
             Some((_, on)) => {
                 on.insert(variant);
             }
             None => groups.push((ty, Variants::from([variant]))),
         }
     }
-    if groups.len() == 1 {
+    if groups.len() == 1 || bind_spelled(&slots, slot, bindings) {
         return;
     }
-    let name = match spellings.into_iter().collect::<Vec<_>>().as_slice() {
-        [Some(spelled)] => spelled.to_string(),
-        _ => name,
-    };
     *slot = Type::Custom(name.clone());
     for (ty, on) in groups {
         bindings.push((
@@ -882,60 +982,6 @@ fn record_shape(record: &RecordDef) -> RecordDef {
     }
 }
 
-fn spelled_types(variants: &[&RecordDef]) -> BTreeMap<String, Vec<Option<Type>>> {
-    let mut spelled: BTreeMap<String, Vec<Option<Type>>> = BTreeMap::new();
-    let mut conflicting = BTreeSet::new();
-    for (variant, record) in variants.iter().enumerate() {
-        for field in &record.fields {
-            let Some(name) = &field.spelling.0 else {
-                continue;
-            };
-            let types = spelled
-                .entry(name.clone())
-                .or_insert_with(|| vec![None; variants.len()]);
-            match &types[variant] {
-                Some(known) if *known != field.ty => {
-                    conflicting.insert(name.clone());
-                }
-                _ => types[variant] = Some(field.ty.clone()),
-            }
-        }
-    }
-    spelled.retain(|name, types| {
-        let distinct: BTreeSet<&Type> = types.iter().flatten().collect();
-        !conflicting.contains(name) && distinct.len() > 1
-    });
-    spelled
-}
-
-fn spelled_bindings(spelled: BTreeMap<String, Vec<Option<Type>>>) -> Vec<(Variants, Item)> {
-    let mut bindings = Vec::new();
-    for (name, types) in spelled {
-        let mut groups: Vec<(Type, Variants)> = Vec::new();
-        for (variant, ty) in types.into_iter().enumerate() {
-            let Some(ty) = ty else {
-                continue;
-            };
-            match groups.iter_mut().find(|(known, _)| *known == ty) {
-                Some((_, on)) => {
-                    on.insert(variant);
-                }
-                None => groups.push((ty, Variants::from([variant]))),
-            }
-        }
-        for (ty, on) in groups {
-            bindings.push((
-                on,
-                Item::TypeAlias {
-                    name: name.clone(),
-                    ty,
-                },
-            ));
-        }
-    }
-    bindings
-}
-
 pub fn splice_record(
     variants: &[&RecordDef],
     gate: &mut impl FnMut(&Variants, &Variants) -> Option<Cfg>,
@@ -947,20 +993,32 @@ pub fn splice_record(
     {
         return None;
     }
-    let spelled = spelled_types(variants);
+    let mut aliases = SpelledAliases::new(variants.len());
+    for (variant, record) in variants.iter().enumerate() {
+        for field in &record.fields {
+            aliases.add(variant, &field.ty, &field.spelling);
+        }
+    }
+    let differing = aliases.differing();
     let fields: Vec<Vec<RecordField>> = variants
         .iter()
         .map(|record| {
             record
                 .fields
                 .iter()
-                .map(|field| match &field.spelling {
-                    Spelling(Some(name)) if spelled.contains_key(name) => RecordField {
-                        ty: Type::Custom(name.clone()),
-                        ..field.clone()
+                .map(
+                    |field| match (&field.spelling.0, field.spelling.holes(&field.ty)) {
+                        (Some(spelled), Some(holes))
+                            if holes.iter().all(|(name, _)| differing.contains(*name)) =>
+                        {
+                            RecordField {
+                                ty: spelled.clone(),
+                                ..field.clone()
+                            }
+                        }
+                        _ => field.clone(),
                     },
-                    _ => field.clone(),
-                })
+                )
                 .collect()
         })
         .collect();
@@ -1021,7 +1079,7 @@ pub fn splice_record(
             field
         })
         .collect();
-    Some((record, spelled_bindings(spelled)))
+    Some((record, aliases.bindings(|name| differing.contains(name))))
 }
 
 fn resolve_stmts(stmts: Vec<Stmt>, holds: &impl Fn(&Cfg) -> bool, out: &mut Vec<Stmt>) {

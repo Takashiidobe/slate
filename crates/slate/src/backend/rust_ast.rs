@@ -727,7 +727,37 @@ pub struct FnParam {
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct Spelling(pub Option<String>);
+pub struct Spelling(pub Option<Type>);
+
+impl Spelling {
+    pub fn holes<'t>(&'t self, ty: &'t Type) -> Option<Vec<(&'t str, &'t Type)>> {
+        fn zip<'t>(spelled: &'t Type, ty: &'t Type, out: &mut Vec<(&'t str, &'t Type)>) -> bool {
+            match (spelled, ty) {
+                (Type::Custom(name), _) if spelled != ty => {
+                    out.push((name, ty));
+                    true
+                }
+                (
+                    Type::Ptr { mutable, inner },
+                    Type::Ptr {
+                        mutable: other,
+                        inner: actual,
+                    },
+                ) if mutable == other => zip(inner, actual, out),
+                (
+                    Type::Array { elem, len },
+                    Type::Array {
+                        elem: actual,
+                        len: other,
+                    },
+                ) if len == other => zip(elem, actual, out),
+                _ => spelled == ty,
+            }
+        }
+        let mut holes = Vec::new();
+        (zip(self.0.as_ref()?, ty, &mut holes) && !holes.is_empty()).then_some(holes)
+    }
+}
 
 impl PartialEq for Spelling {
     fn eq(&self, _: &Self) -> bool {

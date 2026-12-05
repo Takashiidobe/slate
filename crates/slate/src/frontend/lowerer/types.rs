@@ -604,7 +604,6 @@ impl FunctionLowerer<'_, '_> {
                     unsupported_record(name, &format!("layout of {}", field.ty)).at(Site::of(field))
                 })?;
                 let c = self.tables.c_types.nodes.get(&field.id).copied();
-                spelling = type_spelling(&self.tables.c_types.types, c);
                 let ty = self
                     .lower_c_type(&field.ty, c)
                     .map_err(|error| error.at(Site::of(field)))?;
@@ -626,6 +625,7 @@ impl FunctionLowerer<'_, '_> {
                         storage_align,
                     )
                 } else {
+                    spelling = type_spelling(&self.tables.c_types.types, c, &ty);
                     (ty, field_align)
                 };
                 (
@@ -1590,11 +1590,32 @@ fn byte_array(len: u64) -> rust::Type {
     }
 }
 
-pub(super) fn type_spelling(types: &CTypes, c: Option<QualType>) -> rust::Spelling {
-    rust::Spelling(c.and_then(|c| match types.kind(c.ty) {
-        CTypeKind::Macro { name, .. } => Some(name.clone()),
-        _ => None,
-    }))
+pub(super) fn type_spelling(
+    types: &CTypes,
+    c: Option<QualType>,
+    ty: &rust::Type,
+) -> rust::Spelling {
+    rust::Spelling(c.and_then(|c| spell(types, c, ty)))
+}
+
+fn spell(types: &CTypes, c: QualType, ty: &rust::Type) -> Option<rust::Type> {
+    match (types.kind(c.ty), ty) {
+        (CTypeKind::Macro { name, .. }, _) => Some(rust::Type::Custom(name.clone())),
+        (CTypeKind::Typedef { .. }, rust::Type::Custom(_)) => None,
+        (CTypeKind::Pointer(pointee, _), rust::Type::Ptr { mutable, inner }) => {
+            Some(rust::Type::Ptr {
+                mutable: *mutable,
+                inner: Box::new(spell(types, *pointee, inner)?),
+            })
+        }
+        (CTypeKind::Array { element, .. }, rust::Type::Array { elem, len }) => {
+            Some(rust::Type::Array {
+                elem: Box::new(spell(types, *element, elem)?),
+                len: *len,
+            })
+        }
+        (kind, _) => spell(types, kind.sugared()?, ty),
+    }
 }
 
 fn padding_field(position: usize, len: u64) -> rust::RecordField {
