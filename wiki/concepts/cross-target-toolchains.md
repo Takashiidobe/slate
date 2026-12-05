@@ -195,7 +195,7 @@ cargo run --release -p slate-c2rust -- translate \
   compiles every other target; `cargo check` is not enough, because a duplicate
   symbol only fails in codegen. `--layouts` appends `size_of`, `align_of` and
   `offset_of!` assertions, taken from clang's `-fdump-record-layouts-complete`,
-  to each unit and runs `cargo check`, on all 16 targets. `--control` must fail:
+  to each unit and runs `cargo check`, on every target. `--control` must fail:
   it builds the C with `FASTEST` while the Rust has no features, or shifts every
   expected size by one for `--layouts`. Stderr is not compared, so `zlib-debug`
   traces are not checked.

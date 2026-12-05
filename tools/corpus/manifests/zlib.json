@@ -79,12 +79,6 @@
       "compile_commands": "build-msvc/compile_commands.json",
       "build_target": "zlibstatic"
     },
-    "windows-arm32": {
-      "triple": "thumbv7a-pc-windows-msvc",
-      "flavor": "msvc",
-      "compile_commands": "build-msvc/compile_commands.json",
-      "build_target": "zlibstatic"
-    },
     "windows-i686": {
       "triple": "i686-pc-windows-msvc",
       "flavor": "msvc",
