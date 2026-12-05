@@ -70,7 +70,7 @@ fn is_c_char_const_ptr(ty: &rust::Type, rust_char_signed: bool) -> bool {
     matches!(ty, rust::Type::Ptr { mutable: false, inner } if **inner == rust::Type::CLib(rust::CLibType::CHAR) || matches!(**inner, rust::Type::Prim(prim) if prim.resolved() == c_char))
 }
 
-fn integer_prim(ty: &rust::Type) -> bool {
+pub(super) fn integer_prim(ty: &rust::Type) -> bool {
     matches!(
         ty,
         rust::Type::Prim(prim) if !matches!(
@@ -927,6 +927,7 @@ impl FunctionLowerer<'_, '_> {
             return Ok(call);
         }
         Ok(match &value.node.value {
+            ValueKind::Constant(_) if let Some(named) = self.named_enumerator(value)? => named,
             ValueKind::Constant(number) => {
                 let mut literal = self.lower_number(number, &value.ty)?;
                 if let Expr::Cast { ty, .. } = &mut literal {
@@ -1758,6 +1759,30 @@ impl FunctionLowerer<'_, '_> {
                 && self.lower_value_type(operand)? == self.lower_value_type(value)? =>
             {
                 self.lower_value(operand)?
+            }
+            ValueKind::Convert {
+                kind: ir::ConversionKind::EnumToInt | ir::ConversionKind::IntToEnum,
+                operand,
+                reason,
+                ..
+            } if *reason != ir::ConversionReason::Explicit
+                && self.lower_value_type(operand)? == self.lower_value_type(value)? =>
+            {
+                self.lower_value(operand)?
+            }
+            ValueKind::Convert {
+                kind:
+                    ir::ConversionKind::Widen
+                    | ir::ConversionKind::Truncate
+                    | ir::ConversionKind::Reinterpret
+                    | ir::ConversionKind::EnumToInt
+                    | ir::ConversionKind::IntToEnum,
+                operand,
+                ..
+            } if !self.tables.macro_values.contains_key(&operand.node.id)
+                && let Some(converted) = self.converted_enumerator(operand, value)? =>
+            {
+                converted
             }
             ValueKind::Convert {
                 kind,

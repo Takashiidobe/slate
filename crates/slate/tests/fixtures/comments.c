@@ -46,6 +46,8 @@ int main(void) {
 // CHECK-NEXT:     mode: u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const MODE_ON: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: // names holder records
 // CHECK-NEXT: /// counts completed operations
 // CHECK-NEXT: static mut completed_count: i32 = 1;
@@ -61,8 +63,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let holder: Holder = Holder { mode: 1 };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = (holder.mode as u32) == 1 && increment(1i32) == 2;
+// CHECK-NEXT:     let holder: Holder = Holder { mode: MODE_ON };
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: bool = holder.mode == MODE_ON && increment(1i32) == 2;
 // CHECK-NEXT:     !([[V_0]] && (unsafe { completed_count }) == 2) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:

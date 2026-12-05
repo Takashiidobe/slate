@@ -739,6 +739,7 @@ pub struct ExprMatchArm {
 pub enum Pattern {
     Wildcard,
     Binding(Ident),
+    Const(Ident),
     I64(i64),
     Int(PatternInt),
     InclusiveRange { start: PatternInt, end: PatternInt },
@@ -2787,6 +2788,7 @@ impl Pattern {
                 fields.iter().any(|field| field.binds(name))
             }
             Pattern::Wildcard
+            | Pattern::Const(_)
             | Pattern::I64(_)
             | Pattern::Int(_)
             | Pattern::InclusiveRange { .. } => false,

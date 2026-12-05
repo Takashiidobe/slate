@@ -407,6 +407,8 @@ int main(void) {
 // CHECK-NEXT:     raised: core::mem::MaybeUninit<[u8; 16]>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const TYPE_OFFSET: u32 = 20;
+// CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_bits {
 // CHECK-NEXT:     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
 // CHECK-NEXT:     pub struct __SlateBits5U0 {
@@ -485,7 +487,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<[i8; 4]>() as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lu\n".as_ptr(), global_offset) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     println!("{}", 20i32);
+// CHECK-NEXT:     println!("{}", TYPE_OFFSET as i32);
 // CHECK-NEXT:     println!("{}", classify(core::mem::offset_of!(Inner, tag) as u64));
 // CHECK-NEXT:     println!("{}", classify(core::mem::offset_of!(Inner, value) as u64));
 // CHECK-NEXT:     println!("{}", classify(core::mem::offset_of!(Outer, r#type) as u64));

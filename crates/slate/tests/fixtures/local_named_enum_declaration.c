@@ -32,13 +32,17 @@ int main(void) {
 // CHECK-NEXT:     expectedStatus: u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const XML_STATUS_ERROR: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const XML_STATUS_OK: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut cases: [Case; 2] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     cases[0].expectedStatus = 1;
-// CHECK-NEXT:     cases[1].expectedStatus = 0;
+// CHECK-NEXT:     cases[0].expectedStatus = XML_STATUS_OK;
+// CHECK-NEXT:     cases[1].expectedStatus = XML_STATUS_ERROR;
 // CHECK-NEXT:     for i in 0i32..2i32 {
 // CHECK-NEXT:         let expectedStatus: u32 = cases[i as usize].expectedStatus;
-// CHECK-NEXT:         if (expectedStatus as u32) == 1 {
+// CHECK-NEXT:         if expectedStatus == XML_STATUS_OK {
 // CHECK-NEXT:             println!("ok");
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             println!("error");

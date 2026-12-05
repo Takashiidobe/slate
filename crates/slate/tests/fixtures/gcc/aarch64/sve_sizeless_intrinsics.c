@@ -37,6 +37,10 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8.2-a+sve" }
+// CHECK-NEXT: const SV_VL4: u32 = 4;
+// CHECK-EMPTY:
+// CHECK-NEXT: const SV_PLDL1KEEP: u32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
 // CHECK-NEXT: unsafe fn scaled_sum(
 // CHECK-NEXT:     pg: core::arch::aarch64::svbool_t,
@@ -84,7 +88,7 @@ int main(void) {
 // CHECK-NEXT:             core::arch::aarch64::svwhilelt_b32_s32(i, 64i32)
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::svprfb::<{ unsafe { core::mem::transmute::<i32, core::arch::aarch64::svprfop>((0u32) as i32) } }, _>(
+// CHECK-NEXT:             core::arch::aarch64::svprfb::<{ unsafe { core::mem::transmute::<i32, core::arch::aarch64::svprfop>((SV_PLDL1KEEP) as i32) } }, _>(
 // CHECK-NEXT:                 pg,
 // CHECK-NEXT:                 r#in.as_mut_ptr().offset(i as isize) as *const (),
 // CHECK-NEXT:             )
@@ -120,7 +124,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let first4: i64 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::svaddv_s32(
-// CHECK-NEXT:             core::arch::aarch64::svptrue_pat_b32::<{ unsafe { core::mem::transmute::<i32, core::arch::aarch64::svpattern>((4u32) as i32) } }>(),
+// CHECK-NEXT:             core::arch::aarch64::svptrue_pat_b32::<{ unsafe { core::mem::transmute::<i32, core::arch::aarch64::svpattern>((SV_VL4) as i32) } }>(),
 // CHECK-NEXT:             rotated,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

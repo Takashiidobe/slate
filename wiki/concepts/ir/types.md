@@ -125,8 +125,9 @@ The shown type is concrete and target-resolved; the C type is metadata
 
 `Module::literal_spellings` maps a constant's `NodeId` to its
 `LiteralSpelling`: the source token (`text`) and its parsed `LiteralKind`
-(integer radix and suffix, character encoding, or float radix and suffix).
-It is source context, never semantics: the value is the constant's `Number`.
+(integer radix and suffix, character encoding, float radix and suffix, or
+enumerator). It is source context, never semantics: the value is the constant's
+`Number`.
 
 - Covers function bodies and constant initializers. A literal that comes from a
   macro has the spelling in the macro body or argument.
@@ -135,9 +136,14 @@ It is source context, never semantics: the value is the constant's `Number`.
 - A `case` label written as a literal keeps its entry through conversions and
   negation if the magnitude is unchanged. The token has no sign: `case -0x30` is
   `const<i32>(-48) [literal="0x30"]`. A computed label (`0x50 + 1`) has none.
-- An enumerator or array size is folded to a number and has none.
+- A reference to an enumerator has a `LiteralKind::Enumerator { ty, index }`
+  entry, with the enumerator's name as `text`; `index` is its position in the
+  enum type's `enumerators`. It covers expressions and case labels. Unlike a
+  token, it stays through any conversion that const-fold folds, even one that
+  changes the value; the reader compares the value with the enumerator's.
+- An array size is folded to a number and has none.
 - `--show-literals` prints an entry as `[literal="0x10"]`; default dumps do not.
-- Fixture: `literal_spellings.c`.
+- Fixture: `literal_spellings.c`, `enumerator_names.c` (slate).
 
 ### `_BitInt`
 

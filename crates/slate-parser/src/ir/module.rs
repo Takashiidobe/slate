@@ -64,9 +64,20 @@ pub enum LiteralKind {
         radix: FloatRadix,
         suffix: FloatSuffix,
     },
+    Enumerator {
+        ty: super::TypeId,
+        index: u32,
+    },
 }
 
 impl LiteralSpelling {
+    pub fn enumerator(ty: super::TypeId, index: u32, name: &str) -> Self {
+        Self {
+            kind: LiteralKind::Enumerator { ty, index },
+            text: name.to_owned(),
+        }
+    }
+
     pub fn integer(literal: &IntegerLiteral) -> Option<Self> {
         let plain =
             literal.radix == Radix::Decimal && literal.value.to_string() == literal.spelling;

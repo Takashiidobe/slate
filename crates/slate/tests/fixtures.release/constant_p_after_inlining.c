@@ -97,6 +97,8 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_intrinsic_e1dafd5b681c8e0d([[ARG_0]]: f64) -> bool;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const LIKELY: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn min_segments(a: u32, b: i32) -> u32 {
 // CHECK-NEXT:     let y: i32 = b;
@@ -112,24 +114,24 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn pick(fr: u32, x: i32) -> i32 {
-// CHECK-NEXT:     if !unsafe { __slate_intrinsic_1c5364fcd9da51fe(fr as u32) } {
+// CHECK-NEXT:     if !unsafe { __slate_intrinsic_1c5364fcd9da51fe(fr) } {
 // CHECK-NEXT:         unsafe { __compiletime_assert_1() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (fr as u32) == 1 { x } else { -x }
+// CHECK-NEXT:     if fr == LIKELY { x } else { -x }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn likely_pick(x: i32) -> i32 {
-// CHECK-NEXT:     pick(1u32, x)
+// CHECK-NEXT:     pick(LIKELY, x)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn retry(fr: u32, slot: &mut i32, n: i32) -> i32 {
 // CHECK-NEXT:     let mut tries: i32 = 0;
-// CHECK-NEXT:     if !unsafe { __slate_intrinsic_1c5364fcd9da51fe(fr as u32) } {
+// CHECK-NEXT:     if !unsafe { __slate_intrinsic_1c5364fcd9da51fe(fr) } {
 // CHECK-NEXT:         unsafe { __compiletime_assert_1() };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: bool = if (fr as u32) == 1 && *slot < n {
+// CHECK-NEXT:         let [[V_0:__v[0-9]+]]: bool = if fr == LIKELY && *slot < n {
 // CHECK-NEXT:             let [[V_1:__v[0-9]+]]: i32 = tries + 1;
 // CHECK-NEXT:             tries = [[V_1]];
 // CHECK-NEXT:             [[V_1]] < 3
@@ -146,7 +148,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn likely_retry(slot: &mut i32, n: i32) -> i32 {
-// CHECK-NEXT:     retry(1u32, slot, n)
+// CHECK-NEXT:     retry(LIKELY, slot, n)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]

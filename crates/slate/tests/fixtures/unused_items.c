@@ -39,6 +39,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const GREEN: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut hidden_static: i32 = 5;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut live_static: i32 = 7;
@@ -49,8 +51,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let c: u32 = 1;
-// CHECK-NEXT:     println!("{}", c as u32);
+// CHECK-NEXT:     let c: u32 = GREEN;
+// CHECK-NEXT:     println!("{}", c);
 // CHECK-NEXT:     println!("{}", unsafe { live_static });
 // CHECK-NEXT:     println!("{}", compute());
 // CHECK-NEXT:     0

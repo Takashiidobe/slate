@@ -89,6 +89,8 @@ int main(void) {
 // CHECK-NEXT:     run: Option<unsafe extern "C-unwind" fn(i32) -> u32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const STATUS_OK: u32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -110,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { longjmp(core::ptr::addr_of_mut!(env.0) as *mut __jmp_buf_tag, 1i32) };
 // CHECK-NEXT:         unsafe { core::hint::unreachable_unchecked() };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     0
+// CHECK-NEXT:     STATUS_OK
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: extern "C-unwind" fn panicky_callback(x: i32) {
@@ -124,7 +126,7 @@ int main(void) {
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.content_like")]
 // CHECK-NEXT: extern "C-unwind" fn content_like(x: i32) -> u32 {
 // CHECK-NEXT:     unsafe { g_callback.unwrap()(x) };
-// CHECK-NEXT:     0
+// CHECK-NEXT:     STATUS_OK
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

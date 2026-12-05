@@ -58,58 +58,68 @@ int main(void) {
 // CHECK-NEXT:     size: u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut favorite: u32 = 5;
+// CHECK-NEXT: const Red: u32 = 0;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut levels: [i32; 3] = [-3, -2, 7];
+// CHECK-NEXT: const Green: u32 = 4;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Blue: u32 = 5;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Low: i32 = -3;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Mid: i32 = -2;
+// CHECK-EMPTY:
+// CHECK-NEXT: const High: i32 = 7;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Off: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const On: u32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: static mut favorite: u32 = Blue;
+// CHECK-EMPTY:
+// CHECK-NEXT: static mut levels: [i32; 3] = [Low, Mid, High];
 // CHECK-EMPTY:
 // CHECK-NEXT: fn next(color: u32) -> u32 {
-// CHECK-NEXT:     if (color as u32) == 0 {
-// CHECK-NEXT:         return 4;
+// CHECK-NEXT:     if color == Red {
+// CHECK-NEXT:         return Green;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (color as u32) == 4 {
-// CHECK-NEXT:         return 5;
+// CHECK-NEXT:     if color == Green {
+// CHECK-NEXT:         return Blue;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     0
+// CHECK-NEXT:     Red
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn flip(value: u32) -> u32 {
-// CHECK-NEXT:     if (value as u32) == 1 {
-// CHECK-NEXT:         return 0;
+// CHECK-NEXT:     if value == On {
+// CHECK-NEXT:         return Off;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     1
+// CHECK-NEXT:     On
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut lamp: Lamp = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Lamp = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].state = 1u32;
-// CHECK-NEXT:         [[T_0]].color = 4u32;
+// CHECK-NEXT:         [[T_0]].state = On;
+// CHECK-NEXT:         [[T_0]].color = Green;
 // CHECK-NEXT:         [[T_0]].size = 250u8;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut color: u32 = 0;
+// CHECK-NEXT:     let mut color: u32 = Red;
 // CHECK-NEXT:     let mut sum: i32 = 0;
 // CHECK-NEXT:     for i in 0i32..4i32 {
 // CHECK-NEXT:         color = next(color);
-// CHECK-NEXT:         sum = (sum as u32).wrapping_add(color as u32) as i32;
+// CHECK-NEXT:         sum = (sum as u32).wrapping_add(color) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     lamp.state = flip(lamp.state);
 // CHECK-NEXT:     lamp.color = next(lamp.color);
 // CHECK-NEXT:     let mut size: u8 = lamp.size;
-// CHECK-NEXT:     size = ((((size as u8) as i32) + 3) as u8) as u8;
+// CHECK-NEXT:     size = (((size as i32) + 3) as u8) as u8;
+// CHECK-NEXT:     println!("{} {} {} {}", sum, lamp.state, lamp.color, size as i32);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         sum,
-// CHECK-NEXT:         lamp.state as u32,
-// CHECK-NEXT:         lamp.color as u32,
-// CHECK-NEXT:         (size as u8) as i32
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         unsafe { favorite as u32 },
-// CHECK-NEXT:         unsafe { levels[0] as i32 },
-// CHECK-NEXT:         unsafe { levels[1] as i32 },
-// CHECK-NEXT:         unsafe { levels[2] as i32 }
+// CHECK-NEXT:         unsafe { favorite },
+// CHECK-NEXT:         unsafe { levels[0] },
+// CHECK-NEXT:         unsafe { levels[1] },
+// CHECK-NEXT:         unsafe { levels[2] }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -120,7 +130,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     unsafe { ((levels[0] as i32) as u32).wrapping_add(favorite as u32) as i32 }
+// CHECK-NEXT:     unsafe { (levels[0] as u32).wrapping_add(favorite) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

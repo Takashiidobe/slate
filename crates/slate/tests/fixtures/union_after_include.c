@@ -55,6 +55,8 @@ int main(void) {
 // CHECK-NEXT:     right: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const FuzzSix: i32 = 6;
+// CHECK-EMPTY:
 // CHECK-NEXT: fn helper(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     let c: i32 = a + b;
 // CHECK-NEXT:     c
@@ -90,7 +92,7 @@ int main(void) {
 // CHECK-NEXT:     println!("{}", loop_sum(2i32));
 // CHECK-NEXT:     println!("{}", array_pick(1i32));
 // CHECK-NEXT:     println!("{}", union_pick(8i32, 9i32));
-// CHECK-NEXT:     println!("{}", 6i32);
+// CHECK-NEXT:     println!("{}", FuzzSix);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

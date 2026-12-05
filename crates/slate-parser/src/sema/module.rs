@@ -2697,6 +2697,9 @@ fn signed_literal(mut value: &Value) -> Option<(NodeId, &BigUint)> {
             ValueKind::Constant(Number::Integer(magnitude)) => {
                 return Some((value.node.id, magnitude));
             }
+            ValueKind::Constant(Number::SignedInteger(number)) => {
+                return Some((value.node.id, number.magnitude()));
+            }
             ValueKind::Convert { operand, .. }
             | ValueKind::Unary {
                 op: UnaryArithOp::Neg,

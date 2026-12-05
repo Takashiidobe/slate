@@ -104,6 +104,7 @@ pub struct TypeResolver {
     pub(super) locals: HashMap<BindingId, QualType>,
     pub(super) c_nodes: HashMap<crate::ast::NodeId, QualType>,
     pub(super) literal_spellings: crate::ir::LiteralSpellings,
+    pub(super) enumerator_spellings: HashMap<BindingId, crate::ir::LiteralSpelling>,
     pub(super) constants: HashMap<BindingId, Operand>,
     folded_objects: HashMap<BindingId, Operand>,
     pub(super) fold_object_bounds: bool,
@@ -245,6 +246,7 @@ impl TypeResolver {
             locals: HashMap::new(),
             c_nodes: HashMap::new(),
             literal_spellings: crate::ir::LiteralSpellings::new(),
+            enumerator_spellings: HashMap::new(),
             constants: HashMap::new(),
             folded_objects: HashMap::new(),
             fold_object_bounds: false,
@@ -1161,10 +1163,16 @@ impl TypeResolver {
         let (ty, kind) = match &e.value {
             ExprKind::Paren(inner) => return self.constant_value_with_context(context, inner),
             ExprKind::Identifier(_) => {
-                return self
+                let mut operand = self
                     .constant(e)
                     .cloned()
-                    .ok_or(ResolveError::Rejected("nonconstant or unknown identifier"));
+                    .ok_or(ResolveError::Rejected("nonconstant or unknown identifier"))?;
+                if let Some(spelling) = self.enumerator_spelling(e) {
+                    operand.value.node = e.derive(operand.value.node.value);
+                    self.literal_spellings
+                        .insert(operand.value.node.id, spelling);
+                }
+                return Ok(operand);
             }
             ExprKind::CompoundLiteral { ty, initializer } => {
                 let c = self.typed(e)?.c;
@@ -1935,6 +1943,14 @@ impl TypeResolver {
                 .then(|| self.folded_objects.get(id))
                 .flatten()
         })
+    }
+
+    pub(super) fn enumerator_spelling(
+        &self,
+        e: &crate::ast::Expr,
+    ) -> Option<crate::ir::LiteralSpelling> {
+        let id = self.references.get(&e.id)?;
+        self.enumerator_spellings.get(id).cloned()
     }
 
     pub(super) fn folds_object_bounds(
@@ -3937,6 +3953,16 @@ impl TypeResolver {
                             c: enumerator_c,
                         },
                     );
+                    if let Some(binding) = self.declarations.get(&item.id) {
+                        self.enumerator_spellings.insert(
+                            *binding,
+                            crate::ir::LiteralSpelling::enumerator(
+                                id,
+                                entries.len() as u32,
+                                &enumerator.name,
+                            ),
+                        );
+                    }
                     let lowered = item.derive(Enumerator {
                         id: BindingId(entries.len() as u32),
                         name: enumerator.name.clone(),

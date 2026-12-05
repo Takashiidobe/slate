@@ -244,6 +244,10 @@ int main(void) {
 // CHECK-NEXT:     positional: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const FIND: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const ENTER: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -481,7 +485,7 @@ int main(void) {
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         hsearch_r(
 // CHECK-NEXT:             inserted,
-// CHECK-NEXT:             1u32,
+// CHECK-NEXT:             ENTER,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(found),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(table),
 // CHECK-NEXT:         )
@@ -489,7 +493,7 @@ int main(void) {
 // CHECK-NEXT:     total += ((unsafe {
 // CHECK-NEXT:         hsearch_r(
 // CHECK-NEXT:             query,
-// CHECK-NEXT:             0u32,
+// CHECK-NEXT:             FIND,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(found),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(table),
 // CHECK-NEXT:         )

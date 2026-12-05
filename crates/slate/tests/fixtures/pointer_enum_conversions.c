@@ -53,32 +53,42 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const RED: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const GREEN: u32 = 5;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BLUE: u32 = 6;
+// CHECK-EMPTY:
+// CHECK-NEXT: const NEG: i32 = -3;
+// CHECK-EMPTY:
+// CHECK-NEXT: const POS: i32 = 3;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn as_int(color: u32) -> i32 {
-// CHECK-NEXT:     (color as u32) as i32
+// CHECK-NEXT:     color as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn from_int(value: i32) -> u32 {
-// CHECK-NEXT:     (value as u32) as u32
+// CHECK-NEXT:     value as u32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn flip(value: i32) -> i32 {
-// CHECK-NEXT:     -(value as i32) as i32
+// CHECK-NEXT:     -value as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{} {} {}", as_int(0u32), as_int(5u32), as_int(6u32));
+// CHECK-NEXT:     println!("{} {} {}", as_int(RED), as_int(GREEN), as_int(BLUE));
 // CHECK-NEXT:     let mut color: u32 = from_int(6i32);
-// CHECK-NEXT:     println!("{} {}", ((color as u32) == 6) as i32, (color as u32).wrapping_add(1));
+// CHECK-NEXT:     println!("{} {}", (color == BLUE) as i32, color.wrapping_add(1));
 // CHECK-NEXT:     color = (42i32 as u32) as u32;
-// CHECK-NEXT:     println!("{}", (color as u32) as i32);
-// CHECK-NEXT:     color = (color as u32).wrapping_add(1) as u32;
-// CHECK-NEXT:     println!("{}", color as u32);
-// CHECK-NEXT:     println!("{} {}", flip(-3 as i32) as i32, ((flip(3i32) as i32) < 0) as i32);
+// CHECK-NEXT:     println!("{}", color as i32);
+// CHECK-NEXT:     color = color.wrapping_add(1);
+// CHECK-NEXT:     println!("{}", color);
+// CHECK-NEXT:     println!("{} {}", flip(NEG), (flip(POS) < 0) as i32);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%u %d\n".as_ptr(),
@@ -87,8 +97,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let wide: i64 = -3;
-// CHECK-NEXT:     let narrow: u8 = -3i32 as u8;
+// CHECK-NEXT:     let wide: i64 = NEG as i64;
+// CHECK-NEXT:     let narrow: u8 = NEG as u8;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%lld %u\n".as_ptr(), wide, narrow as u32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

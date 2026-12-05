@@ -204,6 +204,8 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const BLUE: i32 = -4;
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut sink: i64 = unsafe { core::mem::zeroed() };
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.same_int")]
@@ -654,7 +656,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %d %c %ld %ld\n".as_ptr(),
-// CHECK-NEXT:             from_enum(-4 as i32),
+// CHECK-NEXT:             from_enum(BLUE),
 // CHECK-NEXT:             through_pointer(pair.as_mut_ptr() as *const i32),
 // CHECK-NEXT:             array_decay(),
 // CHECK-NEXT:             string_literal() as i32,

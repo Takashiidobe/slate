@@ -29,10 +29,10 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn select_type(repeatMode: &mut u32, count: u32) -> u32 {
 // CHECK-NEXT:     if count == 0 {
-// CHECK-NEXT:         *repeatMode = 0;
+// CHECK-NEXT:         *repeatMode = REPEAT_NONE;
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     (*repeatMode as u32).wrapping_add(count)
+// CHECK-NEXT:     (*repeatMode).wrapping_add(count)
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn run(e: &mut __SlateRecord_enum_field_ptr_call_arg_c_3, count: u32) -> i32 {
 // CHECK-NEXT:     select_type(&mut (*e).mode, count) as i32

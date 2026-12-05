@@ -23,13 +23,25 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const BasicZero: i32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BasicOne: i32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BasicFive: i32 = 5;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BasicSix: i32 = 6;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BasicNegative: i32 = -2;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BasicNegativeNext: i32 = -1;
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     println!("{}", 0i32);
-// CHECK-NEXT:     println!("{}", 1i32);
-// CHECK-NEXT:     println!("{}", 5i32);
-// CHECK-NEXT:     println!("{}", 6i32);
-// CHECK-NEXT:     println!("{}", -2i32);
-// CHECK-NEXT:     println!("{}", -1i32);
+// CHECK-NEXT:     println!("{}", BasicZero);
+// CHECK-NEXT:     println!("{}", BasicOne);
+// CHECK-NEXT:     println!("{}", BasicFive);
+// CHECK-NEXT:     println!("{}", BasicSix);
+// CHECK-NEXT:     println!("{}", BasicNegative);
+// CHECK-NEXT:     println!("{}", BasicNegativeNext);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -73,6 +73,8 @@ int main(void) {
 // CHECK-NEXT:     // preserved-field-trailing-comment
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const KIND: u32 = 3;
+// CHECK-EMPTY:
 // CHECK-NEXT: /// preserved-switch-function-comment
 // CHECK-NEXT: fn selected(n: i32) -> i32 {
 // CHECK-NEXT:     match n {
@@ -82,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:             // preserved-after-return-comment
 // CHECK-NEXT:         }
 // CHECK-NEXT:         _ => {
-// CHECK-NEXT:             return 3;
+// CHECK-NEXT:             return KIND as i32;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe { core::mem::zeroed() }

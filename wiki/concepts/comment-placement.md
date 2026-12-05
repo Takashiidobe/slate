@@ -127,8 +127,8 @@ escaped for Markdown. Tool annotations (`FALLTHROUGH`, `NOTREACHED`, `ARGSUSED`,
 - The prologue is emitted as `//!` right after the crate attributes.
 - A single-line trailing comment on a statement or local renders on the same
   line (`let r = 0; // sum`).
-- Enumerator comments have no home yet: enums lower to constants that are
-  inlined, so their comments are dropped.
+- Enumerator comments are dropped: a used enumerator lowers to a `const`, but
+  the const carries no comments yet.
 
 ### Crate settings
 

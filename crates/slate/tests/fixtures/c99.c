@@ -185,6 +185,8 @@ int main(void) {
 // CHECK-NEXT:     values: [i32; 0],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const C99_ENUM_VALUE: u32 = 17;
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut c99_external_identifier_with_more_than_thirty_one_significant_characters: i32 = 5;
 // CHECK-EMPTY:
 // CHECK-NEXT: ///
@@ -423,7 +425,7 @@ int main(void) {
 // CHECK-NEXT:             c99_qualified_array_sum(qualified_values.as_slice()),
 // CHECK-NEXT:             macro_total,
 // CHECK-NEXT:             translation_limit_total,
-// CHECK-NEXT:             17i32,
+// CHECK-NEXT:             C99_ENUM_VALUE as i32,
 // CHECK-NEXT:             fenv_clear,
 // CHECK-NEXT:             fenv_flags,
 // CHECK-NEXT:             c99_restrict_sum(&qualified_values[0usize], &qualified_values[1usize]),

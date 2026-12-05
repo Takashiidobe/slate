@@ -402,6 +402,8 @@ int main(void) {
 // CHECK-NEXT:     real: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const C89_GREEN: u32 = 5;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -515,7 +517,7 @@ int main(void) {
 // CHECK-NEXT:     let double_value: f64 = 3.5f64;
 // CHECK-NEXT:     let long_double_value: LongDouble = LongDouble([0, 0, 0, 0, 0, 0, 0, 144, 1, 64]);
 // CHECK-NEXT:     let wide_character: i32 = 90;
-// CHECK-NEXT:     let color: u32 = 5;
+// CHECK-NEXT:     let color: u32 = C89_GREEN;
 // CHECK-NEXT:     point.x = 31;
 // CHECK-NEXT:     point.y = 37;
 // CHECK-NEXT:     bits.__slate_bits_0.__set_low(6u32);
@@ -563,7 +565,7 @@ int main(void) {
 // CHECK-NEXT:         double_value as i32,
 // CHECK-NEXT:         __slate_f80_to_i32(long_double_value),
 // CHECK-NEXT:         wide_character as i32,
-// CHECK-NEXT:         color as u32,
+// CHECK-NEXT:         color,
 // CHECK-NEXT:         point.x + point.y,
 // CHECK-NEXT:         bits.__slate_bits_0.__get_low() as i32,
 // CHECK-NEXT:         bits.__slate_bits_0.__get_high(),

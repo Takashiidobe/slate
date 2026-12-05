@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-NEXT: total: 4 compiles across 2 targets
 // CHECK-NEXT: unit incomplete_enum_cross_unit: 12 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit incomplete_enum_modes: 16 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit incomplete_enum_modes: 22 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:mode_valid: 2 variants
 // CHECK-NEXT:   spliced fn:access_for: 2 variants
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
@@ -47,15 +47,15 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.incomplete_enum_modes.access_for"))]
 // CHECK-NEXT: extern "C-unwind" fn access_for(flags: i32) -> u32 {
-// CHECK-NEXT:     ((if flags & 1 != 0 { 3i32 } else { 1i32 }) as u32) as u32
+// CHECK-NEXT:     (if flags & 1 != 0 { ACCESS_BOTH as i32 } else { ACCESS_READ as i32 }) as u32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg_attr(unix, unsafe(link_section = ".text.slate_distinct.incomplete_enum_modes.mode_valid"))]
 // CHECK-NEXT: extern "C-unwind" fn mode_valid(width: i32, height: i32) -> i32 {
 // CHECK-NEXT:     if width <= 0 || height <= 0 {
-// CHECK-NEXT:         return -1;
+// CHECK-NEXT:         return MODE_ERROR;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     (if width * height > 100 { -2i32 } else { 0i32 }) as i32
+// CHECK-NEXT:     if width * height > 100 { MODE_BAD } else { MODE_OK }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -82,7 +82,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *(*config).pending = (*(*config).funcs).access.unwrap()(flags);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { (*(*config).pending as u32) as i32 }
+// CHECK-NEXT:     unsafe { *(*config).pending as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -91,7 +91,7 @@ int main(void) {
 // CHECK-NEXT:     width: i32,
 // CHECK-NEXT:     height: i32,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     unsafe { (*(*config).funcs).mode_valid.unwrap()(width, height) as i32 }
+// CHECK-NEXT:     unsafe { (*(*config).funcs).mode_valid.unwrap()(width, height) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
@@ -113,6 +113,18 @@ int main(void) {
 // CHECK-NEXT:     config
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const ACCESS_BOTH: u32 = 3;
+// CHECK-EMPTY:
+// CHECK-NEXT: const ACCESS_READ: u32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: const ACCESS_WRITE: u32 = 2;
+// CHECK-EMPTY:
+// CHECK-NEXT: const MODE_BAD: i32 = -2;
+// CHECK-EMPTY:
+// CHECK-NEXT: const MODE_ERROR: i32 = -1;
+// CHECK-EMPTY:
+// CHECK-NEXT: const MODE_OK: i32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: static funcs: __SlateConst<mode_funcs> = __SlateConst(
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: mode_funcs = unsafe { core::mem::zeroed() };
@@ -123,7 +135,7 @@ int main(void) {
 // CHECK-NEXT:     },
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut pending_access: u32 = 2;
+// CHECK-NEXT: static mut pending_access: u32 = ACCESS_WRITE;
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateConst<T> {}
 // CHECK-EMPTY:

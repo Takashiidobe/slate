@@ -42,6 +42,10 @@ int main(void) {
 // CHECK-NEXT:     run: Option<unsafe extern "C-unwind" fn(i32) -> u32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const STATUS_OK: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const STATUS_FAIL: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut lastCode: i32 = -1;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.succeed")]
@@ -49,7 +53,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         lastCode = x + 100;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     0
+// CHECK-NEXT:     STATUS_OK
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.fail")]
@@ -57,7 +61,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         lastCode = x + 200;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     1
+// CHECK-NEXT:     STATUS_FAIL
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

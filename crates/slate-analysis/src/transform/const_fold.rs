@@ -88,7 +88,8 @@ impl Visitor for Fold<'_> {
                 constant(operand).map(|constant| {
                     let wrapped = wrap(constant.clone(), width, signed);
                     if let Some(spelling) = self.literal_spellings.remove(&operand.node.id)
-                        && wrapped == constant
+                        && (wrapped == constant
+                            || matches!(spelling.kind, LiteralKind::Enumerator { .. }))
                     {
                         self.literal_spellings.insert(value.node.id, spelling);
                     }

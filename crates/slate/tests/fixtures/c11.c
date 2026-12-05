@@ -611,6 +611,10 @@ int main(void) {
 // CHECK-NEXT:     values: [i32; 3],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const thrd_success: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const mtx_plain: u32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -787,7 +791,7 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(thread_increment) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if thread_created == 0 {
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if thread_created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(thread_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
@@ -799,20 +803,22 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:             .load(core::sync::atomic::Ordering::SeqCst)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let thread_total: i32 = ((thread_created == 0) as i32)
-// CHECK-NEXT:         + ((thread_joined == 0) as i32) + thread_result
+// CHECK-NEXT:     let thread_total: i32 = ((thread_created == (thrd_success as i32)) as i32)
+// CHECK-NEXT:         + ((thread_joined == (thrd_success as i32)) as i32) + thread_result
 // CHECK-NEXT:         + unsafe { c11_thread_local_value }
 // CHECK-NEXT:         + (((unsafe { *slate_support::errno_location() }) == 0) as i32);
 // CHECK-NEXT:     concurrency_total = 0;
-// CHECK-NEXT:     if (unsafe { mtx_init(core::ptr::addr_of_mut!(mutex), 0i32) }) == 0 {
+// CHECK-NEXT:     if (unsafe { mtx_init(core::ptr::addr_of_mut!(mutex), mtx_plain as i32) })
+// CHECK-NEXT:         == (thrd_success as i32) {
 // CHECK-NEXT:         concurrency_total += 1;
-// CHECK-NEXT:         concurrency_total += ((unsafe { mtx_lock(core::ptr::addr_of_mut!(mutex)) }) == 0)
-// CHECK-NEXT:             as i32;
+// CHECK-NEXT:         concurrency_total += ((unsafe { mtx_lock(core::ptr::addr_of_mut!(mutex)) })
+// CHECK-NEXT:             == (thrd_success as i32)) as i32;
 // CHECK-NEXT:         concurrency_total += ((unsafe { mtx_unlock(core::ptr::addr_of_mut!(mutex)) })
-// CHECK-NEXT:             == 0) as i32;
+// CHECK-NEXT:             == (thrd_success as i32)) as i32;
 // CHECK-NEXT:         unsafe { mtx_destroy(core::ptr::addr_of_mut!(mutex)) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     if (unsafe { cnd_init(core::ptr::addr_of_mut!(condition)) }) == 0 {
+// CHECK-NEXT:     if (unsafe { cnd_init(core::ptr::addr_of_mut!(condition)) })
+// CHECK-NEXT:         == (thrd_success as i32) {
 // CHECK-NEXT:         concurrency_total += 1;
 // CHECK-NEXT:         unsafe { cnd_destroy(core::ptr::addr_of_mut!(condition)) };
 // CHECK-NEXT:     }
@@ -822,11 +828,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe { call_once(core::ptr::addr_of_mut!(once_control), Some(c11_once_handler)) };
 // CHECK-NEXT:     unsafe { call_once(core::ptr::addr_of_mut!(once_control), Some(c11_once_handler)) };
 // CHECK-NEXT:     concurrency_total += unsafe { c11_once_total };
-// CHECK-NEXT:     if (unsafe { tss_create(core::ptr::addr_of_mut!(thread_key), None) }) == 0 {
+// CHECK-NEXT:     if (unsafe { tss_create(core::ptr::addr_of_mut!(thread_key), None) })
+// CHECK-NEXT:         == (thrd_success as i32) {
 // CHECK-NEXT:         concurrency_total += 1;
 // CHECK-NEXT:         concurrency_total += ((unsafe {
 // CHECK-NEXT:             tss_set(thread_key, core::ptr::addr_of_mut!(thread_increment) as *mut ())
-// CHECK-NEXT:         }) == 0) as i32;
+// CHECK-NEXT:         }) == (thrd_success as i32)) as i32;
 // CHECK-NEXT:         concurrency_total += ((unsafe { tss_get(thread_key) })
 // CHECK-NEXT:             == (core::ptr::addr_of_mut!(thread_increment) as *mut ())) as i32;
 // CHECK-NEXT:         unsafe { tss_delete(thread_key) };

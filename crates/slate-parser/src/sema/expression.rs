@@ -2920,7 +2920,13 @@ impl Lowerer {
                     .constant(e)
                     .cloned()
                     .ok_or(ResolveError::Internal("unresolved enumerator constant"))?;
-                Ok(self.operand(e, value.c, value.value.node.value))
+                let operand = self.operand(e, value.c, value.value.node.value);
+                if let Some(spelling) = self.types.enumerator_spelling(e) {
+                    self.types
+                        .literal_spellings
+                        .insert(operand.value.node.id, spelling);
+                }
+                Ok(operand)
             }
             ExprKind::Index { base, index } => match self.subscript(e, base, index)? {
                 Projection::Place(place) => self.read(e, place),

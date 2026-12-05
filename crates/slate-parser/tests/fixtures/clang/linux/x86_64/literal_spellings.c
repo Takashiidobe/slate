@@ -144,7 +144,7 @@ int cases(int x) {
 // IR-NEXT:                     return const<i32>(2);
 // IR-NEXT:                 case %[[VALUE0]] const<i32>(16) [literal="0x10"]:
 // IR-NEXT:                     return const<i32>(3);
-// IR-NEXT:                 case %[[VALUE0]] const<i32>(7):
+// IR-NEXT:                 case %[[VALUE0]] const<i32>(7) [literal="KIND"]:
 // IR-NEXT:                     return const<i32>(4);
 // IR-NEXT:                 case %[[VALUE0]] const<i32>(64) [literal="0x40"] ... const<i32>(79) [literal="0x4f"]:
 // IR-NEXT:                     return const<i32>(5);

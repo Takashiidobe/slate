@@ -72,12 +72,12 @@ int main(void) {
 // CHECK-NEXT:   libc_spellings.c: [] 1 compiled
 // CHECK-NEXT:   units/libc_spellings_address.c: [] 1 compiled
 // CHECK-NEXT: total: 12 compiles across 6 targets
-// CHECK-NEXT: unit libc_spellings: 13 items, 6 gated, 1 duplicated functions
+// CHECK-NEXT: unit libc_spellings: 14 items, 7 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:hand_written: 3 variants
 // CHECK-NEXT:   spliced fn:graph_at: 3 variants
 // CHECK-NEXT:   spliced fn:classify: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit libc_spellings_address: 36 items, 34 gated, 2 duplicated functions
+// CHECK-NEXT: unit libc_spellings_address: 37 items, 35 gated, 2 duplicated functions
 // CHECK-NEXT:   duplicated fn:isdigit: 2 variants
 // CHECK-NEXT:   duplicated fn:isgraph: 2 variants
 // CHECK-NEXT:   spliced fn:count_digits: 6 variants
@@ -102,6 +102,9 @@ int main(void) {
 // CHECK-NEXT: use slate_support::isgraph;
 // CHECK-NEXT: #[cfg(target_os = "linux")]
 // CHECK-NEXT: use slate_support::__errno_location;
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: const _ISgraph: u32 = 32768;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "gnu")]
 // CHECK-NEXT: unsafe extern "C" {
@@ -349,7 +352,7 @@ int main(void) {
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ) + unsafe { *(__errno_location() as *mut i32) }
 // CHECK-NEXT:             + (((unsafe { *(*__ctype_b_loc()).add(97) as i32 })
-// CHECK-NEXT:                 & ((32768i32 as u16) as i32) != 0) as i32);
+// CHECK-NEXT:                 & (((_ISgraph as i32) as u16) as i32) != 0) as i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(target_env = "musl")]
 // CHECK-NEXT:     {
@@ -406,6 +409,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[V_0]]
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(target_env = "gnu")]
+// CHECK-NEXT: const _ISgraph: u32 = 32768;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(target_env = "gnu")]
 // CHECK-NEXT: unsafe extern "C" {
@@ -639,7 +645,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         return ((unsafe {
 // CHECK-NEXT:             *[[V_3]].offset((*text.offset([[V_4]] as isize) as i32) as isize) as i32
-// CHECK-NEXT:         }) & ((32768i32 as u16) as i32) != 0) as i32;
+// CHECK-NEXT:         }) & (((_ISgraph as i32) as u16) as i32) != 0) as i32;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(target_os = "linux"))]
 // CHECK-NEXT:     {

@@ -147,6 +147,10 @@ int main(void) {
 // CHECK-NEXT:     closed: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const PA_INT: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const PA_STRING: u32 = 3;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -326,7 +330,8 @@ int main(void) {
 // CHECK-NEXT:     let arguments: u64 = unsafe {
 // CHECK-NEXT:         parse_printf_format(c"%2$d %1$s".as_ptr(), 4u64, types.0.as_mut_ptr())
 // CHECK-NEXT:     };
-// CHECK-NEXT:     (arguments == 2 && types.0[0] & !0xff00 == 3 && types.0[1] & !0xff00 == 0) as i32
+// CHECK-NEXT:     (arguments == 2 && types.0[0] & !0xff00 == (PA_STRING as i32)
+// CHECK-NEXT:         && types.0[1] & !0xff00 == (PA_INT as i32)) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

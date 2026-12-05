@@ -30,6 +30,10 @@ int main(void) {
 // CHECK-NEXT:     expected: u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const E_OK: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const E_FAIL: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -37,11 +41,20 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let cases: __SlateAlign16<[CaseData; 2]> = __SlateAlign16(
-// CHECK-NEXT:         [CaseData { input: 1, expected: 0 }, CaseData { input: 2, expected: 1 }],
+// CHECK-NEXT:         [
+// CHECK-NEXT:             CaseData {
+// CHECK-NEXT:                 input: 1,
+// CHECK-NEXT:                 expected: E_OK,
+// CHECK-NEXT:             },
+// CHECK-NEXT:             CaseData {
+// CHECK-NEXT:                 input: 2,
+// CHECK-NEXT:                 expected: E_FAIL,
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let actual: u32 = 0;
+// CHECK-NEXT:     let actual: u32 = E_OK;
 // CHECK-NEXT:     for i in 0i32..2i32 {
-// CHECK-NEXT:         if (actual as u32) != (cases.0[i as usize].expected as u32) {
+// CHECK-NEXT:         if actual != cases.0[i as usize].expected {
 // CHECK-NEXT:             println!("mismatch {}", i);
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             println!("match {}", i);

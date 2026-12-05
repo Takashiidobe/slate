@@ -59,6 +59,8 @@ int main(void) {
 // CHECK-NEXT:     value: u16,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const THREE: u32 = 3;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.answer")]
 // CHECK-NEXT: extern "C-unwind" fn answer() -> i32 {
 // CHECK-NEXT:     42
@@ -107,7 +109,7 @@ int main(void) {
 // CHECK-NEXT:     let mut byte: i8 = -2;
 // CHECK-NEXT:     let mut tied: u32 = 0;
 // CHECK-NEXT:     let input: i32 = -4;
-// CHECK-NEXT:     let mut number: u32 = 3;
+// CHECK-NEXT:     let mut number: u32 = THREE;
 // CHECK-NEXT:     let mut word: word = word { value: 40 };
 // CHECK-NEXT:     let mut half: half = half { value: 9 };
 // CHECK-NEXT:     let mut r#fn: Option<unsafe extern "C-unwind" fn() -> i32> = Some(answer);
@@ -191,7 +193,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %u %u %d\n".as_ptr(),
 // CHECK-NEXT:             flag as i32,
-// CHECK-NEXT:             number as u32,
+// CHECK-NEXT:             number,
 // CHECK-NEXT:             word.value,
 // CHECK-NEXT:             half.value as i32,
 // CHECK-NEXT:             r#fn.unwrap()(),

@@ -51,6 +51,8 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const GREEN: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: /// limit of things
 // CHECK-NEXT: /// trailing limit
 // CHECK-NEXT: static limit: i32 = 3;
@@ -67,7 +69,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let p: point = point { x: 1, y: 2 };
-// CHECK-NEXT:     println!("{} {}", add(p.x, p.y), (unsafe { limit }) + 1);
+// CHECK-NEXT:     println!("{} {}", add(p.x, p.y), (unsafe { limit }) + (GREEN as i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

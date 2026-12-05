@@ -74,6 +74,8 @@ int main(void) {
 // CHECK-NEXT:     data: [i32; 0],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const FORWARD_B: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __SlateStorage_sized {
@@ -110,9 +112,9 @@ int main(void) {
 // CHECK-NEXT:     let p: Point = Point { x: 1, y: 2 };
 // CHECK-NEXT:     let five: i32 = 5;
 // CHECK-NEXT:     let c: Castable = Castable { i: five };
-// CHECK-NEXT:     let f: u32 = 1;
+// CHECK-NEXT:     let f: u32 = FORWARD_B;
 // CHECK-NEXT:     println!("{} {} {} {}", range_values.0[3], old_index[1], p.x + p.y, unsafe { c.i });
-// CHECK-NEXT:     println!("{}", (f as u32) as i32);
+// CHECK-NEXT:     println!("{}", f as i32);
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%zu %zu\n".as_ptr(), 4u64, 0u64) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     println!(

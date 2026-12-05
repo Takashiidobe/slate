@@ -163,14 +163,14 @@ int main(void) {
 // CHECK-NEXT:                 ptr: b"(\0".as_ptr() as *const (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u64).wrapping_sub(1u64),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             };
-// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_0]].r#type = 0u32;
+// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_0]].r#type = TOK_LPAR;
 // X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_0]]
 // I686-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u32).wrapping_sub(1u32),
 // I686-PC-WINDOWS-MSVC-NEXT:             },
-// I686-PC-WINDOWS-MSVC-NEXT:             r#type: 0u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             r#type: TOK_LPAR,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u64).wrapping_sub(1u64),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             };
-// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_0]].r#type = 0u32;
+// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_0]].r#type = TOK_LPAR;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_0]]
 // CHECK-NEXT:         },
 // X86_64-PC-WINDOWS-MSVC-NEXT:         {
@@ -184,14 +184,14 @@ int main(void) {
 // CHECK-NEXT:                 ptr: b")\0".as_ptr() as *const (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u64).wrapping_sub(1u64),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             };
-// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_1]].r#type = 1u32;
+// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_1]].r#type = TOK_RPAR;
 // X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_1]]
 // I686-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u32).wrapping_sub(1u32),
 // I686-PC-WINDOWS-MSVC-NEXT:             },
-// I686-PC-WINDOWS-MSVC-NEXT:             r#type: 1u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             r#type: TOK_RPAR,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u64).wrapping_sub(1u64),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             };
-// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_1]].r#type = 1u32;
+// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_1]].r#type = TOK_RPAR;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_1]]
 // CHECK-NEXT:         },
 // X86_64-PC-WINDOWS-MSVC-NEXT:         {
@@ -205,14 +205,14 @@ int main(void) {
 // CHECK-NEXT:                 ptr: b"&&\0".as_ptr() as *const (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 3]>() as u64).wrapping_sub(1u64),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             };
-// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_2]].r#type = 2u32;
+// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_2]].r#type = TOK_AND;
 // X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_2]]
 // I686-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 3]>() as u32).wrapping_sub(1u32),
 // I686-PC-WINDOWS-MSVC-NEXT:             },
-// I686-PC-WINDOWS-MSVC-NEXT:             r#type: 2u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             r#type: TOK_AND,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 3]>() as u64).wrapping_sub(1u64),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             };
-// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_2]].r#type = 2u32;
+// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_2]].r#type = TOK_AND;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_2]]
 // CHECK-NEXT:         },
 // X86_64-PC-WINDOWS-MSVC-NEXT:         {
@@ -226,14 +226,14 @@ int main(void) {
 // CHECK-NEXT:                 ptr: b"||\0".as_ptr() as *const (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 3]>() as u64).wrapping_sub(1u64),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             };
-// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_3]].r#type = 3u32;
+// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_3]].r#type = TOK_OR;
 // X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_3]]
 // I686-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 3]>() as u32).wrapping_sub(1u32),
 // I686-PC-WINDOWS-MSVC-NEXT:             },
-// I686-PC-WINDOWS-MSVC-NEXT:             r#type: 3u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             r#type: TOK_OR,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 3]>() as u64).wrapping_sub(1u64),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             };
-// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_3]].r#type = 3u32;
+// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_3]].r#type = TOK_OR;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_3]]
 // CHECK-NEXT:         },
 // X86_64-PC-WINDOWS-MSVC-NEXT:         {
@@ -247,14 +247,14 @@ int main(void) {
 // CHECK-NEXT:                 ptr: b"!\0".as_ptr() as *const (),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u64).wrapping_sub(1u64),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             };
-// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_4]].r#type = 4u32;
+// X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_4]].r#type = TOK_NOT;
 // X86_64-PC-WINDOWS-MSVC-NEXT:             [[T_4]]
 // I686-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u32).wrapping_sub(1u32),
 // I686-PC-WINDOWS-MSVC-NEXT:             },
-// I686-PC-WINDOWS-MSVC-NEXT:             r#type: 4u32,
+// I686-PC-WINDOWS-MSVC-NEXT:             r#type: TOK_NOT,
 // AARCH64-PC-WINDOWS-MSVC-NEXT:                 len: (core::mem::size_of::<[i8; 2]>() as u64).wrapping_sub(1u64),
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             };
-// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_4]].r#type = 4u32;
+// AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_4]].r#type = TOK_NOT;
 // AARCH64-PC-WINDOWS-MSVC-NEXT:             [[T_4]]
 // CHECK-NEXT:         },
 // CHECK-NEXT:     ],
@@ -284,6 +284,16 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
+// CHECK-EMPTY:
+// CHECK-NEXT: const TOK_LPAR: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const TOK_RPAR: u32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: const TOK_AND: u32 = 2;
+// CHECK-EMPTY:
+// CHECK-NEXT: const TOK_OR: u32 = 3;
+// CHECK-EMPTY:
+// CHECK-NEXT: const TOK_NOT: u32 = 4;
 // X86_64-PC-WINDOWS-MSVC-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: #[repr(C, align(16))]
 // X86_64-PC-WINDOWS-MSVC-NEXT: struct __SlateAlign16<T>(T);
@@ -425,13 +435,13 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[op; 5]>() as u64)
 // X86_64-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<op>() as u64)) {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         CHECK!((operators.0[i as usize].r#type as u32) == (((i as u32) as u32) as u32));
+// X86_64-PC-WINDOWS-MSVC-NEXT:         CHECK!(operators.0[i as usize].r#type == ((i as u32) as u32));
 // I686-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[op; 5]>() as u32)
 // I686-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<op>() as u32)) {
-// I686-PC-WINDOWS-MSVC-NEXT:         CHECK!((operators.0[i as usize].r#type as u32) == ((i as u32) as u32));
+// I686-PC-WINDOWS-MSVC-NEXT:         CHECK!(operators.0[i as usize].r#type == (i as u32));
 // AARCH64-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[op; 5]>() as u64)
 // AARCH64-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<op>() as u64)) {
-// AARCH64-PC-WINDOWS-MSVC-NEXT:         CHECK!((operators.0[i as usize].r#type as u32) == (((i as u32) as u32) as u32));
+// AARCH64-PC-WINDOWS-MSVC-NEXT:         CHECK!(operators.0[i as usize].r#type == ((i as u32) as u32));
 // CHECK-NEXT:         CHECK__2!(same(operators.0[i as usize].text, texts.0[i as usize]));
 // CHECK-NEXT:     }
 // CHECK-NEXT:     CHECK!(
@@ -524,7 +534,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }) == 0
 // CHECK-NEXT:     );
-// CHECK-NEXT:     CHECK!((unsafe { *picks.0[0] as u32 }) == 3 && (unsafe { *picks.0[1] as u32 }) == 1);
+// CHECK-NEXT:     CHECK!((unsafe { *picks.0[0] }) == TOK_OR && (unsafe { *picks.0[1] }) == TOK_RPAR);
 // X86_64-PC-WINDOWS-MSVC-NEXT:     for i in 0..((core::mem::size_of::<[u32; 8]>() as u64)
 // X86_64-PC-WINDOWS-MSVC-NEXT:         / (core::mem::size_of::<u32>() as u64)) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         CHECK!(valid_bitmap.0[i as usize] == expected.0[i as usize]);

@@ -278,8 +278,7 @@ impl FunctionLowerer<'_, '_> {
         }
         let mut match_arms = Vec::new();
         for arm in arms.iter().filter(|arm| !arm.default) {
-            let Some(pattern) = switch_arm_pattern(arm, &self.tables.module.literal_spellings)?
-            else {
+            let Some(pattern) = switch_arm_pattern(self, arm)? else {
                 continue;
             };
             match_arms.push(rust::MatchArm {
@@ -327,7 +326,7 @@ impl FunctionLowerer<'_, '_> {
         let case_index = |index: usize| Expr::Value(rust::RustValue::I64(index as i64));
         let mut dispatch = Vec::new();
         for (index, arm) in arms.iter().enumerate().filter(|(_, arm)| !arm.default) {
-            if let Some(pattern) = switch_arm_pattern(arm, &self.tables.module.literal_spellings)? {
+            if let Some(pattern) = switch_arm_pattern(self, arm)? {
                 dispatch.push(rust::ExprMatchArm {
                     pattern: super::case_ranges::fold_case_runs(pattern),
                     value: case_index(index),
@@ -377,10 +376,7 @@ impl FunctionLowerer<'_, '_> {
             if !falls && matches!(body.last(), Some(Stmt::Break(Some(last))) if last == label) {
                 body.pop();
             }
-            patterns.push(switch_arm_pattern(
-                arm,
-                &self.tables.module.literal_spellings,
-            )?);
+            patterns.push(switch_arm_pattern(self, arm)?);
             kept.push(body);
             through.push(falls);
         }
@@ -756,13 +752,20 @@ fn is_empty(statement: &ir::Statement) -> bool {
 }
 
 fn switch_arm_pattern(
+    lowerer: &mut FunctionLowerer<'_, '_>,
     arm: &SwitchArm,
-    spellings: &ir::LiteralSpellings,
 ) -> Result<Option<rust::Pattern>> {
     let mut patterns = Vec::new();
     for value in &arm.values {
-        let pattern = case_pattern(*value, spellings)
-            .map_err(|error| error.at(Site::of(&value.start.node)))?;
+        let named = match value.end {
+            None => lowerer.enumerator_pattern(value.start)?,
+            Some(_) => None,
+        };
+        let pattern = match named {
+            Some(named) => Some(named),
+            None => case_pattern(*value, &lowerer.tables.module.literal_spellings)
+                .map_err(|error| error.at(Site::of(&value.start.node)))?,
+        };
         patterns.extend(pattern);
     }
     Ok(match patterns.len() {

@@ -42,16 +42,20 @@ int main(void) {
 // CHECK-NEXT:     processor: Option<unsafe extern "C-unwind" fn(i32) -> u32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const E_OK: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const E_FAIL: u32 = 1;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.handle_ok")]
 // CHECK-NEXT: extern "C-unwind" fn handle_ok(x: i32) -> u32 {
 // CHECK-NEXT:     x;
-// CHECK-NEXT:     0
+// CHECK-NEXT:     E_OK
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.handle_fail")]
 // CHECK-NEXT: extern "C-unwind" fn handle_fail(x: i32) -> u32 {
 // CHECK-NEXT:     x;
-// CHECK-NEXT:     1
+// CHECK-NEXT:     E_FAIL
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -66,7 +70,7 @@ int main(void) {
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         };
 // CHECK-NEXT:         let result: u32 = unsafe { p.processor.unwrap()(5i32) };
-// CHECK-NEXT:         if (result as u32) == 0 {
+// CHECK-NEXT:         if result == E_OK {
 // CHECK-NEXT:             println!("ok");
 // CHECK-NEXT:         } else {
 // CHECK-NEXT:             println!("fail");

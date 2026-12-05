@@ -62,6 +62,8 @@ int main(void) {
 // CHECK-NEXT:     ) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const MCHECK_OK: i32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::malloc;
 // CHECK-NEXT: use slate_support::free;
 // CHECK-EMPTY:
@@ -79,7 +81,7 @@ int main(void) {
 // CHECK-NEXT:     let mcheck_enabled: i32 = ((unsafe { mcheck(None) }) == 0) as i32;
 // CHECK-NEXT:     let block: *mut () = unsafe { malloc(16u64 as usize) as *mut () };
 // CHECK-NEXT:     let probe: i32 = unsafe { mprobe(block) };
-// CHECK-NEXT:     println!("mcheck:{} {}", mcheck_enabled, ((probe as i32) == 0) as i32);
+// CHECK-NEXT:     println!("mcheck:{} {}", mcheck_enabled, (probe == MCHECK_OK) as i32);
 // CHECK-NEXT:     unsafe { free(block as *mut core::ffi::c_void) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         error_one_per_line = 0;

@@ -160,6 +160,7 @@ fn walk_stmt(stmt: &mut Stmt, names: &mut impl Names) {
 fn walk_pattern(pattern: &mut Pattern, names: &mut impl Names) {
     match pattern {
         Pattern::Binding(name) => names.bind(name, false),
+        Pattern::Const(name) => names.var(name),
         Pattern::Guarded { bind, cond } => {
             names.bind(bind, false);
             walk_expr(cond, names);

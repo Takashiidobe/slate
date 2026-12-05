@@ -26,6 +26,7 @@ mod complex;
 mod control_flow;
 mod ctype;
 mod dispatch_merge;
+mod enumerators;
 mod errors;
 mod f80;
 mod float_fold;
@@ -152,6 +153,7 @@ struct Tables<'m> {
     record_names: HashMap<TypeId, String>,
     stdio: stdio::StdioBindings,
     nested: HashMap<BindingId, &'m ir::NestedFunction>,
+    enumerators: HashMap<enumerators::EnumeratorKey, enumerators::NamedEnumerator>,
 }
 
 #[derive(Default)]
@@ -219,6 +221,7 @@ struct Dependencies {
     named_prims: BTreeMap<&'static str, Prim>,
     stdio_layout_used: bool,
     weak_addresses: std::cell::RefCell<HashSet<BindingId>>,
+    enumerators: BTreeSet<(u32, u32)>,
 }
 
 enum Record {
@@ -962,11 +965,20 @@ impl<'m> ModuleLowerer<'m> {
         let asm_entries = asm_name_entries(module, options, &statics);
         let mut bindings =
             global_names(module, files, names.values().map(|name| name.rust.as_str()));
+        let global_binding_names: HashSet<String> = bindings.values().cloned().collect();
+        let named_enumerators = enumerators::named_enumerators(
+            module,
+            &global_binding_names
+                .iter()
+                .cloned()
+                .chain(taken.iter().cloned())
+                .collect(),
+        );
         let static_names: HashSet<_> = statics
             .iter()
             .map(|global| bindings[&global.variable.id].clone())
+            .chain(named_enumerators.values().map(|named| named.name.clone()))
             .collect();
-        let global_binding_names: HashSet<String> = bindings.values().cloned().collect();
         let mut shadowed = BTreeMap::new();
         for function in &module.functions {
             let mut next = 0;
@@ -1131,6 +1143,7 @@ impl<'m> ModuleLowerer<'m> {
             record_names: record_names(module, files),
             stdio: Default::default(),
             nested,
+            enumerators: named_enumerators,
         };
         tables.over_aligned = statics
             .iter()
@@ -1622,7 +1635,8 @@ impl<'m> ModuleLowerer<'m> {
         Ok(())
     }
 
-    fn assemble(self) -> Lowered {
+    fn assemble(mut self) -> Lowered {
+        let enumerators = self.enumerator_items();
         let Self {
             tables,
             dependencies,
@@ -1715,6 +1729,7 @@ impl<'m> ModuleLowerer<'m> {
         items.splice(
             0..0,
             records
+                .chain(enumerators)
                 .chain(dependencies.flexible_records)
                 .chain(dependencies.image_aliases)
                 .chain(wrappers)

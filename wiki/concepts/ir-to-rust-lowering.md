@@ -74,6 +74,16 @@
   `let ... = if` arm. Declarations in a loop condition's or increment's
   `Evaluation::statements` stay `__v<n>`: they are emitted into the loop body,
   where a C name could capture an outer local (`branch_initializer_local_names.c`).
+- A constant with an enumerator spelling lowers to a `const NAME: U = v;` item,
+  where `U` is the enum's underlying integer type. It is a `const` and not a
+  Rust `enum`, because a C enum object may hold any value of `U`. A use of
+  type `U` is `NAME`, a use of another integer type is `NAME as T`, and a case
+  label of type `U` is the pattern `NAME`. If the value no longer equals the
+  enumerator's value converted to the use's type (`-NAME` folded), the literal is
+  kept. A name stays a literal when it is used by enumerators of different value
+  or type in the unit, or names a global or function. Locals and parameters with
+  that name get a `__N` suffix (`enumerator_names.c`). Implicit
+  `enum_to_int`/`int_to_enum` conversions between the same Rust type emit no cast.
 - `rounding=environment` arithmetic goes through opaque C calls because rustc
   assumes round-to-nearest: it folds `1.0 / 3.0` and may move a float op across
   `fesetround`. An extern call it cannot see into blocks both. `black_box` on

@@ -29,13 +29,19 @@ int main(void) {
 // CHECK-NEXT:     top: *mut u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const RED: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const GREEN: u32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: const BLUE: u32 = 2;
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut data: [u32; 3] = [0, 1, 2];
+// CHECK-NEXT:     let mut data: [u32; 3] = [RED, GREEN, BLUE];
 // CHECK-NEXT:     let mut p: palette = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     p.start = data.as_mut_ptr();
 // CHECK-NEXT:     p.top = unsafe { data.as_mut_ptr().add(3) };
 // CHECK-NEXT:     let c: u32 = unsafe { *p.start.add(1) };
-// CHECK-NEXT:     println!("{}", (c as u32) as i32);
+// CHECK-NEXT:     println!("{}", c as i32);
 // CHECK-NEXT:     println!("{}", unsafe { (p.top.offset_from(p.start as *mut u32) as i64) as i32 });
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

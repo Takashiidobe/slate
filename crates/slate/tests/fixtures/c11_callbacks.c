@@ -51,7 +51,7 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(argument) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if thread_created == 0 {
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if thread_created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(thread_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1
@@ -65,7 +65,7 @@ int main(void) {
 // CHECK-NEXT:     let key_created: i32 = unsafe {
 // CHECK-NEXT:         tss_create(core::ptr::addr_of_mut!(key), Some(tss_destructor))
 // CHECK-NEXT:     };
-// CHECK-NEXT:     if key_created == 0 {
+// CHECK-NEXT:     if key_created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { tss_delete(key) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let quick_registered: i32 = unsafe { at_quick_exit(Some(quick_handler)) };

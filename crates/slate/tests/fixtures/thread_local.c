@@ -43,6 +43,8 @@ int main(void) {
 // CHECK-NEXT:     fn thrd_join([[ARG_0]]: u64, [[ARG_1]]: *mut i32) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const thrd_success: u32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[thread_local]
 // CHECK-NEXT: static mut file_value: i32 = 5;
 // CHECK-EMPTY:
@@ -75,7 +77,7 @@ int main(void) {
 // CHECK-NEXT:             values.as_mut_ptr() as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if created == 0 {
+// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: i32 = if created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(worker_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1

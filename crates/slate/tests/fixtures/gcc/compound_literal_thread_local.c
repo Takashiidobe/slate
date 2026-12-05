@@ -72,6 +72,8 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const thrd_success: u32 = 0;
+// CHECK-EMPTY:
 // CHECK-NEXT: fn counter() -> *mut i32 {
 // CHECK-NEXT:     core::ptr::addr_of_mut!(__slate_compound_counter_0)
 // CHECK-NEXT: }
@@ -130,7 +132,7 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::addr_of_mut!(bump) as *mut (),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let [[V_0]]: i32 = if created == 0 {
+// CHECK-NEXT:     let [[V_0]]: i32 = if created == (thrd_success as i32) {
 // CHECK-NEXT:         unsafe { thrd_join(thread, core::ptr::addr_of_mut!(worker_result)) }
 // CHECK-NEXT:     } else {
 // CHECK-NEXT:         -1

@@ -206,6 +206,8 @@ int main(void) {
 // CHECK-NEXT:     second: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const GNU_FORWARD_VALUE: u32 = 23;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -348,11 +350,11 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]].integer = 71i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let forward: u32 = 23;
+// CHECK-NEXT:     let forward: u32 = GNU_FORWARD_VALUE;
 // CHECK-NEXT:     (((core::mem::size_of::<GNUZeroArray>() as i32)
 // CHECK-NEXT:             + (core::mem::size_of::<GNUEmpty>() as i32) + (4u64 as i32) + (0u64 as i32)
 // CHECK-NEXT:             + unsafe { cast_value.integer }) as u32)
-// CHECK-NEXT:         .wrapping_add(forward as u32) as i32
+// CHECK-NEXT:         .wrapping_add(forward) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_pointer_semantics() -> i32 {

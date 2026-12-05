@@ -2047,7 +2047,7 @@ impl Codegen {
     fn pattern(&mut self, pattern: &Pattern) {
         match pattern {
             Pattern::Wildcard => self.word("_"),
-            Pattern::Binding(name) => self.ident(name.as_str()),
+            Pattern::Binding(name) | Pattern::Const(name) => self.ident(name.as_str()),
             Pattern::I64(n) => self.word(n.to_string()),
             Pattern::Int(n) => self.word(n.spell()),
             Pattern::InclusiveRange { start, end } => {

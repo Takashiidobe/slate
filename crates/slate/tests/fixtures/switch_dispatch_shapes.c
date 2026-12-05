@@ -118,6 +118,14 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
+// CHECK-NEXT: const Add: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Sub: u32 = 1;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Mul: u32 = 2;
+// CHECK-EMPTY:
+// CHECK-NEXT: const Halt: u32 = 3;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -189,18 +197,18 @@ int main(void) {
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         let op: u32 = ops[i as usize];
 // CHECK-NEXT:         i += 1;
-// CHECK-NEXT:         match op as u32 {
-// CHECK-NEXT:             0 => {
+// CHECK-NEXT:         match op {
+// CHECK-NEXT:             Add => {
 // CHECK-NEXT:                 acc += 3;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             1 => {
+// CHECK-NEXT:             Sub => {
 // CHECK-NEXT:                 acc -= 1;
 // CHECK-NEXT:                 continue;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             2 => {
+// CHECK-NEXT:             Mul => {
 // CHECK-NEXT:                 acc *= 2;
 // CHECK-NEXT:             }
-// CHECK-NEXT:             3 => {
+// CHECK-NEXT:             Halt => {
 // CHECK-NEXT:                 return acc;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             _ => {}
@@ -223,7 +231,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let ops: __SlateAlign16<[u32; 5]> = __SlateAlign16([0u32, 1u32, 2u32, 0u32, 3u32]);
+// CHECK-NEXT:     let ops: __SlateAlign16<[u32; 5]> = __SlateAlign16([Add, Sub, Mul, Add, Halt]);
 // CHECK-NEXT:     let values: __SlateAlign16<[i32; 5]> = __SlateAlign16(
 // CHECK-NEXT:         [3i32, 8i32, 1i32, 12i32, 7i32],
 // CHECK-NEXT:     );

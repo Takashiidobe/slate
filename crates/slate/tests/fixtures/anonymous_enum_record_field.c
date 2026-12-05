@@ -20,10 +20,16 @@ int main(void) {
 // CHECK-NEXT:     ctx: u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: const IN_THEN: u32 = 0;
+// CHECK-EMPTY:
+// CHECK-NEXT: const IN_ELIF: u32 = 4;
+// CHECK-EMPTY:
+// CHECK-NEXT: const IN_ELSE: u32 = 5;
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut conditional: Conditional = Conditional { ctx: 0 };
-// CHECK-NEXT:     conditional.ctx = 5;
-// CHECK-NEXT:     println!("{} {}", (conditional.ctx as u32) as i32, 4i32);
+// CHECK-NEXT:     let mut conditional: Conditional = Conditional { ctx: IN_THEN };
+// CHECK-NEXT:     conditional.ctx = IN_ELSE;
+// CHECK-NEXT:     println!("{} {}", conditional.ctx as i32, IN_ELIF as i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
