@@ -71,6 +71,14 @@ pub enum Error {
         report: String,
     },
     #[error(
+        "{float_abi}-float calling convention on {triple}: rustc builds this target with the {rust_float_abi}-float one, so float and double arguments would cross calls in different registers"
+    )]
+    FloatAbiMismatch {
+        triple: String,
+        float_abi: &'static str,
+        rust_float_abi: &'static str,
+    },
+    #[error(
         "{path}: IR built with macro structure and stripped differs from the IR built without it\n{difference}"
     )]
     MacroStructureChangedIr { path: PathBuf, difference: String },
@@ -191,6 +199,7 @@ pub fn lower_module(
     options: &lowerer::LowerOptions,
     facts: slate_analysis::UnitFacts<'_>,
 ) -> Result<LoweredModule, Error> {
+    reject_float_abi_mismatch(&module.target)?;
     let lowered =
         lowerer::lower(module, files, options, facts).map_err(|invalid| Error::Invalid {
             report: render_site(
@@ -231,6 +240,32 @@ pub fn lower_module(
             address_taken: lowered.address_taken,
         }),
     }
+}
+
+fn reject_float_abi_mismatch(target: &slate_parser::target_info::TargetInfo) -> Result<(), Error> {
+    use slate_parser::target_info::{TargetEnvironment, TargetFamily};
+    if target.family != TargetFamily::Arm32 {
+        return Ok(());
+    }
+    let rust_hard_float = match target.environment {
+        TargetEnvironment::GnuEabiHf => true,
+        TargetEnvironment::GnuEabi => false,
+        TargetEnvironment::Gnu
+        | TargetEnvironment::Msvc
+        | TargetEnvironment::Darwin
+        | TargetEnvironment::Android
+        | TargetEnvironment::FreeBsd => return Ok(()),
+    };
+    let hard_float = target.isa.arm_hard_float();
+    if hard_float == rust_hard_float {
+        return Ok(());
+    }
+    let name = |hard| if hard { "hard" } else { "soft" };
+    Err(Error::FloatAbiMismatch {
+        triple: target.triple.clone(),
+        float_abi: name(hard_float),
+        rust_float_abi: name(rust_hard_float),
+    })
 }
 
 pub fn lower_single_module(

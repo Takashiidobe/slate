@@ -57,6 +57,12 @@ callee.
   is ill-formed.
 - ARM32 hard-float comes from the resolved float ABI (triple default or
   `-mfloat-abi`); hard-float variadic signatures use base AAPCS, as rustc does.
+  Slate translates only the triple's own float ABI, since rustc builds
+  `gnueabihf` hard-float and `gnueabi` soft-float: `-mfloat-abi=soft|softfp` or
+  `-msoft-float` on `gnueabihf`, and `-mfloat-abi=hard` on `gnueabi`, reject the
+  unit (`frontend::Error::FloatAbiMismatch`). Native toolchains refuse to link
+  such objects with the triple's libraries anyway (`ld: ... uses VFP register
+  arguments, ... does not`).
   Fixtures: `ir_call_abi.c` and per-target `abi_target.c`.
 
 ### `native_c` means trust rustc
