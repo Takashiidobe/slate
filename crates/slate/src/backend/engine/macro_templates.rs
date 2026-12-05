@@ -7,8 +7,8 @@ use super::walk::{child_exprs, child_exprs_mut, stmt_exprs, stmt_exprs_mut};
 use crate::backend::codegen::MACRO_LIST_HOLE;
 use crate::backend::codegen::is_rust_keyword;
 use crate::backend::rust_ast::{
-    Block, Expr, Ident, ImplItem, Item, Label, LayoutQuery, MacroParam, Pointee, Program, Stmt,
-    Type, UnaryOp, Unsafe, macro_template_base,
+    Block, Cfg, Expr, Ident, ImplItem, Item, Label, LayoutQuery, MacroParam, MacroParamShape,
+    Pointee, Program, Stmt, Type, UnaryOp, Unsafe, macro_template_base,
 };
 use crate::function_identity::CallBinding;
 
@@ -868,6 +868,228 @@ pub fn assign_template_names<'a>(programs: impl Iterator<Item = &'a mut Program>
     }
     for program in &mut programs {
         rename_templates(&mut program.items, &renamed);
+    }
+}
+
+fn each_stmt_list(stmts: &mut Vec<Stmt>, visit: &mut impl FnMut(&mut Vec<Stmt>)) {
+    for stmt in stmts.iter_mut() {
+        match stmt {
+            Stmt::If {
+                then_body,
+                else_body,
+                ..
+            }
+            | Stmt::LetIf {
+                then_body,
+                else_body,
+                ..
+            } => {
+                each_stmt_list(then_body, visit);
+                each_stmt_list(else_body, visit);
+            }
+            Stmt::LetElse {
+                else_body: body, ..
+            }
+            | Stmt::Loop { body, .. }
+            | Stmt::For { body, .. }
+            | Stmt::Scope { body }
+            | Stmt::LabeledBlock { body, .. }
+            | Stmt::Cfg { body, .. } => each_stmt_list(body, visit),
+            Stmt::Unsafe { body } | Stmt::While { body, .. } | Stmt::Block(body) => {
+                each_stmt_list(&mut body.stmts, visit);
+            }
+            _ => {}
+        }
+    }
+    visit(stmts);
+}
+
+fn each_fn_body(items: &mut [Item], visit: &mut impl FnMut(&mut Vec<Stmt>)) {
+    for item in items {
+        match item {
+            Item::Fn(func) => visit(&mut func.body),
+            Item::Cfg { item, .. } => each_fn_body(std::slice::from_mut(item), visit),
+            Item::InlineMod { items, .. } => each_fn_body(items, visit),
+            _ => {}
+        }
+    }
+}
+
+fn each_rules_body(items: &mut [Item], visit: &mut impl FnMut(&mut Vec<Stmt>)) {
+    for item in items {
+        match item {
+            Item::MacroRules { body, .. } => visit(body),
+            Item::Cfg { item, .. } => each_rules_body(std::slice::from_mut(item), visit),
+            Item::InlineMod { items, .. } => each_rules_body(items, visit),
+            _ => {}
+        }
+    }
+}
+
+pub fn drop_empty_templates<'a>(programs: impl Iterator<Item = &'a mut Program>) {
+    let mut programs: Vec<&mut Program> = programs.collect();
+    let mut empty: BTreeMap<String, bool> = BTreeMap::new();
+    for program in &programs {
+        each_rules(&program.items, &mut |rule| {
+            if let Item::MacroRules {
+                name, body, value, ..
+            } = rule
+                && macro_template_base(name).is_some()
+            {
+                let all_empty = empty.entry(name.clone()).or_insert(true);
+                *all_empty &= !*value && body.is_empty();
+            }
+        });
+    }
+    empty.retain(|_, all_empty| *all_empty);
+    if empty.is_empty() {
+        return;
+    }
+    let mut drop_calls = |stmts: &mut Vec<Stmt>| {
+        stmts.retain(|stmt| match stmt {
+            Stmt::Expr(Expr::Macro { name, .. }) => !empty.contains_key(name),
+            Stmt::Cfg { body, .. } => !body.is_empty(),
+            _ => true,
+        });
+    };
+    for program in &mut programs {
+        program.items.retain(|item| {
+            let rule = match item {
+                Item::Cfg { item, .. } => &**item,
+                _ => item,
+            };
+            !matches!(rule, Item::MacroRules { name, .. } if empty.contains_key(name))
+        });
+        let mut visit = |body: &mut Vec<Stmt>| each_stmt_list(body, &mut drop_calls);
+        each_fn_body(&mut program.items, &mut visit);
+        each_rules_body(&mut program.items, &mut visit);
+    }
+}
+
+fn nonempty_statement_macros(items: &[Item]) -> BTreeMap<String, Cfg> {
+    let mut gated: BTreeMap<&str, Option<Vec<Cfg>>> = BTreeMap::new();
+    for item in items {
+        let (cfg, rule) = match item {
+            Item::MacroRules { .. } => (None, item),
+            Item::Cfg { cfg, item } => (Some(cfg), &**item),
+            _ => continue,
+        };
+        let Item::MacroRules { name, value, .. } = rule else {
+            continue;
+        };
+        let cfgs = gated.entry(name).or_insert_with(|| Some(Vec::new()));
+        match (cfg, cfgs.as_mut()) {
+            (Some(cfg), Some(known)) if !*value => known.push(cfg.clone()),
+            _ => *cfgs = None,
+        }
+    }
+    gated
+        .into_iter()
+        .filter_map(|(name, cfgs)| {
+            let mut cfgs = cfgs?;
+            let cfg = match cfgs.len() {
+                1 => cfgs.pop()?,
+                _ => Cfg::Any(cfgs),
+            };
+            Some((name.to_string(), cfg))
+        })
+        .collect()
+}
+
+enum GatedStmt {
+    Keep,
+    Comment,
+    Call(String),
+}
+
+pub fn ungate_empty_macro_calls(items: &mut Vec<Item>, equivalent: &dyn Fn(&Cfg, &Cfg) -> bool) {
+    let nonempty = nonempty_statement_macros(items);
+    if nonempty.is_empty() {
+        return;
+    }
+    let classify = |stmt: &Stmt, cfg: &Cfg| match stmt {
+        Stmt::Comment(_) => GatedStmt::Comment,
+        Stmt::Expr(Expr::Macro { name, .. })
+            if nonempty
+                .get(name)
+                .is_some_and(|condition| equivalent(cfg, condition)) =>
+        {
+            GatedStmt::Call(name.clone())
+        }
+        _ => GatedStmt::Keep,
+    };
+    let mut ungated: BTreeSet<String> = BTreeSet::new();
+    each_fn_body(items, &mut |body| {
+        each_stmt_list(body, &mut |stmts| {
+            if !stmts.iter().any(|stmt| matches!(stmt, Stmt::Cfg { .. })) {
+                return;
+            }
+            let mut out = Vec::with_capacity(stmts.len());
+            for stmt in stmts.drain(..) {
+                let Stmt::Cfg { cfg, body } = stmt else {
+                    out.push(stmt);
+                    continue;
+                };
+                let kinds: Vec<GatedStmt> = body.iter().map(|stmt| classify(stmt, &cfg)).collect();
+                let calls = kinds.iter().any(|kind| matches!(kind, GatedStmt::Call(_)));
+                let kept = kinds.iter().any(|kind| matches!(kind, GatedStmt::Keep));
+                let declares = body.iter().any(|stmt| {
+                    matches!(
+                        stmt,
+                        Stmt::Let { .. } | Stmt::LetElse { .. } | Stmt::LetIf { .. }
+                    )
+                });
+                if !calls || (kept && declares) {
+                    out.push(Stmt::Cfg { cfg, body });
+                    continue;
+                }
+                let mut run = Vec::new();
+                for (stmt, kind) in body.into_iter().zip(kinds) {
+                    match kind {
+                        GatedStmt::Keep => run.push(stmt),
+                        GatedStmt::Comment if !run.is_empty() => run.push(stmt),
+                        GatedStmt::Comment => out.push(stmt),
+                        GatedStmt::Call(name) => {
+                            if !run.is_empty() {
+                                out.push(Stmt::Cfg {
+                                    cfg: cfg.clone(),
+                                    body: std::mem::take(&mut run),
+                                });
+                            }
+                            ungated.insert(name);
+                            out.push(stmt);
+                        }
+                    }
+                }
+                if !run.is_empty() {
+                    out.push(Stmt::Cfg { cfg, body: run });
+                }
+            }
+            *stmts = out;
+        });
+    });
+    for name in ungated {
+        let Some(last) = items
+            .iter()
+            .rposition(|item| matches!(item, Item::Cfg { item, .. } if matches!(&**item, Item::MacroRules { name: known, .. } if *known == name)))
+        else {
+            continue;
+        };
+        let empty = Item::Cfg {
+            cfg: Cfg::Not(Box::new(nonempty[&name].clone())),
+            item: Box::new(Item::MacroRules {
+                comments: Vec::new(),
+                name,
+                params: vec![MacroParam {
+                    name: "tokens".to_string(),
+                    shape: MacroParamShape::Tokens,
+                }],
+                body: Vec::new(),
+                value: false,
+                returns: false,
+            }),
+        };
+        items.insert(last + 1, empty);
     }
 }
 

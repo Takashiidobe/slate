@@ -157,6 +157,7 @@ pub enum MacroParamShape {
     Ident,
     Type,
     Repeat,
+    Tokens,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]

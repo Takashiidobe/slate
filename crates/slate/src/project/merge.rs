@@ -1672,6 +1672,38 @@ fn share_macros(units: &mut [(String, Program)]) -> Option<Program> {
     })
 }
 
+fn cfgs_equivalent(
+    matrix: &Matrix,
+    properties: &[&BTreeSet<Cfg>],
+    left: &Cfg,
+    right: &Cfg,
+) -> bool {
+    let mut features = BTreeSet::new();
+    left.feature_names(&mut features);
+    right.feature_names(&mut features);
+    let features: Vec<String> = features.into_iter().collect();
+    if features.len() > MAX_ENUMERATED_FEATURES {
+        return false;
+    }
+    (0..1u64 << features.len()).all(|mask| {
+        let enabled: Vec<String> = features
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| mask >> index & 1 == 1)
+            .map(|(_, name)| name.clone())
+            .collect();
+        matrix.is_invalid_combination(&enabled)
+            || properties.iter().all(|target| {
+                let mut atoms = (*target).clone();
+                atoms.extend(enabled.iter().map(|name| Cfg::Opt {
+                    key: "feature".to_string(),
+                    value: name.clone(),
+                }));
+                holds(left, &atoms) == holds(right, &atoms)
+            })
+    })
+}
+
 fn gate(cfg: Option<Cfg>, item: Item) -> Item {
     match cfg {
         Some(cfg) => Item::Cfg {
@@ -2207,9 +2239,20 @@ pub fn merge(
         }
         program.no_builtins = facts.iter().any(|(_, facts)| facts.no_builtins);
     }
+    crate::backend::engine::macro_templates::drop_empty_templates(
+        units.iter_mut().map(|(_, program)| program),
+    );
     crate::backend::engine::macro_templates::assign_template_names(
         units.iter_mut().map(|(_, program)| program),
     );
+    let properties: Vec<&BTreeSet<Cfg>> = builds.iter().map(|build| &build.properties).collect();
+    let equivalent = |left: &Cfg, right: &Cfg| cfgs_equivalent(matrix, &properties, left, right);
+    for (_, program) in &mut units {
+        crate::backend::engine::macro_templates::ungate_empty_macro_calls(
+            &mut program.items,
+            &equivalent,
+        );
+    }
     let shared_macros = share_macros(&mut units);
     let target_codegen = builds
         .into_iter()

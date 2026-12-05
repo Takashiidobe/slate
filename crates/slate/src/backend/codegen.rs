@@ -434,6 +434,7 @@ impl Codegen {
                         MacroParamShape::Expr => format!("{separator}${name}:expr"),
                         MacroParamShape::Repeat if index == 0 => format!("$(${name}:expr),*"),
                         MacroParamShape::Repeat => format!(" $(, ${name}:expr)*"),
+                        MacroParamShape::Tokens => format!("{separator}$(${name}:tt)*"),
                     };
                     matcher.push_str(&piece);
                 }
