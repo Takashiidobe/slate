@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 pub enum Warning {
     LongLong,
     C99Compat,
+    C11C23Compat,
     ImplicitlyUnsignedLiteral,
     IntegerLiteralTooLarge,
     BitIntExtension,
@@ -44,6 +45,7 @@ impl Warning {
     pub const ALL: &[Self] = &[
         Self::LongLong,
         Self::C99Compat,
+        Self::C11C23Compat,
         Self::ImplicitlyUnsignedLiteral,
         Self::IntegerLiteralTooLarge,
         Self::BitIntExtension,
@@ -84,6 +86,7 @@ impl Warning {
             Self::Cpp => "cpp",
             Self::LongLong => "long-long",
             Self::C99Compat => "c99-compat",
+            Self::C11C23Compat => "c11-c23-compat",
             Self::ImplicitlyUnsignedLiteral => "implicitly-unsigned-literal",
             Self::IntegerLiteralTooLarge => "integer-literal-too-large",
             Self::BitIntExtension => "bit-int-extension",
@@ -139,6 +142,7 @@ impl Warning {
             self,
             Self::LongLong
                 | Self::BitIntExtension
+                | Self::C11C23Compat
                 | Self::C23Extensions
                 | Self::PointerSign
                 | Self::IncompatiblePointerTypesDiscardsQualifiers
@@ -162,9 +166,11 @@ impl Warning {
         flavor: CompilerFlavor,
     ) -> DefaultSeverity {
         match self {
-            Self::LongLong | Self::BitIntExtension | Self::Traditional | Self::ExtraSemi => {
-                DefaultSeverity::Ignored
-            }
+            Self::LongLong
+            | Self::BitIntExtension
+            | Self::C11C23Compat
+            | Self::Traditional
+            | Self::ExtraSemi => DefaultSeverity::Ignored,
             Self::DeprecatedNonPrototype if !flavor.is_clang() => DefaultSeverity::Ignored,
             Self::ImplicitFunctionDeclaration | Self::ImplicitInt => {
                 if flavor.is_msvc() || !standard.at_least_c99() {

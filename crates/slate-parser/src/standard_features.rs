@@ -55,7 +55,7 @@ pub struct StandardFeatures {
     pub named_loops: bool,
     pub selection_declarations: bool,
     pub static_assert_expressions: bool,
-    pub compound_literal_storage: bool,
+    pub compound_literal_storage: Availability,
     pub enumerators_have_enum_type: bool,
     pub conditional_pointers: crate::sema::PointerMerge,
     pub compatible_tag_redefinitions: bool,
@@ -154,7 +154,7 @@ impl StandardFeatures {
                 LanguageStandard::C2y | LanguageStandard::Gnu2y
             ),
             static_assert_expressions: false,
-            compound_literal_storage: c23,
+            compound_literal_storage: c23_keyword,
             enumerators_have_enum_type: c23,
             conditional_pointers: crate::sema::PointerMerge::EXACT,
             compatible_tag_redefinitions: c23,
@@ -213,6 +213,9 @@ impl StandardFeatures {
         features.pascal_strings = flavor.is_clang() && graphs.pascal_strings.unwrap_or(false);
         if flavor.is_clang() {
             features.fixed_point_keywords = graphs.fixed_point.unwrap_or(false);
+        }
+        if flavor.is_gcc() && !standard.at_least_c23() {
+            features.compound_literal_storage = Availability::Extension;
         }
         features.scope_token = !flavor.is_gcc() || standard.is_gnu() || standard.at_least_c23();
         features.elifdef_directives = match flavor {

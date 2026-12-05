@@ -1741,7 +1741,12 @@ impl<'a> Parser<'a> {
         }) else {
             return Ok(None);
         };
-        if ty.specifiers.has_storage_class() && !self.features().compound_literal_storage {
+        if ty.specifiers.has_storage_class() && !storage && !alignas {
+            return Ok(None);
+        }
+        if ty.specifiers.has_storage_class()
+            && !self.features().compound_literal_storage.is_accepted()
+        {
             return Err(ConstExprError::CompoundLiteralStorage);
         }
         self.position = end + 1;

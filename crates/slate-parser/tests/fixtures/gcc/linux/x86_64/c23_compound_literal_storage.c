@@ -36,24 +36,24 @@ void literals(int i) {
 // SLATE-FILECHECK-STD IR c23
 
 // SLATE-FILECHECK-BEGIN C17
-// C17: Error:   × storage-class specifiers in compound literals require C23
-// C17:   ╰─▶ storage-class specifiers in compound literals require C23
-// C17:    ╭─[tests/fixtures/gcc/linux/x86_64/c23_compound_literal_storage.c:3:15]
-// C17:  2 │ struct pair { int values[2]; };
-// C17:  3 │ int *global = &(static int){1};
-// C17:    ·               ─
-// C17:  4 │
-// C17:    ╰────
+// C17: Error:   × expected `)`, found `int`
+// C17:   ╰─▶ expected `)`, found `int`
+// C17:     ╭─[tests/fixtures/gcc/linux/x86_64/c23_compound_literal_storage.c:9:5]
+// C17:   8 │     &(static T){6};
+// C17:   9 │     (constexpr int){7};
+// C17:     ·     ─
+// C17:  10 │     (register constexpr int){8};
+// C17:     ╰────
 // SLATE-FILECHECK-END C17
 // SLATE-FILECHECK-BEGIN GNU17
-// GNU17: Error:   × storage-class specifiers in compound literals require C23
-// GNU17:   ╰─▶ storage-class specifiers in compound literals require C23
-// GNU17:    ╭─[tests/fixtures/gcc/linux/x86_64/c23_compound_literal_storage.c:3:15]
-// GNU17:  2 │ struct pair { int values[2]; };
-// GNU17:  3 │ int *global = &(static int){1};
-// GNU17:    ·               ─
-// GNU17:  4 │
-// GNU17:    ╰────
+// GNU17: Error:   × expected `)`, found `int`
+// GNU17:   ╰─▶ expected `)`, found `int`
+// GNU17:     ╭─[tests/fixtures/gcc/linux/x86_64/c23_compound_literal_storage.c:9:5]
+// GNU17:   8 │     &(static T){6};
+// GNU17:   9 │     (constexpr int){7};
+// GNU17:     ·     ─
+// GNU17:  10 │     (register constexpr int){8};
+// GNU17:     ╰────
 // SLATE-FILECHECK-END GNU17
 // SLATE-FILECHECK-BEGIN C23
 // C23: tag[{{[0-9]+}}]: TagDefinition {

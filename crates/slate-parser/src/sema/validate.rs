@@ -952,6 +952,15 @@ fn check_literal_expr(expr: &Expr, context: LiteralContext<'_>) -> Vec<(Option<W
                 .into_iter()
                 .collect()
         }
+        ExprKind::CompoundLiteral { ty, .. }
+            if ty.specifiers.has_storage_class()
+                && context.features.compound_literal_storage == Availability::Extension =>
+        {
+            vec![(
+                Some(Warning::C11C23Compat),
+                "ISO C forbids storage class specifiers in compound literals before C23".to_owned(),
+            )]
+        }
         _ => Vec::new(),
     }
 }

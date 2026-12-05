@@ -34,8 +34,8 @@ void invalid(void) {
 // SLATE-FILECHECK-ERROR BRACE
 
 // SLATE-FILECHECK-BEGIN TRAILING
-// TRAILING: Error:   × storage-class specifiers in compound literals require C23
-// TRAILING:   ╰─▶ storage-class specifiers in compound literals require C23
+// TRAILING: Error:   × expected `)`, found `register`
+// TRAILING:   ╰─▶ expected `)`, found `register`
 // TRAILING:    ╭─[tests/fixtures/error/gcc/linux/x86_64/compound_literal_storage_syntax.c:3:5]
 // TRAILING:  2 │ #if defined(TRAILING)
 // TRAILING:  3 │     (int register){1};
