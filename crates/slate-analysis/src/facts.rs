@@ -258,14 +258,54 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             })
             .map(|(key, _)| key.binding)
             .collect();
+        let borrowed_parameters: HashSet<(BindingId, usize)> = module
+            .functions
+            .iter()
+            .filter_map(|function| match &function.value.parameters {
+                slate_parser::ir::Parameters::Prototype { fixed, .. } => {
+                    Some((function.value.id, fixed))
+                }
+                slate_parser::ir::Parameters::Unprototyped => None,
+            })
+            .flat_map(|(function, fixed)| {
+                let bindings = &bindings;
+                fixed
+                    .iter()
+                    .enumerate()
+                    .filter_map(move |(index, parameter)| {
+                        bindings
+                            .get(&ProgramBinding {
+                                unit,
+                                binding: parameter.value.id,
+                            })
+                            .and_then(|facts| facts.pointer)
+                            .is_some_and(|fact| fact.borrow.is_some())
+                            .then_some((function, index))
+                    })
+            })
+            .collect();
+        let mut strings = constant_strings::analyze_globals(
+            module,
+            &constant_strings::Context {
+                literals: &literals,
+                callees: &callees,
+                c_strings: &c_strings,
+                c_arrays: &c_arrays,
+                string_globals: &HashSet::default(),
+                borrowed_parameters: &borrowed_parameters,
+                macro_values: &module.macro_values,
+            },
+        );
+        let string_globals: HashSet<BindingId> = strings.keys().copied().collect();
         let context = constant_strings::Context {
             literals: &literals,
             callees: &callees,
             c_strings: &c_strings,
             c_arrays: &c_arrays,
+            string_globals: &string_globals,
+            borrowed_parameters: &borrowed_parameters,
             macro_values: &module.macro_values,
         };
-        let mut strings = HashMap::new();
         for function in &module.functions {
             constant_strings::analyze(&function.value, &context, &mut strings);
         }

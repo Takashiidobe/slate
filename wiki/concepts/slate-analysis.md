@@ -696,6 +696,21 @@ A local whose literal has an interior NUL keeps the fact only when it is only
 read as a string, since nothing else could observe the bytes after the NUL;
 partners settle by fixpoint.
 
+`constant_strings::analyze_globals` gives the same fact to a global
+`static const char name[] = "text";` (internal linkage, plain `char`, one NUL
+at the end, no explicit alignment or symbol attributes; static locals are such
+globals). Every reference must be a decay at top level that is a call argument,
+a returned value, or a stored or `let` value, possibly through `?:`. A decay
+offset, indexed, compared, cast to an integer, passed to a parameter lowering
+lifts to a borrow, used inside a macro expansion, or referenced from another
+global's initializer keeps the array. Lowering declares the global
+`static name: &CStr = c"text"` (or `&str` when it is only read as a string and
+is UTF-8), decays become `name.as_ptr()`, and string calls treat it as a view.
+`c"..."` has the same spelling on signed- and unsigned-char targets, so
+`--merge` keeps one definition. Rust may merge identical `c"..."` literals,
+which C would give distinct addresses; only an escaped pointer compared
+elsewhere can observe that, and direct comparisons keep the array.
+
 Lowering (`frontend/lowerer/string_views.rs`) picks the local's type from the
 fact and declares it from the bytes:
 

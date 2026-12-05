@@ -63,6 +63,254 @@ pub(crate) fn literal_code_units(variable: &slate_parser::ir::Variable) -> Optio
     Some(content)
 }
 
+fn c_string_global(module: &Module, global: &Global) -> Option<Vec<u8>> {
+    let variable = &global.variable;
+    let initializer = variable.initializer.as_ref()?;
+    if !matches!(global.linkage, Linkage::Internal)
+        || !global.definition
+        || global.common
+        || global.symbol != SymbolAttributes::default()
+        || !variable.is_const
+        || !matches!(variable.storage, StorageDuration::Static)
+        || variable.alignment.is_some()
+        || variable.access.atomic
+        || variable.name.starts_with('.')
+        || module.macro_values.contains_key(&initializer.node.id)
+    {
+        return None;
+    }
+    let ValueKind::CodeUnits(units) = &initializer.node.value else {
+        return None;
+    };
+    let types = &module.c_types.types;
+    let c = module.c_types.value(initializer)?;
+    let (element, _) = types.element(c)?;
+    if !matches!(
+        types.canonical_kind(element),
+        slate_parser::sema::ctype::CTypeKind::Char
+    ) {
+        return None;
+    }
+    let (0, content) = units.split_last()? else {
+        return None;
+    };
+    content
+        .iter()
+        .map(|unit| u8::try_from(*unit).ok().filter(|byte| *byte != 0))
+        .collect()
+}
+
+pub(crate) fn analyze_globals(
+    module: &Module,
+    context: &Context,
+) -> HashMap<BindingId, ConstantString> {
+    let candidates: HashMap<BindingId, Vec<u8>> = module
+        .globals
+        .iter()
+        .filter_map(|global| {
+            Some((
+                global.value.variable.id,
+                c_string_global(module, &global.value)?,
+            ))
+        })
+        .collect();
+    if candidates.is_empty() {
+        return HashMap::new();
+    }
+    let mut uses = GlobalUses {
+        context,
+        candidates: &candidates,
+        depth: 0,
+        places: HashMap::new(),
+        passed: HashMap::new(),
+        calls: Vec::new(),
+    };
+    for function in &module.functions {
+        if let Some(body) = &function.value.body {
+            walk_body_with_macros(&mut body.clone(), &module.macro_values, &mut uses);
+        }
+    }
+    for global in &module.globals {
+        if let Some(initializer) = &global.value.variable.initializer {
+            walk_value_with_macros(&mut initializer.clone(), &module.macro_values, &mut uses);
+        }
+    }
+    let GlobalUses {
+        places,
+        passed,
+        calls,
+        ..
+    } = uses;
+    let qualified: HashSet<BindingId> = candidates
+        .keys()
+        .copied()
+        .filter(|binding| {
+            places
+                .get(binding)
+                .is_some_and(|count| passed.get(binding) == Some(count))
+        })
+        .collect();
+    let lifted = lifted_reads(&calls, &qualified);
+    qualified
+        .into_iter()
+        .map(|binding| {
+            let (count, readers) = lifted.get(&binding).cloned().unwrap_or_default();
+            (
+                binding,
+                ConstantString {
+                    bytes: candidates[&binding].clone(),
+                    readers,
+                    only_read_as_string: Some(&count) == places.get(&binding),
+                },
+            )
+        })
+        .collect()
+}
+
+struct GlobalUses<'a> {
+    context: &'a Context<'a>,
+    candidates: &'a HashMap<BindingId, Vec<u8>>,
+    depth: u32,
+    places: HashMap<BindingId, usize>,
+    passed: HashMap<BindingId, usize>,
+    calls: Vec<(Known, Vec<Argument>)>,
+}
+
+impl GlobalUses<'_> {
+    fn decayed(&self, value: &Value) -> Option<BindingId> {
+        match &value.node.value {
+            ValueKind::Copy { operand, .. }
+            | ValueKind::Convert {
+                kind: ConversionKind::PointerCast,
+                operand,
+                ..
+            } => self.decayed(operand),
+            ValueKind::ArrayDecay {
+                place:
+                    Place {
+                        kind: PlaceKind::Binding(id),
+                        ..
+                    },
+                ..
+            } if self.candidates.contains_key(id) => Some(*id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only a decayed candidate passes its string on"
+            )]
+            _ => None,
+        }
+    }
+
+    fn pass(&mut self, value: &Value) {
+        if let ValueKind::Conditional {
+            then_value,
+            else_value,
+            ..
+        } = &value.node.value
+        {
+            self.pass(then_value);
+            self.pass(else_value);
+        } else if let Some(binding) = self.decayed(value) {
+            *self.passed.entry(binding).or_default() += 1;
+        }
+    }
+
+    fn argument(&self, value: &Value) -> Argument {
+        argument(self.context, value, &|kind| match kind {
+            ValueKind::ArrayDecay {
+                place:
+                    Place {
+                        kind: PlaceKind::Binding(id),
+                        ..
+                    },
+                ..
+            } if self.candidates.contains_key(id) => Some(*id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only a decayed candidate global is a lifted argument"
+            )]
+            _ => None,
+        })
+    }
+}
+
+impl Visitor for GlobalUses<'_> {
+    fn enter_expansion(&mut self, _expansion: MacroExpansionId) {
+        self.depth += 1;
+    }
+
+    fn leave_expansion(&mut self, _expansion: MacroExpansionId) {
+        self.depth -= 1;
+    }
+
+    fn statement(&mut self, statement: &Statement) {
+        if self.depth > 0 {
+            return;
+        }
+        match statement {
+            Statement::Let(Variable {
+                initializer: Some(value),
+                ..
+            })
+            | Statement::Temporary {
+                initializer: Some(value),
+                ..
+            }
+            | Statement::Write { value, .. }
+            | Statement::Return(Some(value)) => self.pass(value),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only a stored or returned pointer passes the string on"
+            )]
+            _ => {}
+        }
+    }
+
+    fn place_kind(&mut self, kind: &PlaceKind) {
+        if let PlaceKind::Binding(id) = kind
+            && self.candidates.contains_key(id)
+        {
+            *self.places.entry(*id).or_default() += 1;
+        }
+    }
+
+    fn value_kind(&mut self, kind: &ValueKind) {
+        if self.depth > 0 {
+            return;
+        }
+        match kind {
+            ValueKind::Call {
+                callee, arguments, ..
+            } => {
+                for (index, argument) in arguments.iter().enumerate() {
+                    let borrowed = matches!(callee, Callee::Direct(id)
+                        if self.context.borrowed_parameters.contains(&(*id, index)));
+                    if !borrowed {
+                        self.pass(argument);
+                    }
+                }
+                if let Callee::Direct(id) = callee
+                    && let Some(&known) = self.context.callees.get(id)
+                    && let Some((strings, arity)) = known.string_arguments()
+                    && arguments.len() == arity
+                {
+                    let arguments = strings
+                        .iter()
+                        .map(|&index| self.argument(&arguments[index]))
+                        .collect();
+                    self.calls.push((known, arguments));
+                }
+            }
+            ValueKind::Store { value, .. } => self.pass(value),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only calls and stores pass a decayed string on"
+            )]
+            _ => {}
+        }
+    }
+}
+
 pub(crate) fn known_callees(
     module: &Module,
     identity: impl Fn(BindingId) -> Option<Known>,
@@ -84,6 +332,8 @@ pub(crate) struct Context<'a> {
     pub callees: &'a HashMap<BindingId, Known>,
     pub c_strings: &'a HashSet<BindingId>,
     pub c_arrays: &'a HashSet<BindingId>,
+    pub string_globals: &'a HashSet<BindingId>,
+    pub borrowed_parameters: &'a HashSet<(BindingId, usize)>,
     pub macro_values: &'a MacroValues,
 }
 
@@ -195,28 +445,56 @@ struct Uses<'a> {
     calls: Vec<(Known, Vec<Argument>)>,
 }
 
+fn argument(
+    context: &Context,
+    value: &Value,
+    local: &dyn Fn(&ValueKind) -> Option<BindingId>,
+) -> Argument {
+    if context.macro_values.contains_key(&value.node.id) {
+        return Argument::Other;
+    }
+    if let Some(binding) = local(&value.node.value) {
+        return Argument::Local(binding);
+    }
+    match &value.node.value {
+        ValueKind::Copy { operand, .. }
+        | ValueKind::Convert {
+            kind: ConversionKind::PointerCast,
+            operand,
+            ..
+        } => argument(context, operand, local),
+        ValueKind::ArrayDecay {
+            place:
+                Place {
+                    kind: PlaceKind::Binding(id),
+                    ..
+                },
+            ..
+        } if context.literals.contains_key(id)
+            || context.c_arrays.contains(id)
+            || context.string_globals.contains(id) =>
+        {
+            Argument::Viewed
+        }
+        ValueKind::Read {
+            place:
+                Place {
+                    kind: PlaceKind::Binding(id),
+                    ..
+                },
+            ordering: None,
+        } if context.c_strings.contains(id) => Argument::Viewed,
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "only literals, constant-string locals and globals, and C-string parameters have a string view"
+        )]
+        _ => Argument::Other,
+    }
+}
+
 impl Uses<'_> {
     fn argument(&self, value: &Value) -> Argument {
-        if self.context.macro_values.contains_key(&value.node.id) {
-            return Argument::Other;
-        }
-        match &value.node.value {
-            ValueKind::Copy { operand, .. }
-            | ValueKind::Convert {
-                kind: ConversionKind::PointerCast,
-                operand,
-                ..
-            } => self.argument(operand),
-            ValueKind::ArrayDecay {
-                place:
-                    Place {
-                        kind: PlaceKind::Binding(id),
-                        ..
-                    },
-                ..
-            } if self.context.literals.contains_key(id) || self.context.c_arrays.contains(id) => {
-                Argument::Viewed
-            }
+        argument(self.context, value, &|kind| match kind {
             ValueKind::Read {
                 place:
                     Place {
@@ -224,21 +502,13 @@ impl Uses<'_> {
                         ..
                     },
                 ordering: None,
-            } if self.candidates.contains_key(id) => Argument::Local(*id),
-            ValueKind::Read {
-                place:
-                    Place {
-                        kind: PlaceKind::Binding(id),
-                        ..
-                    },
-                ordering: None,
-            } if self.context.c_strings.contains(id) => Argument::Viewed,
+            } if self.candidates.contains_key(id) => Some(*id),
             #[expect(
                 slate::sensitive_wildcard,
-                reason = "only literals, constant-string locals and C-string parameters have a string view"
+                reason = "only a read of a candidate local is a lifted argument"
             )]
-            _ => Argument::Other,
-        }
+            _ => None,
+        })
     }
 }
 

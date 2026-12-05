@@ -1138,6 +1138,7 @@ impl<'m> ModuleLowerer<'m> {
                 global.definition
                     && !global.symbol.selectany
                     && !global.variable.name.starts_with('.')
+                    && tables.constant_string_of(global.variable.id).is_none()
             })
             .filter_map(|global| {
                 Some((

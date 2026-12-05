@@ -1839,6 +1839,29 @@ impl FunctionLowerer<'_, '_> {
                 }
                 self.narrow_integer(expr, &value.ty)?
             }
+            ValueKind::ArrayDecay { place, .. }
+                if let PlaceKind::Binding(id) = place.kind
+                    && let Some(string) = self.string_global(id) =>
+            {
+                if matches!(string, LocalString::Str(_)) {
+                    return Err(Invariant::UnprovenBorrow(value.to_string()).into());
+                }
+                let pointer = Expr::MethodCall {
+                    recv: Box::new(Expr::var(self.binding_name(id).as_str().into())),
+                    method: "as_ptr".into(),
+                    args: Vec::new(),
+                    unsafe_: rust::Unsafe(false),
+                };
+                let ty = self.lower_value_type(value)?;
+                if is_c_char_const_ptr(&ty, self.tables.rust_layout.char_signed) {
+                    pointer
+                } else {
+                    Expr::Cast {
+                        expr: Box::new(pointer),
+                        ty,
+                    }
+                }
+            }
             ValueKind::ArrayDecay { place, .. } => {
                 let bytes = match place.kind {
                     PlaceKind::Binding(id) => self.tables.strings.get(&id),

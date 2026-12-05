@@ -619,6 +619,18 @@ impl FunctionLowerer<'_, '_> {
             }
             .into());
         }
+        if let Some(string) = self.string_global(variable.id) {
+            return Ok(match string {
+                LocalString::Str(text) => (
+                    rust::Type::Ref {
+                        mutable: false,
+                        inner: Box::new(rust::Type::Custom("str".into())),
+                    },
+                    Some(Expr::Str(text)),
+                ),
+                LocalString::CStr(bytes) => (borrows::c_string_type(), Some(Expr::CStr(bytes))),
+            });
+        }
         let ty = self.lower_binding_type(&variable.ty, variable.id)?;
         if !global.definition {
             return Ok((ty, None));

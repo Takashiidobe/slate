@@ -4,10 +4,12 @@
 const char copyright[] = " deflate 1.3.1 Copyright 1995-2024 Jean-loup Gailly and Mark Adler ";
 static const unsigned char magic[4] = "\x1f\x8b";
 static signed char sign[3] = "-+";
+static const char banner[] = "merged banner";
 
 int main(void) {
     char word[8] = "merge";
     word[0] = 'M';
+    puts(banner);
     printf("%s %s %d %d %d\n", copyright, word, magic[0], magic[1], sign[0]);
     return 0;
 }
@@ -20,7 +22,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   string_initialized_arrays.c: [] 1 compiled
 // CHECK-NEXT: total: 3 compiles across 3 targets
-// CHECK-NEXT: unit string_initialized_arrays: 11 items, 3 gated, 0 duplicated functions
+// CHECK-NEXT: unit string_initialized_arrays: 12 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 0 function-like, 0 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 0 shared symbols, 0 mismatches
@@ -66,6 +68,9 @@ int main(void) {
 // CHECK-NEXT:     let mut word: [c_char; 8] = slate_support::__slate_chars(b"merge\0\0\0");
 // CHECK-NEXT:     word[0] = b'M' as c_char;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe { slate_support::puts(banner.as_ptr()) };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%s %s %d %d %d\n".as_ptr(),
@@ -79,6 +84,8 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: static banner: &core::ffi::CStr = c"merged banner";
 // CHECK-EMPTY:
 // CHECK-NEXT: static magic: [u8; 4] = *b"\x1f\x8b\0\0";
 // CHECK-EMPTY:

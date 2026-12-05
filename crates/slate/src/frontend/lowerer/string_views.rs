@@ -223,6 +223,20 @@ impl FunctionLowerer<'_, '_> {
             .then(|| LocalString::CStr(content.to_vec()))
     }
 
+    pub(super) fn string_global(&self, binding: BindingId) -> Option<LocalString> {
+        if !self.tables.statics.contains(&binding) {
+            return None;
+        }
+        let fact = self.tables.constant_string_of(binding)?;
+        if fact.only_read_as_string
+            && let Ok(text) = std::str::from_utf8(&fact.bytes)
+            && fact.readers.iter().all(|&reader| self.parses(reader, text))
+        {
+            return Some(LocalString::Str(text.to_owned()));
+        }
+        Some(LocalString::CStr(fact.bytes.clone()))
+    }
+
     fn parses(&self, reader: Known, text: &str) -> bool {
         match reader {
             Known::Atoi => parsed_integer(text, Prim::I32),
@@ -264,7 +278,12 @@ impl FunctionLowerer<'_, '_> {
                     };
                     return Some(View::Literal(c_content(content).to_vec()));
                 }
-                self.c_string_array(value).map(View::CStr)
+                let name = Expr::var(self.binding_name(*id).as_str().into());
+                match self.string_global(*id) {
+                    Some(LocalString::Str(_)) => Some(View::Str(name)),
+                    Some(LocalString::CStr(_)) => Some(View::CStr(name)),
+                    None => self.c_string_array(value).map(View::CStr),
+                }
             }
             ValueKind::Read {
                 place:
