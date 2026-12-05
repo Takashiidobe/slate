@@ -146,6 +146,7 @@ impl ModuleLowerer<'_> {
             function.provenance.system_header.is_some()
                 && !function.symbol.used
                 && !tables.stdio.functions.contains_key(&function.value.id)
+                && (function.body.is_none() || !exports_symbol(self.options, self.module, function))
                 && (function.body.is_none()
                     || function.semantics.inlining.is_some()
                     || !matches!(function.linkage, ir::Linkage::External))

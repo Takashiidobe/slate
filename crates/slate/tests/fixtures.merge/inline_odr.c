@@ -21,7 +21,7 @@ int main(void) {
 // CHECK-NEXT:   inline_odr.c: [] 1 compiled
 // CHECK-NEXT:   units/inline_odr_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit inline_odr: 13 items, 4 gated, 1 duplicated functions
+// CHECK-NEXT: unit inline_odr: 20 items, 11 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:next_ticket: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit inline_odr_helper: 10 items, 7 gated, 0 duplicated functions
@@ -106,6 +106,50 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: #[inline(never)]
+// CHECK-NEXT: #[unsafe(export_name = "__slate_odr___local_stdio_printf_options")]
+// CHECK-NEXT: extern "C-unwind" fn __local_stdio_printf_options() -> *mut u64 {
+// CHECK-NEXT:     core::ptr::addr_of_mut!(_OptionsStorage)
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[derive(Clone, Copy)]
+// CHECK-NEXT: struct __crt_locale_data {}
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[derive(Clone, Copy)]
+// CHECK-NEXT: struct __crt_locale_pointers {
+// CHECK-NEXT:     locinfo: *mut __crt_locale_data,
+// CHECK-NEXT:     mbcinfo: *mut __crt_multibyte_data,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[derive(Clone, Copy)]
+// CHECK-NEXT: struct __crt_multibyte_data {}
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: #[unsafe(export_name = "__slate_odr__vfprintf_l")]
+// CHECK-NEXT: extern "C-unwind" fn _vfprintf_l(
+// CHECK-NEXT:     _Stream: *mut slate_support::FILE,
+// CHECK-NEXT:     _Format: *const c_char,
+// CHECK-NEXT:     _Locale: *mut __crt_locale_pointers,
+// CHECK-NEXT:     _ArgList: *mut c_char,
+// CHECK-NEXT: ) -> i32 {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         __stdio_common_vfprintf(
+// CHECK-NEXT:             *__local_stdio_printf_options(),
+// CHECK-NEXT:             _Stream,
+// CHECK-NEXT:             _Format,
+// CHECK-NEXT:             _Locale,
+// CHECK-NEXT:             _ArgList,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: #[unsafe(export_name = "__slate_odr_next_ticket")]
 // CHECK-NEXT: extern "C-unwind" fn next_ticket() -> i32 {
 // CHECK-NEXT:     let [[V_0]]: i32 = (unsafe { count }) + 1;
@@ -119,6 +163,20 @@ int main(void) {
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: static mut _OptionsStorage: u64 = unsafe { core::mem::zeroed() };
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: unsafe extern "C" {
+// CHECK-NEXT:     fn __stdio_common_vfprintf(
+// CHECK-NEXT:         [[ARG_0]]: u64,
+// CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: *mut slate_support::FILE,
+// CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: *const c_char,
+// CHECK-NEXT:         [[ARG_3:arg[0-9]+]]: *mut __crt_locale_pointers,
+// CHECK-NEXT:         [[ARG_4:arg[0-9]+]]: *mut c_char,
+// CHECK-NEXT:     ) -> i32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]

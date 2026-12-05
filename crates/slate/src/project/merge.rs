@@ -177,7 +177,7 @@ pub fn imported_commons(units: &[Unit]) -> BTreeMap<String, BTreeSet<String>> {
         .collect()
 }
 
-#[derive(Default)]
+#[derive(Default, PartialEq)]
 pub struct SymbolOwners {
     owners: BTreeMap<String, String>,
     symbols: BTreeMap<String, String>,
@@ -234,34 +234,69 @@ fn external_definitions(module: &Module) -> impl Iterator<Item = (&str, Definiti
     functions.chain(globals)
 }
 
+type Definitions = BTreeMap<String, Definition>;
+
+fn definitions_of(module: &Module) -> Definitions {
+    external_definitions(module)
+        .map(|(name, definition)| (name.to_owned(), definition))
+        .collect()
+}
+
 pub fn symbol_owners(units: &[Unit]) -> SymbolOwners {
-    let mut definitions: BTreeMap<&str, Vec<(&str, Definition)>> = BTreeMap::new();
-    for unit in units {
-        for (name, definition) in external_definitions(&unit.module) {
-            definitions
-                .entry(name)
-                .or_default()
-                .push((unit.stem.as_str(), definition));
+    let rows: Vec<_> = units
+        .iter()
+        .map(|unit| (unit.stem.as_str(), [definitions_of(&unit.module)]))
+        .collect();
+    owners_across_configurations(rows.iter().map(|(stem, rows)| (*stem, rows.as_slice())))
+}
+
+struct Definer<'a> {
+    stem: &'a str,
+    kinds: Vec<Definition>,
+    everywhere: bool,
+}
+
+fn owners_across_configurations<'a, R: std::borrow::Borrow<Definitions> + 'a>(
+    units: impl Iterator<Item = (&'a str, &'a [R])>,
+) -> SymbolOwners {
+    let mut definitions: BTreeMap<&str, Vec<Definer>> = BTreeMap::new();
+    for (stem, rows) in units {
+        let mut defined: BTreeMap<&str, Vec<Definition>> = BTreeMap::new();
+        for row in rows {
+            for (name, definition) in row.borrow() {
+                defined.entry(name).or_default().push(*definition);
+            }
+        }
+        for (name, kinds) in defined {
+            let everywhere = kinds.len() == rows.len();
+            definitions.entry(name).or_default().push(Definer {
+                stem,
+                kinds,
+                everywhere,
+            });
         }
     }
     let mut owners = SymbolOwners::default();
     for (name, definers) in definitions {
         let strong = definers
             .iter()
-            .filter(|(_, definition)| !definition.overridable())
+            .filter(|definer| definer.kinds.iter().any(|kind| !kind.overridable()))
             .count();
         if definers.len() < 2 || strong > 1 {
             continue;
         }
         let kept = definers
             .iter()
-            .find(|(_, definition)| definition.preferred())
-            .unwrap_or(&definers[0])
-            .0;
-        owners.owners.insert(name.to_owned(), kept.to_owned());
+            .find(|definer| definer.kinds.iter().any(|kind| kind.preferred()))
+            .or_else(|| definers.iter().find(|definer| definer.everywhere));
+        let Some(kept) = kept.filter(|kept| kept.everywhere) else {
+            continue;
+        };
+        owners.owners.insert(name.to_owned(), kept.stem.to_owned());
         if definers
             .iter()
-            .all(|(_, definition)| matches!(definition, Definition::Comdat { discardable: true }))
+            .flat_map(|definer| &definer.kinds)
+            .all(|kind| matches!(kind, Definition::Comdat { discardable: true }))
         {
             owners
                 .symbols
@@ -533,6 +568,7 @@ struct Compiled {
     entries: Vec<Arc<Entry>>,
     attrs: Vec<CrateAttr>,
     macro_outcomes: Arc<[MacroOutcome]>,
+    definitions: Arc<Definitions>,
 }
 
 struct TargetUnit {
@@ -713,6 +749,7 @@ fn compile_isolated(
                 .into_iter()
                 .map(|entry| intern(interner, entry))
                 .collect(),
+            definitions: Arc::new(definitions_of(&unit.module)),
         },
         has_main,
     ))
@@ -1009,6 +1046,42 @@ fn compile_rows(matrix: &Matrix, builds: &mut [TargetBuild], jobs: Vec<Job>) {
     for (target, index, mask, first) in repeats {
         builds[target].units[index].reuse(mask, first);
     }
+}
+
+fn settle_symbol_owners(builds: &mut [TargetBuild]) -> Result<Vec<Job>, String> {
+    let mut jobs = Vec::new();
+    for (target, build) in builds.iter_mut().enumerate() {
+        let rows = build
+            .units
+            .iter()
+            .filter(|unit| !unit.compiled.is_empty())
+            .map(|unit| {
+                let rows: Vec<_> = unit
+                    .compiled
+                    .iter()
+                    .map(|compiled| Arc::clone(&compiled.definitions))
+                    .collect();
+                Ok((stem_of(&unit.source)?, rows))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let settled = owners_across_configurations(
+            rows.iter()
+                .map(|(stem, rows)| (stem.as_str(), rows.as_slice())),
+        );
+        if settled == build.symbol_owners {
+            continue;
+        }
+        build.symbol_owners = settled;
+        for (index, unit) in build.units.iter_mut().enumerate() {
+            let masks = std::mem::take(&mut unit.tried);
+            unit.compiled.clear();
+            unit.infeasible.clear();
+            unit.reused.clear();
+            unit.programs = Mutex::new(BTreeMap::new());
+            jobs.extend(masks.into_iter().map(|mask| (target, index, mask)));
+        }
+    }
+    Ok(jobs)
 }
 
 fn place_sections(build: &mut TargetBuild) -> Result<(), String> {
@@ -1778,7 +1851,6 @@ fn check_config(
         units.push(parse(command).map_err(|_| ())?);
     }
     let imported = imported_commons(&units);
-    let symbol_owners = symbol_owners(&units);
     let mut translated = translate_units(
         &units,
         imported,
@@ -1786,7 +1858,7 @@ fn check_config(
         None,
         Sections::ByProject,
         true,
-        &symbol_owners,
+        &target.symbol_owners,
     )
     .map_err(|_| ())?;
     for (_, program) in &mut translated.programs {
@@ -1972,6 +2044,8 @@ pub fn merge(
         }
     }
     compile_rows(matrix, &mut builds, jobs);
+    let recompiles = settle_symbol_owners(&mut builds)?;
+    compile_rows(matrix, &mut builds, recompiles);
     let mut cfgs = BTreeMap::new();
     for build in &builds {
         if let Some(other) = cfgs.insert(build.cfg.clone(), build.name.clone()) {
