@@ -314,6 +314,64 @@ impl<'m> Program<'m> {
         }
     }
 
+    pub fn padding_free(&self, unit: UnitId, ty: &ir::Type) -> bool {
+        match self.resolve(unit, ty) {
+            ir::Type::Defined(id) => {
+                let Some(ir::TypeDefinitionKind::Record {
+                    kind: ir::RecordKind::Struct,
+                    fields: Some(fields),
+                    layout: Some(layout),
+                    ..
+                }) = self
+                    .type_definition(unit, *id)
+                    .map(|definition| &definition.kind)
+                else {
+                    return false;
+                };
+                let mut end = 0;
+                for (field, offset) in fields.iter().zip(&layout.offsets) {
+                    if field.bit_width.is_some()
+                        || *offset != end
+                        || !self.padding_free(unit, &field.ty)
+                    {
+                        return false;
+                    }
+                    let Some(size) = self.size_of(unit, &field.ty) else {
+                        return false;
+                    };
+                    end += size;
+                }
+                fields.len() == layout.offsets.len() && end == layout.size
+            }
+            ir::Type::Array { element, .. } => self.padding_free(unit, element),
+            ir::Type::Bool
+            | ir::Type::Pointer { .. }
+            | ir::Type::Numeric(
+                ir::NumericType::Integer {
+                    bit_precise: false, ..
+                }
+                | ir::NumericType::Float(
+                    ir::FloatType::F16
+                    | ir::FloatType::BF16
+                    | ir::FloatType::F32
+                    | ir::FloatType::F64
+                    | ir::FloatType::F128,
+                ),
+            ) => true,
+            ir::Type::Void
+            | ir::Type::Numeric(_)
+            | ir::Type::Complex(_)
+            | ir::Type::Imaginary(_)
+            | ir::Type::FixedPoint(_)
+            | ir::Type::Vector { .. }
+            | ir::Type::VaList
+            | ir::Type::Sizeless(_)
+            | ir::Type::BlockPointer { .. }
+            | ir::Type::VariableArray { .. }
+            | ir::Type::Function { .. } => false,
+        }
+    }
+
     pub fn is_union(&self, unit: UnitId, record: &ir::Type) -> bool {
         matches!(
             self.definition(unit, record)

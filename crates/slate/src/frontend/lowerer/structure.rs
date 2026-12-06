@@ -1501,6 +1501,17 @@ fn binds_drop_guard(body: &[Stmt]) -> bool {
 }
 
 pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)]) {
+    sink_declarations_within(body, sinkable, true);
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(super) struct ZeroedLet {
+    pub sink: bool,
+    pub nested: bool,
+    pub mutable: bool,
+}
+
+fn sink_declarations_within(body: &mut Vec<Stmt>, sinkable: &[(String, bool)], nested: bool) {
     for (name, mutable) in sinkable {
         let Some(index) = body
             .iter()
@@ -1516,7 +1527,7 @@ pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)
         let total = body.iter_mut().map(|stmt| mentions(stmt, ident)).sum();
         let mutable = *mutable || assignments(body, ident) > 1;
         let sunk = total > 0
-            && sink_into(body, ident, total, &mut |init| {
+            && sink_into(body, ident, total, nested, &mut |init| {
                 Stmt::local(origin, name.clone(), mutable, ty.clone(), Some(init))
             });
         if !sunk {
@@ -1525,10 +1536,7 @@ pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)
     }
 }
 
-pub(super) fn sink_zeroed_declarations(
-    body: &mut Vec<Stmt>,
-    zeroed: &HashMap<String, (bool, bool)>,
-) {
+pub(super) fn sink_zeroed_declarations(body: &mut Vec<Stmt>, zeroed: &HashMap<String, ZeroedLet>) {
     for stmt in body.iter_mut() {
         for nested in stmt.child_bodies_mut() {
             sink_zeroed_declarations(nested, zeroed);
@@ -1546,15 +1554,22 @@ pub(super) fn sink_zeroed_declarations(
             _ => None,
         })
         .collect();
-    let sinkable: Vec<(String, bool)> = declared
+    let candidates: Vec<(String, ZeroedLet)> = declared
         .iter()
         .filter(|name| declared.iter().filter(|other| other == name).count() == 1)
-        .filter_map(|name| match zeroed.get(name.as_str()) {
-            Some((true, mutable)) => Some(((*name).clone(), *mutable)),
-            _ => None,
+        .filter_map(|name| {
+            let found = zeroed.get(name.as_str())?;
+            found.sink.then(|| ((*name).clone(), *found))
         })
         .collect();
-    sink_declarations(body, &sinkable);
+    for nested in [true, false] {
+        let sinkable: Vec<(String, bool)> = candidates
+            .iter()
+            .filter(|(_, found)| found.nested == nested)
+            .map(|(name, found)| (name.clone(), found.mutable))
+            .collect();
+        sink_declarations_within(body, &sinkable, nested);
+    }
 }
 
 fn assignments(list: &mut [Stmt], name: Ident) -> usize {
@@ -1593,6 +1608,7 @@ fn sink_into(
     list: &mut [Stmt],
     name: Ident,
     total: usize,
+    nested: bool,
     declare: &mut impl FnMut(Expr) -> Stmt,
 ) -> bool {
     let counts: Vec<usize> = list.iter_mut().map(|stmt| mentions(stmt, name)).collect();
@@ -1617,9 +1633,10 @@ fn sink_into(
         list[first] = declare(value);
         return true;
     }
-    counts[first] == total
+    nested
+        && counts[first] == total
         && list[first]
             .child_bodies_mut()
             .into_iter()
-            .any(|body| sink_into(body, name, total, declare))
+            .any(|body| sink_into(body, name, total, nested, declare))
 }

@@ -20,8 +20,7 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}unsafe extern "C-unwind" fn relay(count: i32, mut __va_args: ...) -> i32 {
-// CHECK-NEXT:     let mut arguments: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     arguments = unsafe {
+// CHECK-NEXT:     let mut arguments: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )

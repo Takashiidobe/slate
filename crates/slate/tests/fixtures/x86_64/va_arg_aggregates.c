@@ -167,8 +167,7 @@ int main(void) {
 // CHECK-NEXT: static mut saved: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn sum(n: i32, mut __va_args: ...) {
-// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
@@ -208,8 +207,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn copied(n: i32, mut __va_args: ...) {
-// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )

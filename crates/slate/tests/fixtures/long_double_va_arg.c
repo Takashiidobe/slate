@@ -283,8 +283,7 @@ int main(void) {
 // CHECK-NEXT:     count: i32,
 // CHECK-NEXT:     mut __va_args: core::ffi::VaList<'static>,
 // CHECK-NEXT: ) -> LongDouble {
-// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
@@ -301,8 +300,7 @@ int main(void) {
 // CHECK-NEXT:     count: i32,
 // CHECK-NEXT:     mut __va_args: core::ffi::VaList<'static>,
 // CHECK-NEXT: ) -> LongDouble {
-// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
@@ -328,14 +326,12 @@ int main(void) {
 // CHECK-NEXT:     unused: i32,
 // CHECK-NEXT:     mut __va_args: core::ffi::VaList<'static>,
 // CHECK-NEXT: ) -> LongDouble {
-// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut copy: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     copy = ap.clone();
+// CHECK-NEXT:     let mut copy: core::ffi::VaList<'static> = ap.clone();
 // CHECK-NEXT:     let first: LongDouble = unsafe { __slate_f80_va_arg(core::ptr::addr_of_mut!(ap)) };
 // CHECK-NEXT:     let second: LongDouble = unsafe { __slate_f80_va_arg(core::ptr::addr_of_mut!(ap)) };
 // CHECK-NEXT:     let again: LongDouble = unsafe { __slate_f80_va_arg(core::ptr::addr_of_mut!(copy)) };

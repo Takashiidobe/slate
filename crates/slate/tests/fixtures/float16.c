@@ -40,8 +40,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn sum_variadic(n: i32, mut __va_args: ...) -> f16 {
-// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )

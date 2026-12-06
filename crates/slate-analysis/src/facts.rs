@@ -7,6 +7,7 @@ use crate::def_use::{BindingMutability, DefUse};
 use crate::guarded_heap::{self, GuardedHeap, GuardedHeapStatement, HeapElement};
 use crate::identity::{FunctionIdentity, identify};
 use crate::implicit_return;
+use crate::padding;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
@@ -31,6 +32,7 @@ pub struct BindingFacts {
     pub branch_init: Option<BindingMutability>,
     pub sunk: bool,
     pub assigned_once: bool,
+    pub padding_unobserved: bool,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -181,6 +183,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         })
         .unzip();
     let pointers = pointer::analyze(program, &identities, &counted_loops);
+    let unobserved = padding::unobserved_locals(program, &identities);
     let mut bindings: HashMap<ProgramBinding, BindingFacts> = pointers
         .bindings
         .into_iter()
@@ -196,6 +199,9 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         .collect();
     for (function, borrow) in pointers.returns {
         bindings.entry(function).or_default().returns = Some(borrow);
+    }
+    for binding in unobserved {
+        bindings.entry(binding).or_default().padding_unobserved = true;
     }
     let mut block_captures = HashMap::default();
     let mut guarded_heap = Vec::new();

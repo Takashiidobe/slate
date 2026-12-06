@@ -402,17 +402,23 @@ impl FunctionLowerer<'_, '_> {
                     && self.after_declaration.is_none();
                 if uninitialized && init.is_some() {
                     let facts = self.tables.facts.binding(variable.id);
-                    let sinkable = alignment.is_none()
+                    let exposed = facts
+                        .and_then(|facts| facts.mutability.as_ref())
+                        .map(|mutability| mutability.exposed);
+                    let sink = alignment.is_none()
                         && !self.unborrowed.contains(&variable.id)
-                        && facts
-                            .and_then(|facts| facts.mutability.as_ref())
-                            .is_some_and(|mutability| !mutability.exposed);
-                    let mutable = mutable && !facts.is_some_and(|facts| facts.assigned_once);
-                    let entry = self
-                        .zeroed_lets
-                        .entry(name.clone())
-                        .or_insert((sinkable, mutable));
-                    *entry = (entry.0 && sinkable, entry.1 || mutable);
+                        && exposed.is_some();
+                    let found = structure::ZeroedLet {
+                        sink,
+                        nested: sink && exposed == Some(false),
+                        mutable: mutable && !facts.is_some_and(|facts| facts.assigned_once),
+                    };
+                    let entry = self.zeroed_lets.entry(name.clone()).or_insert(found);
+                    *entry = structure::ZeroedLet {
+                        sink: entry.sink && found.sink,
+                        nested: entry.nested && found.nested,
+                        mutable: entry.mutable || found.mutable,
+                    };
                 }
                 Stmt::local(
                     if uninitialized {
@@ -431,6 +437,11 @@ impl FunctionLowerer<'_, '_> {
                 ValueKind::Void | ValueKind::VaEnd { .. } => Stmt::Block(rust::Block::default()),
                 ValueKind::Call { .. } if self.elided_release(value) => {
                     Stmt::Block(rust::Block::default())
+                }
+                ValueKind::Call {
+                    callee, arguments, ..
+                } if let Some((place, zero)) = self.zero_reset(callee, arguments)? => {
+                    self.lower_assignment(place, zero)?
                 }
                 ValueKind::VaStart {
                     list,
@@ -840,6 +851,57 @@ impl FunctionLowerer<'_, '_> {
                 lowered => self.record_zero(ty, &lowered).unwrap_or_else(zeroed),
             },
         })
+    }
+
+    fn zero_reset<'v>(
+        &mut self,
+        callee: &ir::Callee,
+        arguments: &'v [ir::Value],
+    ) -> Result<Option<(&'v ir::Place, Expr)>> {
+        let [destination, byte, length] = arguments else {
+            return Ok(None);
+        };
+        if self.known_callee(callee) != Some(crate::function_identity::Known::MemSet)
+            || arguments
+                .iter()
+                .any(|argument| self.tables.macro_values.contains_key(&argument.node.id))
+            || slate_analysis::nonnegative_integer_constant(byte) != Some(0)
+        {
+            return Ok(None);
+        }
+        let mut pointer = destination;
+        while let ValueKind::Copy { operand, .. }
+        | ValueKind::Convert {
+            kind: ir::ConversionKind::PointerCast,
+            operand,
+            ..
+        } = &pointer.node.value
+        {
+            pointer = operand;
+        }
+        let ValueKind::AddressOf(
+            place @ ir::Place {
+                kind: ir::PlaceKind::Binding(binding),
+                ..
+            },
+        ) = &pointer.node.value
+        else {
+            return Ok(None);
+        };
+        if !self
+            .tables
+            .facts
+            .binding(*binding)
+            .is_some_and(|facts| facts.padding_unobserved)
+            || self.tables.storage_of(&place.ty).map(|(size, _)| size)
+                != slate_analysis::nonnegative_integer_constant(length)
+        {
+            return Ok(None);
+        }
+        let lowered = self.lower_type(&place.ty)?;
+        Ok(self
+            .record_zero(&place.ty, &lowered)
+            .map(|zero| (place, zero)))
     }
 
     fn record_zero(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {

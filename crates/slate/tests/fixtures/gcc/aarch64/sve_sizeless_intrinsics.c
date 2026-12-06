@@ -112,9 +112,8 @@ int main(void) {
 // CHECK-NEXT:         total += out[i as usize] as i64;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut acc: core::arch::aarch64::svint32_t = unsafe {
-// CHECK-NEXT:         core::arch::aarch64::svdup_n_s32(0i32)
+// CHECK-NEXT:         core::arch::aarch64::svindex_s32(0i32, 2i32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     acc = unsafe { core::arch::aarch64::svindex_s32(0i32, 2i32) };
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]] = unsafe { core::arch::aarch64::svdup_n_s32(5i32) };
 // CHECK-NEXT:         unsafe { bump(&mut acc, [[T_0]]) }

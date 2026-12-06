@@ -175,11 +175,10 @@ int main(void) {
 // CHECK-NEXT: fn nonvolatile_guard(x: &[u8]) -> i32 {
 // CHECK-NEXT:     let n: i32 = x.len() as i32;
 // CHECK-NEXT:     let mut d: u8 = 0;
-// CHECK-NEXT:     let mut e: u16 = 0;
 // CHECK-NEXT:     for i in 0..n {
 // CHECK-NEXT:         d = ((d as i32) | (x[i as usize] as i32)) as u8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     e = d as u16;
+// CHECK-NEXT:     let mut e: u16 = d as u16;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "\n# {0:x}",

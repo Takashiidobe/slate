@@ -297,6 +297,13 @@ int main(void) {
 // CHECK-NEXT:     c: i8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl bitint {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         b: 0i32,
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct complex_x87 {
@@ -373,7 +380,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(m) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<x87_mixed>() as u32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut b: bitint = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut b: bitint = bitint::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(core::ptr::addr_of_mut!(b) as *mut u8, 0xefu8, 8 as usize)
 // CHECK-NEXT:     };

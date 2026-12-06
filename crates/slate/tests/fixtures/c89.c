@@ -451,9 +451,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn c89_variadic_sum(count: i32, mut __va_args: ...) -> i32 {
-// CHECK-NEXT:     let mut arguments: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut total: i32 = 0;
-// CHECK-NEXT:     arguments = unsafe {
+// CHECK-NEXT:     let mut arguments: core::ffi::VaList<'static> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
 // CHECK-NEXT:             __va_args.clone(),
 // CHECK-NEXT:         )
@@ -512,8 +511,6 @@ int main(void) {
 // CHECK-NEXT:     let mut bits: C89Bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut number: C89Number = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut array: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
-// CHECK-NEXT:     let mut copied_value: i32 = 0;
-// CHECK-NEXT:     let mut source_value: i32 = 0;
 // CHECK-NEXT:     let mut automatic_value: i32 = 2;
 // CHECK-NEXT:     let register_value: i32 = 3;
 // CHECK-NEXT:     let signed_value: i32 = -5;
@@ -535,8 +532,8 @@ int main(void) {
 // CHECK-NEXT:     array.0[3] = 4;
 // CHECK-NEXT:     let pointer: *mut i32 = array.0.as_mut_ptr();
 // CHECK-NEXT:     let const_pointer: *const i32 = pointer as *const i32;
-// CHECK-NEXT:     source_value = 43;
-// CHECK-NEXT:     copied_value = 0;
+// CHECK-NEXT:     let mut source_value: i32 = 43;
+// CHECK-NEXT:     let mut copied_value: i32 = 0;
 // CHECK-NEXT:     c89_store(
 // CHECK-NEXT:         core::ptr::addr_of_mut!(copied_value) as *mut (),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(source_value) as *const (),

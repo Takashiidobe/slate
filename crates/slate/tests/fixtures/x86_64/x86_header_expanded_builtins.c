@@ -2270,8 +2270,7 @@ int main(void) {
 // CHECK-NEXT:     CMP256__4!(a, b);
 // CHECK-NEXT:     CMP256__32!(a, b);
 // CHECK-NEXT:     CMP256__14!();
-// CHECK-NEXT:     let mut t_: core::simd::Simd<f64, 4> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     t_ = unsafe {
+// CHECK-NEXT:     let mut t_: core::simd::Simd<f64, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<f64, 4>>(
 // CHECK-NEXT:             <core::simd::Simd<f64, 4> as core::simd::cmp::SimdPartialOrd>::simd_lt(
 // CHECK-NEXT:                     c,
@@ -2281,9 +2280,8 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(c"cmp_pd_lt".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     let mut t_: core::simd::Simd<f32, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<f32, 4> = unsafe { _mm256_castps256_ps128(a) };
-// CHECK-NEXT:     t_ = unsafe {
+// CHECK-NEXT:     let mut t_: core::simd::Simd<f32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<f32, 4>>(
 // CHECK-NEXT:             !<core::simd::Simd<f32, 4> as core::simd::cmp::SimdPartialOrd>::simd_ge(
 // CHECK-NEXT:                     [[V_1]],
@@ -2555,9 +2553,8 @@ int main(void) {
 // CHECK-NEXT:             _mm512_mask_mov_epi32(undef, 0xffffu16, v)
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut t_: core::simd::Simd<i64, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe { _mm256_setzero_si256() };
-// CHECK-NEXT:     t_ = unsafe {
+// CHECK-NEXT:     let mut t_: core::simd::Simd<i64, 8> = unsafe {
 // CHECK-NEXT:         core::simd::simd_swizzle!(
 // CHECK-NEXT:             _mm512_castsi256_si512(_mm512_castsi512_si256(v)),
 // CHECK-NEXT:             core::simd::simd_swizzle!(

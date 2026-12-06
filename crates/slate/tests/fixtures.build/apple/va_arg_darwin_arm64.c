@@ -159,8 +159,7 @@ long sum(int count, ...) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn sum(count: i32, mut __va_args: ...) -> i64 {
-// CHECK-NEXT:     let mut ap: *mut i8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: *mut i8 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, *mut i8>(__va_args.clone())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut total: i64 = 0;

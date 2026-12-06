@@ -25,6 +25,7 @@
   - [Byte-buffer control flow](#byte-buffer-control-flow)
   - [Guarded typed allocations](#guarded-typed-allocations)
 - [Effect summaries](#effect-summaries)
+- [Padding observation](#padding-observation)
 - [Def-use](#def-use)
   - [Binding mutability](#binding-mutability)
   - [Counted loops](#counted-loops)
@@ -926,6 +927,35 @@ questions of the same shape (`slate-8ge7.17`, purity for `slate-8ge7.9`).
 Limits: a static whose address is stored anywhere (a `static int *tail =
 &values[2]` initializer) never proves, even when the callee cannot load that
 pointer; that needs points-to for the holders.
+
+## Padding observation
+
+`padding::unobserved_locals` (`slate-o3gw.28`) sets
+`BindingFacts::padding_unobserved` on a plain automatic local of a padded type
+(`Program::padding_free` is false) when no use can read its padding bytes, so
+a value with undefined padding (`T::ZERO`) may replace bytes C zeroed with
+`memset`.
+
+- Allowed: reads, writes and address-of of padding-free sub-objects (fields,
+  elements through a decay); whole or padded writes; the destination of
+  `memset`/`memcpy`/`memmove`; its address passed uncast to a resolved
+  callee's parameter that is itself unobserved.
+- Observed: a whole or padded sub-object read (a struct copy), a pointer cast
+  of its address (`(void *)&x`, `(char *)&x`), an address passed to an
+  unresolved, variadic or unprototyped callee, a padded atomic exchange, any
+  asm statement or nested function in the body.
+- A pointer-to-padded-record parameter is unobserved when every read of it is
+  a dereference base, a comparison, a `mem*` destination or an uncast argument
+  to another unobserved parameter, and its address is never taken. Parameters
+  form a graph over call edges; observation propagates backwards over it once,
+  so recursion and pass-through chains resolve linearly.
+
+Consumer: lowering turns a discarded full-size `memset(&x, 0, sizeof x)` into
+`x = T::ZERO` when `x` has the fact and `T` has a `ZERO` constant; declaration
+sinking then folds a leading reset into the `let`.
+
+Limits: an object handed to a callback-driven iterator as `(void *)&ctx` is
+always observed, because the cast hides which parameter type reads it.
 
 ## Def-use
 

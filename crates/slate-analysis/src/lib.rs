@@ -22,6 +22,7 @@ mod heap_ir;
 mod identity;
 mod implicit_return;
 mod loop_elements;
+mod padding;
 mod path_calls;
 mod pointer;
 mod printf;

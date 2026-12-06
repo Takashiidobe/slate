@@ -46,8 +46,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn sum(n: i32, mut __va_args: ...) -> f128 {
-// CHECK-NEXT:     let mut ap: *mut i8 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     ap = unsafe {
+// CHECK-NEXT:     let mut ap: *mut i8 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::ffi::VaList<'_>, *mut i8>(__va_args.clone())
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut total: f128 = 0i32 as f128;
