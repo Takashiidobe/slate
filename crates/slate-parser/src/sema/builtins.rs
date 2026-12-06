@@ -545,7 +545,9 @@ pub(super) enum Reduction {
 
 pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
     Some(match builtin.record {
-        "UmulOverflow" => Expansion::Overflow(ArithOp::Mul),
+        "SaddOverflow" | "UaddOverflow" => Expansion::Overflow(ArithOp::Add),
+        "SsubOverflow" | "UsubOverflow" => Expansion::Overflow(ArithOp::Sub),
+        "SmulOverflow" | "UmulOverflow" => Expansion::Overflow(ArithOp::Mul),
         "ReduceAdd" => Expansion::Reduce(Reduction::Add),
         "ReduceMul" => Expansion::Reduce(Reduction::Mul),
         "ReduceAnd" => Expansion::Reduce(Reduction::And),
