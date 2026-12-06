@@ -1513,14 +1513,39 @@ pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)
         };
         let ident = Ident::new(name.as_str());
         let total = body.iter_mut().map(|stmt| mentions(stmt, ident)).sum();
+        let mutable = *mutable || assignments(body, ident) > 1;
         let sunk = total > 0
             && sink_into(body, ident, total, &mut |init| {
-                Stmt::local(origin, name.clone(), *mutable, ty.clone(), Some(init))
+                Stmt::local(origin, name.clone(), mutable, ty.clone(), Some(init))
             });
         if !sunk {
             body.insert(index, declaration);
         }
     }
+}
+
+fn assignments(list: &mut [Stmt], name: Ident) -> usize {
+    list.iter_mut()
+        .map(|stmt| match stmt {
+            Stmt::Assign {
+                target: Expr::Var { name: target, .. },
+                ..
+            }
+            | Stmt::CompoundAssign {
+                target: Expr::Var { name: target, .. },
+                ..
+            } => usize::from(*target == name),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "every other statement assigns only through its nested bodies"
+            )]
+            _ => stmt
+                .child_bodies_mut()
+                .into_iter()
+                .map(|body| assignments(body, name))
+                .sum(),
+        })
+        .sum()
 }
 
 fn mentions(stmt: &mut Stmt, name: Ident) -> usize {

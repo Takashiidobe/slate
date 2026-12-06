@@ -375,7 +375,8 @@ impl FunctionLowerer<'_, '_> {
                         .binding(variable.id)
                         .is_some_and(|facts| facts.sunk)
                 {
-                    self.sunk_lets.insert(variable.id, (name, ty));
+                    self.sunk_lets
+                        .insert(variable.id, (name, ty, variable.ty.clone()));
                     return Ok(Stmt::Block(rust::Block::default()));
                 }
                 let mutable =
@@ -1071,7 +1072,7 @@ impl FunctionLowerer<'_, '_> {
         let lowered = self.lower_statement_node(statement);
         let mut before = std::mem::replace(&mut self.pending, outer);
         let mut lowered = lowered.map_err(|error| error.used_at(Site::of(statement)))?;
-        if let Some((name, ty)) = sunk {
+        if let Some((name, ty, _)) = sunk {
             lowered = match lowered {
                 Stmt::Assign {
                     target: Expr::Var { name: target, .. },
