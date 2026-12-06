@@ -138,13 +138,12 @@ int main(void) {
 // CHECK-NEXT:     let g: i32 = [[V_4]];
 // CHECK-NEXT:     let text: *const i8 = c"store".as_ptr();
 // CHECK-NEXT:     let mut cursor: *const i8 = text;
-// CHECK-NEXT:     let mut ch: i8 = 0;
 // CHECK-NEXT:     let mut length: i32 = 0;
 // CHECK-NEXT:     loop {
 // CHECK-NEXT:         let [[V_5:__v[0-9]+]]: *const i8 = cursor;
 // CHECK-NEXT:         cursor = unsafe { [[V_5]].add(1) };
 // CHECK-NEXT:         let [[V_6:__v[0-9]+]]: i8 = unsafe { *[[V_5]] };
-// CHECK-NEXT:         ch = [[V_6]];
+// CHECK-NEXT:         let ch: i8 = [[V_6]];
 // CHECK-NEXT:         if [[V_6]] == 0 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }

@@ -142,7 +142,6 @@ int main(void) {
 // CHECK-NEXT:     let mut obscured: [i8; 4] = slate_support::__slate_chars(b"gnu\0");
 // CHECK-NEXT:     let mut tokens: [i8; 6] = slate_support::__slate_chars(b"a::bc\0");
 // CHECK-NEXT:     let mut cursor: *mut i8 = tokens.as_mut_ptr();
-// CHECK-NEXT:     let mut token: *mut i8 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let end: *mut i8 = unsafe {
 // CHECK-NEXT:         (mempcpy(
 // CHECK-NEXT:             destination.0.as_mut_ptr() as *mut core::ffi::c_void,
@@ -155,7 +154,7 @@ int main(void) {
 // CHECK-NEXT:         let [[V_0:__v[0-9]+]]: *mut i8 = unsafe {
 // CHECK-NEXT:             strsep(core::ptr::addr_of_mut!(cursor), c":".as_ptr())
 // CHECK-NEXT:         };
-// CHECK-NEXT:         token = [[V_0]];
+// CHECK-NEXT:         let token: *mut i8 = [[V_0]];
 // CHECK-NEXT:         if [[V_0]].is_null() {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }

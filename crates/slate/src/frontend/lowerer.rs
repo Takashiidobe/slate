@@ -246,6 +246,7 @@ struct FunctionLowerer<'a, 'm> {
     direct_continues: HashSet<BindingId>,
     element_reads: HashMap<slate_parser::ast::NodeId, String>,
     sunk_lets: HashMap<BindingId, (String, rust::Type, ir::Type)>,
+    zeroed_lets: HashMap<String, (bool, bool)>,
     macro_sites: Vec<macro_sites::MacroSite>,
     negated_macro_conditions: HashSet<slate_parser::ast::NodeId>,
     macro_template_check: bool,

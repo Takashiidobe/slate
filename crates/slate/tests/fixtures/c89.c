@@ -501,16 +501,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut automatic_value: i32 = 0;
 // CHECK-NEXT:     let mut point: C89Point = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut bits: C89Bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut number: C89Number = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut array: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let mut copied_value: i32 = 0;
 // CHECK-NEXT:     let mut source_value: i32 = 0;
-// CHECK-NEXT:     let mut arithmetic: i32 = 0;
-// CHECK-NEXT:     let mut bitwise: i32 = 0;
-// CHECK-NEXT:     automatic_value = 2;
+// CHECK-NEXT:     let mut automatic_value: i32 = 2;
 // CHECK-NEXT:     let register_value: i32 = 3;
 // CHECK-NEXT:     let signed_value: i32 = -5;
 // CHECK-NEXT:     let unsigned_value: u64 = 29;
@@ -538,10 +535,10 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(source_value) as *const (),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let operation: Option<unsafe extern "C-unwind" fn(i32, i32) -> i32> = Some(c89_add);
-// CHECK-NEXT:     arithmetic = (automatic_value + register_value) * 4 - 3;
+// CHECK-NEXT:     let mut arithmetic: i32 = (automatic_value + register_value) * 4 - 3;
 // CHECK-NEXT:     arithmetic /= 17;
 // CHECK-NEXT:     arithmetic %= 3;
-// CHECK-NEXT:     bitwise = (1i32 << 5i32 | 3) ^ 2;
+// CHECK-NEXT:     let mut bitwise: i32 = (1i32 << 5i32 | 3) ^ 2;
 // CHECK-NEXT:     bitwise &= 31;
 // CHECK-NEXT:     let logical: i32 = (signed_value < 0 && unsigned_value > 0 || false) as i32;
 // CHECK-NEXT:     let conditional: i32 = if logical != 0 { 47 } else { 0 };

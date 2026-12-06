@@ -396,12 +396,26 @@ impl FunctionLowerer<'_, '_> {
                     }
                     (_, init) => init,
                 };
+                let uninitialized = variable.initializer.is_none()
+                    && variable.auto_init.is_none()
+                    && variable.cleanup.is_none()
+                    && self.after_declaration.is_none();
+                if uninitialized && init.is_some() {
+                    let facts = self.tables.facts.binding(variable.id);
+                    let sinkable = alignment.is_none()
+                        && !self.unborrowed.contains(&variable.id)
+                        && facts
+                            .and_then(|facts| facts.mutability.as_ref())
+                            .is_some_and(|mutability| !mutability.exposed);
+                    let mutable = mutable && !facts.is_some_and(|facts| facts.assigned_once);
+                    let entry = self
+                        .zeroed_lets
+                        .entry(name.clone())
+                        .or_insert((sinkable, mutable));
+                    *entry = (entry.0 && sinkable, entry.1 || mutable);
+                }
                 Stmt::local(
-                    if variable.initializer.is_none()
-                        && variable.auto_init.is_none()
-                        && variable.cleanup.is_none()
-                        && self.after_declaration.is_none()
-                    {
+                    if uninitialized {
                         rust::LocalOrigin::SourceUninitialized
                     } else {
                         rust::LocalOrigin::Source
@@ -647,7 +661,8 @@ impl FunctionLowerer<'_, '_> {
                     },
                     None => structure::loop_or_while(label, loop_body),
                 };
-                if statements.is_empty() {
+                if !structure::binds(&statements) {
+                    self.pending.splice(0..0, statements);
                     return Ok(lowered);
                 }
                 statements.push(lowered);

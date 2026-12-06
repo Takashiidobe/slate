@@ -364,7 +364,6 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut number_value: i32 = 0;
 // CHECK-NEXT:     let mut flag_value: i32 = 0;
-// CHECK-NEXT:     let mut option: i32 = 0;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         optind = 1;
 // CHECK-NEXT:         opterr = 0;
@@ -379,7 +378,7 @@ int main(void) {
 // CHECK-NEXT:                 core::ptr::null_mut::<i32>(),
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         };
-// CHECK-NEXT:         option = [[V_0]];
+// CHECK-NEXT:         let option: i32 = [[V_0]];
 // CHECK-NEXT:         if [[V_0]] == -1 {
 // CHECK-NEXT:             break;
 // CHECK-NEXT:         }

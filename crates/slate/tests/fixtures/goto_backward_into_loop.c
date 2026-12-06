@@ -38,7 +38,6 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn walk() -> i32 {
-// CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     let mut __slate_state: usize = 5usize;
 // CHECK-NEXT:     '__loop_5: loop {
 // CHECK-NEXT:         if (unsafe { f }) != 0 {
@@ -72,7 +71,7 @@ int main(void) {
 // CHECK-NEXT:             match __slate_state {
 // CHECK-NEXT:                 7 => {
 // CHECK-NEXT:                     if (unsafe { g }) <= 32 {
-// CHECK-NEXT:                         i = 0;
+// CHECK-NEXT:                         let mut i: i32 = 0;
 // CHECK-NEXT:                         while i < 3 {
 // CHECK-NEXT:                             while 1 > unsafe { d as i32 } {
 // CHECK-NEXT:                                 if (unsafe { c[b as usize] }) != 0 {

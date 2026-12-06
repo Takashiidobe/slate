@@ -758,7 +758,6 @@ int main(void) {
 // CHECK-NEXT:     let mut thread_key: u32 = 0;
 // CHECK-NEXT:     let mut thread_increment: i32 = 7;
 // CHECK-NEXT:     let mut thread_result: i32 = 0;
-// CHECK-NEXT:     let mut limits_total: i32 = 0;
 // CHECK-NEXT:     let mut alignment_total: i32 = (core::mem::align_of::<i32>() as i32)
 // CHECK-NEXT:         + (core::mem::align_of::<C11OverAligned>() as i32)
 // CHECK-NEXT:         + (((unsafe {
@@ -914,7 +913,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let complex_total: i32 = (((unsafe { creal(complex_value) }) == 2.0f64) as i32)
 // CHECK-NEXT:         + (((unsafe { cimag(complex_value) }) == 3.0f64) as i32);
-// CHECK-NEXT:     limits_total = (true as i32) + (true as i32) + (true as i32)
+// CHECK-NEXT:     let mut limits_total: i32 = (true as i32) + (true as i32) + (true as i32)
 // CHECK-NEXT:         + ((1.40129846e-45f32 > 0.0f32) as i32)
 // CHECK-NEXT:         + ((4.9406564584124654e-324f64 > 0.0f64) as i32)
 // CHECK-NEXT:         + ((LongDouble([1, 0, 0, 0, 0, 0, 0, 0, 0, 0])

@@ -118,9 +118,8 @@ int main(void) {
 // CHECK-NEXT:     t
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn read_after(n: i32) -> i32 {
-// CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     let mut t: i32 = 0;
-// CHECK-NEXT:     i = 0;
+// CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < n {
 // CHECK-NEXT:         t += i;
 // CHECK-NEXT:         i += 1;

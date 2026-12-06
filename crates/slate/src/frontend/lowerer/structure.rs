@@ -1,9 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::HashMap;
 use crate::backend::engine::{child_exprs, stmt_exprs};
 use crate::backend::rust_ast::{
-    BinOp, Block as RustBlock, Expr, Ident, Label, MatchArm, Pattern, Prim, RustValue, Stmt, Type,
-    UnaryOp,
+    BinOp, Block as RustBlock, Expr, Ident, Label, LocalOrigin, MatchArm, Pattern, Prim, RustValue,
+    Stmt, Type, UnaryOp,
 };
 
 pub(super) struct Structured {
@@ -1522,6 +1523,38 @@ pub(super) fn sink_declarations(body: &mut Vec<Stmt>, sinkable: &[(String, bool)
             body.insert(index, declaration);
         }
     }
+}
+
+pub(super) fn sink_zeroed_declarations(
+    body: &mut Vec<Stmt>,
+    zeroed: &HashMap<String, (bool, bool)>,
+) {
+    for stmt in body.iter_mut() {
+        for nested in stmt.child_bodies_mut() {
+            sink_zeroed_declarations(nested, zeroed);
+        }
+    }
+    let declared: Vec<&String> = body
+        .iter()
+        .filter_map(|stmt| match stmt {
+            Stmt::Let {
+                origin: LocalOrigin::SourceUninitialized,
+                name,
+                init: Some(_),
+                ..
+            } => Some(name),
+            _ => None,
+        })
+        .collect();
+    let sinkable: Vec<(String, bool)> = declared
+        .iter()
+        .filter(|name| declared.iter().filter(|other| other == name).count() == 1)
+        .filter_map(|name| match zeroed.get(name.as_str()) {
+            Some((true, mutable)) => Some(((*name).clone(), *mutable)),
+            _ => None,
+        })
+        .collect();
+    sink_declarations(body, &sinkable);
 }
 
 fn assignments(list: &mut [Stmt], name: Ident) -> usize {

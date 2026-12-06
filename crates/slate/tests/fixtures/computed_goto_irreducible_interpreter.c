@@ -110,7 +110,6 @@ int main(void) {
 // CHECK-NEXT:     let mut pc: *const u8 = code;
 // CHECK-NEXT:     let mut acc: i64 = seed;
 // CHECK-NEXT:     let mut steps: i64 = 0;
-// CHECK-NEXT:     let mut d: f64 = 0 as f64;
 // CHECK-NEXT:     let mut __slate_state: usize = 58usize;
 // CHECK-NEXT:     '[[JOIN_0:__join_[0-9]+]]: {
 // CHECK-NEXT:         let mut [[V_0:__v[0-9]+]]: i64 = steps + 1;
@@ -359,7 +358,7 @@ int main(void) {
 // CHECK-NEXT:                                             _ => {
 // CHECK-NEXT:                                                 acc = (acc * 2 + 0) % 1000003;
 // CHECK-NEXT:                                                 if acc & 1 != 0 {
-// CHECK-NEXT:                                                     d = (acc as f64) / 3.0f64;
+// CHECK-NEXT:                                                     let d: f64 = (acc as f64) / 3.0f64;
 // CHECK-NEXT:                                                     acc = ((d * 2.0f64) as i64) % 1000003;
 // CHECK-NEXT:                                                     let mut [[V_18:__v[0-9]+]]: i64 = steps + 1;
 // CHECK-NEXT:                                                     steps = [[V_18]];

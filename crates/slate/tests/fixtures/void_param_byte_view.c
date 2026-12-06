@@ -54,7 +54,6 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn xor_block(vblk: *mut (), len: i32) {
 // CHECK-NEXT:     let blk: *mut u8 = vblk as *mut u8;
 // CHECK-NEXT:     let mut k: u32 = 0;
-// CHECK-NEXT:     k = 0;
 // CHECK-NEXT:     while (k as i32) < len {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *blk.add(k as usize) = ((*blk.add(k as usize) as i32)
@@ -67,11 +66,10 @@ int main(void) {
 // CHECK-NEXT:     let blk: *mut u8 = vblk as *mut u8;
 // CHECK-NEXT:     let ctx: *mut __SlateRecord_void_param_byte_view_c_3 = handle
 // CHECK-NEXT:         as *mut __SlateRecord_void_param_byte_view_c_3;
-// CHECK-NEXT:     let mut k: u32 = 0;
 // CHECK-NEXT:     let s: *mut u8 = unsafe { (*ctx).s.as_mut_ptr() };
 // CHECK-NEXT:     let mut i: u8 = unsafe { (*ctx).i };
 // CHECK-NEXT:     let mut j: u8 = unsafe { (*ctx).j };
-// CHECK-NEXT:     k = 0;
+// CHECK-NEXT:     let mut k: u32 = 0;
 // CHECK-NEXT:     while (k as i32) < len {
 // CHECK-NEXT:         i = ((i as i32) + 1 & 0xff) as u8;
 // CHECK-NEXT:         j = ((j as i32) + unsafe { *s.offset(i as isize) as i32 } & 0xff) as u8;

@@ -739,6 +739,8 @@ impl FunctionLowerer<'_, '_> {
         self.dispatch_params = params.clone();
         let mut statements = self.lower_statement_list(body)?;
         statements.extend(self.remaining_statement_comments(body));
+        let zeroed_lets = std::mem::take(&mut self.zeroed_lets);
+        super::structure::sink_zeroed_declarations(&mut statements, &zeroed_lets);
         statements.splice(0..0, std::mem::take(&mut self.hoisted));
         let rebound: Vec<Stmt> = fixed
             .iter()

@@ -50,6 +50,7 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             direct_continues: HashSet::new(),
             element_reads: HashMap::new(),
             sunk_lets: HashMap::new(),
+            zeroed_lets: HashMap::new(),
             macro_sites: Vec::new(),
             negated_macro_conditions: HashSet::new(),
             macro_template_check: false,
