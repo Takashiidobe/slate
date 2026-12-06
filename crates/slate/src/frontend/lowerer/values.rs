@@ -2857,7 +2857,24 @@ impl FunctionLowerer<'_, '_> {
                             tail: None,
                         }))
                     }
-                    (_, Some(operand)) => self.lower_value(operand)?,
+                    (_, Some(operand)) if arguments[1..].iter().all(effect_free_value) => {
+                        self.lower_value(operand)?
+                    }
+                    (_, Some(operand)) => {
+                        let mut stmts = Vec::new();
+                        let operand = self.lower_value(operand)?;
+                        let result = self.bind_temp(&mut stmts, operand);
+                        for argument in arguments[1..].iter().filter(|a| !effect_free_value(a)) {
+                            stmts.push(Stmt::local(
+                                rust::LocalOrigin::Synthetic,
+                                "_",
+                                false,
+                                None,
+                                Some(self.lower_value(argument)?),
+                            ));
+                        }
+                        with_temps(stmts, result)
+                    }
                     (_, None) => return Err(unsupported_value(value)),
                 }
             }
