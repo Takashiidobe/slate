@@ -250,6 +250,31 @@ impl FunctionLowerer<'_, '_> {
                     unsafe_: rust::Unsafe(false),
                 }),
             },
+            _ if let ir::Type::Pointer { pointee, .. } = self.tables.resolve_type(&pointer.ty)
+                && self.lower_type(pointee)? != self.lower_type(element)? =>
+            {
+                let stride_pointer = rust::Type::Ptr {
+                    mutable: false,
+                    inner: Box::new(self.lower_type(element)?),
+                };
+                let recv = Box::new(Expr::cast(self.lower_value(pointer)?, stride_pointer));
+                let offset = if wrap || self.in_static_initializer {
+                    Expr::MethodCall {
+                        recv,
+                        method: "wrapping_offset".into(),
+                        args: vec![offset],
+                        unsafe_: rust::Unsafe(false),
+                    }
+                } else {
+                    unsafe_op(Expr::MethodCall {
+                        recv,
+                        method: method.into(),
+                        args: vec![index],
+                        unsafe_: rust::Unsafe(false),
+                    })
+                };
+                Expr::cast(offset, self.lower_value_type(value)?)
+            }
             _ if wrap || self.in_static_initializer => Expr::MethodCall {
                 recv: Box::new(self.lower_value(pointer)?),
                 method: "wrapping_offset".into(),
