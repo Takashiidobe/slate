@@ -86,11 +86,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut value: file_off = 3;
-// CHECK-NEXT:     let holder: holder = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: holder = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].have = 1u32;
-// CHECK-NEXT:         [[T_0]].at = core::ptr::addr_of_mut!(value);
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let holder: holder = holder {
+// CHECK-NEXT:         have: 1,
+// CHECK-NEXT:         at: core::ptr::addr_of_mut!(value),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(unix)]

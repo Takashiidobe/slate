@@ -63,17 +63,13 @@ int main(void) {
 // CHECK-NEXT: fn first() -> i32 {
 // CHECK-NEXT:     let items: __SlateAlign16<[Rec__6; 2]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_0:__t[0-9]+]]: Rec__6 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_0]].text = c"a".as_ptr();
-// CHECK-NEXT:                 [[T_0]].code = ERR_NONE;
-// CHECK-NEXT:                 [[T_0]]
+// CHECK-NEXT:             Rec__6 {
+// CHECK-NEXT:                 text: c"a".as_ptr(),
+// CHECK-NEXT:                 code: ERR_NONE,
 // CHECK-NEXT:             },
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_1:__t[0-9]+]]: Rec__6 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_1]].text = c"bb".as_ptr();
-// CHECK-NEXT:                 [[T_1]].code = ERR_BAD;
-// CHECK-NEXT:                 [[T_1]]
+// CHECK-NEXT:             Rec__6 {
+// CHECK-NEXT:                 text: c"bb".as_ptr(),
+// CHECK-NEXT:                 code: ERR_BAD,
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
@@ -92,19 +88,15 @@ int main(void) {
 // CHECK-NEXT: fn second() -> i32 {
 // CHECK-NEXT:     let items: __SlateAlign16<[Rec__18; 2]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_0]]: Rec__18 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_0]].n = 5u64;
-// CHECK-NEXT:                 [[T_0]].text = c"x".as_ptr();
-// CHECK-NEXT:                 [[T_0]].code = ERR_NONE;
-// CHECK-NEXT:                 [[T_0]]
+// CHECK-NEXT:             Rec__18 {
+// CHECK-NEXT:                 n: 5,
+// CHECK-NEXT:                 text: c"x".as_ptr(),
+// CHECK-NEXT:                 code: ERR_NONE,
 // CHECK-NEXT:             },
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_1]]: Rec__18 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_1]].n = 6u64;
-// CHECK-NEXT:                 [[T_1]].text = c"y".as_ptr();
-// CHECK-NEXT:                 [[T_1]].code = ERR_BAD;
-// CHECK-NEXT:                 [[T_1]]
+// CHECK-NEXT:             Rec__18 {
+// CHECK-NEXT:                 n: 6,
+// CHECK-NEXT:                 text: c"y".as_ptr(),
+// CHECK-NEXT:                 code: ERR_BAD,
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );

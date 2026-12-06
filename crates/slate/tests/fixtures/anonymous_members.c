@@ -57,6 +57,13 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_anonymous_members_c_9 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut value: container = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: container = unsafe { core::mem::zeroed() };
@@ -98,7 +105,7 @@ int main(void) {
 // CHECK-NEXT:         },
 // CHECK-NEXT:         [[SLATE_ANON_1]]: __SlateRecord_anonymous_members_c_9 {
 // CHECK-NEXT:             y: 7,
-// CHECK-NEXT:             ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:             ..__SlateRecord_anonymous_members_c_9::ZERO
 // CHECK-NEXT:         },
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(

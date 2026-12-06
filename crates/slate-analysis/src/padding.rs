@@ -1,73 +1,135 @@
-use crate::counted_loops::{for_each_let, plain_local};
+use crate::counted_loops::{for_each_let, plain_access, plain_local};
 use crate::identity::{FunctionIdentity, Known};
 use crate::program::{FunctionId, Program, ProgramBinding, UnitId};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use slate_parser::ast::NodeId;
 use slate_parser::ir::*;
 
-pub(crate) fn unobserved_locals(
+pub(crate) fn unobserved_objects(
     program: &Program<'_>,
     identities: &HashMap<ProgramBinding, FunctionIdentity>,
 ) -> HashSet<ProgramBinding> {
-    let mut nodes: HashMap<ProgramBinding, usize> = HashMap::new();
-    let mut locals = Vec::new();
-    let mut observed = Vec::new();
-    let mut edges: Vec<(usize, ProgramBinding)> = Vec::new();
-    let mut parameters: HashMap<(FunctionId, usize), ProgramBinding> = HashMap::new();
-    for (id, entry) in program.functions() {
+    let mut graph = Graph::default();
+    let mut statics: HashMap<UnitId, HashSet<BindingId>> = HashMap::new();
+    for (unit, program_unit) in program.units() {
+        let mut candidates = HashSet::new();
+        for global in &program_unit.module.globals {
+            let global = &global.value;
+            let symbol = &global.symbol;
+            if matches!(global.linkage, Linkage::Internal)
+                && global.definition
+                && global.variable.storage == StorageDuration::Static
+                && plain_access(&global.variable.access)
+                && symbol.section.is_none()
+                && !symbol.used
+                && !symbol.retain
+                && symbol.alias.is_none()
+                && symbol.asm_name.is_none()
+                && padded_object(program, unit, &global.variable.ty)
+            {
+                candidates.insert(global.variable.id);
+                graph.object(ProgramBinding {
+                    unit,
+                    binding: global.variable.id,
+                });
+            }
+        }
+        if candidates.is_empty() {
+            continue;
+        }
+        let mut scan = Scan::new(program, unit, identities, &candidates);
+        for global in &program_unit.module.globals {
+            if let Some(initializer) = &global.value.variable.initializer {
+                walk_value_ref(initializer, &mut scan);
+            }
+        }
+        graph.absorb(program, unit, scan);
+        statics.insert(unit, candidates);
+    }
+    let none = HashSet::new();
+    for (_, entry) in program.functions() {
         let unit = entry.unit;
         let function = &entry.function.value;
         let Some(body) = &function.body else {
             continue;
         };
-        let padded = |ty: &Type| !program.padding_free(unit, ty);
-        let record = |ty: &Type| padded(ty) && program.size_of(unit, ty).is_some();
-        let mut scan = Scan {
-            program,
-            unit,
-            identities,
-            locals: HashSet::new(),
-            parameters: HashSet::new(),
-            handled: HashSet::new(),
-            observed: HashSet::new(),
-            edges: Vec::new(),
-            reads: HashMap::new(),
-            allowed: HashMap::new(),
-            nested: false,
-        };
+        let globals = statics.get(&unit).unwrap_or(&none);
+        let mut scan = Scan::new(program, unit, identities, globals);
         if let Parameters::Prototype { fixed, .. } = &function.parameters {
-            for (index, parameter) in fixed.iter().enumerate() {
+            for parameter in fixed {
                 if let Type::Pointer { pointee, .. } = &parameter.value.ty
-                    && record(pointee)
+                    && padded_object(program, unit, pointee)
                 {
                     scan.parameters.insert(parameter.value.id);
-                    parameters.insert(
-                        (id, index),
-                        ProgramBinding {
-                            unit,
-                            binding: parameter.value.id,
-                        },
-                    );
                 }
             }
         }
         for_each_let(body, &mut |variable| {
-            if plain_local(variable) && record(&variable.ty) {
+            let storage = plain_local(variable)
+                || variable.storage == StorageDuration::Static
+                    && plain_access(&variable.access)
+                    && variable.cleanup.is_none();
+            if storage && padded_object(program, unit, &variable.ty) {
                 scan.locals.insert(variable.id);
             }
         });
-        if scan.locals.is_empty() && scan.parameters.is_empty() {
+        if scan.locals.is_empty() && scan.parameters.is_empty() && globals.is_empty() {
             continue;
         }
+        for binding in &scan.locals {
+            graph.object(ProgramBinding {
+                unit,
+                binding: *binding,
+            });
+        }
+        for binding in &scan.parameters {
+            graph.parameter(ProgramBinding {
+                unit,
+                binding: *binding,
+            });
+        }
         walk_statements_ref(body, &mut scan);
+        graph.absorb(program, unit, scan);
+    }
+    graph.solve()
+}
+
+fn padded_object(program: &Program<'_>, unit: UnitId, ty: &Type) -> bool {
+    !program.never_padded(unit, ty) && program.size_of(unit, ty).is_some()
+}
+
+#[derive(Default)]
+struct Graph {
+    nodes: HashMap<ProgramBinding, usize>,
+    objects: Vec<ProgramBinding>,
+    observed: Vec<bool>,
+    parameters: HashSet<usize>,
+    edges: Vec<(usize, ProgramBinding)>,
+}
+
+impl Graph {
+    fn object(&mut self, key: ProgramBinding) -> usize {
+        *self.nodes.entry(key).or_insert_with(|| {
+            self.objects.push(key);
+            self.observed.push(false);
+            self.objects.len() - 1
+        })
+    }
+
+    fn parameter(&mut self, key: ProgramBinding) {
+        let node = self.object(key);
+        self.parameters.insert(node);
+    }
+
+    fn absorb(&mut self, program: &Program<'_>, unit: UnitId, scan: Scan<'_, '_>) {
         let Scan {
-            locals: candidates,
-            parameters: pointers,
+            locals,
             observed: mut seen,
-            edges: calls,
+            edges,
             reads,
             allowed,
             nested,
+            mentioned,
             ..
         } = scan;
         for (parameter, count) in reads {
@@ -75,46 +137,57 @@ pub(crate) fn unobserved_locals(
                 seen.insert(parameter);
             }
         }
-        for binding in candidates.iter().chain(&pointers) {
-            let key = ProgramBinding {
-                unit,
-                binding: *binding,
+        if nested {
+            seen.extend(locals.iter().copied().chain(mentioned));
+        }
+        for binding in seen {
+            if let Some(&node) = self.nodes.get(&ProgramBinding { unit, binding }) {
+                self.observed[node] = true;
+            }
+        }
+        for (binding, callee, index) in edges {
+            let Some(&node) = self.nodes.get(&ProgramBinding { unit, binding }) else {
+                continue;
             };
-            let node = nodes.len();
-            nodes.insert(key, node);
-            observed.push(nested || seen.contains(binding));
-            if candidates.contains(binding) {
-                locals.push(key);
-            }
-        }
-        for (binding, callee, index) in calls {
-            let node = nodes[&ProgramBinding { unit, binding }];
             match parameters_of(program, callee, index) {
-                Some(parameter) => edges.push((node, parameter)),
-                None => observed[node] = true,
+                Some(parameter) => self.edges.push((node, parameter)),
+                None => self.observed[node] = true,
             }
         }
     }
-    let mut dependents: Vec<Vec<usize>> = vec![Vec::new(); nodes.len()];
-    for (node, parameter) in edges {
-        match nodes.get(&parameter) {
-            Some(&target) => dependents[target].push(node),
-            None => observed[node] = true,
-        }
-    }
-    let mut pending: Vec<usize> = (0..observed.len()).filter(|node| observed[*node]).collect();
-    while let Some(node) = pending.pop() {
-        for &dependent in &dependents[node] {
-            if !observed[dependent] {
-                observed[dependent] = true;
-                pending.push(dependent);
+
+    fn solve(mut self) -> HashSet<ProgramBinding> {
+        let mut dependents: Vec<Vec<usize>> = vec![Vec::new(); self.objects.len()];
+        for (node, parameter) in std::mem::take(&mut self.edges) {
+            match self.nodes.get(&parameter) {
+                Some(&target) => dependents[target].push(node),
+                None => self.observed[node] = true,
             }
         }
+        let Self {
+            objects,
+            mut observed,
+            parameters,
+            ..
+        } = self;
+        let mut pending: Vec<usize> = (0..observed.len()).filter(|node| observed[*node]).collect();
+        while let Some(node) = pending.pop() {
+            for &dependent in &dependents[node] {
+                if !observed[dependent] {
+                    observed[dependent] = true;
+                    pending.push(dependent);
+                }
+            }
+        }
+        objects
+            .into_iter()
+            .zip(observed)
+            .enumerate()
+            .filter_map(|(node, (key, observed))| {
+                (!observed && !parameters.contains(&node)).then_some(key)
+            })
+            .collect()
     }
-    locals
-        .into_iter()
-        .filter(|key| !observed[nodes[key]])
-        .collect()
 }
 
 fn parameters_of(
@@ -136,6 +209,7 @@ struct Scan<'a, 'm> {
     program: &'a Program<'m>,
     unit: UnitId,
     identities: &'a HashMap<ProgramBinding, FunctionIdentity>,
+    globals: &'a HashSet<BindingId>,
     locals: HashSet<BindingId>,
     parameters: HashSet<BindingId>,
     handled: HashSet<NodeId>,
@@ -143,17 +217,45 @@ struct Scan<'a, 'm> {
     edges: Vec<(BindingId, FunctionId, usize)>,
     reads: HashMap<BindingId, usize>,
     allowed: HashMap<BindingId, usize>,
+    mentioned: HashSet<BindingId>,
     nested: bool,
+}
+
+impl<'a, 'm> Scan<'a, 'm> {
+    fn new(
+        program: &'a Program<'m>,
+        unit: UnitId,
+        identities: &'a HashMap<ProgramBinding, FunctionIdentity>,
+        globals: &'a HashSet<BindingId>,
+    ) -> Self {
+        Self {
+            program,
+            unit,
+            identities,
+            globals,
+            locals: HashSet::new(),
+            parameters: HashSet::new(),
+            handled: HashSet::new(),
+            observed: HashSet::new(),
+            edges: Vec::new(),
+            reads: HashMap::new(),
+            allowed: HashMap::new(),
+            mentioned: HashSet::new(),
+            nested: false,
+        }
+    }
 }
 
 impl Scan<'_, '_> {
     fn padded(&self, ty: &Type) -> bool {
-        !self.program.padding_free(self.unit, ty)
+        !self.program.never_padded(self.unit, ty)
     }
 
     fn root(&mut self, place: &Place) -> Option<BindingId> {
         match &place.kind {
-            PlaceKind::Binding(id) if self.locals.contains(id) => Some(*id),
+            PlaceKind::Binding(id) if self.locals.contains(id) || self.globals.contains(id) => {
+                Some(*id)
+            }
             PlaceKind::Field { base, .. }
             | PlaceKind::ComplexPart { base, .. }
             | PlaceKind::Lane { base, .. }
@@ -303,6 +405,14 @@ impl Scan<'_, '_> {
 impl ReadVisitor for Scan<'_, '_> {
     fn function(&mut self, _function: &Function, _captures: &[BlockCapture]) {
         self.nested = true;
+    }
+
+    fn place(&mut self, place: &Place) {
+        if let PlaceKind::Binding(id) = &place.kind
+            && self.globals.contains(id)
+        {
+            self.mentioned.insert(*id);
+        }
     }
 
     fn statement(&mut self, statement: &Statement) {

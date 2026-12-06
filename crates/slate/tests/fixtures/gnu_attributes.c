@@ -342,11 +342,7 @@ int main(void) {
 // CHECK-NEXT:         tag: 1,
 // CHECK-NEXT:         value: 59,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let aligned: GNUAttributeAligned = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: GNUAttributeAligned = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].value = 61u8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let aligned: GNUAttributeAligned = GNUAttributeAligned { value: 61 };
 // CHECK-NEXT:     let alias_value: i32 = 67;
 // CHECK-NEXT:     let byte_value: u8 = 255;
 // CHECK-NEXT:     let vector_value: core::simd::Simd<u32, 4> = core::simd::Simd::from_array(

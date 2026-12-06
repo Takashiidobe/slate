@@ -137,13 +137,7 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut cursor: cursor = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: cursor = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].fd = 0i32;
-// CHECK-NEXT:         [[T_0]].start = 0 as z_off64_t;
-// CHECK-NEXT:         [[T_0]].pos = 10 as z_off64_t;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut cursor: cursor = cursor { fd: 0, start: 0, pos: 10 };
 // CHECK-NEXT:     open_at(&mut cursor, 0i32, 4 as c_long);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]

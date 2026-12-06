@@ -100,11 +100,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut c: chan = chan { band: 3 };
-// CHECK-NEXT:     let d: def = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: def = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].chan = core::ptr::addr_of_mut!(c);
-// CHECK-NEXT:         [[T_0]].width = 5i32;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let d: def = def {
+// CHECK-NEXT:         chan: core::ptr::addr_of_mut!(c),
+// CHECK-NEXT:         width: 5,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut e: entry = entry { band: 9, width: 9 };
 // CHECK-NEXT:     fill(&mut e, &d);

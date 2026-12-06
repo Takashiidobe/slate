@@ -181,8 +181,15 @@ int main(void) {
 // CHECK-NEXT:     padding: [i8; 56],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl used_memory_entry {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         used_memory: 0i64,
+// CHECK-NEXT:         padding: [0i8; 56],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut entries: __SlateAlign16<[used_memory_entry; 4]> = __SlateAlign16(
-// CHECK-NEXT:     unsafe { core::mem::zeroed() },
+// CHECK-NEXT:     [used_memory_entry::ZERO; 4],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::pthread_join;

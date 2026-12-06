@@ -287,6 +287,13 @@ int main(void) {
 // CHECK-NEXT:     second: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl C23Empty {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         second: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut c23_deprecated_value: i32 = 41;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut c23_maybe_unused_value: i32 = 43;
@@ -355,13 +362,10 @@ int main(void) {
 // CHECK-NEXT:     let unsigned_precise: u32 = 100000;
 // CHECK-NEXT:     let binary_value: i32 = 0b10100101;
 // CHECK-NEXT:     let utf8_character: u8 = b'Z';
-// CHECK-NEXT:     let empty_struct: C23Empty = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: C23Empty = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let empty_struct: C23Empty = C23Empty { ..C23Empty::ZERO };
 // CHECK-NEXT:     let empty_array: [i32; 3] = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: [i32; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]]
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i32; 3] = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let qualified_array: [i32; 3] = [2, 3, 5];
 // CHECK-NEXT:     let fixed_value: u16 = 37;

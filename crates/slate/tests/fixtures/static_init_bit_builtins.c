@@ -64,11 +64,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut ic_myaddr: u32 = 16820416;
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut ip_packet: packet_type = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: packet_type = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].r#type = 8u16;
-// CHECK-NEXT:     [[T_0]].priority = 1i32;
-// CHECK-NEXT:     [[T_0]]
+// CHECK-NEXT: static mut ip_packet: packet_type = packet_type {
+// CHECK-NEXT:     r#type: 8u16,
+// CHECK-NEXT:     priority: 1i32,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static pll: pll_state = pll_state {

@@ -92,33 +92,25 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static options: __SlateAlign16<[FlagDef; 4]> = __SlateAlign16(
 // CHECK-NEXT:     [
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_0]].offset = 4u16;
-// CHECK-NEXT:             [[T_0]].flags = 1u16;
-// CHECK-NEXT:             [[T_0]].name = c"all".as_ptr();
-// CHECK-NEXT:             [[T_0]]
+// CHECK-NEXT:         FlagDef {
+// CHECK-NEXT:             offset: 4u16,
+// CHECK-NEXT:             flags: 1u16,
+// CHECK-NEXT:             name: c"all".as_ptr(),
 // CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_1]].offset = 5u16;
-// CHECK-NEXT:             [[T_1]].flags = 0u16;
-// CHECK-NEXT:             [[T_1]].name = c"error".as_ptr();
-// CHECK-NEXT:             [[T_1]]
+// CHECK-NEXT:         FlagDef {
+// CHECK-NEXT:             offset: 5u16,
+// CHECK-NEXT:             flags: 0u16,
+// CHECK-NEXT:             name: c"error".as_ptr(),
 // CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_2]].offset = 10u16;
-// CHECK-NEXT:             [[T_2]].flags = 0u16;
-// CHECK-NEXT:             [[T_2]].name = c"nested".as_ptr();
-// CHECK-NEXT:             [[T_2]]
+// CHECK-NEXT:         FlagDef {
+// CHECK-NEXT:             offset: 10u16,
+// CHECK-NEXT:             flags: 0u16,
+// CHECK-NEXT:             name: c"nested".as_ptr(),
 // CHECK-NEXT:         },
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let mut [[T_3:__t[0-9]+]]: FlagDef = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_3]].offset = 16u16;
-// CHECK-NEXT:             [[T_3]].flags = 2u16;
-// CHECK-NEXT:             [[T_3]].name = c"tail".as_ptr();
-// CHECK-NEXT:             [[T_3]]
+// CHECK-NEXT:         FlagDef {
+// CHECK-NEXT:             offset: 16u16,
+// CHECK-NEXT:             flags: 2u16,
+// CHECK-NEXT:             name: c"tail".as_ptr(),
 // CHECK-NEXT:         },
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
@@ -129,7 +121,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut state: State = {
-// CHECK-NEXT:         let mut [[T_0]]: State = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: State = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].mode = 0i32;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };

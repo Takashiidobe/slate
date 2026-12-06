@@ -183,7 +183,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         })
         .unzip();
     let pointers = pointer::analyze(program, &identities, &counted_loops);
-    let unobserved = padding::unobserved_locals(program, &identities);
+    let unobserved = padding::unobserved_objects(program, &identities);
     let mut bindings: HashMap<ProgramBinding, BindingFacts> = pointers
         .bindings
         .into_iter()

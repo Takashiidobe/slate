@@ -53,11 +53,25 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl point {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct row {
 // CHECK-NEXT:     tag: i32,
 // CHECK-NEXT:     pts: [point; 3],
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl row {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i32,
+// CHECK-NEXT:         pts: [point::ZERO; 3],
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -125,7 +139,7 @@ int main(void) {
 // CHECK-NEXT:                 }
 // CHECK-NEXT:                 [[T_3]]
 // CHECK-NEXT:             },
-// CHECK-NEXT:             ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:             ..row::ZERO
 // CHECK-NEXT:         };
 // CHECK-NEXT:         let mut [[T_2]]: usize = 0;
 // CHECK-NEXT:         while [[T_2]] <= 1 {

@@ -247,16 +247,14 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut shared: counters = {
-// CHECK-NEXT:     let mut [[T_0]]: counters = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].total = 1 as c_ulong;
-// CHECK-NEXT:     [[T_0]].delta = -2 as c_long;
-// CHECK-NEXT:     [[T_0]].bytes = 3 as size_t;
-// CHECK-NEXT:     [[T_0]].wide = 4u64;
-// CHECK-NEXT:     [[T_0]].tag = b'x' as c_char;
-// CHECK-NEXT:     [[T_0]].name = c"shared".as_ptr();
-// CHECK-NEXT:     [[T_0]].label = slate_support::__slate_chars(b"abc\0");
-// CHECK-NEXT:     [[T_0]]
+// CHECK-NEXT: static mut shared: counters = counters {
+// CHECK-NEXT:     total: 1 as c_ulong,
+// CHECK-NEXT:     delta: -2 as c_long,
+// CHECK-NEXT:     bytes: 3 as size_t,
+// CHECK-NEXT:     wide: 4u64,
+// CHECK-NEXT:     tag: b'x' as c_char,
+// CHECK-NEXT:     name: c"shared".as_ptr(),
+// CHECK-NEXT:     label: slate_support::__slate_chars(b"abc\0"),
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {

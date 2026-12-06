@@ -51,6 +51,13 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Point {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Pair {
@@ -113,10 +120,7 @@ int main(void) {
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let copied: Point = unsafe {
 // CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_1]] = Point {
-// CHECK-NEXT:                 y: 7,
-// CHECK-NEXT:                 ..core::mem::zeroed()
-// CHECK-NEXT:             };
+// CHECK-NEXT:             [[SLATE_COMPOUND_1]] = Point { y: 7, ..Point::ZERO };
 // CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };

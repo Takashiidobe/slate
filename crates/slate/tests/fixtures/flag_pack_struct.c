@@ -49,26 +49,20 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let m: mixed = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: mixed = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].c = 1i8;
-// CHECK-NEXT:         [[T_0]].i = 2i32;
-// CHECK-NEXT:         [[T_0]].h = 3i16;
-// CHECK-NEXT:         [[T_0]].d = 4.5f64;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let m: mixed = mixed {
+// CHECK-NEXT:         c: 1,
+// CHECK-NEXT:         i: 2,
+// CHECK-NEXT:         h: 3,
+// CHECK-NEXT:         d: 4.5f64,
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let n: nested = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: nested = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].tag = 7i8;
-// CHECK-NEXT:         [[T_1]].inner = {
-// CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: mixed = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             [[T_2]].c = 8i8;
-// CHECK-NEXT:             [[T_2]].i = 9i32;
-// CHECK-NEXT:             [[T_2]].h = 10i16;
-// CHECK-NEXT:             [[T_2]].d = 11.5f64;
-// CHECK-NEXT:             [[T_2]]
-// CHECK-NEXT:         };
-// CHECK-NEXT:         [[T_1]]
+// CHECK-NEXT:     let n: nested = nested {
+// CHECK-NEXT:         tag: 7,
+// CHECK-NEXT:         inner: mixed {
+// CHECK-NEXT:             c: 8,
+// CHECK-NEXT:             i: 9,
+// CHECK-NEXT:             h: 10,
+// CHECK-NEXT:             d: 11.5f64,
+// CHECK-NEXT:         },
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         printf(

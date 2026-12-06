@@ -654,7 +654,13 @@ impl FunctionLowerer<'_, '_> {
             let init = self.address_image(value, image.clone(), wrapper.is_some())?;
             return Ok((maybe_uninit(image), Some(init)));
         }
+        let unobserved = flexible.is_none()
+            && tables
+                .facts
+                .binding(variable.id)
+                .is_some_and(|facts| facts.padding_unobserved);
         let init = match &variable.initializer {
+            None if unobserved => self.zero_of(&variable.ty, &ty).unwrap_or_else(zeroed),
             None => zeroed(),
             Some(value) if tables.is_constant_initializer(value) => {
                 self.in_static_initializer = true;
@@ -662,6 +668,7 @@ impl FunctionLowerer<'_, '_> {
                     (ValueKind::Aggregate { members, zero_fill }, Some(_)) => {
                         self.lower_aggregate_into(&value.ty, members, *zero_fill, Some(ty.clone()))
                     }
+                    _ if unobserved => self.lower_initializer(variable.id, value),
                     _ => self.lower_value(value),
                 };
                 self.in_static_initializer = false;

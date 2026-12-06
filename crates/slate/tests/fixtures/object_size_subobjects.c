@@ -533,7 +533,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut global_record: Record = unsafe { core::mem::zeroed() };
+// CHECK-NEXT: static mut global_record: Record = Record::ZERO;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn member_sizes(record: &Record, trailing: &Trailing) -> u64 {
 // CHECK-NEXT:     10u64.wrapping_mul(1000u64).wrapping_add(6u64.wrapping_mul(100u64)).wrapping_add(8)

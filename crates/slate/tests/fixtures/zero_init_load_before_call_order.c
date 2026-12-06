@@ -96,12 +96,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut d: dev = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: dev = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].flags = 8u32;
-// CHECK-NEXT:         [[T_0]].gflags = 0u16;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut d: dev = dev { flags: 8, gflags: 0 };
 // CHECK-NEXT:     set_flags(&mut d, 9u32);
 // CHECK-NEXT:     set_flags(&mut d, 8u32);
 // CHECK-NEXT:     0

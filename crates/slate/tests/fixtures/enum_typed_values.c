@@ -96,12 +96,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut lamp: Lamp = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Lamp = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].state = On;
-// CHECK-NEXT:         [[T_0]].color = Green;
-// CHECK-NEXT:         [[T_0]].size = 250u8;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut lamp: Lamp = Lamp {
+// CHECK-NEXT:         state: On,
+// CHECK-NEXT:         color: Green,
+// CHECK-NEXT:         size: 250,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut color: u32 = Red;
 // CHECK-NEXT:     let mut sum: i32 = 0;

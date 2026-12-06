@@ -476,12 +476,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut inner: Inner = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Inner = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].tag = 1i8;
-// CHECK-NEXT:         [[T_0]].value = 41i32;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut inner: Inner = Inner { tag: 1, value: 41 };
 // CHECK-NEXT:     report_folded(3i32);
 // CHECK-NEXT:     report_kept();
 // CHECK-NEXT:     println!("{}", core::mem::size_of::<[i8; 4]>() as i32);

@@ -165,7 +165,7 @@ int main(void) {
 // CHECK-NEXT: #[cfg(feature = "beta")]
 // CHECK-NEXT: static mut shared: opaque = opaque {
 // CHECK-NEXT:     value: 7i32,
-// CHECK-NEXT:     ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:     ..opaque::ZERO
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(feature = "alpha"))]
@@ -264,6 +264,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: static mut table: [i32; 3] = [1, 2, 3];
+// CHECK-EMPTY:
+// CHECK-NEXT: impl opaque {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         value: 0i32,
+// CHECK-NEXT:         #[cfg(feature = "beta")]
+// CHECK-NEXT:         extra: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlignLargeArray<T> {}
 // CHECK-EMPTY:

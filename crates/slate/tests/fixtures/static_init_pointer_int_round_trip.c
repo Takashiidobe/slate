@@ -74,11 +74,9 @@ int main(void) {
 // CHECK-NEXT:     (core::ptr::addr_of_mut!(arr.0) as *mut i32).wrapping_offset(2 as isize) as *mut i32
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut held: holder = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: holder = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].p = core::ptr::addr_of_mut!(x) as *mut ();
-// CHECK-NEXT:     [[T_0]].tag = 3i32;
-// CHECK-NEXT:     [[T_0]]
+// CHECK-NEXT: static mut held: holder = holder {
+// CHECK-NEXT:     p: core::ptr::addr_of_mut!(x) as *mut (),
+// CHECK-NEXT:     tag: 3i32,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table: __SlateAlign16<[*mut (); 3]> = __SlateAlign16(

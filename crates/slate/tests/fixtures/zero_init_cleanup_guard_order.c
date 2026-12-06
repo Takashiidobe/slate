@@ -98,11 +98,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut p: port = port { locked: 0 };
-// CHECK-NEXT:     let d: dev = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: dev = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].port = core::ptr::addr_of_mut!(p);
-// CHECK-NEXT:         [[T_0]].nak = 0i32;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let d: dev = dev {
+// CHECK-NEXT:         port: core::ptr::addr_of_mut!(p),
+// CHECK-NEXT:         nak: 0,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", send(&d, 41u8));
 // CHECK-NEXT:     0

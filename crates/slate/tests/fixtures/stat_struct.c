@@ -39,11 +39,31 @@ int main(void) {
 // CHECK-NEXT:     __glibc_reserved: [i64; 3],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut info: stat = stat {
-// CHECK-NEXT:         st_dev: 0,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT: impl stat {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         st_dev: 0u64,
+// CHECK-NEXT:         st_ino: 0u64,
+// CHECK-NEXT:         st_nlink: 0u64,
+// CHECK-NEXT:         st_mode: 0u32,
+// CHECK-NEXT:         st_uid: 0u32,
+// CHECK-NEXT:         st_gid: 0u32,
+// CHECK-NEXT:         __pad0: 0i32,
+// CHECK-NEXT:         st_rdev: 0u64,
+// CHECK-NEXT:         st_size: 0i64,
+// CHECK-NEXT:         st_blksize: 0i64,
+// CHECK-NEXT:         st_blocks: 0i64,
+// CHECK-NEXT:         st_atime: 0i64,
+// CHECK-NEXT:         st_atimensec: 0u64,
+// CHECK-NEXT:         st_mtime: 0i64,
+// CHECK-NEXT:         st_mtimensec: 0u64,
+// CHECK-NEXT:         st_ctime: 0i64,
+// CHECK-NEXT:         st_ctimensec: 0u64,
+// CHECK-NEXT:         __glibc_reserved: [0i64; 3],
 // CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn __slate_main() -> i32 {
+// CHECK-NEXT:     let mut info: stat = stat { st_dev: 0, ..stat::ZERO };
 // CHECK-NEXT:     let result: i32 = unsafe {
 // CHECK-NEXT:         stat(c"/dev/null".as_ptr(), core::ptr::addr_of_mut!(info))
 // CHECK-NEXT:     };

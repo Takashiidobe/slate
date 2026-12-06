@@ -363,12 +363,7 @@ int main(void) {
 // CHECK-NEXT: fn report_kept() {
 // CHECK-NEXT:     let values: __SlateAlign16<[i32; 5]> = __SlateAlign16([0i32; 5]);
 // CHECK-NEXT:     let text: *mut i8 = c"abc".as_ptr() as *mut i8;
-// CHECK-NEXT:     let pair: Pair = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: Pair = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].left = 1i32;
-// CHECK-NEXT:         [[T_0]].right = b'x' as i8;
-// CHECK-NEXT:         [[T_0]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let pair: Pair = Pair { left: 1, right: b'x' as i8 };
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<i8>() as i32);
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<i16>() as i32);
 // CHECK-NEXT:     println!("{}", core::mem::align_of::<i32>() as i32);

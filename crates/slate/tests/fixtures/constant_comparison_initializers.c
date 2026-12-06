@@ -55,14 +55,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut uchar: *mut __SlateRecord_constant_comparison_initializers_c_3 = core::ptr::addr_of_mut!(__slate_compound_uchar_0);
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut plain: __SlateRecord_constant_comparison_initializers_c_3 = {
-// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: __SlateRecord_constant_comparison_initializers_c_3 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[T_0]].kind = 2i32;
-// CHECK-NEXT:     [[T_0]].size = 4i32;
-// CHECK-NEXT:     [[T_0]].is_unsigned = false;
-// CHECK-NEXT:     [[T_0]]
+// CHECK-NEXT: static mut plain: __SlateRecord_constant_comparison_initializers_c_3 = __SlateRecord_constant_comparison_initializers_c_3 {
+// CHECK-NEXT:     kind: 2i32,
+// CHECK-NEXT:     size: 4i32,
+// CHECK-NEXT:     is_unsigned: false,
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
@@ -88,7 +84,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut __slate_compound_uchar_0: __SlateRecord_constant_comparison_initializers_c_3 = {
-// CHECK-NEXT:     let mut [[T_0]]: __SlateRecord_constant_comparison_initializers_c_3 = unsafe {
+// CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: __SlateRecord_constant_comparison_initializers_c_3 = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[T_0]].kind = 1i32;

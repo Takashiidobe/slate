@@ -568,12 +568,10 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut two: pack_two = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: pack_two = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].tag = b't' as i8;
-// CHECK-NEXT:         [[T_0]].value = 0xdeadbeefu32;
-// CHECK-NEXT:         [[T_0]].wide = 0x0102030405060708u64;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut two: pack_two = pack_two {
+// CHECK-NEXT:         tag: b't' as i8,
+// CHECK-NEXT:         value: 0xdeadbeef,
+// CHECK-NEXT:         wide: 0x0102030405060708,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     two.value ^= 0xffff;
 // CHECK-NEXT:     two.wide <<= 4i32;

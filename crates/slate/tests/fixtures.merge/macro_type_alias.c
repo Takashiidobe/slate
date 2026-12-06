@@ -89,12 +89,10 @@ int main(void) {
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut cursor: cursor = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: cursor = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].have = 0u32;
-// CHECK-NEXT:         [[T_0]].pos = 10 as file_off;
-// CHECK-NEXT:         [[T_0]].start = 4 as file_off;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut cursor: cursor = cursor {
+// CHECK-NEXT:         have: 0,
+// CHECK-NEXT:         pos: 10,
+// CHECK-NEXT:         start: 4,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let moved: file_off = advance(&mut cursor, 5 as file_off);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

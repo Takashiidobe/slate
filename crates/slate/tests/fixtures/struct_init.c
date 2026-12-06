@@ -32,17 +32,25 @@ int main(void) {
 // CHECK-NEXT:     z: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Triple {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:         z: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let full: Triple = Triple { x: 1, y: 2, z: 3 };
 // CHECK-NEXT:     let partial: Triple = Triple {
 // CHECK-NEXT:         x: 4,
 // CHECK-NEXT:         y: 5,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..Triple::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let designated: Triple = Triple {
 // CHECK-NEXT:         x: 7,
 // CHECK-NEXT:         z: 9,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..Triple::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{} {} {}", full.x, full.y, full.z);
 // CHECK-NEXT:     println!("{} {} {}", partial.x, partial.y, partial.z);

@@ -113,6 +113,13 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Point {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Shape {
@@ -122,6 +129,15 @@ int main(void) {
 // CHECK-NEXT:     name: *const i8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Shape {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         origin: Point::ZERO,
+// CHECK-NEXT:         size: Point::ZERO,
+// CHECK-NEXT:         tags: [0i32; 4],
+// CHECK-NEXT:         name: core::ptr::null(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Padded {
@@ -129,11 +145,25 @@ int main(void) {
 // CHECK-NEXT:     value: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Padded {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         value: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Holder {
 // CHECK-NEXT:     id: i64,
 // CHECK-NEXT:     inner: Padded,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl Holder {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         id: 0i64,
+// CHECK-NEXT:         inner: Padded::ZERO,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -173,12 +203,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut static_shape: Shape = Shape {
-// CHECK-NEXT:     size: Point {
-// CHECK-NEXT:         y: 4i32,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
-// CHECK-NEXT:     },
+// CHECK-NEXT:     size: Point { y: 4i32, ..Point::ZERO },
 // CHECK-NEXT:     tags: [0i32, 6i32, 0i32, 0i32],
-// CHECK-NEXT:     ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:     ..Shape::ZERO
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut static_padded: Padded = {
@@ -233,7 +260,7 @@ int main(void) {
 // CHECK-NEXT:     let shape: Shape = Shape {
 // CHECK-NEXT:         size: Point { x: next(), y: next() },
 // CHECK-NEXT:         name: c"shape".as_ptr(),
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..Shape::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -254,7 +281,7 @@ int main(void) {
 // CHECK-NEXT:                 *{
 // CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = Shape {
 // CHECK-NEXT:                         size: Point { x: 3, y: 5 },
-// CHECK-NEXT:                         ..core::mem::zeroed()
+// CHECK-NEXT:                         ..Shape::ZERO
 // CHECK-NEXT:                     };
 // CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:                 }
@@ -316,20 +343,15 @@ int main(void) {
 // CHECK-NEXT:         bits.__slate_bits_0.__get_count() as i32,
 // CHECK-NEXT:         bits.extra
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let padded: Padded = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: Padded = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].value = 11i64;
-// CHECK-NEXT:         [[T_2]]
+// CHECK-NEXT:     let padded: Padded = Padded {
+// CHECK-NEXT:         value: 11,
+// CHECK-NEXT:         ..Padded::ZERO
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let holder: Holder = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: Holder = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_3]].id = 12i64;
-// CHECK-NEXT:         [[T_3]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let holder: Holder = Holder { id: 12, ..Holder::ZERO };
 // CHECK-NEXT:     let tagged: Tagged = {
-// CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: Tagged = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_4]].id = 13i64;
-// CHECK-NEXT:         [[T_4]]
+// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: Tagged = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         [[T_2]].id = 13i64;
+// CHECK-NEXT:         [[T_2]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -352,12 +374,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut same: Shape = Shape {
-// CHECK-NEXT:         size: Point {
-// CHECK-NEXT:             y: 4,
-// CHECK-NEXT:             ..unsafe { core::mem::zeroed() }
-// CHECK-NEXT:         },
+// CHECK-NEXT:         size: Point { y: 4, ..Point::ZERO },
 // CHECK-NEXT:         tags: [0, 6, 0, 0],
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..Shape::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",

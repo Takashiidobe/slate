@@ -3335,6 +3335,14 @@ impl FunctionLowerer<'_, '_> {
         self.lower_aggregate_into(ty, members, zero_fill, None)
     }
 
+    fn lower_member(&mut self, value: &ir::Value, unobserved: bool) -> Result<Expr> {
+        self.padding_unobserved =
+            unobserved && matches!(value.node.value, ValueKind::Aggregate { .. });
+        let lowered = self.lower_value(value);
+        self.padding_unobserved = false;
+        lowered
+    }
+
     pub(super) fn lower_aggregate_into(
         &mut self,
         ty: &ir::Type,
@@ -3342,6 +3350,7 @@ impl FunctionLowerer<'_, '_> {
         zero_fill: bool,
         storage: Option<rust::Type>,
     ) -> Result<Expr> {
+        let unobserved = std::mem::take(&mut self.padding_unobserved);
         let unsupported = || {
             Failure::from(Construct::Value {
                 kind: "Aggregate".into(),
@@ -3393,7 +3402,7 @@ impl FunctionLowerer<'_, '_> {
                 .collect(),
             _ => BTreeSet::new(),
         };
-        let complete = erased.is_empty() && !forced_storage && !zero_fill && !self.tables.has_padding(ty) && fields.is_none_or(|fields| fields.len() == members.len()) && !self.tables.is_union(ty) && !self.tables.has_bit_fields(ty) && members.iter().enumerate().all(|(position, member)| {
+        let complete = erased.is_empty() && !forced_storage && !zero_fill && (unobserved || !self.tables.has_padding(ty)) && fields.is_none_or(|fields| fields.len() == members.len()) && !self.tables.is_union(ty) && !self.tables.has_bit_fields(ty) && members.iter().enumerate().all(|(position, member)| {
             matches!(
                 (&member.target, fields),
                 (ir::AggregateTarget::Field(index), Some(_)) if *index == position
@@ -3405,7 +3414,7 @@ impl FunctionLowerer<'_, '_> {
         if complete {
             let values = members
                 .iter()
-                .map(|member| self.lower_value(&member.value))
+                .map(|member| self.lower_member(&member.value, unobserved))
                 .collect::<Result<Vec<_>>>()?;
             return Ok(match (&lowered_ty, fields) {
                 (rust::Type::Custom(name), Some(_)) => Expr::StructLit {
@@ -3422,6 +3431,32 @@ impl FunctionLowerer<'_, '_> {
             });
         }
         if zero_fill && erased.is_empty() && !forced_storage {
+            if let rust::Type::Custom(name) = &lowered_ty
+                && (unobserved || self.zero_base_preserves_bytes(ty, members))
+                && members
+                    .iter()
+                    .all(|member| matches!(member.target, ir::AggregateTarget::Field(_)))
+                && let Some(base) = self.zero_of(ty, &lowered_ty)
+            {
+                let complete = fields.is_some_and(|fields| fields.len() == members.len());
+                let fields = members
+                    .iter()
+                    .map(|member| match member.target {
+                        ir::AggregateTarget::Field(index) => Ok((
+                            field_name(index)?,
+                            self.lower_member(&member.value, unobserved)?,
+                        )),
+                        ir::AggregateTarget::Index(_) | ir::AggregateTarget::Range { .. } => {
+                            Err(unsupported())
+                        }
+                    })
+                    .collect::<Result<_>>()?;
+                return Ok(Expr::StructLit {
+                    name: name.clone(),
+                    fields,
+                    base: (!complete).then(|| Box::new(base)),
+                });
+            }
             if let rust::Type::Custom(name) = &lowered_ty
                 && self.zero_base_preserves_bytes(ty, members)
             {

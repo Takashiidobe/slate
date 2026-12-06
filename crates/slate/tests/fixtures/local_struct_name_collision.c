@@ -98,23 +98,17 @@ int main(void) {
 // CHECK-NEXT: fn sum_docs() -> i32 {
 // CHECK-NEXT:     let cases: __SlateAlign16<[TestCase__4; 3]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_0:__t[0-9]+]]: TestCase__4 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_0]].doc = c"a".as_ptr();
-// CHECK-NEXT:                 [[T_0]].expectedStatus = 1i32;
-// CHECK-NEXT:                 [[T_0]]
+// CHECK-NEXT:             TestCase__4 {
+// CHECK-NEXT:                 doc: c"a".as_ptr(),
+// CHECK-NEXT:                 expectedStatus: 1,
 // CHECK-NEXT:             },
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_1:__t[0-9]+]]: TestCase__4 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_1]].doc = c"bb".as_ptr();
-// CHECK-NEXT:                 [[T_1]].expectedStatus = 2i32;
-// CHECK-NEXT:                 [[T_1]]
+// CHECK-NEXT:             TestCase__4 {
+// CHECK-NEXT:                 doc: c"bb".as_ptr(),
+// CHECK-NEXT:                 expectedStatus: 2,
 // CHECK-NEXT:             },
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_2:__t[0-9]+]]: TestCase__4 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_2]].doc = c"ccc".as_ptr();
-// CHECK-NEXT:                 [[T_2]].expectedStatus = 3i32;
-// CHECK-NEXT:                 [[T_2]]
+// CHECK-NEXT:             TestCase__4 {
+// CHECK-NEXT:                 doc: c"ccc".as_ptr(),
+// CHECK-NEXT:                 expectedStatus: 3,
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );
@@ -153,23 +147,17 @@ int main(void) {
 // CHECK-NEXT: fn sum_movements() -> i32 {
 // CHECK-NEXT:     let cases: __SlateAlign16<[TestCase__45; 3]> = __SlateAlign16(
 // CHECK-NEXT:         [
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_0]]: TestCase__45 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_0]].expectedMovementInChars = 1i32;
-// CHECK-NEXT:                 [[T_0]].input = c"x".as_ptr();
-// CHECK-NEXT:                 [[T_0]]
+// CHECK-NEXT:             TestCase__45 {
+// CHECK-NEXT:                 expectedMovementInChars: 1,
+// CHECK-NEXT:                 input: c"x".as_ptr(),
 // CHECK-NEXT:             },
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_1]]: TestCase__45 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_1]].expectedMovementInChars = 2i32;
-// CHECK-NEXT:                 [[T_1]].input = c"yy".as_ptr();
-// CHECK-NEXT:                 [[T_1]]
+// CHECK-NEXT:             TestCase__45 {
+// CHECK-NEXT:                 expectedMovementInChars: 2,
+// CHECK-NEXT:                 input: c"yy".as_ptr(),
 // CHECK-NEXT:             },
-// CHECK-NEXT:             {
-// CHECK-NEXT:                 let mut [[T_2]]: TestCase__45 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 [[T_2]].expectedMovementInChars = 3i32;
-// CHECK-NEXT:                 [[T_2]].input = c"zzz".as_ptr();
-// CHECK-NEXT:                 [[T_2]]
+// CHECK-NEXT:             TestCase__45 {
+// CHECK-NEXT:                 expectedMovementInChars: 3,
+// CHECK-NEXT:                 input: c"zzz".as_ptr(),
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ],
 // CHECK-NEXT:     );

@@ -314,36 +314,10 @@ impl<'m> Program<'m> {
         }
     }
 
-    pub fn padding_free(&self, unit: UnitId, ty: &ir::Type) -> bool {
+    pub fn never_padded(&self, unit: UnitId, ty: &ir::Type) -> bool {
         match self.resolve(unit, ty) {
-            ir::Type::Defined(id) => {
-                let Some(ir::TypeDefinitionKind::Record {
-                    kind: ir::RecordKind::Struct,
-                    fields: Some(fields),
-                    layout: Some(layout),
-                    ..
-                }) = self
-                    .type_definition(unit, *id)
-                    .map(|definition| &definition.kind)
-                else {
-                    return false;
-                };
-                let mut end = 0;
-                for (field, offset) in fields.iter().zip(&layout.offsets) {
-                    if field.bit_width.is_some()
-                        || *offset != end
-                        || !self.padding_free(unit, &field.ty)
-                    {
-                        return false;
-                    }
-                    let Some(size) = self.size_of(unit, &field.ty) else {
-                        return false;
-                    };
-                    end += size;
-                }
-                fields.len() == layout.offsets.len() && end == layout.size
-            }
-            ir::Type::Array { element, .. } => self.padding_free(unit, element),
+            ir::Type::Defined(_) => false,
+            ir::Type::Array { element, .. } => self.never_padded(unit, element),
             ir::Type::Bool
             | ir::Type::Pointer { .. }
             | ir::Type::Numeric(

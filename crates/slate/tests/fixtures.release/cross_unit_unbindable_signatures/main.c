@@ -88,11 +88,9 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let meter_ref: *mut meter = core::ptr::addr_of_mut!(meter);
-// CHECK-NEXT:     let mut other: meter = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: meter = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].count = 4i64;
-// CHECK-NEXT:         [[T_1]].scale = core::simd::Simd::from_array([1i32, 0i32, 0i32, 0i32]);
-// CHECK-NEXT:         [[T_1]]
+// CHECK-NEXT:     let mut other: meter = meter {
+// CHECK-NEXT:         count: 4,
+// CHECK-NEXT:         scale: core::simd::Simd::from_array([1i32, 0i32, 0i32, 0i32]),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut item: item = item { value: 3 };
 // CHECK-NEXT:     let item_ref: *mut item = core::ptr::addr_of_mut!(item);
@@ -105,22 +103,22 @@ int main(void) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         {
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
+// CHECK-NEXT:             unsafe { meter_sum(&meter_ref, [[T_1]], 3i32) }
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{}",
+// CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_2:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_sum(&meter_ref, [[T_2]], 3i32) }
+// CHECK-NEXT:             unsafe { meter_span(&meter_ref, [[T_2]]) }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[T_3:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_span(&meter_ref, [[T_3]]) }
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     println!(
-// CHECK-NEXT:         "{}",
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let [[T_4:__t[0-9]+]] = values.as_mut_ptr() as *const i32;
-// CHECK-NEXT:             unsafe { meter_forward(&meter_ref, [[T_4]]) }
+// CHECK-NEXT:             unsafe { meter_forward(&meter_ref, [[T_3]]) }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe { meter_bump(&mut other, &mut total) };

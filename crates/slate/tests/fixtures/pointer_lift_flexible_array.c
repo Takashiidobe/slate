@@ -126,11 +126,25 @@ int main(void) {
 // CHECK-NEXT:     values: [i32; 0],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl zero {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         id: 0i32,
+// CHECK-NEXT:         values: [0i32; 0],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct outer {
 // CHECK-NEXT:     id: i32,
 // CHECK-NEXT:     tail: zero,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl outer {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         id: 0i32,
+// CHECK-NEXT:         tail: zero::ZERO,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -243,14 +257,8 @@ int main(void) {
 // CHECK-NEXT:         [[T_1]].id = 0i32;
 // CHECK-NEXT:         [[T_1]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut none: zero = zero {
-// CHECK-NEXT:         id: 0,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut outer: outer = outer {
-// CHECK-NEXT:         id: 0,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut none: zero = zero { id: 0, ..zero::ZERO };
+// CHECK-NEXT:     let mut outer: outer = outer { id: 0, ..outer::ZERO };
 // CHECK-NEXT:     let mut named: named = {
 // CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: named = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_2]].id = 0i32;

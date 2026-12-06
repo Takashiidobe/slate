@@ -261,6 +261,7 @@ struct FunctionLowerer<'a, 'm> {
     after_declaration: Option<Stmt>,
     uses_alloca: bool,
     in_static_initializer: bool,
+    padding_unobserved: bool,
     address_image_fill: bool,
     target_features: Vec<&'static str>,
     shared_pointers: HashMap<BindingId, String>,

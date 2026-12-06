@@ -293,7 +293,7 @@ impl FunctionLowerer<'_, '_> {
                     .initializer
                     .as_ref()
                     .filter(|_| in_place_members.is_none())
-                    .map(|value| self.lower_value(value))
+                    .map(|value| self.lower_initializer(variable.id, value))
                     .transpose();
                 let self_referential = matches!(self.declaring.replace(outer), Some((_, true)));
                 let mut init = init?;
@@ -904,7 +904,23 @@ impl FunctionLowerer<'_, '_> {
             .map(|zero| (place, zero)))
     }
 
-    fn zero_of(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {
+    pub(super) fn lower_initializer(
+        &mut self,
+        object: BindingId,
+        value: &ir::Value,
+    ) -> Result<Expr> {
+        self.padding_unobserved = matches!(value.node.value, ValueKind::Aggregate { .. })
+            && self
+                .tables
+                .facts
+                .binding(object)
+                .is_some_and(|facts| facts.padding_unobserved);
+        let lowered = self.lower_value(value);
+        self.padding_unobserved = false;
+        lowered
+    }
+
+    pub(super) fn zero_of(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {
         let mut records = Vec::new();
         let zero = self.zero_constant(ty, lowered, &mut records)?;
         self.dependencies.zero_used.extend(records);

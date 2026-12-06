@@ -255,35 +255,30 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mixed(value: i32) -> i32 {
-// CHECK-NEXT:     let a: mixed_long = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: mixed_long = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let a: mixed_long = mixed_long {
+// CHECK-NEXT:         first: value,
+// CHECK-NEXT:         ..mixed_long::ZERO
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: mixed_pointer = mixed_pointer {
+// CHECK-NEXT:         first: value,
+// CHECK-NEXT:         ..mixed_pointer::ZERO
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: mixed_size = mixed_size {
+// CHECK-NEXT:         first: value as u32,
+// CHECK-NEXT:         ..mixed_size::ZERO
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut d: mixed_wide = {
+// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: mixed_wide = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].first = value;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let b: mixed_pointer = {
-// CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: mixed_pointer = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_1]].first = value;
-// CHECK-NEXT:         [[T_1]]
+// CHECK-NEXT:     let e: wide_char = wide_char {
+// CHECK-NEXT:         first: value as i16,
+// CHECK-NEXT:         ..wide_char::ZERO
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let c: mixed_size = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: mixed_size = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].first = value as u32;
-// CHECK-NEXT:         [[T_2]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut d: mixed_wide = {
-// CHECK-NEXT:         let mut [[T_3:__t[0-9]+]]: mixed_wide = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_3]].first = value;
-// CHECK-NEXT:         [[T_3]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let e: wide_char = {
-// CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: wide_char = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_4]].first = value as i16;
-// CHECK-NEXT:         [[T_4]]
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let f: outer_long = {
-// CHECK-NEXT:         let mut [[T_5:__t[0-9]+]]: outer_long = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_5]].first = value;
-// CHECK-NEXT:         [[T_5]]
+// CHECK-NEXT:     let f: outer_long = outer_long {
+// CHECK-NEXT:         first: value,
+// CHECK-NEXT:         ..outer_long::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut expected: mixed_wide = mixed_wide::ZERO;
 // CHECK-NEXT:     unsafe {
@@ -305,23 +300,23 @@ int main(void) {
 // CHECK-NEXT: fn portable(value: i32) -> i32 {
 // CHECK-NEXT:     let a: fixed = fixed {
 // CHECK-NEXT:         first: value,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..fixed::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let b: longs = longs {
 // CHECK-NEXT:         first: value as c_long,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..longs::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let c: links = links {
 // CHECK-NEXT:         name: c"name".as_ptr(),
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..links::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let d: doubles = doubles {
 // CHECK-NEXT:         second: value as i64,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..doubles::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let e: outer_fixed = outer_fixed {
 // CHECK-NEXT:         first: value,
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..outer_fixed::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     a.first + (b.first as i32) + unsafe { *c.name.add(0) as i32 } + (d.second as i32)
 // CHECK-NEXT:         + e.first + (e.inner.second as i32)
@@ -337,6 +332,61 @@ int main(void) {
 // CHECK-NEXT:     }) == 0) as i32
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl doubles {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0 as f64,
+// CHECK-NEXT:         second: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl fixed {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         second: 0i16,
+// CHECK-NEXT:         third: [0u8; 2],
+// CHECK-NEXT:         fourth: 0 as f32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl links {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         next: core::ptr::null_mut(),
+// CHECK-NEXT:         name: core::ptr::null(),
+// CHECK-NEXT:         call: None,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl longs {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0 as c_long,
+// CHECK-NEXT:         second: 0 as c_long,
+// CHECK-NEXT:         third: [0 as c_long; 2],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl mixed_long {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         second: 0 as c_long,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl mixed_pointer {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         second: 0i32,
+// CHECK-NEXT:         third: 0i32,
+// CHECK-NEXT:         pointer: core::ptr::null_mut(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl mixed_size {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0u32,
+// CHECK-NEXT:         second: 0 as size_t,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: impl mixed_wide {
 // CHECK-NEXT:     const ZERO: Self = Self {
 // CHECK-NEXT:         first: 0i32,
@@ -345,15 +395,35 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl outer_fixed {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         inner: fixed::ZERO,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl outer_long {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         inner: mixed_long::ZERO,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl wide_char {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i16,
+// CHECK-NEXT:         second: 0 as wchar_t,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut global_fixed: fixed = fixed {
 // CHECK-NEXT:     first: 2i32,
-// CHECK-NEXT:     ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:     ..fixed::ZERO
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut global_mixed: mixed_long = {
-// CHECK-NEXT:     let mut [[T_0]]: mixed_long = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     [[T_0]].first = 1i32;
-// CHECK-NEXT:     [[T_0]]
+// CHECK-NEXT: static mut global_mixed: mixed_long = mixed_long {
+// CHECK-NEXT:     first: 1i32,
+// CHECK-NEXT:     ..mixed_long::ZERO
 // CHECK-NEXT: };
 // CHECK-EMPTY:
 // CHECK-NEXT: use core::ffi::c_char;

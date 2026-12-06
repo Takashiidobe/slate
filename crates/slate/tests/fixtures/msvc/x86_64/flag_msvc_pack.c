@@ -56,13 +56,11 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let m: mixed = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: mixed = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].c = 1i8;
-// CHECK-NEXT:         [[T_0]].i = 2i32;
-// CHECK-NEXT:         [[T_0]].h = 3i16;
-// CHECK-NEXT:         [[T_0]].d = 4.5f64;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let m: mixed = mixed {
+// CHECK-NEXT:         c: 1,
+// CHECK-NEXT:         i: 2,
+// CHECK-NEXT:         h: 3,
+// CHECK-NEXT:         d: 4.5f64,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     check(core::mem::size_of::<mixed>() as i32, 16i32);
 // CHECK-NEXT:     check(2i32, 2i32);

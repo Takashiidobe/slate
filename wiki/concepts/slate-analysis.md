@@ -930,11 +930,15 @@ pointer; that needs points-to for the holders.
 
 ## Padding observation
 
-`padding::unobserved_locals` (`slate-o3gw.28`) sets
-`BindingFacts::padding_unobserved` on a plain automatic local of a padded type
-(`Program::padding_free` is false) when no use can read its padding bytes, so
-a value with undefined padding (`T::ZERO`) may replace bytes C zeroed with
-`memset`.
+`padding::unobserved_objects` (`slate-o3gw.28`, statics `slate-o3gw.32.2`)
+sets `BindingFacts::padding_unobserved` on a plain automatic local, a plain
+static local, or an internal-linkage static definition without section, used,
+retain, alias or asm name, when its type may have padding (any record:
+`Program::never_padded` is false) and no use can read its padding bytes. A
+value with undefined padding (`T::ZERO`, a struct literal) may then replace
+bytes C zeroed with `memset`, static storage or `= {0}`. Records count as
+padded on every target so the fact, and the output, agree across `--merge`
+targets. Global initializers of the unit are scanned like function bodies.
 
 - Allowed: reads, writes and address-of of padding-free sub-objects (fields,
   elements through a decay); whole or padded writes; the destination of
@@ -950,9 +954,15 @@ a value with undefined padding (`T::ZERO`) may replace bytes C zeroed with
   form a graph over call edges; observation propagates backwards over it once,
   so recursion and pass-through chains resolve linearly.
 
-Consumer: lowering turns a discarded full-size `memset(&x, 0, sizeof x)` into
-`x = T::ZERO` when `x` has the fact and `T` has a `ZERO` constant; declaration
-sinking then folds a leading reset into the `let`.
+Consumers:
+
+- A discarded full-size `memset(&x, 0, sizeof x)` becomes `x = T::ZERO`;
+  declaration sinking then folds a leading reset into the `let`.
+- The aggregate initializer of a local or static with the fact lowers to a
+  struct literal (`T { a, b }`, or `T { a, ..T::ZERO }` when partial) instead
+  of a zeroed temporary filled field by field; nested aggregate members inherit
+  it, compound literals inside it do not. A static with no initializer is
+  `T::ZERO`. External statics keep `zeroed()`.
 
 Limits: an object handed to a callback-driven iterator as `(void *)&ctx` is
 always observed, because the cast hides which parameter type reads it.

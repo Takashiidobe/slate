@@ -355,11 +355,9 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("bytes {} {} {}", bytes[0] as i32, bytes[12] as i32, bytes[31] as i32);
-// CHECK-NEXT:     let mut h: holder = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: holder = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].tag = b'x' as i8;
-// CHECK-NEXT:         [[T_0]].lanes = __slate_vector::__SlateVector::from_array([9 as u128, 10 as u128]);
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut h: holder = holder {
+// CHECK-NEXT:         tag: b'x' as i8,
+// CHECK-NEXT:         lanes: __slate_vector::__SlateVector::from_array([9 as u128, 10 as u128]),
 // CHECK-NEXT:     };
 // CHECK-NEXT:     h.lanes += unsafe {
 // CHECK-NEXT:         *{
