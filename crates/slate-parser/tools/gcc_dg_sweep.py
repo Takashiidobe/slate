@@ -17,6 +17,8 @@ FLAVORS = ("gcc", "clang")
 
 SKIP_DIRS = {"rtl", "plugin", "pch", "lto", "Foundation.framework", "html-output", "sarif-output", "compat", "simulate-thread", "tree-prof"}
 SLATE_F = {"wrapv", "trapv", "strict-overflow", "rounding-math", "trapping-math", "gnu89-inline", "common"}
+FRONTEND_F = {"ms-extensions", "plan9-extensions", "signed-char", "unsigned-char", "short-enums", "short-wchar", "permissive", "freestanding", "hosted", "no-builtin", "builtin", "dollars-in-identifiers", "extended-identifiers", "input-charset", "exec-charset", "wide-exec-charset", "openmp", "openacc", "cilkplus", "gnu-tm", "short-double", "pack-struct", "allow-parameterless-variadic-functions"}
+FRONTEND_F_PREFIXES = ("pack-struct", "exec-charset", "input-charset", "wide-exec-charset", "openmp", "openacc", "strict-flex-arrays", "sso-struct")
 
 DG_OPTIONS = re.compile(r"\{\s*dg-(?:additional-)?options\s+\"([^\"]*)\"(.*?)\}")
 DG_DO = re.compile(r"\{\s*dg-do\s+(\w+)(.*?)\}")
@@ -28,7 +30,7 @@ def parse_directives(text):
     selectors = []
     for match in DG_OPTIONS.finditer(text):
         tail = match.group(2)
-        if "target" in tail and not re.search(r"x86_64|i\?86|\*-\*-\*|linux|lp64", tail):
+        if "target" in tail and not re.search(r"x86_64|i\?86|(?<![\w*])\*-\*-\*(?![\w*])|linux|lp64", tail):
             continue
         try:
             options += shlex.split(match.group(1), posix=True)
@@ -41,26 +43,37 @@ def parse_directives(text):
     return kind, options, selectors, DG_TARGET_REQ.findall(text)
 
 
+OUTPUT_FLAGS = {"-c", "-S", "-E", "-o"}
+CLANG_UNKNOWN = re.compile(r"clang: error: (?:unknown argument:? |unsupported option )'([^']+)'")
+
+
 def split_flags(options):
     std = []
     common = []
-    unsupported = []
+    skip_next = False
     for opt in options:
-        if opt.startswith("-std="):
+        if skip_next:
+            skip_next = False
+        elif opt == "-o":
+            skip_next = True
+        elif opt in OUTPUT_FLAGS or opt == "-fgimple" or opt.startswith(("-save-temps", "-M")):
+            continue
+        elif opt.startswith("-std="):
             std = [opt]
         elif opt == "-ansi":
             std = ["-std=c89"]
-        elif opt.startswith(("-D", "-U", "-Wno-")):
+        else:
             common.append(opt)
-        elif opt.startswith("-f"):
-            name = opt[2:].removeprefix("no-")
-            if name in SLATE_F:
-                common.append(opt)
-            elif name in ("ms-extensions", "plan9-extensions", "signed-char", "unsigned-char", "short-enums", "short-wchar", "permissive", "freestanding", "hosted", "no-builtin", "builtin", "dollars-in-identifiers", "extended-identifiers", "input-charset", "exec-charset", "wide-exec-charset", "openmp", "openacc", "cilkplus", "gnu-tm", "short-double", "pack-struct", "allow-parameterless-variadic-functions") or name.startswith(("pack-struct", "exec-charset", "input-charset", "wide-exec-charset", "openmp", "openacc", "strict-flex-arrays", "sso-struct")):
-                unsupported.append(opt)
-        elif opt.startswith("-m") and opt in ("-m32", "-mx32", "-m16"):
-            unsupported.append(opt)
-    return std, common, unsupported
+    return std, common
+
+
+def semantic_flag(flag):
+    if flag.startswith(("-D", "-Wno-")):
+        return True
+    if not flag.startswith("-f"):
+        return False
+    name = flag[2:].removeprefix("no-")
+    return name in SLATE_F or name in FRONTEND_F or name.startswith(FRONTEND_F_PREFIXES)
 
 
 def run(cmd, cwd):
@@ -89,24 +102,29 @@ def one(path):
     kind, options, selectors, requires = parse_directives(text)
     if not DG_OPTIONS.search(text):
         options = default_options(rel)
-    std, common, unsupported = split_flags(options)
+    std, common = split_flags(options)
     std = std or ["-std=gnu23"]
-    oracle_flags = [*std, *common, *[o for o in unsupported if o not in ("-fopenmp",)], "-I", str(path.parent), str(path)]
     result = {
         "file": str(rel),
         "kind": kind,
         "std": std[0],
         "flags": common,
-        "unsupported": unsupported,
+        "clang_dropped": [],
         "selectors": selectors,
         "requires": requires,
         "dg_error": "dg-error" in text,
     }
     for flavor in FLAVORS:
-        rc, err = run([flavor, "-fsyntax-only", *oracle_flags], path.parent)
+        flags = common
+        rc, err = run([flavor, "-fsyntax-only", *std, *flags, "-I", str(path.parent), str(path)], path.parent)
+        dropped = set(CLANG_UNKNOWN.findall(err)) if flavor == "clang" else set()
+        if dropped:
+            flags = [flag for flag in common if flag not in dropped]
+            result["clang_dropped"] = sorted(dropped)
+            rc, err = run([flavor, "-fsyntax-only", *std, *flags, "-I", str(path.parent), str(path)], path.parent)
         result[flavor] = rc
         result[f"{flavor}_err"] = err[-1500:]
-        rc, err = run([str(SLATE), "parse", str(path), f"--flavor={flavor}", *std, *common, "-I" + str(path.parent), "--dump-ir"], path.parent)
+        rc, err = run([str(SLATE), "parse", str(path), f"--flavor={flavor}", *std, *flags, "-I" + str(path.parent), "--dump-ir"], path.parent)
         result[f"slate_{flavor}"] = rc
         result[f"slate_{flavor}_err"] = err.replace(str(path), rel.name)[-3000:]
     return result
@@ -137,14 +155,14 @@ def migration_blocker(result, text):
         return "needs-other-files"
     if re.search(r"#\s*embed\s+__FILE__", text) or "__DATE__" in text or "__TIME__" in text or "SOURCE_DATE_EPOCH" in text:
         return "unstable-output"
-    if any(flag.startswith("-U") or (flag.startswith("-D") and " " in flag) for flag in result["flags"]):
+    if any(flag.startswith(("-U", "-m")) or (flag.startswith("-D") and " " in flag) for flag in result["flags"]):
         return "flags"
     return None
 
 
 def fixture_text(result, text):
     defines = [flag[2:] for flag in result["flags"] if flag.startswith("-D")]
-    args = [flag for flag in result["flags"] if flag.startswith(("-f", "-Wno-"))]
+    args = [flag for flag in result["flags"] if semantic_flag(flag) and not flag.startswith("-D")]
     lines = [f"// SLATE-FILECHECK-STD DEFAULT {result['std'].removeprefix('-std=')}"]
     if args:
         lines.append(f"// SLATE-FILECHECK-ARGS {' '.join(args)}")
