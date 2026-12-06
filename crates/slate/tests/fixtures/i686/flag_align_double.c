@@ -141,12 +141,31 @@ int main(void) {
 // CHECK-NEXT:     l: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl wide {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:         __slate_pad_1: [0u8; 7],
+// CHECK-NEXT:         d: 0 as f64,
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:         __slate_pad_4: [0u8; 4],
+// CHECK-NEXT:         l: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct nested {
 // CHECK-NEXT:     tag: i8,
 // CHECK-NEXT:     inner: wide,
 // CHECK-NEXT:     u: u64,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl nested {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         inner: wide::ZERO,
+// CHECK-NEXT:         u: 0u64,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(8))]
@@ -278,7 +297,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe { printf(c"%zu %zu %zu %zu\n".as_ptr(), 8u32, 8u32, 8u32, 8u32) };
-// CHECK-NEXT:     let mut image: wide = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut image: wide = wide::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(image) as *mut u8,
@@ -295,7 +314,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(image) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<wide>() as u32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut n: nested = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut n: nested = nested::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(n) as *mut u8,
@@ -433,7 +452,7 @@ int main(void) {
 // CHECK-NEXT:             cm.z.im,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut list: [wide; 3] = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut list: [wide; 3] = [wide::ZERO; 3];
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         list[i as usize] = make_wide(i + 1);
 // CHECK-NEXT:     }

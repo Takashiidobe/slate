@@ -67,11 +67,27 @@ int main(void) {
 // CHECK-NEXT:     d: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl holes {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:         s: 0i16,
+// CHECK-NEXT:         d: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct nested {
 // CHECK-NEXT:     inner: [holes; 2],
 // CHECK-NEXT:     tail: i8,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl nested {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         inner: [holes::ZERO; 2],
+// CHECK-NEXT:         tail: 0i8,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(4))]
@@ -111,7 +127,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut h: holes = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut h: holes = holes::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(h) as *mut u8,
@@ -133,7 +149,7 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(h) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<holes>() as u64,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut n: nested = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut n: nested = nested::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(n) as *mut u8,

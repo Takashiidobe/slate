@@ -43,13 +43,19 @@ int main(void) {
 // CHECK-NEXT:     x: [i8; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl S {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: [0i8; 4],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let a: S = S { x: [1, 2, 3, 4] };
 // CHECK-NEXT:     let b: S = S { x: [5, 6, 7, 8] };
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     L!(2i32, a, i);
 // CHECK-NEXT:     L!(4i32, b, i);
-// CHECK-NEXT:     let mut c: S = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut c: S = S::ZERO;
 // CHECK-NEXT:     TAKE!(c, b);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

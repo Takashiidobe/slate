@@ -209,6 +209,7 @@ fn walk_expr(expr: &mut Expr, names: &mut impl Names) {
         | Expr::CStr(_)
         | Expr::Path(_)
         | Expr::LayoutQuery { .. }
+        | Expr::ZeroOf(_)
         | Expr::GenericPath { .. }
         | Expr::Todo(_)
         | Expr::AtomicFence { .. } => {}

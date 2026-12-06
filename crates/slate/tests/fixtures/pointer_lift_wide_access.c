@@ -139,6 +139,13 @@ int main(void) {
 // CHECK-NEXT:     m: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl R {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         n: 0i32,
+// CHECK-NEXT:         m: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Four {
@@ -246,7 +253,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn narrow_copy(p: &R) -> i32 {
-// CHECK-NEXT:     let mut out: R = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut out: R = R::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             (p as *const R) as *const u8,

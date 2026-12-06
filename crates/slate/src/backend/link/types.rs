@@ -1,9 +1,9 @@
-use foldhash::{HashMap, HashMapExt};
+use foldhash::{HashMap, HashMapExt, HashSet};
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::backend::codegen;
 use crate::backend::rust_ast::{
-    ExternDecl, Ident, ImplBlock, ImplItem, Item, Path, Program, RecordDef, StructDef,
+    Expr, ExternDecl, Ident, ImplBlock, ImplItem, Item, Path, Program, RecordDef, StructDef,
     StructFields, TraitRef, Type, Visibility,
 };
 
@@ -279,6 +279,22 @@ impl SharedTypes {
         let mut items = Vec::new();
         let mut bits = Vec::new();
         let mut bit_accessors = Vec::new();
+        let zero_classes: HashSet<usize> = programs
+            .iter()
+            .enumerate()
+            .flat_map(|(unit, program)| {
+                program.items.iter().filter_map(move |item| match item {
+                    Item::Record(record) if record.emit_zero => {
+                        self.class_of[unit].get(&record.name).copied()
+                    }
+                    #[expect(
+                        slate::sensitive_wildcard,
+                        reason = "only records carry a ZERO constant"
+                    )]
+                    _ => None,
+                })
+            })
+            .collect();
         for (index, (unit, name)) in self.representatives.iter().enumerate() {
             let rename = |local: &str| {
                 self.class_of[*unit]
@@ -331,11 +347,18 @@ impl SharedTypes {
             let mut rename_any = |local: &str| rename(local).or_else(|| rename_bits(local));
             match &mut item {
                 Item::Record(record) => {
+                    record.emit_zero = record.has_zero()
+                        && self.class_of[*unit]
+                            .get(name)
+                            .is_some_and(|class| zero_classes.contains(class));
                     record.name = rename(name).expect("representative is hoisted");
                     record.vis = Visibility::Pub;
                     record.field_vis = Visibility::Pub;
                     for field in &mut record.fields {
                         rename_types(&mut field.ty, &mut rename_any);
+                        if let Some(zero) = &mut field.zero {
+                            rename_zero_types(zero, &mut rename_any);
+                        }
                     }
                 }
                 Item::Struct(definition) => {
@@ -549,6 +572,7 @@ fn shape_of(
             let mut shape = RecordDef {
                 comments: Vec::new(),
                 trailing_comments: Vec::new(),
+                emit_zero: false,
                 name: if is_anonymous(&record.name) {
                     String::new()
                 } else {
@@ -560,6 +584,7 @@ fn shape_of(
             for field in &record.fields {
                 let mut field = field.clone();
                 field.comments.clear();
+                field.zero = None;
                 field.ty = abstract_type(&field.ty, scope, refs, wrappers)?;
                 shape.fields.push(field);
             }
@@ -850,6 +875,24 @@ fn collect_bits(ty: &Type, out: &mut BTreeSet<String>) {
             }
             collect_bits(ret, out);
         }
+        _ => {}
+    }
+}
+
+fn rename_zero_types(zero: &mut Expr, rename: &mut impl FnMut(&str) -> Option<String>) {
+    match zero {
+        Expr::ZeroOf(ty) | Expr::Cast { ty, .. } => rename_types(ty, rename),
+        Expr::ArrayRepeat { elem, .. } => rename_zero_types(elem, rename),
+        Expr::Call { func, .. } => rename_zero_types(func, rename),
+        Expr::GenericPath { type_args, .. } => {
+            for ty in type_args {
+                rename_types(ty, rename);
+            }
+        }
+        #[expect(
+            slate::sensitive_wildcard,
+            reason = "zero constants hold only literals, casts, null pointers, repeats and ZERO paths"
+        )]
         _ => {}
     }
 }

@@ -285,7 +285,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_5]].first = value;
 // CHECK-NEXT:         [[T_5]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut expected: mixed_wide = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut expected: mixed_wide = mixed_wide::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(expected) as *mut u8,
@@ -335,6 +335,14 @@ int main(void) {
 // CHECK-NEXT:             size as usize,
 // CHECK-NEXT:         ) as i32
 // CHECK-NEXT:     }) == 0) as i32
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl mixed_wide {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: 0i32,
+// CHECK-NEXT:         second: 0i64,
+// CHECK-NEXT:         third: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global_fixed: fixed = fixed {

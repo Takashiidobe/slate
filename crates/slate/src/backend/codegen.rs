@@ -728,6 +728,42 @@ impl Codegen {
         }
         self.close_block();
         self.p.hardbreak();
+        if r.emit_zero {
+            self.zero_constant(r);
+        }
+    }
+
+    fn zero_constant(&mut self, r: &RecordDef) {
+        self.p.hardbreak();
+        self.open_block();
+        self.word("impl ");
+        self.ident(&r.name);
+        self.word(" {");
+        self.p.hardbreak();
+        self.open_block();
+        if let Some(vis) = r.vis.keyword() {
+            self.word(format!("{vis} "));
+        }
+        self.word("const ZERO: Self = Self {");
+        self.p.hardbreak_if_nonempty();
+        for field in &r.fields {
+            let Some(zero) = &field.zero else {
+                continue;
+            };
+            if let Some(cfg) = &field.cfg {
+                self.cfg_attr_line(cfg);
+            }
+            self.ident(field.name.as_str());
+            self.word(": ");
+            self.expr(zero);
+            self.word(",");
+            self.p.hardbreak();
+        }
+        self.close_block();
+        self.word(";");
+        self.p.hardbreak();
+        self.close_block();
+        self.p.hardbreak();
     }
 
     fn enum_def(&mut self, e: &crate::backend::rust_ast::EnumDef) {
@@ -1536,6 +1572,10 @@ impl Codegen {
             Expr::ByteStr(bytes) => self.word(byte_string_literal(bytes)),
             Expr::CStr(bytes) => self.word(c_string_literal(bytes)),
             Expr::Path(p) => self.path(p),
+            Expr::ZeroOf(ty) => {
+                self.ty(ty);
+                self.word("::ZERO");
+            }
             Expr::GenericPath { path, type_args } => {
                 self.path(path);
                 self.type_args(type_args);

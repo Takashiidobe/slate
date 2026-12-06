@@ -34,9 +34,16 @@ int main(void) {
 // CHECK-NEXT:     name: [i8; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl record {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         count: 0i32,
+// CHECK-NEXT:         name: [0i8; 4],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn show() {
 // CHECK-NEXT:     let scalar: i32 = -1431655766i32;
-// CHECK-NEXT:     let mut r: record = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut r: record = record::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(r) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 170u8, 8usize) };

@@ -41,6 +41,13 @@ int main(void) {
 // CHECK-NEXT:     ntests: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_pointer_to_function_pointer_field_c_6 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tests: core::ptr::null_mut::<Option<unsafe extern "C-unwind" fn()>>(),
+// CHECK-NEXT:         ntests: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut last_ran: i32 = -1;
 // CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::malloc;
@@ -61,9 +68,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut suite: __SlateRecord_pointer_to_function_pointer_field_c_6 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut suite: __SlateRecord_pointer_to_function_pointer_field_c_6 = __SlateRecord_pointer_to_function_pointer_field_c_6::ZERO;
 // CHECK-NEXT:     suite.tests = unsafe {
 // CHECK-NEXT:         (malloc(
 // CHECK-NEXT:             2u64

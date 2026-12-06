@@ -387,11 +387,27 @@ int main(void) {
 // CHECK-NEXT:     d: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl mixed {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:         f: 0 as f32,
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:         d: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct flags {
 // CHECK-NEXT:     b: [bool; 2],
 // CHECK-NEXT:     c: i8,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl flags {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         b: [false; 2],
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(4))]
@@ -493,6 +509,13 @@ int main(void) {
 // CHECK-NEXT: struct pair {
 // CHECK-NEXT:     a: i32,
 // CHECK-NEXT:     b: f32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl pair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         a: 0i32,
+// CHECK-NEXT:         b: 0 as f32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -640,7 +663,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 254u8, 8usize) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mut arr: [i32; 3] = [-16843010i32; 3];
-// CHECK-NEXT:     let mut mix: mixed = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut mix: mixed = mixed::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(mix) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
@@ -649,7 +672,7 @@ int main(void) {
 // CHECK-NEXT:             core::ptr::write_bytes(__slate_auto_bytes.add(16usize), 254u8, 8usize)
 // CHECK-NEXT:         };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut fl: flags = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut fl: flags = flags::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(fl) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 254u8, 3usize) };
@@ -752,9 +775,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 254u8, 8usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut pairs: __SlateAlign16<[pair; 600]> = __SlateAlign16(
-// CHECK-NEXT:         unsafe { core::mem::zeroed() },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut pairs: __SlateAlign16<[pair; 600]> = __SlateAlign16([pair::ZERO; 600]);
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(pairs.0) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe {

@@ -51,6 +51,13 @@ int main(void) {
 // CHECK-NEXT:     next: *mut node,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl node {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         value: 0i32,
+// CHECK-NEXT:         next: core::ptr::null_mut::<node>(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -75,16 +82,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut self_: node = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut self_: node = node::ZERO;
 // CHECK-NEXT:     self_ = {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: node = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:         [[T_0]].value = 7i32;
 // CHECK-NEXT:         [[T_0]].next = core::ptr::addr_of_mut!(self_);
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut ring: __SlateAlign16<[node; 2]> = __SlateAlign16(
-// CHECK-NEXT:         unsafe { core::mem::zeroed() },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut ring: __SlateAlign16<[node; 2]> = __SlateAlign16([node::ZERO; 2]);
 // CHECK-NEXT:     ring.0 = [
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_1:__t[0-9]+]]: node = unsafe { core::mem::zeroed() };

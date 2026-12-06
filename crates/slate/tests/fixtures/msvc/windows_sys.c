@@ -77,6 +77,19 @@ int main(void) { return 0; }
 // CHECK-NEXT:     wMilliseconds: u16,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl _SYSTEMTIME {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         wYear: 0u16,
+// CHECK-NEXT:         wMonth: 0u16,
+// CHECK-NEXT:         wDayOfWeek: 0u16,
+// CHECK-NEXT:         wDay: 0u16,
+// CHECK-NEXT:         wHour: 0u16,
+// CHECK-NEXT:         wMinute: 0u16,
+// CHECK-NEXT:         wSecond: 0u16,
+// CHECK-NEXT:         wMilliseconds: 0u16,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::abort;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn current_process_id() -> u32 {
@@ -97,7 +110,7 @@ int main(void) { return 0; }
 // CHECK-NEXT:         || (unsafe { process_id.unwrap()() }) != current_process_id() {
 // CHECK-NEXT:         std::process::abort();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut time: _SYSTEMTIME = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut time: _SYSTEMTIME = _SYSTEMTIME::ZERO;
 // CHECK-NEXT:     unsafe { GetSystemTime(core::ptr::addr_of_mut!(time)) };
 // CHECK-NEXT:     if (time.wYear as i32) < 2020 || (time.wMonth as i32) < 1
 // CHECK-NEXT:         || (time.wMonth as i32) > 12 {

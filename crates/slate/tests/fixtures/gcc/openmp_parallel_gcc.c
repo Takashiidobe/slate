@@ -172,6 +172,13 @@ int main(void) {
 // CHECK-NEXT:     b: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl pair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         a: 0i32,
+// CHECK-NEXT:         b: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -341,7 +348,7 @@ int main(void) {
 // CHECK-NEXT:         || {
 // CHECK-NEXT:             let mut f: i32 = 0i32;
 // CHECK-NEXT:             f = unsafe { core::ptr::read(__slate_omp_first_9) };
-// CHECK-NEXT:             let mut pr: pair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:             let mut pr: pair = pair::ZERO;
 // CHECK-NEXT:             pr = unsafe { core::ptr::read(__slate_omp_first_10) };
 // CHECK-NEXT:             let id: i32 = unsafe { omp_get_thread_num() };
 // CHECK-NEXT:             f += id;

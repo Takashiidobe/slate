@@ -33,6 +33,13 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Inner {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Outer {
@@ -40,8 +47,15 @@ int main(void) {
 // CHECK-NEXT:     z: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Outer {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         a: Inner::ZERO,
+// CHECK-NEXT:         z: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut o: Outer = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut o: Outer = Outer::ZERO;
 // CHECK-NEXT:     o.a.x = 3;
 // CHECK-NEXT:     o.a.y = 4;
 // CHECK-NEXT:     o.z = 5;

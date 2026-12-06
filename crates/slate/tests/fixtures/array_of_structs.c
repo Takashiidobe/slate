@@ -29,15 +29,20 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Point {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut ps: __SlateAlign16<[Point; 2]> = __SlateAlign16(
-// CHECK-NEXT:         unsafe { core::mem::zeroed() },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut ps: __SlateAlign16<[Point; 2]> = __SlateAlign16([Point::ZERO; 2]);
 // CHECK-NEXT:     ps.0[0].x = 1;
 // CHECK-NEXT:     ps.0[0].y = 2;
 // CHECK-NEXT:     ps.0[1].x = 3;

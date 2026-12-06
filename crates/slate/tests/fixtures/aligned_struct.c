@@ -66,19 +66,26 @@ int main(void) {
 // CHECK-NEXT:     b: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Aligned {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         a: 0i8,
+// CHECK-NEXT:         b: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn next_value() -> i32 {
 // CHECK-NEXT:     9
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn effectful_case() -> i32 {
-// CHECK-NEXT:     let mut effectful: Aligned = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut effectful: Aligned = Aligned::ZERO;
 // CHECK-NEXT:     effectful.a = next_value() as i8;
 // CHECK-NEXT:     effectful.b = 7;
 // CHECK-NEXT:     (effectful.a as i32) + effectful.b
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn repeated_case() -> i32 {
-// CHECK-NEXT:     let mut repeated: Aligned = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut repeated: Aligned = Aligned::ZERO;
 // CHECK-NEXT:     repeated.a = 1;
 // CHECK-NEXT:     repeated.a = 2;
 // CHECK-NEXT:     repeated.b = 3;
@@ -86,7 +93,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dependent_case() -> i32 {
-// CHECK-NEXT:     let mut dependent: Aligned = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut dependent: Aligned = Aligned::ZERO;
 // CHECK-NEXT:     dependent.b = 8;
 // CHECK-NEXT:     dependent.a = dependent.b as i8;
 // CHECK-NEXT:     (dependent.a as i32) + dependent.b
@@ -101,7 +108,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn interrupted_case() -> i32 {
-// CHECK-NEXT:     let mut interrupted: Aligned = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut interrupted: Aligned = Aligned::ZERO;
 // CHECK-NEXT:     interrupted.a = 4;
 // CHECK-NEXT:     touch();
 // CHECK-NEXT:     interrupted.b = 6;
@@ -109,7 +116,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut s: Aligned = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: Aligned = Aligned::ZERO;
 // CHECK-NEXT:     s.a = 5;
 // CHECK-NEXT:     s.b = 0x1234;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -32,8 +32,16 @@ int main(void) {
 // CHECK-NEXT:     c: i8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Packed {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         a: 0i8,
+// CHECK-NEXT:         b: 0i32,
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut p: Packed = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: Packed = Packed::ZERO;
 // CHECK-NEXT:     p.a = 1;
 // CHECK-NEXT:     p.b = 0x11223344;
 // CHECK-NEXT:     p.c = 2;

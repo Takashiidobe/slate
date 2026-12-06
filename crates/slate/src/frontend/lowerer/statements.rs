@@ -824,7 +824,10 @@ impl FunctionLowerer<'_, '_> {
                     elem: Box::new(Expr::cast(Expr::Value(rust::RustValue::I64(0)), ty)),
                     len: *length as usize,
                 },
-                _ => zeroed(),
+                _ => {
+                    let lowered = self.lower_type(ty)?;
+                    self.record_zero(ty, &lowered).unwrap_or_else(zeroed)
+                }
             },
             ir::Type::Sizeless(name) if let Some(zero) = sve::sve_zero(name) => zero,
             #[expect(
@@ -834,9 +837,19 @@ impl FunctionLowerer<'_, '_> {
             ty => match self.lower_type(ty)? {
                 rust::Type::Prim(Prim::Bool) => Expr::Value(rust::RustValue::Bool(false)),
                 ty @ rust::Type::Prim(_) => Expr::cast(Expr::Value(rust::RustValue::I64(0)), ty),
-                _ => zeroed(),
+                lowered => self.record_zero(ty, &lowered).unwrap_or_else(zeroed),
             },
         })
+    }
+
+    fn record_zero(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {
+        let mut records = Vec::new();
+        let zero = self.zero_constant(ty, lowered, &mut records)?;
+        if records.is_empty() {
+            return None;
+        }
+        self.dependencies.zero_used.extend(records);
+        Some(zero)
     }
 
     pub(super) fn lower_branch_init<'s>(

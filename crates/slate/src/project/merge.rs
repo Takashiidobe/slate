@@ -6,7 +6,7 @@ use crate::backend::engine::unlabeled_jump;
 use crate::backend::link::signatures::{self, UnitCompiles};
 use crate::backend::rust_ast::{
     Attr, Cfg, CrateAttr, Expr, ExternDecl, FnDef, Item, MacroOutcome, MacroParam, Program,
-    Runtime, Stmt, TraitRef, macro_template_base,
+    RecordDef, RecordField, Runtime, Stmt, TraitRef, macro_template_base,
 };
 use crate::backend::{self, Exports};
 use crate::compile_commands::CompileCommand;
@@ -2002,7 +2002,19 @@ fn same_except_added_section(
         for field in &mut resolved.fields {
             super::hoist::expand_type(&mut field.ty, bindings);
         }
-        return resolved == *direct;
+        let without_zero = |record: &RecordDef| RecordDef {
+            emit_zero: false,
+            fields: record
+                .fields
+                .iter()
+                .map(|field| RecordField {
+                    zero: None,
+                    ..field.clone()
+                })
+                .collect(),
+            ..record.clone()
+        };
+        return without_zero(&resolved) == without_zero(direct);
     }
     let (Item::Fn(merged), Item::Fn(direct)) = (merged, direct) else {
         return false;

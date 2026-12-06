@@ -281,8 +281,15 @@ int main(void) {
 // CHECK-NEXT:     cursor: *mut i8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Buf {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         data: [0i8; 8],
+// CHECK-NEXT:         cursor: core::ptr::null_mut::<i8>(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn self_referential_struct() -> i32 {
-// CHECK-NEXT:     let mut buf: Buf = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut buf: Buf = Buf::ZERO;
 // CHECK-NEXT:     for i in 0i32..8i32 {
 // CHECK-NEXT:         buf.data[i as usize] = ((b'a' as i32) + i) as i8;
 // CHECK-NEXT:     }

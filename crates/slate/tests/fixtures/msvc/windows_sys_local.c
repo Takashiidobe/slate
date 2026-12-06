@@ -39,6 +39,12 @@ int main(void) { return 0; }
 // CHECK-NEXT:     value: u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl _SYSTEMTIME {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         value: 0u32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: fn GetCurrentProcessId() -> u32 {
 // I686-PC-WINDOWS-MSVC-NEXT: extern "stdcall-unwind" fn GetCurrentProcessId() -> u32 {
 // AARCH64-PC-WINDOWS-MSVC-NEXT: fn GetCurrentProcessId() -> u32 {
@@ -50,7 +56,7 @@ int main(void) { return 0; }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut time: _SYSTEMTIME = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut time: _SYSTEMTIME = _SYSTEMTIME::ZERO;
 // CHECK-NEXT:     GetSystemTime(&mut time);
 // CHECK-NEXT:     if GetCurrentProcessId() != 42 || time.value != 123 {
 // CHECK-NEXT:         unsafe { abort() };

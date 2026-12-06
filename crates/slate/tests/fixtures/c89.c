@@ -391,6 +391,13 @@ int main(void) {
 // CHECK-NEXT:     y: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl C89Point {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(4))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct C89Bits {
@@ -501,7 +508,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut point: C89Point = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut point: C89Point = C89Point::ZERO;
 // CHECK-NEXT:     let mut bits: C89Bits = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut number: C89Number = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut array: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);

@@ -285,6 +285,13 @@ int main(void) {
 // CHECK-NEXT:     right: i8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Pair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         left: 0i32,
+// CHECK-NEXT:         right: 0i8,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, packed)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Packed {
@@ -389,7 +396,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_0]].right = b'x' as i8;
 // CHECK-NEXT:         [[T_0]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut b: Pair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut b: Pair = Pair::ZERO;
 // CHECK-NEXT:     if items.is_null() {
 // CHECK-NEXT:         return -1;
 // CHECK-NEXT:     }

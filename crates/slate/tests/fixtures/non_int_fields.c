@@ -59,6 +59,15 @@ int main(void) {
 // CHECK-NEXT:     total: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Mixed {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         code: 0u8,
+// CHECK-NEXT:         ratio: 0 as f32,
+// CHECK-NEXT:         total: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union Scalar {
@@ -69,7 +78,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn struct_values() -> i32 {
-// CHECK-NEXT:     let mut m: Mixed = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut m: Mixed = Mixed::ZERO;
 // CHECK-NEXT:     m.tag = b'A' as i8;
 // CHECK-NEXT:     m.code = 200;
 // CHECK-NEXT:     m.ratio = 1.5f32;

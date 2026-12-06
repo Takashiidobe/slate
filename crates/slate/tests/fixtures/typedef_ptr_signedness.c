@@ -28,9 +28,16 @@ int main(void) {
 // CHECK-NEXT:     end: *mut u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl buffer {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         start: core::ptr::null_mut::<u8>(),
+// CHECK-NEXT:         end: core::ptr::null_mut::<u8>(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut data: [u8; 4] = [65, 66, 67, 0];
-// CHECK-NEXT:     let mut b: buffer = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut b: buffer = buffer::ZERO;
 // CHECK-NEXT:     b.start = data.as_mut_ptr();
 // CHECK-NEXT:     b.end = unsafe { data.as_mut_ptr().add(3) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

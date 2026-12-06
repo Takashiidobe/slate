@@ -56,6 +56,13 @@ int main(void) {
 // CHECK-NEXT:     second: u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl flags {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         first: false,
+// CHECK-NEXT:         second: 0u8,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(4))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct bits {
@@ -82,6 +89,13 @@ int main(void) {
 // CHECK-NEXT: struct wide {
 // CHECK-NEXT:     tag: i8,
 // CHECK-NEXT:     value: i32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl wide {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         value: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_bits {
@@ -161,7 +175,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut set: flags = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut set: flags = flags::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_4:__t[0-9]+]]: u16;
 // CHECK-NEXT:         unsafe {
@@ -280,7 +294,7 @@ int main(void) {
 // CHECK-NEXT:         [[T_9]].value = -7i32;
 // CHECK-NEXT:         [[T_9]]
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut copy: wide = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut copy: wide = wide::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_10:__t[0-9]+]]: u64;
 // CHECK-NEXT:         unsafe {

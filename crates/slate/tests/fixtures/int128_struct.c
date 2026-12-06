@@ -35,8 +35,16 @@ int main(void) {
 // CHECK-NEXT:     uvalue: u128,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Wide {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i32,
+// CHECK-NEXT:         value: 0 as i128,
+// CHECK-NEXT:         uvalue: 0 as u128,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut w: Wide = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut w: Wide = Wide::ZERO;
 // CHECK-NEXT:     w.tag = 7;
 // CHECK-NEXT:     w.value = -1234567890123456789;
 // CHECK-NEXT:     w.uvalue = 12345678901234567890;

@@ -204,6 +204,8 @@ struct Dependencies {
     sync_wrapper: bool,
     records: BTreeMap<u32, Record>,
     erased_fields: BTreeSet<(u32, usize)>,
+    zero_used: BTreeSet<u32>,
+    zero_children: BTreeMap<u32, Vec<u32>>,
     flexible_records: Vec<Item>,
     image_aliases: Vec<Item>,
     compound_literals: Vec<Item>,
@@ -1730,11 +1732,21 @@ impl<'m> ModuleLowerer<'m> {
                     }),
                 ]
             });
+        let mut zero_used = BTreeSet::new();
+        let mut pending: Vec<u32> = dependencies.zero_used.iter().copied().collect();
+        while let Some(id) = pending.pop() {
+            if zero_used.insert(id) {
+                pending.extend(dependencies.zero_children.get(&id).into_iter().flatten());
+            }
+        }
         let records = dependencies
             .records
-            .into_values()
-            .filter_map(|record| match record {
-                Record::Built(record) => Some(Item::Record(record)),
+            .into_iter()
+            .filter_map(|(id, record)| match record {
+                Record::Built(mut record) => {
+                    record.emit_zero = zero_used.contains(&id) && record.has_zero();
+                    Some(Item::Record(record))
+                }
                 Record::Building | Record::Failed(_) => None,
             });
         let bit_units = (!dependencies.bit_units.is_empty()).then(|| Item::InlineMod {

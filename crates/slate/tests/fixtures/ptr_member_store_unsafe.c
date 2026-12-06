@@ -37,11 +37,25 @@ int main(void) {
 // CHECK-NEXT:     end: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl inner {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         start: 0i32,
+// CHECK-NEXT:         end: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct outer {
 // CHECK-NEXT:     buf: inner,
 // CHECK-NEXT:     error: i32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl outer {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         buf: inner::ZERO,
+// CHECK-NEXT:         error: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump(p: &mut i32) {
@@ -56,7 +70,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut o: outer = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut o: outer = outer::ZERO;
 // CHECK-NEXT:     init(&mut o);
 // CHECK-NEXT:     println!("{} {} {}", o.buf.start, o.buf.end, o.error);
 // CHECK-NEXT:     0

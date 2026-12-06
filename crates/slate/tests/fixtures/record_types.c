@@ -72,6 +72,13 @@ int main(void) {
 // CHECK-NEXT:     y: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Point {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Segment {
@@ -82,11 +89,28 @@ int main(void) {
 // CHECK-NEXT:     extra: *mut Opaque,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Segment {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         from: Point::ZERO,
+// CHECK-NEXT:         to: Point::ZERO,
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         weight: 0 as f64,
+// CHECK-NEXT:         extra: core::ptr::null_mut::<Opaque>(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Node {
 // CHECK-NEXT:     value: i32,
 // CHECK-NEXT:     next: *mut Node,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl Node {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         value: 0i32,
+// CHECK-NEXT:         next: core::ptr::null_mut::<Node>(),
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn segment_length(s: &Segment) -> i64 {
@@ -108,7 +132,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut s: Segment = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: Segment = Segment::ZERO;
 // CHECK-NEXT:     s.from.x = 1;
 // CHECK-NEXT:     s.from.y = 2;
 // CHECK-NEXT:     s.to.x = 10;
@@ -125,13 +149,13 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut third: Node = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut third: Node = Node::ZERO;
 // CHECK-NEXT:     third.value = 3;
 // CHECK-NEXT:     third.next = core::ptr::addr_of_mut!(third);
-// CHECK-NEXT:     let mut second: Node = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut second: Node = Node::ZERO;
 // CHECK-NEXT:     second.value = 2;
 // CHECK-NEXT:     second.next = core::ptr::addr_of_mut!(third);
-// CHECK-NEXT:     let mut first: Node = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut first: Node = Node::ZERO;
 // CHECK-NEXT:     first.value = 1;
 // CHECK-NEXT:     first.next = core::ptr::addr_of_mut!(second);
 // CHECK-NEXT:     unsafe {

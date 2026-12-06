@@ -283,6 +283,7 @@ impl FunctionLowerer<'_, '_> {
                 name: field.as_str().into(),
                 ty,
                 spelling: Default::default(),
+                zero: None,
             });
             inits.push((field, init));
         }
@@ -302,6 +303,7 @@ impl FunctionLowerer<'_, '_> {
                     packed: None,
                     align: None,
                     opaque: false,
+                    emit_zero: false,
                 }));
             rust::Type::Custom(captures_name.clone())
         };

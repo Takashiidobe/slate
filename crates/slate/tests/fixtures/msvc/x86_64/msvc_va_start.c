@@ -130,6 +130,14 @@ int main(void) {
 // CHECK-NEXT:     c: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl big {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         a: 0i64,
+// CHECK-NEXT:         b: 0i64,
+// CHECK-NEXT:         c: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn sum(n: i32, mut __va_args: ...) -> i64 {
 // CHECK-NEXT:     let mut ap: *mut i8 = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     unsafe {

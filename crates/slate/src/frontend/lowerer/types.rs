@@ -544,6 +544,7 @@ impl FunctionLowerer<'_, '_> {
             packed: packed.map(|packed| packed as u32),
             align: align.map(|align| align as u32),
             opaque: false,
+            emit_zero: false,
         };
         let fields = fields.as_deref().unwrap_or_default();
         let Some(layout) = layout else {
@@ -574,6 +575,7 @@ impl FunctionLowerer<'_, '_> {
         let mut end = 0u64;
         let mut align = 1u64;
         let mut units = BTreeSet::new();
+        let mut zero_records = Vec::new();
         for (index, field) in fields.iter().enumerate() {
             pending.extend(self.claim_comments(field.id));
             if field.access.atomic
@@ -651,12 +653,18 @@ impl FunctionLowerer<'_, '_> {
             }
             end = end.max(offset + size);
             align = align.max(field_align);
+            let zero = if field.bit_width.is_some() || is_union {
+                None
+            } else {
+                self.zero_constant(&field.ty, &ty, &mut zero_records)
+            };
             lowered.push(rust::RecordField {
                 cfg: None,
                 comments: std::mem::take(&mut pending),
                 name: field_name.into(),
                 ty,
                 spelling: std::mem::take(&mut spelling),
+                zero,
             });
         }
         if layout.align < align {
@@ -677,6 +685,7 @@ impl FunctionLowerer<'_, '_> {
             };
             lowered.push(padding_field(lowered.len(), padding));
         }
+        self.dependencies.zero_children.insert(id.0, zero_records);
         let mut record = record(lowered, pack, raised);
         record.comments = self.claim_comments(owner);
         record.trailing_comments = pending;
@@ -684,6 +693,50 @@ impl FunctionLowerer<'_, '_> {
             .trailing_comments
             .extend(self.claim_inner_comments(owner));
         Ok(record)
+    }
+
+    pub(super) fn zero_constant(
+        &mut self,
+        ty: &ir::Type,
+        lowered: &rust::Type,
+        records: &mut Vec<u32>,
+    ) -> Option<Expr> {
+        match lowered {
+            rust::Type::Prim(Prim::Bool) => Some(Expr::Value(rust::RustValue::Bool(false))),
+            rust::Type::Prim(_) => Some(Expr::cast(
+                Expr::Value(rust::RustValue::I64(0)),
+                lowered.clone(),
+            )),
+            rust::Type::Ptr { .. } => Some(super::optional::null_pointer(lowered)),
+            rust::Type::Option(_) => Some(Expr::var("None".into())),
+            rust::Type::Array { elem, len } => {
+                let ir::Type::Array { element, .. } = self.tables.resolve_type(ty) else {
+                    return None;
+                };
+                let elem = self.zero_constant(element, elem, records)?;
+                Some(Expr::ArrayRepeat {
+                    elem: Box::new(elem),
+                    len: *len as usize,
+                })
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "every other lowered type is zero only through a record's ZERO constant"
+            )]
+            _ => {
+                let ir::Type::Defined(id) = self.tables.resolve_type(ty) else {
+                    return None;
+                };
+                if !matches!(
+                    self.dependencies.records.get(&id.0),
+                    Some(Record::Built(record)) if record.has_zero()
+                ) {
+                    return None;
+                }
+                records.push(id.0);
+                Some(Expr::ZeroOf(lowered.clone()))
+            }
+        }
     }
 
     fn record_pack(
@@ -1625,6 +1678,13 @@ fn padding_field(position: usize, len: u64) -> rust::RecordField {
         name: format!("__slate_pad_{position}").into(),
         ty: byte_array(len),
         spelling: Default::default(),
+        zero: Some(Expr::ArrayRepeat {
+            elem: Box::new(Expr::cast(
+                Expr::Value(rust::RustValue::I64(0)),
+                rust::Type::Prim(Prim::U8),
+            )),
+            len: len as usize,
+        }),
     }
 }
 

@@ -81,6 +81,13 @@ int main(void) {
 // CHECK-NEXT:     i: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl padded {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct nested {
@@ -114,7 +121,7 @@ int main(void) {
 // CHECK-NEXT:                 as *mut u8;
 // CHECK-NEXT:         };
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut p: padded = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: padded = padded::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         p.c = 2i8;
 // CHECK-NEXT:         p.i = 3i32;
@@ -157,7 +164,7 @@ int main(void) {
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
-// CHECK-NEXT:     let mut ap: __SlateAlign32<padded> = __SlateAlign32(unsafe { core::mem::zeroed() });
+// CHECK-NEXT:     let mut ap: __SlateAlign32<padded> = __SlateAlign32(padded::ZERO);
 // CHECK-NEXT:     {
 // CHECK-NEXT:         ap.0.c = 9i8;
 // CHECK-NEXT:         ap.0.i = 10i32;

@@ -27,6 +27,12 @@ int main(void) {
 // CHECK-NEXT:     windowLog: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_alloca_frame_const_ptr_param_c_1 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         windowLog: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn use_params(
 // CHECK-NEXT:     params: &__SlateRecord_alloca_frame_const_ptr_param_c_1,
 // CHECK-NEXT:     out: &mut u32,
@@ -38,9 +44,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut p: __SlateRecord_alloca_frame_const_ptr_param_c_1 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut p: __SlateRecord_alloca_frame_const_ptr_param_c_1 = __SlateRecord_alloca_frame_const_ptr_param_c_1::ZERO;
 // CHECK-NEXT:     p.windowLog = 5;
 // CHECK-NEXT:     let mut buf: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     let mut out: u32 = 0;

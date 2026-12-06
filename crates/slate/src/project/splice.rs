@@ -1,6 +1,6 @@
 use crate::backend::engine::unlabeled_jump;
 use crate::backend::rust_ast::{
-    Attr, Block, Cfg, FnDef, Ident, Item, Label, RecordDef, RecordField, Spelling, Stmt, Type,
+    Attr, Block, Cfg, Expr, FnDef, Ident, Item, Label, RecordDef, RecordField, Spelling, Stmt, Type,
 };
 use crate::backend::visit_names;
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
@@ -1005,6 +1005,7 @@ pub fn splice_function(
 fn record_shape(record: &RecordDef) -> RecordDef {
     RecordDef {
         fields: Vec::new(),
+        emit_zero: false,
         ..record.clone()
     }
 }
@@ -1028,10 +1029,11 @@ pub fn splice_record(
         }
     }
     let differing = aliases.differing();
-    let fields: Vec<Vec<RecordField>> = variants
-        .iter()
-        .map(|record| {
-            record
+    let fields: Vec<Vec<RecordField>> =
+        variants
+            .iter()
+            .map(|record| {
+                record
                 .fields
                 .iter()
                 .map(
@@ -1041,6 +1043,30 @@ pub fn splice_record(
                         {
                             RecordField {
                                 ty: spelled.clone(),
+                                zero: match &field.zero {
+                                    Some(Expr::Cast { expr, .. }) => {
+                                        Some(Expr::cast((**expr).clone(), spelled.clone()))
+                                    }
+                                    Some(Expr::Call { func, args, binding, unsafe_ })
+                                        if let Expr::GenericPath { path, .. } = &**func
+                                            && let Type::Ptr { inner, .. } = spelled =>
+                                    {
+                                        Some(Expr::Call {
+                                            func: Box::new(Expr::GenericPath {
+                                                path: path.clone(),
+                                                type_args: vec![(**inner).clone()],
+                                            }),
+                                            args: args.clone(),
+                                            binding: binding.clone(),
+                                            unsafe_: *unsafe_,
+                                        })
+                                    }
+                                    #[expect(
+                                        slate::sensitive_wildcard,
+                                        reason = "only a cast zero can be respelled at the alias"
+                                    )]
+                                    _ => None,
+                                },
                                 ..field.clone()
                             }
                         }
@@ -1048,8 +1074,8 @@ pub fn splice_record(
                     },
                 )
                 .collect()
-        })
-        .collect();
+            })
+            .collect();
     let mut merged: Vec<(RecordField, Variants)> = Vec::new();
     let mut fold_order: Vec<usize> = (0..variants.len()).collect();
     fold_order.sort_by_key(|variant| (std::cmp::Reverse(fields[*variant].len()), *variant));
@@ -1107,6 +1133,7 @@ pub fn splice_record(
             field
         })
         .collect();
+    record.emit_zero = record.has_zero() && variants.iter().any(|variant| variant.emit_zero);
     Some((record, aliases.bindings(|name| differing.contains(name))))
 }
 

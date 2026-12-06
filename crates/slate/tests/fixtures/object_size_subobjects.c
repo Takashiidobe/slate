@@ -492,6 +492,14 @@ int main(void) {
 // CHECK-NEXT:     tail: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Record {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         head: 0i32,
+// CHECK-NEXT:         name: [0i8; 10],
+// CHECK-NEXT:         tail: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Trailing {
@@ -499,11 +507,25 @@ int main(void) {
 // CHECK-NEXT:     items: [i32; 2],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Trailing {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         count: 0i32,
+// CHECK-NEXT:         items: [0i32; 2],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Nested {
 // CHECK-NEXT:     record: Record,
 // CHECK-NEXT:     extra: [i32; 3],
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl Nested {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         record: Record::ZERO,
+// CHECK-NEXT:         extra: [0i32; 3],
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -518,9 +540,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let record: Record = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let trailing: Trailing = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let nested: Nested = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let record: Record = Record::ZERO;
+// CHECK-NEXT:     let trailing: Trailing = Trailing::ZERO;
+// CHECK-NEXT:     let nested: Nested = Nested::ZERO;
 // CHECK-NEXT:     let numbers: __SlateAlign16<[i32; 5]> = __SlateAlign16([0i32; 5]);
 // CHECK-NEXT:     let index: i32 = 2;
 // CHECK-NEXT:     SIZES__15!();

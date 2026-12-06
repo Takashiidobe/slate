@@ -662,6 +662,7 @@ pub struct RecordField {
     pub name: Ident,
     pub ty: Type,
     pub spelling: Spelling,
+    pub zero: Option<Expr>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -676,6 +677,13 @@ pub struct RecordDef {
     pub packed: Option<u32>,
     pub align: Option<u32>,
     pub opaque: bool,
+    pub emit_zero: bool,
+}
+
+impl RecordDef {
+    pub fn has_zero(&self) -> bool {
+        !self.is_union && !self.opaque && self.fields.iter().all(|field| field.zero.is_some())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -1783,6 +1791,7 @@ pub enum Expr {
         count: Box<Expr>,
     },
     Todo(String),
+    ZeroOf(Type),
     Path(Path),
     GenericPath {
         path: Path,
@@ -2318,6 +2327,7 @@ impl Expr {
             | Expr::ConstBlock(_)
             | Expr::CStr(_)
             | Expr::LayoutQuery { .. }
+            | Expr::ZeroOf(_)
             | Expr::GenericPath { .. }
             | Expr::AtomicFence { .. }
             | Expr::Todo(_) => false,
@@ -2405,6 +2415,7 @@ impl Expr {
             | Expr::CStr(_)
             | Expr::Path(_)
             | Expr::LayoutQuery { .. }
+            | Expr::ZeroOf(_)
             | Expr::GenericPath { .. }
             | Expr::AtomicFence { .. }
             | Expr::Todo(_) => {}
@@ -2564,6 +2575,7 @@ impl Expr {
             | Expr::CStr(_)
             | Expr::Path(_)
             | Expr::LayoutQuery { .. }
+            | Expr::ZeroOf(_)
             | Expr::GenericPath { .. }
             | Expr::AtomicFence { .. }
             | Expr::Todo(_) => {}
@@ -2711,6 +2723,7 @@ impl Expr {
             | Expr::CStr(_)
             | Expr::Path(_)
             | Expr::LayoutQuery { .. }
+            | Expr::ZeroOf(_)
             | Expr::GenericPath { .. }
             | Expr::AtomicFence { .. }
             | Expr::Todo(_) => {}
@@ -2855,6 +2868,7 @@ impl Expr {
             | Expr::Var { .. }
             | Expr::Path(_)
             | Expr::LayoutQuery { .. }
+            | Expr::ZeroOf(_)
             | Expr::GenericPath { .. } => false,
             Expr::Unary { expr, .. }
             | Expr::Cast { expr, .. }

@@ -210,6 +210,7 @@ fn each_template_type(stmts: &mut [Stmt], visit: &mut impl FnMut(&mut Type)) {
                     if matches!(**operand, Expr::Value(_) | Expr::LayoutQuery { .. }) => {}
                 Expr::Cast { ty, .. }
                 | Expr::MacroType(ty)
+                | Expr::ZeroOf(ty)
                 | Expr::LayoutQuery {
                     query:
                         LayoutQuery::SizeOf(ty)

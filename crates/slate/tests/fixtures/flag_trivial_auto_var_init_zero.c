@@ -50,6 +50,14 @@ int main(void) {
 // CHECK-NEXT:     d: [f64; 2],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl padded {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:         d: [0 as f64; 2],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -70,14 +78,12 @@ int main(void) {
 // CHECK-NEXT:     let mut p: *mut () = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut b: bool = false;
 // CHECK-NEXT:     let mut arr: __SlateAlign16<[i32; 64]> = __SlateAlign16([0i32; 64]);
-// CHECK-NEXT:     let mut s: padded = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: padded = padded::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(s) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut many: __SlateAlign16<[padded; 4]> = __SlateAlign16(
-// CHECK-NEXT:         unsafe { core::mem::zeroed() },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut many: __SlateAlign16<[padded; 4]> = __SlateAlign16([padded::ZERO; 4]);
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(many.0) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 96usize) };

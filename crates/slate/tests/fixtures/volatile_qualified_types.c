@@ -43,6 +43,13 @@ int main(void) {
 // CHECK-NEXT:     ratio: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl VolatileFields {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         count: 0i32,
+// CHECK-NEXT:         ratio: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn bump_return(value: i32) -> i32 {
 // CHECK-NEXT:     value + 1
 // CHECK-NEXT: }
@@ -52,7 +59,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn use_volatile_fields(input: f64) -> f64 {
-// CHECK-NEXT:     let mut fields: VolatileFields = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut fields: VolatileFields = VolatileFields::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_volatile(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(fields.count),

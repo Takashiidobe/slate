@@ -29,6 +29,13 @@ int main(void) {
 // CHECK-NEXT:     top: *mut u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl palette {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         start: core::ptr::null_mut::<u32>(),
+// CHECK-NEXT:         top: core::ptr::null_mut::<u32>(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: const RED: u32 = 0;
 // CHECK-EMPTY:
 // CHECK-NEXT: const GREEN: u32 = 1;
@@ -37,7 +44,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut data: [u32; 3] = [RED, GREEN, BLUE];
-// CHECK-NEXT:     let mut p: palette = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: palette = palette::ZERO;
 // CHECK-NEXT:     p.start = data.as_mut_ptr();
 // CHECK-NEXT:     p.top = unsafe { data.as_mut_ptr().add(3) };
 // CHECK-NEXT:     let c: u32 = unsafe { *p.start.add(1) };

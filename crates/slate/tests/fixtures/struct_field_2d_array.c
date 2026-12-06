@@ -67,10 +67,22 @@ int main(void) {
 // CHECK-NEXT:     rows: {{\[\[}}i8; 3]; 4],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl table {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         rows: {{\[\[}}0i8; 3]; 4],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct cube {
 // CHECK-NEXT:     v: {{\[\[}}[i32; 4]; 3]; 2],
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl cube {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         v: {{\[\[}}[0i32; 4]; 3]; 2],
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn fill(t: *mut table) {
@@ -125,7 +137,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut t: table = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut t: table = table::ZERO;
 // CHECK-NEXT:     fill(core::ptr::addr_of_mut!(t));
 // CHECK-NEXT:     fill_via_ptr(core::ptr::addr_of_mut!(t), 2i32);
 // CHECK-NEXT:     for i in 0i32..4i32 {
@@ -135,7 +147,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut c: cube = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut c: cube = cube::ZERO;
 // CHECK-NEXT:     fill_cube(&mut c);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",

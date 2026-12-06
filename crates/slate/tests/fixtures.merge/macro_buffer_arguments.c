@@ -78,7 +78,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let src: u8 = 7;
-// CHECK-NEXT:     let mut e: record = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut e: record = record::ZERO;
 // CHECK-NEXT:     init(&mut e);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -111,6 +111,13 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         ALIAS_INIT!(*(event as *mut record), 3i32, 4i32);
 // CHECK-NEXT:     }
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl record {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         r#type: 0i32,
+// CHECK-NEXT:         anchor: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! ALIAS_INIT {

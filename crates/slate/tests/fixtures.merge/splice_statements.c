@@ -216,7 +216,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn field_use() -> i32 {
-// CHECK-NEXT:     let mut s: state = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: state = state::ZERO;
 // CHECK-NEXT:     s.head = 1;
 // CHECK-NEXT:     s.tail = 2;
 // CHECK-NEXT:     #[cfg(feature = "alpha")]
@@ -446,6 +446,15 @@ int main(void) {
 // CHECK-NEXT:         println!("{} {}", gamma_value(), field_use());
 // CHECK-NEXT:     }
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl state {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         head: 0i32,
+// CHECK-NEXT:         #[cfg(feature = "alpha")]
+// CHECK-NEXT:         extra: 0i32,
+// CHECK-NEXT:         tail: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

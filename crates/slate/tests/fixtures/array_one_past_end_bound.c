@@ -37,6 +37,13 @@ int main(void) {
 // CHECK-NEXT:     buf: [u8; 8],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl cursor {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         p: core::ptr::null_mut::<u8>(),
+// CHECK-NEXT:         buf: [0u8; 8],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn fill(c: *mut cursor, mut n: u8) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         (*c).p = (*c).buf.as_mut_ptr();
@@ -58,7 +65,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut c: cursor = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut c: cursor = cursor::ZERO;
 // CHECK-NEXT:     fill(core::ptr::addr_of_mut!(c), 1u8);
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     for i in 0i32..8i32 {

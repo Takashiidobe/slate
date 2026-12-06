@@ -33,8 +33,15 @@ int main(void) {
 // CHECK-NEXT:     len: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Buf {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         data: [0i32; 3],
+// CHECK-NEXT:         len: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut b: Buf = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut b: Buf = Buf::ZERO;
 // CHECK-NEXT:     b.data[0] = 10;
 // CHECK-NEXT:     b.data[1] = 20;
 // CHECK-NEXT:     b.data[2] = 30;

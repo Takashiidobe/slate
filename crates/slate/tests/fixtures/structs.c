@@ -37,15 +37,22 @@ int main(void) {
 // CHECK-NEXT:     right: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Pair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         left: 0i32,
+// CHECK-NEXT:         right: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn sum_pair(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     let mut p: Pair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: Pair = Pair::ZERO;
 // CHECK-NEXT:     p.left = a;
 // CHECK-NEXT:     p.right = b;
 // CHECK-NEXT:     p.left + p.right
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn overwrite_left(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     let mut p: Pair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: Pair = Pair::ZERO;
 // CHECK-NEXT:     p.left = a;
 // CHECK-NEXT:     p.right = b;
 // CHECK-NEXT:     p.left = p.right + 2;

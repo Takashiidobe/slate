@@ -39,6 +39,13 @@ int main(void) {
 // CHECK-NEXT:     tag: u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Box {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         value: 0i32,
+// CHECK-NEXT:         tag: 0u8,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn add_alias(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     let c: i32 = a + b;
 // CHECK-NEXT:     c
@@ -48,7 +55,7 @@ int main(void) {
 // CHECK-NEXT:     let x: i32 = 40;
 // CHECK-NEXT:     let y: u8 = 200;
 // CHECK-NEXT:     let z: i64 = 9000000000;
-// CHECK-NEXT:     let mut bx: Box = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut bx: Box = Box::ZERO;
 // CHECK-NEXT:     bx.value = add_alias(x, 2i32);
 // CHECK-NEXT:     bx.tag = y;
 // CHECK-NEXT:     println!("{}", bx.value);

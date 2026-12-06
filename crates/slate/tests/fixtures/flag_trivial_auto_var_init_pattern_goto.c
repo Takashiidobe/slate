@@ -43,11 +43,18 @@ int main(void) {
 // CHECK-NEXT:     i: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl padded {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         c: 0i8,
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn walk(limit: i32) -> i32 {
 // CHECK-NEXT:     let mut round: i32 = 0;
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         let mut s: padded = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         let mut s: padded = padded::ZERO;
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let __slate_auto_bytes = (core::ptr::addr_of_mut!(s) as *mut _) as *mut u8;
 // CHECK-NEXT:             unsafe {

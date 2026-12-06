@@ -47,18 +47,14 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK-LABEL: {{^}}fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut inr: __SlateRecord_goto_temp_cross_state_c_4 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut inr: __SlateRecord_goto_temp_cross_state_c_4 = __SlateRecord_goto_temp_cross_state_c_4::ZERO;
 // CHECK-NEXT:     inr.pad = 0;
 // CHECK-NEXT:     inr.x = 3;
 // CHECK-NEXT:     inr.y = 4;
-// CHECK-NEXT:     let mut ou: __SlateRecord_goto_temp_cross_state_c_10 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut ou: __SlateRecord_goto_temp_cross_state_c_10 = __SlateRecord_goto_temp_cross_state_c_10::ZERO;
 // CHECK-NEXT:     ou.lead = 0;
 // CHECK-NEXT:     ou.r#in = inr;
-// CHECK-NEXT:     let mut s: __SlateRecord_goto_temp_cross_state_c_15 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: __SlateRecord_goto_temp_cross_state_c_15 = __SlateRecord_goto_temp_cross_state_c_15::ZERO;
 // CHECK-NEXT:     s.dict = core::ptr::addr_of_mut!(ou);
 // CHECK-NEXT:     println!("{} {}", compute(&s, 0i32), compute(&s, 1i32));
 // CHECK-NEXT:     0

@@ -87,6 +87,7 @@ pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
         | Expr::Var { .. }
         | Expr::Path(_)
         | Expr::LayoutQuery { .. }
+        | Expr::ZeroOf(_)
         | Expr::GenericPath { .. }
         | Expr::Todo(_)
         | Expr::AtomicFence { .. }
@@ -182,6 +183,7 @@ pub(in crate::backend::engine) fn child_exprs_mut(expr: &mut Expr) -> Vec<&mut E
         | Expr::Var { .. }
         | Expr::Path(_)
         | Expr::LayoutQuery { .. }
+        | Expr::ZeroOf(_)
         | Expr::GenericPath { .. }
         | Expr::Todo(_)
         | Expr::AtomicFence { .. }

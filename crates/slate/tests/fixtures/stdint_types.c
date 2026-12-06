@@ -55,6 +55,14 @@ int main(void) {
 // CHECK-NEXT:     count: u64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl FixedPair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         left: 0i16,
+// CHECK-NEXT:         right: 0u32,
+// CHECK-NEXT:         count: 0u64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: static mut global_u32: u32 = 4000000000;
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global_size: u64 = 7;
@@ -76,7 +84,7 @@ int main(void) {
 // CHECK-NEXT:     let ushort_value: u16 = 65000;
 // CHECK-NEXT:     let signed_value: i32 = add_i32(100000i32, short_value);
 // CHECK-NEXT:     let wide: u64 = widen_u32(unsafe { global_u32 });
-// CHECK-NEXT:     let mut pair: FixedPair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut pair: FixedPair = FixedPair::ZERO;
 // CHECK-NEXT:     pair.left = short_value;
 // CHECK-NEXT:     pair.right = unsafe { global_u32 };
 // CHECK-NEXT:     pair.count = unsafe { global_size.wrapping_add(3) };

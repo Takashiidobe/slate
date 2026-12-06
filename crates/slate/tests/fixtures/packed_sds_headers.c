@@ -374,6 +374,13 @@ int main(void) {
 // CHECK-NEXT:     payload_type: u8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl payloadHeader {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         payload_len: 0u64,
+// CHECK-NEXT:         payload_type: 0u8,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -504,7 +511,7 @@ int main(void) {
 // CHECK-NEXT:     let mut offset: u64 = 0;
 // CHECK-NEXT:     let mut i: u64 = 1;
 // CHECK-NEXT:     while offset < used {
-// CHECK-NEXT:         let mut header: payloadHeader = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         let mut header: payloadHeader = payloadHeader::ZERO;
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 buffer.0.as_mut_ptr().add(offset as usize) as *const u8,
