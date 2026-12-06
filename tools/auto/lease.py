@@ -16,9 +16,25 @@ LIGHT_OUTCOMES = ("stale", "needs_input")
 
 def load():
     try:
-        return json.loads(LEASE.read_text())
+        lease = json.loads(LEASE.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
         return None
+    if not driver_alive(lease.get("driver_pid")):
+        LEASE.unlink(missing_ok=True)
+        return None
+    return lease
+
+
+def driver_alive(pid):
+    if pid is None:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
 
 
 def save(lease):
@@ -66,6 +82,7 @@ def status_line(lease):
 def cmd_start_run(args):
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     save({
+        "driver_pid": args.driver_pid,
         "run_start": time.time(),
         "run_minutes": args.hours * 60,
         "per_session": args.per_session,
@@ -181,6 +198,7 @@ def main():
     start.add_argument("--hours", type=float, default=5)
     start.add_argument("--per-session", type=int, default=4)
     start.add_argument("--dry-run", action="store_true")
+    start.add_argument("--driver-pid", type=int, required=True)
     start.set_defaults(func=cmd_start_run)
     sub.add_parser("new-session").set_defaults(func=cmd_new_session)
     sub.add_parser("next").set_defaults(func=cmd_next)

@@ -170,7 +170,10 @@ def main():
     if tree_dirty():
         sys.exit("working tree is dirty; commit or stash first")
 
-    start_args = ["start-run", "--hours", str(args.hours), "--per-session", str(args.per_session)]
+    start_args = [
+        "start-run", "--hours", str(args.hours), "--per-session", str(args.per_session),
+        "--driver-pid", str(os.getpid()),
+    ]
     if args.dry_run:
         start_args.append("--dry-run")
     LIMITS.unlink(missing_ok=True)
