@@ -531,6 +531,24 @@ impl FunctionLowerer<'_, '_> {
         Expr::var(name.into())
     }
 
+    fn then_evaluate(&mut self, result: Expr, discarded: &[ir::Value]) -> Result<Expr> {
+        if discarded.iter().all(effect_free_value) {
+            return Ok(result);
+        }
+        let mut stmts = Vec::new();
+        let result = self.bind_temp(&mut stmts, result);
+        for argument in discarded.iter().filter(|a| !effect_free_value(a)) {
+            stmts.push(Stmt::local(
+                rust::LocalOrigin::Synthetic,
+                "_",
+                false,
+                None,
+                Some(self.lower_value(argument)?),
+            ));
+        }
+        Ok(with_temps(stmts, result))
+    }
+
     fn bind_unless_local(&mut self, stmts: &mut Vec<Stmt>, init: Expr) -> Expr {
         if is_local(&init) {
             init
@@ -2823,7 +2841,8 @@ impl FunctionLowerer<'_, '_> {
                 let Some(pointer) = arguments.first() else {
                     return Err(unsupported_value(value));
                 };
-                Expr::cast(self.lower_value(pointer)?, self.lower_value_type(value)?)
+                let pointer = Expr::cast(self.lower_value(pointer)?, self.lower_value_type(value)?);
+                self.then_evaluate(pointer, &arguments[1..])?
             }
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
@@ -2857,23 +2876,9 @@ impl FunctionLowerer<'_, '_> {
                             tail: None,
                         }))
                     }
-                    (_, Some(operand)) if arguments[1..].iter().all(effect_free_value) => {
-                        self.lower_value(operand)?
-                    }
                     (_, Some(operand)) => {
-                        let mut stmts = Vec::new();
                         let operand = self.lower_value(operand)?;
-                        let result = self.bind_temp(&mut stmts, operand);
-                        for argument in arguments[1..].iter().filter(|a| !effect_free_value(a)) {
-                            stmts.push(Stmt::local(
-                                rust::LocalOrigin::Synthetic,
-                                "_",
-                                false,
-                                None,
-                                Some(self.lower_value(argument)?),
-                            ));
-                        }
-                        with_temps(stmts, result)
+                        self.then_evaluate(operand, &arguments[1..])?
                     }
                     (_, None) => return Err(unsupported_value(value)),
                 }
