@@ -43,7 +43,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl __SlateRecord_pointer_to_function_pointer_field_c_6 {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         tests: core::ptr::null_mut::<Option<unsafe extern "C-unwind" fn()>>(),
+// CHECK-NEXT:         tests: core::ptr::null_mut(),
 // CHECK-NEXT:         ntests: 0i32,
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

@@ -49,6 +49,14 @@ int main(void) {
 // CHECK-NEXT:     cbClsExtra: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_callback_struct_field_c_11 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         style: 0u32,
+// CHECK-NEXT:         lpfnWndProc: None,
+// CHECK-NEXT:         cbClsExtra: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // X86_64-PC-WINDOWS-MSVC-NEXT: extern "C-unwind" fn DefDlgProcA(h: *mut (), m: u32, w: u64, l: i64) -> i64 {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     (m as i64) + (w as i64) + l
 // I686-PC-WINDOWS-MSVC-NEXT: extern "stdcall-unwind" fn DefDlgProcA(h: *mut (), m: u32, w: u32, l: i32) -> i32 {
@@ -58,9 +66,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut wc: __SlateRecord_callback_struct_field_c_11 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut wc: __SlateRecord_callback_struct_field_c_11 = __SlateRecord_callback_struct_field_c_11::ZERO;
 // CHECK-NEXT:     wc.style = 0;
 // CHECK-NEXT:     wc.lpfnWndProc = Some(DefDlgProcA);
 // CHECK-NEXT:     let raw: Option<unsafe extern "C-unwind" fn()> = unsafe {

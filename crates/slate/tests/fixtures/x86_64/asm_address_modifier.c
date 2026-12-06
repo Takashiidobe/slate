@@ -70,7 +70,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn address_of() -> *mut i64 {
-// CHECK-NEXT:     let mut address: *mut i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut address: *mut i64 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq {1}+8(%rip), {0:r}",

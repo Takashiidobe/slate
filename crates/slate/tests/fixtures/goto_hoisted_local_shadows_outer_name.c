@@ -29,7 +29,7 @@ int main(void) {
 // CHECK-NEXT:     let r: u32 = 7;
 // CHECK-NEXT:     let mut out: i32 = 0;
 // CHECK-NEXT:     {
-// CHECK-NEXT:         let mut [[R_0:r_[0-9]+]]: *mut i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         let mut [[R_0:r_[0-9]+]]: *mut i32 = core::ptr::null_mut();
 // CHECK-NEXT:         if a <= 3 {
 // CHECK-NEXT:             out = (out as u32).wrapping_add(r) as i32;
 // CHECK-NEXT:             [[R_0]] = core::ptr::addr_of_mut!(out);

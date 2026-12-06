@@ -43,6 +43,13 @@ int main(void) {
 // CHECK-NEXT:     read_handler_data: *mut (),
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_libyaml_type_shapes_c_7 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         read_handler: None,
+// CHECK-NEXT:         read_handler_data: core::ptr::null_mut(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -71,9 +78,7 @@ int main(void) {
 // CHECK-NEXT:     let tag: __SlateAlign16<[u8; 22]> = __SlateAlign16(*b"tag:yaml.org,2002:str\0");
 // CHECK-NEXT:     let mut buffer: [u8; 4] = [0u8; 4];
 // CHECK-NEXT:     let mut size_read: u64 = 0;
-// CHECK-NEXT:     let mut parser: __SlateRecord_libyaml_type_shapes_c_7 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut parser: __SlateRecord_libyaml_type_shapes_c_7 = __SlateRecord_libyaml_type_shapes_c_7::ZERO;
 // CHECK-NEXT:     parser.read_handler = Some(read_bytes);
 // CHECK-NEXT:     parser.read_handler_data = input.as_mut_ptr() as *mut ();
 // CHECK-NEXT:     let ok: i32 = unsafe {

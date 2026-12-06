@@ -39,7 +39,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl cursor {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         p: core::ptr::null_mut::<u8>(),
+// CHECK-NEXT:         p: core::ptr::null_mut(),
 // CHECK-NEXT:         buf: [0u8; 8],
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

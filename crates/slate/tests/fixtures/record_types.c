@@ -95,7 +95,7 @@ int main(void) {
 // CHECK-NEXT:         to: Point::ZERO,
 // CHECK-NEXT:         tag: 0i8,
 // CHECK-NEXT:         weight: 0 as f64,
-// CHECK-NEXT:         extra: core::ptr::null_mut::<Opaque>(),
+// CHECK-NEXT:         extra: core::ptr::null_mut(),
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -109,7 +109,7 @@ int main(void) {
 // CHECK-NEXT: impl Node {
 // CHECK-NEXT:     const ZERO: Self = Self {
 // CHECK-NEXT:         value: 0i32,
-// CHECK-NEXT:         next: core::ptr::null_mut::<Node>(),
+// CHECK-NEXT:         next: core::ptr::null_mut(),
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

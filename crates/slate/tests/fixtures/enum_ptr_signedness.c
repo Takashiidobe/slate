@@ -31,8 +31,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl palette {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         start: core::ptr::null_mut::<u32>(),
-// CHECK-NEXT:         top: core::ptr::null_mut::<u32>(),
+// CHECK-NEXT:         start: core::ptr::null_mut(),
+// CHECK-NEXT:         top: core::ptr::null_mut(),
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

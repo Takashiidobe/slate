@@ -54,7 +54,7 @@ int main(void) {
 // CHECK-NEXT: impl node {
 // CHECK-NEXT:     const ZERO: Self = Self {
 // CHECK-NEXT:         value: 0i32,
-// CHECK-NEXT:         next: core::ptr::null_mut::<node>(),
+// CHECK-NEXT:         next: core::ptr::null_mut(),
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

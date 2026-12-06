@@ -86,7 +86,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn key_address__const1(key: *mut key, next: bool) -> *const i8 {
-// CHECK-NEXT:     let mut address: *const i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut address: *const i8 = core::ptr::null();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq {1}+1(%rip), {0:r}",
@@ -100,7 +100,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn key_address__const2(key: *mut key, next: bool) -> *const i8 {
-// CHECK-NEXT:     let mut address: *const i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut address: *const i8 = core::ptr::null();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq {1}(%rip), {0:r}",

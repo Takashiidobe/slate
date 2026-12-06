@@ -284,7 +284,7 @@ int main(void) {
 // CHECK-NEXT: impl Buf {
 // CHECK-NEXT:     const ZERO: Self = Self {
 // CHECK-NEXT:         data: [0i8; 8],
-// CHECK-NEXT:         cursor: core::ptr::null_mut::<i8>(),
+// CHECK-NEXT:         cursor: core::ptr::null_mut(),
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

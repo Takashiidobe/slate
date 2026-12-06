@@ -45,6 +45,17 @@ pub(super) fn null_pointer(raw: &rust::Type) -> Expr {
     }
 }
 
+pub(super) fn inferred_null_pointer(mutable: bool) -> Expr {
+    Expr::Call {
+        func: Box::new(Expr::Path(rust::Path::new(
+            ["core", "ptr", if mutable { "null_mut" } else { "null" }].map(rust::Ident::from),
+        ))),
+        args: Vec::new(),
+        binding: CallBinding::Generated,
+        unsafe_: rust::Unsafe(false),
+    }
+}
+
 pub(super) fn raw_view(binding: Expr, borrow: Borrow, raw: rust::Type) -> Expr {
     if !borrow.many {
         let binding = match &raw {

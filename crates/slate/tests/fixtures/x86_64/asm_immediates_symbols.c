@@ -33,12 +33,10 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut result: i32 = 10;
 // CHECK-NEXT:     let mut only_negated: i32 = 0;
-// CHECK-NEXT:     let mut positive: *mut i32 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut negative: *mut i32 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut r#fn: Option<unsafe extern "C-unwind" fn() -> i32> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut text: *const i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut positive: *mut i32 = core::ptr::null_mut();
+// CHECK-NEXT:     let mut negative: *mut i32 = core::ptr::null_mut();
+// CHECK-NEXT:     let mut r#fn: Option<unsafe extern "C-unwind" fn() -> i32> = None;
+// CHECK-NEXT:     let mut text: *const i8 = core::ptr::null();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "addl ${1}, {0:e}\n\taddl $-4, {0:e}\n\taddl ${1}, {0:e}",

@@ -270,7 +270,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn string2ld(s: *const i8, slen: u64, dp: &mut LongDouble) -> i32 {
 // CHECK-NEXT:     let mut buf: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
-// CHECK-NEXT:     let mut eptr: *mut i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut eptr: *mut i8 = core::ptr::null_mut();
 // CHECK-NEXT:     if slen == 0 || slen >= (core::mem::size_of::<[i8; 64]>() as u64) {
 // CHECK-NEXT:         return 0;
 // CHECK-NEXT:     }

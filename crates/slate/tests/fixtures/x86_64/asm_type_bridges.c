@@ -87,7 +87,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn raw_pointer_output(base: *mut i32) -> i32 {
-// CHECK-NEXT:     let mut p: *mut i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: *mut i32 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "leaq 4({1:r}), {0:r}",

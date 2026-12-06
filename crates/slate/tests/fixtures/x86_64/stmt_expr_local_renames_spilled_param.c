@@ -32,7 +32,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn d_hash(hashlen: u64) -> *mut u64 {
 // CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: *mut u64;
-// CHECK-NEXT:     let mut __ret: *mut u64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut __ret: *mut u64 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "mov {1:r},{0:r}",

@@ -139,7 +139,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn sum(n: i32, mut __va_args: ...) -> i64 {
-// CHECK-NEXT:     let mut ap: *mut i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut ap: *mut i8 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *core::ptr::addr_of_mut!(ap) = core::mem::transmute::<core::ffi::VaList<'_>, *mut i8>(
 // CHECK-NEXT:             __va_args.clone(),
@@ -174,7 +174,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C-unwind" fn mixed(n: i32, mut __va_args: ...) -> f64 {
-// CHECK-NEXT:     let mut ap: *mut i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut ap: *mut i8 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *core::ptr::addr_of_mut!(ap) = core::mem::transmute::<core::ffi::VaList<'_>, *mut i8>(
 // CHECK-NEXT:             __va_args.clone(),
@@ -257,7 +257,7 @@ int main(void) {
 // CHECK-NEXT:     format: *const i8,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     let mut ap: *mut i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut ap: *mut i8 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *core::ptr::addr_of_mut!(ap) = core::mem::transmute::<core::ffi::VaList<'_>, *mut i8>(
 // CHECK-NEXT:             __va_args.clone(),

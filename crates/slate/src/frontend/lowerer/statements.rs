@@ -848,7 +848,7 @@ impl FunctionLowerer<'_, '_> {
             ty => match self.lower_type(ty)? {
                 rust::Type::Prim(Prim::Bool) => Expr::Value(rust::RustValue::Bool(false)),
                 ty @ rust::Type::Prim(_) => Expr::cast(Expr::Value(rust::RustValue::I64(0)), ty),
-                lowered => self.record_zero(ty, &lowered).unwrap_or_else(zeroed),
+                lowered => self.zero_of(ty, &lowered).unwrap_or_else(zeroed),
             },
         })
     }
@@ -902,6 +902,13 @@ impl FunctionLowerer<'_, '_> {
         Ok(self
             .record_zero(&place.ty, &lowered)
             .map(|zero| (place, zero)))
+    }
+
+    fn zero_of(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {
+        let mut records = Vec::new();
+        let zero = self.zero_constant(ty, lowered, &mut records)?;
+        self.dependencies.zero_used.extend(records);
+        Some(zero)
     }
 
     fn record_zero(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {

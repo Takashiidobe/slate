@@ -81,7 +81,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn address_of_last() -> *mut i64 {
-// CHECK-NEXT:     let mut p: *mut i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: *mut i64 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "lea {0:r}, [rip + {1}+24]",

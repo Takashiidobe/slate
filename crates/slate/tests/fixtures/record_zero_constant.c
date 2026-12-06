@@ -40,7 +40,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl str {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         z: core::ptr::null_mut::<i8>(),
+// CHECK-NEXT:         z: core::ptr::null_mut(),
 // CHECK-NEXT:         n: 0i32,
 // CHECK-NEXT:         alloc: 0i32,
 // CHECK-NEXT:         err: 0u8,
@@ -60,7 +60,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl check {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         bt: core::ptr::null_mut::<()>(),
+// CHECK-NEXT:         bt: core::ptr::null_mut(),
 // CHECK-NEXT:         pages: 0u32,
 // CHECK-NEXT:         msg: str::ZERO,
 // CHECK-NEXT:         counts: [0i32; 3],

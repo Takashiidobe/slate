@@ -109,7 +109,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl text {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         z: core::ptr::null_mut::<i8>(),
+// CHECK-NEXT:         z: core::ptr::null_mut(),
 // CHECK-NEXT:         n: 0i32,
 // CHECK-NEXT:         err: 0u8,
 // CHECK-NEXT:     };
@@ -126,7 +126,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl check {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         owner: core::ptr::null_mut::<()>(),
+// CHECK-NEXT:         owner: core::ptr::null_mut(),
 // CHECK-NEXT:         msg: text::ZERO,
 // CHECK-NEXT:         pages: 0i32,
 // CHECK-NEXT:         counts: [0i64; 2],

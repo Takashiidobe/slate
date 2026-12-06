@@ -707,8 +707,10 @@ impl FunctionLowerer<'_, '_> {
                 Expr::Value(rust::RustValue::I64(0)),
                 lowered.clone(),
             )),
-            rust::Type::Ptr { .. } => Some(super::optional::null_pointer(lowered)),
-            rust::Type::Option(_) => Some(Expr::var("None".into())),
+            rust::Type::Ptr { mutable, .. } => {
+                Some(super::optional::inferred_null_pointer(*mutable))
+            }
+            rust::Type::Option(_) | rust::Type::FnPtr { .. } => Some(Expr::var("None".into())),
             rust::Type::Array { elem, len } => {
                 let ir::Type::Array { element, .. } = self.tables.resolve_type(ty) else {
                     return None;

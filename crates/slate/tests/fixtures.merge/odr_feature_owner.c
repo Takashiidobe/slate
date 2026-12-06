@@ -188,7 +188,7 @@ int main(void) {
 // CHECK-NEXT:     _Format: *const c_char,
 // CHECK-NEXT:     mut __va_args: ...,
 // CHECK-NEXT: ) -> i32 {
-// CHECK-NEXT:     let mut _ArgList: *mut c_char = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut _ArgList: *mut c_char = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *core::ptr::addr_of_mut!(_ArgList) = core::mem::transmute::<core::ffi::VaList<'_>, *mut i8>(
 // CHECK-NEXT:             __va_args.clone(),

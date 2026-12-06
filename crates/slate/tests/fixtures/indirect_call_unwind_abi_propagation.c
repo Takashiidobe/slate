@@ -83,6 +83,12 @@ int main(void) {
 // CHECK-NEXT:     run: Option<unsafe extern "C-unwind" fn(i32, i32)>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Ctx {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         run: None,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -118,7 +124,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut c: Ctx = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut c: Ctx = Ctx::ZERO;
 // CHECK-NEXT:     c.run = Some(dispatcher);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g_callback = Some(quiet_callback);

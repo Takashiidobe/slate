@@ -46,7 +46,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn address_of() -> *mut () {
-// CHECK-NEXT:     let mut address: *mut () = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut address: *mut () = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "adrp {0:x}, {1}\n\tadd {0:x}, {0:x}, :lo12:{1}",
@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-NEXT:         "{}",
 // CHECK-NEXT:         (address_of() == (core::ptr::addr_of_mut!(counter) as *mut ())) as i32
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut slot: *mut i32 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut slot: *mut i32 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "adrp {0:x}, {1}+8\n\tadd {0:x}, {0:x}, :lo12:{1}+8",
@@ -73,7 +73,7 @@ int main(void) {
 // CHECK-NEXT:         );
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("{}", unsafe { *slot });
-// CHECK-NEXT:     let mut place: *mut i64 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut place: *mut i64 = core::ptr::null_mut();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             "adrp {0:x}, {1}\n\tadd {0:x}, {0:x}, :lo12:{1}",
@@ -85,9 +85,7 @@ int main(void) {
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%ld\n".as_ptr(), *place) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut function: Option<unsafe extern "C-unwind" fn(i32) -> i32> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut function: Option<unsafe extern "C-unwind" fn(i32) -> i32> = None;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]]: u64;
 // CHECK-NEXT:         unsafe {

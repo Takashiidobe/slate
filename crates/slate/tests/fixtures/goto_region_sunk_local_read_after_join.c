@@ -89,13 +89,13 @@ int main(void) {
 // CHECK-NEXT: use slate_support::free;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn render(mut fmt: *const i8, precision: i32, alt: i32, sign: i32, big: i32) -> i32 {
-// CHECK-NEXT:     let mut bufpt: *mut i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut bufpt: *mut i8 = core::ptr::null_mut();
 // CHECK-NEXT:     let mut extra: *mut i8 = core::ptr::null_mut::<i8>();
 // CHECK-NEXT:     let mut length: i32 = 0;
 // CHECK-NEXT:     let mut width: i32 = 0;
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     while (unsafe { *fmt }) != 0 {
-// CHECK-NEXT:         let mut out: *mut i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:         let mut out: *mut i8 = core::ptr::null_mut();
 // CHECK-NEXT:         let mut flag_dp: u8 = 0;
 // CHECK-NEXT:         '[[JOIN_0:__join_[0-9]+]]: {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]]: i32 = unsafe { *fmt as i32 };

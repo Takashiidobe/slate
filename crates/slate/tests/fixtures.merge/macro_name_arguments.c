@@ -203,7 +203,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run(n: i32) -> i32 {
-// CHECK-NEXT:     let mut s: slot = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: slot = slot::ZERO;
 // CHECK-NEXT:     let mut total: i32 = 0;
 // CHECK-NEXT:     let mut func: Option<unsafe extern "C-unwind" fn(i32) -> i32> = None;
 // CHECK-NEXT:     if n <= 5 {
@@ -218,6 +218,13 @@ int main(void) {
 // CHECK-NEXT:         total = unsafe { s.func.unwrap()(n * 10) };
 // CHECK-NEXT:     }
 // CHECK-NEXT:     total
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl slot {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         num: 0i32,
+// CHECK-NEXT:         func: None,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! EQUAL {

@@ -1047,23 +1047,10 @@ pub fn splice_record(
                                     Some(Expr::Cast { expr, .. }) => {
                                         Some(Expr::cast((**expr).clone(), spelled.clone()))
                                     }
-                                    Some(Expr::Call { func, args, binding, unsafe_ })
-                                        if let Expr::GenericPath { path, .. } = &**func
-                                            && let Type::Ptr { inner, .. } = spelled =>
-                                    {
-                                        Some(Expr::Call {
-                                            func: Box::new(Expr::GenericPath {
-                                                path: path.clone(),
-                                                type_args: vec![(**inner).clone()],
-                                            }),
-                                            args: args.clone(),
-                                            binding: binding.clone(),
-                                            unsafe_: *unsafe_,
-                                        })
-                                    }
+                                    Some(zero @ Expr::Call { .. }) => Some(zero.clone()),
                                     #[expect(
                                         slate::sensitive_wildcard,
-                                        reason = "only a cast zero can be respelled at the alias"
+                                        reason = "a cast zero is respelled at the alias and an inferred null needs no type; other zeros are dropped"
                                     )]
                                     _ => None,
                                 },

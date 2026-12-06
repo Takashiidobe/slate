@@ -30,8 +30,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: impl buffer {
 // CHECK-NEXT:     const ZERO: Self = Self {
-// CHECK-NEXT:         start: core::ptr::null_mut::<u8>(),
-// CHECK-NEXT:         end: core::ptr::null_mut::<u8>(),
+// CHECK-NEXT:         start: core::ptr::null_mut(),
+// CHECK-NEXT:         end: core::ptr::null_mut(),
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

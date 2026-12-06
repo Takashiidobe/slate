@@ -233,7 +233,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pick_one_arm(a: &item, c: i32) -> i32 {
-// CHECK-NEXT:     let mut p: *const item = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: *const item = core::ptr::null();
 // CHECK-NEXT:     if c != 0 {
 // CHECK-NEXT:         p = a as *const item;
 // CHECK-NEXT:     }

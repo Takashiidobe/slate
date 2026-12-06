@@ -23,10 +23,16 @@ int main(void) {
 // CHECK-NEXT:     malloc_fn: Option<unsafe extern "C-unwind" fn(u64) -> *mut ()>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl hooks {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         malloc_fn: None,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: use slate_support::malloc;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut h: hooks = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut h: hooks = hooks::ZERO;
 // CHECK-NEXT:     h.malloc_fn = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<*const (), Option<unsafe extern "C-unwind" fn(u64) -> *mut ()>>(
 // CHECK-NEXT:             malloc as *const (),

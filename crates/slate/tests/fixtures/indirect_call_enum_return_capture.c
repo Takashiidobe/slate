@@ -42,6 +42,12 @@ int main(void) {
 // CHECK-NEXT:     processor: Option<unsafe extern "C-unwind" fn(i32) -> u32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Parser {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         processor: None,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: const E_OK: u32 = 0;
 // CHECK-EMPTY:
 // CHECK-NEXT: const E_FAIL: u32 = 1;
@@ -59,7 +65,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut p: Parser = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: Parser = Parser::ZERO;
 // CHECK-NEXT:     for i in 0i32..2i32 {
 // CHECK-NEXT:         p.processor = {
 // CHECK-NEXT:             let [[T_0:__t[0-9]+]]: Option<unsafe extern "C-unwind" fn(i32) -> u32> = if i == 0 {

@@ -103,7 +103,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn first_char() -> i32 {
-// CHECK-NEXT:     let mut text: *const i8 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut text: *const i8 = core::ptr::null();
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::asm!(
 // CHECK-NEXT:             ".pushsection .rodata\n2: .asciz \"slate\"\n.popsection\n\tleaq 2b(%rip), {0:r}",

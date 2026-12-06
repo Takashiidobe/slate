@@ -75,7 +75,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     let mut f: f32 = 0 as f32;
-// CHECK-NEXT:     let mut p: *mut () = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: *mut () = core::ptr::null_mut();
 // CHECK-NEXT:     let mut b: bool = false;
 // CHECK-NEXT:     let mut arr: __SlateAlign16<[i32; 64]> = __SlateAlign16([0i32; 64]);
 // CHECK-NEXT:     let mut s: padded = padded::ZERO;

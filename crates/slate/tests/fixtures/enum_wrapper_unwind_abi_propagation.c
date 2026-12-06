@@ -89,6 +89,12 @@ int main(void) {
 // CHECK-NEXT:     run: Option<unsafe extern "C-unwind" fn(i32) -> u32>,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Dispatcher {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         run: None,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: const STATUS_OK: u32 = 0;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -130,7 +136,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut d: Dispatcher = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut d: Dispatcher = Dispatcher::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         g_callback = Some(panicky_callback);
 // CHECK-NEXT:     }
