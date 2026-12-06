@@ -35,14 +35,20 @@ int main(void) {
 // CHECK-NEXT:     right: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Pair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         left: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn pick_left(value: i32) -> i32 {
-// CHECK-NEXT:     let mut p: Pair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: Pair = Pair::ZERO;
 // CHECK-NEXT:     p.left = value;
 // CHECK-NEXT:     unsafe { p.left }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn overwrite(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     let mut p: Pair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: Pair = Pair::ZERO;
 // CHECK-NEXT:     p.left = a;
 // CHECK-NEXT:     p.right = b;
 // CHECK-NEXT:     unsafe { p.left }

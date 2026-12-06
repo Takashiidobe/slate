@@ -55,6 +55,12 @@ int main(void) {
 // CHECK-NEXT:     right: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl FuzzPair {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         left: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: const FuzzSix: i32 = 6;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn helper(a: i32, b: i32) -> i32 {
@@ -81,7 +87,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn union_pick(a: i32, b: i32) -> i32 {
-// CHECK-NEXT:     let mut p: FuzzPair = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut p: FuzzPair = FuzzPair::ZERO;
 // CHECK-NEXT:     p.left = a;
 // CHECK-NEXT:     p.right = b;
 // CHECK-NEXT:     unsafe { p.left }

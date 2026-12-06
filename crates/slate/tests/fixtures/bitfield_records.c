@@ -93,6 +93,12 @@ int main(void) {
 // CHECK-NEXT:     __slate_bits_0: __slate_bits::__SlateBits10U0,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Overlay {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         whole: 0u32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __SlateRecord_bitfield_records_c_21 {
@@ -291,7 +297,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut overlay: Overlay = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut overlay: Overlay = Overlay::ZERO;
 // CHECK-NEXT:     overlay.whole = 0xabcdef12;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {

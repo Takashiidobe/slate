@@ -963,6 +963,11 @@ Consumers:
   of a zeroed temporary filled field by field; nested aggregate members inherit
   it, compound literals inside it do not. A static with no initializer is
   `T::ZERO`. External statics keep `zeroed()`.
+- `ZERO` exists for a struct whose fields all have a const zero, and for a
+  union with a member that covers every byte (member size equals the union's
+  and the member has no padding, union or bit-field): `U { m: ZERO }` is then
+  byte-identical to `zeroed()`. A union with no covering member has none
+  (`slate-o3gw.32.3.1`).
 
 Limits: an object handed to a callback-driven iterator as `(void *)&ctx` is
 always observed, because the cast hides which parameter type reads it.

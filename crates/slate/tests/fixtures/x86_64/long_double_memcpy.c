@@ -213,9 +213,15 @@ int main(void) {
 // CHECK-NEXT:     bytes: [u8; 16],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl ld_union {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         bytes: [0u8; 16],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut src: ld_union = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut dst: ld_union = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut src: ld_union = ld_union::ZERO;
+// CHECK-NEXT:     let mut dst: ld_union = ld_union::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(src) as *mut u8,

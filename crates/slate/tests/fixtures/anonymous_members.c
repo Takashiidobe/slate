@@ -43,11 +43,25 @@ int main(void) {
 // CHECK-NEXT:     [[SLATE_ANON_1:__slate_anon_[0-9]+]]: __SlateRecord_anonymous_members_c_9,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl container {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         prefix: 0i32,
+// CHECK-NEXT:         [[SLATE_ANON_0]]: __SlateRecord_anonymous_members_c_5::ZERO,
+// CHECK-NEXT:         [[SLATE_ANON_1]]: __SlateRecord_anonymous_members_c_9::ZERO,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union __SlateRecord_anonymous_members_c_5 {
 // CHECK-NEXT:     integer: i32,
 // CHECK-NEXT:     real: f32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_anonymous_members_c_5 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         integer: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -65,10 +79,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut value: container = {
-// CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: container = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_0]].prefix = 0i32;
-// CHECK-NEXT:         [[T_0]]
+// CHECK-NEXT:     let mut value: container = container {
+// CHECK-NEXT:         prefix: 0,
+// CHECK-NEXT:         ..container::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     value.prefix = 3;
 // CHECK-NEXT:     value.[[SLATE_ANON_0]].integer = 31;

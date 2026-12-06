@@ -3432,6 +3432,7 @@ impl FunctionLowerer<'_, '_> {
         }
         if zero_fill && erased.is_empty() && !forced_storage {
             if let rust::Type::Custom(name) = &lowered_ty
+                && !self.tables.is_union(ty)
                 && (unobserved || self.zero_base_preserves_bytes(ty, members))
                 && members
                     .iter()

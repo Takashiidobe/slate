@@ -682,7 +682,16 @@ pub struct RecordDef {
 
 impl RecordDef {
     pub fn has_zero(&self) -> bool {
-        !self.is_union && !self.opaque && self.fields.iter().all(|field| field.zero.is_some())
+        !self.opaque
+            && if self.is_union {
+                self.fields
+                    .iter()
+                    .filter(|field| field.zero.is_some())
+                    .count()
+                    == 1
+            } else {
+                self.fields.iter().all(|field| field.zero.is_some())
+            }
     }
 }
 

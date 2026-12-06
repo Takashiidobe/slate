@@ -417,11 +417,23 @@ int main(void) {
 // CHECK-NEXT:     l: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl either {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         l: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union int_float {
 // CHECK-NEXT:     i: i32,
 // CHECK-NEXT:     f: f32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl int_float {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -431,6 +443,12 @@ int main(void) {
 // CHECK-NEXT:     i: i32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl float_int {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         f: 0 as f32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union double_long {
@@ -438,11 +456,23 @@ int main(void) {
 // CHECK-NEXT:     l: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl double_long {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         d: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union long_double {
 // CHECK-NEXT:     l: i64,
 // CHECK-NEXT:     d: f64,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl long_double {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         l: 0i64,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -457,6 +487,12 @@ int main(void) {
 // CHECK-NEXT: union bits_float {
 // CHECK-NEXT:     __slate_bits_0: __slate_bits::__SlateBits10U0,
 // CHECK-NEXT:     f: f32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl bits_float {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         f: 0 as f32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -601,30 +637,30 @@ int main(void) {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(bf) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 170u8, 8usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut un: either = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut un: either = either::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(un) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 170u8, 8usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut int_float: int_float = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut int_float: int_float = int_float::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(int_float) as *mut _)
 // CHECK-NEXT:             as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 170u8, 4usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut float_int: float_int = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut float_int: float_int = float_int::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(float_int) as *mut _)
 // CHECK-NEXT:             as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 255u8, 4usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut double_long: double_long = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut double_long: double_long = double_long::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(double_long) as *mut _)
 // CHECK-NEXT:             as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 255u8, 8usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut long_double: long_double = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut long_double: long_double = long_double::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(long_double) as *mut _)
 // CHECK-NEXT:             as *mut u8;
@@ -639,7 +675,7 @@ int main(void) {
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 255u8, 8usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut bits_float: bits_float = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut bits_float: bits_float = bits_float::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(bits_float) as *mut _)
 // CHECK-NEXT:             as *mut u8;

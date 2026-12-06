@@ -397,11 +397,24 @@ int main(void) {
 // CHECK-NEXT:     u64: u64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl epoll_data {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         ptr: core::ptr::null_mut(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, packed)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct event {
 // CHECK-NEXT:     events: u32,
 // CHECK-NEXT:     data: epoll_data,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl event {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         events: 0u32,
+// CHECK-NEXT:         data: epoll_data::ZERO,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -411,6 +424,15 @@ int main(void) {
 // CHECK-NEXT:     header: payloadHeader,
 // CHECK-NEXT:     events: [event; 3],
 // CHECK-NEXT:     tail: i16,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl holder {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         header: payloadHeader::ZERO,
+// CHECK-NEXT:         events: [event::ZERO; 3],
+// CHECK-NEXT:         tail: 0i16,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, packed(2))]
@@ -535,7 +557,7 @@ int main(void) {
 // CHECK-NEXT:             );
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut holder: holder = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut holder: holder = holder::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::write_bytes(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(holder) as *mut u8,

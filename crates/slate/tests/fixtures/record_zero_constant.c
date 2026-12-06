@@ -76,6 +76,12 @@ int main(void) {
 // CHECK-NEXT:     f: f32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl word {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         u: 0u32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct flags {
@@ -129,7 +135,7 @@ int main(void) {
 // CHECK-NEXT:     c.extra[0] = [[V_0]];
 // CHECK-NEXT:     c.ratio = 2.0f64;
 // CHECK-NEXT:     list.0[0] = c.msg;
-// CHECK-NEXT:     let mut w: word = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut w: word = word::ZERO;
 // CHECK-NEXT:     let mut f: flags = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     w.u = 7;
 // CHECK-NEXT:     f.__slate_bits_0.__set_ready(1u32);

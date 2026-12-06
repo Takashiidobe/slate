@@ -77,6 +77,12 @@ int main(void) {
 // CHECK-NEXT:     total: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Scalar {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         total: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn struct_values() -> i32 {
 // CHECK-NEXT:     let mut m: Mixed = Mixed::ZERO;
 // CHECK-NEXT:     m.tag = b'A' as i8;
@@ -99,13 +105,13 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn union_double(value: f64) -> f64 {
-// CHECK-NEXT:     let mut s: Scalar = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: Scalar = Scalar::ZERO;
 // CHECK-NEXT:     s.total = value;
 // CHECK-NEXT:     unsafe { s.total }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn union_char(value: i8) -> i32 {
-// CHECK-NEXT:     let mut s: Scalar = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut s: Scalar = Scalar::ZERO;
 // CHECK-NEXT:     s.tag = value;
 // CHECK-NEXT:     unsafe { s.tag as i32 }
 // CHECK-NEXT: }

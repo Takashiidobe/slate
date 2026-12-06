@@ -180,11 +180,24 @@ int main(void) {
 // CHECK-NEXT:     whole: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Word {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         whole: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct Tagged {
 // CHECK-NEXT:     id: i64,
 // CHECK-NEXT:     word: Word,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl Tagged {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         id: 0i64,
+// CHECK-NEXT:         word: Word::ZERO,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -348,11 +361,7 @@ int main(void) {
 // CHECK-NEXT:         ..Padded::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let holder: Holder = Holder { id: 12, ..Holder::ZERO };
-// CHECK-NEXT:     let tagged: Tagged = {
-// CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: Tagged = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         [[T_2]].id = 13i64;
-// CHECK-NEXT:         [[T_2]]
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let tagged: Tagged = Tagged { id: 13, ..Tagged::ZERO };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%d %ld\n".as_ptr(), padded.tag as i32, padded.value)

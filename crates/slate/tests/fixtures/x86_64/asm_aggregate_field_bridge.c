@@ -77,6 +77,12 @@ int main(void) {
 // CHECK-NEXT:     word: u32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl partial {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         word: 0u32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct nested {
@@ -225,7 +231,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut partial: partial = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut partial: partial = partial::ZERO;
 // CHECK-NEXT:     partial.word = 0;
 // CHECK-NEXT:     partial.byte = 9;
 // CHECK-NEXT:     let mut seen: u32 = 0;

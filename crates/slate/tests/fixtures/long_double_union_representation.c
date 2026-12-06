@@ -202,10 +202,14 @@ int main(void) { printf("%d\n", convert(6.75L)); }
 // CHECK-NEXT:     u64: [u64; 2],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn convert(value: LongDouble) -> i32 {
-// CHECK-NEXT:     let mut bits: __SlateRecord_long_double_union_representation_c_5 = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
+// CHECK-NEXT: impl __SlateRecord_long_double_union_representation_c_5 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         u64: [0u64; 2],
 // CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn convert(value: LongDouble) -> i32 {
+// CHECK-NEXT:     let mut bits: __SlateRecord_long_double_union_representation_c_5 = __SlateRecord_long_double_union_representation_c_5::ZERO;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         bits.u64[0] = 0;
 // CHECK-NEXT:         bits.u64[1] = 0;

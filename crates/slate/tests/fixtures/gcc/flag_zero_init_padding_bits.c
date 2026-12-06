@@ -74,6 +74,12 @@ int main(void) {
 // CHECK-NEXT:     wide: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl small_first {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         wide: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct padded {
@@ -96,6 +102,14 @@ int main(void) {
 // CHECK-NEXT:     rows: [padded; 2],
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl nested {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: 0i8,
+// CHECK-NEXT:         u: small_first::ZERO,
+// CHECK-NEXT:         rows: [padded::ZERO; 2],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -113,7 +127,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn inspect() {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: nested = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut u: small_first = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut u: small_first = small_first::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         u.c = 1i8;
 // CHECK-NEXT:         {
@@ -224,7 +238,7 @@ int main(void) {
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
-// CHECK-NEXT:     let mut n: nested = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut n: nested = nested::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         n.tag = 1i8;
 // CHECK-NEXT:         n.u.c = 4i8;

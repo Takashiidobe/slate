@@ -425,6 +425,12 @@ int main(void) {
 // CHECK-NEXT:     l: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl either {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         l: 0i64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(4))]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct narrow {
@@ -685,7 +691,7 @@ int main(void) {
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(3usize), 2u8, 1usize) };
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(4usize), 254u8, 1usize) };
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut un: either = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut un: either = either::ZERO;
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let __slate_auto_bytes = (core::ptr::addr_of_mut!(un) as *mut _) as *mut u8;
 // CHECK-NEXT:         unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 254u8, 8usize) };

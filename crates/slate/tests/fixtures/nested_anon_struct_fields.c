@@ -35,11 +35,24 @@ int main(void) {
 // CHECK-NEXT:     data: __SlateRecord_nested_anon_struct_fields_c_5,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl event {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         r#type: 0i32,
+// CHECK-NEXT:         data: __SlateRecord_nested_anon_struct_fields_c_5::ZERO,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union __SlateRecord_nested_anon_struct_fields_c_5 {
 // CHECK-NEXT:     alias: __SlateRecord_nested_anon_struct_fields_c_6,
 // CHECK-NEXT:     tag: __SlateRecord_nested_anon_struct_fields_c_9,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_nested_anon_struct_fields_c_5 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         tag: __SlateRecord_nested_anon_struct_fields_c_9::ZERO,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -55,8 +68,15 @@ int main(void) {
 // CHECK-NEXT:     suffix: *mut i8,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_nested_anon_struct_fields_c_9 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         handle: core::ptr::null_mut(),
+// CHECK-NEXT:         suffix: core::ptr::null_mut(),
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut e: event = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut e: event = event::ZERO;
 // CHECK-NEXT:     e.r#type = 1;
 // CHECK-NEXT:     let mut h: [i8; 2] = slate_support::__slate_chars(b"H\0");
 // CHECK-NEXT:     let mut s: [i8; 2] = slate_support::__slate_chars(b"S\0");

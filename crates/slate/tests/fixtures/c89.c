@@ -411,6 +411,12 @@ int main(void) {
 // CHECK-NEXT:     real: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl C89Number {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         real: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: const C89_GREEN: u32 = 5;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -509,7 +515,7 @@ int main(void) {
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut point: C89Point = C89Point::ZERO;
 // CHECK-NEXT:     let mut bits: C89Bits = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut number: C89Number = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut number: C89Number = C89Number::ZERO;
 // CHECK-NEXT:     let mut array: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     let mut automatic_value: i32 = 2;
 // CHECK-NEXT:     let register_value: i32 = 3;

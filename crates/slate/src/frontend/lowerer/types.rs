@@ -576,6 +576,7 @@ impl FunctionLowerer<'_, '_> {
         let mut align = 1u64;
         let mut units = BTreeSet::new();
         let mut zero_records = Vec::new();
+        let mut union_zeroed = false;
         for (index, field) in fields.iter().enumerate() {
             pending.extend(self.claim_comments(field.id));
             if field.access.atomic
@@ -653,11 +654,14 @@ impl FunctionLowerer<'_, '_> {
             }
             end = end.max(offset + size);
             align = align.max(field_align);
-            let zero = if field.bit_width.is_some() || is_union {
+            let covers_union =
+                !union_zeroed && size == layout.size && !self.tables.contains_padding(&field.ty);
+            let zero = if field.bit_width.is_some() || (is_union && !covers_union) {
                 None
             } else {
                 self.zero_constant(&field.ty, &ty, &mut zero_records)
             };
+            union_zeroed |= is_union && zero.is_some();
             lowered.push(rust::RecordField {
                 cfg: None,
                 comments: std::mem::take(&mut pending),
@@ -683,7 +687,11 @@ impl FunctionLowerer<'_, '_> {
             } else {
                 layout.size - end
             };
-            lowered.push(padding_field(lowered.len(), padding));
+            let mut field = padding_field(lowered.len(), padding);
+            if union_zeroed {
+                field.zero = None;
+            }
+            lowered.push(field);
         }
         self.dependencies.zero_children.insert(id.0, zero_records);
         let mut record = record(lowered, pack, raised);

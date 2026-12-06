@@ -49,12 +49,24 @@ int main(void) {
 // CHECK-NEXT:     __in6_u: __SlateRecord_in_h_225,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl in6_addr {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         __in6_u: __SlateRecord_in_h_225::ZERO,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union __SlateRecord_in_h_225 {
 // CHECK-NEXT:     __u6_addr8: [u8; 16],
 // CHECK-NEXT:     __u6_addr16: [u16; 8],
 // CHECK-NEXT:     __u6_addr32: [u32; 4],
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_in_h_225 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         __u6_addr8: [0u8; 16],
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -65,6 +77,16 @@ int main(void) {
 // CHECK-NEXT:     sin6_flowinfo: u32,
 // CHECK-NEXT:     sin6_addr: in6_addr,
 // CHECK-NEXT:     sin6_scope_id: u32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl sockaddr_in6 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         sin6_family: 0u16,
+// CHECK-NEXT:         sin6_port: 0u16,
+// CHECK-NEXT:         sin6_flowinfo: 0u32,
+// CHECK-NEXT:         sin6_addr: in6_addr::ZERO,
+// CHECK-NEXT:         sin6_scope_id: 0u32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
@@ -97,7 +119,7 @@ int main(void) {
 // CHECK-NEXT:     let inputs: __SlateAlign16<[*const i8; 3]> = __SlateAlign16(
 // CHECK-NEXT:         [c"::".as_ptr(), c"::ffff:10.0.0.1".as_ptr(), c"2001:db8::1".as_ptr()],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut address: sockaddr_in6 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut address: sockaddr_in6 = sockaddr_in6::ZERO;
 // CHECK-NEXT:     let mut sum: u32 = 0;
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         unsafe {

@@ -348,8 +348,14 @@ int main(void) {
 // CHECK-NEXT:     f: f32,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl Pun {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         i: 0i32,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn type_punning() -> i32 {
-// CHECK-NEXT:     let mut u: Pun = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut u: Pun = Pun::ZERO;
 // CHECK-NEXT:     u.f = 1.0f32;
 // CHECK-NEXT:     let bits: i32 = unsafe { u.i };
 // CHECK-NEXT:     unsafe {

@@ -34,8 +34,14 @@ int main(void) {
 // CHECK-NEXT:     ptr: *mut (),
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl FnBox {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         r#fn: None,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut r#box: FnBox = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut r#box: FnBox = FnBox::ZERO;
 // CHECK-NEXT:     r#box.r#fn = Some(add_one);
 // CHECK-NEXT:     let slot: *mut () = unsafe { r#box.ptr };
 // CHECK-NEXT:     let cb: Option<unsafe extern "C-unwind" fn(i32) -> i32> = unsafe {

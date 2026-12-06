@@ -583,11 +583,23 @@ int main(void) {
 // CHECK-NEXT:     __align: i64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_threads_h_62 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         __size: [0i8; 40],
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union __SlateRecord_threads_h_68 {
 // CHECK-NEXT:     __size: [i8; 48],
 // CHECK-NEXT:     __align: i64,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_threads_h_68 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         __size: [0i8; 48],
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
@@ -597,6 +609,13 @@ int main(void) {
 // CHECK-NEXT:     [[SLATE_ANON_1:__slate_anon_[0-9]+]]: __SlateRecord_c11_c_60,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl C11Anonymous {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         [[SLATE_ANON_0]]: __SlateRecord_c11_c_56::ZERO,
+// CHECK-NEXT:         [[SLATE_ANON_1]]: __SlateRecord_c11_c_60::ZERO,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: union __SlateRecord_c11_c_56 {
@@ -604,11 +623,24 @@ int main(void) {
 // CHECK-NEXT:     real: f64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_c11_c_56 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         real: 0 as f64,
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C)]
 // CHECK-NEXT: #[derive(Clone, Copy)]
 // CHECK-NEXT: struct __SlateRecord_c11_c_60 {
 // CHECK-NEXT:     x: i32,
 // CHECK-NEXT:     y: i32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: impl __SlateRecord_c11_c_60 {
+// CHECK-NEXT:     const ZERO: Self = Self {
+// CHECK-NEXT:         x: 0i32,
+// CHECK-NEXT:         y: 0i32,
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(32))]
@@ -724,7 +756,7 @@ int main(void) {
 // CHECK-NEXT:             [[T_0]].integer = 0i32;
 // CHECK-NEXT:             [[T_0]]
 // CHECK-NEXT:         },
-// CHECK-NEXT:         ..unsafe { core::mem::zeroed() }
+// CHECK-NEXT:         ..C11Anonymous::ZERO
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut aligned_object: C11OverAligned = {
 // CHECK-NEXT:         let mut [[T_1:__t[0-9]+]]: C11OverAligned = unsafe { core::mem::zeroed() };
@@ -750,8 +782,8 @@ int main(void) {
 // CHECK-NEXT:         tv_nsec: 0,
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut thread: u64 = 0;
-// CHECK-NEXT:     let mut mutex: __SlateRecord_threads_h_62 = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     let mut condition: __SlateRecord_threads_h_68 = unsafe { core::mem::zeroed() };
+// CHECK-NEXT:     let mut mutex: __SlateRecord_threads_h_62 = __SlateRecord_threads_h_62::ZERO;
+// CHECK-NEXT:     let mut condition: __SlateRecord_threads_h_68 = __SlateRecord_threads_h_68::ZERO;
 // CHECK-NEXT:     let mut once_control: __SlateRecord_thread_shared_types_h_109 = __SlateRecord_thread_shared_types_h_109 {
 // CHECK-NEXT:         __data: 0,
 // CHECK-NEXT:     };
