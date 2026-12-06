@@ -14,6 +14,8 @@ LEASE_PY = ROOT / "tools" / "auto" / "lease.py"
 LOGS = ROOT / ".auto" / "logs"
 TRANSCRIPT = ROOT / ".auto" / "transcript.md"
 LIMITS = ROOT / ".auto" / "limits.json"
+# claude -p stays up after its result while an lsp child (rust-analyzer) is alive
+RESULT_GRACE_S = 30
 
 
 def sh(*args, check=False):
@@ -72,9 +74,13 @@ def run_session(n, args, remaining_s):
     with log.open("w") as raw, TRANSCRIPT.open("a") as tx:
         tx.write(f"\n\n# session {n} · {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
         tx.flush()
-        proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        timer = threading.Timer(remaining_s, proc.kill)
+        proc = subprocess.Popen(
+            cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            start_new_session=True,
+        )
+        timer = threading.Timer(remaining_s, kill_group, (proc,))
         timer.start()
+        linger = None
         for line in proc.stdout:
             raw.write(line)
             try:
@@ -85,7 +91,10 @@ def run_session(n, args, remaining_s):
             if event.get("type") == "rate_limit_event" and record_limit(event["rate_limit_info"], args.limit_stop):
                 limited = True
                 tx.write(f"\n[{time.strftime('%H:%M:%S')}] 5-hour limit reached: killing session\n")
-                proc.kill()
+                kill_group(proc)
+            if event.get("type") == "result" and linger is None:
+                linger = threading.Timer(RESULT_GRACE_S, kill_group, (proc,))
+                linger.start()
             if event.get("type") == "result" and event.get("is_error") and "limit" in str(event.get("result", "")).lower():
                 limited = True
             text = render(event)
@@ -95,7 +104,17 @@ def run_session(n, args, remaining_s):
         code = proc.wait()
         timed_out = not timer.is_alive()
         timer.cancel()
+        if linger:
+            linger.cancel()
+        kill_group(proc)
     return ("timeout" if timed_out else code), limited
+
+
+def kill_group(proc):
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
 
 
 def record_limit(info, stop_at):
