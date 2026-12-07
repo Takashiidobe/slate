@@ -4124,11 +4124,35 @@ impl TypeResolver {
         let (Some(redefined), Some(current)) = (redefined, self.record_fields.get(&id)) else {
             return false;
         };
+        let last = current.len().saturating_sub(1);
         redefined.len() == current.len()
             && redefined
                 .iter()
                 .zip(current)
-                .all(|(a, b)| same_member(&self.ctypes, *a, *b))
+                .enumerate()
+                .all(|(index, (a, b))| {
+                    same_member(&self.ctypes, *a, *b)
+                        || index == last
+                            && self.dialect.flavor().is_gcc()
+                            && self.flexible_or_zero_length(*a, *b, same_member)
+                })
+    }
+
+    fn flexible_or_zero_length(
+        &self,
+        a: QualType,
+        b: QualType,
+        same_member: fn(&CTypes, QualType, QualType) -> bool,
+    ) -> bool {
+        let (Some((a, a_extent)), Some((b, b_extent))) =
+            (self.ctypes.element(a), self.ctypes.element(b))
+        else {
+            return false;
+        };
+        matches!(
+            (a_extent, b_extent),
+            (Extent::Incomplete, Extent::Fixed(0)) | (Extent::Fixed(0), Extent::Incomplete)
+        ) && same_member(&self.ctypes, a, b)
     }
 
     fn own_member_comments(&mut self, id: TypeId, siblings: Vec<Sibling>) {
@@ -5044,12 +5068,14 @@ fn same_tag_shape(a: &TypeDefinitionKind, b: &TypeDefinitionKind) -> bool {
         ) => {
             a_underlying == b_underlying
                 && a.len() == b.len()
-                && a.iter().zip(b).all(|(a, b)| {
-                    a.value.name == b.value.name
-                        && matches!(
-                            (&a.value.value.node.value, &b.value.value.node.value),
-                            (ValueKind::Constant(a), ValueKind::Constant(b)) if a == b
-                        )
+                && a.iter().all(|a| {
+                    b.iter().any(|b| {
+                        a.value.name == b.value.name
+                            && matches!(
+                                (&a.value.value.node.value, &b.value.value.node.value),
+                                (ValueKind::Constant(a), ValueKind::Constant(b)) if a == b
+                            )
+                    })
                 })
         }
         _ => false,
