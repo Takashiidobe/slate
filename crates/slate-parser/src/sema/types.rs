@@ -571,6 +571,21 @@ impl TypeResolver {
         Ok(())
     }
 
+    fn warn_underlying_qualifiers<T>(&mut self, underlying: QualType, at: &Span<T>) {
+        if !self.dialect.flavor().is_clang() {
+            return;
+        }
+        let quals = self.ctypes.quals(underlying);
+        let ignored = match (quals.is_const, quals.is_volatile) {
+            (true, true) => "'const' and 'volatile' qualifiers",
+            (true, false) => "'const' qualifier",
+            (false, true) => "'volatile' qualifier",
+            (false, false) => return,
+        };
+        let message = format!("{ignored} in enumeration underlying type ignored");
+        self.warn(Warning::UnderlyingCvQualifierIgnored, &message, at);
+    }
+
     pub(super) fn check_function_type_attributes<'a>(
         &mut self,
         attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
@@ -2915,6 +2930,7 @@ impl TypeResolver {
                 {
                     let underlying =
                         self.resolve(&fixed_type.specifiers, &fixed_type.declarator)?;
+                    self.warn_underlying_qualifiers(underlying, name);
                     let underlying_ty =
                         self.object_type(underlying, "void enum underlying type")?;
                     let layout = self.storage(underlying_ty.clone())?;
@@ -3847,7 +3863,10 @@ impl TypeResolver {
                     .as_ref()
                     .map(|fixed_type| self.resolve(&fixed_type.specifiers, &fixed_type.declarator))
                     .transpose()?
-                    .map(|fixed| self.ctypes.unqualified(fixed));
+                    .map(|fixed| {
+                        self.warn_underlying_qualifiers(fixed, span);
+                        self.ctypes.unqualified(fixed)
+                    });
                 let fixed_member = match fixed_underlying {
                     Some(fixed) => {
                         let underlying = self.object_type(fixed, "void enum underlying type")?;

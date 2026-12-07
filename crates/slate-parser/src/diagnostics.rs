@@ -37,6 +37,7 @@ pub enum Warning {
     BlockScopeFunction,
     UnrepresentableCharacter,
     HigherPrecisionForComplexDivision,
+    UnderlyingCvQualifierIgnored,
     Openmp,
     Cpp,
 }
@@ -76,6 +77,7 @@ impl Warning {
         Self::BlockScopeFunction,
         Self::UnrepresentableCharacter,
         Self::HigherPrecisionForComplexDivision,
+        Self::UnderlyingCvQualifierIgnored,
         Self::Openmp,
         Self::Cpp,
     ];
@@ -119,6 +121,7 @@ impl Warning {
             Self::BlockScopeFunction => "block-scope-function",
             Self::UnrepresentableCharacter => "unrepresentable-character",
             Self::HigherPrecisionForComplexDivision => "higher-precision-for-complex-division",
+            Self::UnderlyingCvQualifierIgnored => "underlying-cv-qualifier-ignored",
         }
     }
 
