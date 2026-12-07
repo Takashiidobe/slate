@@ -711,7 +711,7 @@ impl FunctionLowerer<'_, '_> {
             }
             ir::Statement::Continue(id) => Stmt::Break(Some(self.continue_label(*id))),
             ir::Statement::Fence { ordering, scope } => {
-                Stmt::Expr(self.lower_fence(*scope, ordering).ok_or_else(|| {
+                Stmt::Expr(self.lower_fence(*scope, ordering)?.ok_or_else(|| {
                     Failure::from(Construct::Statement {
                         kind: "Fence".into(),
                         ir: statement.display().to_string(),

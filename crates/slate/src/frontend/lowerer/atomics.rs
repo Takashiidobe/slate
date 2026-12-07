@@ -1,20 +1,24 @@
 use super::*;
 
-fn ordering(order: &ir::MemoryOrder) -> Option<Expr> {
+fn ordering(order: &ir::MemoryOrder) -> Expr {
     let name = match order {
         ir::MemoryOrder::Relaxed => "Relaxed",
         ir::MemoryOrder::Consume | ir::MemoryOrder::Acquire => "Acquire",
         ir::MemoryOrder::Release => "Release",
         ir::MemoryOrder::AcqRel => "AcqRel",
-        ir::MemoryOrder::SeqCst => "SeqCst",
-        ir::MemoryOrder::Dynamic(_) => return None,
+        ir::MemoryOrder::SeqCst | ir::MemoryOrder::Dynamic(_) => "SeqCst",
     };
-    Some(Expr::var(
-        format!("core::sync::atomic::Ordering::{name}").into(),
-    ))
+    Expr::var(format!("core::sync::atomic::Ordering::{name}").into())
 }
 
-fn load_ordering(order: &ir::MemoryOrder) -> Option<Expr> {
+fn dynamic_order(order: &ir::MemoryOrder) -> Option<&ir::Value> {
+    match order {
+        ir::MemoryOrder::Dynamic(value) => Some(value),
+        _ => None,
+    }
+}
+
+fn load_ordering(order: &ir::MemoryOrder) -> Expr {
     match order {
         ir::MemoryOrder::Release => ordering(&ir::MemoryOrder::Relaxed),
         ir::MemoryOrder::AcqRel => ordering(&ir::MemoryOrder::Acquire),
@@ -127,6 +131,12 @@ impl AtomicTarget {
             AtomicRepr::Bits(float) => call(&format!("{float}::from_bits"), vec![value]),
         }
     }
+}
+
+struct Exchange<'a> {
+    method: &'static str,
+    orderings: [Expr; 2],
+    dynamic: Vec<&'a ir::Value>,
 }
 
 enum Combine {
@@ -290,7 +300,16 @@ impl FunctionLowerer<'_, '_> {
         if !matches!(atomic.scope, ir::SyncScope::System) {
             return Err(barrier());
         }
-        let order = ordering(&atomic.order).ok_or_else(barrier)?;
+        let order = ordering(&atomic.order);
+        let mut stmts = Vec::new();
+        let value = match dynamic_order(&atomic.order) {
+            Some(dynamic) => {
+                let value = value.map(|value| self.bind_operand(&mut stmts, value));
+                self.evaluate_orders(&mut stmts, &[dynamic])?;
+                value
+            }
+            None => value,
+        };
         if matches!(atomic.order, ir::MemoryOrder::AcqRel)
             || (value.is_none() && matches!(atomic.order, ir::MemoryOrder::Release))
             || (value.is_some()
@@ -328,7 +347,7 @@ impl FunctionLowerer<'_, '_> {
                 }
             };
             return Ok(block_expr(
-                Vec::new(),
+                stmts,
                 if is_store {
                     access
                 } else {
@@ -386,8 +405,8 @@ impl FunctionLowerer<'_, '_> {
                 ir::MemoryOrder::Relaxed => 0,
                 ir::MemoryOrder::Consume | ir::MemoryOrder::Acquire => 2,
                 ir::MemoryOrder::Release => 3,
-                ir::MemoryOrder::SeqCst => 5,
-                _ => return Err(barrier()),
+                ir::MemoryOrder::SeqCst | ir::MemoryOrder::Dynamic(_) => 5,
+                ir::MemoryOrder::AcqRel => return Err(barrier()),
             }));
             match value {
                 Some(value) => call(
@@ -447,7 +466,7 @@ impl FunctionLowerer<'_, '_> {
         } else {
             lowered
         };
-        Ok(unsafe_op(lowered))
+        Ok(block_expr(stmts, unsafe_op(lowered)))
     }
 
     fn atomic_target(&mut self, ty: &ir::Type) -> Result<Option<AtomicTarget>> {
@@ -504,6 +523,23 @@ impl FunctionLowerer<'_, '_> {
         ))
     }
 
+    fn bind_operand(&mut self, stmts: &mut Vec<Stmt>, expr: Expr) -> Expr {
+        if literal(&expr) {
+            return expr;
+        }
+        let name = self.next_temp();
+        stmts.push(let_stmt(&name, expr));
+        var(&name)
+    }
+
+    fn evaluate_orders(&mut self, stmts: &mut Vec<Stmt>, orders: &[&ir::Value]) -> Result<()> {
+        for order in orders {
+            let lowered = self.lower_value(order)?;
+            stmts.push(Stmt::Expr(lowered));
+        }
+        Ok(())
+    }
+
     fn lower_with_old(&mut self, computation: &ir::Value, old: Expr) -> Result<Expr> {
         let saved = self.old_value.replace(old);
         let lowered = self.lower_value(computation);
@@ -529,11 +565,17 @@ impl FunctionLowerer<'_, '_> {
                 weak,
                 form,
             } => {
+                let mut orders = Vec::new();
                 let method = match weak {
                     ir::Weakness::Strong => "compare_exchange",
                     ir::Weakness::Weak => "compare_exchange_weak",
-                    ir::Weakness::Dynamic(_) => return Ok(None),
+                    ir::Weakness::Dynamic(weak) => {
+                        orders.push(&**weak);
+                        "compare_exchange"
+                    }
                 };
+                orders.extend(dynamic_order(success));
+                orders.extend(dynamic_order(failure));
                 if !matches!(sync_scope, ir::SyncScope::System)
                     || matches!(failure, ir::MemoryOrder::Release | ir::MemoryOrder::AcqRel)
                     || (*form != ir::CompareExchangeForm::Old
@@ -541,15 +583,15 @@ impl FunctionLowerer<'_, '_> {
                 {
                     return Ok(None);
                 }
-                let (Some(success), Some(failure)) = (ordering(success), ordering(failure)) else {
-                    return Ok(None);
-                };
                 self.lower_compare_exchange(
                     place,
                     expected,
                     desired,
-                    method,
-                    [success, failure],
+                    Exchange {
+                        method,
+                        orderings: [ordering(success), ordering(failure)],
+                        dynamic: orders,
+                    },
                     *form,
                 )
             }
@@ -567,11 +609,9 @@ impl FunctionLowerer<'_, '_> {
         if !matches!(atomic.scope, ir::SyncScope::System) {
             return Ok(None);
         }
-        let (Some(order), Some(fetch_order)) =
-            (ordering(&atomic.order), load_ordering(&atomic.order))
-        else {
-            return Ok(None);
-        };
+        let order = ordering(&atomic.order);
+        let fetch_order = load_ordering(&atomic.order);
+        let dynamic = dynamic_order(&atomic.order);
         let Some(target) = self.atomic_target(&place.ty)? else {
             return Ok(None);
         };
@@ -580,13 +620,12 @@ impl FunctionLowerer<'_, '_> {
         if let Some((rmw, operand, combine)) = native_rmw(computation, target.repr, is_bool) {
             let lowered_operand = self.lower_value(operand)?;
             let mut stmts = Vec::new();
-            let operand_value = if postfix || literal(&lowered_operand) {
+            let operand_value = if postfix && dynamic.is_none() {
                 lowered_operand
             } else {
-                let operand_name = self.next_temp();
-                stmts.push(let_stmt(&operand_name, lowered_operand));
-                var(&operand_name)
+                self.bind_operand(&mut stmts, lowered_operand)
             };
+            self.evaluate_orders(&mut stmts, dynamic.as_slice())?;
             let recv = self.atomic_receiver(place, &target, true)?;
             let previous = method(
                 recv,
@@ -622,6 +661,8 @@ impl FunctionLowerer<'_, '_> {
         if !pure_update(computation) {
             return Ok(None);
         }
+        let mut stmts = Vec::new();
+        self.evaluate_orders(&mut stmts, dynamic.as_slice())?;
         let current = self.next_temp();
         let next = self.lower_with_old(computation, target.to_c(var(&current)))?;
         let closure = Expr::Closure {
@@ -635,10 +676,11 @@ impl FunctionLowerer<'_, '_> {
             vec![identity_closure(&current)],
         );
         if postfix {
-            return Ok(Some(block_expr(Vec::new(), target.to_c(previous))));
+            return Ok(Some(block_expr(stmts, target.to_c(previous))));
         }
         let result = self.lower_with_old(computation, target.to_c(var(&old)))?;
-        Ok(Some(block_expr(vec![let_stmt(&old, previous)], result)))
+        stmts.push(let_stmt(&old, previous));
+        Ok(Some(block_expr(stmts, result)))
     }
 
     fn lower_compare_exchange(
@@ -646,31 +688,32 @@ impl FunctionLowerer<'_, '_> {
         place: &ir::Place,
         expected: &ir::Value,
         desired: &ir::Value,
-        exchange: &str,
-        [success, failure]: [Expr; 2],
+        Exchange {
+            method: exchange,
+            orderings: [success, failure],
+            dynamic: orders,
+        }: Exchange<'_>,
         form: ir::CompareExchangeForm,
     ) -> Result<Option<Expr>> {
         let Some(target) = self.atomic_target(&place.ty)? else {
             return Ok(None);
         };
         let write_back = form == ir::CompareExchangeForm::WriteBack;
+        let bind = write_back || !orders.is_empty();
         let mut stmts = Vec::new();
         let expected = self.lower_value(expected)?;
-        let expected = if write_back && !literal(&expected) {
-            let expected_name = self.next_temp();
-            stmts.push(let_stmt(&expected_name, expected));
-            var(&expected_name)
+        let expected = if bind {
+            self.bind_operand(&mut stmts, expected)
         } else {
             expected
         };
         let desired = self.lower_value(desired)?;
-        let desired = if write_back && !literal(&desired) {
-            let desired_name = self.next_temp();
-            stmts.push(let_stmt(&desired_name, desired));
-            var(&desired_name)
+        let desired = if bind {
+            self.bind_operand(&mut stmts, desired)
         } else {
             desired
         };
+        self.evaluate_orders(&mut stmts, &orders)?;
         let expected_value = if write_back {
             Expr::Unary {
                 op: rust::UnaryOp::Deref(rust::Pointee::Raw),
@@ -731,20 +774,22 @@ impl FunctionLowerer<'_, '_> {
         &mut self,
         scope: ir::FenceScope,
         atomic: &ir::Atomicity,
-    ) -> Option<Expr> {
+    ) -> Result<Option<Expr>> {
         if !matches!(atomic.scope, ir::SyncScope::System) {
-            return None;
+            return Ok(None);
         }
         if matches!(atomic.order, ir::MemoryOrder::Relaxed) {
-            return Some(Expr::Block(Box::default()));
+            return Ok(Some(Expr::Block(Box::default())));
         }
-        let order = ordering(&atomic.order)?;
-        Some(call(
+        let mut stmts = Vec::new();
+        self.evaluate_orders(&mut stmts, dynamic_order(&atomic.order).as_slice())?;
+        let fence = call(
             match scope {
                 ir::FenceScope::Thread => "core::sync::atomic::fence",
                 ir::FenceScope::Signal => "core::sync::atomic::compiler_fence",
             },
-            vec![order],
-        ))
+            vec![ordering(&atomic.order)],
+        );
+        Ok(Some(block_expr(stmts, fence)))
     }
 }

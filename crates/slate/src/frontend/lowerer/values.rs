@@ -1352,7 +1352,7 @@ impl FunctionLowerer<'_, '_> {
                 }
             }
             ValueKind::Fence { ordering, scope } => self
-                .lower_fence(*scope, ordering)
+                .lower_fence(*scope, ordering)?
                 .ok_or_else(|| unsupported_value(value))?,
             ValueKind::OldValue => self
                 .old_value
