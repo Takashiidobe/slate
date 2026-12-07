@@ -75,6 +75,7 @@ pub struct TypeResolver {
     pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) references: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) function_references: HashSet<crate::ast::NodeId>,
+    pub(super) implicit_functions: HashSet<BindingId>,
     pub(super) declarations: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) entities: super::entity::Entities,
     pub(super) typeof_operands: HashMap<crate::ast::NodeId, QualType>,
@@ -218,6 +219,7 @@ impl TypeResolver {
             extents: HashMap::new(),
             references: HashMap::new(),
             function_references: HashSet::new(),
+            implicit_functions: HashSet::new(),
             declarations: HashMap::new(),
             entities: super::entity::Entities::default(),
             typeof_operands: HashMap::new(),
@@ -475,6 +477,7 @@ impl TypeResolver {
             .map(|r| r.id)
             .collect();
         resolver.declarations = names.declarations.clone();
+        resolver.implicit_functions = names.implicit_functions.clone();
         resolver.overload_candidates = names
             .references
             .iter()

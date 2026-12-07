@@ -634,7 +634,7 @@ impl Resolver {
                 self.visit_expr(value)
             }
             ExprKind::Call { callee, arguments } => {
-                let implicit_builtin = self.implicit_builtin(callee);
+                let implicit_builtin = self.implicit_builtin(callee, Some(arguments.len()));
                 if !implicit_builtin && !super::expression::specially_lowered(callee, arguments) {
                     match &callee.value {
                         ExprKind::Identifier(name)
@@ -748,7 +748,7 @@ impl Resolver {
     }
 
     /// Binds an undeclared builtin named by `function` as a call would.
-    fn implicit_builtin(&mut self, function: &Expr) -> bool {
+    fn implicit_builtin(&mut self, function: &Expr, argument_count: Option<usize>) -> bool {
         let ExprKind::Identifier(name) = &function.value else {
             return false;
         };
@@ -758,6 +758,13 @@ impl Resolver {
         let Some(builtin) = super::builtins::clang_builtin(name, &self.dialect) else {
             return false;
         };
+        if self.flavor.is_gcc()
+            && name == builtin.name
+            && argument_count.is_some_and(|count| builtin.library_arity_mismatch(count).is_some())
+            && !self.linked.contains_key(name)
+        {
+            return false;
+        }
         // GCC's `__builtin_exit` calls whatever `exit` is declared
         // in scope, so bind the prefixed spelling to it.
         let visible = (builtin.name != name)
@@ -795,7 +802,7 @@ impl Resolver {
                     deallocator: Some(function),
                     argument,
                 } => {
-                    if !self.implicit_builtin(function) {
+                    if !self.implicit_builtin(function, None) {
                         self.visit_expr(function)?;
                     }
                     if let Some(argument) = argument {
@@ -1249,6 +1256,11 @@ impl Resolver {
                 entry
             }
         };
+        if let Some(calls) = self.implicit_builtin_calls.remove(name) {
+            for call in calls {
+                self.push_reference(name, entry.clone(), &call);
+            }
+        }
         self.ordinary.file_mut().insert(name.into(), entry.clone());
         self.push_reference(name, entry, callee);
     }

@@ -99,6 +99,11 @@ severity(w) =
 - `-Wimplicit` is a group of `implicit-function-declaration` and `implicit-int`
   (`Warning::group`). gcc applies `-Werror=implicit` to both but its
   `-Wno-error=implicit` downgrades neither; clang's does.
+- GCC enables `-Wbuiltin-declaration-mismatch` by default, independent of
+  `-fpermissive`. A call through a compatible unprototyped library declaration
+  with too few or too many arguments uses that declaration and default
+  argument promotions. Right-arity calls continue through the existing builtin
+  argument-conversion checks.
 - `openmp` warns for nonpositive constant schedule chunks and MSVC `collapse`
   clauses (ignored, matching C4849). It defaults on and is not pedantic.
 - `c99-compat` is not pedantic: clang keeps it a warning under

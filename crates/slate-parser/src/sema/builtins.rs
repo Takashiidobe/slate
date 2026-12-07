@@ -4,6 +4,7 @@ use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind};
 use crate::compiler_args::{CompilerFlavor, LanguageStandard};
+use crate::diagnostics::Warning;
 use crate::dialect::Dialect;
 use crate::ir::{
     ArithOp, BindingId, CompareOp, FloatClassTest, Linkage, MemoryEffects, PointerSpace,
@@ -317,6 +318,15 @@ pub(super) struct ClangBuiltin {
 }
 
 impl ClangBuiltin {
+    pub(super) fn library_arity_mismatch(&self, argument_count: usize) -> Option<usize> {
+        let prototype = self.prototype?;
+        let expected = prototype.params.len();
+        (self.kind == ClangBuiltinKind::Library
+            && !self.has(BuiltinAttribute::CustomTypeChecking)
+            && (argument_count < expected || (!prototype.variadic && argument_count > expected)))
+            .then_some(expected)
+    }
+
     pub fn has(&self, attribute: BuiltinAttribute) -> bool {
         self.attributes.contains(&attribute)
     }
@@ -1171,6 +1181,15 @@ impl TypeResolver {
         callee: &Expr,
         arguments: &[Expr],
     ) -> Option<(&'static ClangBuiltin, Option<BindingId>)> {
+        self.resolve_builtin_callee(callee, arguments, false)
+    }
+
+    pub(super) fn resolve_builtin_callee(
+        &mut self,
+        callee: &Expr,
+        arguments: &[Expr],
+        diagnose: bool,
+    ) -> Option<(&'static ClangBuiltin, Option<BindingId>)> {
         if super::expression::specially_lowered(callee, arguments) {
             return None;
         }
@@ -1181,11 +1200,23 @@ impl TypeResolver {
         let Some(&binding) = self.references.get(&callee.id) else {
             return Some((builtin, None));
         };
-        if self.function_references.contains(&callee.id)
-            && (self.entities.ty(&binding).is_none() || self.declares_builtin(binding, builtin))
-            && !self.unprototyped_mismatch(binding, builtin, arguments)
-        {
-            return Some((builtin, Some(binding)));
+        if self.function_references.contains(&callee.id) {
+            if self.entities.ty(&binding).is_none() || self.declares_builtin(binding, builtin) {
+                if !self.unprototyped_mismatch(binding, builtin, callee, arguments, diagnose) {
+                    return Some((builtin, Some(binding)));
+                }
+            } else if self.flavor().is_gcc()
+                && builtin.kind == ClangBuiltinKind::Library
+                && self.implicit_functions.contains(&binding)
+                && self
+                    .entities
+                    .ty(&binding)
+                    .and_then(|ty| self.ctypes.function_parts(ty))
+                    .and_then(|(ret, _, _, prototyped)| (!prototyped).then_some(ret))
+                    .is_some_and(|ret| ret == self.ctypes.int())
+            {
+                return Some((builtin, None));
+            }
         }
         // A prefixed spelling (`__builtin_exit`) names the builtin even
         // when the `exit` in scope was declared with another type.
@@ -1209,7 +1240,9 @@ impl TypeResolver {
         &mut self,
         binding: BindingId,
         builtin: &ClangBuiltin,
+        callee: &Expr,
         arguments: &[Expr],
+        diagnose: bool,
     ) -> bool {
         if !self.flavor().is_gcc()
             || !self
@@ -1219,6 +1252,23 @@ impl TypeResolver {
                 .is_some_and(|(.., prototyped)| !prototyped)
         {
             return false;
+        }
+        if let Some(expected) = builtin.library_arity_mismatch(arguments.len())
+            && matches!(&callee.value, ExprKind::Identifier(name) if name == builtin.name)
+        {
+            if diagnose {
+                let count = if arguments.len() < expected {
+                    "few"
+                } else {
+                    "many"
+                };
+                let name = builtin.name;
+                let message = format!(
+                    "too {count} arguments to built-in function '{name}' expecting {expected}"
+                );
+                self.warn(Warning::BuiltinDeclarationMismatch, &message, callee);
+            }
+            return true;
         }
         let Some((_, parameters, ..)) = self
             .builtin_signature(builtin)

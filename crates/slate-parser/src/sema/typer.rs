@@ -1029,13 +1029,14 @@ impl TypeResolver {
             }
             return Ok(Typed::rvalue(self.ctypes.qual(CTypeKind::Void)));
         }
-        if let Some((builtin, _)) = self.builtin_callee(callee, arguments)
+        let builtin = self.resolve_builtin_callee(callee, arguments, true);
+        if let Some((builtin, _)) = builtin
             && let Some(custom) = super::builtins::custom_builtin(builtin)
         {
             return self.custom_builtin_type(e, builtin, custom, arguments);
         }
         let signature = self.call_signature(callee, arguments)?;
-        if let Some((builtin, _)) = self.builtin_callee(callee, arguments)
+        if let Some((builtin, _)) = builtin
             && super::builtins::derived_signature(builtin).is_some()
         {
             self.derived_signatures.insert(e.id, signature);

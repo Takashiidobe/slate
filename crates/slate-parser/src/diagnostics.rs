@@ -24,6 +24,7 @@ pub enum Warning {
     UnknownAttributes,
     DeprecatedNonPrototype,
     ImplicitFunctionDeclaration,
+    BuiltinDeclarationMismatch,
     ImplicitInt,
     MacroRedefined,
     BuiltinMacroRedefined,
@@ -64,6 +65,7 @@ impl Warning {
         Self::UnknownAttributes,
         Self::DeprecatedNonPrototype,
         Self::ImplicitFunctionDeclaration,
+        Self::BuiltinDeclarationMismatch,
         Self::ImplicitInt,
         Self::MacroRedefined,
         Self::BuiltinMacroRedefined,
@@ -108,6 +110,7 @@ impl Warning {
             Self::UnknownAttributes => "unknown-attributes",
             Self::DeprecatedNonPrototype => "deprecated-non-prototype",
             Self::ImplicitFunctionDeclaration => "implicit-function-declaration",
+            Self::BuiltinDeclarationMismatch => "builtin-declaration-mismatch",
             Self::ImplicitInt => "implicit-int",
             Self::MacroRedefined => "macro-redefined",
             Self::BuiltinMacroRedefined => "builtin-macro-redefined",
@@ -175,6 +178,7 @@ impl Warning {
             | Self::Traditional
             | Self::ExtraSemi => DefaultSeverity::Ignored,
             Self::DeprecatedNonPrototype if !flavor.is_clang() => DefaultSeverity::Ignored,
+            Self::BuiltinDeclarationMismatch if !flavor.is_gcc() => DefaultSeverity::Ignored,
             Self::ImplicitFunctionDeclaration | Self::ImplicitInt => {
                 if flavor.is_msvc() || !standard.at_least_c99() {
                     DefaultSeverity::Ignored
