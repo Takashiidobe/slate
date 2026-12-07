@@ -1,4 +1,5 @@
 /* { dg-options "-ffp-model=strict" } */
+/* SLATE: on armv7-unknown-linux-gnueabihf clang ignores FENV_ACCESS and folds with round-to-nearest, so its oracle is wrong there; slate rounds in the current mode and the fixture stays on that xfail list (slate-yar4.5). */
 #include <fenv.h>
 #include <stdio.h>
 
@@ -17,6 +18,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-ffp-model=strict" }
+// CHECK-NEXT: //!
+// CHECK-NEXT: //! SLATE: on armv7-unknown-linux-gnueabihf clang ignores FENV_ACCESS and folds with round-to-nearest, so its oracle is wrong there; slate rounds in the current mode and the fixture stays on that xfail list (slate-yar4.5).
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     fn fesetround([[ARG_0:arg[0-9]+]]: i32) -> i32;
 // CHECK-NEXT:     fn __slate_fenv_add_f64(_0: f64, _1: f64) -> f64;

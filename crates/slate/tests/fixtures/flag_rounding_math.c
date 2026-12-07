@@ -1,4 +1,5 @@
 /* { dg-options "-frounding-math" } */
+/* SLATE: on armv7-unknown-linux-gnueabihf clang ignores FENV_ACCESS and folds with round-to-nearest, so its oracle is wrong there; slate rounds in the current mode and the fixture stays on that xfail list (slate-yar4.5). */
 #include <fenv.h>
 #include <stdio.h>
 
@@ -54,6 +55,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-frounding-math" }
+// CHECK-NEXT: //!
+// CHECK-NEXT: //! SLATE: on armv7-unknown-linux-gnueabihf clang ignores FENV_ACCESS and folds with round-to-nearest, so its oracle is wrong there; slate rounds in the current mode and the fixture stays on that xfail list (slate-yar4.5).
 // X86_64-UNKNOWN-LINUX-GNU-NEXT: mod __slate_rounding {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     fn pow2_f64(shift: u32) -> f64 {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         f64::from_bits((1023 + shift as u64) << 52)
