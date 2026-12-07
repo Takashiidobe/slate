@@ -16,7 +16,7 @@ EXTRA_IMPLIES = {
 }
 SGX_CPUS = [
     "alderlake", "arrowlake", "arrowlake-s", "cannonlake", "clearwaterforest", "diamondrapids",
-    "emeraldrapids", "gracemont", "graniterapids", "graniterapids-d", "icelake-client",
+    "emeraldrapids", "goldmont-plus", "gracemont", "graniterapids", "graniterapids-d", "icelake-client",
     "icelake-server", "lunarlake", "meteorlake", "novalake", "pantherlake", "raptorlake",
     "sapphirerapids", "sierraforest", "skylake", "tigerlake", "tremont",
 ]
@@ -38,6 +38,22 @@ NAMED_CPUS = {
     "X86_64_V4": "x86-64-v4",
 }
 TARGET_MACROS = re.compile(r"__FLT16_\w+|__GCC_HAVE_SYNC_COMPARE_AND_SWAP_[1248]")
+
+
+def clang_aliases(llvm_project, processors):
+    source = (llvm_project / "llvm/lib/TargetParser/X86TargetParser.cpp").read_text()
+    entries = re.findall(
+        r'\{ \{"([^"]+)"\}, \{(CK_\w+), [^,]+, ([^{}]*?), \'[^\']*\', (true|false)\} \}', source
+    )
+    canonical = {}
+    for name, kind, features, _ in entries:
+        if name in processors:
+            canonical.setdefault((kind, features), name)
+    return {
+        name: canonical[(kind, features)]
+        for name, kind, features, dispatch_only in entries
+        if dispatch_only == "false" and name not in processors and (kind, features) in canonical
+    }
 
 
 def tablegen(llvm_tblgen, llvm_project, source, includes):
@@ -122,6 +138,8 @@ def main():
         return seen & set(index)
 
     processors = {x86[name]["Name"]: x86[name] for name in x86["!instanceof"]["Processor"]}
+    aliases = clang_aliases(args.llvm_project, processors)
+    processors |= {alias: processors[name] for alias, name in aliases.items()}
 
     with concurrent.futures.ThreadPoolExecutor(32) as pool:
         base_64 = defined_macros(args.clang, TARGET_64, ["-march=x86-64"])
@@ -159,7 +177,7 @@ def main():
             print(f"clang rejects -march={name}; skipped")
             continue
         listed = [x86[f["def"]]["Name"] for f in record["Features"] if f["def"] in records]
-        added, removed = CPU_OVERRIDES.get(name, ([], []))
+        added, removed = CPU_OVERRIDES.get(name, CPU_OVERRIDES.get(aliases.get(name), ([], [])))
         enabled = closure(listed + added) - set(removed)
         cpus.append((name, long_mode, enabled, macros - feature_macros))
     unknown = set(CPU_OVERRIDES) - set(processors)
@@ -186,7 +204,7 @@ def main():
         *[f"    {name}," for name in variants],
         "}",
         "",
-        f"pub(super) const ALL_FEATURES: [X86Feature; {len(features)}] = [",
+        "pub(super) const ALL_FEATURES: &[X86Feature] = &[",
         *[f"    X86Feature::{name}," for name in variants],
         "];",
         "",
@@ -227,7 +245,7 @@ def main():
         "    pub(super) macros: &'static [&'static str],",
         "}",
         "",
-        f"pub(super) const CPUS: [X86Cpu; {len(cpus)}] = [",
+        "pub(super) const CPUS: &[X86Cpu] = &[",
     ]
     for name, long_mode, enabled, macros in cpus:
         listed = ", ".join(f'"{m}"' for m in sorted(macros))
