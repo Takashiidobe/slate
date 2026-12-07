@@ -890,6 +890,7 @@ impl Checker<'_> {
                 &attributes,
                 declarator.asm_label.as_ref(),
             );
+            self.alloc_size(resolved, &attributes);
             self.weakref(declarator, attributes.iter().copied(), false, false);
             for parameter in declarator
                 .declarator
@@ -1024,6 +1025,55 @@ impl Checker<'_> {
         let result = ty.and_then(|ty| deallocator_argument(self.types, ty, argument));
         if self.types.flavor().is_clang() {
             self.report(function, result.map(drop));
+        }
+    }
+
+    fn alloc_size(&mut self, ty: QualType, attributes: &[&Span<Attribute>]) {
+        for attribute in attributes {
+            if let Attribute::AllocSize(arguments) = &attribute.value {
+                self.alloc_size_arguments(ty, arguments);
+            }
+        }
+    }
+
+    fn alloc_size_arguments(&mut self, ty: QualType, arguments: &[Expr]) {
+        let clang = self.types.flavor().is_clang();
+        let count = match self.types.ctypes.function_parts(ty) {
+            Some((_, parameters, _, true)) => parameters.len(),
+            Some(_) if !clang => 0,
+            _ => return,
+        };
+        for (position, argument) in arguments.iter().enumerate() {
+            let Ok(value) = self.types.constant_integer(argument) else {
+                return;
+            };
+            if value >= BigInt::from(1) && value <= BigInt::from(count) {
+                continue;
+            }
+            let position = position + 1;
+            let message = if clang {
+                format!("'alloc_size' attribute parameter {position} is out of bounds")
+            } else {
+                let argument = if arguments.len() > 1 {
+                    format!(" {position}")
+                } else {
+                    String::new()
+                };
+                let problem = if value.sign() == Sign::NoSign {
+                    "does not refer to a function parameter".to_owned()
+                } else {
+                    format!("exceeds the number of function parameters {count}")
+                };
+                format!("'alloc_size' attribute argument{argument} value '{value}' {problem}")
+            };
+            if clang {
+                self.errors
+                    .push(error(argument.provenance, argument.expansion, message));
+            } else {
+                self.types
+                    .warn(Warning::IgnoredAttributes, &message, argument);
+            }
+            return;
         }
     }
 
