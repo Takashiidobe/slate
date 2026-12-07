@@ -458,6 +458,9 @@ impl TypeResolver {
                     ResolveError::Unimplemented("overloaded function used outside a call"),
                 ));
             }
+            ExprKind::Identifier(_) if let Some(signature) = self.library_function_value(e) => {
+                Typed::lvalue(signature)
+            }
             ExprKind::Identifier(_) => match self.object(e) {
                 Some(c) => Typed::lvalue(c),
                 None => Typed::rvalue(self.constant(e).ok_or(UNTYPED)?.c),

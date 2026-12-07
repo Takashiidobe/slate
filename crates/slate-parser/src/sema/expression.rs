@@ -1831,6 +1831,22 @@ impl Lowerer {
                 self.string_global(e, &text)
             }
             ExprKind::StringLiteral(literal) => self.string_literal(e, literal),
+            ExprKind::Identifier(name)
+                if !self.types.references.contains_key(&e.id)
+                    && let Some(builtin) =
+                        super::builtins::library_function_builtin(name, self.types.dialect()) =>
+            {
+                let c = self.lvalue_result(e)?;
+                let id = self.builtin_declaration(e, builtin, c)?;
+                Ok(Lvalue {
+                    c,
+                    place: Place::new(
+                        self.types.ir_type(c),
+                        PlaceKind::Binding(id),
+                        self.types.access_of(c),
+                    ),
+                })
+            }
             ExprKind::Identifier(_) => {
                 let id = self.reference(e)?;
                 let c = self.lvalue_result(e)?;

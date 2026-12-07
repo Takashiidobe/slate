@@ -981,6 +981,18 @@ pub(super) fn clang_builtin(name: &str, dialect: &Dialect) -> Option<&'static Cl
     }
 }
 
+pub(super) fn library_function_builtin(
+    name: &str,
+    dialect: &Dialect,
+) -> Option<&'static ClangBuiltin> {
+    if !dialect.flavor().is_gcc() {
+        return None;
+    }
+    clang_builtin(name, dialect)?;
+    clang_builtin(name.strip_prefix("__builtin_")?, dialect)
+        .filter(|library| library.kind == ClangBuiltinKind::Library)
+}
+
 fn gcc_builtin(name: &str, dialect: &Dialect) -> Option<&'static ClangBuiltin> {
     let library = &dialect.options().library_builtins;
     registered_builtin(GCC_BUILTINS, name)
@@ -1180,7 +1192,19 @@ impl TypeResolver {
         (builtin.name != name).then_some((builtin, None))
     }
 
-    // gcc calls an unprototyped declaration of a builtin as declared when an argument cannot convert
+    pub(super) fn library_function_value(&mut self, e: &Expr) -> Option<QualType> {
+        let ExprKind::Identifier(name) = &e.value else {
+            return None;
+        };
+        let builtin = library_function_builtin(name, self.dialect())?;
+        if let Some(binding) = self.references.get(&e.id)
+            && self.entities.ty(binding).is_some()
+        {
+            return None;
+        }
+        self.builtin_signature(builtin)
+    }
+
     fn unprototyped_mismatch(
         &mut self,
         binding: BindingId,

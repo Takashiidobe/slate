@@ -615,6 +615,16 @@ impl Resolver {
         self.discarded_assert(expr.id)?;
         self.library_call(expr.id);
         match &expr.value {
+            ExprKind::Identifier(name)
+                if !self.collecting_labels
+                    && self.lookup_ordinary(name).is_none()
+                    && let Some(library) =
+                        super::builtins::library_function_builtin(name, &self.dialect) =>
+            {
+                let visible = self.lookup_ordinary(library.name).cloned();
+                self.reference_library_function(library.name, visible, expr);
+                Ok(())
+            }
             ExprKind::Identifier(name) => self.reference_ordinary(name, expr),
             ExprKind::Cast { ty, value }
             | ExprKind::BitCast { ty, value }
@@ -752,20 +762,29 @@ impl Resolver {
         // in scope, so bind the prefixed spelling to it.
         let visible = (builtin.name != name)
             .then(|| self.lookup_ordinary(builtin.name))
-            .flatten();
+            .flatten()
+            .cloned();
+        self.reference_library_function(builtin.name, visible, function);
+        true
+    }
+
+    fn reference_library_function(
+        &mut self,
+        library: &'static str,
+        visible: Option<Entry>,
+        function: &Expr,
+    ) {
         match visible
-            .or_else(|| self.linked.get(builtin.name))
+            .or_else(|| self.linked.get(library).cloned())
             .filter(|entry| entry.kind == BindingKind::Function)
-            .cloned()
         {
-            Some(entry) => self.push_reference(builtin.name, entry, function),
+            Some(entry) => self.push_reference(library, entry, function),
             None => self
                 .implicit_builtin_calls
-                .entry(builtin.name)
+                .entry(library)
                 .or_default()
                 .push(copy_span(function, ())),
         }
-        true
     }
 
     fn attributes(&mut self, attributes: &[Span<Attribute>]) -> Result<(), ResolveError> {
