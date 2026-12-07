@@ -1427,6 +1427,7 @@ impl<'m> ModuleLowerer<'m> {
                 || self.tables.intrinsics.contains_key(&function.value.id)
                 || self.tables.sve_intrinsics.contains_key(&function.value.id)
                 || self.tables.extern_bridges_long_double(function)
+                    && !function.symbol.weak
                     && function
                         .abi
                         .as_ref()
