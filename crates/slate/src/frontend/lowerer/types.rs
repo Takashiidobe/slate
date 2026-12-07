@@ -734,7 +734,9 @@ impl FunctionLowerer<'_, '_> {
                 reason = "every other lowered type is zero only through a record's ZERO constant"
             )]
             _ => {
-                let ir::Type::Defined(id) = self.tables.resolve_type(ty) else {
+                let (rust::Type::Custom(_), ir::Type::Defined(id)) =
+                    (lowered, self.tables.resolve_type(ty))
+                else {
                     return None;
                 };
                 if !matches!(
