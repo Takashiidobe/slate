@@ -1375,6 +1375,73 @@ impl TypeResolver {
                     ValueKind::Constant(super::fold::integer_number(&self.ir_type(c), n)),
                 )
             }
+            ExprKind::ConvertVector { value, .. } => {
+                let c = self.typed(e)?.c;
+                let operand = self.constant_value_with_context(context, value)?;
+                let (Some(from), Some(to)) =
+                    (self.vector_element(operand.c), self.vector_element(c))
+                else {
+                    return Err(ResolveError::Rejected("convertvector operand type"));
+                };
+                let mut members = Vec::new();
+                for (index, lane) in self
+                    .constant_lanes(&operand.value, e)?
+                    .into_iter()
+                    .enumerate()
+                {
+                    let lane = self.arithmetic_conversion(
+                        context,
+                        Operand {
+                            c: from,
+                            value: lane,
+                        },
+                        to,
+                        crate::ir::ConversionReason::Explicit,
+                    )?;
+                    members.push(crate::ir::AggregateMember {
+                        target: crate::ir::AggregateTarget::Index(index as u64),
+                        value: lane.value,
+                    });
+                }
+                (
+                    c,
+                    ValueKind::Aggregate {
+                        members,
+                        zero_fill: false,
+                    },
+                )
+            }
+            ExprKind::Call { callee, arguments }
+                if super::builtins::is_shufflevector(callee, arguments) =>
+            {
+                let [left, right, indices @ ..] = arguments.as_slice() else {
+                    return Err(ResolveError::Internal("shuffle builtin arity"));
+                };
+                let left = self.constant_value_with_context(context, left)?;
+                let right = self.constant_value_with_context(context, right)?;
+                let (c, Some(mask)) = self.shuffle(left.c, right.c, indices)? else {
+                    return Err(ResolveError::Rejected(
+                        "shuffle builtin mask is not constant",
+                    ));
+                };
+                let mut lanes = self.constant_lanes(&left.value, e)?;
+                lanes.extend(self.constant_lanes(&right.value, e)?);
+                let mut members = Vec::new();
+                for (index, lane) in mask.iter().enumerate() {
+                    if let Some(lane) = lane {
+                        let value = lanes
+                            .get(*lane as usize)
+                            .cloned()
+                            .ok_or(ResolveError::Rejected("shuffle builtin lane index"))?;
+                        members.push(crate::ir::AggregateMember {
+                            target: crate::ir::AggregateTarget::Index(index as u64),
+                            value,
+                        });
+                    }
+                }
+                let zero_fill = members.len() < mask.len();
+                (c, ValueKind::Aggregate { members, zero_fill })
+            }
             ExprKind::Call { callee, arguments }
                 if super::builtins::ConstantBuiltin::of_call(callee, arguments).is_some() =>
             {

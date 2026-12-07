@@ -1045,6 +1045,32 @@ fn initializer_exprs<'e>(source: InitializerSource<'e>) -> HashMap<NodeId, &'e E
 }
 
 impl TypeResolver {
+    pub(super) fn constant_lanes(
+        &self,
+        vector: &Value,
+        anchor: &Expr,
+    ) -> Result<Vec<Value>, ResolveError> {
+        let Type::Vector {
+            element,
+            lanes,
+            scalable: None,
+        } = vector.ty
+        else {
+            return Err(ResolveError::Rejected("nonconstant vector lanes"));
+        };
+        (0..u64::from(lanes))
+            .map(|index| {
+                constant_projection(
+                    self,
+                    vector.clone(),
+                    AggregateTarget::Index(index),
+                    Type::Numeric(element),
+                    anchor,
+                )
+            })
+            .collect()
+    }
+
     pub(super) fn constant_member(
         &self,
         mut value: Value,

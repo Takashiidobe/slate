@@ -2901,7 +2901,8 @@ impl Lowerer {
             if self.in_constant_initializer
                 && let ExprKind::Identifier(name) = &callee.value
                 && (super::builtins::BitBuiltin::of_call(callee, arguments).is_some()
-                    || super::builtins::ConstantBuiltin::of_call(callee, arguments).is_some())
+                    || super::builtins::ConstantBuiltin::of_call(callee, arguments).is_some()
+                    || super::builtins::is_shufflevector(callee, arguments))
                 && let Ok(folded) = self.types.constant_value(e)
             {
                 let c = self.result(e)?;
@@ -3629,6 +3630,12 @@ impl Lowerer {
                 })
             }
             ExprKind::ConvertVector { ty, value } => {
+                if self.in_constant_initializer
+                    && let Ok(folded) = self.types.constant_value(e)
+                {
+                    let c = self.result(e)?;
+                    return Ok(self.operand(e, c, folded.value.node.value));
+                }
                 let resolved = self.resolve_type_name(ty)?;
                 let value = self.expr(value)?;
                 let (element, lanes) = self.vector_parts(value.c)?;

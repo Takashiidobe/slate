@@ -431,7 +431,7 @@ impl TypeResolver {
         Ok((c, Some(mask)))
     }
 
-    fn vector_element(&self, vector: QualType) -> Option<QualType> {
+    pub(super) fn vector_element(&self, vector: QualType) -> Option<QualType> {
         match self.ctypes.canonical_kind(vector) {
             CTypeKind::Vector {
                 element,

@@ -128,6 +128,11 @@ impl BitBuiltin {
     }
 }
 
+pub(super) fn is_shufflevector(callee: &Expr, arguments: &[Expr]) -> bool {
+    matches!(&callee.value, ExprKind::Identifier(name) if name == "__builtin_shufflevector")
+        && arguments.len() > 2
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ConstantBuiltin {
     Abs,
