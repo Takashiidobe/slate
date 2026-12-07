@@ -3178,17 +3178,33 @@ impl TypeResolver {
             }
             Declarator::Function { inner, parameters } => {
                 let mut params = Vec::new();
-                for parameter in parameters.parameters() {
+                let mut shadowed = Vec::new();
+                let resolved_all = parameters.parameters().iter().try_for_each(|parameter| {
                     let resolved =
                         self.resolve_parameter(&parameter.specifiers, &parameter.declarator)?;
                     if self.ctypes.is_void(resolved) {
                         return Err(ResolveError::Rejected("void parameter"));
                     }
+                    if let Some(&binding) = self.declarations.get(&parameter.id) {
+                        let declared_array =
+                            parameter.declarator.array_parameter().unwrap_or_default();
+                        let adjusted =
+                            self.adjusted_parameter(resolved, declared_array.qualifiers.into());
+                        shadowed.push((binding, self.locals.insert(binding, adjusted)));
+                    }
                     params.push(match parameters {
                         ParameterList::IdentifierList { .. } => self.promoted_parameter(resolved),
                         _ => resolved,
                     });
+                    Ok(())
+                });
+                for (binding, previous) in shadowed.into_iter().rev() {
+                    match previous {
+                        Some(previous) => self.locals.insert(binding, previous),
+                        None => self.locals.remove(&binding),
+                    };
                 }
+                resolved_all?;
                 let prototyped = match parameters {
                     ParameterList::IdentifierList { .. } => false,
                     ParameterList::Empty => self.dialect.features().empty_parens_are_prototype,

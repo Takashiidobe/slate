@@ -159,9 +159,9 @@ int members(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_parameters:[0-9]+]] @parameters(%[[VALUE_T_5:[0-9]+]] T: i32, %[[VALUE_a:[0-9]+]] a: ptr<i32> [array=4]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int, int[4])"] {
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, i32>(4) [c="__size_t"]));
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_prototype:[0-9]+]] @prototype(%[[VALUE_T_6:[0-9]+]] T: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<i32> [array=*]) -> i32 [linkage=external] [c="int(int, int[*])"];
-// DEFAULT-NEXT:     fn %[[VALUE_nested:[0-9]+]] @nested(%[[VALUE_callback:[0-9]+]] callback: ptr<fn(i32, ptr<i32>) -> i32> [c="int (*)(int, int[*])"], %[[VALUE_value:[0-9]+]] value: i32 [c="T"]) -> i32 [linkage=external] [c="int(int (*)(int, int[*]), T)"];
-// DEFAULT-NEXT:     fn %[[VALUE_nested_shadow:[0-9]+]] @nested_shadow(%[[VALUE_T_7:[0-9]+]] T: i32, %[[VALUE_callback_2:[0-9]+]] callback: ptr<fn(ptr<i32>) -> i32> [c="int (*)(int[*])"], %[[VALUE_b:[0-9]+]] b: ptr<i32> [array=*]) -> i32 [linkage=external] [c="int(int, int (*)(int[*]), int[*])"];
+// DEFAULT-NEXT:     fn %[[VALUE_prototype:[0-9]+]] @prototype(%[[VALUE_T_6:[0-9]+]] T: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<i32> [array=4]) -> i32 [linkage=external] [c="int(int, int[4])"];
+// DEFAULT-NEXT:     fn %[[VALUE_nested:[0-9]+]] @nested(%[[VALUE_callback:[0-9]+]] callback: ptr<fn(i32, ptr<i32>) -> i32> [c="int (*)(int, int[4])"], %[[VALUE_value:[0-9]+]] value: i32 [c="T"]) -> i32 [linkage=external] [c="int(int (*)(int, int[4]), T)"];
+// DEFAULT-NEXT:     fn %[[VALUE_nested_shadow:[0-9]+]] @nested_shadow(%[[VALUE_T_7:[0-9]+]] T: i32, %[[VALUE_callback_2:[0-9]+]] callback: ptr<fn(ptr<i32>) -> i32> [c="int (*)(int[4])"], %[[VALUE_b:[0-9]+]] b: ptr<i32> [array=4]) -> i32 [linkage=external] [c="int(int, int (*)(int[4]), int[4])"];
 // DEFAULT-NEXT:     fn %[[VALUE_parameter_bound:[0-9]+]] @parameter_bound(%[[VALUE_T_8:[0-9]+]] T: ptr<i32> [array=4], %[[VALUE_a_3:[0-9]+]] a: ptr<i32> [array=8]) -> i32 [linkage=external] [fallthrough=ub_if_used] [c="int(int[4], int[8])"] {
 // DEFAULT-NEXT:         return reinterpret<i32, reason=return, fits=unknown>(truncate<u32, reason=return, fits=always>(size_of<u64, ptr<i32>>(8) [c="__size_t"]));
 // DEFAULT-NEXT:     }

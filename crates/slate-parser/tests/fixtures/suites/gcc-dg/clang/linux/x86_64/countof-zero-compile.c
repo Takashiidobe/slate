@@ -68,9 +68,9 @@ const_expr(void)
 // DEFAULT-NEXT:     fn %[[VALUE_completed:[0-9]+]] @completed() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_z_2:[0-9]+]] z: array<i32, 0> [storage=automatic] = aggregate<array<i32, 0>, zero_fill=false>();
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_zro_fix:[0-9]+]] @zro_fix(%[[VALUE_i:[0-9]+]] i: i32, %[[VALUE_a:[0-9]+]] a: ptr<array<array<i8, 5>, 0>>, %[[VALUE_x:[0-9]+]] x: ptr<vla<i32, *>>, %[[VALUE0:[0-9]+]] <unnamed>: ptr<vla<i16, *>>) -> void [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_zro_var:[0-9]+]] @zro_var(%[[VALUE_i_2:[0-9]+]] i: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<array<vla<i8, *>, 0>>, %[[VALUE_x_2:[0-9]+]] x: ptr<vla<i32, *>>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<vla<i16, *>>) -> void [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_zro_uns:[0-9]+]] @zro_uns(%[[VALUE_i_3:[0-9]+]] i: i32, %[[VALUE_a_3:[0-9]+]] a: ptr<array<vla<i8, *>, 0>>, %[[VALUE_x_3:[0-9]+]] x: ptr<vla<i32, *>>, %[[VALUE2:[0-9]+]] <unnamed>: ptr<vla<i16, *>>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_zro_fix:[0-9]+]] @zro_fix(%[[VALUE_i:[0-9]+]] i: i32, %[[VALUE_a:[0-9]+]] a: ptr<array<array<i8, 5>, 0>>, %[[VALUE_x:[0-9]+]] x: ptr<array<i32, 0>>, %[[VALUE0:[0-9]+]] <unnamed>: ptr<array<i16, 1>>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_zro_var:[0-9]+]] @zro_var(%[[VALUE_i_2:[0-9]+]] i: i32, %[[VALUE_a_2:[0-9]+]] a: ptr<array<vla<i8, *>, 0>>, %[[VALUE_x_2:[0-9]+]] x: ptr<vla<i32, *>>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<array<i16, 1>>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_zro_uns:[0-9]+]] @zro_uns(%[[VALUE_i_3:[0-9]+]] i: i32, %[[VALUE_a_3:[0-9]+]] a: ptr<array<vla<i8, *>, 0>>, %[[VALUE_x_3:[0-9]+]] x: ptr<vla<i32, *>>, %[[VALUE2:[0-9]+]] <unnamed>: ptr<array<i16, 1>>) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_const_expr:[0-9]+]] @const_expr() -> void [linkage=external] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         let %[[VALUE_n:[0-9]+]] n: i32 [storage=automatic] = const<i32>(7);
 // DEFAULT-NEXT:     }
