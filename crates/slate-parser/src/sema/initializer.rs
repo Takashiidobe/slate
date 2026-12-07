@@ -7,7 +7,7 @@ use super::expression::Lowerer;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{Designator, Expr, ExprKind, Initializer, InitializerItem, NodeId, Span};
-use crate::const_expr::{Encoding, StringLiteral};
+use crate::const_expr::{Encoding, StringLiteral, wrap_to_width};
 use crate::ir::*;
 
 #[derive(Clone)]
@@ -217,12 +217,9 @@ impl Builder {
             && self.tail_disjoint
             && self.members.last().is_some_and(|(last, _)| *last == target)
         {
-            if matches!(self.members[self.members.len() - 1].1, Entry::Leaf(_)) {
-                return Err(ResolveError::Unimplemented(
-                    "designator into initialized scalar or copied aggregate",
-                ));
-            }
-            return Ok(vec![self.members.len() - 1]);
+            let last = self.members.len() - 1;
+            self.decompose(last, fresh)?;
+            return Ok(vec![last]);
         }
         self.tail_disjoint = indexed && bounds(target).0 >= self.frontier;
         if self.tail_disjoint {
@@ -269,13 +266,43 @@ impl Builder {
             .collect();
         positions.sort_by_key(|&position| bounds(self.members[position].0).0);
         for &position in &positions {
-            if matches!(self.members[position].1, Entry::Leaf(_)) {
-                return Err(ResolveError::Unimplemented(
-                    "designator into initialized scalar or copied aggregate",
-                ));
-            }
+            self.decompose(position, fresh)?;
         }
         Ok(positions)
+    }
+
+    fn decompose(&mut self, position: usize, fresh: &Builder) -> Result<(), ResolveError> {
+        let Entry::Leaf(value) = &self.members[position].1 else {
+            return Ok(());
+        };
+        let (ValueKind::CodeUnits(units), Shape::Array { element, .. }) =
+            (&value.node.value, &fresh.shape)
+        else {
+            return Err(ResolveError::Unimplemented(
+                "designator into initialized scalar or copied aggregate",
+            ));
+        };
+        let (width, signed) = element.integer_bits().ok_or(ResolveError::Internal(
+            "string initializer for non-integer elements",
+        ))?;
+        let mut sub = fresh.clone();
+        for (index, unit) in units.iter().enumerate() {
+            let unit = wrap_to_width(u64::from(*unit), width, signed);
+            let number = if signed {
+                Number::SignedInteger(unit.into())
+            } else {
+                Number::Integer((unit as u64).into())
+            };
+            sub.append(
+                AggregateTarget::Index(index as u64),
+                Entry::Leaf(Value {
+                    ty: element.clone(),
+                    node: value.node.derive(ValueKind::Constant(number)),
+                }),
+            );
+        }
+        self.members[position].1 = Entry::Sub(sub);
+        Ok(())
     }
 
     fn place(
