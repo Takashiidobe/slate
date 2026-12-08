@@ -126,7 +126,7 @@ impl CTypes {
                 av == bv
                     && ap.len() == bp.len()
                     && ap.iter().zip(bp).all(|(a, b)| {
-                        self.same(*a, *b)
+                        self.compatible(*a, *b)
                             || self.transparent_member(*a, *b).is_some()
                             || self.transparent_member(*b, *a).is_some()
                     })
