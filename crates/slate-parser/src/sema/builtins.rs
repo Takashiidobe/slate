@@ -411,6 +411,7 @@ pub(super) enum CustomBuiltin {
     ClearPadding,
     FloatClassify,
     Shuffle,
+    GccShuffle,
     CountedByRef,
     CfString,
     Seh(SehIntrinsic),
@@ -455,6 +456,7 @@ pub(super) fn custom_builtin(builtin: &ClangBuiltin) -> Option<CustomBuiltin> {
         "BuiltinComplex" => CustomBuiltin::Complex,
         "FPClassify" => CustomBuiltin::FloatClassify,
         "ShuffleVector" => CustomBuiltin::Shuffle,
+        "RID_BUILTIN_SHUFFLE" => CustomBuiltin::GccShuffle,
         "BuiltinAddressof" => CustomBuiltin::AddressOf,
         "BuiltinClassifyType" => CustomBuiltin::ClassifyType,
         "ClearPadding" => CustomBuiltin::ClearPadding,
@@ -1045,7 +1047,23 @@ fn gcc_builtin(name: &str, dialect: &Dialect) -> Option<&'static ClangBuiltin> {
                 })
                 .or(clang)
         })
+        .or_else(|| registered_builtin(GCC_KEYWORD_BUILTINS, name))
 }
+
+static GCC_KEYWORD_BUILTINS: &[ClangBuiltin] = &[ClangBuiltin {
+    name: "__builtin_shuffle",
+    record: "RID_BUILTIN_SHUFFLE",
+    prototype: Some(&PROTOTYPE_1067),
+    kind: ClangBuiltinKind::Builtin,
+    attributes: &[
+        BuiltinAttribute::NoThrow,
+        BuiltinAttribute::Const,
+        BuiltinAttribute::CustomTypeChecking,
+    ],
+    languages: None,
+    header: None,
+    features: None,
+}];
 
 fn gcc_library_enabled(language: Option<BuiltinLanguage>, standard: LanguageStandard) -> bool {
     let since = match language {

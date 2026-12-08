@@ -106,6 +106,10 @@ with no oracle.
   `Type::Vector` doesn't record the spelling (permissive).
 - `__builtin_shufflevector` is a two-operand `shuffle<..>` (`-1` prints
   `undef`); the two-argument runtime-mask form prints `mask=dynamic(..)`.
+- gcc's `__builtin_shuffle(a, m)` / `__builtin_shuffle(a, b, m)` (gcc flavor
+  only) is always `mask=dynamic(m)`, with one or two operands, even for a
+  constant `m`. A dynamic lane selects `m[i] & (lanes * operands - 1)` from the
+  concatenated operands; gcc vectors have power-of-two lanes.
   `__builtin_convertvector` prints the scalar conversion over vector types
   (`int_to_float<vector<f32, 4>>(..)`) with the same policies.
 - Fixtures: `ir_vector.c`, `ir_vector_invalid.c`.

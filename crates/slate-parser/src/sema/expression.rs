@@ -514,6 +514,7 @@ impl Lowerer {
                 Ok(self.operand(e, c, selected.node.value))
             }
             CustomBuiltin::Shuffle => self.shuffle_builtin(e, arguments),
+            CustomBuiltin::GccShuffle => self.gcc_shuffle_builtin(e, arguments),
             CustomBuiltin::AddressOf => {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("addressof builtin arity"));
@@ -2086,6 +2087,33 @@ impl Lowerer {
                 left: Box::new(left.value),
                 right,
                 mask,
+            },
+        ))
+    }
+
+    fn gcc_shuffle_builtin(
+        &mut self,
+        e: &Expr,
+        arguments: &[Expr],
+    ) -> Result<Operand, ResolveError> {
+        let (left, right, mask) = match arguments {
+            [left, mask] => (left, None, mask),
+            [left, right, mask] => (left, Some(right), mask),
+            _ => return Err(ResolveError::Rejected("shuffle builtin arity")),
+        };
+        let left = self.expr(left)?;
+        let right = right.map(|right| self.expr(right)).transpose()?;
+        let mask = self.expr(mask)?;
+        let c = self
+            .types
+            .gcc_shuffle(left.c, right.as_ref().map(|right| right.c), mask.c)?;
+        Ok(self.operand(
+            e,
+            c,
+            ValueKind::Shuffle {
+                left: Box::new(left.value),
+                right: right.map(|right| Box::new(right.value)),
+                mask: ShuffleMask::Dynamic(Box::new(mask.value)),
             },
         ))
     }

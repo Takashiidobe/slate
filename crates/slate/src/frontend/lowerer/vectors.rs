@@ -451,8 +451,11 @@ impl FunctionLowerer<'_, '_> {
         right: Option<&ir::Value>,
         mask: &ir::ShuffleMask,
     ) -> Result<Expr> {
-        let ir::ShuffleMask::Lanes(lanes) = mask else {
-            return Err(unsupported_value(value));
+        let lanes = match mask {
+            ir::ShuffleMask::Lanes(lanes) => lanes,
+            ir::ShuffleMask::Dynamic(mask) => {
+                return self.lower_dynamic_shuffle(value, left, right, mask);
+            }
         };
         let result = self.lower_type(&value.ty)?;
         let operands = std::iter::once(left).chain(right);
@@ -520,6 +523,81 @@ impl FunctionLowerer<'_, '_> {
             name: "core::simd::simd_swizzle".into(),
             args,
         })
+    }
+
+    fn lower_dynamic_shuffle(
+        &mut self,
+        value: &ir::Value,
+        left: &ir::Value,
+        right: Option<&ir::Value>,
+        mask: &ir::Value,
+    ) -> Result<Expr> {
+        let result = self.lower_type(&value.ty)?;
+        let lane_count = |lowerer: &Self, ty: &ir::Type| match lowerer.tables.resolve_type(ty) {
+            ir::Type::Vector {
+                lanes,
+                scalable: None,
+                ..
+            } => Ok(u64::from(*lanes)),
+            _ => Err(unsupported_value(value)),
+        };
+        let width = lane_count(self, &left.ty)?;
+        let result_lanes = lane_count(self, &mask.ty)?;
+        let mut stmts = Vec::new();
+        let mut to_array = |lowerer: &mut Self, operand: &ir::Value| -> Result<Expr> {
+            let lowered = lowerer.lower_value(operand)?;
+            let array = Expr::MethodCall {
+                recv: Box::new(lowered),
+                method: "to_array".into(),
+                args: Vec::new(),
+                unsafe_: rust::Unsafe(false),
+            };
+            Ok(lowerer.bind(&mut stmts, array))
+        };
+        let mut sources = vec![to_array(self, left)?];
+        if let Some(right) = right {
+            sources.push(to_array(self, right)?);
+        }
+        let selectors = to_array(self, mask)?;
+        let total = width * sources.len() as u64;
+        if !total.is_power_of_two() {
+            return Err(unsupported_value(value));
+        }
+        let mut pool = Vec::new();
+        for source in &sources {
+            for index in 0..width {
+                pool.push(Expr::Index {
+                    base: Box::new(source.clone()),
+                    index: Box::new(Expr::Value(rust::RustValue::U128(index.into()))),
+                });
+            }
+        }
+        let pool = self.bind(&mut stmts, Expr::ArrayLit(pool));
+        let lanes = (0..result_lanes)
+            .map(|lane| {
+                let selector = Expr::Index {
+                    base: Box::new(selectors.clone()),
+                    index: Box::new(Expr::Value(rust::RustValue::U128(lane.into()))),
+                };
+                Expr::Index {
+                    base: Box::new(pool.clone()),
+                    index: Box::new(Expr::Binary {
+                        op: rust::BinOp::BitAnd,
+                        lhs: Box::new(Expr::cast(selector, rust::Type::Prim(Prim::Usize))),
+                        rhs: Box::new(Expr::Value(rust::RustValue::U128((total - 1).into()))),
+                    }),
+                }
+            })
+            .collect();
+        Ok(Expr::Block(Box::new(rust::Block {
+            stmts,
+            tail: Some(Box::new(Expr::Call {
+                func: Box::new(vector_constructor(&result, "from_array")),
+                args: vec![Expr::ArrayLit(lanes)],
+                binding: CallBinding::Generated,
+                unsafe_: rust::Unsafe(false),
+            })),
+        })))
     }
 
     pub(super) fn lower_vector_compare(

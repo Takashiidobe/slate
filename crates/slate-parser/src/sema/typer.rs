@@ -431,6 +431,33 @@ impl TypeResolver {
         Ok((c, Some(mask)))
     }
 
+    pub(super) fn gcc_shuffle(
+        &mut self,
+        left: QualType,
+        right: Option<QualType>,
+        mask: QualType,
+    ) -> Result<QualType, ResolveError> {
+        let CTypeKind::Vector { lanes, .. } = *self.ctypes.canonical_kind(left) else {
+            return Err(ResolveError::Rejected("shuffle builtin operand type"));
+        };
+        if right.is_some_and(|right| !self.ctypes.compatible_unqualified(left, right)) {
+            return Err(ResolveError::Rejected("shuffle builtin operand types"));
+        }
+        let CTypeKind::Vector {
+            element: mask_element,
+            lanes: mask_lanes,
+            scalable: None,
+            ..
+        } = *self.ctypes.canonical_kind(mask)
+        else {
+            return Err(ResolveError::Rejected("shuffle builtin mask type"));
+        };
+        if !self.ctypes.is_integer(mask_element) || mask_lanes != lanes {
+            return Err(ResolveError::Rejected("shuffle builtin mask type"));
+        }
+        Ok(self.ctypes.unqualified(left))
+    }
+
     pub(super) fn vector_element(&self, vector: QualType) -> Option<QualType> {
         match self.ctypes.canonical_kind(vector) {
             CTypeKind::Vector {
@@ -1627,6 +1654,17 @@ impl TypeResolver {
                 let left = self.operand_type(left)?;
                 let right = self.operand_type(right)?;
                 self.shuffle(left, right, indices)?.0
+            }
+            CustomBuiltin::GccShuffle => {
+                let (left, right, mask) = match arguments {
+                    [left, mask] => (left, None, mask),
+                    [left, right, mask] => (left, Some(right), mask),
+                    _ => return Err(ResolveError::Rejected("shuffle builtin arity")),
+                };
+                let left = self.operand_type(left)?;
+                let right = right.map(|right| self.operand_type(right)).transpose()?;
+                let mask = self.operand_type(mask)?;
+                self.gcc_shuffle(left, right, mask)?
             }
         }))
     }
