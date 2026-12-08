@@ -1012,7 +1012,9 @@ impl<'c, 'a> Scan<'c, 'a> {
             } => {
                 self.value(left);
                 self.value(right);
-                self.target(result);
+                if let Some(place) = result.place() {
+                    self.target(place);
+                }
             }
             ValueKind::Call {
                 callee, arguments, ..

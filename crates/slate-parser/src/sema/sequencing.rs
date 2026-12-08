@@ -140,7 +140,9 @@ fn walk_value(value: &Value, found: &mut Touches) {
         } => {
             walk(left, found);
             walk(right, found);
-            walk_place(result, true, found);
+            if let OverflowResult::Store(place) = result {
+                walk_place(place, true, found);
+            }
         }
         ValueKind::Call {
             callee, arguments, ..

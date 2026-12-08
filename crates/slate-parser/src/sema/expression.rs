@@ -358,6 +358,7 @@ impl Lowerer {
     ) -> Result<Operand, ResolveError> {
         match custom {
             CustomBuiltin::Overflow(op) => self.overflow_builtin(e, op, arguments),
+            CustomBuiltin::OverflowDiscard(op) => self.overflow_discard_builtin(e, op, arguments),
             CustomBuiltin::Align(kind) => self.align_builtin(e, kind, arguments),
             CustomBuiltin::ObjectSize { dynamic } => {
                 self.object_size_builtin(e, dynamic, arguments)
@@ -909,9 +910,57 @@ impl Lowerer {
                 op,
                 left: Box::new(left.value),
                 right: Box::new(right.value),
-                result: result.place,
+                result: OverflowResult::Store(result.place),
             },
         ))
+    }
+
+    fn overflow_discard_builtin(
+        &mut self,
+        e: &Expr,
+        op: ArithOp,
+        arguments: &[Expr],
+    ) -> Result<Operand, ResolveError> {
+        let [left, right, result] = arguments else {
+            return Err(ResolveError::Internal("overflow builtin argument count"));
+        };
+        let left = self.expr(left)?;
+        let right = self.expr(right)?;
+        let result = self.expr(result)?;
+        let c = self.types.ctypes.qual(CTypeKind::Bool);
+        let overflow = self.operand(
+            e,
+            c,
+            ValueKind::Overflow {
+                op,
+                left: Box::new(left.value),
+                right: Box::new(right.value),
+                result: OverflowResult::Discard(result.value.ty.clone()),
+            },
+        );
+        if !super::effects::has_effects(&result.value) {
+            return Ok(
+                match super::fold::integer_constant(&overflow.value, self.types.fold_target()) {
+                    Some(n) => self.operand(
+                        e,
+                        c,
+                        ValueKind::Constant(Number::Bool(n.sign() != num_bigint::Sign::NoSign)),
+                    ),
+                    None => overflow,
+                },
+            );
+        }
+        let ty = overflow.value.ty.clone();
+        Ok(Operand {
+            c,
+            value: Value {
+                ty,
+                node: e.derive(ValueKind::Sequence {
+                    left: Box::new(result.value),
+                    right: Box::new(overflow.value),
+                }),
+            },
+        })
     }
 
     fn object_size_builtin(

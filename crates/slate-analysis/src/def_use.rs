@@ -780,7 +780,9 @@ impl Walker<'_> {
             } => {
                 self.value(left);
                 self.value(right);
-                self.target(result);
+                if let Some(place) = result.place() {
+                    self.target(place);
+                }
             }
             ValueKind::VaCopy {
                 destination,

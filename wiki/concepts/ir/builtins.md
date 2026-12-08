@@ -435,7 +435,8 @@ looks a name up in this order:
   names a header type). A gcc library entry is gated by its `builtins.def`
   standard (`DEF_C99_BUILTIN` and so on) unless the mode is a GNU one. gcc
   records are the `BUILT_IN_*` enum names, so custom semantics keyed on clang
-  records do not apply to gcc-only builtins such as `__builtin_add_overflow_p`.
+  records do not apply to gcc-only builtins such as `__builtin_parityg`; those
+  dispatch on their `BUILT_IN_*` record (`BUILT_IN_ADD_OVERFLOW_P`).
   A `__builtin_X` declaration whose `X` is a registered library builtin also
   carries `c_builtin_library="X"`, the symbol clang calls when it does not
   open-code the builtin; Slate declares the extern with that `link_name`. Slate

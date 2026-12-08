@@ -16,11 +16,11 @@ impl FunctionLowerer<'_, '_> {
         op: ir::ArithOp,
         left: &ir::Value,
         right: &ir::Value,
-        result: &ir::Place,
+        result: &ir::OverflowResult,
     ) -> Result<Expr> {
         let method = overflow_method(op).ok_or_else(|| unsupported_value(value))?;
         let mut all_narrow = true;
-        for ty in [&left.ty, &right.ty, &result.ty] {
+        for ty in [&left.ty, &right.ty, result.ty()] {
             match self.tables.resolve_type(ty) {
                 ir::Type::Numeric(ir::NumericType::Integer { width, .. }) => {
                     all_narrow &= *width <= 64;
@@ -30,6 +30,21 @@ impl FunctionLowerer<'_, '_> {
         }
         if !all_narrow {
             return self.lower_wide_overflow(value, method, left, right, result);
+        }
+        if let ir::OverflowResult::Discard(ty) = result
+            && self.tables.resolve_type(&left.ty) == self.tables.resolve_type(ty)
+            && self.tables.resolve_type(&right.ty) == self.tables.resolve_type(ty)
+        {
+            return Ok(Expr::Field {
+                base: Box::new(Expr::MethodCall {
+                    recv: Box::new(self.lower_value(left)?),
+                    method: format!("overflowing_{method}"),
+                    args: vec![self.lower_value(right)?],
+                    unsafe_: rust::Unsafe(false),
+                }),
+                field: "1".into(),
+                union: rust::UnsafeCmp(false),
+            });
         }
         let wide = rust::Type::Prim(Prim::I128);
         let value_bits = |ty: &ir::Type| match self.tables.resolve_type(ty) {
@@ -58,14 +73,17 @@ impl FunctionLowerer<'_, '_> {
             args: vec![var(&rhs)],
             unsafe_: rust::Unsafe(false),
         };
-        let truncated = self.narrow_integer(var(&exact), &result.ty)?;
+        let truncated = self.narrow_integer(var(&exact), result.ty())?;
+        let mut stmts = vec![
+            bind(&lhs, cast_integer(self.lower_value(left)?, wide.clone())),
+            bind(&rhs, cast_integer(self.lower_value(right)?, wide.clone())),
+            bind(&exact, call(format!("wrapping_{method}"))),
+        ];
+        if let Some(place) = result.place() {
+            stmts.push(self.lower_assignment(place, truncated.clone())?);
+        }
         Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![
-                bind(&lhs, cast_integer(self.lower_value(left)?, wide.clone())),
-                bind(&rhs, cast_integer(self.lower_value(right)?, wide.clone())),
-                bind(&exact, call(format!("wrapping_{method}"))),
-                self.lower_assignment(result, truncated.clone())?,
-            ],
+            stmts,
             tail: Some(Box::new(Expr::Binary {
                 op: BinOp::Or,
                 lhs: Box::new(Expr::MethodCall {
@@ -88,7 +106,7 @@ impl FunctionLowerer<'_, '_> {
         op: ir::ArithOp,
         left: &ir::Value,
         right: &ir::Value,
-        result: &ir::Place,
+        result: &ir::OverflowResult,
     ) -> Result<Expr> {
         let wide = rust::Type::Prim(Prim::I128);
         let widen = |expr: Expr| Box::new(cast_integer(expr, wide.clone()));
@@ -103,18 +121,19 @@ impl FunctionLowerer<'_, '_> {
         };
         let exact = self.next_temp();
         let var = || Expr::var(exact.as_str().into());
-        let truncated = self.narrow_integer(var(), &result.ty)?;
+        let truncated = self.narrow_integer(var(), result.ty())?;
+        let mut stmts = vec![Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            exact.clone(),
+            false,
+            Some(wide.clone()),
+            Some(init),
+        )];
+        if let Some(place) = result.place() {
+            stmts.push(self.lower_assignment(place, truncated.clone())?);
+        }
         Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![
-                Stmt::local(
-                    rust::LocalOrigin::Synthetic,
-                    exact.clone(),
-                    false,
-                    Some(wide.clone()),
-                    Some(init),
-                ),
-                self.lower_assignment(result, truncated.clone())?,
-            ],
+            stmts,
             tail: Some(Box::new(Expr::Binary {
                 op: BinOp::Ne,
                 lhs: widen(truncated),

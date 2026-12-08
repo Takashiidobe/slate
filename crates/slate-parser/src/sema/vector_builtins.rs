@@ -34,11 +34,11 @@ impl Lowerer {
                     op,
                     left: Box::new(left),
                     right: Box::new(right),
-                    result: Place::new(
+                    result: OverflowResult::Store(Place::new(
                         *pointee.clone(),
                         PlaceKind::Deref(Box::new(pointer)),
                         Access::default(),
-                    ),
+                    )),
                 }
             }
             Expansion::Reduce(reduction) => {

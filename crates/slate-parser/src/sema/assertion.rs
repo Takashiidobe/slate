@@ -2717,6 +2717,16 @@ fn call_shape<'e>(expr: &'e Expr, callee: &Expr, arguments: &'e [Expr]) -> Shape
         callee = inner;
     }
     match &callee.value {
+        ExprKind::Identifier(name)
+            if matches!(
+                name.as_str(),
+                "__builtin_add_overflow_p"
+                    | "__builtin_sub_overflow_p"
+                    | "__builtin_mul_overflow_p"
+            ) =>
+        {
+            Shape::Constant
+        }
         ExprKind::Identifier(name) if super::builtins::is_foldable_builtin(name) => Shape::Skip,
         _ => Shape::NotConstant(expr),
     }

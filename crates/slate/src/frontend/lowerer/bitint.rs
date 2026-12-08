@@ -717,16 +717,17 @@ impl FunctionLowerer<'_, '_> {
         method: &str,
         left: &ir::Value,
         right: &ir::Value,
-        result: &ir::Place,
+        result: &ir::OverflowResult,
     ) -> Result<Expr> {
         let width_of = |this: &Self, ty: &ir::Type| match this.tables.resolve_type(ty) {
             ir::Type::Numeric(ir::NumericType::Integer { width, .. }) => Some(*width),
             _ => None,
         };
+        let result_ty = result.ty();
         let (Some(left_width), Some(right_width), Some(result_width)) = (
             width_of(self, &left.ty),
             width_of(self, &right.ty),
-            width_of(self, &result.ty),
+            width_of(self, result_ty),
         ) else {
             return Err(unsupported_value(value));
         };
@@ -753,24 +754,27 @@ impl FunctionLowerer<'_, '_> {
         let right_value = self.lower_value(right)?;
         let lhs_init = self.integer_to_accumulator(accumulator, &left.ty, left_value);
         let rhs_init = self.integer_to_accumulator(accumulator, &right.ty, right_value);
-        let narrowed_init = self.accumulator_to_integer(var(&exact), &result.ty)?;
-        let result_type = self.lower_type(&result.ty)?;
-        let back = self.integer_to_accumulator(accumulator, &result.ty, var(&narrowed));
+        let narrowed_init = self.accumulator_to_integer(var(&exact), result_ty)?;
+        let result_type = self.lower_type(result_ty)?;
+        let back = self.integer_to_accumulator(accumulator, result_ty, var(&narrowed));
+        let mut stmts = vec![
+            bind(
+                &exact,
+                accumulator_type,
+                Expr::MethodCall {
+                    recv: Box::new(lhs_init),
+                    method: format!("wrapping_{method}"),
+                    args: vec![rhs_init],
+                    unsafe_: rust::Unsafe(false),
+                },
+            ),
+            bind(&narrowed, Some(result_type), narrowed_init),
+        ];
+        if let Some(place) = result.place() {
+            stmts.push(self.lower_assignment(place, var(&narrowed))?);
+        }
         Ok(Expr::Block(Box::new(rust::Block {
-            stmts: vec![
-                bind(
-                    &exact,
-                    accumulator_type,
-                    Expr::MethodCall {
-                        recv: Box::new(lhs_init),
-                        method: format!("wrapping_{method}"),
-                        args: vec![rhs_init],
-                        unsafe_: rust::Unsafe(false),
-                    },
-                ),
-                bind(&narrowed, Some(result_type), narrowed_init),
-                self.lower_assignment(result, var(&narrowed))?,
-            ],
+            stmts,
             tail: Some(Box::new(Expr::Binary {
                 op: BinOp::Ne,
                 lhs: Box::new(Expr::MethodCall {

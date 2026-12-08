@@ -399,6 +399,7 @@ impl ClangBuiltin {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum CustomBuiltin {
     Overflow(ArithOp),
+    OverflowDiscard(ArithOp),
     FloatClass(FloatClassTest),
     QuietCompare(CompareOp),
     LessGreater,
@@ -433,6 +434,9 @@ pub(super) fn custom_builtin(builtin: &ClangBuiltin) -> Option<CustomBuiltin> {
         "AddOverflow" => CustomBuiltin::Overflow(ArithOp::Add),
         "SubOverflow" => CustomBuiltin::Overflow(ArithOp::Sub),
         "MulOverflow" => CustomBuiltin::Overflow(ArithOp::Mul),
+        "BUILT_IN_ADD_OVERFLOW_P" => CustomBuiltin::OverflowDiscard(ArithOp::Add),
+        "BUILT_IN_SUB_OVERFLOW_P" => CustomBuiltin::OverflowDiscard(ArithOp::Sub),
+        "BUILT_IN_MUL_OVERFLOW_P" => CustomBuiltin::OverflowDiscard(ArithOp::Mul),
         "IsNan" => CustomBuiltin::FloatClass(FloatClassTest::Nan),
         "IsInf" => CustomBuiltin::FloatClass(FloatClassTest::Infinite),
         "IsFinite" => CustomBuiltin::FloatClass(FloatClassTest::Finite),

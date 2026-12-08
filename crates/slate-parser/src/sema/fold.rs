@@ -665,6 +665,29 @@ fn evaluate(value: &Value, depth: usize, env: Env) -> Option<BigInt> {
             let right = evaluate(right, depth, env)?;
             arithmetic(*op, *semantics, left, right, width, signed, env.flavor)?
         }
+        ValueKind::Overflow {
+            op,
+            left,
+            right,
+            result: crate::ir::OverflowResult::Discard(ty),
+        } => {
+            let (result_width, result_signed) = integer_type(ty)?;
+            let left = evaluate(left, depth, env)?;
+            let right = evaluate(right, depth, env)?;
+            let exact = match op {
+                ArithOp::Add => left + right,
+                ArithOp::Sub => left - right,
+                ArithOp::Mul => left * right,
+                _ => return None,
+            };
+            let (low, high) = if result_signed {
+                let half = BigInt::from(1) << (result_width - 1);
+                (-half.clone(), half - 1)
+            } else {
+                (BigInt::from(0), (BigInt::from(1) << result_width) - 1)
+            };
+            BigInt::from(u8::from(exact < low || exact > high))
+        }
         ValueKind::Compare {
             op, left, right, ..
         } if matches!(left.ty, Type::Numeric(NumericType::Float(_))) => {

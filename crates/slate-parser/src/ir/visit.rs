@@ -397,7 +397,9 @@ macro_rules! walk_nodes {
                 } => {
                     self.value(left);
                     self.value(right);
-                    self.place(result);
+                    if let OverflowResult::Store(place) = result {
+                        self.place(place);
+                    }
                 }
                 ValueKind::VaCopy {
                     destination,

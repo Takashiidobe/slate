@@ -1347,6 +1347,43 @@ impl TypeResolver {
                 )
             }
             ExprKind::Call { callee, arguments }
+                if self
+                    .builtin_callee(callee, arguments)
+                    .and_then(|(builtin, _)| super::builtins::custom_builtin(builtin))
+                    .is_some_and(|custom| {
+                        matches!(custom, super::builtins::CustomBuiltin::OverflowDiscard(_))
+                    }) =>
+            {
+                let [left, right, result] = arguments.as_slice() else {
+                    return Err(ResolveError::Rejected("overflow builtin argument count"));
+                };
+                let c = self.typed(e)?.c;
+                let left = self.constant_value_with_context(context, left)?;
+                let right = self.constant_value_with_context(context, right)?;
+                let result = self.operand_type(result)?;
+                let Some(super::builtins::CustomBuiltin::OverflowDiscard(op)) = self
+                    .builtin_callee(callee, arguments)
+                    .and_then(|(builtin, _)| super::builtins::custom_builtin(builtin))
+                else {
+                    return Err(ResolveError::Internal("overflow builtin"));
+                };
+                let overflow = Value {
+                    ty: self.ir_type(c),
+                    node: e.derive(ValueKind::Overflow {
+                        op,
+                        left: Box::new(left.value),
+                        right: Box::new(right.value),
+                        result: crate::ir::OverflowResult::Discard(self.ir_type(result)),
+                    }),
+                };
+                let n = super::fold::integer_constant(&overflow, self.fold_target())
+                    .ok_or(ResolveError::Rejected("builtin call is not a constant"))?;
+                (
+                    c,
+                    ValueKind::Constant(super::fold::integer_number(&self.ir_type(c), n)),
+                )
+            }
+            ExprKind::Call { callee, arguments }
                 if super::expression::constant_p_operand(callee, arguments).is_some() =>
             {
                 let operand = super::expression::constant_p_operand(callee, arguments)

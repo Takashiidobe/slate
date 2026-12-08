@@ -1177,7 +1177,10 @@ impl Hoister {
                 op,
                 left: Box::new(self.value(*left, out)?),
                 right: Box::new(self.value(*right, out)?),
-                result: self.place(result, out)?,
+                result: match result {
+                    OverflowResult::Store(place) => OverflowResult::Store(self.place(place, out)?),
+                    OverflowResult::Discard(ty) => OverflowResult::Discard(ty),
+                },
             },
             ValueKind::Compare {
                 op,

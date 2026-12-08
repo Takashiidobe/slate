@@ -213,7 +213,9 @@ impl Walker<'_, '_> {
             } => {
                 self.value(left);
                 self.value(right);
-                self.place(result, Use::Write);
+                if let Some(place) = result.place() {
+                    self.place(place, Use::Write);
+                }
             }
             ValueKind::Unary { operand, .. } | ValueKind::FloatClass { operand, .. } => {
                 self.value(operand)

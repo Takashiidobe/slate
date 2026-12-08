@@ -654,6 +654,8 @@ core       = "const<" type ">(" constant ")"
            | arith_op "<" type arith_policy ">(" value ", " value ")"
            | "overflow_" ( "add" | "sub" | "mul" ) "<bool>("
              value ", " value ", " place ")"
+           | "overflow_" ( "add" | "sub" | "mul" ) "<bool, result=" type ">("
+             value ", " value ")"
            | unary_op "<" type arith_policy ">(" value ")"
            | compare_op "<" type [ ", result=" type ] [ ", reason=" reason ]
              [ ", exceptions=" exceptions ] ">(" value ", " value ")"
@@ -718,7 +720,10 @@ reason     = "return" | "assign" | "arg" | "vararg" | "promotion"
   by the builtin's spelling. `signature` is the type visible at this call site,
   which can differ from the function's final declaration.
 - `overflow_add/sub/mul` stores the converted arithmetic result through its
-  place operand and returns whether that conversion overflowed.
+  place operand and returns whether that conversion overflowed. The
+  `result=T` form (gcc `__builtin_*_overflow_p`) has no place: it only returns
+  whether the exact result fits in `T`. Sema folds it to a constant when both
+  operands are constant, and sequences an effectful third argument before it.
 - `float_class` tests one real floating operand against an IEEE class and
   results in `bool`; it never raises, so the classification builtins that return
   `int` wrap it in `from_bool<int>`.

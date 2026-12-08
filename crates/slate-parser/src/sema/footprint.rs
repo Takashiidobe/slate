@@ -203,7 +203,10 @@ impl ReadVisitor for Collector<'_> {
                 self.read(place);
                 self.write(place);
             }
-            ValueKind::Overflow { result, .. } => self.write(result),
+            ValueKind::Overflow {
+                result: OverflowResult::Store(place),
+                ..
+            } => self.write(place),
             ValueKind::VaArg { list, .. }
             | ValueKind::VaStart { list, .. }
             | ValueKind::VaEnd { list, .. } => {
@@ -258,6 +261,10 @@ impl ReadVisitor for Collector<'_> {
             | ValueKind::Capture { .. }
             | ValueKind::Convert { .. }
             | ValueKind::Arith { .. }
+            | ValueKind::Overflow {
+                result: OverflowResult::Discard(_),
+                ..
+            }
             | ValueKind::Unary { .. }
             | ValueKind::Compare { .. }
             | ValueKind::Logical { .. }

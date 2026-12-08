@@ -248,7 +248,11 @@ impl ReadVisitor for Effects {
                 self.found |= ordering.is_some();
                 self.writes(place);
             }
-            ValueKind::Overflow { result, .. } => self.writes(result),
+            ValueKind::Overflow { result, .. } => {
+                if let Some(place) = result.place() {
+                    self.writes(place);
+                }
+            }
             ValueKind::Call {
                 callee: Callee::Indirect(_),
                 ..

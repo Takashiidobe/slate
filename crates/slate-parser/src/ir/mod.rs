@@ -96,6 +96,35 @@ impl BlockCapture {
 }
 
 #[derive(Debug, Clone)]
+pub enum OverflowResult {
+    Store(Place),
+    Discard(Type),
+}
+
+impl OverflowResult {
+    pub fn ty(&self) -> &Type {
+        match self {
+            Self::Store(place) => &place.ty,
+            Self::Discard(ty) => ty,
+        }
+    }
+
+    pub fn place(&self) -> Option<&Place> {
+        match self {
+            Self::Store(place) => Some(place),
+            Self::Discard(_) => None,
+        }
+    }
+
+    pub fn place_mut(&mut self) -> Option<&mut Place> {
+        match self {
+            Self::Store(place) => Some(place),
+            Self::Discard(_) => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
 #[slate::sensitive]
 pub enum ValueKind {
     Constant(Number),
@@ -227,7 +256,7 @@ pub enum ValueKind {
         op: ArithOp,
         left: Box<Value>,
         right: Box<Value>,
-        result: Place,
+        result: OverflowResult,
     },
     Unary {
         op: UnaryArithOp,
@@ -880,16 +909,24 @@ impl Value {
                 left,
                 right,
                 result,
-            } => write!(
-                f,
-                "overflow_{op}<{}>({}, {}, {result})",
-                self.ty,
-                left.display_metadata(show_spans, metadata)
-                    .with_compact(compact),
-                right
+            } => {
+                let left = left
                     .display_metadata(show_spans, metadata)
-                    .with_compact(compact)
-            ),
+                    .with_compact(compact);
+                let right = right
+                    .display_metadata(show_spans, metadata)
+                    .with_compact(compact);
+                match result {
+                    OverflowResult::Store(place) => {
+                        write!(f, "overflow_{op}<{}>({left}, {right}, {place})", self.ty)
+                    }
+                    OverflowResult::Discard(ty) => write!(
+                        f,
+                        "overflow_{op}<{}, result={ty}>({left}, {right})",
+                        self.ty
+                    ),
+                }
+            }
             ValueKind::Unary {
                 op,
                 operand,

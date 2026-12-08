@@ -1537,6 +1537,18 @@ impl TypeResolver {
                 }
                 self.ctypes.qual(CTypeKind::Bool)
             }
+            CustomBuiltin::OverflowDiscard(_) => {
+                let [left, right, result] = arguments else {
+                    return Err(ResolveError::Rejected("overflow builtin argument count"));
+                };
+                let operands = [left, right, result].map(|operand| self.operand_type(operand));
+                for operand in operands {
+                    if !self.ctypes.is_integer(operand?) {
+                        return Err(ResolveError::Rejected("overflow builtin operand type"));
+                    }
+                }
+                self.ctypes.qual(CTypeKind::Bool)
+            }
             CustomBuiltin::FloatClass(_) | CustomBuiltin::InfSign => {
                 let [operand] = arguments else {
                     return Err(FLOAT_CLASS_ARITY);
