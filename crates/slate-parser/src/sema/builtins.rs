@@ -105,9 +105,12 @@ impl BitBuiltin {
             | "__builtin_popcountl"
             | "__builtin_popcountll"
             | "__builtin_popcountg" => Self::Popcount,
-            "__builtin_parity" | "__builtin_parityl" | "__builtin_parityll" => Self::Parity,
+            "__builtin_parity" | "__builtin_parityl" | "__builtin_parityll"
+            | "__builtin_parityg" => Self::Parity,
             "__builtin_ffs" | "__builtin_ffsl" | "__builtin_ffsll" => Self::Ffs,
-            "__builtin_clrsb" | "__builtin_clrsbl" | "__builtin_clrsbll" => Self::Clrsb,
+            "__builtin_clrsb" | "__builtin_clrsbl" | "__builtin_clrsbll" | "__builtin_clrsbg" => {
+                Self::Clrsb
+            }
             "__builtin_bswap16" | "__builtin_bswap32" | "__builtin_bswap64" => Self::Bswap,
             "__builtin_bitreverse8"
             | "__builtin_bitreverse16"
@@ -914,7 +917,9 @@ pub(super) fn derived_signature(builtin: &ClangBuiltin) -> Option<DerivedSignatu
             class: OperandClass::Any,
         },
         "Clzg" | "Ctzg" => DerivedSignature::BitCount { fallback: true },
-        "Popcountg" => DerivedSignature::BitCount { fallback: false },
+        "Popcountg" | "BUILT_IN_PARITYG" | "BUILT_IN_CLRSBG" => {
+            DerivedSignature::BitCount { fallback: false }
+        }
         "StdcRotateLeft" | "StdcRotateRight" => DerivedSignature::Rotate,
         "ReduceAdd" | "ReduceMul" | "ReduceAnd" | "ReduceOr" | "ReduceXor" => {
             DerivedSignature::Reduction(OperandClass::Integer)
