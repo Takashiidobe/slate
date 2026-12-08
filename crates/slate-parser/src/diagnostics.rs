@@ -39,6 +39,7 @@ pub enum Warning {
     UnrepresentableCharacter,
     HigherPrecisionForComplexDivision,
     UnderlyingCvQualifierIgnored,
+    SpeculationBarrier,
     Openmp,
     Cpp,
 }
@@ -80,6 +81,7 @@ impl Warning {
         Self::UnrepresentableCharacter,
         Self::HigherPrecisionForComplexDivision,
         Self::UnderlyingCvQualifierIgnored,
+        Self::SpeculationBarrier,
         Self::Openmp,
         Self::Cpp,
     ];
@@ -125,6 +127,7 @@ impl Warning {
             Self::UnrepresentableCharacter => "unrepresentable-character",
             Self::HigherPrecisionForComplexDivision => "higher-precision-for-complex-division",
             Self::UnderlyingCvQualifierIgnored => "underlying-cv-qualifier-ignored",
+            Self::SpeculationBarrier => "speculation-barrier",
         }
     }
 

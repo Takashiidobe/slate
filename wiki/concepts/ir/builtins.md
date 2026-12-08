@@ -187,6 +187,13 @@ infinities in `lowerer/values.rs`. `flt_rounds` calls the C helper in
   [control-flow](control-flow.md#structured-exception-handling).
 - MS `__noop(...)`: `const<i32>(0)`; arguments are type-checked (`void` is
   rejected) and never evaluated.
+- gcc `__builtin_speculation_safe_value` (and `_1` to `_16`): lowers to its
+  first argument (`Expansion::Unhardened`). An effectful `failval` is
+  sequenced before it. **The Spectre hardening is dropped on every target**,
+  aarch64 included where gcc emits `CSDB`, so each call raises the
+  `speculation-barrier` warning. The type-generic form takes any operand type
+  and converts `failval` to it, where gcc requires both to be compatible
+  integers or pointers.
 
 Parser: `sema/expression.rs::function_like_builtin`. Slate: `lowerer/values.rs`
 for hints and `lowerer/target_features.rs` for CPU feature queries.

@@ -4,6 +4,7 @@ use super::expression::Lowerer;
 use super::numeric::{ResolveError, conversion};
 use super::operand::Operand;
 use crate::ast::Expr;
+use crate::diagnostics::Warning;
 use crate::ir::*;
 use num_bigint::BigInt;
 
@@ -48,6 +49,28 @@ impl Lowerer {
                 intrinsic(reduction_intrinsic(reduction, element), arguments)
             }
             Expansion::Intrinsic(name) => intrinsic(name, arguments),
+            Expansion::Unhardened => {
+                self.warn(
+                    Warning::SpeculationBarrier,
+                    "speculation barrier is not emitted; __builtin_speculation_safe_value returns its argument unhardened",
+                    e,
+                );
+                let mut arguments = arguments.into_iter();
+                let value = arguments
+                    .next()
+                    .ok_or(ResolveError::Internal("speculation-safe value operand"))?;
+                let value = match arguments.next() {
+                    Some(failval) if super::effects::has_effects(&failval) => Value {
+                        ty: result_type,
+                        node: e.derive(ValueKind::Sequence {
+                            left: Box::new(failval),
+                            right: Box::new(value),
+                        }),
+                    },
+                    _ => value,
+                };
+                return Ok(Ok(Operand { c: returned, value }));
+            }
             Expansion::Neon(op) => {
                 return self.expand_neon(e, op, signature, (returned, ty, arguments));
             }

@@ -490,6 +490,7 @@ pub(super) enum Expansion {
     FloatReduce(ArithOp),
     Intrinsic(&'static str),
     Zero,
+    Unhardened,
     LaneInsert,
     LaneExtract,
     Blend,
@@ -637,6 +638,12 @@ pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
         "ElementwiseMinimumNum" => Expansion::Intrinsic("llvm.minimumnum"),
         "ElementwiseMaximumNum" => Expansion::Intrinsic("llvm.maximumnum"),
         "NondetermenisticValue" | "undef128" | "undef256" | "undef512" => Expansion::Zero,
+        "BUILT_IN_SPECULATION_SAFE_VALUE_N"
+        | "BUILT_IN_SPECULATION_SAFE_VALUE_1"
+        | "BUILT_IN_SPECULATION_SAFE_VALUE_2"
+        | "BUILT_IN_SPECULATION_SAFE_VALUE_4"
+        | "BUILT_IN_SPECULATION_SAFE_VALUE_8"
+        | "BUILT_IN_SPECULATION_SAFE_VALUE_16" => Expansion::Unhardened,
         "vec_set_v16qi" | "vec_set_v8hi" | "vec_set_v4si" | "vec_set_v2di" | "vec_set_v32qi"
         | "vec_set_v16hi" | "vec_set_v8si" | "vec_set_v4di" => Expansion::LaneInsert,
         "vec_ext_v16qi" | "vec_ext_v8hi" | "vec_ext_v4si" | "vec_ext_v2di" | "vec_ext_v4sf"
@@ -914,6 +921,11 @@ pub(super) fn derived_signature(builtin: &ClangBuiltin) -> Option<DerivedSignatu
         "NondetermenisticValue" => DerivedSignature::Uniform {
             least: 1,
             most: 1,
+            class: OperandClass::Any,
+        },
+        "BUILT_IN_SPECULATION_SAFE_VALUE_N" => DerivedSignature::Uniform {
+            least: 1,
+            most: 2,
             class: OperandClass::Any,
         },
         "Clzg" | "Ctzg" => DerivedSignature::BitCount { fallback: true },
