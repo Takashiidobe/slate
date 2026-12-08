@@ -3950,8 +3950,11 @@ impl TypeResolver {
                         (None, Some((previous, own))) => (previous + 1, own),
                         (None, None) => (BigInt::ZERO, int_ty),
                     };
-                    // c23 6.7.2.2: while the enum is open each constant keeps its own type
-                    let c = match fixed_member {
+                    let redeclared = redefines
+                        .and_then(|_| self.declarations.get(&item.id))
+                        .and_then(|binding| self.constants.get(binding))
+                        .map(|prior| prior.c);
+                    let open = match fixed_member {
                         Some(member) => {
                             if !self.integer_fits(&value, member) {
                                 return Err(ResolveError::Rejected(
@@ -3970,6 +3973,7 @@ impl TypeResolver {
                                 "enumerator value overflows every integer type",
                             ))?,
                     };
+                    let c = redeclared.unwrap_or(open);
                     let value_c = self.ir_type(c);
                     let number = super::fold::integer_number(&value_c, value.clone());
                     self.declare_constant(

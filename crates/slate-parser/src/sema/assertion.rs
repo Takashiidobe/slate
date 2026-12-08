@@ -1224,7 +1224,14 @@ impl Checker<'_> {
                     None => previous.as_ref().map(|value| value + 1),
                 };
                 previous = value.clone();
-                if let Some(value) = value {
+                let redeclared = self
+                    .types
+                    .declarations
+                    .get(&item.id)
+                    .is_some_and(|binding| self.types.constants.contains_key(binding));
+                if let Some(value) = value
+                    && !redeclared
+                {
                     let c = fixed.unwrap_or(int_ty);
                     let ty = self.types.ir_type(c);
                     let Type::Numeric(NumericType::Integer { width, signed, .. }) = ty else {
