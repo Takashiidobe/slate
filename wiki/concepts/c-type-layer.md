@@ -143,7 +143,11 @@ level), `compatible_unqualified`, `composite`.
   matching earlier definitions in one class (`CTypes::tag_classes`;
   `same_tag_shape` for names, access, widths, enumerators; `same_field_types`
   via `compatible`). The new id joins before the member check, so
-  self-referential members compare coinductively. Anonymous tags never join.
+  self-referential members compare coinductively. Anonymous tags join only
+  through an enclosing compatible tag: `same_field_types` accepts a pair of
+  anonymous member records whose shape and fields match recursively
+  (`same_anonymous_member`), in both the same-scope redefinition and the
+  cross-scope path. Standalone anonymous structs and unions stay incompatible.
   Attributes are ignored (gcc; clang rejects an `aligned` difference).
 - `classify_conversion` treats compatible distinct records as `RecordCopy`; IR
   `copy<T>` may read a layout-identical record of another type.

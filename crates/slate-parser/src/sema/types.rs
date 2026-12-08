@@ -4237,10 +4237,39 @@ impl TypeResolver {
                 .enumerate()
                 .all(|(index, (a, b))| {
                     same_member(&self.ctypes, *a, *b)
+                        || self.same_anonymous_member(*a, *b, same_member)
                         || index == last
                             && self.dialect.flavor().is_gcc()
                             && self.flexible_or_zero_length(*a, *b, same_member)
                 })
+    }
+
+    fn same_anonymous_member(
+        &self,
+        a: QualType,
+        b: QualType,
+        same_member: fn(&CTypes, QualType, QualType) -> bool,
+    ) -> bool {
+        let (a, b) = (self.ctypes.canonical(a), self.ctypes.canonical(b));
+        let (Some(a_id), Some(b_id)) = (self.anonymous_record(a), self.anonymous_record(b)) else {
+            return false;
+        };
+        let a_kind = &self.definitions[a_id.0 as usize].kind;
+        a.quals == b.quals
+            && same_tag_shape(a_kind, &self.definitions[b_id.0 as usize].kind)
+            && self.same_field_types(
+                b_id,
+                self.record_fields.get(&a_id).map(Vec::as_slice),
+                a_kind,
+                same_member,
+            )
+    }
+
+    fn anonymous_record(&self, ty: QualType) -> Option<TypeId> {
+        let CTypeKind::Record { id, .. } = *self.ctypes.kind(ty.ty) else {
+            return None;
+        };
+        self.definitions[id.0 as usize].name.is_none().then_some(id)
     }
 
     fn flexible_or_zero_length(
