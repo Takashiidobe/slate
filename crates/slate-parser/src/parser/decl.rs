@@ -126,7 +126,10 @@ impl Parser {
         tokens: &[Span<Token>],
     ) -> Result<(DeclarationSpecifiers, Vec<FieldDeclarator>), ParseError> {
         let mut parser = self.declarator_parser(tokens, 0);
-        let mut specifiers = self.parse_declaration_specifiers(&mut parser, false)?;
+        let mut specifiers = self.parse_declaration_specifiers(
+            &mut parser,
+            self.features().implicit_int.is_accepted(),
+        )?;
         let declarators =
             self.parse_declarator_list(&mut parser, &mut specifiers, DeclarationContext::Field)?;
         Ok((

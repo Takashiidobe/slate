@@ -708,7 +708,14 @@ impl<'a> DeclaratorParser<'a> {
             && matches!(self.peek(), Some(Token::Ident(name)) if !self.context.is_type_name(name))
             && matches!(
                 self.tokens.value_at(self.pos + 1),
-                Some(Token::LParen | Token::LBracket | Token::Semi | Token::Comma | Token::Equal)
+                Some(
+                    Token::LParen
+                        | Token::LBracket
+                        | Token::Semi
+                        | Token::Comma
+                        | Token::Equal
+                        | Token::Colon
+                )
             );
         if !implicit_int
             && !inferred
