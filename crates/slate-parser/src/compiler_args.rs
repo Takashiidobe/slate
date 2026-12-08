@@ -305,6 +305,7 @@ struct ParsedCompilerArgs {
     msvc_convention: Option<(crate::ir::CallConv, String)>,
     msvc_source_charset: Option<(Charset, String)>,
     msvc_execution_charset: Option<(Charset, String)>,
+    input_charset: Option<(String, String)>,
     exec_charset: Option<(String, String)>,
     wide_exec_charset: Option<(String, String)>,
     msvc_utf8: bool,
@@ -625,6 +626,7 @@ enum Opt {
     MsAnonymousStructs,
     StrictFlexArrays,
     GccStrictFlexArrays,
+    InputCharset,
     ExecCharset,
     WideExecCharset,
     LateParseAttributes,
@@ -810,6 +812,7 @@ impl std::fmt::Display for Opt {
             Self::MsAnonymousStructs => "fms-anonymous-structs",
             Self::StrictFlexArrays => "fstrict-flex-arrays=",
             Self::GccStrictFlexArrays => "fstrict-flex-arrays",
+            Self::InputCharset => "finput-charset=",
             Self::ExecCharset => "fexec-charset=",
             Self::WideExecCharset => "fwide-exec-charset=",
             Self::LateParseAttributes => "fexperimental-late-parse-attributes",
@@ -1049,6 +1052,7 @@ impl Opt {
             | Self::FixedRegister
             | Self::Rtd
             | Self::X86Abi
+            | Self::InputCharset
             | Self::ExecCharset
             | Self::SoftFloat
             | Self::StructReturn => &[Gcc, Clang],
@@ -1445,7 +1449,6 @@ const CODEGEN_ONLY_FLAGS: &[CodegenOnlyFlag] = &[
         "initial-exec",
         "local-exec",
     ]),
-    CodegenOnlyFlag::value("-finput-charset=", GNU_FLAVORS).one_of(&["utf-8", "UTF-8"]),
     CodegenOnlyFlag::switch("-fdiagnostics-color", GNU_FLAVORS),
     CodegenOnlyFlag::value("-fdiagnostics-color=", GNU_FLAVORS)
         .one_of(&["always", "never", "auto"]),
@@ -1910,6 +1913,7 @@ impl CompilerArgParser {
         options.undef_predefines = raw.undef_predefines;
         options.gnuc_version = raw.gnuc_version;
         options.gnu_charsets = gnu_charsets(
+            raw.input_charset.as_ref(),
             raw.exec_charset.as_ref(),
             raw.wide_exec_charset.as_ref(),
             flavor,
@@ -1945,18 +1949,16 @@ impl CompilerArgParser {
     }
 }
 
-fn gnu_charsets(
-    exec_charset: Option<&(String, String)>,
-    wide_exec_charset: Option<&(String, String)>,
+fn gnu_narrow_charset(
+    requested: Option<&(String, String)>,
     flavor: CompilerFlavor,
-    wchar_width: u32,
-) -> Result<GnuCharsets, CompilerArgError> {
-    let execution = match exec_charset {
+) -> Result<Option<(Charset, String)>, CompilerArgError> {
+    match requested {
         Some((name, argument)) if flavor.is_clang() => {
             if !name.eq_ignore_ascii_case("utf-8") {
                 return Err(invalid(argument, &format!("invalid value '{name}'")));
             }
-            None
+            Ok(None)
         }
         Some((name, argument)) => {
             let charset = Charset::parse_gnu(name).ok_or_else(|| {
@@ -1965,10 +1967,21 @@ fn gnu_charsets(
                     &format!("character set '{name}' is not supported"),
                 )
             })?;
-            Some((charset, name.clone()))
+            Ok(Some((charset, name.clone())))
         }
-        None => None,
-    };
+        None => Ok(None),
+    }
+}
+
+fn gnu_charsets(
+    input_charset: Option<&(String, String)>,
+    exec_charset: Option<&(String, String)>,
+    wide_exec_charset: Option<&(String, String)>,
+    flavor: CompilerFlavor,
+    wchar_width: u32,
+) -> Result<GnuCharsets, CompilerArgError> {
+    let input = gnu_narrow_charset(input_charset, flavor)?.map(|(charset, _)| charset);
+    let execution = gnu_narrow_charset(exec_charset, flavor)?;
     let wide_execution = match wide_exec_charset {
         Some((name, argument)) => {
             let charset = WideCharset::parse_gnu(name)
@@ -1984,6 +1997,7 @@ fn gnu_charsets(
         None => None,
     };
     Ok(GnuCharsets {
+        input,
         execution,
         wide_execution,
     })
@@ -2414,6 +2428,9 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
         } else if let Some(level) = argument.strip_prefix("-fstrict-flex-arrays=") {
             parsed.saw(Opt::StrictFlexArrays, argument);
             parsed.strict_flex_arrays = Some(parse_value(level.to_owned(), argument, "level")?);
+        } else if let Some(name) = argument.strip_prefix("-finput-charset=") {
+            parsed.saw(Opt::InputCharset, argument);
+            parsed.input_charset = Some((name.to_owned(), argument.clone()));
         } else if let Some(name) = argument.strip_prefix("-fexec-charset=") {
             parsed.saw(Opt::ExecCharset, argument);
             parsed.exec_charset = Some((name.to_owned(), argument.clone()));

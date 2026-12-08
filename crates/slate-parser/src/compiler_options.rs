@@ -39,6 +39,7 @@ pub struct CompilerOptions {
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct GnuCharsets {
+    pub input: Option<crate::charset::Charset>,
     pub execution: Option<(crate::charset::Charset, String)>,
     pub wide_execution: Option<(crate::charset::WideCharset, String)>,
 }

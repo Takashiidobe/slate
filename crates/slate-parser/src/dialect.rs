@@ -105,7 +105,7 @@ impl Dialect {
                 .microsoft
                 .source_charset
                 .unwrap_or(Charset::WINDOWS_1252),
-            false => Charset::Utf8,
+            false => self.options.gnu_charsets.input.unwrap_or(Charset::Utf8),
         }
     }
 
