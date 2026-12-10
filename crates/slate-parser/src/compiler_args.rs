@@ -394,6 +394,7 @@ struct ParsedCompilerArgs {
     knr_functions: Option<bool>,
     undef_predefines: bool,
     gnuc_version: Option<[u32; 3]>,
+    msc_version: Option<[u32; 3]>,
     long_double: Option<LongDoubleFormat>,
     x87_long_double_bytes: Option<u64>,
     asm_dialect: Option<AsmDialect>,
@@ -576,6 +577,8 @@ enum Opt {
     Undef,
     UndefPredefines,
     GnucVersion,
+    MsCompatibilityVersion,
+    MscVersion,
     Asm,
     GnuInlineAsm,
     KnrFunctions,
@@ -762,6 +765,8 @@ impl std::fmt::Display for Opt {
             Self::Undef => "U",
             Self::UndefPredefines => "undef",
             Self::GnucVersion => "fgnuc-version=",
+            Self::MsCompatibilityVersion => "fms-compatibility-version=",
+            Self::MscVersion => "fmsc-version=",
             Self::Asm => "fasm",
             Self::GnuInlineAsm => "fgnu-inline-asm",
             Self::KnrFunctions => "fknr-functions",
@@ -1089,6 +1094,8 @@ impl Opt {
             | Self::ComplexArithmetic
             | Self::FpModel
             | Self::GnucVersion
+            | Self::MsCompatibilityVersion
+            | Self::MscVersion
             | Self::GnuInlineAsm
             | Self::KnrFunctions
             | Self::Retpoline
@@ -1912,6 +1919,7 @@ impl CompilerArgParser {
         options.knr_functions = raw.knr_functions.unwrap_or(true);
         options.undef_predefines = raw.undef_predefines;
         options.gnuc_version = raw.gnuc_version;
+        options.msc_version = raw.msc_version.filter(|version| *version != [0; 3]);
         options.gnu_charsets = gnu_charsets(
             raw.input_charset.as_ref(),
             raw.exec_charset.as_ref(),
@@ -2001,6 +2009,36 @@ fn gnu_charsets(
         execution,
         wide_execution,
     })
+}
+
+fn parse_ms_compatibility_version(version: &str) -> Option<[u32; 3]> {
+    let mut parts = [0; 3];
+    for (index, piece) in version.split('.').enumerate() {
+        if piece.is_empty() || !piece.bytes().all(|byte| byte.is_ascii_digit()) || index > 3 {
+            return None;
+        }
+        if let Some(part) = parts.get_mut(index) {
+            *part = piece.parse().ok()?;
+        }
+    }
+    Some(parts)
+}
+
+fn parse_msc_version(version: &str) -> Option<[u32; 3]> {
+    if version.is_empty() || !version.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let mut value: u32 = version.parse().ok()?;
+    if value < 100 {
+        return Some([value, 0, 0]);
+    }
+    let (mut build, mut factor) = (0, 1);
+    while value > 10000 {
+        build += value % 10 * factor;
+        value /= 10;
+        factor *= 10;
+    }
+    Some([value / 100, value % 100, build])
 }
 
 fn parse_gnuc_version(version: &str) -> Option<[u32; 3]> {
@@ -2704,6 +2742,32 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
                     "expected <major>[.<minor>[.<patchlevel>]], minor and patchlevel below 100",
                 )
             })?);
+        } else if let Some((opt, version)) = argument
+            .strip_prefix("-fms-compatibility-version=")
+            .map(|version| {
+                (
+                    Opt::MsCompatibilityVersion,
+                    parse_ms_compatibility_version(version),
+                )
+            })
+            .or_else(|| {
+                argument
+                    .strip_prefix("-fmsc-version=")
+                    .map(|version| (Opt::MscVersion, parse_msc_version(version)))
+            })
+        {
+            let other = match opt {
+                Opt::MscVersion => Opt::MsCompatibilityVersion,
+                _ => Opt::MscVersion,
+            };
+            if parsed.has(other) {
+                return Err(invalid(
+                    argument,
+                    "-fmsc-version= and -fms-compatibility-version= are mutually exclusive",
+                ));
+            }
+            parsed.saw(opt, argument);
+            parsed.msc_version = Some(version.ok_or_else(|| invalid(argument, "invalid version"))?);
         } else if let Some(value) = option_value(argument, "U") {
             parsed.saw(Opt::Undef, argument);
             parsed

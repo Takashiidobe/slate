@@ -562,6 +562,21 @@ impl<'a> Preprocessor<'a> {
         }
         if captured && self.dialect.options().microsoft.extensions == Some(false) {
             removed.extend(MSC_VERSION_MACROS.iter().copied().map(String::from));
+        } else if let (true, Some([major, minor, build])) =
+            (captured, self.dialect.options().msc_version)
+        {
+            let msc_ver = u64::from(major) * 100 + u64::from(minor);
+            removed.extend([
+                "_MSC_VER".into(),
+                "_MSC_FULL_VER".into(),
+                "_MSC_BUILD".into(),
+            ]);
+            defines.push(("_MSC_VER".into(), msc_ver.to_string()));
+            defines.push((
+                "_MSC_FULL_VER".into(),
+                (msc_ver * 100_000 + u64::from(build)).to_string(),
+            ));
+            defines.push(("_MSC_BUILD".into(), "1".into()));
         }
         for name in &removed {
             self.macros.remove(name);
