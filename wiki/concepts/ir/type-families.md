@@ -87,8 +87,14 @@ with no oracle.
   bitwise, and shifts need integer elements.
 - Comparisons yield a lane mask: a signed integer vector with the element's
   storage size (`vector<f64, 2>` → `vector<i64, 2>`, `f80` → `i128`), printed
-  `result=`. A vector is not a condition: `if (v)`, `!v`, `&&`, `||` are
-  rejected.
+  `result=`. A vector is not a statement condition (`if (v)` is rejected).
+  Clang's ext_vector_type `!`, `&&`, `||` and `?:` are desugared in sema
+  (accepted on `vector_size` too, permissive): `!v` is `v == 0`, `a && b` is
+  `(a != 0) & (b != 0)` and `||` uses `|`, with both sides evaluated and a
+  scalar side splatted first; `c ? x : y` captures `c` and is
+  `(x & m) | (y & ~m)` with `m = c < 0` on `c` bit-cast to its signed mask
+  type (the lane's sign bit), arms bit-cast to the mask type and back, a scalar
+  arm splatted.
 - Lax conversions as in clang: the left operand fixes the result type; a
   same-size vector is `vector_bit_cast`; a scalar converts to the element and is
   `vector_splat`. Same for assignment, arguments, return, and casts; different

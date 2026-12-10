@@ -8,7 +8,6 @@
 // SLATE-FILECHECK-DEFINES REMAINDER REMAINDER
 // SLATE-FILECHECK-DEFINES COMPLEMENT COMPLEMENT
 // SLATE-FILECHECK-DEFINES CONDITION CONDITION
-// SLATE-FILECHECK-DEFINES LOGICAL LOGICAL
 // SLATE-FILECHECK-ERROR BOOLEAN
 // SLATE-FILECHECK-ERROR ODD_BITINT
 // SLATE-FILECHECK-ERROR DECIMAL
@@ -19,7 +18,6 @@
 // SLATE-FILECHECK-ERROR REMAINDER
 // SLATE-FILECHECK-ERROR COMPLEMENT
 // SLATE-FILECHECK-ERROR CONDITION
-// SLATE-FILECHECK-ERROR LOGICAL
 // SLATE-FILECHECK-ARGS --dump-ir
 
 typedef int v4si __attribute__((vector_size(16)));
@@ -65,9 +63,6 @@ v4si invalid(v4si a, v2si b, v4sf c) {
     if (a) {
         return a;
     }
-#endif
-#ifdef LOGICAL
-    return a && a;
 #endif
     return a;
 }
@@ -182,14 +177,3 @@ v4si invalid(v4si a, v2si b, v4sf c) {
 // CONDITION:  43 │         return a;
 // CONDITION:     ╰────
 // SLATE-FILECHECK-END CONDITION
-// SLATE-FILECHECK-BEGIN LOGICAL
-// LOGICAL: Error:   × semantic analysis failed
-// LOGICAL: Error:
-// LOGICAL:   × non-scalar condition
-// LOGICAL:     ╭─[tests/fixtures/error/clang/linux/x86_64/ir_vector_invalid.c:47:12]
-// LOGICAL:  46 │ #ifdef LOGICAL
-// LOGICAL:  47 │     return a && a;
-// LOGICAL:     ·            ──────
-// LOGICAL:  48 │ #endif
-// LOGICAL:     ╰────
-// SLATE-FILECHECK-END LOGICAL

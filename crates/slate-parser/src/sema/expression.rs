@@ -2507,6 +2507,97 @@ impl Lowerer {
         }
     }
 
+    fn vector_lanes_compare(
+        &mut self,
+        e: &Expr,
+        op: BinaryOp,
+        value: Value,
+    ) -> Result<Value, ResolveError> {
+        let zero = self.zero(e, &value.ty)?;
+        self.vector_bitwise(e, op, value, zero)
+    }
+
+    fn vector_bitwise(
+        &mut self,
+        e: &Expr,
+        op: BinaryOp,
+        left: Value,
+        right: Value,
+    ) -> Result<Value, ResolveError> {
+        let (ty, kind) = self.context.emit_binary(op, left, right)?;
+        Ok(self.value(e, ty, kind))
+    }
+
+    fn vector_select(
+        &mut self,
+        e: &Expr,
+        condition: &Expr,
+        then_value: &Expr,
+        else_value: &Expr,
+    ) -> Result<Operand, ResolveError> {
+        let c = self.result(e)?;
+        let test = self.expr(condition)?;
+        let id = self.fresh();
+        self.types.entities.declare(id, test.c, false);
+        let place = Place::new(
+            test.value.ty.clone(),
+            PlaceKind::Binding(id),
+            self.types.access_of(test.c),
+        );
+        let mask_c = self
+            .types
+            .binary_types(BinaryOp::Less, test.c, test.c)?
+            .result;
+        let mask_ty = self.types.ir_type(mask_c);
+        let reason = ConversionReason::Explicit;
+        let sign_mask = |this: &mut Self| {
+            let read = this.operand(
+                condition,
+                test.c,
+                ValueKind::Read {
+                    place: place.clone(),
+                    ordering: None,
+                },
+            );
+            let signed = this
+                .context
+                .vector_convert(read.value, mask_ty.clone(), reason)?;
+            this.vector_lanes_compare(e, BinaryOp::Less, signed)
+        };
+        let taken_mask = sign_mask(self)?;
+        let other_mask = sign_mask(self)?;
+        let then_value = self.expr(then_value)?;
+        let then_value = self.converted(e, Slot::Then, then_value)?;
+        let else_value = self.expr(else_value)?;
+        let else_value = self.converted(e, Slot::Else, else_value)?;
+        let ty = self.types.ir_type(c);
+        let lane_bits = |this: &mut Self, arm: Value| {
+            let arm = if matches!(arm.ty, Type::Vector { .. }) {
+                arm
+            } else {
+                this.context.splat(arm, ty.clone())?
+            };
+            this.context.vector_convert(arm, mask_ty.clone(), reason)
+        };
+        let then_bits = lane_bits(self, then_value.value)?;
+        let else_bits = lane_bits(self, else_value.value)?;
+        let (inverse_ty, kind) = self.context.emit_unary_arith(UnaryOp::BitNot, other_mask)?;
+        let inverse = self.value(e, inverse_ty, kind);
+        let taken = self.vector_bitwise(e, BinaryOp::BitAnd, then_bits, taken_mask)?;
+        let other = self.vector_bitwise(e, BinaryOp::BitAnd, else_bits, inverse)?;
+        let merged = self.vector_bitwise(e, BinaryOp::BitOr, taken, other)?;
+        let merged = self.context.vector_convert(merged, ty, reason)?;
+        Ok(self.operand(
+            e,
+            c,
+            ValueKind::Capture {
+                id,
+                extent: Box::new(test.value),
+                value: Box::new(merged),
+            },
+        ))
+    }
+
     fn pointer_offset(
         &mut self,
         e: &Expr,
@@ -2915,6 +3006,35 @@ impl Lowerer {
         left: Operand,
         right: Operand,
     ) -> Result<Operand, ResolveError> {
+        if matches!(op, BinaryOp::And | BinaryOp::Or)
+            && [&left.ty, &right.ty]
+                .into_iter()
+                .any(|ty| matches!(ty, Type::Vector { .. }))
+        {
+            let c = self.result(e)?;
+            let left = self.converted(e, Slot::Left, left)?;
+            let right = self.converted(e, Slot::Right, right)?;
+            let (left, right) = match (&left.ty, &right.ty) {
+                (Type::Vector { .. }, Type::Vector { .. }) => (left.value, right.value),
+                (Type::Vector { .. }, _) => {
+                    let ty = left.ty.clone();
+                    (left.value, self.context.splat(right.value, ty)?)
+                }
+                _ => {
+                    let ty = right.ty.clone();
+                    (self.context.splat(left.value, ty)?, right.value)
+                }
+            };
+            let left = self.vector_lanes_compare(e, BinaryOp::NotEqual, left)?;
+            let right = self.vector_lanes_compare(e, BinaryOp::NotEqual, right)?;
+            let bitwise = if op == BinaryOp::And {
+                BinaryOp::BitAnd
+            } else {
+                BinaryOp::BitOr
+            };
+            let value = self.vector_bitwise(e, bitwise, left, right)?;
+            return Ok(Operand { value, c });
+        }
         if matches!(op, BinaryOp::And | BinaryOp::Or) {
             let left = self.enum_operand(left);
             let right = self.enum_operand(right);
@@ -3214,6 +3334,11 @@ impl Lowerer {
                             _ => Err(ResolveError::Internal("non-numeric unary plus")),
                         }
                     }
+                    UnaryOp::Not if matches!(value.ty, Type::Vector { .. }) => {
+                        let c = self.result(e)?;
+                        let value = self.vector_lanes_compare(e, BinaryOp::Equal, value.value)?;
+                        Ok(Operand { value, c })
+                    }
                     UnaryOp::Not => {
                         let value = self.enum_operand(value);
                         let value = self.condition(value.value, None)?;
@@ -3316,6 +3441,12 @@ impl Lowerer {
                         )?;
                     }
                     return self.converted(e, slot, value);
+                }
+                if let Some(then_value) = then_value
+                    && let tested = self.types.typed(condition)?.c
+                    && self.types.ctypes.is_vector(tested)
+                {
+                    return self.vector_select(e, condition, then_value, else_value);
                 }
                 let (test, mut left, then_value, shared) = match then_value {
                     Some(then_value) => {

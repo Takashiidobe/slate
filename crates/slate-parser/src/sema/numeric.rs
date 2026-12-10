@@ -1017,7 +1017,7 @@ impl Context {
         }
     }
 
-    fn splat(&self, value: Value, to: Type) -> Result<Value, ResolveError> {
+    pub(super) fn splat(&self, value: Value, to: Type) -> Result<Value, ResolveError> {
         let Type::Vector {
             element,
             scalable: _,
@@ -2092,8 +2092,9 @@ fn vector_rule(
         | BinaryOp::Less
         | BinaryOp::LessEqual
         | BinaryOp::Greater
-        | BinaryOp::GreaterEqual => Ok(()),
-        BinaryOp::And | BinaryOp::Or => Err(ResolveError::Rejected("vector operator")),
+        | BinaryOp::GreaterEqual
+        | BinaryOp::And
+        | BinaryOp::Or => Ok(()),
         BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div => Ok(()),
         _ if matches!(element, NumericType::Float(_)) => Err(ResolveError::Rejected(
             "operator requires integer vector elements",

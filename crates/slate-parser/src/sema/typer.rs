@@ -469,6 +469,33 @@ impl TypeResolver {
         }
     }
 
+    fn vector_select_type(
+        &mut self,
+        tested: QualType,
+        left: QualType,
+        right: QualType,
+    ) -> Result<QualType, ResolveError> {
+        let c = if self.ctypes.is_vector(left) {
+            self.ctypes.unqualified(left)
+        } else if self.ctypes.is_vector(right) {
+            self.ctypes.unqualified(right)
+        } else {
+            return Err(ResolveError::Rejected(
+                "vector condition requires vector operands",
+            ));
+        };
+        let shape = |kind: &CTypeKind| match kind {
+            CTypeKind::Vector { lanes, bytes, .. } => Some((*lanes, *bytes)),
+            _ => None,
+        };
+        if shape(self.ctypes.canonical_kind(tested)) != shape(self.ctypes.canonical_kind(c)) {
+            return Err(ResolveError::Rejected(
+                "vector condition and operands differ in shape",
+            ));
+        }
+        Ok(c)
+    }
+
     fn type_expression(&mut self, e: &Expr) -> Result<Typed, ResolveError> {
         Ok(match &e.value {
             ExprKind::Paren(inner) => self.typed(inner)?,
@@ -562,10 +589,13 @@ impl TypeResolver {
                 operand,
             } => {
                 let c = self.operand_type(operand)?;
-                if !self.ctypes.is_scalar(c) {
+                if self.vector_element(c).is_some() {
+                    Typed::rvalue(self.binary_types(BinaryOp::Equal, c, c)?.result)
+                } else if !self.ctypes.is_scalar(c) {
                     return Err(NON_SCALAR_CONDITION);
+                } else {
+                    Typed::rvalue(self.ctypes.int())
                 }
-                Typed::rvalue(self.ctypes.int())
             }
             ExprKind::Unary {
                 op: UnaryOp::PreIncrement | UnaryOp::PreDecrement,
@@ -746,6 +776,26 @@ impl TypeResolver {
                 else_value,
             } => {
                 let tested = self.operand_type(condition)?;
+                if self.vector_element(tested).is_some() {
+                    let then_value = then_value.as_ref().ok_or(ResolveError::Rejected(
+                        "vector condition without a middle operand",
+                    ))?;
+                    let left = self.operand_type(then_value)?;
+                    let right = self.operand_type(else_value)?;
+                    let c = self.vector_select_type(tested, left, right)?;
+                    let reason = ConversionReason::UsualArith;
+                    for (slot, arm, from) in [
+                        (Slot::Then, then_value, left),
+                        (Slot::Else, else_value, right),
+                    ] {
+                        if self.ctypes.is_vector(from) {
+                            self.record_cast(e, slot, arm, from, c, reason)?;
+                        } else {
+                            self.record_steps(e, slot, Vec::new());
+                        }
+                    }
+                    return Ok(Typed::rvalue(c));
+                }
                 if !self.ctypes.is_scalar(tested) {
                     return Err(NON_SCALAR_CONDITION);
                 }
@@ -2408,6 +2458,8 @@ impl TypeResolver {
             self.ctypes.is_block_pointer(right),
         );
         match op {
+            BinaryOp::And | BinaryOp::Or
+                if self.ctypes.is_vector(left) || self.ctypes.is_vector(right) => {}
             BinaryOp::And | BinaryOp::Or => {
                 if !self.ctypes.is_scalar(left) || !self.ctypes.is_scalar(right) {
                     return Err(NON_SCALAR_CONDITION);
