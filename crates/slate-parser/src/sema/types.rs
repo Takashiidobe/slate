@@ -2206,13 +2206,21 @@ impl TypeResolver {
     ) -> Result<&'e crate::ast::Expr, ResolveError> {
         use crate::ast::GenericControl;
         let controlling = match controlling {
-            GenericControl::Type { ty } => self.resolve_type_name(ty)?,
+            GenericControl::Type { ty } => self.unevaluated_type_name(ty)?,
             GenericControl::Expr(expr) => {
                 let ty = self.expression_type(expr)?;
                 self.ctypes.lvalue_conversion(ty)
             }
         };
         self.select_association(controlling, associations)
+    }
+
+    // N3348: generic selection bounds are neither evaluated nor required to be constant.
+    fn unevaluated_type_name(&mut self, name: &TypeName) -> Result<QualType, ResolveError> {
+        let provisional = std::mem::replace(&mut self.provisional_extents, true);
+        let resolved = self.resolve_type_name(name);
+        self.provisional_extents = provisional;
+        resolved
     }
 
     // c2y matches a type-name operand as written; only an expression operand is lvalue-converted.
@@ -2228,7 +2236,7 @@ impl TypeResolver {
             match association {
                 GenericAssociation::Default(value) => fallback = Some(value),
                 GenericAssociation::Type { ty, value } => {
-                    let ty = self.resolve_type_name(ty)?;
+                    let ty = self.unevaluated_type_name(ty)?;
                     if self.ctypes.compatible(ty, controlling) {
                         if selected.is_some() {
                             return Err(ResolveError::Rejected("ambiguous generic selection"));
