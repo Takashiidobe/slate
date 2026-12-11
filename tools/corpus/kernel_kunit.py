@@ -46,6 +46,7 @@ void _start(void) {
 }
 """
 RESULT = re.compile(r"^((?:    )*)(ok|not ok) \d+ (.*?)\s*$")
+SUBTEST = re.compile(r"^((?:    )*)# Subtest: (.*?)\s*$")
 SELFTEST = re.compile(r"^(XArray|maple_tree): \d+ of \d+ tests passed|^(augmented )?rbtree testing|"
                       r"^interval tree (insert/remove|search|iteration)|^ -> |^\s+(non-)?cached: |"
                       r"^Completed \d+ cycles|^alg: |^testmgr|self-?tests? (failed|passed)")
@@ -114,6 +115,20 @@ def crypto_algorithms(lines):
     return algorithms
 
 
+def suite_failures(lines):
+    suites = []
+    found = []
+    for line in lines:
+        line = line.replace("\r", "")
+        if subtest := SUBTEST.match(line):
+            suites = suites[:max(len(subtest[1]) // 4 - 1, 0)] + [subtest[2]]
+        elif result := RESULT.match(line):
+            suites = suites[:len(result[1]) // 4]
+        elif kernel_boot.FAILURE.search(line):
+            found.append(("/".join(suites), line.strip()))
+    return found
+
+
 def failure_key(line):
     return re.sub(r"\d+", "N", kernel_boot.normalize_line(line))
 
@@ -149,7 +164,14 @@ def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=3600, me
     selftest_extra = selftests - (stable_selftests or collections.Counter())
     native_failures = collections.Counter(failure_key(line)
                                           for run in natives for line in run["failures"])
-    new_failures = [line for line in translated["failures"] if not native_failures[failure_key(line)]]
+    native_faulting = {suite for run in natives for suite, _ in suite_failures(run["lines"]) if suite}
+    regressed = set(case_cmp[2])
+    new_failures, expected_failures = [], []
+    for suite, line in suite_failures(translated["lines"]):
+        if native_failures[failure_key(line)]:
+            continue
+        clean = suite in native_faulting and not any(key == suite or key.startswith(f"{suite}/") for key in regressed)
+        (expected_failures if clean else new_failures).append(f"[{suite}] {line}" if clean else line)
     ok = (translated["marker"] and not case_cmp[2] and not crypto_cmp[2] and not selftest_missing
           and not selftest_extra and not new_failures)
 
@@ -192,12 +214,17 @@ def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=3600, me
             report += ["", f"{title}:", "", "```", *list(lines.elements())[:60], "```"]
     if new_failures:
         report += ["", "## Kernel failure lines only in the translated run", "", "```", *new_failures[:60], "```"]
+    if expected_failures:
+        report += ["", "## Faults that differ inside suites that fault natively too and pass", "",
+                   "Not counted: the native kernel also logs a failure in the suite, and its cases match.", "",
+                   "```", *expected_failures[:60], "```"]
     (out / "kunit.md").write_text("\n".join(report) + "\n")
     return (0 if ok else 1), {"marker": translated["marker"], "seconds": translated["seconds"],
                               "cases": len(case_cmp[0]), "regressions": len(case_cmp[2]),
                               "crypto": len(crypto_cmp[0]), "crypto_regressions": len(crypto_cmp[2]),
                               "selftest_mismatches": sum((selftest_missing + selftest_extra).values()),
                               "flaky": len(case_cmp[1]) + len(crypto_cmp[1]), "kernel_failures": len(new_failures),
+                              "expected_failures": len(expected_failures),
                               "report": "kunit.md"}
 
 

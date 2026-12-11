@@ -184,7 +184,11 @@ slate-f2zu.14.34.7).
   - the XArray, maple tree, rbtree and interval tree lines in dmesg, with cycle
     counts normalized;
   - kernel failure lines, with digits normalized, because KUnit's own
-    `WARNING`s carry a CPU number and PID.
+    `WARNING`s carry a CPU number and PID. A translated-only line inside a
+    KUnit suite where native also logs a failure, and whose cases match, is
+    listed but not counted. Example: `kunit_fault`'s deliberate NULL store
+    traps with `ud2` in Rust where native takes a page fault (slate-3amj.66,
+    won't fix).
 
   Native against native: 1157 cases, 24 algorithms and 18 self-test lines, all
   identical. Each boot takes about 4 minutes under TCG.
