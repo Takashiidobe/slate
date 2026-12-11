@@ -618,6 +618,8 @@ impl<'a> Graph<'a> {
                 ..
             } => self.scoped(init, next, |graph, exit| {
                 let branch = graph.push(Node::End);
+                let depth = graph.active.len();
+                graph.breaks.insert(*id, (exit, depth));
                 let test = match condition {
                     Some(condition) => graph.condition(condition, branch),
                     None => branch,
@@ -626,8 +628,6 @@ impl<'a> Graph<'a> {
                     Some(increment) => graph.evaluation(increment, test),
                     None => test,
                 };
-                let depth = graph.active.len();
-                graph.breaks.insert(*id, (exit, depth));
                 graph.continues.insert(*id, (step, depth));
                 let entry = graph.list(body, step);
                 graph.nodes[branch] = match condition {

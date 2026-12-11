@@ -31,6 +31,9 @@ impl Tables<'_> {
         let PlaceKind::Deref(pointer) = &place.kind else {
             return None;
         };
+        if self.macro_argument(pointer) {
+            return None;
+        }
         let ValueKind::PointerOffset {
             pointer,
             amount,
@@ -41,6 +44,9 @@ impl Tables<'_> {
         else {
             return None;
         };
+        if self.macro_argument(pointer) {
+            return None;
+        }
         let ValueKind::ArrayDecay {
             place: array,
             length: Some(_),
@@ -63,6 +69,14 @@ impl Tables<'_> {
             self.facts
                 .binding(*id)
                 .is_some_and(|facts| facts.element_accesses_only)
+        })
+    }
+
+    fn macro_argument(&self, value: &ir::Value) -> bool {
+        self.macro_values.get(&value.node.id).is_some_and(|wraps| {
+            wraps
+                .iter()
+                .any(|wrap| matches!(wrap, ir::MacroWrap::Argument { .. }))
         })
     }
 
@@ -172,10 +186,15 @@ impl Tables<'_> {
 
 impl FunctionLowerer<'_, '_> {
     pub(super) fn place_in_packed(&mut self, place: &ir::Place) -> bool {
-        let PlaceKind::Field { base, .. } = &place.kind else {
-            return false;
-        };
-        self.packed_record(&base.ty) || self.place_in_packed(base)
+        match &place.kind {
+            PlaceKind::Field { base, .. } => {
+                self.packed_record(&base.ty) || self.place_in_packed(base)
+            }
+            PlaceKind::Deref(pointer) | PlaceKind::Index { base: pointer, .. } => {
+                self.reduced_pointer(pointer)
+            }
+            _ => false,
+        }
     }
 
     pub(super) fn through_union(&self, place: &ir::Place) -> bool {
@@ -244,7 +263,7 @@ impl FunctionLowerer<'_, '_> {
         Ok(())
     }
 
-    fn reduced_alignment_access(&mut self, place: &ir::Place) -> bool {
+    pub(super) fn reduced_alignment_access(&mut self, place: &ir::Place) -> bool {
         self.reduced_place(place)
             && !place.access.atomic
             && !place.access.volatile

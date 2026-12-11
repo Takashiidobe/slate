@@ -44,6 +44,7 @@ pub(crate) struct DefUse {
     switches: HashMap<BindingId, u32>,
     cases: Vec<(u32, BindingId)>,
     labels: Vec<u32>,
+    jumps: Vec<u32>,
     opaque: Vec<u32>,
     next: u32,
 }
@@ -283,6 +284,7 @@ impl DefUse {
 
     pub fn structured(&self, region: &Range<u32>) -> bool {
         !self.labels.iter().any(|label| region.contains(label))
+            && !self.jumps.iter().any(|jump| region.contains(jump))
             && !self.opaque.iter().any(|opaque| region.contains(opaque))
             && self.cases.iter().all(|(case, switch)| {
                 !region.contains(case)
@@ -373,9 +375,12 @@ impl Walker<'_> {
             | Statement::Return(None)
             | Statement::Break(_)
             | Statement::Continue(_)
-            | Statement::SehLeave(_)
-            | Statement::Goto(_) => {}
-            Statement::ComputedGoto(value) => self.value(value),
+            | Statement::SehLeave(_) => {}
+            Statement::Goto(_) => self.def_use.jumps.push(self.position),
+            Statement::ComputedGoto(value) => {
+                self.def_use.jumps.push(self.position);
+                self.value(value);
+            }
             Statement::Assert { condition, .. } => {
                 if let Some(condition) = condition {
                     self.value(condition);

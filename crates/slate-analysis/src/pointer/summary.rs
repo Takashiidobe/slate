@@ -260,6 +260,27 @@ impl Summaries {
                 }
                 leaked_statics.insert(ProgramBinding { unit, binding });
             }
+            let targets: HashSet<&str> = entry
+                .module
+                .functions
+                .iter()
+                .flat_map(|function| [&function.symbol.alias, &function.symbol.weakref])
+                .flatten()
+                .map(String::as_str)
+                .collect();
+            for function in entry.module.functions.iter().filter(|function| {
+                targets.contains(
+                    function
+                        .symbol
+                        .asm_name
+                        .as_deref()
+                        .unwrap_or(&function.name),
+                )
+            }) {
+                if let Some(function) = program.callee(unit, &Callee::Direct(function.value.id)) {
+                    address_taken[function.0 as usize] = true;
+                }
+            }
             for function in entry
                 .module
                 .functions

@@ -50,6 +50,22 @@ pub(super) fn unreached_expansions(
         .collect()
 }
 
+struct WrittenPlaces(Vec<ir::Place>);
+
+impl ir::ReadVisitor for WrittenPlaces {
+    fn statement(&mut self, statement: &ir::Statement) {
+        if let ir::Statement::Write { place, .. } = statement {
+            self.0.push(place.clone());
+        }
+    }
+
+    fn value(&mut self, value: &ir::Value) {
+        if let ir::ValueKind::Update { place, .. } = &value.node.value {
+            self.0.push(place.clone());
+        }
+    }
+}
+
 pub(super) struct MacroSite {
     expansion: MacroExpansionId,
     parameters: Vec<String>,
@@ -71,6 +87,9 @@ impl FunctionLowerer<'_, '_> {
         expansion: MacroExpansionId,
         body: &[Span<ir::Statement>],
     ) -> Result<Stmt> {
+        if self.writes_unaligned_argument(expansion, body) {
+            return self.lower_inlined_site(expansion, body, "unaligned_place_write");
+        }
         self.open_macro_site(expansion);
         let lowered = self.lower_statement_list(body);
         let site = self.close_macro_site();
@@ -94,6 +113,39 @@ impl FunctionLowerer<'_, '_> {
         let mut body = comments;
         body.push(call);
         Ok(Stmt::Scope { body })
+    }
+
+    fn writes_unaligned_argument(
+        &mut self,
+        expansion: MacroExpansionId,
+        body: &[Span<ir::Statement>],
+    ) -> bool {
+        let mut written = WrittenPlaces(Vec::new());
+        ir::walk_statements_ref(body, &mut written);
+        written.0.iter().any(|place| {
+            self.tables.macro_values.get(&place.id).is_some_and(|wraps| {
+                wraps.iter().any(|wrap| {
+                    matches!(wrap, ir::MacroWrap::Argument { expansion: argument_of, .. } if *argument_of == expansion)
+                })
+            }) && self.reduced_alignment_access(place)
+        })
+    }
+
+    fn lower_inlined_site(
+        &mut self,
+        expansion: MacroExpansionId,
+        body: &[Span<ir::Statement>],
+        reason: &'static str,
+    ) -> Result<Stmt> {
+        self.inlined_expansions.insert(expansion);
+        let lowered = self.lower_statement_list(body);
+        self.inlined_expansions.remove(&expansion);
+        self.dependencies.macro_expansions_seen.insert(expansion);
+        self.dependencies.macro_outcomes.push(MacroOutcome {
+            name: self.tables.macros.definition(expansion).name.to_string(),
+            inline: Some(reason),
+        });
+        Ok(Stmt::Scope { body: lowered? })
     }
 
     pub(super) fn is_macro_argument(&self, id: NodeId) -> bool {
