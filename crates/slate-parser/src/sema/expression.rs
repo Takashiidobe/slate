@@ -976,6 +976,7 @@ impl Lowerer {
         let kind = u8::try_from(self.types.constant_integer(kind)?)
             .map_err(|_| ResolveError::Internal("object size type"))?;
         let c = self.result(e)?;
+        let argument = pointer;
         let pointer = self.expr(pointer)?;
         let minimum = kind & 2 != 0;
         let unknown = if minimum {
@@ -995,6 +996,11 @@ impl Lowerer {
         if let Some(size) = size {
             return Ok(self.operand(e, c, ValueKind::Constant(Number::Integer(size))));
         }
+        if kind < 3
+            && let Some(size) = self.counted_object_size(e, c, argument)?
+        {
+            return Ok(size);
+        }
         let flag = |this: &Self, value| {
             this.value(e, Type::Bool, ValueKind::Constant(Number::Bool(value)))
         };
@@ -1012,6 +1018,123 @@ impl Lowerer {
                 arguments,
             },
         ))
+    }
+
+    fn counted_object_size(
+        &mut self,
+        e: &Expr,
+        c: QualType,
+        argument: &Expr,
+    ) -> Result<Option<Operand>, ResolveError> {
+        let argument = strip_parens(argument);
+        let (member, index) = match &argument.value {
+            ExprKind::Unary {
+                op: UnaryOp::AddrOf,
+                operand,
+            } => match &strip_parens(operand).value {
+                ExprKind::Index { base, index } => (base, Some(index)),
+                _ => return Ok(None),
+            },
+            _ => (argument, None),
+        };
+        let Ok(Some(counted)) = self.types.counted_by_ref(member) else {
+            return Ok(None);
+        };
+        let member_c = self.types.expression_type(member)?;
+        let Some((element_c, Extent::Incomplete)) = self.types.ctypes.element(member_c) else {
+            return Ok(None);
+        };
+        let Projection::Place(counter) =
+            self.member(member, counted.base, &counted.counter, counted.arrow)?
+        else {
+            return Err(ResolveError::Internal("counted_by counter is not a place"));
+        };
+        let wide = self.types.ctypes.qual(CTypeKind::Int {
+            rank: super::ctype::IntRank::LongLong,
+            signed: true,
+        });
+        let widen = |this: &mut Self, operand| {
+            this.apply_conversion(
+                CastKind::Arithmetic,
+                operand,
+                wide,
+                ConversionReason::Explicit,
+            )
+        };
+        let counter = self.read(member, counter)?;
+        let mut remaining = widen(self, counter)?;
+        if let Some(index) = index {
+            let index = self.expr(index)?;
+            let index = widen(self, index)?;
+            remaining = self.wrapping_arith(e, wide, ArithOp::Sub, remaining.value, index.value);
+        }
+        if super::effects::has_effects(&remaining.value) {
+            return Ok(None);
+        }
+        let element_size = self
+            .types
+            .sizeof_storage(self.types.ir_type(element_c), false)?
+            .size_bytes;
+        let element_size = self.operand(
+            e,
+            wide,
+            ValueKind::Constant(Number::Integer(element_size.into())),
+        );
+        let bytes = self.operand(
+            e,
+            wide,
+            ValueKind::Arith {
+                op: ArithOp::Mul,
+                left: Box::new(remaining.value),
+                right: Box::new(element_size.value),
+                semantics: ArithSema::Integer {
+                    overflow: Overflow::Wrap,
+                },
+            },
+        );
+        let mut captures = Vec::new();
+        let bytes = self.bind_once(bytes, &mut captures);
+        let read = |this: &mut Self| {
+            this.operand(
+                e,
+                wide,
+                ValueKind::Read {
+                    place: bytes.clone(),
+                    ordering: None,
+                },
+            )
+        };
+        let zero = self.flag_constant(e, wide, 0);
+        let checked = read(self);
+        let bool_c = self.types.ctypes.qual(CTypeKind::Bool);
+        let negative = self.operand(
+            e,
+            bool_c,
+            ValueKind::Compare {
+                op: CompareOp::Lt,
+                left: Box::new(checked.value),
+                right: Box::new(zero.value),
+                exceptions: None,
+                reason: None,
+            },
+        );
+        let empty = self.flag_constant(e, c, 0);
+        let bytes = read(self);
+        let bytes =
+            self.apply_conversion(CastKind::Arithmetic, bytes, c, ConversionReason::Explicit)?;
+        let size = self.operand(
+            e,
+            c,
+            ValueKind::Conditional {
+                condition: Box::new(negative.value),
+                then_value: Box::new(empty.value),
+                else_value: Box::new(bytes.value),
+            },
+        );
+        Ok(Some(Operand {
+            c,
+            value: self.captured(e, captures, size.value),
+        }))
     }
 
     fn align_builtin(
@@ -4291,4 +4414,11 @@ fn nan_bits(format: FloatType, signaling: bool, payload: u128) -> Option<u128> {
         FloatType::F128 => bits::<Quad>(signaling, payload),
         _ => return None,
     })
+}
+
+fn strip_parens(mut e: &Expr) -> &Expr {
+    while let ExprKind::Paren(inner) = &e.value {
+        e = inner;
+    }
+    e
 }
