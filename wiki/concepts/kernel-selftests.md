@@ -130,7 +130,21 @@ marker or any test or subtest regression.
 `pidfd_{file_handle,info,setattr,setns,xattr}_test`, `pidfd_test` (timeout),
 `ptrace:vmaccess`; `sync_test` skips.
 
-The full 221-test run has not been done yet.
+2026-12-11, full 221-test run at d29cfb23c: 221 tests and 901 subtests
+compared, 2 test regressions, neither caused by slate:
+
+- `pidfd:pidfd_autoreap_test` (any of `autoreap_basic`, `autoreap_signaled`,
+  `autoreap_multithreaded`) can fail on either kernel with
+  `Expected 0 != info.mask & PIDFD_INFO_EXIT`. This is an upstream race:
+  `exit_notify` wakes pidfd pollers through `do_notify_parent` ->
+  `do_notify_pidfd` while the task is still hashed, and `pidfs_exit` records
+  the exit info only later, in `release_task`. The test polls and then
+  immediately calls `PIDFD_GET_INFO`. It passes in isolation (0/45 runs).
+  With the host CPUs saturated, native failed 3/24 runs and translated 1/12.
+  The full run keeps three QEMUs busy for 22 minutes, which opens the window.
+- `mm:ksft_pagemap.sh` (and `ksft_pfnmap`, `ksft_pkey`, `ksft_thp`) exit with
+  141 (SIGPIPE) in the initramfs, so a native skip can show up as a translated
+  fail. This comes from the environment.
 
 ## Adding collections
 
