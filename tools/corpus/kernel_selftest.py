@@ -60,6 +60,19 @@ poweroff -f
 RESULT = re.compile(r"^(not ok|ok) \d+ selftests: (\S+): (\S+)(.*)$")
 HEADER = re.compile(r"^# selftests: (\S+): (\S+)$")
 SUBTEST = re.compile(r"^# (not ok|ok) \d+ (.*?)\s*$")
+AUTOREAP_RACE = "upstream race: pidfd poll wakes before pidfs_exit records PIDFD_INFO_EXIT"
+KNOWN_FLAKY = {
+    "pidfd:pidfd_autoreap_test": AUTOREAP_RACE,
+    "pidfd:pidfd_autoreap_test/global.autoreap_basic": AUTOREAP_RACE,
+    "pidfd:pidfd_autoreap_test/global.autoreap_signaled": AUTOREAP_RACE,
+    "pidfd:pidfd_autoreap_test/global.autoreap_multithreaded": AUTOREAP_RACE,
+    "mm:ksft_pagemap.sh": "the script can die of SIGPIPE (exit 141) in the initramfs",
+    "mm:ksft_pagemap.sh/": "the script can die of SIGPIPE (exit 141) in the initramfs",
+}
+
+
+def known_flaky(key):
+    return any(key == test or (test.endswith("/") and key.startswith(test)) for test in KNOWN_FLAKY)
 
 
 def tap_status(verdict, rest):
@@ -125,9 +138,6 @@ def arch_mirrors():
 
 
 def generic_package(name, cache):
-    root = cache / name
-    if root.is_dir():
-        return root
     for repo in ("core", "extra", "multilib"):
         info = subprocess.run(["pacman", "-Si", f"{repo}/{name}"], capture_output=True, text=True).stdout
         if fields := dict(re.findall(r"^(Version|Architecture)\s*:\s*(\S+)", info, re.M)):
@@ -135,6 +145,9 @@ def generic_package(name, cache):
     else:
         raise SystemExit(f"no generic x86_64 package for {name} in core, extra or multilib")
     file = f"{name}-{fields['Version']}-{fields['Architecture']}.pkg.tar.zst"
+    root = cache / file.removesuffix(".pkg.tar.zst")
+    if root.is_dir():
+        return root
     archive = cache / file
     for server in arch_mirrors():
         url = server.replace("$repo", repo).replace("$arch", "x86_64") + "/" + file
@@ -220,7 +233,7 @@ def compare(native_runs, translated):
     stable, flaky = {}, set()
     for key in set().union(*native_runs):
         statuses = {run.get(key, "missing") for run in native_runs}
-        if len(statuses) == 1:
+        if len(statuses) == 1 and not known_flaky(key):
             stable[key] = statuses.pop()
         else:
             flaky.add(key)
@@ -229,6 +242,7 @@ def compare(native_runs, translated):
         actual = translated.get(key, "missing")
         if actual != expected:
             (fixed if expected in ("fail", "timeout") else regressions)[key] = (expected, actual)
+    flaky |= {key for key in translated if known_flaky(key)}
     extra = sorted(set(translated) - set(stable) - flaky)
     return stable, flaky, regressions, fixed, extra
 
@@ -266,6 +280,9 @@ def selftest_stage(out, project_dir, mode, compiler, jobs, timeout=3600, memory=
               f"{len(TARGETS)} collections built from tools/testing/selftests"
               f"{'; selected: ' + ', '.join(only) if only else ''}; native booted {native_runs}x, "
               "results that differ between native runs are flaky and not compared.", "",
+              "Known flaky, never compared:", "",
+              *[f"- `{test}*`" if test.endswith("/") else f"- `{test}`: {reason}"
+                for test, reason in KNOWN_FLAKY.items()], "",
               "| kernel | marker | seconds | timed out | tests | subtests |", "| --- | --- | --- | --- | --- | --- |"]
     for name, run, (run_tests, run_subtests) in [*((f"native {index}", run, parsed) for index, (run, parsed)
                                                   in enumerate(zip(natives, native_parsed), 1)),
@@ -282,7 +299,7 @@ def selftest_stage(out, project_dir, mode, compiler, jobs, timeout=3600, memory=
             report += ["", "Fails natively, differs translated:", "",
                        *[f"- `{key}`: {expected} -> {actual}" for key, (expected, actual) in sorted(fixed.items())]]
         if flaky:
-            report += ["", "Flaky natively: " + ", ".join(f"`{key}`" for key in sorted(flaky))]
+            report += ["", "Flaky: " +", ".join(f"`{key}`" for key in sorted(flaky))]
         if extra:
             report += ["", "Only in translated: " + ", ".join(f"`{key}`" for key in extra)]
     if new_failures:

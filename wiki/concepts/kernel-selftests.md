@@ -121,6 +121,15 @@ that the translated run does not reproduce, unless native fails or times out
 lacks after normalization are reported too. The stage fails on a missing
 marker or any test or subtest regression.
 
+`KNOWN_FLAKY` lists results that are never compared: tests and subtests that
+fail on both kernels when the host is busy (see [Status](#status)). A key ending
+in `/` covers every subtest under it. Each entry carries a reason, and the
+report prints the list. Add an entry only after native has reproduced the
+failure.
+
+Generic packages are cached under `packages/<name>-<version>-<arch>`, so an
+upgraded host package fetches its matching generic build again.
+
 ## Status
 
 2026-11-17, `--only kcmp,futex,pidfd,signal,ptrace,clone3,core,pipe,mincore,sync`:
