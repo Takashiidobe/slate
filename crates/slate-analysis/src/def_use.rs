@@ -359,6 +359,29 @@ impl Walker<'_> {
         }
     }
 
+    fn ordering(&mut self, ordering: Option<&Atomicity>) {
+        if let Some(ordering) = ordering {
+            self.atomicity(ordering);
+        }
+    }
+
+    fn atomicity(&mut self, atomicity: &Atomicity) {
+        self.memory_order(&atomicity.order);
+        self.sync_scope(&atomicity.scope);
+    }
+
+    fn memory_order(&mut self, order: &MemoryOrder) {
+        if let MemoryOrder::Dynamic(value) = order {
+            self.value(value);
+        }
+    }
+
+    fn sync_scope(&mut self, scope: &SyncScope) {
+        if let SyncScope::Dynamic(value) = scope {
+            self.value(value);
+        }
+    }
+
     fn evaluation(&mut self, evaluation: &Evaluation) {
         self.statements(&evaluation.statements);
         self.value(&evaluation.value);
@@ -401,9 +424,15 @@ impl Walker<'_> {
                 }
             }
             Statement::Let(variable) => self.variable(variable),
-            Statement::Write { place, value, .. } => {
+            Statement::Write {
+                place,
+                value,
+                ordering,
+                ..
+            } => {
                 self.target(place);
                 self.value(value);
+                self.ordering(ordering.as_ref());
             }
             Statement::Expression(value) | Statement::Return(Some(value)) => self.value(value),
             Statement::NestedFunction(nested) => {
@@ -744,39 +773,62 @@ impl Walker<'_> {
 
     fn value_kind(&mut self, kind: &ValueKind) {
         match kind {
-            ValueKind::Read { place, ordering } => match place.kind {
-                PlaceKind::Binding(id) => self.record(id, Access::Read),
-                _ if ordering.is_none() && place.access.is_plain() => {
-                    self.access_place(place, Access::ReadProjection);
+            ValueKind::Read { place, ordering } => {
+                match place.kind {
+                    PlaceKind::Binding(id) => self.record(id, Access::Read),
+                    _ if ordering.is_none() && place.access.is_plain() => {
+                        self.access_place(place, Access::ReadProjection);
+                    }
+                    _ => self.place(place),
                 }
-                _ => self.place(place),
-            },
+                self.ordering(ordering.as_ref());
+            }
             ValueKind::AddressOf(place)
             | ValueKind::ArrayDecay { place, .. }
             | ValueKind::FunctionDecay { place }
             | ValueKind::VaArg { list: place, .. }
             | ValueKind::VaStart { list: place, .. }
             | ValueKind::VaEnd { list: place, .. } => self.place(place),
-            ValueKind::Store { place, value, .. } => {
+            ValueKind::Store {
+                place,
+                value,
+                ordering,
+            } => {
                 self.target(place);
                 self.value(value);
+                self.ordering(ordering.as_ref());
             }
             ValueKind::Update {
-                place, computation, ..
+                place,
+                computation,
+                ordering,
+                ..
             } => {
                 self.update(place);
                 self.value(computation);
+                self.ordering(ordering.as_ref());
             }
             ValueKind::CompareExchange {
                 place,
                 expected,
                 desired,
+                success,
+                failure,
+                sync_scope,
+                weak,
                 ..
             } => {
                 self.update(place);
                 self.value(expected);
                 self.value(desired);
+                self.memory_order(success);
+                self.memory_order(failure);
+                self.sync_scope(sync_scope);
+                if let Weakness::Dynamic(value) = weak {
+                    self.value(value);
+                }
             }
+            ValueKind::Fence { ordering, .. } => self.atomicity(ordering),
             ValueKind::Overflow {
                 left,
                 right,
@@ -875,7 +927,6 @@ impl Walker<'_> {
                 }
             }
             ValueKind::LabelAddress(_)
-            | ValueKind::Fence { .. }
             | ValueKind::OldValue
             | ValueKind::Constant(_)
             | ValueKind::LayoutQuery { .. }

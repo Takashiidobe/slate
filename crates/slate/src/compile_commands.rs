@@ -326,7 +326,7 @@ fn read_one(path: &Path, options: &ReadOptions) -> Result<Vec<Entry>, CompileCom
         let directory = string_field(entry, "directory", path, index)?;
         let directory = absolute_path(database_dir, Path::new(directory));
         let file = string_field(entry, "file", path, index)?;
-        let file = absolute_path(&directory, Path::new(file));
+        let file = source_path(&directory, Path::new(file));
         if file.extension().and_then(|extension| extension.to_str()) != Some("c") {
             continue;
         }
@@ -468,6 +468,13 @@ pub fn absolute_path(base: &Path, path: &Path) -> PathBuf {
         base.join(path)
     };
     path.canonicalize().unwrap_or(path)
+}
+
+fn source_path(base: &Path, file: &Path) -> PathBuf {
+    match (file.parent(), file.file_name()) {
+        (Some(parent), Some(name)) => absolute_path(base, parent).join(name),
+        _ => absolute_path(base, file),
+    }
 }
 
 fn command_arguments(

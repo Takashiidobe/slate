@@ -580,7 +580,7 @@ struct TargetUnit {
     tried: BTreeSet<u32>,
     programs: Mutex<BTreeMap<u64, u32>>,
     reused: BTreeSet<u32>,
-    defines_main: bool,
+    defines_main: ProgramEntry,
     present: bool,
 }
 
@@ -625,10 +625,49 @@ fn stem_of(path: &Path) -> Result<String, String> {
         .ok_or_else(|| format!("bad file stem: {}", path.display()))
 }
 
-fn defines_main(module: &Module) -> bool {
-    module.functions.iter().any(|function| {
-        crate::frontend::lowerer::program_entry(module, function) && function.body.is_some()
-    })
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ProgramEntry {
+    #[default]
+    Absent,
+    Weak,
+    Strong,
+}
+
+pub fn program_entry_of(module: &Module) -> ProgramEntry {
+    module
+        .functions
+        .iter()
+        .filter(|function| {
+            crate::frontend::lowerer::program_entry(module, function) && function.body.is_some()
+        })
+        .map(|function| {
+            if function.symbol.weak {
+                ProgramEntry::Weak
+            } else {
+                ProgramEntry::Strong
+            }
+        })
+        .max()
+        .unwrap_or_default()
+}
+
+pub fn program_root<'a>(
+    entries: impl IntoIterator<Item = (&'a str, ProgramEntry)>,
+) -> Result<Option<String>, String> {
+    let entries: Vec<(&str, ProgramEntry)> = entries
+        .into_iter()
+        .filter(|(_, entry)| *entry != ProgramEntry::Absent)
+        .collect();
+    let strong: Vec<&str> = entries
+        .iter()
+        .filter(|(_, entry)| *entry == ProgramEntry::Strong)
+        .map(|(stem, _)| *stem)
+        .collect();
+    match strong.as_slice() {
+        [root] => Ok(Some(root.to_string())),
+        [] => Ok(entries.first().map(|(stem, _)| stem.to_string())),
+        _ => Err(format!("multiple units define main: {}", strong.join(", "))),
+    }
 }
 
 fn project_macro_outcomes(module: &Module, program: &Program) -> Arc<[MacroOutcome]> {
@@ -703,7 +742,7 @@ fn compile_isolated(
     owners: &CommonOwners,
     symbol_owners: &SymbolOwners,
     interner: &Interner,
-) -> Result<(Compiled, bool), String> {
+) -> Result<(Compiled, ProgramEntry), String> {
     let stem = stem_of(&path)?;
     let (module, files) = preprocessed
         .parse_module()
@@ -718,7 +757,7 @@ fn compile_isolated(
         unit.stem.clone(),
         imports_of(&unit.stem, &unit.module, owners),
     )]);
-    let has_main = defines_main(&unit.module);
+    let has_main = program_entry_of(&unit.module);
     let translated = translate_units(
         std::slice::from_ref(&unit),
         imported,
@@ -764,7 +803,11 @@ fn matrix_target_info(matrix: &Matrix, target: &str) -> Result<TargetInfo, Strin
     TargetInfo::for_triple(&known.triple).map_err(|error| error.to_string())
 }
 
-type ExploredRow = (Vec<String>, u64, Option<Result<(Compiled, bool), String>>);
+type ExploredRow = (
+    Vec<String>,
+    u64,
+    Option<Result<(Compiled, ProgramEntry), String>>,
+);
 
 fn explore_unit(
     matrix: &Matrix,
@@ -820,7 +863,7 @@ fn explored_unit(
         tried: BTreeSet::new(),
         programs: Mutex::new(BTreeMap::new()),
         reused: BTreeSet::new(),
-        defines_main: false,
+        defines_main: ProgramEntry::Absent,
         present: true,
     };
     let mut programs = BTreeMap::new();
@@ -852,7 +895,7 @@ fn absent_unit(source: &Path) -> TargetUnit {
         tried: BTreeSet::new(),
         programs: Mutex::new(BTreeMap::new()),
         reused: BTreeSet::new(),
-        defines_main: false,
+        defines_main: ProgramEntry::Absent,
         present: false,
     }
 }
@@ -977,7 +1020,7 @@ impl TargetUnit {
         self.tried.insert(mask);
         match outcome {
             RowOutcome::Built(compiled, has_main) => {
-                self.defines_main |= has_main;
+                self.defines_main = self.defines_main.max(has_main);
                 self.add_compiled(Compiled { mask, ..compiled });
                 None
             }
@@ -998,7 +1041,7 @@ impl TargetUnit {
 }
 
 enum RowOutcome {
-    Built(Compiled, bool),
+    Built(Compiled, ProgramEntry),
     Failed(String),
     Repeats(u32),
 }
@@ -2236,17 +2279,14 @@ pub fn merge(
         projection_triples,
     )?;
 
-    let roots: Vec<&str> = merged
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| builds.iter().any(|build| build.units[*index].defines_main))
-        .map(|(_, unit)| unit.stem.as_str())
-        .collect();
-    let root = match roots.as_slice() {
-        [root] => Some(root.to_string()),
-        [] => None,
-        _ => return Err(format!("multiple units define main: {}", roots.join(", "))),
-    };
+    let root = program_root(merged.iter().enumerate().map(|(index, unit)| {
+        let entry = builds
+            .iter()
+            .map(|build| build.units[index].defines_main)
+            .max()
+            .unwrap_or_default();
+        (unit.stem.as_str(), entry)
+    }))?;
     let everywhere = (1u64 << builds.len()) - 1;
     let mut unit_cfgs = BTreeMap::new();
     for (index, stem) in stems.iter().enumerate() {

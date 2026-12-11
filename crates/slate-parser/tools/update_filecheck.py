@@ -79,7 +79,7 @@ TRIPLE_OS_MARKERS = (
 def placement(fixture: Path) -> tuple[str, str]:
     # must stay in step with fixture_placement in tests/filecheck.rs
     fixtures = Path(__file__).resolve().parent.parent / "tests/fixtures"
-    dirs = list(fixture.resolve().relative_to(fixtures).parent.parts)
+    dirs = list(Path(os.path.abspath(fixture)).relative_to(fixtures).parent.parts)
     if dirs[:1] == ["error"]:
         dirs = dirs[1:]
     elif dirs[:1] == ["suites"] and len(dirs) > 1:
@@ -747,7 +747,7 @@ def main() -> int:
     changed = False
     failures = []
     for fixture_arg in fixtures:
-        fixture = (Path.cwd() / fixture_arg).resolve() if not fixture_arg.is_absolute() else fixture_arg
+        fixture = Path(os.path.abspath(fixture_arg))
         try:
             source, updated = update(repo, fixture)
         except Exception as error:

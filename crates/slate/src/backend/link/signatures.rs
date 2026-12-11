@@ -392,6 +392,8 @@ fn witness(
 
 type Variants = BTreeMap<Signature, BTreeSet<u32>>;
 
+const PROGRAM_ENTRY: &str = "main";
+
 pub fn check(units: &[UnitCompiles], invalid: &impl Fn(&[String]) -> bool) -> Outcome {
     let mut symbols: BTreeMap<String, BTreeMap<usize, Variants>> = BTreeMap::new();
     for (index, unit) in units.iter().enumerate() {
@@ -402,6 +404,9 @@ pub fn check(units: &[UnitCompiles], invalid: &impl Fn(&[String]) -> bool) -> Ou
                     std::slice::from_ref(*item),
                     &scope,
                     &mut |symbol, signature| {
+                        if symbol == PROGRAM_ENTRY {
+                            return;
+                        }
                         symbols
                             .entry(symbol.to_string())
                             .or_default()

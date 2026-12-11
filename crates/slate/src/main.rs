@@ -1619,21 +1619,11 @@ fn translate_slate_project(
     let target = build_target::project_build_target(
         units.iter().map(|unit| (unit.stem.as_str(), &unit.module)),
     )?;
-    let roots: Vec<&str> = units
-        .iter()
-        .filter(|unit| {
-            unit.module.functions.iter().any(|function| {
-                slate::frontend::lowerer::program_entry(&unit.module, function)
-                    && function.body.is_some()
-            })
-        })
-        .map(|unit| unit.stem.as_str())
-        .collect();
-    let root = match roots.as_slice() {
-        [root] => Some(root.to_string()),
-        [] => None,
-        _ => return Err(format!("multiple units define main: {}", roots.join(", "))),
-    };
+    let root = merge::program_root(
+        units
+            .iter()
+            .map(|unit| (unit.stem.as_str(), merge::program_entry_of(&unit.module))),
+    )?;
     let mut translated = slate_worker_pool()?.install(|| {
         merge::translate_units(
             &units,

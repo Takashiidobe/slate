@@ -1357,7 +1357,8 @@ impl<'a> Preprocessor<'a> {
         src: &str,
     ) -> Result<Vec<PPNode>, PPError> {
         let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        let file = self.files.intern(canon.clone(), HeaderKind::User);
+        let named = std::path::absolute(path).unwrap_or_else(|_| canon.clone());
+        let file = self.files.intern(named, HeaderKind::User);
         self.main_file = Some(file);
         self.source_files.insert(file);
         self.open_stack.push(canon);

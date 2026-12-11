@@ -1000,8 +1000,7 @@ impl Preprocessor<'_> {
             }
             placemarker = None;
             if matches!(&token.value, Token::Ident(name) if name == "__VA_OPT__")
-                && let Some((optional, _, end)) =
-                    invocation_arguments(&definition.replacement, i + 1)
+                && let Some((_, _, end)) = invocation_arguments(&definition.replacement, i + 1)
             {
                 if arguments
                     .raw
@@ -1009,9 +1008,9 @@ impl Preprocessor<'_> {
                     .skip(parameters.len())
                     .any(|argument| !argument.is_empty())
                 {
-                    for optional_token in optional.into_iter().flatten() {
+                    for optional_token in &definition.replacement[i + 2..end - 1] {
                         output.extend(replacement_tokens(
-                            &optional_token,
+                            optional_token,
                             parameters,
                             arguments,
                             stamp,

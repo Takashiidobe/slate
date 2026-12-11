@@ -2106,12 +2106,9 @@ impl<'m> ModuleLowerer<'m> {
                 rust::CrateAttr::Feature(rust::Feature::SimdFfi),
             ]);
         }
-        if let Some(main) = self
-            .module
-            .functions
-            .iter()
-            .find(|function| tables.names[&function.value.id].rust == "__slate_main")
-        {
+        if let Some(main) = self.module.functions.iter().find(|function| {
+            function.body.is_some() && tables.names[&function.value.id].rust == "__slate_main"
+        }) {
             let arity = match &main.parameters {
                 ir::Parameters::Prototype { fixed, .. } => fixed.len(),
                 _ => 0,

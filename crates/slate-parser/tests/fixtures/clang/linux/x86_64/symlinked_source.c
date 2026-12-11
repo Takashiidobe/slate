@@ -1,0 +1,1 @@
+../../../inputs/symlinked_source/main.c.in
