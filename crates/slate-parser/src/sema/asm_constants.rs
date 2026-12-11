@@ -1,6 +1,6 @@
 use super::expression::Lowerer;
 use super::fold::{integer_number, integer_with_objects};
-use crate::ast::Span;
+use crate::ast::{NodeId, Span};
 use crate::compiler_options::Optimization;
 use crate::ir::*;
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
@@ -53,6 +53,7 @@ impl Visitor for Uses {
 
     fn value_kind(&mut self, kind: &ValueKind) {
         match kind {
+            ValueKind::Block(_) | ValueKind::Capture { .. } => self.nested = true,
             ValueKind::Read { place, .. } => {
                 if let PlaceKind::Binding(id) = place.kind {
                     *self.reads.entry(id).or_default() += 1;
@@ -96,6 +97,89 @@ impl Visitor for Redirect<'_> {
             .collect();
         if let Some(clone) = self.lower.specialize(*callee, arguments, self.candidates) {
             *callee = clone;
+        }
+    }
+}
+
+#[derive(Default)]
+struct Freshen {
+    nodes: HashMap<NodeId, NodeId>,
+    bindings: HashMap<BindingId, BindingId>,
+}
+
+impl Freshen {
+    fn node(&mut self, id: &mut NodeId) {
+        let fresh = NodeId::next();
+        self.nodes.insert(*id, fresh);
+        *id = fresh;
+    }
+
+    fn rebind(&self, id: &mut BindingId) {
+        if let Some(&fresh) = self.bindings.get(id) {
+            *id = fresh;
+        }
+    }
+}
+
+impl Visitor for Freshen {
+    fn rewrite_place(&mut self, place: &mut Place) {
+        self.node(&mut place.id);
+        match &mut place.kind {
+            PlaceKind::Binding(id)
+            | PlaceKind::CompoundLiteral { object: id, .. }
+            | PlaceKind::Temporary { object: id, .. } => self.rebind(id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only bindings and object places name a binding the clone declares"
+            )]
+            _ => {}
+        }
+    }
+
+    fn rewrite_value(&mut self, value: &mut Value) {
+        self.node(&mut value.node.id);
+    }
+
+    fn rewrite_statement(&mut self, statement: &mut Statement) {
+        match statement {
+            Statement::Let(variable) => self.rebind(&mut variable.id),
+            Statement::Temporary { id, .. } => self.rebind(id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only let and temporary statements declare object bindings"
+            )]
+            _ => {}
+        }
+    }
+
+    fn rewrite_statement_list(&mut self, body: &mut Vec<Span<Statement>>) {
+        for statement in body {
+            self.node(&mut statement.id);
+        }
+    }
+}
+
+#[derive(Default)]
+struct Declared(Vec<BindingId>);
+
+impl Visitor for Declared {
+    fn statement(&mut self, statement: &Statement) {
+        match statement {
+            Statement::Let(variable) => self.0.push(variable.id),
+            Statement::Temporary { id, .. } => self.0.push(*id),
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only let and temporary statements declare object bindings"
+            )]
+            _ => {}
+        }
+    }
+
+    fn place_kind(&mut self, kind: &PlaceKind) {
+        if let PlaceKind::CompoundLiteral { object, .. } | PlaceKind::Temporary { object, .. } =
+            kind
+        {
+            self.0.push(*object);
         }
     }
 }
@@ -548,6 +632,7 @@ impl Lowerer {
             function.value.semantics.inline_only = false;
             function.value.semantics.discardable = false;
             function.value.semantics.weak_odr = false;
+            self.freshen(&mut function.value.parameters, &mut body);
             function.value.body = Some(body);
             if let Some(c) = self.types.entities.ty(&callee) {
                 self.types.entities.declare(id, c, false);
@@ -557,6 +642,54 @@ impl Lowerer {
         });
         self.specializations.clones.insert(key, clone);
         clone
+    }
+
+    fn freshen(&mut self, parameters: &mut Parameters, body: &mut Vec<Span<Statement>>) {
+        let mut declared = Declared::default();
+        walk_body(body, &mut declared);
+        let mut freshen = Freshen::default();
+        let fixed = match parameters {
+            Parameters::Prototype { fixed, .. } => fixed.as_mut_slice(),
+            Parameters::Unprototyped => &mut [],
+        };
+        for old in fixed
+            .iter()
+            .map(|parameter| parameter.value.id)
+            .chain(declared.0)
+        {
+            freshen.bindings.insert(old, BindingId(self.next_id));
+            self.next_id += 1;
+        }
+        for parameter in fixed {
+            freshen.node(&mut parameter.id);
+            freshen.rebind(&mut parameter.value.id);
+        }
+        walk_body(body, &mut freshen);
+        for (&old, &fresh) in &freshen.bindings {
+            if let Some(c) = self.types.locals.get(&old).copied() {
+                self.types.locals.insert(fresh, c);
+            }
+            if let Some(c) = self.types.entities.ty(&old) {
+                self.types.entities.declare(fresh, c, false);
+            }
+        }
+        for (&old, &fresh) in &freshen.nodes {
+            if let Some(wraps) = self.module.macro_values.get(&old).cloned() {
+                self.module.macro_values.insert(fresh, wraps);
+            }
+            if let Some(cast) = self.module.macro_written_casts.get(&old).cloned() {
+                self.module.macro_written_casts.insert(fresh, cast);
+            }
+            if let Some(entries) = self.module.metadata.get(&old).cloned() {
+                self.module.metadata.insert(fresh, entries);
+            }
+            if let Some(c) = self.types.c_nodes.get(&old).copied() {
+                self.types.c_nodes.insert(fresh, c);
+            }
+            if let Some(spelling) = self.types.literal_spellings.get(&old).cloned() {
+                self.types.literal_spellings.insert(fresh, spelling);
+            }
+        }
     }
 
     fn drop_unreferenced(&mut self, unresolved: &HashSet<BindingId>) {

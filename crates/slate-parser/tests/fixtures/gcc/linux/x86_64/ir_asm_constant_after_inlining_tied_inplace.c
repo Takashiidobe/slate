@@ -78,25 +78,25 @@ unsigned use(unsigned *p) { return add_imm(40, 2) + add_inplace(1, 5) + counted(
 // O2-NEXT:         }
 // O2-NEXT:         return add<i32, overflow=ub>(read<i32>(%[[VALUE_out_2]]), read<i32>(%[[VALUE_calls]]));
 // O2-NEXT:     }
-// O2-NEXT:     fn %[[VALUE_counted__const4]] @counted__const4(%[[VALUE_n_3]] n: i32) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
-// O2-NEXT:         let %[[VALUE_out_2]] out: i32 [storage=automatic];
+// O2-NEXT:     fn %[[VALUE_counted__const4]] @counted__const4(%[[VALUE_n_4:[0-9]+]] n: i32) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
+// O2-NEXT:         let %[[VALUE_out_3:[0-9]+]] out: i32 [storage=automatic];
 // O2-NEXT:         update<i32, result=new>(%[[VALUE_calls]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));
 // O2-NEXT:         asm "movl %1, %0" [dialect=att] [options=pure,nomem,nostack] {
 // O2-NEXT:             template: "movl " %1 ", " %0;
-// O2-NEXT:             lateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_out_2]]);
+// O2-NEXT:             lateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_out_3]]);
 // O2-NEXT:             in 1 "i" [imm | sym] -> imm width 32 const<i32>(4);
 // O2-NEXT:         }
-// O2-NEXT:         return add<i32, overflow=ub>(read<i32>(%[[VALUE_out_2]]), read<i32>(%[[VALUE_calls]]));
+// O2-NEXT:         return add<i32, overflow=ub>(read<i32>(%[[VALUE_out_3]]), read<i32>(%[[VALUE_calls]]));
 // O2-NEXT:     }
-// O2-NEXT:     fn %[[VALUE_load_g__const5]] @load_g__const5(%[[VALUE_p_2:[0-9]+]] p: ptr<u32>, %[[VALUE_n_4:[0-9]+]] n: i32) -> u32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
-// O2-NEXT:         let %[[VALUE_out_3:[0-9]+]] out: u32 [storage=automatic];
+// O2-NEXT:     fn %[[VALUE_load_g__const5]] @load_g__const5(%[[VALUE_p_2:[0-9]+]] p: ptr<u32>, %[[VALUE_n_5:[0-9]+]] n: i32) -> u32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
+// O2-NEXT:         let %[[VALUE_out_4:[0-9]+]] out: u32 [storage=automatic];
 // O2-NEXT:         asm "movl %1, %0\n\taddl %2, %0" [dialect=att] [options=pure,readonly,nostack] {
 // O2-NEXT:             template: "movl " %1 ", " %0 "\n\taddl " %2 ", " %0;
-// O2-NEXT:             lateout 0 "r" [reg] width 32 place<u32>(%[[VALUE_out_3]]);
+// O2-NEXT:             lateout 0 "r" [reg] width 32 place<u32>(%[[VALUE_out_4]]);
 // O2-NEXT:             in 1 "g" [reg | mem | imm | sym] -> mem width 32 place<u32>(deref(read<ptr<u32>>(%[[VALUE_p_2]])));
 // O2-NEXT:             in 2 "i" [imm | sym] -> imm width 32 const<i32>(3);
 // O2-NEXT:         }
-// O2-NEXT:         return read<u32>(%[[VALUE_out_3]]);
+// O2-NEXT:         return read<u32>(%[[VALUE_out_4]]);
 // O2-NEXT:     }
 // O2-NEXT: }
 // SLATE-FILECHECK-END O2

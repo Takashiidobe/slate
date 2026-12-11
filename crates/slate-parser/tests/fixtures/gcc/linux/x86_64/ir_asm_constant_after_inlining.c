@@ -111,7 +111,7 @@ int calls(int runtime, struct key *dynamic) {
 // O2-NEXT:         let %[[VALUE_x:[0-9]+]] x: i32 [storage=automatic] = const<i32>(0);
 // O2-NEXT:         return add<i32, overflow=ub>(add<i32, overflow=ub>(add<i32, overflow=ub>(add<i32, overflow=ub>(add<i32, overflow=ub>(add<i32, overflow=ub>(call<i32, signature=fn(ptr<@type[[TYPE_key]]>, bool) -> i32>(%[[VALUE_branch__const1:[0-9]+]], addr_of<ptr<@type[[TYPE_key]]>>(%[[VALUE_k1]]), ne<i32, reason=arg>(const<i32>(1), const<i32>(0))), call<i32, signature=fn(ptr<@type[[TYPE_key]]>, bool) -> i32>(%[[VALUE_branch__const2:[0-9]+]], addr_of<ptr<@type[[TYPE_key]]>>(%[[VALUE_k2]]), ne<i32, reason=arg>(const<i32>(0), const<i32>(0)))), call<i32, signature=fn(ptr<@type[[TYPE_key]]>, bool) -> i32>(%[[VALUE_branch__const1]], addr_of<ptr<@type[[TYPE_key]]>>(%[[VALUE_k1]]), ne<i32, reason=arg>(const<i32>(1), const<i32>(0)))), call<i32, signature=fn(i32, ptr<i32>) -> i32>(%[[VALUE_bit__const3:[0-9]+]], const<i32>(9), addr_of<ptr<i32>>(%[[VALUE_x]]))), call<i32, signature=fn(ptr<@type[[TYPE_key]]>) -> i32>(%[[VALUE_outer__const4:[0-9]+]], addr_of<ptr<@type[[TYPE_key]]>>(%[[VALUE_k2]]))), call<i32, signature=fn(ptr<@type[[TYPE_key]]>, bool) -> i32>(%[[VALUE_branch]], read<ptr<@type[[TYPE_key]]>>(%[[VALUE_dynamic]]), ne<i32, reason=arg>(const<i32>(1), const<i32>(0)))), call<i32, signature=fn(i32, ptr<i32>) -> i32>(%[[VALUE_bit]], read<i32>(%[[VALUE_runtime_2]]), addr_of<ptr<i32>>(%[[VALUE_x]])));
 // O2-NEXT:     }
-// O2-NEXT:     fn %[[VALUE_branch__const1]] @branch__const1(%[[VALUE_key]] key: ptr<@type[[TYPE_key]]>, %[[VALUE_likely]] likely: bool) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
+// O2-NEXT:     fn %[[VALUE_branch__const1]] @branch__const1(%[[VALUE_key_2:[0-9]+]] key: ptr<@type[[TYPE_key]]>, %[[VALUE_likely_2:[0-9]+]] likely: bool) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
 // O2-NEXT:         asm goto "# %c0 %c1" [dialect=att] [options=nomem,nostack] {
 // O2-NEXT:             template: "# " %c0 " " %c1;
 // O2-NEXT:             in 0 "i" [imm | sym] -> sym width 64 sym<offset=1>(%[[VALUE_k1]]);
@@ -122,7 +122,7 @@ int calls(int runtime, struct key *dynamic) {
 // O2-NEXT:         label %[[VALUE_yes]] yes:
 // O2-NEXT:             return const<i32>(1);
 // O2-NEXT:     }
-// O2-NEXT:     fn %[[VALUE_branch__const2]] @branch__const2(%[[VALUE_key]] key: ptr<@type[[TYPE_key]]>, %[[VALUE_likely]] likely: bool) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
+// O2-NEXT:     fn %[[VALUE_branch__const2]] @branch__const2(%[[VALUE_key_3:[0-9]+]] key: ptr<@type[[TYPE_key]]>, %[[VALUE_likely_3:[0-9]+]] likely: bool) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
 // O2-NEXT:         asm goto "# %c0 %c1" [dialect=att] [options=nomem,nostack] {
 // O2-NEXT:             template: "# " %c0 " " %c1;
 // O2-NEXT:             in 0 "i" [imm | sym] -> sym width 64 sym<offset=0>(%[[VALUE_k2]]);
@@ -133,18 +133,18 @@ int calls(int runtime, struct key *dynamic) {
 // O2-NEXT:         label %[[VALUE_yes]] yes:
 // O2-NEXT:             return const<i32>(1);
 // O2-NEXT:     }
-// O2-NEXT:     fn %[[VALUE_bit__const3]] @bit__const3(%[[VALUE_nr]] nr: i32, %[[VALUE_p]] p: ptr<i32>) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
-// O2-NEXT:         let %[[VALUE_out]] out: i32 [storage=automatic];
+// O2-NEXT:     fn %[[VALUE_bit__const3]] @bit__const3(%[[VALUE_nr_2:[0-9]+]] nr: i32, %[[VALUE_p_2:[0-9]+]] p: ptr<i32>) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
+// O2-NEXT:         let %[[VALUE_out_2:[0-9]+]] out: i32 [storage=automatic];
 // O2-NEXT:         asm "# %1 %2" [dialect=att] [options=pure,nomem,nostack] {
 // O2-NEXT:             template: "# " %1 " " %2;
-// O2-NEXT:             lateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_out]]);
+// O2-NEXT:             lateout 0 "r" [reg] width 32 place<i32>(%[[VALUE_out_2]]);
 // O2-NEXT:             in 1 "i" [imm | sym] -> imm width 32 const<i32>(2);
-// O2-NEXT:             in 2 "r" [reg] width 64 read<ptr<i32>>(%[[VALUE_p]]);
+// O2-NEXT:             in 2 "r" [reg] width 64 read<ptr<i32>>(%[[VALUE_p_2]]);
 // O2-NEXT:         }
-// O2-NEXT:         return read<i32>(%[[VALUE_out]]);
+// O2-NEXT:         return read<i32>(%[[VALUE_out_2]]);
 // O2-NEXT:     }
-// O2-NEXT:     fn %[[VALUE_outer__const4]] @outer__const4(%[[VALUE_key_2:[0-9]+]] key: ptr<@type[[TYPE_key]]>) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
-// O2-NEXT:         return call<i32, signature=fn(ptr<@type[[TYPE_key]]>, bool) -> i32>(%[[VALUE_branch__const2]], read<ptr<@type[[TYPE_key]]>>(%[[VALUE_key_2]]), ne<i32, reason=arg>(const<i32>(0), const<i32>(0)));
+// O2-NEXT:     fn %[[VALUE_outer__const4]] @outer__const4(%[[VALUE_key_4:[0-9]+]] key: ptr<@type[[TYPE_key]]>) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {
+// O2-NEXT:         return call<i32, signature=fn(ptr<@type[[TYPE_key]]>, bool) -> i32>(%[[VALUE_branch__const2]], read<ptr<@type[[TYPE_key]]>>(%[[VALUE_key_4]]), ne<i32, reason=arg>(const<i32>(0), const<i32>(0)));
 // O2-NEXT:     }
 // O2-NEXT: }
 // SLATE-FILECHECK-END O2

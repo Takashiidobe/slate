@@ -11,13 +11,13 @@ use super::{ESCAPE, MACRO, NULLABLE, OFFSET, Reason, SHARED, WRITE};
 use crate::def_use::DefUse;
 use crate::heap_ir::plain_read;
 use crate::identity::FunctionIdentity;
-use crate::program::{ExportPin, FunctionId, Program, ProgramBinding, UnitId};
+use crate::program::{ExportPin, FunctionId, Program, ProgramBinding, UnitId, has_known_body};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
 use heap::Ownership;
 use slate_parser::ast::{NodeId, Span};
 use slate_parser::ir::{
     self, BindingId, Callee, Evaluation, MacroValues, MacroWrap, NumericType, Parameters, Place,
-    PlaceKind, Statement, Type, Value, Visitor,
+    PlaceKind, Statement, Type, Value, ValueKind, Visitor,
 };
 pub use sources::fixed_array_position;
 use sources::pointee;
@@ -259,6 +259,20 @@ impl Summaries {
                     address_taken[function.0 as usize] = true;
                 }
                 leaked_statics.insert(ProgramBinding { unit, binding });
+            }
+            for function in entry
+                .module
+                .functions
+                .iter()
+                .filter(|function| function.body.is_some() && !has_known_body(function))
+            {
+                let mut named = Mentioned(Vec::new());
+                ir::walk_statements_ref(function.body.as_deref().unwrap_or_default(), &mut named);
+                for binding in named.0 {
+                    if let Some(function) = program.callee(unit, &Callee::Direct(binding)) {
+                        address_taken[function.0 as usize] = true;
+                    }
+                }
             }
         }
         let blockers: Vec<Option<&'static str>> = program
@@ -731,6 +745,24 @@ fn place_bindings(place: &Place, named: &mut Named) {
 }
 
 impl Visitor for Named {
+    fn binding(&mut self, binding: BindingId) {
+        self.0.push(binding);
+    }
+}
+
+struct Mentioned(Vec<BindingId>);
+
+impl ir::ReadVisitor for Mentioned {
+    fn value(&mut self, value: &Value) {
+        if let ValueKind::Call {
+            callee: Callee::Direct(binding),
+            ..
+        } = &value.node.value
+        {
+            self.0.push(*binding);
+        }
+    }
+
     fn binding(&mut self, binding: BindingId) {
         self.0.push(binding);
     }
