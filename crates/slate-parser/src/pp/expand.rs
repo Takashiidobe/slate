@@ -696,8 +696,7 @@ impl Preprocessor<'_> {
                 Some(token.clone().with_value(Token::StringLit(name.into())))
             }
             "__BASE_FILE__" => {
-                let main = self.main_file.unwrap_or(loc.file);
-                let file = self.presumed_name(main);
+                let file = self.presumed_base_file(loc);
                 let file = self.dialect.options().remap_macro_path(&file);
                 Some(token.clone().with_value(Token::StringLit(file.into())))
             }

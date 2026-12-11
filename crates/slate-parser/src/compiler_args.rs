@@ -174,6 +174,7 @@ pub struct CompilerArgs {
     pub flavor: CompilerFlavor,
     pub compiler: Option<String>,
     pub target: TargetInfo,
+    pub search_spellings: std::collections::BTreeMap<String, String>,
 }
 
 impl CompilerArgs {
@@ -189,10 +190,23 @@ impl CompilerArgs {
             system.extend(self.standard_system_paths(explicit_root.is_some(), &root)?);
         }
         system.extend(self.idirafter.iter().map(|path| include_dir(path)));
+        let spellings = self
+            .include
+            .iter()
+            .chain(&self.iquote)
+            .chain(&self.isystem)
+            .chain(&self.idirafter)
+            .filter(|path| !path.starts_with('='))
+            .map(|path| {
+                let spelled = self.search_spellings.get(path).unwrap_or(path);
+                (PathBuf::from(path), spelled.clone())
+            })
+            .collect();
         Ok(SearchPaths {
             quote: self.iquote.iter().map(|path| include_dir(path)).collect(),
             user: self.include.iter().map(|path| include_dir(path)).collect(),
             system,
+            spellings,
         })
     }
 
@@ -237,12 +251,19 @@ impl CompilerArgs {
                 *path = resolve(Path::new(path)).to_string_lossy().into_owned();
             }
         };
+        let spellings = &mut self.search_spellings;
         self.include
             .iter_mut()
             .chain(&mut self.iquote)
             .chain(&mut self.isystem)
             .chain(&mut self.idirafter)
-            .chain(&mut self.isysroot)
+            .for_each(|path| {
+                let spelled = path.clone();
+                resolve_dir(path);
+                spellings.entry(path.clone()).or_insert(spelled);
+            });
+        self.isysroot
+            .iter_mut()
             .chain(&mut self.sysroot)
             .for_each(resolve_dir);
         let inputs = &mut self.preprocessor_inputs;
@@ -1947,6 +1968,7 @@ impl CompilerArgParser {
             flavor,
             compiler: raw.compiler,
             target,
+            search_spellings: std::collections::BTreeMap::new(),
         })
     }
 

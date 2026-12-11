@@ -35,6 +35,13 @@ pipeline. Flag effects are in [compiler-flags](compiler-flags.md).
   path for those headers). `translate-project` passes the argument word that
   names the entry's `file`, because it reads the file by absolute path. Without
   it the path given to the parser is used, as clang does.
+- `-I`, `-iquote`, `-isystem` and `-idirafter` directories are made absolute
+  against the compile command's directory (`CompilerArgs::resolve_paths_in`),
+  but each one's spelling is kept (`search_spellings`, `SearchPaths::spellings`).
+  A header found through one of them reports `__FILE__` as that spelling, without
+  trailing separators, joined with the name as written: `inc/i.h` for clang and
+  gcc, `inc\i.h` for msvc. Standard system directories have no spelling and
+  stay absolute.
 - `-target` / `--target` (and `=` forms): the triple must be registered in
   `src/target_registry.rs` and have predefines for `--flavor`; checked at parse
   time (`TargetInfo::for_triple_and_flavor`). See

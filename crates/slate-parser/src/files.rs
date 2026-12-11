@@ -34,6 +34,7 @@ pub struct SearchPaths {
     pub quote: Vec<PathBuf>,
     pub user: Vec<PathBuf>,
     pub system: Vec<PathBuf>,
+    pub spellings: std::collections::HashMap<PathBuf, String>,
 }
 
 #[derive(Debug, Default, Clone)]

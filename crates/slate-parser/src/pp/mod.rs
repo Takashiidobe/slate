@@ -288,6 +288,10 @@ const MSVC_UNDEFINABLE_PREDEFINES: &[&str] = &[
     "_M_FP_EXCEPT",
 ];
 
+fn string_spelling(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
 fn survives_undef(name: &str) -> bool {
     name.starts_with("__STDC") || name == "_STDC_PREDEF_H"
 }
@@ -1437,8 +1441,15 @@ impl<'a> Preprocessor<'a> {
                 entry.presumed_line + (actual - entry.at_line) as i64,
                 entry.presumed_file.clone(),
             ),
-            None => (actual as i64 + 1, self.presumed_name(loc.file)),
+            None => (
+                actual as i64 + 1,
+                string_spelling(&self.presumed_name(loc.file)),
+            ),
         }
+    }
+
+    pub(super) fn presumed_base_file(&self, loc: Loc) -> String {
+        string_spelling(&self.presumed_name(self.main_file.unwrap_or(loc.file)))
     }
 
     pub(super) fn presumed_name(&self, file: FileId) -> String {

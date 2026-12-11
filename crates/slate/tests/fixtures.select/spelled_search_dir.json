@@ -1,0 +1,14 @@
+[
+  {
+    "directory": ".",
+    "file": "spelled_search_dir.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I./units/",
+      "-c",
+      "spelled_search_dir.c",
+      "-o",
+      "spelled_search_dir.o"
+    ]
+  }
+]

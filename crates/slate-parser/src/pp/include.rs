@@ -144,7 +144,7 @@ impl Preprocessor<'_> {
             return Ok(Vec::new());
         }
         let file = self.files.intern(resolved.clone(), kind);
-        if let Some(name) = self.presumed_beside_includer(include, directive.file, &resolved) {
+        if let Some(name) = self.presumed_include_name(include, directive.file, &resolved) {
             self.presumed_names.entry(file).or_insert(name);
         }
         if self
@@ -171,27 +171,47 @@ impl Preprocessor<'_> {
         nodes
     }
 
-    fn presumed_beside_includer(
+    fn presumed_include_name(
         &self,
         include: &IncludeDirective,
         from: FileId,
         resolved: &Path,
     ) -> Option<String> {
-        let IncludeDirective::Quoted(name) = include else {
-            return None;
+        let flavor = self.dialect.flavor();
+        let name = match include {
+            IncludeDirective::Quoted(name)
+            | IncludeDirective::Angled(name)
+            | IncludeDirective::Next(name, _) => name,
         };
-        let beside = self.files.path(from).parent()?.join(name);
-        if beside != resolved {
-            return None;
+        let beside = self.files.path(from).parent().map(|dir| dir.join(name));
+        if matches!(include, IncludeDirective::Quoted(_)) && beside.as_deref() == Some(resolved) {
+            let includer = self.presumed_name(from);
+            let directory = includer.rfind('/').map(|end| &includer[..end]);
+            return match (flavor, directory) {
+                (CompilerFlavor::Msvc, _) => None,
+                (_, Some(directory)) => Some(format!("{directory}/{name}")),
+                (CompilerFlavor::Clang, None) => Some(format!("./{name}")),
+                (CompilerFlavor::Gcc, None) => Some(name.clone()),
+            };
         }
-        let includer = self.presumed_name(from);
-        let directory = includer.rfind('/').map(|end| &includer[..end]);
-        match (self.dialect.flavor(), directory) {
-            (CompilerFlavor::Msvc, _) => None,
-            (_, Some(directory)) => Some(format!("{directory}/{name}")),
-            (CompilerFlavor::Clang, None) => Some(format!("./{name}")),
-            (CompilerFlavor::Gcc, None) => Some(name.clone()),
-        }
+        let lookup = match flavor {
+            CompilerFlavor::Msvc => name.replace('\\', "/"),
+            _ => name.clone(),
+        };
+        let search = self.search;
+        let spelled = search
+            .quote
+            .iter()
+            .chain(&search.user)
+            .chain(&search.system)
+            .find(|dir| dir.join(&lookup) == resolved)
+            .and_then(|dir| search.spellings.get(dir))?;
+        Some(match flavor {
+            CompilerFlavor::Msvc => {
+                format!("{}\\{name}", spelled.trim_end_matches(['/', '\\']))
+            }
+            _ => format!("{}/{name}", spelled.trim_end_matches('/')),
+        })
     }
 
     pub(super) fn resolve_include(
