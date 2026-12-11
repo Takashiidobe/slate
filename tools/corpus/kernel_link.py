@@ -225,6 +225,8 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
                                   cwd=build_dir)
     claimed = set()
     trims = []
+    shard_exported = collections.defaultdict(set)
+    shard_defined = collections.defaultdict(set)
     for (name, destination, _, member, anchor, root), (_, defined) in zip(jobs_list, linked_objects):
         exported = native_exports.get(member, set()) if member else set()
         keep = exported | (defined & undefined[name]) | ((defined & runtime_needs) - claimed)
@@ -234,7 +236,10 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
         trims.append(destination)
         slot = placements[index[anchor]]
         slot.insert(0 if root else len(slot), destination)
-        report[name]["missing"] += sorted(exported - defined)
+        shard_exported[name] |= exported
+        shard_defined[name] |= defined
+    for name in report:
+        report[name]["missing"] = sorted(shard_exported[name] - shard_defined[name])
 
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         list(pool.map(lambda path: subprocess.run(
