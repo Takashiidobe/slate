@@ -1,5 +1,6 @@
 #![no_std]
-#![allow(non_camel_case_types, non_upper_case_globals)]
+#![feature(core_intrinsics)]
+#![allow(non_camel_case_types, non_upper_case_globals, internal_features)]
 
 mod strings;
 pub use strings::*;
@@ -311,6 +312,9 @@ impl Drop for Guard<'_> {
 #[inline(always)]
 pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
     let mut address = pointer.cast::<u8>();
+    if core::intrinsics::is_val_statically_known(address) {
+        return address.is_null();
+    }
     unsafe {
         core::arch::asm!(
             "/* {0} */",

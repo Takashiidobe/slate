@@ -111,6 +111,7 @@ const fn read_window(bytes: &[u8], first: usize, len: usize) -> u128 {
     u128::from_le_bytes(window)
 }
 
+#[inline(always)]
 const fn low_mask(width: usize) -> u128 {
     if width >= 128 {
         u128::MAX
