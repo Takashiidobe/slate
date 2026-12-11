@@ -9,6 +9,7 @@
   - [CMake libraries](#cmake-libraries)
   - [Translation-only projects](#translation-only-projects)
   - [Make libraries](#make-libraries)
+  - [Kernel test harnesses](#kernel-test-harnesses)
   - [MSVC libraries](#msvc-libraries)
 - [Missing dependencies](#missing-dependencies)
 - [Gotchas](#gotchas)
@@ -335,6 +336,37 @@ a static library and a set of tools.
   (ignoring the `mapaddr=` header, which is address-dependent) and runs
   `mtest2`-`mtest5`. A dump with `mtest5`'s dupsort subdatabase does not
   round-trip natively either, so it is not compared.
+
+### Kernel test harnesses
+
+`KernelHarness` recipes (`linux-memblock`, `linux-vma`, `linux-radix-tree`)
+build `tools/testing/<name>` of the `linux` checkout as hosted programs. Output
+goes to `~/slate-translated/slate-linux/testing/<name>` in clang mode.
+
+- native: `make clean`, then `bear --output <out>/native-compile-commands.json
+  -- make CC=<compiler> <binaries>` in the harness directory. No `--setup`
+  step.
+- translate/build: per binary, the units are the `.o` files of the link command
+  `make -Bn <binary>` prints, in link order, matched to the database by
+  `output`. Each unit keeps the source as the command spelled it (`idr.c`, not
+  `/abs/.../idr.c`, and a symlinked `memblock.c` is not resolved), so `__FILE__`
+  and quoted includes match native. Each binary is its own bin crate
+  (`crates/<binary>`); the rest of the link command (`-fsanitize=address,undefined`,
+  `-lpthread -lurcu`) becomes its link arguments, so the translated binary has the
+  same sanitizer runtime.
+- test: every `runs` entry runs natively (`./<binary>`) and translated in the
+  harness directory. Exit status, stdout and stderr are compared separately
+  after replacing `0x...` addresses and `<name>: N of M tests passed` counts
+  when N equals M: the threaded IDA, XArray and maple tests run a different
+  number of checks each run, natively too. `test.md` lists each run; raw outputs
+  are in `test/`.
+- 2026-12-11 (Linux 7.3-rc5): memblock (12 TUs, `main -v` and `main -v -m`),
+  vma (12 TUs) and radix-tree (23 TUs; `main -s 1`, `idr-test`, `multiorder`,
+  `xarray`, `maple`) all match native. radix-tree tests take 157 s translated
+  and 166 s native.
+- rbtree and scatterlist are not recipes: neither builds natively at 7.3-rc5
+  (their shims lack `VM_WARN_ON_ONCE`, `page_range_contiguous`, `kmalloc_objs`
+  and `linux/printk.h`).
 
 ### MSVC libraries
 

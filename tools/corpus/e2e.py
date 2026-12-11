@@ -32,6 +32,8 @@ COMPILERS = {"clang": "clang", "gcc": "gcc", "clang-aarch64": "clang"}
 CANONICAL_OUT = {
     ("linux", "clang"): Path.home() / "slate-translated/slate-linux",
     ("cpython", "clang"): Path.home() / "slate-translated/slate-python",
+    **{(f"linux-{name}", "clang"): Path.home() / "slate-translated/slate-linux/testing" / name
+       for name in ("memblock", "vma", "radix-tree")},
 }
 
 
@@ -111,6 +113,14 @@ class TranslationOnly:
     test: list[str] = field(default_factory=list)
     shard_units: int | None = None
     relink_vmlinux: bool = False
+
+
+@dataclass
+class KernelHarness:
+    make_dir: str
+    runs: dict[str, list[list[str]]]
+    source: str = "linux"
+    timeout: int = 1800
 
 
 RUST_NATIVE_LIBS = ["-lgcc_s", "-lutil", "-lrt", "-lpthread", "-lm", "-ldl", "-lc"]
@@ -1653,6 +1663,12 @@ RECIPES = {
     "openblas": TranslationOnly(archive="libopenblas.a", smoke="openblas",
                                 object_prefixes=["cblas_dgemm.o", "cblas_xerbla.o"]),
     "linux": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True),
+    "linux-memblock": KernelHarness(make_dir="tools/testing/memblock", runs={"main": [["-v"], ["-v", "-m"]]}),
+    "linux-vma": KernelHarness(make_dir="tools/testing/vma", runs={"vma": [[]]}),
+    "linux-radix-tree": KernelHarness(
+        make_dir="tools/testing/radix-tree",
+        runs={"main": [["-s", "1"]], "idr-test": [[]], "multiorder": [[]], "xarray": [[]], "maple": [[]]},
+    ),
 }
 
 
@@ -1893,6 +1909,171 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
     return 1 if broken or code else 0
 
 
+HARNESS_ADDRESS = re.compile(r"0x[0-9a-f]+")
+HARNESS_PASSED = re.compile(r"^(.*): (\d+) of (\d+) tests passed$", re.MULTILINE)
+
+
+def harness_output(text):
+    text = HARNESS_ADDRESS.sub("0x?", text)
+    return HARNESS_PASSED.sub(lambda match: f"{match[1]}: N of N tests passed" if match[2] == match[3]
+                              else match[0], text)
+
+
+def harness_units(database, flavor):
+    units = {}
+    for entry in json.loads(database.read_text()):
+        argv = entry.get("arguments") or shlex.split(entry["command"])
+        spelled = next((word for word in argv[1:] if not word.startswith("-") and word.endswith(".c")), None)
+        if not entry.get("output") or not spelled:
+            continue
+        units[os.path.normpath(pp_diff.absolute(entry["directory"], entry["output"]))] = {
+            "directory": entry["directory"],
+            "file": os.path.normpath(pp_diff.absolute(entry["directory"], spelled)),
+            "arguments": [COMPILERS[flavor], *pp_diff.kept_args(argv, entry["directory"]), "-c", spelled],
+            "native": [word for word in native_arguments(argv, entry) if word != spelled],
+        }
+    return units
+
+
+def harness_program(make_dir, compiler, binary, units):
+    command = make_link_command(make_dir, compiler, binary)
+    objects, link_args, index = [], [], 1
+    while index < len(command):
+        word = command[index]
+        if word == "-o":
+            index += 2
+            continue
+        if word.endswith(".o"):
+            objects.append(os.path.normpath(make_dir / word))
+        else:
+            link_args.append(word)
+        index += 1
+    missing = [obj for obj in objects if obj not in units]
+    if missing:
+        raise SystemExit(f"{binary}: no compile command for {', '.join(missing)}")
+    return objects, link_args
+
+
+def harness_case(command, cwd, timeout):
+    start = time.perf_counter()
+    try:
+        result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, errors="replace",
+                                timeout=timeout, stdin=subprocess.DEVNULL)
+        code, stdout, stderr = result.returncode, result.stdout, result.stderr
+    except subprocess.TimeoutExpired as error:
+        code = "timeout"
+        stdout = (error.stdout or b"").decode(errors="replace")
+        stderr = (error.stderr or b"").decode(errors="replace")
+    return code, stdout, stderr, round(time.perf_counter() - start, 1)
+
+
+def harness_tests(make_dir, recipe, binaries, out, args):
+    cases = out / "test"
+    if cases.exists():
+        shutil.rmtree(cases)
+    cases.mkdir()
+    rows, failures, seconds = [], [], {"native": 0.0, "translated": 0.0}
+    for binary, translated in binaries.items():
+        for index, arguments in enumerate(recipe.runs[binary]):
+            results = {}
+            for label, executable in (("native", f"./{binary}"), ("translated", str(translated))):
+                code, stdout, stderr, elapsed = harness_case([executable, *arguments, *args.test_args], make_dir,
+                                                             recipe.timeout)
+                for stream, text in (("stdout", stdout), ("stderr", stderr)):
+                    (cases / f"{binary}-{index}.{label}.{stream}").write_text(text)
+                results[label] = (code, harness_output(stdout), harness_output(stderr))
+                seconds[label] += elapsed
+            native, translated_result = results["native"], results["translated"]
+            same = [name for name, left, right in zip(("exit", "stdout", "stderr"), native, translated_result)
+                    if left == right]
+            ok = native[0] == 0 and len(same) == 3
+            name = shlex.join([binary, *arguments])
+            if not ok:
+                failures.append(name)
+            rows.append(f"| `{name}` | {native[0]} | {translated_result[0]} | "
+                        f"{'same' if 'stdout' in same else 'differs'} | "
+                        f"{'same' if 'stderr' in same else 'differs'} | {'ok' if ok else 'FAIL'} |")
+    (out / "test.md").write_text("\n".join([
+        "# Kernel harness runs",
+        "",
+        "Outputs are in `test/<binary>-<run>.<native|translated>.<stdout|stderr>`; compared after replacing "
+        "addresses and `N of N tests passed` counts.",
+        "",
+        "| run | native exit | translated exit | stdout | stderr | result |",
+        "| --- | ---: | ---: | --- | --- | --- |",
+        *rows,
+    ]) + "\n")
+    return failures, {"runs": len(rows), "failures": failures, "report": "test.md",
+                      "native_seconds": round(seconds["native"], 1), "seconds": round(seconds["translated"], 1),
+                      "test_over_native": round(seconds["translated"] / seconds["native"], 2)
+                      if seconds["native"] else None}
+
+
+def kernel_harness_stages(project_dir, recipe, out, args, finish):
+    make_dir = project_dir / recipe.make_dir
+    compiler = COMPILERS[args.mode]
+    database = out / "native-compile-commands.json"
+    run(["make", "clean"], out / "native-clean.log", cwd=make_dir)
+    code, seconds = run(["bear", "--output", database, "--", "make", f"CC={compiler}", f"-j{args.jobs}",
+                         *recipe.runs], out / "native.log", cwd=make_dir)
+    missing = [binary for binary in recipe.runs if not (make_dir / binary).exists()]
+    if code or missing:
+        finish("native", "failed", log="native.log", missing=missing)
+        return 1
+    units = harness_units(database, args.mode)
+    programs = {binary: harness_program(make_dir, compiler, binary, units) for binary in recipe.runs}
+    used = [units[obj] for obj in dict.fromkeys(obj for objects, _ in programs.values() for obj in objects)]
+    if not finish("native", "ok", units=len(used), binaries=len(programs), seconds=seconds):
+        return 0
+
+    blocked = barrier_report(used, project_dir, out, args.jobs)
+    if not finish("barriers", "ok", blocked=blocked, report="barriers.md"):
+        return 0
+
+    crates, commands_dir = out / "crates", out / "commands"
+    commands_dir.mkdir(exist_ok=True)
+    translate_seconds, failed = 0.0, []
+    for binary, (objects, _) in programs.items():
+        commands = commands_dir / f"{binary}.json"
+        commands.write_text(json.dumps([{key: value for key, value in units[obj].items() if key != "native"}
+                                        for obj in objects], indent=1) + "\n")
+        crate = crates / binary
+        if crate.exists():
+            shutil.rmtree(crate)
+        code, elapsed = run([SLATE, "translate-project", "--compile-commands", commands, project_dir, crate],
+                            out / f"translate-{binary}.log")
+        translate_seconds += elapsed
+        if code:
+            failed.append(binary)
+    native_seconds, native_failures = native_compile_seconds(used, out, args.jobs)
+    if not finish("translate", "failed" if failed else "ok", failed=failed, log="translate-<binary>.log",
+                  translate_seconds=round(translate_seconds, 1), native_compile_seconds=native_seconds,
+                  translate_over_compile=round(translate_seconds / native_seconds, 2) if native_seconds else None,
+                  native_compile_failures=[path for path, _ in native_failures]):
+        return 1 if failed else 0
+
+    env = {name: value for name, value in os.environ.items() if name not in ("RUSTFLAGS", "CARGO_TARGET_DIR")}
+    profile_dir = "debug" if args.profile == "dev" else args.profile
+    artifacts = out / "cargo-target" / host_triple() / profile_dir
+    binaries = {}
+    for binary, (_, link_args) in programs.items():
+        crate = crates / binary
+        write_cargo_config(crate, out, link_args)
+        code, _ = run(["cargo", "build", "--profile", args.profile, "--message-format=short"],
+                      out / f"build-{binary}.log", cwd=crate, env=env)
+        if code:
+            failed.append(binary)
+            continue
+        package = re.search(r'^name = "([^"]+)"', (crate / "Cargo.toml").read_text(), re.MULTILINE)[1]
+        binaries[binary] = artifacts / package
+    if not finish("build", "failed" if failed else "ok", failed=failed, log="build-<binary>.log"):
+        return 1 if failed else 0
+
+    failures, details = harness_tests(make_dir, recipe, binaries, out, args)
+    finish("test", "failed" if failures else "ok", **details)
+    return 1 if failures else 0
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("project", choices=sorted(RECIPES))
@@ -1918,7 +2099,7 @@ def main():
     args = parser.parse_args()
 
     recipe = RECIPES[args.project]
-    project_dir = args.corpus / args.project
+    project_dir = args.corpus / (recipe.source if isinstance(recipe, KernelHarness) else args.project)
     out = (args.out or CANONICAL_OUT.get((args.project, args.mode))
            or ROOT / "target/corpus" / args.project / args.mode).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -1936,6 +2117,8 @@ def main():
     code, seconds = run(["cargo", "build", "--release", "-p", "slate-c2rust"], out / "slate-build.log")
     if code:
         raise SystemExit("slate build failed")
+    if isinstance(recipe, KernelHarness):
+        return kernel_harness_stages(project_dir, recipe, out, args, finish)
     if args.setup:
         code, seconds = run([sys.executable, SETUP, args.project, "--flavor", args.mode],
                             out / "setup.log", timeout=3600)

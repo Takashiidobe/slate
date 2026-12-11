@@ -60,6 +60,7 @@ pub struct PreprocessorInputs {
     pub macros: Vec<MacroOption>,
     pub imacros: Vec<PathBuf>,
     pub includes: Vec<PathBuf>,
+    pub main_file_name: Option<String>,
 }
 
 pub type PPNode = Span<PPNodeKind>;
@@ -406,6 +407,7 @@ pub struct Preprocessor<'a> {
     assertions: HashMap<String, Vec<Answer>>,
     pub directive_diagnostics: Vec<DirectiveDiagnostic>,
     line_overrides: HashMap<FileId, Vec<LineOverride>>,
+    presumed_names: HashMap<FileId, String>,
     counter: Cell<i64>,
     source_position: Option<Loc>,
     hide_sets: HideSets,
@@ -444,6 +446,7 @@ impl<'a> Preprocessor<'a> {
             assertions: HashMap::new(),
             directive_diagnostics: Vec::new(),
             line_overrides: HashMap::new(),
+            presumed_names: HashMap::new(),
             counter: Cell::new(0),
             source_position: None,
             hide_sets: HideSets::new(),
@@ -1348,17 +1351,22 @@ impl<'a> Preprocessor<'a> {
         let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
         let src =
             read_source(&canon).map_err(|kind| self.render_error(PPFailure::unlocated(kind)))?;
-        self.parse_file_with_source(path, &src)
+        self.parse_file_with_source(path, None, &src)
     }
 
     pub fn parse_file_with_source(
         &mut self,
         path: &Path,
+        spelled: Option<&str>,
         src: &str,
     ) -> Result<Vec<PPNode>, PPError> {
         let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
         let named = std::path::absolute(path).unwrap_or_else(|_| canon.clone());
         let file = self.files.intern(named, HeaderKind::User);
+        self.presumed_names.insert(
+            file,
+            spelled.map_or_else(|| display_path(path), str::to_owned),
+        );
         self.main_file = Some(file);
         self.source_files.insert(file);
         self.open_stack.push(canon);
@@ -1429,8 +1437,15 @@ impl<'a> Preprocessor<'a> {
                 entry.presumed_line + (actual - entry.at_line) as i64,
                 entry.presumed_file.clone(),
             ),
-            None => (actual as i64 + 1, display_path(self.files.path(loc.file))),
+            None => (actual as i64 + 1, self.presumed_name(loc.file)),
         }
+    }
+
+    pub(super) fn presumed_name(&self, file: FileId) -> String {
+        self.presumed_names
+            .get(&file)
+            .cloned()
+            .unwrap_or_else(|| display_path(self.files.path(file)))
     }
 
     fn push_line_override(&mut self, loc: Loc, presumed_line: i64, presumed_file: String) {

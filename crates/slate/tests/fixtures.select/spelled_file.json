@@ -1,0 +1,13 @@
+[
+  {
+    "directory": ".",
+    "file": "spelled_file.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-c",
+      "spelled_file.c",
+      "-o",
+      "spelled_file.o"
+    ]
+  }
+]

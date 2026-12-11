@@ -144,6 +144,9 @@ impl Preprocessor<'_> {
             return Ok(Vec::new());
         }
         let file = self.files.intern(resolved.clone(), kind);
+        if let Some(name) = self.presumed_beside_includer(include, directive.file, &resolved) {
+            self.presumed_names.entry(file).or_insert(name);
+        }
         if self
             .include_guards
             .get(&file)
@@ -166,6 +169,29 @@ impl Preprocessor<'_> {
         self.outermost_system_header = enclosing_system_header;
         self.open_stack.pop();
         nodes
+    }
+
+    fn presumed_beside_includer(
+        &self,
+        include: &IncludeDirective,
+        from: FileId,
+        resolved: &Path,
+    ) -> Option<String> {
+        let IncludeDirective::Quoted(name) = include else {
+            return None;
+        };
+        let beside = self.files.path(from).parent()?.join(name);
+        if beside != resolved {
+            return None;
+        }
+        let includer = self.presumed_name(from);
+        let directory = includer.rfind('/').map(|end| &includer[..end]);
+        match (self.dialect.flavor(), directory) {
+            (CompilerFlavor::Msvc, _) => None,
+            (_, Some(directory)) => Some(format!("{directory}/{name}")),
+            (CompilerFlavor::Clang, None) => Some(format!("./{name}")),
+            (CompilerFlavor::Gcc, None) => Some(name.clone()),
+        }
     }
 
     pub(super) fn resolve_include(

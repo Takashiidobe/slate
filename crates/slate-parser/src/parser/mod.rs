@@ -586,8 +586,12 @@ impl Parser {
         }
         nodes.extend(self.prepare_preprocessor(&mut pp)?);
         nodes.extend(
-            pp.parse_file_with_source(path, &self.source)
-                .map_err(FrontendError::PP)?,
+            pp.parse_file_with_source(
+                path,
+                self.preprocessor_inputs.main_file_name.as_deref(),
+                &self.source,
+            )
+            .map_err(FrontendError::PP)?,
         );
         self.files = pp.files.clone();
         self.directive_diagnostics = std::mem::take(&mut pp.directive_diagnostics);

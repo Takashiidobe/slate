@@ -29,6 +29,12 @@ pipeline. Flag effects are in [compiler-flags](compiler-flags.md).
   whose include directories native header discovery queries for a host target.
   `translate-project` passes each compile database entry's `argv[0]`. It changes
   nothing else.
+- `--main-file-name=<name>` (all flavors) is Slate-only: the main file as the
+  compile command spelled it, which `__FILE__`, `__BASE_FILE__` and headers
+  found beside it report (clang `./h.h`, gcc `h.h`; msvc keeps the absolute
+  path for those headers). `translate-project` passes the argument word that
+  names the entry's `file`, because it reads the file by absolute path. Without
+  it the path given to the parser is used, as clang does.
 - `-target` / `--target` (and `=` forms): the triple must be registered in
   `src/target_registry.rs` and have predefines for `--flavor`; checked at parse
   time (`TargetInfo::for_triple_and_flavor`). See

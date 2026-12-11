@@ -496,14 +496,16 @@ fn command_arguments(
         format!("--compiler={executable}"),
     ];
     args.extend(compiler_target(compiler).map(|target| format!("--target={target}")));
+    let names_file = |word: &&String| {
+        !word.starts_with('-') && source_path(directory, Path::new(word.as_str())) == file
+    };
     args.extend(
         words[1..]
             .iter()
-            .filter(|word| {
-                word.starts_with('-') || absolute_path(directory, Path::new(word)) != file
-            })
-            .cloned(),
+            .find(names_file)
+            .map(|word| format!("--main-file-name={word}")),
     );
+    args.extend(words[1..].iter().filter(|word| !names_file(word)).cloned());
     args.extend(options.extra_args.iter().cloned());
     args
 }

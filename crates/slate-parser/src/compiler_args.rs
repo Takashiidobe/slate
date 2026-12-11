@@ -596,6 +596,7 @@ enum Opt {
     Nostdinc,
     Flavor,
     Compiler,
+    MainFileName,
     Target,
     ArchMode,
     RegParm,
@@ -784,6 +785,7 @@ impl std::fmt::Display for Opt {
             Self::Nostdinc => "nostdinc",
             Self::Flavor => "flavor",
             Self::Compiler => "compiler",
+            Self::MainFileName => "main-file-name",
             Self::Target => "target",
             Self::ArchMode => "m16|m32|m64|mx32",
             Self::RegParm => "mregparm",
@@ -968,6 +970,7 @@ impl Opt {
             | Self::Nostdinc
             | Self::Flavor
             | Self::Compiler
+            | Self::MainFileName
             | Self::Target
             | Self::Warning
             | Self::Pedantic
@@ -2844,6 +2847,10 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
         } else if let Some(value) = option_value(argument, "compiler") {
             parsed.saw(Opt::Compiler, argument);
             parsed.compiler = Some(next_value(arguments, &mut index, argument, value)?);
+        } else if let Some(value) = option_value(argument, "main-file-name") {
+            parsed.saw(Opt::MainFileName, argument);
+            parsed.preprocessor_inputs.main_file_name =
+                Some(next_value(arguments, &mut index, argument, value)?);
         } else if let Some(value) = option_value(argument, "target") {
             parsed.saw(Opt::Target, argument);
             parsed.target = next_value(arguments, &mut index, argument, value)?;
