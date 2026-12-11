@@ -203,6 +203,7 @@ impl Tables<'_> {
                     },
                 ordering: None,
             } => self.is_constant_initializer(initializer),
+            ValueKind::Read { .. } => self.fold_integer(value).is_some(),
             ValueKind::Copy { operand, .. } => self.is_constant_initializer(operand),
             ValueKind::ArrayDecay { place, .. } | ValueKind::AddressOf(place) => {
                 self.is_constant_address(place)

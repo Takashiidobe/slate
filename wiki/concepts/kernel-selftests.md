@@ -26,7 +26,8 @@ config, so the kernel that already boots is the one tested: no retranslation,
 no relink. KUnit and the in-kernel self-tests (testmgr, `TEST_XARRAY`,
 `TEST_MAPLE_TREE`) need `CONFIG_KUNIT`, `CONFIG_CRYPTO_SELFTESTS` and friends,
 which defconfig leaves off; a config change rewrites `autoconf.h` and forces a
-full retranslation (slate-f2zu.14.36, which depends on this).
+full retranslation. They run in the separate `linux-kunit` pipeline
+([Linux kernel](corpus-e2e.md#linux-kernel), slate-f2zu.14.36).
 
 ## Running it
 

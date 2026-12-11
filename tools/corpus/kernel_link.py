@@ -118,9 +118,7 @@ def make(build_dir, compiler, jobs, log, target="vmlinux"):
         return subprocess.run(command, cwd=build_dir.parent, stdout=stream, stderr=subprocess.STDOUT).returncode
 
 
-def prepare(project_dir, mode, compiler, jobs, log):
-    native = project_dir / f"build-{mode}"
-    build_dir = project_dir / "build-slate"
+def prepare(native, build_dir, compiler, jobs, log):
     if not build_dir.exists():
         shutil.copytree(native, build_dir, symlinks=True)
         shutil.copy2(native / "vmlinux.a", build_dir / "vmlinux.a.native")
@@ -283,9 +281,9 @@ def link_errors(log):
     return clusters, objtool
 
 
-def link_stage(shards, out, project_dir, mode, compiler, selected, profile, jobs):
-    build_dir = prepare(project_dir, mode, compiler, jobs, out / "link-native.log")
-    swapped = swap(shards, out, build_dir, project_dir / f"build-{mode}", selected, profile)
+def link_stage(shards, out, native, build_dir, compiler, selected, profile, jobs):
+    prepare(native, build_dir, compiler, jobs, out / "link-native.log")
+    swapped = swap(shards, out, build_dir, native, selected, profile)
     log = out / "link.log"
     code = make(build_dir, compiler, jobs, log)
     clusters, objtool = link_errors(log)
@@ -308,14 +306,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path, help="e2e.py output directory with shards.json and shards/")
     parser.add_argument("--project-dir", type=Path, default=Path.home() / "c-corpus/linux")
-    parser.add_argument("--mode", default="clang")
+    parser.add_argument("--native-build", default="build-clang")
+    parser.add_argument("--slate-build", default="build-slate")
     parser.add_argument("--profile", default="release")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 8)
     parser.add_argument("shards", nargs="*", help="shards to swap in (default: all)")
     args = parser.parse_args()
     out = args.out.resolve()
     shards = json.loads((out / "shards.json").read_text())
-    code, details = link_stage(shards, out, args.project_dir.resolve(), args.mode, "clang",
+    project_dir = args.project_dir.resolve()
+    code, details = link_stage(shards, out, project_dir / args.native_build, project_dir / args.slate_build, "clang",
                                args.shards or list(shards), args.profile, args.jobs)
     json.dump(details, sys.stdout)
     print()

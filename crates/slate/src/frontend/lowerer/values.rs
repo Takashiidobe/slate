@@ -1367,6 +1367,18 @@ impl FunctionLowerer<'_, '_> {
             ValueKind::Read {
                 place:
                     ir::Place {
+                        kind: PlaceKind::Deref(_) | PlaceKind::Index { .. },
+                        ..
+                    },
+                ordering: None,
+            } if self.in_static_initializer
+                && let Some(element) = self.tables.fold_integer(value) =>
+            {
+                self.lower_number(&ir::Number::SignedInteger(element.into()), &value.ty)?
+            }
+            ValueKind::Read {
+                place:
+                    ir::Place {
                         kind: PlaceKind::Binding(id),
                         ..
                     },
@@ -1891,6 +1903,11 @@ impl FunctionLowerer<'_, '_> {
                             self.lower_value_type(operand)?,
                             rust::ImplicitConversion::DataPointer,
                         ));
+                    }
+                    if *kind == ir::ConversionKind::IntToPtr
+                        && matches!(from, rust::Type::Prim(rust::Prim::Bool))
+                    {
+                        expr = Expr::cast(expr, rust::Type::Prim(rust::Prim::Usize));
                     }
                     return Ok(convert_function_pointer(from, target, Box::new(expr)));
                 };
@@ -3417,16 +3434,37 @@ impl FunctionLowerer<'_, '_> {
                 .map(|member| self.lower_member(&member.value, unobserved))
                 .collect::<Result<Vec<_>>>()?;
             return Ok(match (&lowered_ty, fields) {
-                (rust::Type::Custom(name), Some(_)) => Expr::StructLit {
-                    name: name.clone(),
-                    fields: (0..values.len())
+                (rust::Type::Custom(name), Some(_)) => {
+                    let mut fields: Vec<(String, Expr)> = (0..values.len())
                         .map(field_name)
                         .collect::<Result<Vec<_>>>()?
                         .into_iter()
                         .zip(values)
-                        .collect(),
-                    base: None,
-                },
+                        .collect();
+                    if let ir::Type::Defined(id) = resolved
+                        && let Some(Record::Built(record)) = self.dependencies.records.get(&id.0)
+                    {
+                        let padding = record
+                            .fields
+                            .iter()
+                            .filter(|field| {
+                                !fields.iter().any(|(name, _)| name == field.name.as_str())
+                            })
+                            .map(|field| {
+                                Ok((
+                                    field.name.as_str().to_string(),
+                                    field.zero.clone().ok_or_else(unsupported)?,
+                                ))
+                            })
+                            .collect::<Result<Vec<_>>>()?;
+                        fields.extend(padding);
+                    }
+                    Expr::StructLit {
+                        name: name.clone(),
+                        fields,
+                        base: None,
+                    }
+                }
                 _ => Expr::ArrayLit(values),
             });
         }

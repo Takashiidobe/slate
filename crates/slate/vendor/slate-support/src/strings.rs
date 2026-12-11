@@ -51,7 +51,7 @@ pub fn __slate_strcspn(s: impl AsRef<[u8]>, reject: impl AsRef<[u8]>) -> usize {
         .count()
 }
 
-pub fn __slate_c_str(bytes: &[c_char]) -> &CStr {
+pub fn __slate_c_str<T: sealed::Byte>(bytes: &[T]) -> &CStr {
     let bytes = unsafe { core::slice::from_raw_parts(bytes.as_ptr().cast::<u8>(), bytes.len()) };
     match CStr::from_bytes_until_nul(bytes) {
         Ok(string) => string,
@@ -60,24 +60,34 @@ pub fn __slate_c_str(bytes: &[c_char]) -> &CStr {
 }
 
 mod sealed {
-    pub trait Byte: Copy {}
-    impl Byte for i8 {}
-    impl Byte for u8 {}
+    pub trait Byte: Copy {
+        fn from_byte(byte: u8) -> Self;
+    }
+    impl Byte for i8 {
+        fn from_byte(byte: u8) -> Self {
+            byte as i8
+        }
+    }
+    impl Byte for u8 {
+        fn from_byte(byte: u8) -> Self {
+            byte
+        }
+    }
 }
 
 pub const fn __slate_chars<T: sealed::Byte, const N: usize>(bytes: &[u8; N]) -> [T; N] {
     unsafe { core::mem::transmute_copy(bytes) }
 }
 
-pub fn __slate_strcpy(dst: &mut [c_char], src: impl AsRef<[u8]>) {
+pub fn __slate_strcpy<T: sealed::Byte>(dst: &mut [T], src: impl AsRef<[u8]>) {
     let src = src.as_ref();
     for (to, from) in dst[..src.len()].iter_mut().zip(src) {
-        *to = *from as c_char;
+        *to = T::from_byte(*from);
     }
-    dst[src.len()] = 0;
+    dst[src.len()] = T::from_byte(0);
 }
 
-pub fn __slate_strcat(dst: &mut [c_char], src: impl AsRef<[u8]>) {
+pub fn __slate_strcat<T: sealed::Byte>(dst: &mut [T], src: impl AsRef<[u8]>) {
     let end = __slate_c_str(dst).count_bytes();
     __slate_strcpy(&mut dst[end..], src);
 }

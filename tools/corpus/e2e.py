@@ -21,13 +21,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "crates/slate-parser/tools"))
 import kernel_boot
+import kernel_kunit
 import kernel_link
 import kernel_selftest
 import pp_diff
 
 SLATE = ROOT / "target/test-cache/release/slate"
 SETUP = ROOT / "crates/slate-parser/tools/c_corpus_setup.py"
-STAGES = ("native", "barriers", "translate", "build", "link", "boot", "kselftest", "bench", "test")
+STAGES = ("native", "barriers", "translate", "build", "link", "boot", "kselftest", "kunit", "bench", "test")
 COMPILERS = {"clang": "clang", "gcc": "gcc", "clang-aarch64": "clang"}
 CANONICAL_OUT = {
     ("linux", "clang"): Path.home() / "slate-translated/slate-linux",
@@ -113,6 +114,10 @@ class TranslationOnly:
     test: list[str] = field(default_factory=list)
     shard_units: int | None = None
     relink_vmlinux: bool = False
+    source: str = ""
+    build: str = ""
+    slate_build: str = "build-slate"
+    kunitconfig: str = ""
 
 
 @dataclass
@@ -1663,6 +1668,9 @@ RECIPES = {
     "openblas": TranslationOnly(archive="libopenblas.a", smoke="openblas",
                                 object_prefixes=["cblas_dgemm.o", "cblas_xerbla.o"]),
     "linux": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True),
+    "linux-kunit": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
+                                   source="linux", build="build-kunit", slate_build="build-slate-kunit",
+                                   kunitconfig="tools/corpus/linux-kunit.config"),
     "linux-memblock": KernelHarness(make_dir="tools/testing/memblock", runs={"main": [["-v"], ["-v", "-m"]]}),
     "linux-vma": KernelHarness(make_dir="tools/testing/vma", runs={"vma": [[]]}),
     "linux-radix-tree": KernelHarness(
@@ -1895,13 +1903,19 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
         built = [name for name, code, _ in results if not code]
     if not recipe.relink_vmlinux or STAGES.index(args.until) < STAGES.index("link"):
         return 1 if broken else 0
+    native_build = project_dir / (recipe.build or f"build-{args.mode}")
+    slate_build = project_dir / recipe.slate_build
     if STAGES.index(args.start) <= STAGES.index("link"):
-        code, details = kernel_link.link_stage(paths, out, project_dir, args.mode, COMPILERS[args.mode], built,
+        code, details = kernel_link.link_stage(paths, out, native_build, slate_build, COMPILERS[args.mode], built,
                                                args.profile, args.jobs)
         if not finish("link", "failed" if code else "ok", **details):
             return 1 if broken or code else 0
+    if recipe.kunitconfig:
+        code, details = kernel_kunit.kunit_stage(out, native_build, slate_build, COMPILERS[args.mode], args.jobs)
+        finish("kunit", "failed" if code else "ok", **details)
+        return 1 if broken or code else 0
     if STAGES.index(args.start) <= STAGES.index("boot"):
-        code, details = kernel_boot.boot_stage(out, project_dir, args.mode, COMPILERS[args.mode], args.jobs)
+        code, details = kernel_boot.boot_stage(out, native_build, slate_build, COMPILERS[args.mode], args.jobs)
         if not finish("boot", "failed" if code else "ok", **details):
             return 1 if broken or code else 0
     code, details = kernel_selftest.selftest_stage(out, project_dir, args.mode, COMPILERS[args.mode], args.jobs)
@@ -2074,6 +2088,18 @@ def kernel_harness_stages(project_dir, recipe, out, args, finish):
     return 1 if failures else 0
 
 
+def kunit_setup(project_dir, recipe, mode, jobs):
+    build = project_dir / recipe.build
+    make = ["make", "-C", str(project_dir), f"O={build.name}", f"CC={COMPILERS[mode]}", f"HOSTCC={COMPILERS[mode]}",
+            f"-j{jobs}"]
+    script = (f"rm -rf {shlex.quote(str(build))} && "
+              f"{shlex.quote(sys.executable)} {project_dir}/tools/testing/kunit/kunit.py config --arch=x86_64 "
+              f"--build_dir={build.name} --make_options CC={COMPILERS[mode]} --make_options HOSTCC={COMPILERS[mode]} "
+              f"--kunitconfig tools/testing/kunit/configs/default.config --kunitconfig {ROOT / recipe.kunitconfig} && "
+              f"bear --output {build}/compile_commands.json -- {shlex.join(make)} && {shlex.join([*make, 'bzImage'])}")
+    return ["sh", "-c", f"cd {shlex.quote(str(project_dir))} && {script}"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("project", choices=sorted(RECIPES))
@@ -2082,7 +2108,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--setup", action="store_true", help="rebuild build-<mode> with c_corpus_setup.py first")
     parser.add_argument("--until", choices=STAGES, default=STAGES[-1])
-    parser.add_argument("--from", dest="start", choices=("native", "translate", "build", "link", "boot", "kselftest"),
+    parser.add_argument("--from", dest="start", choices=("native", "translate", "build", "link", "boot", "kselftest", "kunit"),
                         default="native", help="sharded projects: skip the barrier pass and every stage before "
                                                "this one (link reuses the built shards, boot and kselftest the linked vmlinux)")
     parser.add_argument("--shards", type=lambda value: set(value.split(",")),
@@ -2099,7 +2125,7 @@ def main():
     args = parser.parse_args()
 
     recipe = RECIPES[args.project]
-    project_dir = args.corpus / (recipe.source if isinstance(recipe, KernelHarness) else args.project)
+    project_dir = args.corpus / (getattr(recipe, "source", "") or args.project)
     out = (args.out or CANONICAL_OUT.get((args.project, args.mode))
            or ROOT / "target/corpus" / args.project / args.mode).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -2120,12 +2146,13 @@ def main():
     if isinstance(recipe, KernelHarness):
         return kernel_harness_stages(project_dir, recipe, out, args, finish)
     if args.setup:
-        code, seconds = run([sys.executable, SETUP, args.project, "--flavor", args.mode],
-                            out / "setup.log", timeout=3600)
+        setup = (kunit_setup(project_dir, recipe, args.mode, args.jobs) if translation_only and recipe.kunitconfig
+                 else [sys.executable, SETUP, args.project, "--flavor", args.mode])
+        code, seconds = run(setup, out / "setup.log", timeout=3600)
         if code:
             finish("native", "failed", step="setup", log="setup.log", seconds=seconds)
             return 1
-    database = project_dir / f"build-{args.mode}" / "compile_commands.json"
+    database = project_dir / (getattr(recipe, "build", "") or f"build-{args.mode}") / "compile_commands.json"
     if not database.exists():
         finish("native", "failed", error=f"missing {database}; run with --setup")
         return 1

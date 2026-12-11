@@ -568,6 +568,10 @@ impl Tables<'_> {
                 i128::try_from(number).ok()?
             }
             ValueKind::LayoutQuery { amount, .. } => i128::from(*amount),
+            ValueKind::Read {
+                place,
+                ordering: None,
+            } => self.fold_string_element(place)?,
             ValueKind::Unary {
                 op: ir::UnaryArithOp::Neg,
                 operand,
@@ -623,6 +627,38 @@ impl Tables<'_> {
         } else {
             ((raw as u128) << shift >> shift) as i128
         })
+    }
+
+    fn fold_string_element(&self, place: &ir::Place) -> Option<i128> {
+        let (base, index) = match &place.kind {
+            PlaceKind::Deref(pointer) => match &pointer.node.value {
+                ValueKind::PointerOffset {
+                    pointer,
+                    amount,
+                    subtract,
+                    ..
+                } => {
+                    let amount = self.fold_integer(amount)?;
+                    (pointer, if *subtract { -amount } else { amount })
+                }
+                _ => (pointer, 0),
+            },
+            PlaceKind::Index { base, index } => (base, self.fold_integer(index)?),
+            _ => return None,
+        };
+        let ValueKind::ArrayDecay {
+            place:
+                ir::Place {
+                    kind: PlaceKind::Binding(id),
+                    ..
+                },
+            ..
+        } = &base.node.value
+        else {
+            return None;
+        };
+        let byte = *self.strings.get(id)?.get(usize::try_from(index).ok()?)?;
+        Some(i128::from(byte))
     }
 
     pub(super) fn may_trip_known_panics(

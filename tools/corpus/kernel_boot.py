@@ -88,10 +88,10 @@ def bzimage(build_dir, compiler, jobs, log):
     return image
 
 
-def boot(image, initrd, log, timeout, memory, cpus, append):
+def boot(image, initrd, log, timeout, memory, cpus, append, oops_panic=True):
     command = ["qemu-system-x86_64", "-kernel", image, "-initrd", initrd, "-m", memory, "-smp", str(cpus),
                "-nographic", "-no-reboot", "-append",
-               f"console=ttyS0 rdinit=/init panic=-1 oops=panic {append}".strip()]
+               f"console=ttyS0 rdinit=/init panic=-1 {'oops=panic ' * oops_panic}{append}".strip()]
     command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.R_OK | os.W_OK) else ["-cpu", "max"]
     start = time.monotonic()
     with open(log, "wb") as stream:
@@ -145,12 +145,12 @@ def divergence(native, translated):
     return first, only_native, only_translated
 
 
-def boot_stage(out, project_dir, mode, compiler, jobs, timeout=60, memory="2G", cpus=2, append=""):
+def boot_stage(out, native_build, slate_build, compiler, jobs, timeout=60, memory="2G", cpus=2, append=""):
     boot_dir = out / "boot"
     boot_dir.mkdir(exist_ok=True)
     initrd = initramfs(boot_dir / "initramfs-marker.cpio.gz")
-    native_image = bzimage(project_dir / f"build-{mode}", compiler, jobs, boot_dir / "bzimage-native.log")
-    image = bzimage(project_dir / "build-slate", compiler, jobs, boot_dir / "bzimage.log")
+    native_image = bzimage(native_build, compiler, jobs, boot_dir / "bzimage-native.log")
+    image = bzimage(slate_build, compiler, jobs, boot_dir / "bzimage.log")
     native = boot(native_image, initrd, boot_dir / "native.log", timeout, memory, cpus, append)
     translated = boot(image, initrd, boot_dir / "translated.log", timeout, memory, cpus, append)
     reference, candidate = normalize(native["lines"]), normalize(translated["lines"])
@@ -197,8 +197,9 @@ def main():
     parser.add_argument("--cpus", type=int, default=2)
     parser.add_argument("--append", default="", help="extra kernel command line")
     args = parser.parse_args()
-    code, details = boot_stage(args.out.resolve(), args.project_dir.resolve(), args.mode, "clang", args.jobs,
-                               args.timeout, args.memory, args.cpus, args.append)
+    project_dir = args.project_dir.resolve()
+    code, details = boot_stage(args.out.resolve(), project_dir / f"build-{args.mode}", project_dir / "build-slate",
+                               "clang", args.jobs, args.timeout, args.memory, args.cpus, args.append)
     json.dump(details, sys.stdout)
     print()
     return code

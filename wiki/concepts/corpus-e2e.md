@@ -38,6 +38,7 @@ Stages run in order and stop at the first failure or at `--until`:
 | link      | linux only: swap translated objects into vmlinux (`kernel_link.py`)                          |
 | boot      | linux only: boot native and translated bzImages under QEMU, diff dmesg (`kernel_boot.py`)    |
 | kselftest | linux only: run userspace selftests on both kernels, diff TAP results (`kernel_selftest.py`) |
+| kunit     | linux-kunit only, after link: boot both KUnit kernels, diff per-case KTAP results (`kernel_kunit.py`) |
 | bench     | the recipe's `benchmark`, native vs translated                                               |
 | test      | run the tests against the translated build and the native build and compare                  |
 
@@ -157,6 +158,36 @@ staticlib and relink each executable from its native link command.
   ([Kernel selftests](kernel-selftests.md)).
 - `--from translate|build|link|boot|kselftest` skips earlier stages and reuses
   their output.
+
+`e2e.py linux-kunit` is the same sharded pipeline over a second kernel config:
+the one `tools/testing/kunit/kunit.py run --arch=x86_64` builds
+(`configs/default.config`: `KUNIT_ALL_TESTS`), plus
+`tools/corpus/linux-kunit.config`. That fragment turns on the boot-time
+self-tests (`CRYPTO_SELFTESTS` with defconfig's crypto algorithms,
+`TEST_XARRAY`, `TEST_MAPLE_TREE`, `RBTREE_TEST`, `INTERVAL_TREE_TEST`),
+`BLK_DEV_INITRD` for the init program, and turns off
+`RANDOMIZE_KSTACK_OFFSET` (it uses `alloca`, as for defconfig in
+slate-f2zu.14.34.7).
+
+- `--setup` runs `kunit.py config` into `~/c-corpus/linux/build-kunit` and
+  builds it under `bear`. The translated copy is `build-slate-kunit`
+  (`TranslationOnly.build`, `slate_build`). Output goes to
+  `target/corpus/linux-kunit/clang`.
+- kunit: `kernel_kunit.py` boots native twice and translated once, without
+  `oops=panic` (some KUnit cases fault on purpose). Built-in KUnit runs before
+  init, then a tiny `/init` dumps `/proc/crypto`, prints the boot marker and
+  reboots. QEMU's `-no-reboot` turns that reboot into an exit, which this config
+  needs because it has no ACPI power-off. The stage compares:
+  - per-case KTAP results keyed `suite/case[/param]`;
+  - each algorithm's `selftest` field in `/proc/crypto` (testmgr is silent on
+    success);
+  - the XArray, maple tree, rbtree and interval tree lines in dmesg, with cycle
+    counts normalized;
+  - kernel failure lines, with digits normalized, because KUnit's own
+    `WARNING`s carry a CPU number and PID.
+
+  Native against native: 1157 cases, 24 algorithms and 18 self-test lines, all
+  identical. Each boot takes about 4 minutes under TCG.
 
 Kernel tests that do not need a booted kernel go in as separate hosted projects
 rather than as stages of `linux`, so they never wait on the sharded pipeline.
