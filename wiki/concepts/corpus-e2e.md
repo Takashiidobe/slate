@@ -167,6 +167,12 @@ staticlib and relink each executable from its native link command.
 - `--from translate|build|link|boot|kselftest` skips earlier stages and reuses
   their output.
 
+`e2e.py linux-arm64` is the same pipeline over the arm64 defconfig: `--setup`
+runs `make ARCH=arm64 LLVM=1 defconfig` into `~/c-corpus/linux/build-arm64`
+and builds it under `bear`; the translated copy is `build-slate-arm64` and
+output goes to `~/slate-translated/slate-linux-aarch64`. The kselftest stage is
+x86_64 only.
+
 `e2e.py linux-kunit` is the same sharded pipeline over a second kernel config:
 the one `tools/testing/kunit/kunit.py run --arch=x86_64` builds
 (`configs/default.config`: `KUNIT_ALL_TESTS`), plus
