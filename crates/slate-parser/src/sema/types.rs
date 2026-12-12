@@ -1498,11 +1498,11 @@ impl TypeResolver {
                 (c, ValueKind::Aggregate { members, zero_fill })
             }
             ExprKind::Call { callee, arguments }
-                if super::builtins::ConstantBuiltin::of_call(callee, arguments).is_some() =>
+                if self.constant_builtin_call(callee, arguments).is_some() =>
             {
-                let (builtin, arguments) =
-                    super::builtins::ConstantBuiltin::of_call(callee, arguments)
-                        .ok_or(ResolveError::Internal("constant builtin"))?;
+                let (builtin, arguments) = self
+                    .constant_builtin_call(callee, arguments)
+                    .ok_or(ResolveError::Internal("constant builtin"))?;
                 let c = self.typed(e)?.c;
                 let ty = self.ir_type(c);
                 (

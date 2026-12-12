@@ -156,7 +156,13 @@ impl ConstantBuiltin {
         let ExprKind::Identifier(name) = &callee.value else {
             return None;
         };
-        let (builtin, arity) = match name.as_str() {
+        Self::of_name(name)
+            .filter(|&(_, arity)| arguments.len() == arity)
+            .map(|(builtin, _)| (builtin, arguments))
+    }
+
+    fn of_name(name: &str) -> Option<(Self, usize)> {
+        Some(match name {
             "__builtin_abs" | "__builtin_labs" | "__builtin_llabs" => (Self::Abs, 1),
             "__builtin_elementwise_bitreverse" => (Self::ElementwiseBitreverse, 1),
             "__builtin_expect" => (Self::Expect, 2),
@@ -171,8 +177,7 @@ impl ConstantBuiltin {
             "__builtin_fmax" | "__builtin_fmaxf" | "__builtin_fmaxl" => (Self::Fmax, 2),
             "__builtin_fmin" | "__builtin_fminf" | "__builtin_fminl" => (Self::Fmin, 2),
             _ => return None,
-        };
-        (arguments.len() == arity).then_some((builtin, arguments))
+        })
     }
 
     pub(super) fn strings(self) -> bool {
@@ -1215,6 +1220,23 @@ fn registered_builtin(table: &'static [ClangBuiltin], name: &str) -> Option<&'st
 }
 
 impl TypeResolver {
+    pub(super) fn constant_builtin_call<'e>(
+        &mut self,
+        callee: &Expr,
+        arguments: &'e [Expr],
+    ) -> Option<(ConstantBuiltin, &'e [Expr])> {
+        if let Some(call) = ConstantBuiltin::of_call(callee, arguments) {
+            return Some(call);
+        }
+        let (builtin, _) = self.builtin_callee(callee, arguments)?;
+        if builtin.kind != ClangBuiltinKind::Library {
+            return None;
+        }
+        ConstantBuiltin::of_name(&format!("__builtin_{}", builtin.name))
+            .filter(|&(constant, arity)| constant.strings() && arguments.len() == arity)
+            .map(|(constant, _)| (constant, arguments))
+    }
+
     pub(super) fn builtin_callee(
         &mut self,
         callee: &Expr,

@@ -3253,7 +3253,10 @@ impl Lowerer {
             if self.in_constant_initializer
                 && let ExprKind::Identifier(name) = &callee.value
                 && (super::builtins::BitBuiltin::of_call(callee, arguments).is_some()
-                    || super::builtins::ConstantBuiltin::of_call(callee, arguments).is_some()
+                    || self
+                        .types
+                        .constant_builtin_call(callee, arguments)
+                        .is_some()
                     || super::builtins::is_shufflevector(callee, arguments))
                 && let Ok(folded) = self.types.constant_value(e)
             {
