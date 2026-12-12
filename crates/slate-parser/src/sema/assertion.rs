@@ -2810,7 +2810,9 @@ fn literal_initializer_constant(types: &mut TypeResolver, expr: &Expr, constexpr
             op: UnaryOp::AddrOf,
             operand,
         } if !constexpr => constant_literal_address(types, operand),
-        ExprKind::Identifier(_) if !constexpr => {
+        ExprKind::Identifier(_) | ExprKind::Member { .. } | ExprKind::Index { .. }
+            if !constexpr =>
+        {
             types
                 .expression_type(expr)
                 .is_ok_and(|c| types.ctypes.is_function(c) || types.ctypes.element(c).is_some())
