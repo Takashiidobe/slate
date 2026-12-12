@@ -36,6 +36,17 @@ void _start(void) {
     sys(NR_idle, 0, 0, 0, 0, 0);
 }
 """
+STACKINIT_ZEROED = ("the translation declares the uninitialised switch-scoped local as a zeroed array, "
+                    "so the XFAIL 'uninit bytes' probe finds no stale stack bytes and passes")
+KNOWN_CASE_DIFFERENCES = {
+    "stackinit/test_switch_1_none": ("skip", "ok", STACKINIT_ZEROED),
+    "stackinit/test_switch_2_none": ("skip", "ok", STACKINIT_ZEROED),
+}
+NULL_WRITE_TRAP = re.compile(r"Oops - BRK")
+NULL_WRITE_AFTERMATH = ("kunit_fault's null write is a BRK trap in the translation (slate-3amj.66); the BRK die "
+                        "path exits the test task with DAIF masked and preempt_count 1, so the next switch and "
+                        "idle entry on that CPU warn. Natively it is a data abort with IRQs inherited")
+NULL_WRITE_WARNINGS = re.compile(r"process\.c:\d+ at __switch_to\b|context_tracking\.c:\d+ at \S*ct_kernel_exit")
 RESULT = re.compile(r"^((?:    )*)(ok|not ok) \d+ (.*?)\s*$")
 SUBTEST = re.compile(r"^((?:    )*)# Subtest: (.*?)\s*$")
 SELFTEST = re.compile(r"^(XArray|maple_tree): \d+ of \d+ tests passed|^(augmented )?rbtree testing|"
@@ -144,6 +155,8 @@ def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=None, me
     native_crypto = [crypto_algorithms(run["lines"]) for run in natives]
     crypto = crypto_algorithms(translated["lines"])
     case_cmp = kernel_selftest.compare(native_cases, cases)
+    known_cases = {key: case_cmp[2].pop(key) for key, (expected, actual, _) in KNOWN_CASE_DIFFERENCES.items()
+                   if case_cmp[2].get(key) == (expected, actual)}
     crypto_cmp = kernel_selftest.compare(native_crypto, crypto)
     native_selftests = [collections.Counter(selftest_lines(run["lines"])) for run in natives]
     selftests = collections.Counter(selftest_lines(translated["lines"]))
@@ -154,9 +167,14 @@ def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=None, me
                                           for run in natives for line in run["failures"])
     native_faulting = {suite for run in natives for suite, _ in suite_failures(run["lines"]) if suite}
     regressed = set(case_cmp[2])
-    new_failures, expected_failures = [], []
+    new_failures, expected_failures, known_failures = [], [], []
+    null_write_trapped = any(suite == "kunit_fault" and NULL_WRITE_TRAP.search(line)
+                             for suite, line in suite_failures(translated["lines"]))
     for suite, line in suite_failures(translated["lines"]):
         if native_failures[failure_key(line)]:
+            continue
+        if null_write_trapped and NULL_WRITE_WARNINGS.search(line):
+            known_failures.append(line)
             continue
         clean = suite in native_faulting and not any(key == suite or key.startswith(f"{suite}/") for key in regressed)
         (expected_failures if clean else new_failures).append(f"[{suite}] {line}" if clean else line)
@@ -202,6 +220,12 @@ def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=None, me
             report += ["", f"{title}:", "", "```", *list(lines.elements())[:60], "```"]
     if new_failures:
         report += ["", "## Kernel failure lines only in the translated run", "", "```", *new_failures[:60], "```"]
+    if known_cases or known_failures:
+        report += ["", "## Known differences (not counted)", ""]
+        report += [f"- `{key}`: {expected} -> {actual}: {KNOWN_CASE_DIFFERENCES[key][2]}"
+                   for key, (expected, actual) in sorted(known_cases.items())]
+        if known_failures:
+            report += [f"- {NULL_WRITE_AFTERMATH}:", "", "```", *known_failures[:60], "```"]
     if expected_failures:
         report += ["", "## Faults that differ inside suites that fault natively too and pass", "",
                    "Not counted: the native kernel also logs a failure in the suite, and its cases match.", "",
@@ -213,6 +237,7 @@ def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=None, me
                               "selftest_mismatches": sum((selftest_missing + selftest_extra).values()),
                               "flaky": len(case_cmp[1]) + len(crypto_cmp[1]), "kernel_failures": len(new_failures),
                               "expected_failures": len(expected_failures),
+                              "known_differences": len(known_cases) + len(known_failures),
                               "report": "kunit.md"}
 
 
