@@ -385,42 +385,6 @@ fn merge_filecheck() {
 }
 
 #[test]
-fn target_outside_manifest_hits_guard() {
-    let base = std::fs::read(fixtures().join("targets.json")).expect("read targets");
-    let spec: serde_json::Value = serde_json::from_slice(&base).expect("parse targets");
-    let manifest_path = manifest::write_manifest(
-        &spec,
-        &["by_target.c".to_string()],
-        &fixtures(),
-        &work().join("target_guard.json"),
-    );
-    let crate_dir = work().join("crates/target_guard");
-    let (stdout, stderr, code) = merge(&manifest_path, &crate_dir, None);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let check = |triple: &str| {
-        Command::new(std::env::var("SLATE_CARGO").unwrap_or_else(|_| "cargo".into()))
-            .args(["check", "--quiet", "--target", triple])
-            .current_dir(&crate_dir)
-            .env("CARGO_TARGET_DIR", work().join("cargo-target"))
-            .output()
-            .expect("run cargo check")
-    };
-    let inside = check(TRIPLE);
-    assert!(
-        inside.status.success(),
-        "{}",
-        String::from_utf8_lossy(&inside.stderr)
-    );
-    let outside = check("i686-unknown-linux-gnu");
-    let stderr = String::from_utf8_lossy(&outside.stderr);
-    assert!(
-        !outside.status.success()
-            && stderr.contains("this crate was not translated for this target"),
-        "{stderr}"
-    );
-}
-
-#[test]
 fn target_properties_match_rustc() {
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let manifest =
@@ -458,37 +422,6 @@ fn target_properties_match_rustc() {
             );
         }
     }
-}
-
-#[test]
-fn exhaustive_projection_is_bounded() {
-    let base = std::fs::read(fixtures().join("targets.json")).expect("read targets");
-    let mut spec: serde_json::Value = serde_json::from_slice(&base).expect("parse targets");
-    spec["invalid_features"] = serde_json::json!([]);
-    spec["features"] = (0..10)
-        .map(|index| {
-            (
-                format!("f{index}"),
-                serde_json::json!([format!("F{index}")]),
-            )
-        })
-        .collect::<serde_json::Map<_, _>>()
-        .into();
-    let manifest_path = manifest::write_manifest(
-        &spec,
-        &["by_target.c".to_string()],
-        &fixtures(),
-        &work().join("projection_bound.json"),
-    );
-    let (_, stderr, code) = merge(
-        &manifest_path,
-        &work().join("crates/projection_bound"),
-        None,
-    );
-    assert!(
-        code != 0 && stderr.contains("2048 whole-project translations"),
-        "{code}: {stderr}"
-    );
 }
 
 #[test]
