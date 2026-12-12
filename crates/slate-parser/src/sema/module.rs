@@ -1402,14 +1402,14 @@ impl Lowerer {
             let folds_bounds = self.types.folds_object_bounds(global, storage_class);
             if !global {
                 let anchor = declarator.derive(());
-                let folding = std::mem::replace(&mut self.types.fold_object_bounds, folds_bounds);
+                let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
                 let captured = self.capture_extents(
                     (index == 0).then_some(&item.specifiers.ty),
                     &declarator.declarator,
                     &anchor,
                     &mut statements,
                 );
-                self.types.fold_object_bounds = folding;
+                self.types.fold_const_objects = folding;
                 captured?;
             }
             let value = if inferred {
@@ -1444,13 +1444,13 @@ impl Lowerer {
                     "declarator type not recorded by the checker",
                 ))??;
             let resolved = if self.types.ctypes.has_unbound_extent(recorded) {
-                let folding = std::mem::replace(&mut self.types.fold_object_bounds, folds_bounds);
+                let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
                 let resolved = self.resolve_declarator_type(
                     &item.specifiers,
                     &declarator.declarator,
                     &declarator.attributes,
                 );
-                self.types.fold_object_bounds = folding;
+                self.types.fold_const_objects = folding;
                 resolved?
             } else {
                 recorded
@@ -1912,7 +1912,9 @@ impl Lowerer {
         slot: Slot,
         expr: &ast::Expr,
     ) -> Result<Value, ResolveError> {
-        let value = self.types.constant_value(expr)?;
+        let value = self
+            .types
+            .folding_const_objects(|types| types.constant_value(expr))?;
         let value = self.converted_at(label, slot, value)?;
         let Some(number) = super::fold::integer_constant(&value, self.types.fold_target()) else {
             return Err(ResolveError::Internal("nonconstant case expression"));

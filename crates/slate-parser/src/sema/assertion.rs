@@ -546,11 +546,11 @@ impl Checker<'_> {
             let folds_bounds = self
                 .types
                 .folds_object_bounds(global, declaration.specifiers.storage);
-            let folding = std::mem::replace(&mut self.types.fold_object_bounds, folds_bounds);
+            let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
             let resolved = self
                 .types
                 .declarator_type(&declaration.specifiers, declarator);
-            self.types.fold_object_bounds = folding;
+            self.types.fold_const_objects = folding;
             self.types.provisional_extents = provisional;
             self.resolution(at, &resolved);
             self.types
@@ -690,7 +690,9 @@ impl Checker<'_> {
                 if self.types.flavor().is_clang()
                     && let Some(Initializer::Expr(expr)) = &declarator.initializer
                     && ice_shape(self.types, expr).is_constant()
-                    && let Ok(value) = self.types.constant_integer(expr)
+                    && let Ok(value) = self
+                        .types
+                        .folding_const_objects(|types| types.constant_integer(expr))
                 {
                     self.types
                         .declare_folded_object(declarator.id, expr, completed, value);
@@ -1938,7 +1940,7 @@ impl Checker<'_> {
         self.expression(value);
         if self
             .types
-            .constant_integer(value)
+            .folding_const_objects(|types| types.constant_integer(value))
             .is_err_and(|error| error.is_rejection())
         {
             self.reject(label, "nonconstant case expression");

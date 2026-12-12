@@ -108,7 +108,7 @@ pub struct TypeResolver {
     pub(super) enumerator_spellings: HashMap<BindingId, crate::ir::LiteralSpelling>,
     pub(super) constants: HashMap<BindingId, Operand>,
     folded_objects: HashMap<BindingId, Operand>,
-    pub(super) fold_object_bounds: bool,
+    pub(super) fold_const_objects: bool,
     pub(super) record_fields: HashMap<TypeId, Vec<QualType>>,
     pub(super) field_counters: HashMap<TypeId, Vec<Option<String>>>,
     pending_counters: HashMap<TypeId, Vec<(String, crate::ast::Loc)>>,
@@ -251,7 +251,7 @@ impl TypeResolver {
             enumerator_spellings: HashMap::new(),
             constants: HashMap::new(),
             folded_objects: HashMap::new(),
-            fold_object_bounds: false,
+            fold_const_objects: false,
             record_fields: HashMap::new(),
             field_counters: HashMap::new(),
             pending_counters: HashMap::new(),
@@ -2061,7 +2061,7 @@ impl TypeResolver {
     pub(super) fn constant(&self, e: &crate::ast::Expr) -> Option<&Operand> {
         let id = self.references.get(&e.id)?;
         self.constants.get(id).or_else(|| {
-            self.fold_object_bounds
+            self.fold_const_objects
                 .then(|| self.folded_objects.get(id))
                 .flatten()
         })
@@ -2083,6 +2083,14 @@ impl TypeResolver {
         use crate::ast::StorageClass;
         self.flavor().is_clang()
             && (global || matches!(storage, StorageClass::Static | StorageClass::Extern))
+    }
+
+    pub(super) fn folding_const_objects<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
+        let folds = self.flavor().is_clang();
+        let previous = std::mem::replace(&mut self.fold_const_objects, folds);
+        let result = f(self);
+        self.fold_const_objects = previous;
+        result
     }
 
     pub(super) fn declare_folded_object(
