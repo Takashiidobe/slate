@@ -122,6 +122,7 @@ class TranslationOnly:
     slate_build: str = "build-slate"
     kunitconfig: str = ""
     arch: str = "x86_64"
+    config_changes: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -1674,7 +1675,8 @@ RECIPES = {
     "linux": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True),
     "linux-arm64": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
                                    source="linux", build="build-arm64", slate_build="build-slate-arm64", arch="arm64",
-                                   shard_modules=False),
+                                   shard_modules=False,
+                                   config_changes=["-e", "EXPERT", "-d", "RANDOMIZE_KSTACK_OFFSET", "-d", "IKCONFIG"]),
     "linux-kunit": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
                                    source="linux", build="build-kunit", slate_build="build-slate-kunit",
                                    kunitconfig="tools/corpus/linux-kunit.config"),
@@ -2100,6 +2102,9 @@ def kernel_setup(project_dir, recipe, mode, jobs):
                   f"--kunitconfig tools/testing/kunit/configs/default.config --kunitconfig {ROOT / recipe.kunitconfig}")
     else:
         config = shlex.join([*make, "defconfig"])
+    if recipe.config_changes:
+        config += (f" && scripts/config --file {shlex.quote(str(build / '.config'))} {shlex.join(recipe.config_changes)}"
+                   f" && {shlex.join([*make, 'olddefconfig'])}")
     script = (f"rm -rf {shlex.quote(str(build))} && {config} && "
               f"bear --output {build}/compile_commands.json -- {shlex.join(make)} && {shlex.join([*make, image])}")
     return ["sh", "-c", f"cd {shlex.quote(str(project_dir))} && {script}"]
