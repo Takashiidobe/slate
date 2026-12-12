@@ -149,6 +149,14 @@ staticlib and relink each executable from its native link command.
   (`shard_units`), each its own crate under `<out>/shards/<name>/`, because one
   crate over all 3005 TUs runs out of memory. `--shards a,b` retranslates only
   those shards.
+- build: `shard_workspace.py` groups shards by their `.cargo/config.toml` into
+  cargo workspaces under `<out>/workspaces/`, with the vendored crates once in
+  `<out>/vendor/`, so each group compiles its dependencies and `build-std` once
+  (a third of the old per-shard `cargo-target` space). Packages are
+  `slate_crate_<shard>`, but lib names stay 11 characters
+  (`slate_<5 hex>`): rustc truncates archive member names past 143 characters,
+  and the link stage reads units from them. `workspaces.json` maps shards to
+  their archives.
 - link: `kernel_link.py` swaps the shard archives into a copy of the build
   (`build-slate/`) and links vmlinux with the kernel's own scripts.
 - boot: `kernel_boot.py` boots native and translated bzImages under QEMU with a

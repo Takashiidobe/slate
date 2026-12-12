@@ -9,9 +9,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-CRATE_MEMBER = "slate_crate-"
-CRATE_CGU = re.compile(r"slate_crate-[0-9a-f]+\.slate_crate\.[0-9a-f]+(?:-(.+?))?\.[a-z0-9]+\.rcgu\.o")
-UNIT_ITEM = re.compile(r"<?slate_crate(?:\[[0-9a-f]+\])?::(__slate_unit_[A-Za-z0-9_]+)::")
+import shard_workspace
+
+CRATE_MEMBER = re.compile(r"slate_(?:crate|[0-9a-f]{5})-")
+CRATE_CGU = re.compile(r"(slate_(?:crate|[0-9a-f]{5}))-[0-9a-f]+\.\1\.[0-9a-f]+(?:-(.+?))?\.[a-z0-9]+\.rcgu\.o")
+TRUNCATED_MEMBER = re.compile(r"[0-9a-f]{16}-")
+UNIT_ITEM = re.compile(r"<?slate_(?:crate|[0-9a-f]{5})(?:\[[0-9a-f]+\])?::(__slate_unit_[A-Za-z0-9_]+)::")
 ORDERED_SECTIONS = re.compile(r"\.initcall|\.con_initcall|\.init\.setup$|__param$|__modver$|\.apicdrivers$"
                               r"|\.x86_cpu_dev\.init$|\.(early_)?lsm_info\.init$|__earlycon_table$"
                               r"|\.init_array|\.fini_array|\.ctors|\.dtors|\.kunit_(init_)?test_suites$")
@@ -85,9 +88,9 @@ def unit_groups(name, units, objects):
     modules = {module for _, module in units if module}
     groups = collections.defaultdict(list)
     for member, path in objects.items():
-        if not member.startswith(CRATE_MEMBER):
+        if not CRATE_MEMBER.match(member):
             continue
-        cgu = match[1] if (match := CRATE_CGU.fullmatch(member)) else None
+        cgu = match[2] if (match := CRATE_CGU.fullmatch(member)) else None
         if cgu == "cgu":
             raise SystemExit(f"{name}: {member} is a numbered codegen unit; build with CARGO_INCREMENTAL=1")
         top = cgu.split("-")[0] if cgu else None
@@ -188,7 +191,7 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
     plans = {}
     runtime_copies = collections.defaultdict(dict)
     for name in selected:
-        staticlib = out / "shards" / name / "cargo-target" / TOOLS["target"] / profile / "libslate_crate.a"
+        staticlib = shard_workspace.artifact(out, name, TOOLS["target"], profile)
         if not staticlib.exists():
             continue
         units = [(archived_member(member, index), module)
@@ -200,7 +203,9 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
         subprocess.run(["ar", "x", str(staticlib)], cwd=extracted, check=True)
         objects = {path.name: path for path in sorted(extracted.iterdir())}
         for member, path in objects.items():
-            if not member.startswith(CRATE_MEMBER):
+            if TRUNCATED_MEMBER.match(member):
+                raise SystemExit(f"{name}: archive member name {member} was truncated; shorten the crate's lib name")
+            if not CRATE_MEMBER.match(member):
                 runtime_copies[member.split(".", 1)[0]].setdefault(name, []).append(path)
         groups = unit_groups(name, units, objects)
         check_groups(name, groups, any(module is None for _, module in units))

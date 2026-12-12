@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "crates/slate-parser/tools"))
 import kernel_boot
 import kernel_kunit
 import kernel_link
+import shard_workspace
 import kernel_selftest
 import pp_diff
 
@@ -1816,19 +1817,6 @@ def rustc_error_cluster(line):
     return re.sub(r"\balloc\d+|0x[0-9a-f]+(\[noalloc\])?|-?\b\d+\b", "N", message).strip()
 
 
-def sync_tree(source, destination):
-    destination.mkdir(exist_ok=True)
-    for path in destination.rglob("*"):
-        if not (source / path.relative_to(destination)).exists():
-            shutil.rmtree(path) if path.is_dir() and not path.is_symlink() else path.unlink(missing_ok=True)
-    for path in source.rglob("*"):
-        target = destination / path.relative_to(source)
-        if path.is_dir() and not path.is_symlink():
-            target.mkdir(exist_ok=True)
-        elif not target.exists() or target.read_bytes() != path.read_bytes():
-            shutil.copyfile(path, target, follow_symlinks=False)
-
-
 def sharded_stages(units, project_dir, out, recipe, args, finish):
     shards = shard_units(units, project_dir, recipe.shard_units)
     root = out / "shards"
@@ -1864,7 +1852,7 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
                 break
             crate_type = []
         if not code:
-            sync_tree(staging / "crate", directory / "crate")
+            shard_workspace.sync_tree(staging / "crate", directory / "crate")
         shutil.rmtree(staging, ignore_errors=True)
         if code:
             lines = (directory / "translate.log").read_text(errors="replace").splitlines()
@@ -1876,21 +1864,15 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
                   translate_seconds=round(total, 1), report="translate.md"):
         return 1 if failed else 0
 
-    def build(name):
-        directory = root / name
-        env = dict(os.environ, CARGO_TARGET_DIR=str(directory / "cargo-target"), CARGO_INCREMENTAL="1")
-        code, _ = run(["cargo", "rustc", "--profile", args.profile, "--message-format=short", "--",
-                       "-C", f"metadata={name}"],
-                      directory / "build.log", cwd=directory / "crate", env=env)
-        errors = [line for line in (directory / "build.log").read_text(errors="replace").splitlines()
-                  if re.search(r"(: |^)error(\[E\d+\])?:", line) and not line.startswith("error: could not compile")]
-        return name, code, errors
+    def error_line(line):
+        return re.search(r"(: |^)error(\[E\d+\])?:", line) and not line.startswith("error: could not compile")
 
     broken = []
     built = list(shards)
     if STAGES.index(args.start) <= STAGES.index("build"):
-        with concurrent.futures.ThreadPoolExecutor(max(1, args.jobs // 4)) as pool:
-            results = list(pool.map(build, shards))
+        layout = shard_workspace.prepare(out, root, shards)
+        built_shards = shard_workspace.build(out, layout, args.profile, max(1, args.jobs // 4), run, error_line)
+        results = [(name, *built_shards[name]) for name in shards]
         clusters = collections.defaultdict(lambda: [0, set(), ""])
         for name, _, errors in results:
             for line in errors:
