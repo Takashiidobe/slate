@@ -120,16 +120,8 @@ filter = 'test(=manifest_selection_and_merge_match_c_with_same_configuration)'
 priority = 100
 
 [[profile.default.overrides]]
-filter = 'test(=freestanding_projects_build_for_bare_metal_targets)'
+filter = 'test(=arch_mode_filecheck)'
 priority = 95
-
-[[profile.default.overrides]]
-filter = 'test(=freestanding_panic_handler_ends_on_a_noreturn_c_panic)'
-priority = 90
-
-[[profile.default.overrides]]
-filter = 'test(=arch_mode_projects_select_their_rust_target)'
-priority = 85
 
 [[profile.default.overrides]]
 filter = 'test(=release_build_differential)'
@@ -158,10 +150,6 @@ priority = 55
 [[profile.default.overrides]]
 filter = 'test(=library_differential)'
 priority = 50
-
-[[profile.default.overrides]]
-filter = 'test(=freestanding_main_links_as_an_ordinary_symbol)'
-priority = 45
 
 [[profile.default.overrides]]
 filter = 'test(=chibicc_unsupported_tests_still_fail)'

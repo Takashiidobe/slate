@@ -327,6 +327,19 @@ when that checkout is not configured.
 a compile database and check the chosen build target, errors, exit status and
 every generated file. `// select-args:` adds arguments. Nothing is compiled.
 
+`tests/fixtures.arch-mode/` fixtures (`arch_mode_filecheck`,
+`tests/arch_mode.rs`) pin the Cargo target and rustflags that architecture-mode
+and freestanding flags select. Each `.c` file is a case made only of directives;
+the sources live in `units/`. `// arch-mode-unit: <file> <flags...>` adds a
+compile command (repeat it for multi-unit projects; `--target=x86_64-linux-gnu`
+unless the flags name one), `// arch-mode-args:` adds `translate-project`
+arguments, and `// arch-mode-dump:` lists the crate files to print (default
+`.cargo/config.toml`). The checked text is stdout, stderr, the exit status and
+the dumped files. A case that translates is then built with cargo, and
+`// arch-mode-link: <cc args>` links the result, with `{archive}` standing for
+the built static library. Results are cached by `translation_key` and a
+`runtime-ok` marker, so an unchanged case rebuilds nothing.
+
 `tests/fixtures.lowered-names/` fixtures pin which items change when a feature
 is toggled. `lowered_names_filecheck` (`tests/lowered_names.rs`) translates each
 `.c` file with and without each feature and checks the list of added and removed

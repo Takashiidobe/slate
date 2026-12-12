@@ -22,6 +22,7 @@ SELECT = TESTS / "fixtures.select"
 BUILD = TESTS / "fixtures.build"
 DYLINK = TESTS / "fixtures.dylink"
 TRANSFORMS = TESTS / "fixtures.transforms"
+ARCH_MODE = TESTS / "fixtures.arch-mode"
 DYLINK_PLATFORMS = {
     "linux": "x86_64-unknown-linux-gnu",
     "linux-aarch64": "aarch64-unknown-linux-gnu",
@@ -29,7 +30,7 @@ DYLINK_PLATFORMS = {
     "linux-i686": "i686-unknown-linux-gnu",
 }
 DYLINK_DEFAULT_PLATFORMS = ["linux", "linux-aarch64", "windows"]
-PLAN_SUITES = {PLAN: "plan", LOWERED_NAMES: "lowered-names", MERGE: "merge", SELECT: "select"}
+PLAN_SUITES = {PLAN: "plan", LOWERED_NAMES: "lowered-names", MERGE: "merge", SELECT: "select", ARCH_MODE: "arch-mode"}
 WORK = CRATE / "target" / "difftest-generated"
 
 DEFAULT_TARGET = "x86_64-unknown-linux-gnu"
@@ -49,6 +50,7 @@ SELECT_TEST_COMMAND = ["--test", "project_select", "-E", "test(=select_filecheck
 BUILD_TEST_COMMAND = ["--test", "build_filecheck", "-E", "test(=build_filecheck)"]
 DYLINK_TEST_COMMAND = ["--test", "dylink", "-E", "test(/^dylink_/)"]
 TRANSFORM_TEST_COMMAND = ["--test", "transform_filecheck", "-E", "test(=transform_filecheck)"]
+ARCH_MODE_TEST_COMMAND = ["--test", "arch_mode", "-E", "test(=arch_mode_filecheck)"]
 
 BEGIN = "// SLATE-FILECHECK-BEGIN"
 END = "// SLATE-FILECHECK-END"
@@ -544,6 +546,7 @@ def run_harness(targets, fixtures):
     lowered_names = [path for path in fixtures if path.resolve().parent == LOWERED_NAMES]
     merge = [path for path in fixtures if path.resolve().parent == MERGE]
     select = [path for path in fixtures if path.resolve().parent == SELECT]
+    arch_mode = [path for path in fixtures if path.resolve().parent == ARCH_MODE]
     for names, test_command in (
         ({path.stem for path in generated}, TEST_COMMAND),
         ({release_project(path) for path in release}, RELEASE_TEST_COMMAND),
@@ -551,6 +554,7 @@ def run_harness(targets, fixtures):
         ({path.stem for path in lowered_names}, LOWERED_NAMES_TEST_COMMAND),
         ({path.stem for path in merge}, MERGE_TEST_COMMAND),
         ({path.stem for path in select}, SELECT_TEST_COMMAND),
+        ({path.stem for path in arch_mode}, ARCH_MODE_TEST_COMMAND),
         ({path.stem for path in build}, BUILD_TEST_COMMAND),
         ({dylink_project(path) for path in dylink}, DYLINK_TEST_COMMAND),
         ({path.stem for path in transforms}, TRANSFORM_TEST_COMMAND),
@@ -583,7 +587,7 @@ def all_fixtures():
         for path in DYLINK.glob("*/host/*.c")
         if BEGIN in path.read_text(errors="surrogateescape")
     )
-    return sorted([*generated, *release, *dylink, *PLAN.glob("*.c"), *LOWERED_NAMES.glob("*.c"), *MERGE.glob("*.c"), *SELECT.glob("*.c"), *BUILD.glob("*/*.c"), *TRANSFORMS.glob("*/*.c")])
+    return sorted([*generated, *release, *dylink, *PLAN.glob("*.c"), *LOWERED_NAMES.glob("*.c"), *MERGE.glob("*.c"), *SELECT.glob("*.c"), *ARCH_MODE.glob("*.c"), *BUILD.glob("*/*.c"), *TRANSFORMS.glob("*/*.c")])
 
 
 def expand_glob(argument):
@@ -638,7 +642,7 @@ def fixture_targets(path, requested, extra):
 
 def main(argv):
     parser = argparse.ArgumentParser(
-        description="Regenerate the FileCheck blocks of tests/fixtures, tests/fixtures.release, tests/fixtures.plan, tests/fixtures.lowered-names, tests/fixtures.merge, tests/fixtures.select, tests/fixtures.build, tests/fixtures.transforms and tests/fixtures.dylink host fixtures: the whole generated output, or only the @check-fn-wrapped functions."
+        description="Regenerate the FileCheck blocks of tests/fixtures, tests/fixtures.release, tests/fixtures.plan, tests/fixtures.lowered-names, tests/fixtures.merge, tests/fixtures.select, tests/fixtures.arch-mode, tests/fixtures.build, tests/fixtures.transforms and tests/fixtures.dylink host fixtures: the whole generated output, or only the @check-fn-wrapped functions."
     )
     parser.add_argument(
         "fixtures",

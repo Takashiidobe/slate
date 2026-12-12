@@ -32,7 +32,7 @@ to fail until they are promoted.
 | `fixtures.project/`, `fixtures.plan/` | Project translation behavior and project-plan output. |
 | `fixtures.library/`, `fixtures.release/`, `fixtures.dylink/` | Generated library crates, release-mode behavior, and dynamic-linking behavior. Related `.unsupported` directories hold known failures. |
 | `fixtures.host-include/` | Header lookup and host-include behavior. |
-| `fixtures.arch-mode/` | Architecture-mode options and target selection. |
+| `fixtures.arch-mode/` | Architecture-mode and freestanding options: the Cargo target and rustflags they select, checked by FileCheck. |
 | `fixtures.gcc-torture/`, `fixtures.gcc-dg/`, `fixtures.c-testsuite/`, `fixtures.chibicc/` | Imported compiler test suites, split into supported and unsupported buckets where applicable. |
 
 `.unsupported` means “not supported yet, and still expected to fail.”
