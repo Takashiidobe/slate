@@ -346,7 +346,10 @@ editing, and header lookup under a changed environment. Each `.c` file holds onl
 directives, run in order: `// cli-run: <args>` runs slate,
 `// cli-dump: <path>` prints a file, `// cli-cwd: <path>` sets the working
 directory for later runs, and `// cli-copy: <src> <dst>` copies a file with
-placeholders substituted. `// cli-env: K=V` and `// cli-unset: K` apply to every
+placeholders substituted. `// cli-cargo-run: <crate>` builds and runs a
+generated crate and `// cli-clang: <args>` builds and runs the C program in the
+current directory, each printing stdout and the exit status, so a block that
+shows the same output after both pins Rust to clang. `// cli-env: K=V` and `// cli-unset: K` apply to every
 run. `{fixtures}`, `{matrix}` (`tests/fixtures.matrix`) and `{work}` (a fresh
 scratch directory) are substituted. The checked text is each command as written,
 its stdout, stderr and exit status, and each dump. Inputs live in the

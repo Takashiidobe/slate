@@ -23,6 +23,8 @@ enum Step {
     Dump(String),
     Copy(String, String),
     Cwd(String),
+    CargoRun(String),
+    Clang(String),
 }
 
 struct Case {
@@ -54,6 +56,8 @@ fn parse_case(text: &str) -> Case {
             "run" => case.steps.push(Step::Run(rest)),
             "dump" => case.steps.push(Step::Dump(rest)),
             "cwd" => case.steps.push(Step::Cwd(rest)),
+            "cargo-run" => case.steps.push(Step::CargoRun(rest)),
+            "clang" => case.steps.push(Step::Clang(rest)),
             "copy" => {
                 let (source, destination) = rest.split_once(' ').expect("cli-copy: SRC DST");
                 case.steps.push(Step::Copy(
@@ -119,9 +123,54 @@ fn transcript(case: &Case, case_work: &Path) -> Result<String, String> {
                     output.status.code().unwrap_or(-1)
                 ));
             }
+            Step::CargoRun(dir) => {
+                let target_dir = support::test_cache_root().join(format!(
+                    "cli-{}",
+                    case_work.file_name().unwrap().to_string_lossy()
+                ));
+                let output =
+                    Command::new(std::env::var("SLATE_CARGO").unwrap_or_else(|_| "cargo".into()))
+                        .args(["run", "--quiet", "--release"])
+                        .current_dir(substitute(dir, case_work))
+                        .env("CARGO_TARGET_DIR", target_dir)
+                        .output()
+                        .map_err(|e| format!("run cargo: {e}"))?;
+                text.push_str(&format!("$ cargo run {dir}\n{}", program_output(&output)));
+            }
+            Step::Clang(args) => {
+                let binary = case_work.join("clang.out");
+                let build = Command::new("clang")
+                    .args(substitute(args, case_work).split_whitespace())
+                    .arg("-o")
+                    .arg(&binary)
+                    .current_dir(&cwd)
+                    .output()
+                    .map_err(|e| format!("run clang: {e}"))?;
+                let output = if build.status.success() {
+                    Command::new(&binary)
+                        .output()
+                        .map_err(|e| format!("run C program: {e}"))?
+                } else {
+                    build
+                };
+                text.push_str(&format!("$ clang {args}\n{}", program_output(&output)));
+            }
         }
     }
     Ok(text)
+}
+
+fn program_output(output: &std::process::Output) -> String {
+    let stderr = if output.status.success() {
+        String::new()
+    } else {
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    format!(
+        "{}{stderr}exit: {}\n",
+        String::from_utf8_lossy(&output.stdout),
+        output.status.code().unwrap_or(-1)
+    )
 }
 
 fn hash_tree(dir: &Path, hasher: &mut std::hash::DefaultHasher) {

@@ -116,7 +116,7 @@ setup = "msvc"
 # Overrides for slate profile
 
 [[profile.default.overrides]]
-filter = 'test(=manifest_selection_and_merge_match_c_with_same_configuration)'
+filter = 'test(=cli_filecheck)'
 priority = 100
 
 [[profile.default.overrides]]
@@ -158,10 +158,6 @@ priority = 40
 [[profile.default.overrides]]
 filter = 'test(=gcc_dg_gcc_only_unsupported_tests_still_fail)'
 priority = 35
-
-[[profile.default.overrides]]
-filter = 'test(=manifest_merge_gates_units_compiled_for_some_targets)'
-priority = 30
 
 [[profile.default.overrides]]
 filter = 'test(=zlib_projection_sample)'
