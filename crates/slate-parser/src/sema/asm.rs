@@ -1,12 +1,13 @@
 use super::ctype::QualType;
+use super::effects::droppable;
 use super::expression::Lowerer;
-use super::fold::{integer_number, integer_with_objects, read_with_objects};
+use super::fold::{integer_number, integer_with_objects, known_bits_integer, read_with_objects};
 use super::numeric::ResolveError;
 use super::operand::Lvalue;
 use super::types::TypeResolver;
 use crate::ast;
 use crate::compiler_args::CompilerFlavor;
-use crate::compiler_options::Pic;
+use crate::compiler_options::{Optimization, Pic};
 use crate::ir::*;
 use crate::target::flag_condition;
 use crate::target_info::{TargetFamily, TargetOs};
@@ -406,7 +407,15 @@ impl Lowerer {
         });
         let (constant, symbol) = match &candidate {
             Candidate::Value(value) => (
-                integer_with_objects(value, target, objects),
+                integer_with_objects(value, target, objects).or_else(|| {
+                    (self.types.dialect().options().codegen.optimization != Optimization::None)
+                        .then(|| {
+                            known_bits_integer(value, target, objects, &|dropped| {
+                                droppable(dropped, self.effect_free_functions())
+                            })
+                        })
+                        .flatten()
+                }),
                 self.symbol(value).filter(|symbol| {
                     self.link_time_address(symbol)
                         || (symbol_letter && !self.types.flavor().is_gcc())
@@ -597,6 +606,15 @@ impl Lowerer {
         let defined = self.defined_symbols.contains(&binding)
             || attributes.is_some_and(|attributes| attributes.alias.is_some());
         pic.executable && (defined || (gcc && !function && !weak))
+    }
+
+    fn effect_free_functions(&self) -> foldhash::HashSet<BindingId> {
+        self.module
+            .functions
+            .iter()
+            .filter(|function| function.value.semantics.memory.is_some())
+            .map(|function| function.value.id)
+            .collect()
     }
 
     fn binding_storage(&self, binding: BindingId) -> Option<StorageDuration> {

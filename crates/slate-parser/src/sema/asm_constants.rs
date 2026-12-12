@@ -413,7 +413,7 @@ impl Lowerer {
         if self.prune_dead_arms(&unresolved) {
             unresolved = self.unresolved_functions();
         }
-        let candidates: HashSet<BindingId> = self
+        let mut candidates: HashSet<BindingId> = self
             .module
             .functions
             .iter()
@@ -428,20 +428,31 @@ impl Lowerer {
             return;
         }
         let originals = self.module.functions.len();
-        for index in 0..originals {
-            let Some(mut body) = self.module.functions[index].value.body.take() else {
-                continue;
-            };
-            let known = self.known_locals(&mut body, Known::new());
-            walk_body(
-                &mut body,
-                &mut Redirect {
-                    lower: self,
-                    known: &known,
-                    candidates: &candidates,
-                },
-            );
-            self.module.functions[index].value.body = Some(body);
+        loop {
+            for index in 0..originals {
+                let Some(mut body) = self.module.functions[index].value.body.take() else {
+                    continue;
+                };
+                let known = self.known_locals(&mut body, Known::new());
+                walk_body(
+                    &mut body,
+                    &mut Redirect {
+                        lower: self,
+                        known: &known,
+                        candidates: &candidates,
+                    },
+                );
+                self.module.functions[index].value.body = Some(body);
+            }
+            let still = self.unresolved_functions();
+            let before = candidates.len();
+            candidates.retain(|id| still.contains(id));
+            if candidates.len() == before {
+                break;
+            }
+            self.specializations
+                .clones
+                .retain(|_, clone| clone.is_some());
         }
         self.drop_unreferenced(&unresolved);
     }

@@ -106,6 +106,198 @@ pub(super) fn integer_with_objects(
     evaluate(value, MAX_DEPTH, Env::constant(target, Some(objects)))
 }
 
+pub(super) fn known_bits_integer(
+    value: &Value,
+    target: Target,
+    objects: &Objects,
+    droppable: &dyn Fn(&Value) -> bool,
+) -> Option<BigInt> {
+    known_integer(
+        value,
+        MAX_DEPTH,
+        Env::constant(target, Some(objects)),
+        droppable,
+    )
+}
+
+fn known_integer(
+    value: &Value,
+    depth: usize,
+    env: Env,
+    droppable: &dyn Fn(&Value) -> bool,
+) -> Option<BigInt> {
+    let (width, signed) = integer_type(&value.ty)?;
+    let bits = known_bits(value, depth, env, droppable)?;
+    (bits.known() == mask(width)).then(|| normalize(bits.ones, width, signed))
+}
+
+struct KnownBits {
+    zeros: BigInt,
+    ones: BigInt,
+}
+
+impl KnownBits {
+    fn constant(value: BigInt, width: u32) -> Self {
+        let ones = normalize(value, width, false);
+        Self {
+            zeros: mask(width) ^ &ones,
+            ones,
+        }
+    }
+
+    fn unknown() -> Self {
+        Self {
+            zeros: BigInt::from(0u8),
+            ones: BigInt::from(0u8),
+        }
+    }
+
+    fn known(&self) -> BigInt {
+        &self.zeros | &self.ones
+    }
+}
+
+fn mask(width: u32) -> BigInt {
+    (BigInt::from(1u8) << width) - 1
+}
+
+fn known_bits(
+    value: &Value,
+    depth: usize,
+    env: Env,
+    droppable: &dyn Fn(&Value) -> bool,
+) -> Option<KnownBits> {
+    let depth = depth.checked_sub(1)?;
+    let (width, _) = integer_type(&value.ty)?;
+    if let Some(constant) = evaluate(value, depth, env) {
+        return Some(KnownBits::constant(constant, width));
+    }
+    let all = mask(width);
+    Some(match &value.node.value {
+        ValueKind::Read { ordering: None, .. } if droppable(value) => KnownBits::unknown(),
+        ValueKind::Arith {
+            op: op @ (ArithOp::And | ArithOp::Or | ArithOp::Xor),
+            left,
+            right,
+            semantics: ArithSema::Exact,
+        } => {
+            let left = known_bits(left, depth, env, droppable)?;
+            let right = known_bits(right, depth, env, droppable)?;
+            match op {
+                ArithOp::And => KnownBits {
+                    zeros: &left.zeros | &right.zeros,
+                    ones: &left.ones & &right.ones,
+                },
+                ArithOp::Or => KnownBits {
+                    zeros: &left.zeros & &right.zeros,
+                    ones: &left.ones | &right.ones,
+                },
+                _ => {
+                    let known = left.known() & right.known();
+                    let ones = (&left.ones ^ &right.ones) & &known;
+                    KnownBits {
+                        zeros: known ^ &ones,
+                        ones,
+                    }
+                }
+            }
+        }
+        ValueKind::Arith {
+            op: op @ (ArithOp::Shl | ArithOp::Shr),
+            left,
+            right,
+            semantics,
+        } => {
+            let amount = shift_amount(&known_integer(right, depth, env, droppable)?, width)?;
+            let left = known_bits(left, depth, env, droppable)?;
+            let vacated = match (op, semantics) {
+                (ArithOp::Shl, ArithSema::ShiftLeft { .. }) => {
+                    return Some(KnownBits {
+                        zeros: ((left.zeros << amount) | mask(amount)) & &all,
+                        ones: (left.ones << amount) & &all,
+                    });
+                }
+                (ArithOp::Shr, ArithSema::ShiftRight { fill, .. }) => {
+                    let high = all.clone() ^ (&all >> amount);
+                    let sign = BigInt::from(1u8) << (width - 1);
+                    match fill {
+                        ShiftFill::ZeroExtend => (high, BigInt::from(0u8)),
+                        ShiftFill::SignExtend if (&left.zeros & &sign) == sign => {
+                            (high, BigInt::from(0u8))
+                        }
+                        ShiftFill::SignExtend if (&left.ones & &sign) == sign => {
+                            (BigInt::from(0u8), high)
+                        }
+                        ShiftFill::SignExtend => (BigInt::from(0u8), BigInt::from(0u8)),
+                    }
+                }
+                _ => return None,
+            };
+            KnownBits {
+                zeros: (left.zeros >> amount) | vacated.0,
+                ones: (left.ones >> amount) | vacated.1,
+            }
+        }
+        ValueKind::Arith {
+            op,
+            left,
+            right,
+            semantics,
+        } if matches!(value.ty, Type::Numeric(NumericType::Integer { .. })) => {
+            let (_, signed) = integer_type(&value.ty)?;
+            let left = known_integer(left, depth, env, droppable)?;
+            let right = known_integer(right, depth, env, droppable)?;
+            KnownBits::constant(
+                arithmetic(*op, *semantics, left, right, width, signed, env.flavor)?,
+                width,
+            )
+        }
+        ValueKind::Convert {
+            kind: ConversionKind::Widen | ConversionKind::Truncate | ConversionKind::Reinterpret,
+            operand,
+            ..
+        } if matches!(operand.ty, Type::Numeric(NumericType::Integer { .. }))
+            && matches!(value.ty, Type::Numeric(NumericType::Integer { .. })) =>
+        {
+            let (from, signed) = integer_type(&operand.ty)?;
+            let inner = known_bits(operand, depth, env, droppable)?;
+            if width <= from {
+                KnownBits {
+                    zeros: inner.zeros & &all,
+                    ones: inner.ones & &all,
+                }
+            } else {
+                let high = all ^ mask(from);
+                let sign = BigInt::from(1u8) << (from - 1);
+                let (zeros, ones) = if !signed || (&inner.zeros & &sign) == sign {
+                    (high, BigInt::from(0u8))
+                } else if (&inner.ones & &sign) == sign {
+                    (BigInt::from(0u8), high)
+                } else {
+                    (BigInt::from(0u8), BigInt::from(0u8))
+                };
+                KnownBits {
+                    zeros: inner.zeros | zeros,
+                    ones: inner.ones | ones,
+                }
+            }
+        }
+        ValueKind::Conditional {
+            condition,
+            then_value,
+            else_value,
+        } if droppable(condition) => {
+            let then_bits = known_bits(then_value, depth, env, droppable)?;
+            let else_bits = known_bits(else_value, depth, env, droppable)?;
+            KnownBits {
+                zeros: then_bits.zeros & else_bits.zeros,
+                ones: then_bits.ones & else_bits.ones,
+            }
+        }
+        _ => return None,
+    })
+}
+
 pub(super) fn branch_integer_with_objects(
     value: &Value,
     target: Target,

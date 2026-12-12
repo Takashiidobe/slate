@@ -197,6 +197,23 @@ whole asm: the first where every operand has a usable class.
     kept only if it resolves fully. It is internal, keeps the signature and
     arguments, and drops symbol attributes except `section`
     (`arch_static_branch(&key, true)`).
+  - Redirection repeats until the candidate set stops shrinking. After each
+    pass a candidate whose own calls were redirected in place (one with no
+    foldable arguments, such as `boot_capabilities_finalized()` calling
+    `alternative_has_cap_likely(0)`) leaves the set, and the refused clones are
+    retried, so a caller like `cpus_have_final_boot_cap(num)` that calls it
+    still gets cloned.
+  - An `"i"` operand also folds through known bits, as InstCombine and gcc's
+    fold do: `&`, `|`, `^`, constant shifts, integer conversions and `?:` track
+    which bits are proven, and any other arithmetic needs fully known operands.
+    A read of a non-volatile, non-atomic object is unknown. A `?:` condition
+    may stay unknown when dropping it changes nothing: no volatile or atomic
+    access, and only calls to `pure`/`const` functions. arm64's `PIE_E1`
+    masks `PTE_MAYBE_NG` (`arm64_use_ng_mappings ? PTE_NG : 0`) and
+    `PTE_MAYBE_SHARED` (`lpa2_is_enabled() ? 0 : PTE_SHARED`) out through
+    `pte_pi_index`. clang rejects this at `-O0`; gcc accepts it there too, which
+    is not modeled (`aarch64/ir_asm_known_bits_argless_candidate.c`, slate
+    `aarch64/asm_immediate_known_bits_and_argless_candidate.c`).
   - In functions that are still unresolved, an `if` or `?:` whose condition
     folds to a constant loses its dead arm, unless that arm holds a label or a
     case of an enclosing switch. clang's codegen never emits such an arm.

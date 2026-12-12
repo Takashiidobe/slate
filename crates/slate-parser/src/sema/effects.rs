@@ -9,6 +9,18 @@ pub(super) fn has_effects(value: &Value) -> bool {
     Hoister::new(0, 0, HashMap::new(), HashSet::new()).effects(value)
 }
 
+pub(super) fn droppable(value: &Value, effect_free: HashSet<BindingId>) -> bool {
+    struct Plain(bool);
+    impl ReadVisitor for Plain {
+        fn place(&mut self, place: &Place) {
+            self.0 &= !place.access.volatile && !place.access.atomic;
+        }
+    }
+    let mut plain = Plain(!Hoister::new(0, 0, HashMap::new(), effect_free).effects(value));
+    walk_value_ref(value, &mut plain);
+    plain.0
+}
+
 pub(super) fn place_has_effects(place: &Place) -> bool {
     Hoister::new(0, 0, HashMap::new(), HashSet::new()).place_effects(place)
 }
