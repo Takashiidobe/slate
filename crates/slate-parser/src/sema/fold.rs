@@ -75,6 +75,38 @@ impl StaticSequences<'_> {
         }
     }
 
+    fn function_null_test(&self, condition: &Value) -> Option<bool> {
+        let ValueKind::Compare {
+            op, left, right, ..
+        } = &condition.node.value
+        else {
+            return None;
+        };
+        let equal = match op {
+            CompareOp::Eq => true,
+            CompareOp::Ne => false,
+            _ => return None,
+        };
+        let (function, other) = match (&left.node.value, &right.node.value) {
+            (ValueKind::FunctionDecay { .. }, _) => (left, right),
+            (_, ValueKind::FunctionDecay { .. }) => (right, left),
+            _ => return None,
+        };
+        let ValueKind::FunctionDecay { place } = &function.node.value else {
+            return None;
+        };
+        let PlaceKind::Binding(id) = place.kind else {
+            return None;
+        };
+        let strong = self.entities.symbol(id).is_none_or(|symbol| {
+            !symbol.weak && symbol.weakref.is_none() && symbol.alias.is_none()
+        });
+        if !strong || pointer_address(other, self.target)? != BigInt::from(0u8) {
+            return None;
+        }
+        Some(!equal)
+    }
+
     fn static_address(&self, place: &Place) -> bool {
         match &place.kind {
             PlaceKind::Binding(id) => {
@@ -93,6 +125,16 @@ impl Visitor for StaticSequences<'_> {
             && self.discardable(left)
         {
             value.node.value = std::mem::replace(&mut right.node.value, ValueKind::Void);
+            self.changed = true;
+        } else if let ValueKind::Conditional {
+            condition,
+            then_value,
+            else_value,
+        } = &mut value.node.value
+            && let Some(taken) = self.function_null_test(condition)
+        {
+            let branch = if taken { then_value } else { else_value };
+            value.node.value = std::mem::replace(&mut branch.node.value, ValueKind::Void);
             self.changed = true;
         }
     }
