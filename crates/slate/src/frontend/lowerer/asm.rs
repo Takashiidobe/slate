@@ -1164,6 +1164,10 @@ fn asm_template(
                                 _ => template.operand(Operand::new(slot)),
                             };
                         }
+                        Some('w' | 'x') if family == TargetFamily::AArch64 => {
+                            used[*index] = true;
+                            template.operand(Operand::new(slot));
+                        }
                         None | Some('c' | 'P' | 'p') => {
                             used[*index] = true;
                             if modifier.is_none() && asm.dialect == Some(ir::AsmDialect::Att) {
