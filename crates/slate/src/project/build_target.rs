@@ -24,14 +24,22 @@ pub struct BuildTarget {
 impl BuildTarget {
     pub fn for_module(module: &Module) -> Self {
         let target = &module.target;
+        let strict_align = match target.isa {
+            TargetIsa::AArch64(isa) => isa.strict_align,
+            TargetIsa::Arm(isa) => isa.strict_align,
+            TargetIsa::X86(_) => false,
+        };
         let host = Self {
             triple: target.triple.clone(),
             spec: None,
-            rustflags: target
-                .code16
-                .then(|| "-Ctarget-feature=+16bit-mode,-32bit-mode".to_string())
-                .into_iter()
-                .collect(),
+            rustflags: [
+                (target.code16, "-Ctarget-feature=+16bit-mode,-32bit-mode"),
+                (strict_align, "-Ctarget-feature=+strict-align"),
+            ]
+            .into_iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, flag)| flag.to_string())
+            .collect(),
             build_std: false,
         };
         let TargetIsa::X86(isa) = target.isa else {

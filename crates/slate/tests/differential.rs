@@ -741,7 +741,10 @@ fn translate_arch_mode_project_with(
         .iter()
         .map(|(file, flags)| {
             let source = fixtures.join(file);
-            let mut arguments = vec!["clang".to_string(), "--target=x86_64-linux-gnu".into()];
+            let mut arguments = vec!["clang".to_string()];
+            if !flags.iter().any(|flag| flag.starts_with("--target=")) {
+                arguments.push("--target=x86_64-linux-gnu".into());
+            }
             arguments.extend(flags.iter().map(|flag| flag.to_string()));
             arguments.extend(["-c".into(), source.display().to_string()]);
             serde_json::json!({"directory": fixtures, "file": source, "arguments": arguments})
@@ -824,6 +827,69 @@ fn arch_mode_projects_select_their_rust_target() {
     assert!(!crate_dir.join(".cargo/config.toml").exists());
     let (_, output) =
         translate_arch_mode_project("mixed", &[("realmode.c", &["-m16"]), ("long_mode.c", &[])]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !output.status.success() && stderr.contains("build for different targets"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn strict_align_projects_pass_the_llvm_feature() {
+    const AARCH64: &str = "--target=aarch64-linux-gnu";
+    const FEATURE: &str = "-Ctarget-feature=+strict-align";
+    let (crate_dir, output) = translate_arch_mode_project(
+        "strict-align",
+        &[("packed_read.c", &[AARCH64, "-mstrict-align"])],
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let config = cargo_toml::read_cargo_config(&crate_dir).expect("read .cargo/config.toml");
+    assert!(
+        cargo_toml::config_rustflags(&config)
+            .iter()
+            .any(|flag| flag == FEATURE),
+        "{config:?}"
+    );
+    let target = support::CrossTarget::aarch64_linux();
+    let build = std::process::Command::new("cargo")
+        .args(["build", "--quiet", "--release"])
+        .current_dir(&crate_dir)
+        .env("CARGO_TARGET_DIR", arch_mode_target_dir(&crate_dir))
+        .env(&target.cargo_linker_env, &target.linker)
+        .output()
+        .expect("run cargo");
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
+
+    let (crate_dir, output) =
+        translate_arch_mode_project("unaligned", &[("packed_read.c", &[AARCH64])]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let config = cargo_toml::read_cargo_config(&crate_dir).expect("read .cargo/config.toml");
+    assert!(
+        !cargo_toml::config_rustflags(&config)
+            .iter()
+            .any(|flag| flag == FEATURE),
+        "{config:?}"
+    );
+
+    let (_, output) = translate_arch_mode_project(
+        "mixed-align",
+        &[
+            ("packed_read.c", &[AARCH64, "-mstrict-align"]),
+            ("long_mode.c", &[AARCH64]),
+        ],
+    );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         !output.status.success() && stderr.contains("build for different targets"),
