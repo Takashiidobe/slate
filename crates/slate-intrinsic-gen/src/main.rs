@@ -126,7 +126,7 @@ fn build_extractor(
     let cxxflags = llvm_config_output(llvm_config, &["--cxxflags"])?;
     let ldflags = llvm_config_output(llvm_config, &["--ldflags"])?;
     let libs = llvm_config_output(llvm_config, &["--libs", "core", "support"])?;
-    let system_libs = llvm_config_output(llvm_config, &["--system-libs"])?;
+    let system_libs = llvm_config_output(llvm_config, &["--system-libs", "core", "support"])?;
 
     let cpp_source = Path::new(env!("CARGO_MANIFEST_DIR")).join("cpp/extract_intrinsics.cpp");
     let out_bin = work_dir.join("extract_intrinsics");

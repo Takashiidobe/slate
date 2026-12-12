@@ -1,5 +1,5 @@
 #![expect(dead_code, reason = "catalog retains metadata for future lowering")]
-pub const LLVM_COMMIT: Option<&str> = Some("58dd40228595");
+pub const LLVM_COMMIT: Option<&str> = Some("f738f3b0ed65");
 pub struct IntrinsicParam {
     pub llvm_type: &'static str,
     pub immarg: bool,
@@ -9304,8 +9304,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.addhn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -10641,8 +10650,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.pmull",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -10666,24 +10684,51 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.raddhn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.aarch64.neon.rshrn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.aarch64.neon.rsubhn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -10811,8 +10856,11 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.shll",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "trunc:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -10947,8 +10995,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.smull",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -11042,8 +11099,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.sqdmull",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -11196,16 +11262,34 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.sqrshrn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.aarch64.neon.sqrshrun",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -11246,16 +11330,34 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.sqshrn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.aarch64.neon.sqshrun",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -11279,16 +11381,22 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.sqxtn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "extend:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.aarch64.neon.sqxtun",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "extend:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -11346,8 +11454,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.sshll",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -11591,8 +11708,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.subhn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -12032,8 +12158,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.umull",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -12074,8 +12209,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.uqrshrn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -12099,8 +12243,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.uqshrn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: true,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -12124,8 +12277,11 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.uqxtn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:any:int"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "extend:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -12226,8 +12382,17 @@ pub static AARCH64_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.aarch64.neon.ushll",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "i32",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42341,24 +42506,51 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vmullp",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vmulls",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vmullu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42551,32 +42743,50 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vqdmull",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "trunc:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqmovns",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "extend:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqmovnsu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "extend:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqmovnu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[IntrinsicParam {
+            llvm_type: "extend:0",
+            immarg: false,
+        }]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42653,24 +42863,51 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vqrshiftns",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqrshiftnsu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqrshiftnu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42711,24 +42948,51 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vqshiftns",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqshiftnsu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
         name: "llvm.arm.neon.vqshiftnu",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42786,8 +43050,17 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vraddhn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42856,8 +43129,17 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vrshiftn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -42926,8 +43208,17 @@ pub static ARM_INTRINSICS: &[IntrinsicSignature] = &[
         name: "llvm.arm.neon.vrsubhn",
         builtins: &[],
         overloaded: true,
-        ret: None,
-        params: None,
+        ret: Some("overload:0:vector:any"),
+        params: Some(&[
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+            IntrinsicParam {
+                llvm_type: "extend:0",
+                immarg: false,
+            },
+        ]),
         overloaded_positions: Some(&[0]),
     },
     IntrinsicSignature {
@@ -95441,6 +95732,16 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: Some("u8x32"),
     },
     StdarchOverride {
+        link_name: "llvm.x86.avx2.pavg.b",
+        params: &["u8x32", "u8x32"],
+        ret: Some("u8x32"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.pavg.w",
+        params: &["u16x16", "u16x16"],
+        ret: Some("u16x16"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.avx2.permd",
         params: &["u32x8", "u32x8"],
         ret: Some("u32x8"),
@@ -95464,6 +95765,16 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         link_name: "llvm.x86.avx2.pmul.hr.sw",
         params: &["i16x16", "i16x16"],
         ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.pmulh.w",
+        params: &["i16x16", "i16x16"],
+        ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.pmulhu.w",
+        params: &["u16x16", "u16x16"],
+        ret: Some("u16x16"),
     },
     StdarchOverride {
         link_name: "llvm.x86.avx2.psad.bw",
@@ -95506,6 +95817,26 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: Some("i16x16"),
     },
     StdarchOverride {
+        link_name: "llvm.x86.avx2.psllv.d",
+        params: &["i32x4", "i32x4"],
+        ret: Some("i32x4"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psllv.d.256",
+        params: &["i32x8", "i32x8"],
+        ret: Some("i32x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psllv.q",
+        params: &["i64x2", "i64x2"],
+        ret: Some("i64x2"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psllv.q.256",
+        params: &["i64x4", "i64x4"],
+        ret: Some("i64x4"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.avx2.psra.d",
         params: &["i32x8", "i32x4"],
         ret: Some("i32x8"),
@@ -95514,6 +95845,16 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         link_name: "llvm.x86.avx2.psra.w",
         params: &["i16x16", "i16x8"],
         ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psrav.d",
+        params: &["i32x4", "i32x4"],
+        ret: Some("i32x4"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psrav.d.256",
+        params: &["i32x8", "i32x8"],
+        ret: Some("i32x8"),
     },
     StdarchOverride {
         link_name: "llvm.x86.avx2.psrl.d",
@@ -95529,6 +95870,26 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         link_name: "llvm.x86.avx2.psrl.w",
         params: &["i16x16", "i16x8"],
         ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psrlv.d",
+        params: &["i32x4", "i32x4"],
+        ret: Some("i32x4"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psrlv.d.256",
+        params: &["i32x8", "i32x8"],
+        ret: Some("i32x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psrlv.q",
+        params: &["i64x2", "i64x2"],
+        ret: Some("i64x2"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx2.psrlv.q.256",
+        params: &["i64x4", "i64x4"],
+        ret: Some("i64x4"),
     },
     StdarchOverride {
         link_name: "llvm.x86.avx2.vpdpbssd.128",
@@ -97491,6 +97852,16 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: Some("u8x64"),
     },
     StdarchOverride {
+        link_name: "llvm.x86.avx512.pavg.b.512",
+        params: &["u8x64", "u8x64"],
+        ret: Some("u8x64"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.pavg.w.512",
+        params: &["u16x32", "u16x32"],
+        ret: Some("u16x32"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.avx512.permvar.df.256",
         params: &["f64x4", "i64x4"],
         ret: Some("f64x4"),
@@ -97566,6 +97937,16 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: Some("i16x32"),
     },
     StdarchOverride {
+        link_name: "llvm.x86.avx512.pmulh.w.512",
+        params: &["i16x32", "i16x32"],
+        ret: Some("i16x32"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.pmulhu.w.512",
+        params: &["u16x32", "u16x32"],
+        ret: Some("u16x32"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.avx512.pmultishift.qb.128",
         params: &["i8x16", "i8x16"],
         ret: Some("i8x16"),
@@ -97606,6 +97987,31 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: Some("i16x32"),
     },
     StdarchOverride {
+        link_name: "llvm.x86.avx512.psllv.d.512",
+        params: &["i32x16", "i32x16"],
+        ret: Some("i32x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psllv.q.512",
+        params: &["i64x8", "i64x8"],
+        ret: Some("i64x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psllv.w.128",
+        params: &["i16x8", "i16x8"],
+        ret: Some("i16x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psllv.w.256",
+        params: &["i16x16", "i16x16"],
+        ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psllv.w.512",
+        params: &["i16x32", "i16x32"],
+        ret: Some("i16x32"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.avx512.psra.d.512",
         params: &["i32x16", "i32x4"],
         ret: Some("i32x16"),
@@ -97631,6 +98037,41 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: Some("i16x32"),
     },
     StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.d.512",
+        params: &["i32x16", "i32x16"],
+        ret: Some("i32x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.q.128",
+        params: &["i64x2", "i64x2"],
+        ret: Some("i64x2"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.q.256",
+        params: &["i64x4", "i64x4"],
+        ret: Some("i64x4"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.q.512",
+        params: &["i64x8", "i64x8"],
+        ret: Some("i64x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.w.128",
+        params: &["i16x8", "i16x8"],
+        ret: Some("i16x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.w.256",
+        params: &["i16x16", "i16x16"],
+        ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrav.w.512",
+        params: &["i16x32", "i16x32"],
+        ret: Some("i16x32"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.avx512.psrl.d.512",
         params: &["i32x16", "i32x4"],
         ret: Some("i32x16"),
@@ -97643,6 +98084,31 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
     StdarchOverride {
         link_name: "llvm.x86.avx512.psrl.w.512",
         params: &["i16x32", "i16x8"],
+        ret: Some("i16x32"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrlv.d.512",
+        params: &["i32x16", "i32x16"],
+        ret: Some("i32x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrlv.q.512",
+        params: &["i64x8", "i64x8"],
+        ret: Some("i64x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrlv.w.128",
+        params: &["i16x8", "i16x8"],
+        ret: Some("i16x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrlv.w.256",
+        params: &["i16x16", "i16x16"],
+        ret: Some("i16x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.avx512.psrlv.w.512",
+        params: &["i16x32", "i16x32"],
         ret: Some("i16x32"),
     },
     StdarchOverride {
@@ -99616,9 +100082,29 @@ pub static X86_STDARCH_OVERRIDES: &[StdarchOverride] = &[
         ret: None,
     },
     StdarchOverride {
+        link_name: "llvm.x86.sse2.pavg.b",
+        params: &["u8x16", "u8x16"],
+        ret: Some("u8x16"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.sse2.pavg.w",
+        params: &["u16x8", "u16x8"],
+        ret: Some("u16x8"),
+    },
+    StdarchOverride {
         link_name: "llvm.x86.sse2.pmadd.wd",
         params: &["i16x8", "i16x8"],
         ret: Some("i32x4"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.sse2.pmulh.w",
+        params: &["i16x8", "i16x8"],
+        ret: Some("i16x8"),
+    },
+    StdarchOverride {
+        link_name: "llvm.x86.sse2.pmulhu.w",
+        params: &["u16x8", "u16x8"],
+        ret: Some("u16x8"),
     },
     StdarchOverride {
         link_name: "llvm.x86.sse2.psad.bw",

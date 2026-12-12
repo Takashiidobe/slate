@@ -363,7 +363,10 @@ to the extern call.
 | `vrnd`, `vrndm`, `vrndn`, `vrndp`, `vrnda`, `vrndx`, `vrndi` `[q]_v` | `llvm.trunc`, `floor`, `roundeven`, `ceil`, `round`, `rint`, `nearbyint`                                                                                                                 |
 | `vcvt{n,m,p,a}[q]_{s,u}{32,64}_v`                                    | `llvm.aarch64.neon.fcvt{n,m,p,a}{s,u}` (saturating, NaN is 0); the code gives the integer result, operands are floats of that width                                                      |
 | `vmovl_v` / `vmovn_v`                                                | lane-wise extend from half width / truncate from double width (the code gives the result)                                                                                                |
-| `vmull_v`                                                            | both operands extended to the result width, then a wrapping `mul` (what LLVM selects as `smull`/`umull`); poly codes (`vmull_p8`) fall back                                              |
+| `vmull_v`                                                            | both operands extended to the result width, then a wrapping `mul` (what LLVM selects as `smull`/`umull`); the poly8 code (`vmull_p8`) is `llvm.aarch64.neon.pmull`                       |
+| `vmul[q]_v`                                                          | poly8 only (`vmul[q]_p8`): `llvm.aarch64.neon.pmul`, the carryless per-byte product                                                                                                      |
+| `vmull_p64`                                                          | `llvm.aarch64.neon.pmull64` on the two `u64`s, the `<16 x i8>` result bit cast to `poly128_t`                                                                                            |
+| `vext[q]_v(a, b, n)`                                                 | two-operand shuffle taking lanes `n .. n + lanes` of `a:b` (`n` modulo lanes)                                                                                                            |
 
 ## Atomic operations
 

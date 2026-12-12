@@ -52,6 +52,8 @@ pub(super) enum NeonOp {
     ScalarVector(&'static str),
     Immediate(&'static str),
     HalfAcross(&'static str),
+    Extract,
+    PolyMultiplyLong64,
 }
 
 impl NeonOp {
@@ -163,6 +165,9 @@ pub(super) fn neon_op(record: &str) -> Option<NeonOp> {
         "vmovl_v" => NeonOp::Widen,
         "vmovn_v" => NeonOp::Narrow,
         "vmull_v" => NeonOp::MultiplyLong,
+        "vmul_v" | "vmulq_v" => NeonOp::Direct("llvm.aarch64.neon.pmul", "llvm.aarch64.neon.pmul"),
+        "vmull_p64" => NeonOp::PolyMultiplyLong64,
+        "vext_v" | "vextq_v" => NeonOp::Extract,
         "vcvt_f32_f16" | "vcvt_f16_f32" => NeonOp::FloatResize,
         "splat_lane_v" | "splat_laneq_v" => NeonOp::Splat { quad: false },
         "splatq_lane_v" | "splatq_laneq_v" => NeonOp::Splat { quad: true },
@@ -193,10 +198,11 @@ impl Lowerer {
                 | NeonOp::Scalar(_)
                 | NeonOp::ScalarVector(_)
                 | NeonOp::HalfAcross(_)
+                | NeonOp::PolyMultiplyLong64
         );
-        let shape = arguments
-            .last()
-            .and_then(|code| self.neon_constant(code))
+        let code = arguments.last().and_then(|code| self.neon_constant(code));
+        let poly = code.is_some_and(|code| matches!(code & 0xf, 4..=6));
+        let shape = code
             .and_then(|code| neon_vector(code, op.shape()))
             .unwrap_or((Type::Void, Type::Void));
         if typed && shape.1 == Type::Void {
@@ -504,6 +510,82 @@ impl Lowerer {
                     result,
                     ConversionReason::Explicit,
                 )?
+            }
+            NeonOp::Extract => {
+                let Some(start) = arguments.get(2).and_then(|start| self.neon_constant(start))
+                else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let (_, vector) = shape;
+                let Type::Vector { lanes, .. } = vector else {
+                    return Err(ResolveError::Internal("neon extract vector"));
+                };
+                let [left, right, _, _]: [Value; 4] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("neon extract operand count"))?;
+                let left = self.context.vector_convert(
+                    left,
+                    vector.clone(),
+                    ConversionReason::Explicit,
+                )?;
+                let right = self.context.vector_convert(
+                    right,
+                    vector.clone(),
+                    ConversionReason::Explicit,
+                )?;
+                let start = start % lanes;
+                let mask = (start..start + lanes).map(Some).collect();
+                let extracted = self.shuffle(e, vector, left, Some(right), mask);
+                self.context
+                    .vector_convert(extracted, result, ConversionReason::Explicit)?
+            }
+            NeonOp::MultiplyLong if poly => {
+                let (operand, vector) = shape;
+                let mut operands = arguments;
+                operands.pop();
+                let operands = operands
+                    .into_iter()
+                    .map(|value| {
+                        self.context.vector_convert(
+                            value,
+                            operand.clone(),
+                            ConversionReason::Explicit,
+                        )
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                let product = self.value(
+                    e,
+                    vector,
+                    ValueKind::Intrinsic {
+                        name: "llvm.aarch64.neon.pmull".into(),
+                        arguments: operands,
+                    },
+                );
+                self.context
+                    .vector_convert(product, result, ConversionReason::Explicit)?
+            }
+            NeonOp::PolyMultiplyLong64 => {
+                let doubleword = Type::Numeric(NumericType::integer(64, false));
+                let arguments = arguments
+                    .into_iter()
+                    .map(|value| {
+                        self.context.emit_arithmetic_conversion(
+                            value,
+                            doubleword.clone(),
+                            ConversionReason::Explicit,
+                        )
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                let product = self.value(
+                    e,
+                    Type::vector(NumericType::integer(8, false), 16),
+                    ValueKind::Intrinsic {
+                        name: "llvm.aarch64.neon.pmull64".into(),
+                        arguments,
+                    },
+                );
+                self.context
+                    .vector_convert(product, result, ConversionReason::Explicit)?
             }
             NeonOp::Table(count) => {
                 let mut operands = arguments;
@@ -1213,7 +1295,7 @@ fn neon_vector(code: u32, shape: NeonShape) -> Option<(Type, Type)> {
         (NeonShape::Float, _) if width == 16 => NumericType::Float(FloatType::F16),
         (NeonShape::Float, _) if width == 32 => NumericType::Float(FloatType::F32),
         (NeonShape::Float, _) if width == 64 => NumericType::Float(FloatType::F64),
-        (NeonShape::Half, NumericType::Integer { .. }) if !poly && width >= 16 => {
+        (NeonShape::Half, NumericType::Integer { .. }) if width == 16 || (!poly && width > 16) => {
             NumericType::integer(width / 2, signed)
         }
         (NeonShape::Double, NumericType::Integer { .. }) if width <= 32 && bits == 64 => {

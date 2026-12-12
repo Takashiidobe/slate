@@ -36,10 +36,10 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:     ) -> core::simd::Simd<i32, 4>;
 // CHECK-NEXT:     #[link_name = "llvm.x86.sse2.pmulhu.w"]
-// CHECK-NEXT:     fn __slate_intrinsic_a5286b02d489ac9f(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i16, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i16, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 8>;
+// CHECK-NEXT:     fn __slate_intrinsic_d64bd0b3dc9e63a9(
+// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<u16, 8>,
+// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<u16, 8>,
+// CHECK-NEXT:     ) -> core::simd::Simd<u16, 8>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut calls: i32 = unsafe { core::mem::zeroed() };
@@ -67,18 +67,12 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let product: core::simd::Simd<i16, 8> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                 __slate_intrinsic_a5286b02d489ac9f(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                             input(),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                             right,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:             __slate_intrinsic_d64bd0b3dc9e63a9(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:                     input(),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:                     right,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )

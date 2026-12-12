@@ -15,8 +15,12 @@ cargo run -p slate-intrinsic-gen -- \
 cargo fmt
 ```
 
-- Requires `bin/llvm-config`, `bin/llvm-tblgen`, LLVM libraries and headers,
-  and a C++ compiler (`CXX`, default `c++`).
+- Use the LLVM and stdarch of the pinned Rust toolchain (the rust-lang/llvm-project
+  commit of rustc's `src/llvm-project` submodule, and the toolchain's `rust-src`
+  stdarch); see [intrinsic lowering](../../wiki/concepts/intrinsic-lowering.md).
+- Requires `bin/llvm-config`, `bin/llvm-tblgen`, and the `core` and `support`
+  LLVM libraries and headers (`ninja llvm-tblgen llvm-config LLVMCore
+  LLVMSupport` is enough), and a C++ compiler (`CXX`, default `c++`).
 - `--llvm-src` records the LLVM commit. Without it, the source directory is
   obtained from `llvm-config --src-root`.
 - Always includes general LLVM intrinsics; defaults to x86, AArch64, ARM,

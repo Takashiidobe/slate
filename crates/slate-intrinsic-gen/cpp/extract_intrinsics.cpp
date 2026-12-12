@@ -114,6 +114,10 @@ renderType(ArrayRef<IITDescriptor> descs, unsigned &i) {
     return "match:" + std::to_string(d.getOverloadIndex());
   case IITDescriptor::VecElement:
     return "element:" + std::to_string(d.getOverloadIndex());
+  case IITDescriptor::Extend:
+    return "extend:" + std::to_string(d.getOverloadIndex());
+  case IITDescriptor::Trunc:
+    return "trunc:" + std::to_string(d.getOverloadIndex());
   case IITDescriptor::Vector: {
     if (d.VectorWidth.isScalable()) return std::nullopt;
     auto element = renderType(descs, i);

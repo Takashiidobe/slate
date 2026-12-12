@@ -23,10 +23,19 @@
 - Supported IIT templates retain overload constraints and references:
   `overload:index:vector-constraint:element-constraint`, `match:index`,
   `element:index` (`LLVMVectorElementType`, the lane type of an overload;
-  `llvm.vector.reduce.*` results).
-- The checked-in catalog regenerates byte-for-byte from the system LLVM
-  (`--llvm-build /usr`, 23.1.1) with `--llvm-src` at the recorded commit, except
-  for 4 RISC-V `pssh*` entries that the system LLVM lacks.
+  `llvm.vector.reduce.*` results), `extend:index` and `trunc:index`
+  (`LLVMExtendedType`/`LLVMTruncatedType`: the overload with each element
+  doubled or halved in width; NEON long and narrow ops such as `pmull`,
+  `smull`, `addhn`, `sqxtn`).
+- Generate against the LLVM the pinned Rust toolchain uses, so the declared
+  `link_name` signatures are the ones rustc's codegen accepts. `rustc -vV`
+  gives the LLVM version; the `src/llvm-project` submodule of the rustc commit
+  gives the rust-lang/llvm-project commit. Pass the toolchain's `rust-src`
+  stdarch (`$(rustc --print sysroot)/lib/rustlib/src/rust/library/stdarch/crates/core_arch/src`)
+  as `--stdarch-src`. A Release build of only `llvm-tblgen llvm-config
+  LLVMCore LLVMSupport` (targets X86, AArch64, ARM) is enough; the checked-in
+  catalog comes from rustc 1.101 nightly-2026-10-25's LLVM 23.1.4
+  (`f738f3b0ed65`).
 - Unsupported IIT shapes keep absent signatures and produce barriers.
 
 ## Frontend

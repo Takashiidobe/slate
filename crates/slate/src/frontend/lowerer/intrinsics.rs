@@ -185,11 +185,40 @@ fn resolve_llvm_type(name: &str, overloads: &[rust::Type]) -> Option<rust::Type>
         let (element, _) = simd_parts(overloads.get(index.parse::<usize>().ok()?)?)?;
         return Some(element.clone());
     }
+    for (prefix, wider) in [("extend:", true), ("trunc:", false)] {
+        if let Some(index) = name.strip_prefix(prefix) {
+            let ty = overloads.get(index.parse::<usize>().ok()?)?;
+            return match simd_parts(ty) {
+                Some((element, lanes)) => simd_type(resize_element(element, wider)?, lanes),
+                None => resize_element(ty, wider),
+            };
+        }
+    }
     if let Some(vector) = name.strip_prefix('<').and_then(|s| s.strip_suffix('>')) {
         let (lanes, element) = vector.split_once(" x ")?;
         return simd_type(resolve_llvm_type(element, overloads)?, lanes.parse().ok()?);
     }
     scalar_type(name)
+}
+
+fn resize_element(element: &rust::Type, wider: bool) -> Option<rust::Type> {
+    const PAIRS: [(Prim, Prim); 8] = [
+        (Prim::I8, Prim::I16),
+        (Prim::U8, Prim::U16),
+        (Prim::I16, Prim::I32),
+        (Prim::U16, Prim::U32),
+        (Prim::I32, Prim::I64),
+        (Prim::U32, Prim::U64),
+        (Prim::F16, Prim::F32),
+        (Prim::F32, Prim::F64),
+    ];
+    let rust::Type::Prim(primitive) = element else {
+        return None;
+    };
+    PAIRS.iter().find_map(|&(narrow, wide)| match wider {
+        true => (narrow == *primitive).then_some(rust::Type::Prim(wide)),
+        false => (wide == *primitive).then_some(rust::Type::Prim(narrow)),
+    })
 }
 
 fn stdarch_type(name: &str) -> Option<rust::Type> {
