@@ -1619,7 +1619,23 @@ impl Lowerer {
                     .ctypes
                     .enum_underlying(to)
                     .ok_or(ResolveError::Internal("enum without an underlying type"))?;
-                let value = self.emit_convert_to(value, underlying, reason)?;
+                let underlying_type = self.types.ir_type(underlying);
+                let value = match value.ty {
+                    Type::Pointer { .. } if underlying_type != Type::Bool => {
+                        let node = value.node.clone();
+                        self.value(
+                            &node,
+                            underlying_type,
+                            ValueKind::Convert {
+                                kind: ConversionKind::PtrToInt,
+                                operand: Box::new(value),
+                                reason,
+                                semantics: ConversionSema::Exact,
+                            },
+                        )
+                    }
+                    _ => self.emit_convert_to(value, underlying, reason)?,
+                };
                 let node = value.node.clone();
                 Ok(self.value(
                     &node,

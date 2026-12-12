@@ -199,7 +199,17 @@ impl CTypes {
                 warning: tail.warning,
             });
         }
-        if self.enum_underlying(to).is_some() {
+        if let Some(underlying) = self.enum_underlying(to) {
+            if self.is_pointer_like(from)
+                && context.is_assignment()
+                && !matches!(self.canonical_kind(underlying), CTypeKind::Bool)
+            {
+                return Ok(Conversion::warned(
+                    CastKind::IntToEnum,
+                    Warning::IntConversion,
+                    "incompatible pointer to integer conversion",
+                ));
+            }
             return Ok(Conversion::plain(CastKind::IntToEnum));
         }
         if self.is_pointer_like(to) {
