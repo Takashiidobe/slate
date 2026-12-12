@@ -218,6 +218,9 @@ impl Truth<'_> {
     }
 
     fn rewrite(&self, value: &Value) -> Option<Value> {
+        if !self.plain(value) {
+            return None;
+        }
         match &value.node.value {
             ValueKind::Compare {
                 op: op @ (CompareOp::Eq | CompareOp::Ne),
