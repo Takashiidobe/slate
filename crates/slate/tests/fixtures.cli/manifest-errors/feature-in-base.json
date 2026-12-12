@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "targets": {
+    "a": {
+      "triple": "x86_64-unknown-linux-gnu",
+      "flavor": "clang",
+      "compile_commands": "../../fixtures.cli/manifest-errors/db-extra.json"
+    }
+  },
+  "features": {
+    "extra": [
+      "TARGET_EXTRA=2"
+    ]
+  }
+}

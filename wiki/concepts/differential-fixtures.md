@@ -340,6 +340,20 @@ the dumped files. A case that translates is then built with cargo, and
 the built static library. Results are cached by `translation_key` and a
 `runtime-ok` marker, so an unchanged case rebuilds nothing.
 
+`tests/fixtures.cli/` fixtures (`cli_filecheck`, `tests/cli.rs`) are
+transcripts of `slate` runs: manifest and `slate project` errors, manifest
+editing, and header lookup under a changed environment. Each `.c` file holds only
+directives, run in order: `// cli-run: <args>` runs slate,
+`// cli-dump: <path>` prints a file, `// cli-cwd: <path>` sets the working
+directory for later runs, and `// cli-copy: <src> <dst>` copies a file with
+placeholders substituted. `// cli-env: K=V` and `// cli-unset: K` apply to every
+run. `{fixtures}`, `{matrix}` (`tests/fixtures.matrix`) and `{work}` (a fresh
+scratch directory) are substituted. The checked text is each command as written,
+its stdout, stderr and exit status, and each dump. Inputs live in the
+subdirectories; a manifest's `compile_commands` path is relative to the project,
+not the manifest. The transcript is cached by `translation_key` plus a hash of
+the subdirectories and `tests/fixtures.matrix`.
+
 `tests/fixtures.lowered-names/` fixtures pin which items change when a feature
 is toggled. `lowered_names_filecheck` (`tests/lowered_names.rs`) translates each
 `.c` file with and without each feature and checks the list of added and removed

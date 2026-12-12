@@ -1,0 +1,25 @@
+[
+  {
+    "directory": "../../fixtures.matrix/generated",
+    "file": "main.c",
+    "arguments": [
+      "/usr/bin/x86_64-linux-gnu-gcc",
+      "-c",
+      "main.c",
+      "-Iinclude",
+      "-Igen-linux"
+    ],
+    "output": "a/main.o"
+  },
+  {
+    "directory": "../../fixtures.matrix/generated",
+    "file": "value.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "--target=aarch64-linux-gnu",
+      "-c",
+      "value.c"
+    ],
+    "output": "a/value.o"
+  }
+]

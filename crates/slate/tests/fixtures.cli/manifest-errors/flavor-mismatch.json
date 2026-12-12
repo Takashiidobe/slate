@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "targets": {
+    "a": {
+      "triple": "x86_64-unknown-linux-musl",
+      "flavor": "gcc",
+      "compile_commands": "../../fixtures.cli/manifest-errors/db-both.json"
+    }
+  }
+}

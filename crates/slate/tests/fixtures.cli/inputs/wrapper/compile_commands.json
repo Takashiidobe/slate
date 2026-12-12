@@ -1,0 +1,11 @@
+[
+  {
+    "directory": "{fixtures}/inputs/wrapper",
+    "file": "main.c",
+    "arguments": [
+      "{fixtures}/inputs/wrapper/wrapper-cc",
+      "-c",
+      "main.c"
+    ]
+  }
+]

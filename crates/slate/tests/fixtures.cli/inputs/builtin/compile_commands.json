@@ -1,0 +1,12 @@
+[
+  {
+    "directory": ".",
+    "file": "atoi.c",
+    "arguments": [
+      "clang",
+      "--target=x86_64-unknown-linux-gnu",
+      "-c",
+      "atoi.c"
+    ]
+  }
+]

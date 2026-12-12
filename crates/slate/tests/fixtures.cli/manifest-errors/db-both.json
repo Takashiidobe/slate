@@ -1,0 +1,24 @@
+[
+  {
+    "directory": "../../fixtures.matrix/generated",
+    "file": "main.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-c",
+      "main.c",
+      "-Iinclude",
+      "-Igen-linux"
+    ]
+  },
+  {
+    "directory": "../../fixtures.matrix/generated",
+    "file": "value.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-c",
+      "value.c",
+      "-Iinclude",
+      "-Igen-linux"
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "directory": "../../fixtures.matrix/generated",
+    "file": "main.c",
+    "arguments": [
+      "clang-cl.exe",
+      "--target=x86_64-pc-windows-msvc",
+      "/c",
+      "main.c",
+      "/Iinclude",
+      "/Igen-windows"
+    ],
+    "output": "app.dir/main.obj"
+  }
+]

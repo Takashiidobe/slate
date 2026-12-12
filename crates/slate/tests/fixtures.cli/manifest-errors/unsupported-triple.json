@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "targets": {
+    "a": {
+      "triple": "mips-unknown-linux-gnu",
+      "flavor": "clang",
+      "compile_commands": "../../fixtures.cli/manifest-errors/db-both.json"
+    }
+  }
+}
