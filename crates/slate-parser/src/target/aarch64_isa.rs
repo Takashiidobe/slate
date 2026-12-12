@@ -486,6 +486,7 @@ pub struct AArch64Isa {
     pub features: AArch64Features,
     pub sve_vector_bits: Option<SveVectorBits>,
     pub branch_protection: BranchProtection,
+    pub strict_align: bool,
 }
 
 impl AArch64Isa {
@@ -523,6 +524,7 @@ impl AArch64Isa {
             features: selection.apply(march.version.default_features(rules)),
             sve_vector_bits,
             branch_protection,
+            strict_align: false,
         }
     }
 
@@ -596,6 +598,7 @@ impl AArch64Isa {
         define("__ARM_FEATURE_COMPLEX", version.is_v8(3));
         define("__ARM_FEATURE_JCVT", version.is_v8(3));
         define("__ARM_FEATURE_FRINT", version.is_v8(5));
+        define("__ARM_FEATURE_UNALIGNED", !self.strict_align);
         for (feature, name) in [
             (Rcpc, "__ARM_FEATURE_RCPC"),
             (Pauth, "__ARM_FEATURE_PAUTH"),
@@ -672,6 +675,7 @@ impl AArch64Isa {
             }
         };
         define("__ARM_FEATURE_QRDMX", simd && version.is_v8(1));
+        define("__ARM_FEATURE_UNALIGNED", true);
         for (feature, name) in [
             (Fcma, "__ARM_FEATURE_COMPLEX"),
             (Jscvt, "__ARM_FEATURE_JCVT"),

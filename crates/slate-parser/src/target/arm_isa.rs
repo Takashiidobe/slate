@@ -107,6 +107,7 @@ pub struct ArmIsa {
     pub float_abi: ArmFloatAbi,
     pub thumb: bool,
     pub general_regs_only: bool,
+    pub strict_align: bool,
 }
 
 impl ArmIsa {
@@ -148,6 +149,7 @@ impl ArmIsa {
             float_abi: float_abi.unwrap_or(default_float_abi),
             thumb: windows || thumb.unwrap_or(false),
             general_regs_only,
+            strict_align: false,
         }
     }
 
@@ -188,6 +190,7 @@ impl ArmIsa {
         define("__ARM_ARCH_8A__", v8);
         define("__ARM_ARCH_EXT_IDIV__", v8);
         define("__ARM_FEATURE_IDIV", v8);
+        define("__ARM_FEATURE_UNALIGNED", !self.strict_align);
         define("__ARM_FEATURE_CRC32", v8 && !gcc);
         define("__ARM_FEATURE_DIRECTED_ROUNDING", v8 && !gcc);
         define(

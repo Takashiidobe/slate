@@ -29,7 +29,6 @@
 #define __ARM_FEATURE_QBIT 1
 #define __ARM_FEATURE_SAT 1
 #define __ARM_FEATURE_SIMD32 1
-#define __ARM_FEATURE_UNALIGNED 1
 #define __ARM_FP16_ARGS 1
 #define __ARM_FP16_FORMAT_IEEE 1
 #define __ARM_PCS 1

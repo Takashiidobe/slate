@@ -305,7 +305,6 @@
 #define __UINTPTR_MAX__ 0xffffffffffffffffUL
 #define __ARM_ARCH_8A 1
 #define __LDBL_HAS_INFINITY__ 1
-#define __ARM_FEATURE_UNALIGNED 1
 #define __FLT32_DECIMAL_DIG__ 9
 #define __INT_FAST64_MAX__ 0x7fffffffffffffffL
 #define __FLT_NORM_MAX__ 3.40282346638528859811704183484516925e+38F

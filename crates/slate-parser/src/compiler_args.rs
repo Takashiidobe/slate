@@ -727,6 +727,7 @@ enum Opt {
     GeneralRegsOnly,
     SveVectorBits,
     BranchProtection,
+    StrictAlign,
     CodegenOnly(&'static str),
     Warning,
     Pedantic,
@@ -917,6 +918,7 @@ impl std::fmt::Display for Opt {
             Self::GeneralRegsOnly => "mgeneral-regs-only",
             Self::SveVectorBits => "msve-vector-bits",
             Self::BranchProtection => "mbranch-protection",
+            Self::StrictAlign => "mstrict-align",
             Self::CodegenOnly(spelling) => spelling.trim_start_matches(['-', '/']),
             Self::Warning => "W",
             Self::Pedantic => "pedantic",
@@ -1034,6 +1036,7 @@ impl Opt {
             | Self::GeneralRegsOnly
             | Self::SveVectorBits
             | Self::BranchProtection
+            | Self::StrictAlign
             | Self::Optimize
             | Self::Freestanding
             | Self::Hosted
@@ -2963,6 +2966,9 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
         } else if let Some(thumb) = thumb_flag(argument) {
             parsed.saw(Opt::Thumb, argument);
             parsed.isa.thumb = Some(thumb);
+        } else if let Some(strict) = strict_align_flag(argument) {
+            parsed.saw(Opt::StrictAlign, argument);
+            parsed.isa.strict_align = Some(strict);
         } else if let Some((feature, enabled)) = X86Feature::parse_flag(argument) {
             parsed.saw(Opt::IsaFeature, argument);
             parsed.isa.x86.set(feature, enabled);
@@ -3210,6 +3216,14 @@ fn thumb_flag(argument: &str) -> Option<bool> {
     match argument {
         "-mthumb" | "--mthumb" => Some(true),
         "-marm" | "--marm" => Some(false),
+        _ => None,
+    }
+}
+
+fn strict_align_flag(argument: &str) -> Option<bool> {
+    match argument {
+        "-mstrict-align" | "-mno-unaligned-access" => Some(true),
+        "-mno-strict-align" | "-munaligned-access" => Some(false),
         _ => None,
     }
 }

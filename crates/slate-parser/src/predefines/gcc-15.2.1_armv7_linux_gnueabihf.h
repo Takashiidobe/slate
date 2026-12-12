@@ -161,7 +161,6 @@
 #define __LONG_LONG_MAX__ 0x7fffffffffffffffLL
 #define __ULACCUM_MAX__ 0XFFFFFFFFFFFFFFFFP-32ULK
 #define __SIZEOF_WINT_T__ 4
-#define __ARM_FEATURE_UNALIGNED 1
 #define __LONG_LONG_WIDTH__ 64
 #define __FLT32_MAX_EXP__ 128
 #define __ULLACCUM_MIN__ 0.0ULLK

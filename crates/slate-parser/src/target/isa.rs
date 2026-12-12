@@ -37,6 +37,7 @@ pub struct IsaRequest {
     pub sve_vector_bits: Option<SveVectorBits>,
     pub general_regs_only: Vec<usize>,
     pub branch_protection: Option<BranchProtection>,
+    pub strict_align: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,8 +64,11 @@ impl TargetIsa {
     ) -> Result<Self, String> {
         match family {
             TargetFamily::X86_64 | TargetFamily::X86 => {
-                if request.float_abi.is_some() || request.fpu.is_some() {
-                    return Err("float ABI and FPU options are Arm options".into());
+                if request.float_abi.is_some()
+                    || request.fpu.is_some()
+                    || request.strict_align.is_some()
+                {
+                    return Err("float ABI, FPU and alignment options are Arm options".into());
                 }
                 if request.thumb.is_some()
                     || request.sve_vector_bits.is_some()
@@ -112,13 +116,16 @@ impl TargetIsa {
                 {
                     return Err("pac-ret+pc is a clang branch protection".into());
                 }
-                Ok(Self::AArch64(AArch64Isa::resolve(
-                    march,
-                    request.sve_vector_bits,
-                    !request.general_regs_only.is_empty(),
-                    branch_protection,
-                    flavor,
-                )))
+                Ok(Self::AArch64(AArch64Isa {
+                    strict_align: request.strict_align.unwrap_or(false),
+                    ..AArch64Isa::resolve(
+                        march,
+                        request.sve_vector_bits,
+                        !request.general_regs_only.is_empty(),
+                        branch_protection,
+                        flavor,
+                    )
+                }))
             }
             TargetFamily::Arm32 => {
                 if request.x86 != X86IsaRequest::default() {
@@ -158,21 +165,24 @@ impl TargetIsa {
                         return Err("expected armv7-a or armv8-a".into());
                     }
                 };
-                Ok(Self::Arm(ArmIsa::resolve(
-                    environment,
-                    version,
-                    fp_simd,
-                    request.fpu,
-                    request.float_abi.or(request.soft_float.map(|soft| {
-                        if soft {
-                            ArmFloatAbi::Soft
-                        } else {
-                            ArmFloatAbi::Hard
-                        }
-                    })),
-                    request.thumb,
-                    !request.general_regs_only.is_empty(),
-                )))
+                Ok(Self::Arm(ArmIsa {
+                    strict_align: request.strict_align.unwrap_or(false),
+                    ..ArmIsa::resolve(
+                        environment,
+                        version,
+                        fp_simd,
+                        request.fpu,
+                        request.float_abi.or(request.soft_float.map(|soft| {
+                            if soft {
+                                ArmFloatAbi::Soft
+                            } else {
+                                ArmFloatAbi::Hard
+                            }
+                        })),
+                        request.thumb,
+                        !request.general_regs_only.is_empty(),
+                    )
+                }))
             }
         }
     }
