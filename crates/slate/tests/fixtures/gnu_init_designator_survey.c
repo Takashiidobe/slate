@@ -99,7 +99,7 @@ int main(void) {
 // CHECK-NEXT:     let range_values: __SlateAlign16<[i32; 10]> = __SlateAlign16(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_0]]: [i32; 10] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = 9i32;
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]]: i32 = 9i32;
 // CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: usize = 2;
 // CHECK-NEXT:             while [[T_2]] <= 5 {
 // CHECK-NEXT:                 [[T_0]][[[T_2]]] = [[T_1]];

@@ -3201,12 +3201,13 @@ impl FunctionLowerer<'_, '_> {
                     let element = self.next_temp();
                     let index = self.next_temp();
                     let position = || Expr::var(index.as_str().into());
+                    let element_type = self.lower_type(&member.value.ty)?;
                     stmts.extend([
                         Stmt::local(
                             rust::LocalOrigin::Synthetic,
                             element.clone(),
                             false,
-                            None,
+                            Some(element_type),
                             Some(self.lower_value(&member.value)?),
                         ),
                         Stmt::local(

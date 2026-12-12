@@ -310,7 +310,7 @@ int main(void) {
 // CHECK-NEXT:     let range_values: __SlateAlign16<[i32; 6]> = __SlateAlign16(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_0:__t[0-9]+]]: [i32; 6] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             let [[T_1:__t[0-9]+]] = 5i32;
+// CHECK-NEXT:             let [[T_1:__t[0-9]+]]: i32 = 5i32;
 // CHECK-NEXT:             let mut [[T_2:__t[0-9]+]]: usize = 1;
 // CHECK-NEXT:             while [[T_2]] <= 3 {
 // CHECK-NEXT:                 [[T_0]][[[T_2]]] = [[T_1]];

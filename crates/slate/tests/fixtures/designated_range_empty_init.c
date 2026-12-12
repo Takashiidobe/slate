@@ -82,14 +82,14 @@ int main(void) {
 // CHECK-NEXT: static mut flat: __SlateAlign16<[i32; 8]> = __SlateAlign16(
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut [[T_0:__t[0-9]+]]: [i32; 8] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         let [[T_1:__t[0-9]+]] = 7i32;
+// CHECK-NEXT:         let [[T_1:__t[0-9]+]]: i32 = 7i32;
 // CHECK-NEXT:         let mut [[T_2:__t[0-9]+]]: usize = 1;
 // CHECK-NEXT:         while [[T_2]] <= 3 {
 // CHECK-NEXT:             [[T_0]][[[T_2]]] = [[T_1]];
 // CHECK-NEXT:             [[T_2]] += 1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         [[T_0]][5] = 9i32;
-// CHECK-NEXT:         let [[T_3:__t[0-9]+]] = -1i32;
+// CHECK-NEXT:         let [[T_3:__t[0-9]+]]: i32 = -1i32;
 // CHECK-NEXT:         let mut [[T_4:__t[0-9]+]]: usize = 6;
 // CHECK-NEXT:         while [[T_4]] <= 7 {
 // CHECK-NEXT:             [[T_0]][[[T_4]]] = [[T_3]];
@@ -103,7 +103,7 @@ int main(void) {
 // CHECK-NEXT:     [
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_0]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             let [[T_1]] = 4i32;
+// CHECK-NEXT:             let [[T_1]]: i32 = 4i32;
 // CHECK-NEXT:             let mut [[T_2]]: usize = 1;
 // CHECK-NEXT:             while [[T_2]] <= 2 {
 // CHECK-NEXT:                 [[T_0]][[[T_2]]] = [[T_1]];
@@ -114,7 +114,7 @@ int main(void) {
 // CHECK-NEXT:         [0i32, 4i32, 5i32, 0i32],
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_3]]: [i32; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             let [[T_4]] = 4i32;
+// CHECK-NEXT:             let [[T_4]]: i32 = 4i32;
 // CHECK-NEXT:             let mut [[T_5:__t[0-9]+]]: usize = 1;
 // CHECK-NEXT:             while [[T_5]] <= 2 {
 // CHECK-NEXT:                 [[T_3]][[[T_5]]] = [[T_4]];
@@ -128,10 +128,10 @@ int main(void) {
 // CHECK-NEXT: static mut rows: __SlateAlign16<[row; 3]> = __SlateAlign16(
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let mut [[T_0]]: [row; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:         let [[T_1]] = row {
+// CHECK-NEXT:         let [[T_1]]: row = row {
 // CHECK-NEXT:             pts: {
 // CHECK-NEXT:                 let mut [[T_3]]: [point; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 let [[T_4]] = point { x: 1i32, y: 2i32 };
+// CHECK-NEXT:                 let [[T_4]]: point = point { x: 1i32, y: 2i32 };
 // CHECK-NEXT:                 let mut [[T_5]]: usize = 0;
 // CHECK-NEXT:                 while [[T_5]] <= 1 {
 // CHECK-NEXT:                     [[T_3]][[[T_5]]] = [[T_4]];
@@ -150,7 +150,7 @@ int main(void) {
 // CHECK-NEXT:             tag: 8i32,
 // CHECK-NEXT:             pts: {
 // CHECK-NEXT:                 let mut [[T_6:__t[0-9]+]]: [point; 3] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:                 let [[T_7:__t[0-9]+]] = point { x: 1i32, y: 2i32 };
+// CHECK-NEXT:                 let [[T_7:__t[0-9]+]]: point = point { x: 1i32, y: 2i32 };
 // CHECK-NEXT:                 let mut [[T_8:__t[0-9]+]]: usize = 0;
 // CHECK-NEXT:                 while [[T_8]] <= 1 {
 // CHECK-NEXT:                     [[T_6]][[[T_8]]] = [[T_7]];
@@ -185,14 +185,14 @@ int main(void) {
 // CHECK-NEXT:     let local: __SlateAlign16<[i32; 6]> = __SlateAlign16(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_0]]: [i32; 6] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             let [[T_1]] = seed * 2;
+// CHECK-NEXT:             let [[T_1]]: i32 = seed * 2;
 // CHECK-NEXT:             let mut [[T_2]]: usize = 0;
 // CHECK-NEXT:             while [[T_2]] <= 1 {
 // CHECK-NEXT:                 [[T_0]][[[T_2]]] = [[T_1]];
 // CHECK-NEXT:                 [[T_2]] += 1;
 // CHECK-NEXT:             }
 // CHECK-NEXT:             [[T_0]][2] = seed;
-// CHECK-NEXT:             let [[T_3]] = seed * 2;
+// CHECK-NEXT:             let [[T_3]]: i32 = seed * 2;
 // CHECK-NEXT:             let mut [[T_4]]: usize = 3;
 // CHECK-NEXT:             while [[T_4]] <= 4 {
 // CHECK-NEXT:                 [[T_0]][[[T_4]]] = [[T_3]];
@@ -204,7 +204,7 @@ int main(void) {
 // CHECK-NEXT:     let many: __SlateAlign16<[point; 4]> = __SlateAlign16(
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let mut [[T_5]]: [point; 4] = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:             let [[T_6]] = point { x: seed, y: -seed };
+// CHECK-NEXT:             let [[T_6]]: point = point { x: seed, y: -seed };
 // CHECK-NEXT:             let mut [[T_7]]: usize = 1;
 // CHECK-NEXT:             while [[T_7]] <= 3 {
 // CHECK-NEXT:                 [[T_5]][[[T_7]]] = [[T_6]];
