@@ -114,7 +114,7 @@ struct Tables<'m> {
     shadowed: BTreeMap<rust::Ident, rust::Ident>,
     strings: HashMap<BindingId, Vec<u8>>,
     statics: HashSet<BindingId>,
-    constexprs: HashMap<BindingId, &'m ir::Value>,
+    constant_globals: HashMap<BindingId, &'m ir::Value>,
     asm_names: HashMap<String, BindingId>,
     asm_global_symbols: HashMap<BindingId, String>,
     register_globals: HashMap<BindingId, RegisterGlobal>,
@@ -417,6 +417,45 @@ fn asm_name_entries<'m>(
             )
         });
     functions.chain(globals).collect()
+}
+
+fn constant_globals<'m>(statics: &[&'m ir::Global]) -> HashMap<BindingId, &'m ir::Value> {
+    struct Bindings(Vec<BindingId>);
+    impl ir::ReadVisitor for Bindings {
+        fn binding(&mut self, binding: BindingId) {
+            self.0.push(binding);
+        }
+    }
+    let readable = |variable: &ir::Variable| {
+        variable.constexpr
+            || (variable.is_const && !variable.access.volatile && !variable.access.atomic)
+    };
+    let candidates: HashSet<BindingId> = statics
+        .iter()
+        .map(|global| &global.variable)
+        .filter(|variable| readable(variable) && variable.initializer.is_some())
+        .map(|variable| variable.id)
+        .collect();
+    let mut constants = HashMap::new();
+    for global in statics {
+        let variable = &global.variable;
+        let Some(initializer) = variable.initializer.as_ref() else {
+            continue;
+        };
+        if !candidates.contains(&variable.id) {
+            continue;
+        }
+        let mut read = Bindings(Vec::new());
+        ir::walk_value_ref(initializer, &mut read);
+        if read
+            .0
+            .iter()
+            .all(|id| !candidates.contains(id) || constants.contains_key(id))
+        {
+            constants.insert(variable.id, initializer);
+        }
+    }
+    constants
 }
 
 fn asm_names(entries: &[(&String, BindingId, bool)]) -> HashMap<String, BindingId> {
@@ -1083,13 +1122,7 @@ impl<'m> ModuleLowerer<'m> {
             shadowed,
             strings,
             statics: statics.iter().map(|global| global.variable.id).collect(),
-            constexprs: statics
-                .iter()
-                .filter(|global| global.variable.constexpr)
-                .filter_map(|global| {
-                    Some((global.variable.id, global.variable.initializer.as_ref()?))
-                })
-                .collect(),
+            constant_globals: constant_globals(&statics),
             asm_names: asm_names(&asm_entries),
             asm_global_symbols: asm_global_symbols(&asm_entries, &module.target),
             register_globals,

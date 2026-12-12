@@ -1383,7 +1383,7 @@ impl FunctionLowerer<'_, '_> {
                         ..
                     },
                 ordering: None,
-            } if let Some(initializer) = self.tables.constexprs.get(id)
+            } if let Some(initializer) = self.tables.constant_globals.get(id)
                 && self.in_static_initializer =>
             {
                 self.dependencies.long_const_eval = true;

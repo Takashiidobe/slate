@@ -186,7 +186,7 @@ impl Tables<'_> {
                         ..
                     },
                 ordering: None,
-            } if let Some(initializer) = self.constexprs.get(id) => {
+            } if let Some(initializer) = self.constant_globals.get(id) => {
                 self.is_constant_initializer(initializer)
             }
             ValueKind::Read {
