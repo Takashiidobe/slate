@@ -379,6 +379,85 @@ impl FromStr for ArmMarch {
     }
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct BranchProtection {
+    pub return_address_signing: Option<ReturnAddressSigning>,
+    pub bti: bool,
+    pub gcs: bool,
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct ReturnAddressSigning {
+    pub b_key: bool,
+    pub leaf: bool,
+    pub pc: bool,
+}
+
+impl BranchProtection {
+    fn pac_default(self) -> Option<u8> {
+        let signing = self.return_address_signing?;
+        Some(
+            if signing.b_key { 2 } else { 1 }
+                | u8::from(signing.leaf) << 2
+                | u8::from(signing.pc) << 3,
+        )
+    }
+
+    fn predefines(self, defines: &mut Vec<String>) {
+        if self.bti {
+            defines.push("__ARM_FEATURE_BTI_DEFAULT=1".into());
+        }
+        if self.gcs {
+            defines.push("__ARM_FEATURE_GCS_DEFAULT=1".into());
+        }
+        if let Some(pac) = self.pac_default() {
+            defines.push(format!("__ARM_FEATURE_PAC_DEFAULT={pac}"));
+        }
+    }
+}
+
+impl FromStr for BranchProtection {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        let unsupported = || format!("unsupported branch protection: {value}");
+        match value {
+            "none" => return Ok(Self::default()),
+            "standard" => {
+                return Ok(Self {
+                    return_address_signing: Some(ReturnAddressSigning::default()),
+                    bti: true,
+                    gcs: true,
+                });
+            }
+            _ => {}
+        }
+        let mut protection = Self::default();
+        let mut parts = value.split('+').peekable();
+        while let Some(part) = parts.next() {
+            match part {
+                "bti" if !protection.bti => protection.bti = true,
+                "gcs" if !protection.gcs => protection.gcs = true,
+                "pac-ret" if protection.return_address_signing.is_none() => {
+                    let mut signing = ReturnAddressSigning::default();
+                    while let Some(&modifier) = parts.peek() {
+                        match modifier {
+                            "leaf" if !signing.leaf => signing.leaf = true,
+                            "b-key" if !signing.b_key => signing.b_key = true,
+                            "pc" if !signing.pc => signing.pc = true,
+                            _ => break,
+                        }
+                        parts.next();
+                    }
+                    protection.return_address_signing = Some(signing);
+                }
+                _ => return Err(unsupported()),
+            }
+        }
+        Ok(protection)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SveVectorBits {
     Scalable,
@@ -406,17 +485,25 @@ pub struct AArch64Isa {
     pub version: ArmVersion,
     pub features: AArch64Features,
     pub sve_vector_bits: Option<SveVectorBits>,
+    pub branch_protection: BranchProtection,
 }
 
 impl AArch64Isa {
     pub fn baseline() -> Self {
-        Self::resolve(None, None, false, CompilerFlavor::Clang)
+        Self::resolve(
+            None,
+            None,
+            false,
+            BranchProtection::default(),
+            CompilerFlavor::Clang,
+        )
     }
 
     pub fn resolve(
         march: Option<ArmMarch>,
         sve_vector_bits: Option<SveVectorBits>,
         general_regs_only: bool,
+        branch_protection: BranchProtection,
         flavor: CompilerFlavor,
     ) -> Self {
         let rules = Rules::from(flavor);
@@ -435,6 +522,7 @@ impl AArch64Isa {
             version: march.version,
             features: selection.apply(march.version.default_features(rules)),
             sve_vector_bits,
+            branch_protection,
         }
     }
 
@@ -567,6 +655,7 @@ impl AArch64Isa {
         if let Some(SveVectorBits::Fixed(bits)) = self.sve_vector_bits {
             defines.push(format!("__ARM_FEATURE_SVE_BITS={bits}"));
         }
+        self.branch_protection.predefines(&mut defines);
         defines
     }
 
@@ -642,6 +731,7 @@ impl AArch64Isa {
         defines.push(format!("__FLT_EVAL_METHOD_TS_18661_3__={eval_method}"));
         let destructive_size = if version.major == 9 { 64 } else { 256 };
         defines.push(format!("__GCC_DESTRUCTIVE_SIZE={destructive_size}"));
+        self.branch_protection.predefines(&mut defines);
         if sve {
             let (bits, operators) = match self.sve_vector_bits {
                 Some(SveVectorBits::Fixed(bits)) => (bits, 1),

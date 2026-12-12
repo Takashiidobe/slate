@@ -118,6 +118,7 @@ class TranslationOnly:
     build: str = ""
     slate_build: str = "build-slate"
     kunitconfig: str = ""
+    kunit_arch: str = "x86_64"
 
 
 @dataclass
@@ -1671,6 +1672,10 @@ RECIPES = {
     "linux-kunit": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
                                    source="linux", build="build-kunit", slate_build="build-slate-kunit",
                                    kunitconfig="tools/corpus/linux-kunit.config"),
+    "linux-kunit-arm64": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
+                                         source="linux", build="build-kunit-arm64",
+                                         slate_build="build-slate-kunit-arm64",
+                                         kunitconfig="tools/corpus/linux-kunit.config", kunit_arch="arm64"),
     "linux-memblock": KernelHarness(make_dir="tools/testing/memblock", runs={"main": [["-v"], ["-v", "-m"]]}),
     "linux-vma": KernelHarness(make_dir="tools/testing/vma", runs={"vma": [[]]}),
     "linux-radix-tree": KernelHarness(
@@ -2090,13 +2095,17 @@ def kernel_harness_stages(project_dir, recipe, out, args, finish):
 
 def kunit_setup(project_dir, recipe, mode, jobs):
     build = project_dir / recipe.build
-    make = ["make", "-C", str(project_dir), f"O={build.name}", f"CC={COMPILERS[mode]}", f"HOSTCC={COMPILERS[mode]}",
-            f"-j{jobs}"]
+    if recipe.kunit_arch == "x86_64":
+        options, image = [f"CC={COMPILERS[mode]}", f"HOSTCC={COMPILERS[mode]}"], "bzImage"
+    else:
+        options, image = ["LLVM=1"], "Image"
+    make = ["make", "-C", str(project_dir), f"O={build.name}", f"ARCH={recipe.kunit_arch}", *options, f"-j{jobs}"]
     script = (f"rm -rf {shlex.quote(str(build))} && "
-              f"{shlex.quote(sys.executable)} {project_dir}/tools/testing/kunit/kunit.py config --arch=x86_64 "
-              f"--build_dir={build.name} --make_options CC={COMPILERS[mode]} --make_options HOSTCC={COMPILERS[mode]} "
+              f"{shlex.quote(sys.executable)} {project_dir}/tools/testing/kunit/kunit.py config "
+              f"--arch={recipe.kunit_arch} --build_dir={build.name} "
+              + "".join(f"--make_options {option} " for option in options) +
               f"--kunitconfig tools/testing/kunit/configs/default.config --kunitconfig {ROOT / recipe.kunitconfig} && "
-              f"bear --output {build}/compile_commands.json -- {shlex.join(make)} && {shlex.join([*make, 'bzImage'])}")
+              f"bear --output {build}/compile_commands.json -- {shlex.join(make)} && {shlex.join([*make, image])}")
     return ["sh", "-c", f"cd {shlex.quote(str(project_dir))} && {script}"]
 
 

@@ -726,6 +726,7 @@ enum Opt {
     Thumb,
     GeneralRegsOnly,
     SveVectorBits,
+    BranchProtection,
     CodegenOnly(&'static str),
     Warning,
     Pedantic,
@@ -915,6 +916,7 @@ impl std::fmt::Display for Opt {
             Self::Thumb => "mthumb",
             Self::GeneralRegsOnly => "mgeneral-regs-only",
             Self::SveVectorBits => "msve-vector-bits",
+            Self::BranchProtection => "mbranch-protection",
             Self::CodegenOnly(spelling) => spelling.trim_start_matches(['-', '/']),
             Self::Warning => "W",
             Self::Pedantic => "pedantic",
@@ -1031,6 +1033,7 @@ impl Opt {
             | Self::Thumb
             | Self::GeneralRegsOnly
             | Self::SveVectorBits
+            | Self::BranchProtection
             | Self::Optimize
             | Self::Freestanding
             | Self::Hosted
@@ -1491,8 +1494,11 @@ const CODEGEN_ONLY_FLAGS: &[CodegenOnlyFlag] = &[
     CodegenOnlyFlag::switch("-mskip-rax-setup", GNU_FLAVORS),
     CodegenOnlyFlag::switch("-mvzeroupper", GNU_FLAVORS),
     CodegenOnlyFlag::value("-mtune=", GNU_FLAVORS),
-    CodegenOnlyFlag::value("-mstack-protector-guard=", GNU_FLAVORS).one_of(&["tls", "global"]),
-    CodegenOnlyFlag::value("-mstack-protector-guard-reg=", GNU_FLAVORS).one_of(&["fs", "gs"]),
+    CodegenOnlyFlag::value("-mstack-protector-guard=", GNU_FLAVORS)
+        .one_of(&["tls", "global", "sysreg"]),
+    CodegenOnlyFlag::value("-mstack-protector-guard-reg=", GNU_FLAVORS)
+        .one_of(&["fs", "gs", "sp_el0"]),
+    CodegenOnlyFlag::switch("-mlittle-endian", GNU_FLAVORS),
     CodegenOnlyFlag::value("-mstack-protector-guard-symbol=", GNU_FLAVORS),
     CodegenOnlyFlag::value("-mstack-protector-guard-offset=", GNU_FLAVORS),
     CodegenOnlyFlag::switch("-fira-hoist-pressure", GCC_ONLY),
@@ -2939,6 +2945,13 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
                 next_value(arguments, &mut index, argument, value)?,
                 argument,
                 "SVE vector length",
+            )?);
+        } else if let Some(value) = option_value(argument, "mbranch-protection") {
+            parsed.saw(Opt::BranchProtection, argument);
+            parsed.isa.branch_protection = Some(parse_value(
+                next_value(arguments, &mut index, argument, value)?,
+                argument,
+                "branch protection",
             )?);
         } else if matches!(
             argument.as_str(),

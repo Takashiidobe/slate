@@ -1,6 +1,8 @@
 use crate::compiler_args::CompilerFlavor;
 use crate::ir::TargetFeature;
-use crate::target::aarch64_isa::{AArch64Isa, ArmMarch, ArmVersion, SveVectorBits};
+use crate::target::aarch64_isa::{
+    AArch64Isa, ArmMarch, ArmVersion, BranchProtection, SveVectorBits,
+};
 use crate::target::arm_isa::{ArmFloatAbi, ArmFpu, ArmIsa};
 use crate::target::x86_isa::{X86Arch, X86Feature, X86Isa, X86IsaRequest};
 use crate::target_info::{TargetEnvironment, TargetFamily};
@@ -34,6 +36,7 @@ pub struct IsaRequest {
     pub thumb: Option<bool>,
     pub sve_vector_bits: Option<SveVectorBits>,
     pub general_regs_only: Vec<usize>,
+    pub branch_protection: Option<BranchProtection>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,8 +66,11 @@ impl TargetIsa {
                 if request.float_abi.is_some() || request.fpu.is_some() {
                     return Err("float ABI and FPU options are Arm options".into());
                 }
-                if request.thumb.is_some() || request.sve_vector_bits.is_some() {
-                    return Err("Thumb and SVE options are Arm options".into());
+                if request.thumb.is_some()
+                    || request.sve_vector_bits.is_some()
+                    || request.branch_protection.is_some()
+                {
+                    return Err("Thumb, SVE and branch protection options are Arm options".into());
                 }
                 let arch = match request.march {
                     None => None,
@@ -98,10 +104,19 @@ impl TargetIsa {
                     Some(March::Arm(march)) if march.version >= ArmVersion::V8 => Some(march),
                     Some(_) => return Err("expected an armv8-a or later architecture".into()),
                 };
+                let branch_protection = request.branch_protection.unwrap_or_default();
+                if flavor.is_gcc()
+                    && branch_protection
+                        .return_address_signing
+                        .is_some_and(|signing| signing.pc)
+                {
+                    return Err("pac-ret+pc is a clang branch protection".into());
+                }
                 Ok(Self::AArch64(AArch64Isa::resolve(
                     march,
                     request.sve_vector_bits,
                     !request.general_regs_only.is_empty(),
+                    branch_protection,
                     flavor,
                 )))
             }
@@ -109,8 +124,8 @@ impl TargetIsa {
                 if request.x86 != X86IsaRequest::default() {
                     return Err("x86 feature options are unsupported".into());
                 }
-                if request.sve_vector_bits.is_some() {
-                    return Err("SVE options are AArch64 options".into());
+                if request.sve_vector_bits.is_some() || request.branch_protection.is_some() {
+                    return Err("SVE and branch protection options are AArch64 options".into());
                 }
                 if !request.general_regs_only.is_empty() && !flavor.is_gcc() {
                     return Err("-mgeneral-regs-only is unsupported for 32-bit Arm".into());
