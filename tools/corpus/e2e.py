@@ -115,6 +115,7 @@ class TranslationOnly:
     python: str = ""
     test: list[str] = field(default_factory=list)
     shard_units: int | None = None
+    shard_modules: bool = True
     relink_vmlinux: bool = False
     source: str = ""
     build: str = ""
@@ -1672,7 +1673,8 @@ RECIPES = {
                                 object_prefixes=["cblas_dgemm.o", "cblas_xerbla.o"]),
     "linux": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True),
     "linux-arm64": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
-                                   source="linux", build="build-arm64", slate_build="build-slate-arm64", arch="arm64"),
+                                   source="linux", build="build-arm64", slate_build="build-slate-arm64", arch="arm64",
+                                   shard_modules=False),
     "linux-kunit": TranslationOnly(required_args=["-D__KERNEL__"], shard_units=120, relink_vmlinux=True,
                                    source="linux", build="build-kunit", slate_build="build-slate-kunit",
                                    kunitconfig="tools/corpus/linux-kunit.config"),
@@ -1710,12 +1712,14 @@ def kernel_modules(units, project_dir):
     return modules
 
 
-def shard_units(units, project_dir, limit):
+def shard_units(units, project_dir, limit, with_modules=True):
     standalone = [unit for unit in units if unit["standalone"]]
     linked = [unit for unit in units if not unit["standalone"]]
     modules = kernel_modules(linked, project_dir)
     in_module = {id(unit) for _, members in modules for unit in members}
     linked = [unit for unit in linked if id(unit) not in in_module]
+    if not with_modules:
+        modules = []
     archives = {}
 
     def in_vmlinux(unit):
@@ -1821,7 +1825,7 @@ def rustc_error_cluster(line):
 
 
 def sharded_stages(units, project_dir, out, recipe, args, finish):
-    shards = shard_units(units, project_dir, recipe.shard_units)
+    shards = shard_units(units, project_dir, recipe.shard_units, recipe.shard_modules)
     root = out / "shards"
     root.mkdir(exist_ok=True)
     for stale in set(path.name for path in root.iterdir()) - set(shards):
@@ -1873,9 +1877,10 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
     broken = []
     built = list(shards)
     if STAGES.index(args.start) <= STAGES.index("build"):
-        layout = shard_workspace.prepare(out, root, shards)
+        translated = {name: shard for name, shard in shards.items() if (root / name / "crate").exists()}
+        layout = shard_workspace.prepare(out, root, translated)
         built_shards = shard_workspace.build(out, layout, args.profile, max(1, args.jobs // 4), run, error_line)
-        results = [(name, *built_shards[name]) for name in shards]
+        results = [(name, *built_shards.get(name, (1, ["error: shard was not translated"]))) for name in shards]
         clusters = collections.defaultdict(lambda: [0, set(), ""])
         for name, _, errors in results:
             for line in errors:

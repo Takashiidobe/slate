@@ -170,8 +170,11 @@ staticlib and relink each executable from its native link command.
 `e2e.py linux-arm64` is the same pipeline over the arm64 defconfig: `--setup`
 runs `make ARCH=arm64 LLVM=1 defconfig` into `~/c-corpus/linux/build-arm64`
 and builds it under `bear`; the translated copy is `build-slate-arm64` and
-output goes to `~/slate-translated/slate-linux-aarch64`. The kselftest stage is
-x86_64 only.
+output goes to `~/slate-translated/slate-linux-aarch64`. Its loadable modules
+(`=m`, most of the 10775 units) get no shards (`shard_modules=False`): one
+module shard (nouveau, 769 units) ran the machine out of memory, and link only
+swaps vmlinux objects. The barriers stage still covers every unit. The build
+stage builds whichever shards translated. The kselftest stage is x86_64 only.
 
 `e2e.py linux-kunit` is the same sharded pipeline over a second kernel config:
 the one `tools/testing/kunit/kunit.py run --arch=x86_64` builds
