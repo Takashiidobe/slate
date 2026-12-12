@@ -46,7 +46,11 @@ pipeline. Flag effects are in [compiler-flags](compiler-flags.md).
   `src/target_registry.rs` and have predefines for `--flavor`; checked at parse
   time (`TargetInfo::for_triple_and_flavor`). See
   [adding-a-target](adding-a-target.md). A GNU short triple (`x86_64-linux-gnu`)
-  resolves to its `unknown`-vendor entry (`target_registry::lookup`).
+  resolves to its `unknown`-vendor entry (`target_registry::lookup`). A bare
+  `arm-` triple (`arm-linux-gnueabi`, `arm-unknown-linux-gnueabihf`) resolves to
+  the matching `armv7-` entry, whose predefines clang shares for the same
+  `-march`; it requires `-march=armv7-a` or `-march=armv8-a`, because clang's
+  default for bare `arm` (ARMv4T, soft float) is not modeled.
 - `-m16` / `-m32` / `-m64` / `-mx32` (gcc, clang; last wins) rewrite the
   `--target` triple before lookup, whatever their order in argv
   (`target_registry::arch_variant`): x86_64 → i686 for `-m16`/`-m32`, i386..i686

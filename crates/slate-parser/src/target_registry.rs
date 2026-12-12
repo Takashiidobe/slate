@@ -82,16 +82,27 @@ pub struct TargetSpec {
 }
 
 pub fn lookup(triple: &str) -> Result<&'static TargetSpec, TargetError> {
-    let with_vendor = gnu_short_triple(triple);
-    TARGETS
-        .iter()
-        .find(|spec| spec.triple == triple)
+    let find = |triple: &str| {
+        let with_vendor = gnu_short_triple(triple);
+        TARGETS
+            .iter()
+            .find(|spec| spec.triple == triple)
+            .or_else(|| {
+                TARGETS
+                    .iter()
+                    .find(|spec| with_vendor.as_deref() == Some(spec.triple))
+            })
+    };
+    find(triple)
         .or_else(|| {
-            TARGETS
-                .iter()
-                .find(|spec| with_vendor.as_deref() == Some(spec.triple))
+            let rest = triple.strip_prefix("arm-")?;
+            find(&format!("armv7-{rest}"))
         })
         .ok_or_else(|| TargetError::UnsupportedTriple(triple.into()))
+}
+
+pub fn is_bare_arm(triple: &str) -> bool {
+    triple.starts_with("arm-")
 }
 
 pub fn host() -> Option<&'static TargetSpec> {

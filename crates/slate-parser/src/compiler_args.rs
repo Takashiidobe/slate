@@ -1821,6 +1821,12 @@ impl CompilerArgParser {
         if let Some(arch) = msvc_arm64_arch {
             isa.march = Some(March::Arm(msvc_arm64_march(arch)));
         }
+        if crate::target_registry::is_bare_arm(&raw.target) && isa.march.is_none() {
+            return Err(invalid(
+                &raw.target,
+                "the default architecture of a bare arm triple (ARMv4T) is not modeled; pass -march=armv7-a or -march=armv8-a",
+            ));
+        }
         target.isa = TargetIsa::resolve(target.family, target.environment, &isa, raw.flavor)
             .map_err(|reason| invalid(&raw.target, &reason))?;
         let flavor = raw.flavor;
