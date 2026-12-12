@@ -482,7 +482,7 @@ int main()
 // DEFAULT-NEXT:     global %[[VALUE_null:[0-9]+]] null: ptr<i8> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE__SC_MEMLOCK_RANGE]] @_Unwind_ForcedUnwind(%[[VALUE0:[0-9]+]] <unnamed>: ptr<@type[[TYPE__Unwind_Exception]]>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<fn(i32, i32, u64, ptr<@type[[TYPE__Unwind_Exception]]>, ptr<@type[[TYPE__Unwind_Context]]>, ptr<void>) -> @type[[TYPE0]]> [c="_Unwind_Stop_Fn"], %[[VALUE2:[0-9]+]] <unnamed>: ptr<void>) -> @type[[TYPE0]] [linkage=external] [c="_Unwind_Reason_Code(struct _Unwind_Exception *, _Unwind_Stop_Fn, void *)"];
 // DEFAULT-NEXT:     fn %[[VALUE__SC_MQ_PRIO_MAX]] @malloc(%[[VALUE___size:[0-9]+]] __size: u64 [c="size_t"]) -> ptr<void> [linkage=external] [c="void *(size_t)"];
-// DEFAULT-NEXT:     fn %[[VALUE__SC_VERSION]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE__SC_VERSION]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE__SC_RTSIG_MAX]] @exit(%[[VALUE___status:[0-9]+]] __status: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE__SC_2_C_DEV]] @sigemptyset(%[[VALUE___set:[0-9]+]] __set: ptr<@type[[TYPE1]]> [c="sigset_t *"]) -> i32 [linkage=external] [c="int(sigset_t *)"];
 // DEFAULT-NEXT:     fn %[[VALUE__SC_PII_XTI]] @sigaction(%[[VALUE___sig:[0-9]+]] __sig: i32, %[[VALUE___act:[0-9]+]] __act: ptr<const @type[[TYPE_sigaction]]> [restrict], %[[VALUE___oact:[0-9]+]] __oact: ptr<@type[[TYPE_sigaction]]> [restrict]) -> i32 [linkage=external] [c="int(int, const struct sigaction *restrict, struct sigaction *restrict)"];

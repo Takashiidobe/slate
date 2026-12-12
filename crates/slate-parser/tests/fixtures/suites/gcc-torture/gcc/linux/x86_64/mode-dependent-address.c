@@ -91,7 +91,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_arg2:[0-9]+]] arg2: array<u32, 96> [storage=static] [align=16] [linkage=external] [c="uint32_t[96]"];
 // DEFAULT-NEXT:     global %[[VALUE_arg3:[0-9]+]] arg3: array<u64, 96> [storage=static] [align=16] [linkage=external] [c="uint64_t[96]"];
 // DEFAULT-NEXT:     global %[[VALUE_arg4:[0-9]+]] arg4: array<u8, 96> [storage=static] [align=16] [linkage=external] [c="uint8_t[96]"];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_f883b:[0-9]+]] @f883b(%[[VALUE_result_2:[0-9]+]] result: ptr<i8> [c="int8_t *"], %[[VALUE_arg1_2:[0-9]+]] arg1: ptr<i16> [restrict] [c="int16_t *restrict"], %[[VALUE_arg2_2:[0-9]+]] arg2: ptr<u32> [restrict] [c="uint32_t *restrict"], %[[VALUE_arg3_2:[0-9]+]] arg3: ptr<u64> [restrict] [c="uint64_t *restrict"], %[[VALUE_arg4_2:[0-9]+]] arg4: ptr<u8> [restrict] [c="uint8_t *restrict"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(int8_t *, int16_t *restrict, uint32_t *restrict, uint64_t *restrict, uint8_t *restrict)"] {
 // DEFAULT-NEXT:         let %[[VALUE_idx:[0-9]+]] idx: i32 [storage=automatic];
 // DEFAULT-NEXT:         for %[[VALUE0:[0-9]+]]

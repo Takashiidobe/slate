@@ -85,7 +85,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 14> [storage=static] = code_units<array<i8, 14>>([114, 101, 109, 111, 118, 101, 32, 102, 97, 105, 108, 101, 100, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_remove:[0-9]+]] @remove(%[[VALUE___filename:[0-9]+]] __filename: ptr<const i8>) -> i32 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fflush:[0-9]+]] @fflush(%[[VALUE___stream:[0-9]+]] __stream: ptr<@type[[TYPE__IO_FILE]]> [c="FILE *"]) -> i32 [linkage=external] [c="int(FILE *)"];
-// DEFAULT-NEXT:     fn %[[VALUE_perror:[0-9]+]] @perror(%[[VALUE___s:[0-9]+]] __s: ptr<const i8>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_perror:[0-9]+]] @perror(%[[VALUE___s:[0-9]+]] __s: ptr<const i8>) -> void [linkage=external] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_rc:[0-9]+]] rc: i32 [storage=automatic] = call<i32, signature=fn(ptr<const i8>) -> i32>(%[[VALUE_remove]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(37)>(%[[VALUE_str]])));
 // DEFAULT-NEXT:         call<i32, signature=fn(ptr<@type[[TYPE__IO_FILE]]>) -> i32>(%[[VALUE_fflush]], read<ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_stdout]]) [c="FILE *"]);

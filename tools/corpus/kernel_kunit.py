@@ -4,7 +4,6 @@ import concurrent.futures
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -15,34 +14,26 @@ import kernel_selftest
 CRYPTO_BEGIN = "SLATE-PROC-CRYPTO-BEGIN"
 CRYPTO_END = "SLATE-PROC-CRYPTO-END"
 INIT = r"""
-static long sys(long n, long a, long b, long c, long d, long e) {
-  long r;
-  register long r10 __asm__("r10") = d;
-  register long r8 __asm__("r8") = e;
-  __asm__ volatile("syscall" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c), "r"(r10), "r"(r8) : "rcx", "r11", "memory");
-  return r;
-}
-
 static void say(const char *text) {
   long length = 0;
   while (text[length])
     length++;
-  sys(1, 1, (long)text, length, 0, 0);
+  sys(NR_write, 1, (long)text, length, 0, 0);
 }
 
 void _start(void) {
   static char buffer[4096];
   long fd, count;
-  sys(165, (long)"proc", (long)"/proc", (long)"proc", 0, 0);
+  sys(NR_mount, (long)"proc", (long)"/proc", (long)"proc", 0, 0);
   say("\n%s\n");
-  fd = sys(2, (long)"/proc/crypto", 0, 0, 0, 0);
-  while (fd >= 0 && (count = sys(0, fd, (long)buffer, sizeof buffer, 0, 0)) > 0)
-    sys(1, 1, (long)buffer, count, 0, 0);
+  fd = sys(NR_openat, -100, (long)"/proc/crypto", 0, 0, 0);
+  while (fd >= 0 && (count = sys(NR_read, fd, (long)buffer, sizeof buffer, 0, 0)) > 0)
+    sys(NR_write, 1, (long)buffer, count, 0, 0);
   say("\n%s\n\n%s\n");
-  sys(162, 0, 0, 0, 0, 0);
-  sys(169, 0xfee1dead, 672274793, 0x01234567, 0, 0);
+  sys(NR_sync, 0, 0, 0, 0, 0);
+  sys(NR_reboot, 0xfee1dead, 672274793, 0x01234567, 0, 0);
   for (;;)
-    sys(34, 0, 0, 0, 0, 0);
+    sys(NR_idle, 0, 0, 0, 0, 0);
 }
 """
 RESULT = re.compile(r"^((?:    )*)(ok|not ok) \d+ (.*?)\s*$")
@@ -53,16 +44,12 @@ SELFTEST = re.compile(r"^(XArray|maple_tree): \d+ of \d+ tests passed|^(augmente
 CYCLES = re.compile(r"\d+ cycles( \(\d+ results\))?")
 
 
-def initramfs(path):
+def initramfs(path, arch):
     if path.exists() and path.stat().st_mtime > Path(__file__).stat().st_mtime:
         return path
     with tempfile.TemporaryDirectory() as scratch:
-        source = Path(scratch) / "init.c"
-        binary = Path(scratch) / "init"
-        source.write_text(INIT % (CRYPTO_BEGIN, CRYPTO_END, kernel_boot.MARKER))
-        subprocess.run(["clang", "-static", "-nostdlib", "-ffreestanding", "-fno-stack-protector", "-O2",
-                        "-o", binary, source], check=True)
-        kernel_boot.write_cpio(path, [("proc", 0o040755, b"", 0), ("init", 0o100755, binary.read_bytes(), 0)])
+        binary = kernel_boot.init_binary(arch, INIT % (CRYPTO_BEGIN, CRYPTO_END, kernel_boot.MARKER), scratch)
+        kernel_boot.write_cpio(path, [("proc", 0o040755, b"", 0), ("init", 0o100755, binary, 0)])
     return path
 
 
@@ -138,17 +125,18 @@ def selftest_lines(lines):
             if SELFTEST.search(line.replace("\r", ""))]
 
 
-def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=3600, memory="2G", cpus=2, native_runs=2,
-                append=""):
+def kunit_stage(out, native_build, slate_build, compiler, jobs, timeout=None, memory="2G", cpus=2, native_runs=2,
+                append="", arch="x86_64"):
+    timeout = timeout or kernel_boot.ARCHES[arch]["kunit_timeout"]
     directory = out / "kunit"
     directory.mkdir(exist_ok=True)
-    initrd = initramfs(directory / "initramfs-kunit.cpio.gz")
-    native_image = kernel_boot.bzimage(native_build, compiler, jobs, directory / "bzimage-native.log")
-    image = kernel_boot.bzimage(slate_build, compiler, jobs, directory / "bzimage.log")
+    initrd = initramfs(directory / f"initramfs-kunit-{arch}.cpio.gz", arch)
+    native_image = kernel_boot.bzimage(native_build, compiler, jobs, directory / "bzimage-native.log", arch)
+    image = kernel_boot.bzimage(slate_build, compiler, jobs, directory / "bzimage.log", arch)
     boots = [(native_image, f"native-{index}.log") for index in range(1, native_runs + 1)]
     with concurrent.futures.ThreadPoolExecutor(len(boots) + 1) as pool:
         runs = list(pool.map(lambda job: kernel_boot.boot(job[0], initrd, directory / job[1], timeout, memory, cpus,
-                                                          append, oops_panic=False),
+                                                          append, oops_panic=False, arch=arch),
                              boots + [(image, "translated.log")]))
     natives, translated = runs[:-1], runs[-1]
     native_cases = [parse_ktap(run["lines"]) for run in natives]
@@ -236,16 +224,17 @@ def main():
     parser.add_argument("--native-build", default="build-kunit")
     parser.add_argument("--slate-build", default="build-slate-kunit")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 8)
-    parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument("--timeout", type=int, help="default: 3600 on x86_64, 240 on arm64 (TCG)")
     parser.add_argument("--memory", default="2G")
     parser.add_argument("--cpus", type=int, default=2)
     parser.add_argument("--native-runs", type=int, default=2)
     parser.add_argument("--append", default="", help="extra kernel command line")
+    parser.add_argument("--arch", choices=sorted(kernel_boot.ARCHES), default="x86_64")
     args = parser.parse_args()
     project_dir = args.project_dir.resolve()
     code, details = kunit_stage(args.out.resolve(), project_dir / args.native_build, project_dir / args.slate_build,
                                 "clang", args.jobs, args.timeout, args.memory, args.cpus, args.native_runs,
-                                args.append)
+                                args.append, args.arch)
     json.dump(details, sys.stdout)
     print()
     return code

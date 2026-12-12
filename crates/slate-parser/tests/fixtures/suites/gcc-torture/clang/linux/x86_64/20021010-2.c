@@ -76,7 +76,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_global_vramPtr:[0-9]+]] global_vramPtr: ptr<u32> [storage=static] = int_to_ptr<ptr<u32>, reason=explicit>(const<i32>(40960)) [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_global_bounds:[0-9]+]] global_bounds: @type[[TYPE0]] [storage=static] = aggregate<@type[[TYPE0]], zero_fill=false>(field0 = truncate<i16, reason=assign, fits=always>(const<i32>(100)) [c="SInt16"], field1 = truncate<i16, reason=assign, fits=always>(const<i32>(150)) [c="SInt16"], field2 = truncate<i16, reason=assign, fits=always>(const<i32>(100)) [c="SInt16"], field3 = truncate<i16, reason=assign, fits=always>(const<i32>(150)) [c="SInt16"]) [linkage=external] [c="IOGBounds"];
 // DEFAULT-NEXT:     global %[[VALUE_global_saveRect:[0-9]+]] global_saveRect: @type[[TYPE0]] [storage=static] = aggregate<@type[[TYPE0]], zero_fill=false>(field0 = truncate<i16, reason=assign, fits=always>(const<i32>(75)) [c="SInt16"], field1 = truncate<i16, reason=assign, fits=always>(const<i32>(175)) [c="SInt16"], field2 = truncate<i16, reason=assign, fits=always>(const<i32>(75)) [c="SInt16"], field3 = truncate<i16, reason=assign, fits=always>(const<i32>(175)) [c="SInt16"]) [linkage=external] [c="IOGBounds"];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE___status:[0-9]+]] __status: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_vramPtr:[0-9]+]] vramPtr: ptr<u32> [storage=automatic];

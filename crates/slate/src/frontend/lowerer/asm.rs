@@ -541,7 +541,9 @@ struct AsmNames<'t> {
     previous: Option<char>,
     label: bool,
     x86: bool,
+    arm: bool,
     intel: bool,
+    system_operands: u8,
 }
 
 impl<'t> AsmNames<'t> {
@@ -559,7 +561,9 @@ impl<'t> AsmNames<'t> {
             previous: None,
             label: false,
             x86: false,
+            arm: false,
             intel: false,
+            system_operands: 0,
         }
     }
 
@@ -585,6 +589,13 @@ impl<'t> AsmNames<'t> {
                 let mnemonic = std::mem::replace(&mut self.statement_start, false);
                 self.statement_start = mnemonic && self.x86 && x86_prefix(word);
                 let relocation = self.previous == Some(':') && rest[end..].starts_with(':');
+                let system_operand = !mnemonic && self.system_operands > 0;
+                if system_operand {
+                    self.system_operands -= 1;
+                }
+                if mnemonic && self.arm {
+                    self.system_operands = arm_system_operands(word);
+                }
                 match word {
                     ".intel_syntax" => self.intel = true,
                     ".att_syntax" => self.intel = false,
@@ -592,6 +603,7 @@ impl<'t> AsmNames<'t> {
                 }
                 let candidate = !mnemonic
                     && !relocation
+                    && !system_operand
                     && !c.is_ascii_digit()
                     && self.previous != Some('%')
                     && !(self.x86 && self.intel && intel_register(word));
@@ -611,7 +623,10 @@ impl<'t> AsmNames<'t> {
             }
             match c {
                 '"' if self.previous != Some('\\') => quoted = !quoted,
-                '\n' | ';' if !quoted => self.statement_start = true,
+                '\n' | ';' if !quoted => {
+                    self.statement_start = true;
+                    self.system_operands = 0;
+                }
                 ':' if !quoted && self.label => self.statement_start = true,
                 _ => {}
             }
@@ -660,6 +675,15 @@ fn x86_prefix(word: &str) -> bool {
             | "addr16"
             | "addr32"
     ) || word.starts_with("rex")
+}
+
+fn arm_system_operands(mnemonic: &str) -> u8 {
+    match mnemonic.to_ascii_lowercase().as_str() {
+        "tlbi" | "dc" | "ic" | "at" | "dmb" | "dsb" | "isb" | "prfm" | "prfum" | "bti" | "tsb"
+        | "psb" | "msr" => 1,
+        "mrs" => 2,
+        _ => 0,
+    }
 }
 
 fn intel_register(word: &str) -> bool {
@@ -911,6 +935,8 @@ fn asm_template(
     names.statement_start = true;
     names.previous = None;
     names.x86 = x86;
+    names.arm = matches!(family, TargetFamily::AArch64 | TargetFamily::Arm32);
+    names.system_operands = 0;
     names.intel = asm.dialect == Some(ir::AsmDialect::Intel);
     let mut template = Passthrough::new();
     if !asm.has_sections() {

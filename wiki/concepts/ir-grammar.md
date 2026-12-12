@@ -268,7 +268,7 @@ tls_model    = "global-dynamic" | "local-dynamic" | "initial-exec" | "local-exec
 function    = "fn" binding "@" c_identifier "(" [ params ] ")" "->" type
               linkage symbol_attrs [ "[inline=" ( "hint" | "always" | "never" ) "]" ]
               [ "[definition=" ( "emitted" | "inline_only" | "discardable" | "weak_odr" ) "]" ] [ "[noreturn]" ]
-              [ "[naked]" ] [ "[constructor=" int "]" ] [ "[destructor=" int "]" ]
+              [ "[cold]" ] [ "[naked]" ] [ "[constructor=" int "]" ] [ "[destructor=" int "]" ]
               [ "[interrupt]" ] [ "[overloadable]" ]
               [ "[target=" target_feature { "," target_feature } "]" ]
               { "[sme=" sme_kind [ "(" ( "za" | "zt0" ) { "," ( "za" | "zt0" ) } ")" ] "]" }

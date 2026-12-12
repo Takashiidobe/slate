@@ -9,6 +9,15 @@ int other(int x) { return -x; }
 const void *eq_strong = (strong == (init_fn)0) ? strong : strong;
 const void *ne_strong = (strong != (init_fn)0) ? strong : other;
 
+struct ops { int a; };
+static const struct ops dma_ops = { 1 };
+struct ops extern_ops;
+int array[4];
+
+const void *eq_object = (&dma_ops == (const struct ops *)0) ? &dma_ops : &dma_ops;
+const void *ne_field = (&extern_ops.a != (int *)0) ? &extern_ops.a : 0;
+const void *eq_array = (array == (int *)0) ? array : array;
+
 // SLATE-FILECHECK-BEGIN IR
 // IR: module {
 // IR-NEXT:     target "x86_64-unknown-linux-gnu" {
@@ -33,8 +42,17 @@ const void *ne_strong = (strong != (init_fn)0) ? strong : other;
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
 // IR-NEXT:     type @type[[TYPE_init_fn:[0-9]+]] init_fn = ptr<fn(i32) -> i32>;
+// IR-NEXT:     type @type[[TYPE_ops:[0-9]+]] ops = struct {
+// IR-NEXT:         field0 a: i32;
+// IR-NEXT:     } [size=4, align=4, offsets=[0]];
 // IR-NEXT:     global %[[VALUE_eq_strong:[0-9]+]] eq_strong: ptr<const void> [storage=static] = pointer_cast<ptr<const void>>(function_decay<ptr<fn(i32) -> i32>>(%[[VALUE_strong:[0-9]+]])) [linkage=external];
 // IR-NEXT:     global %[[VALUE_ne_strong:[0-9]+]] ne_strong: ptr<const void> [storage=static] = pointer_cast<ptr<const void>>(function_decay<ptr<fn(i32) -> i32>>(%[[VALUE_strong]])) [linkage=external];
+// IR-NEXT:     global %[[VALUE_dma_ops:[0-9]+]] dma_ops: @type[[TYPE_ops]] [storage=static] [const] = aggregate<@type[[TYPE_ops]], zero_fill=false>(field0 = const<i32>(1)) [linkage=internal];
+// IR-NEXT:     global %[[VALUE_extern_ops:[0-9]+]] extern_ops: @type[[TYPE_ops]] [storage=static] [linkage=external];
+// IR-NEXT:     global %[[VALUE_array:[0-9]+]] array: array<i32, 4> [storage=static] [align=16] [linkage=external];
+// IR-NEXT:     global %[[VALUE_eq_object:[0-9]+]] eq_object: ptr<const void> [storage=static] = pointer_cast<ptr<const void>>(addr_of<ptr<const @type[[TYPE_ops]]>>(%[[VALUE_dma_ops]])) [linkage=external];
+// IR-NEXT:     global %[[VALUE_ne_field:[0-9]+]] ne_field: ptr<const void> [storage=static] = pointer_cast<ptr<const void>>(addr_of<ptr<i32>>(field0(%[[VALUE_extern_ops]]))) [linkage=external];
+// IR-NEXT:     global %[[VALUE_eq_array:[0-9]+]] eq_array: ptr<const void> [storage=static] = pointer_cast<ptr<const void>>(array_decay<ptr<i32>, length=Some(4)>(%[[VALUE_array]])) [linkage=external];
 // IR-NEXT:     fn %[[VALUE_strong]] @strong(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return read<i32>(%[[VALUE_x]]);
 // IR-NEXT:     }

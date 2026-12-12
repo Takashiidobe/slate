@@ -291,7 +291,9 @@ control-flow facts:
   into the other units, so `static` locals are shared as in clang; a unit whose
   signature types differ from the first keeps a private copy.
 - `noreturn` merges `_Noreturn`, `[[noreturn]]`, and the GNU attribute across
-  declarations. GNU `const`/`pure` become `[memory=none]`/ `[memory=read]`
+  declarations. GNU `cold` on any declaration prints `[cold]`; lowering emits
+  `#[cold]`, which keeps LLVM's inliner from pulling the function into its
+  callers, as clang does (the arm64 kernel's `__init` code relies on it). GNU `const`/`pure` become `[memory=none]`/ `[memory=read]`
   (`const` wins).
 - `malloc(f[, n])` on a function returning a pointer becomes
   `[deallocator=%f, argument=n-1]`, one per distinct pair across declarations.

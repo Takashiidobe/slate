@@ -300,7 +300,7 @@ void falias_nothrow (void);
 // DEFAULT-NEXT:     fn %[[VALUE_call_fcurrent:[0-9]+]] @call_fcurrent() -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return add<i32, overflow=ub>(call<i32, signature=fn() -> i32>(%[[VALUE_fcurrent]]), call<i32, signature=fn() -> i32>(%[[VALUE_fcurrent2]]));
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_target_cold:[0-9]+]] @target_cold() -> i32 [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_target_cold:[0-9]+]] @target_cold() -> i32 [linkage=external] [cold] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return const<i32>(0);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_alias_cold:[0-9]+]] @alias_cold() -> i32 [linkage=external] [alias="target_cold"] [c="typeof(target_cold)"];

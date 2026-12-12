@@ -6,6 +6,7 @@ use crate::backend::rust_ast::Runtime;
 use slate_cargo_toml::{BuildConfig, CargoConfig, StdCrate, UnstableConfig};
 use slate_parser::compiler_options::CodeModel;
 use slate_parser::ir::{MachineCodegen, Module};
+use slate_parser::target::aarch64_isa::{AArch64Feature, AArch64Isa};
 use slate_parser::target::isa::TargetIsa;
 use slate_parser::target::x86_isa::{X86Feature, X86Isa};
 use slate_parser::target_info::TargetFamily;
@@ -42,13 +43,29 @@ impl BuildTarget {
             .collect(),
             build_std: false,
         };
-        let TargetIsa::X86(isa) = target.isa else {
-            return host;
+        let machine = module.machine;
+        let isa = match target.isa {
+            TargetIsa::X86(isa) => isa,
+            TargetIsa::AArch64(isa)
+                if !Runtime::for_module(module).has_std()
+                    && !isa.features.contains(AArch64Feature::Fp) =>
+            {
+                return Self {
+                    triple: "aarch64-unknown-none-softfloat".to_string(),
+                    spec: None,
+                    rustflags: host
+                        .rustflags
+                        .into_iter()
+                        .chain(aarch64_flags(machine, isa))
+                        .collect(),
+                    build_std: true,
+                };
+            }
+            TargetIsa::AArch64(_) | TargetIsa::Arm(_) => return host,
         };
         if Runtime::for_module(module).has_std() || isa.features.contains(X86Feature::Sse) {
             return host;
         }
-        let machine = module.machine;
         match target.family {
             TargetFamily::X86_64 if !target.code16 => Self {
                 triple: "x86_64-unknown-none".to_string(),
@@ -151,15 +168,57 @@ fn x86_64_flags(machine: MachineCodegen) -> impl Iterator<Item = String> {
     code_model.into_iter().chain(red_zone)
 }
 
-fn shared_flags(machine: MachineCodegen, isa: X86Isa) -> impl Iterator<Item = String> {
-    let relocation = machine.pic.map(|pic| {
+fn relocation_model(machine: MachineCodegen) -> Option<String> {
+    machine.pic.map(|pic| {
         let model = match pic.level {
             0 => "static",
             _ if pic.executable => "pie",
             _ => "pic",
         };
         format!("-Crelocation-model={model}")
-    });
+    })
+}
+
+fn aarch64_flags(machine: MachineCodegen, isa: AArch64Isa) -> impl Iterator<Item = String> {
+    let code_model = machine
+        .code_model
+        .map(|model| format!("-Ccode-model={}", model.spelling()));
+    let protection = isa.branch_protection;
+    let signing = protection.return_address_signing;
+    let parts = [
+        (signing.is_some(), "pac-ret"),
+        (signing.is_some_and(|s| s.leaf), "leaf"),
+        (signing.is_some_and(|s| s.b_key), "b-key"),
+        (signing.is_some_and(|s| s.pc), "pc"),
+        (protection.bti, "bti"),
+        (protection.gcs, "gcs"),
+    ]
+    .into_iter()
+    .filter_map(|(on, part)| on.then_some(part))
+    .collect::<Vec<_>>();
+    let branch_protection =
+        (!parts.is_empty()).then(|| format!("-Zbranch-protection={}", parts.join(",")));
+    let direct_access = machine
+        .pic
+        .is_some_and(|pic| pic.level > 0)
+        .then(|| "-Zdirect-access-external-data=yes".to_string());
+    relocation_model(machine)
+        .into_iter()
+        .chain(direct_access)
+        .chain(code_model)
+        .chain(branch_protection)
+        .chain(
+            [
+                "-Zmerge-functions=disabled",
+                "-Zunstable-options",
+                "-Cpanic=immediate-abort",
+            ]
+            .map(String::from),
+        )
+}
+
+fn shared_flags(machine: MachineCodegen, isa: X86Isa) -> impl Iterator<Item = String> {
+    let relocation = relocation_model(machine);
     let cf_protection = machine.cf_protection.and_then(|bits| {
         let level = match bits & 3 {
             1 => "branch",

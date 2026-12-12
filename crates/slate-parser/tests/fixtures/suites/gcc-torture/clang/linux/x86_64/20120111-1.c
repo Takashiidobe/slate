@@ -44,7 +44,7 @@ int main() {
 // DEFAULT-NEXT:     type @type[[TYPE___uint64_t:[0-9]+]] __uint64_t = u64;
 // DEFAULT-NEXT:     type @type[[TYPE_uint32_t:[0-9]+]] uint32_t = u32 [c="__uint32_t"];
 // DEFAULT-NEXT:     type @type[[TYPE_uint64_t:[0-9]+]] uint64_t = u64 [c="__uint64_t"];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_f0a:[0-9]+]] @f0a(%[[VALUE_arg:[0-9]+]] arg: u64 [c="uint64_t"]) -> u32 [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="uint32_t(uint64_t)"] {
 // DEFAULT-NEXT:         return reinterpret<u32, reason=return>(not<u32>(from_bool<u32, reason=explicit>(gt<u64>(read<u64>(%[[VALUE_arg]]) [c="uint64_t"], reinterpret<u64, reason=usual_arith, fits=unknown>(widen<i64, reason=usual_arith>(neg<i32, overflow=ub>(const<i32>(3)))) [c="uint64_t"])))) [c="uint32_t"];
 // DEFAULT-NEXT:     }

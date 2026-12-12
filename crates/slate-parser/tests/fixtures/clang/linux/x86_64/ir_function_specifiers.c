@@ -52,7 +52,7 @@ int read_constant(void) {
 // DEFAULT-NEXT:     fn %[[VALUE_halt:[0-9]+]] @halt() -> void [linkage=external] [noreturn] [fallthrough=ub] [c_storage="none"] [c_return="void"] [c="void(void)"] [c_attributes="[NoReturn]"] {
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE_stop]]);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_aborting:[0-9]+]] @aborting() -> void [linkage=external] [noreturn] [c="void(void)"] [c_attributes="[NoReturn, Cold]"];
+// DEFAULT-NEXT:     fn %[[VALUE_aborting:[0-9]+]] @aborting() -> void [linkage=external] [noreturn] [cold] [c="void(void)"] [c_attributes="[NoReturn, Cold]"];
 // DEFAULT-NEXT:     fn %[[VALUE_inspect:[0-9]+]] @inspect(%[[VALUE_x:[0-9]+]] x: i32 [c="int"]) -> i32 [linkage=external] [memory=read] [fallthrough=ub_if_used] [c="int(int)"] [c_attributes="[WarnUnusedResult, Pure]"] {
 // DEFAULT-NEXT:         return read<i32>(%[[VALUE_x]]);
 // DEFAULT-NEXT:     }

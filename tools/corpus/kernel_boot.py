@@ -13,7 +13,13 @@ from pathlib import Path
 import kernel_link
 
 MARKER = "SLATE-BOOT-MARKER: init reached"
-INIT = r"""
+ARCHES = {
+    "x86_64": {
+        "qemu": ["qemu-system-x86_64"], "console": "ttyS0", "kunit_timeout": 3600,
+        "image": "arch/x86/boot/bzImage", "target": "bzImage",
+        "clang": [], "syscalls": {"read": 0, "write": 1, "openat": 257, "mount": 165, "sync": 162, "reboot": 169,
+                                  "idle": 34},
+        "sys": r"""
 static long sys(long n, long a, long b, long c, long d, long e) {
   long r;
   register long r10 __asm__("r10") = d;
@@ -21,14 +27,35 @@ static long sys(long n, long a, long b, long c, long d, long e) {
   __asm__ volatile("syscall" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c), "r"(r10), "r"(r8) : "rcx", "r11", "memory");
   return r;
 }
-
+""",
+    },
+    "arm64": {
+        "qemu": ["qemu-system-aarch64", "-M", "virt"], "console": "ttyAMA0,115200", "kunit_timeout": 240,
+        "image": "arch/arm64/boot/Image",
+        "target": "Image", "clang": ["--target=aarch64-linux-gnu", "-fuse-ld=lld"],
+        "syscalls": {"read": 63, "write": 64, "openat": 56, "mount": 40, "sync": 81, "reboot": 142, "idle": 124},
+        "sys": r"""
+static long sys(long n, long a, long b, long c, long d, long e) {
+  register long x8 __asm__("x8") = n;
+  register long x0 __asm__("x0") = a;
+  register long x1 __asm__("x1") = b;
+  register long x2 __asm__("x2") = c;
+  register long x3 __asm__("x3") = d;
+  register long x4 __asm__("x4") = e;
+  __asm__ volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4) : "memory");
+  return x0;
+}
+""",
+    },
+}
+INIT = r"""
 void _start(void) {
   static const char marker[] = "\n%s\n";
-  sys(1, 1, (long)marker, sizeof marker - 1, 0, 0);
-  sys(162, 0, 0, 0, 0, 0);
-  sys(169, 0xfee1dead, 672274793, 0x4321fedc, 0, 0);
+  sys(NR_write, 1, (long)marker, sizeof marker - 1, 0, 0);
+  sys(NR_sync, 0, 0, 0, 0, 0);
+  sys(NR_reboot, 0xfee1dead, 672274793, 0x4321fedc, 0, 0);
   for (;;)
-    sys(34, 0, 0, 0, 0, 0);
+    sys(NR_idle, 0, 0, 0, 0, 0);
 }
 """
 FAILURE = re.compile(r"Kernel panic|\bBUG:|Oops|general protection fault|WARNING:|Call Trace:|RIP: |"
@@ -54,16 +81,22 @@ NOISE = re.compile(r"^ \? |used greatest stack depth|PM: RTC time|sched_clock: M
                    r"Refined TSC clocksource|clocksource: tsc: mask|Switched to clocksource tsc")
 
 
-def initramfs(path):
+def init_binary(arch, body, scratch):
+    source = Path(scratch) / "init.c"
+    binary = Path(scratch) / "init"
+    machine = ARCHES[arch]
+    source.write_text("".join(f"#define NR_{name} {number}\n" for name, number in machine["syscalls"].items())
+                      + machine["sys"] + body)
+    subprocess.run(["clang", *machine["clang"], "-static", "-nostdlib", "-ffreestanding", "-fno-stack-protector",
+                    "-O2", "-o", binary, source], check=True)
+    return binary.read_bytes()
+
+
+def initramfs(path, arch="x86_64"):
     if path.exists() and path.stat().st_mtime > Path(__file__).stat().st_mtime:
         return path
     with tempfile.TemporaryDirectory() as scratch:
-        source = Path(scratch) / "init.c"
-        binary = Path(scratch) / "init"
-        source.write_text(INIT % MARKER)
-        subprocess.run(["clang", "-static", "-nostdlib", "-ffreestanding", "-fno-stack-protector", "-O2",
-                        "-o", binary, source], check=True)
-        write_cpio(path, [("proc", 0o040755, b"", 0), ("init", 0o100755, binary.read_bytes(), 0)])
+        write_cpio(path, [("proc", 0o040755, b"", 0), ("init", 0o100755, init_binary(arch, INIT % MARKER, scratch), 0)])
     return path
 
 
@@ -80,19 +113,22 @@ def write_cpio(path, entries):
     path.write_bytes(gzip.compress(bytes(archive), compresslevel=6))
 
 
-def bzimage(build_dir, compiler, jobs, log):
-    image = build_dir / "arch/x86/boot/bzImage"
+def bzimage(build_dir, compiler, jobs, log, arch="x86_64"):
+    machine = ARCHES[arch]
+    image = build_dir / machine["image"]
     if not image.exists() or image.stat().st_mtime < (build_dir / "vmlinux").stat().st_mtime:
-        if kernel_link.make(build_dir, compiler, jobs, log, "bzImage"):
-            raise SystemExit(f"make bzImage in {build_dir} failed; see {log}")
+        if kernel_link.make(build_dir, compiler, jobs, log, machine["target"], arch):
+            raise SystemExit(f"make {machine['target']} in {build_dir} failed; see {log}")
     return image
 
 
-def boot(image, initrd, log, timeout, memory, cpus, append, oops_panic=True):
-    command = ["qemu-system-x86_64", "-kernel", image, "-initrd", initrd, "-m", memory, "-smp", str(cpus),
+def boot(image, initrd, log, timeout, memory, cpus, append, oops_panic=True, arch="x86_64"):
+    machine = ARCHES[arch]
+    command = [*machine["qemu"], "-kernel", image, "-initrd", initrd, "-m", memory, "-smp", str(cpus),
                "-nographic", "-no-reboot", "-append",
-               f"console=ttyS0 rdinit=/init panic=-1 {'oops=panic ' * oops_panic}{append}".strip()]
-    command += ["-enable-kvm", "-cpu", "host"] if os.access("/dev/kvm", os.R_OK | os.W_OK) else ["-cpu", "max"]
+               f"console={machine['console']} rdinit=/init panic=-1 {'oops=panic ' * oops_panic}{append}".strip()]
+    kvm = arch == "x86_64" and os.access("/dev/kvm", os.R_OK | os.W_OK)
+    command += ["-enable-kvm", "-cpu", "host"] if kvm else ["-cpu", "max"]
     start = time.monotonic()
     with open(log, "wb") as stream:
         try:
@@ -145,14 +181,15 @@ def divergence(native, translated):
     return first, only_native, only_translated
 
 
-def boot_stage(out, native_build, slate_build, compiler, jobs, timeout=60, memory="2G", cpus=2, append=""):
+def boot_stage(out, native_build, slate_build, compiler, jobs, timeout=60, memory="2G", cpus=2, append="",
+               arch="x86_64"):
     boot_dir = out / "boot"
     boot_dir.mkdir(exist_ok=True)
-    initrd = initramfs(boot_dir / "initramfs-marker.cpio.gz")
-    native_image = bzimage(native_build, compiler, jobs, boot_dir / "bzimage-native.log")
-    image = bzimage(slate_build, compiler, jobs, boot_dir / "bzimage.log")
-    native = boot(native_image, initrd, boot_dir / "native.log", timeout, memory, cpus, append)
-    translated = boot(image, initrd, boot_dir / "translated.log", timeout, memory, cpus, append)
+    initrd = initramfs(boot_dir / f"initramfs-marker-{arch}.cpio.gz", arch)
+    native_image = bzimage(native_build, compiler, jobs, boot_dir / "bzimage-native.log", arch)
+    image = bzimage(slate_build, compiler, jobs, boot_dir / "bzimage.log", arch)
+    native = boot(native_image, initrd, boot_dir / "native.log", timeout, memory, cpus, append, arch=arch)
+    translated = boot(image, initrd, boot_dir / "translated.log", timeout, memory, cpus, append, arch=arch)
     reference, candidate = normalize(native["lines"]), normalize(translated["lines"])
     first, only_native, only_translated = divergence(reference, candidate)
     native_failures = collections.Counter(map(normalize_line, native["failures"]))
@@ -196,10 +233,11 @@ def main():
     parser.add_argument("--memory", default="2G")
     parser.add_argument("--cpus", type=int, default=2)
     parser.add_argument("--append", default="", help="extra kernel command line")
+    parser.add_argument("--arch", choices=sorted(ARCHES), default="x86_64")
     args = parser.parse_args()
     project_dir = args.project_dir.resolve()
     code, details = boot_stage(args.out.resolve(), project_dir / f"build-{args.mode}", project_dir / "build-slate",
-                               "clang", args.jobs, args.timeout, args.memory, args.cpus, args.append)
+                               "clang", args.jobs, args.timeout, args.memory, args.cpus, args.append, args.arch)
     json.dump(details, sys.stdout)
     print()
     return code

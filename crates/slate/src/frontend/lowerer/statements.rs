@@ -203,6 +203,11 @@ impl FunctionLowerer<'_, '_> {
                     .transpose()?,
             ),
             ir::Statement::Let(variable) if self.range_index(variable.id) => {
+                let ty = self.lower_binding_type(&variable.ty, variable.id)?;
+                self.range_lets.insert(
+                    variable.id,
+                    (self.binding_name(variable.id), ty, variable.ty.clone()),
+                );
                 Stmt::Block(rust::Block::default())
             }
             ir::Statement::Let(variable) if self.switch_lets.contains(&variable.id) => {

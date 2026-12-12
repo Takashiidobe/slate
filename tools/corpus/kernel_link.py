@@ -17,7 +17,19 @@ ORDERED_SECTIONS = re.compile(r"\.initcall|\.con_initcall|\.init\.setup$|__param
                               r"|\.init_array|\.fini_array|\.ctors|\.dtors|\.kunit_(init_)?test_suites$")
 ROOT_FORBIDDEN = re.compile(ORDERED_SECTIONS.pattern + r"|\.export_symbol|__tracepoints|\.altinstr|\.init\.|\.exit\."
                             r"|__jump_table$|\.discard\.annotate")
-TARGET = "x86_64-unknown-none"
+TOOLCHAINS = {
+    "x86_64": {"target": "x86_64-unknown-none", "nm": "nm", "demangle": "--demangle=rust", "readelf": "readelf",
+               "objcopy": "objcopy", "ld": ["ld", "-m", "elf_x86_64"], "make": []},
+    "arm64": {"target": "aarch64-unknown-none-softfloat", "nm": "llvm-nm", "demangle": "--demangle",
+              "readelf": "llvm-readelf", "objcopy": "llvm-objcopy", "ld": ["ld.lld"], "make": ["ARCH=arm64", "LLVM=1"]},
+}
+TOOLS = TOOLCHAINS["x86_64"]
+PI_OBJCOPY = ["--prefix-symbols=__pi_", "--remove-section=.note.gnu.property"]
+
+
+def archived_member(member, members):
+    pi = str(Path(member).with_suffix(".pi.o"))
+    return pi if member not in members and pi in members else member
 
 
 def output(command, cwd=None):
@@ -26,7 +38,7 @@ def output(command, cwd=None):
 
 def defined_globals(paths, cwd=None):
     names = set()
-    for line in output(["nm", "-g", "--defined-only", *map(str, paths)], cwd).splitlines():
+    for line in output([TOOLS["nm"], "-g", "--defined-only", *map(str, paths)], cwd).splitlines():
         fields = line.split()
         if len(fields) == 3:
             names.add(fields[2])
@@ -37,7 +49,7 @@ def symbol_table(paths, *flags, cwd=None, skip_types=""):
     table = collections.defaultdict(set)
     paths = [str(path) for path in paths]
     for start in range(0, len(paths), 400):
-        for line in output(["nm", "-A", *flags, *paths[start:start + 400]], cwd).splitlines():
+        for line in output([TOOLS["nm"], "-A", *flags, *paths[start:start + 400]], cwd).splitlines():
             path, rest = line.split(":", 1)
             if (fields := rest.split(maxsplit=2)) and not (len(fields) == 3 and fields[1] in skip_types):
                 table[path].add(fields[-1])
@@ -49,7 +61,7 @@ def section_table(paths):
     paths = [str(path) for path in paths]
     for start in range(0, len(paths), 400):
         current = paths[start] if start + 1 == len(paths) else None
-        for line in output(["readelf", "-SW", *paths[start:start + 400]]).splitlines():
+        for line in output([TOOLS["readelf"], "-SW", *paths[start:start + 400]]).splitlines():
             if line.startswith("File: "):
                 current = line[len("File: "):].strip()
             elif current is not None and (match := re.match(r"\s*\[\s*\d+\]\s+(\S+)", line)):
@@ -90,7 +102,7 @@ def unit_groups(name, units, objects):
 
 def check_groups(name, groups, has_root_unit):
     paths = [path for group in groups.values() for path in group]
-    items = symbol_table(paths, "--defined-only", "--demangle=rust")
+    items = symbol_table(paths, "--defined-only", TOOLS["demangle"])
     for module, group in groups.items():
         for path in group:
             found = {match[1] for symbol in items.get(str(path), ())
@@ -104,31 +116,35 @@ def check_groups(name, groups, has_root_unit):
 
 
 def unreferenced_probestack(path):
-    sections = re.findall(r"\] (\.text\.\S*__rust_probestack)\s", output(["readelf", "-SW", str(path)]))
+    sections = re.findall(r"\] (\.text\.\S*__rust_probestack)\s", output([TOOLS["readelf"], "-SW", str(path)]))
     if len(sections) != 1:
         return None
-    references = [line for line in output(["readelf", "-rW", str(path)]).splitlines()
+    references = [line for line in output([TOOLS["readelf"], "-rW", str(path)]).splitlines()
                   if "__rust_probestack" in line and not line.startswith("Relocation section")]
     return None if references else sections[0]
 
 
-def make(build_dir, compiler, jobs, log, target="vmlinux"):
-    command = ["make", f"O={build_dir.name}", f"CC={compiler}", f"HOSTCC={compiler}", f"-j{jobs}", target]
+def make(build_dir, compiler, jobs, log, target="vmlinux", arch="x86_64"):
+    command = ["make", f"O={build_dir.name}", *TOOLCHAINS[arch]["make"], f"CC={compiler}", f"HOSTCC={compiler}", f"-j{jobs}", target]
     with open(log, "w") as stream:
         return subprocess.run(command, cwd=build_dir.parent, stdout=stream, stderr=subprocess.STDOUT).returncode
 
 
-def prepare(native, build_dir, compiler, jobs, log):
+def prepare(native, build_dir, compiler, jobs, log, arch):
     if not build_dir.exists():
         shutil.copytree(native, build_dir, symlinks=True)
         shutil.copy2(native / "vmlinux.a", build_dir / "vmlinux.a.native")
-        if make(build_dir, compiler, jobs, log):
+        if make(build_dir, compiler, jobs, log, arch=arch):
             raise SystemExit(f"native relink of {build_dir} failed; see {log}")
     return build_dir
 
 
-def relink(destination, inputs):
-    subprocess.run(["ld", "-m", "elf_x86_64", "-r", "-o", str(destination), *map(str, inputs)], check=True)
+def relink(destination, inputs, member, build_dir):
+    subprocess.run([*TOOLS["ld"], "-r", "-o", str(destination), *map(str, inputs)], check=True)
+    if member and member.endswith(".pi.o"):
+        sections = ["--prefix-alloc-sections=.init"] if Path(member).name.startswith("lib-") else []
+        subprocess.run([TOOLS["objcopy"], *PI_OBJCOPY, *sections, str(destination)], check=True)
+        subprocess.run([str(build_dir / Path(member).parent / "relacheck"), str(destination), member], check=True)
     return destination, defined_globals([destination])
 
 
@@ -144,17 +160,17 @@ def runtime_object(copies, work, kernel_symbols, wanted):
     archive = work / "runtime.a"
     subprocess.run(["ar", "rcs", str(archive), *(str(path) for paths in shared.values() for path in paths)],
                    check=True)
-    subprocess.run(["objcopy", f"--localize-symbols={kernel_symbols}", str(archive)], check=True)
+    subprocess.run([TOOLS["objcopy"], f"--localize-symbols={kernel_symbols}", str(archive)], check=True)
     pulled = sorted(wanted & defined_globals([archive]))
     if not pulled:
         return None, set()
     destination = work / "runtime.o"
-    subprocess.run(["ld", "-m", "elf_x86_64", "-r", "-o", str(destination), *(f"-u{symbol}" for symbol in pulled),
+    subprocess.run([*TOOLS["ld"], "-r", "-o", str(destination), *(f"-u{symbol}" for symbol in pulled),
                     "--start-group", str(archive), "--end-group"], check=True)
-    subprocess.run(["objcopy", "--remove-section=.eh_frame", "--remove-section=.rela.eh_frame", str(destination)],
+    subprocess.run([TOOLS["objcopy"], "--remove-section=.eh_frame", "--remove-section=.rela.eh_frame", str(destination)],
                    check=True)
     if probestack := unreferenced_probestack(destination):
-        subprocess.run(["objcopy", f"--remove-section={probestack}", str(destination)], check=True)
+        subprocess.run([TOOLS["objcopy"], f"--remove-section={probestack}", str(destination)], check=True)
     return destination, set().union(*symbol_table([destination], "-u").values())
 
 
@@ -172,10 +188,11 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
     plans = {}
     runtime_copies = collections.defaultdict(dict)
     for name in selected:
-        staticlib = out / "shards" / name / "cargo-target" / TARGET / profile / "libslate_crate.a"
+        staticlib = out / "shards" / name / "cargo-target" / TOOLS["target"] / profile / "libslate_crate.a"
         if not staticlib.exists():
             continue
-        units = link_units(out / "shards" / name / "crate", project_dir, native_dir)
+        units = [(archived_member(member, index), module)
+                 for member, module in link_units(out / "shards" / name / "crate", project_dir, native_dir)]
         if not any(member in index for member, _ in units):
             continue
         extracted = work / name / "archive"
@@ -220,7 +237,7 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
                         "folded_units": len(folded), "missing": []}
 
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        linked_objects = list(pool.map(lambda job: relink(job[1], job[2]), jobs_list))
+        linked_objects = list(pool.map(lambda job: relink(job[1], job[2], job[3], build_dir), jobs_list))
     native_exports = symbol_table(sorted({job[3] for job in jobs_list if job[3]}), "-g", "--defined-only",
                                   cwd=build_dir)
     claimed = set()
@@ -243,7 +260,7 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
 
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         list(pool.map(lambda path: subprocess.run(
-            ["objcopy", f"--keep-global-symbols={path.with_suffix('.keep')}", "--remove-section=.eh_frame",
+            [TOOLS["objcopy"], f"--keep-global-symbols={path.with_suffix('.keep')}", "--remove-section=.eh_frame",
              "--remove-section=.rela.eh_frame", str(path)], check=True), trims))
     owners = collections.defaultdict(list)
     for path, names in symbol_table([*trims, *([runtime] if runtime else [])], "-g", "--defined-only",
@@ -286,11 +303,13 @@ def link_errors(log):
     return clusters, objtool
 
 
-def link_stage(shards, out, native, build_dir, compiler, selected, profile, jobs):
-    prepare(native, build_dir, compiler, jobs, out / "link-native.log")
+def link_stage(shards, out, native, build_dir, compiler, selected, profile, jobs, arch="x86_64"):
+    global TOOLS
+    TOOLS = TOOLCHAINS[arch]
+    prepare(native, build_dir, compiler, jobs, out / "link-native.log", arch)
     swapped = swap(shards, out, build_dir, native, selected, profile)
     log = out / "link.log"
-    code = make(build_dir, compiler, jobs, log)
+    code = make(build_dir, compiler, jobs, log, arch=arch)
     clusters, objtool = link_errors(log)
     report = [f"# link: vmlinux {'failed' if code else 'ok'}, {len(swapped)} shards swapped into "
               f"{build_dir}/vmlinux.a", "",
@@ -315,13 +334,14 @@ def main():
     parser.add_argument("--slate-build", default="build-slate")
     parser.add_argument("--profile", default="release")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 8)
+    parser.add_argument("--arch", choices=sorted(TOOLCHAINS), default="x86_64")
     parser.add_argument("shards", nargs="*", help="shards to swap in (default: all)")
     args = parser.parse_args()
     out = args.out.resolve()
     shards = json.loads((out / "shards.json").read_text())
     project_dir = args.project_dir.resolve()
     code, details = link_stage(shards, out, project_dir / args.native_build, project_dir / args.slate_build, "clang",
-                               args.shards or list(shards), args.profile, args.jobs)
+                               args.shards or list(shards), args.profile, args.jobs, args.arch)
     json.dump(details, sys.stdout)
     print()
     return code

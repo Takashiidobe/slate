@@ -267,7 +267,7 @@ main (int argc __attribute__ ((unused)), char **argv __attribute__ ((unused)))
 // DEFAULT-NEXT:     global %[[VALUE_s2:[0-9]+]] s2: array<ptr<void>, 10> [storage=static] [align=16] [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([103, 111, 49, 0]) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 4> [storage=static] = code_units<array<i8, 4>>([103, 111, 50, 0]) [linkage=internal];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_pthread_create:[0-9]+]] @pthread_create(%[[VALUE___newthread:[0-9]+]] __newthread: ptr<u64> [restrict] [c="pthread_t *restrict"], %[[VALUE___attr:[0-9]+]] __attr: ptr<const @type[[TYPE_pthread_attr_t]]> [restrict] [c="const pthread_attr_t *restrict"], %[[VALUE___start_routine:[0-9]+]] __start_routine: ptr<fn(ptr<void>) -> ptr<void>>, %[[VALUE___arg:[0-9]+]] __arg: ptr<void> [restrict]) -> i32 [linkage=external] [c="int(pthread_t *restrict, const pthread_attr_t *restrict, void *(*)(void *), void *restrict)"];
 // DEFAULT-NEXT:     fn %[[VALUE_pthread_exit:[0-9]+]] @pthread_exit(%[[VALUE___retval:[0-9]+]] __retval: ptr<void>) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_pthread_join:[0-9]+]] @pthread_join(%[[VALUE___th:[0-9]+]] __th: u64 [c="pthread_t"], %[[VALUE___thread_return:[0-9]+]] __thread_return: ptr<ptr<void>>) -> i32 [linkage=external] [c="int(pthread_t, void **)"];

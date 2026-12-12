@@ -1259,11 +1259,15 @@ impl FunctionLowerer<'_, '_> {
         let mut pending: Vec<BindingId> = outer_mentions
             .iter()
             .copied()
-            .filter(|id| self.sunk_lets.contains_key(id))
+            .filter(|id| self.sunk_lets.contains_key(id) || self.range_lets.contains_key(id))
             .collect();
         pending.sort_by_key(|id| id.0);
         for id in pending {
-            let Some((name, ty, ir_ty)) = self.sunk_lets.remove(&id) else {
+            let Some((name, ty, ir_ty)) = self
+                .sunk_lets
+                .remove(&id)
+                .or_else(|| self.range_lets.remove(&id))
+            else {
                 continue;
             };
             let zero = self.zero_value(&ir_ty)?;

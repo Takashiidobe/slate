@@ -46,7 +46,7 @@ int main ()
 // DEFAULT-NEXT:         field1 rem: i32;
 // DEFAULT-NEXT:     } [size=8, align=4, offsets=[0, 4]];
 // DEFAULT-NEXT:     type @type[[TYPE_div_t:[0-9]+]] div_t = @type[[TYPE0]];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE___status:[0-9]+]] __status: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_div:[0-9]+]] @div(%[[VALUE___numer:[0-9]+]] __numer: i32, %[[VALUE___denom:[0-9]+]] __denom: i32) -> @type[[TYPE0]] [linkage=external] [memory=none] [abi=sysv64(scalar, scalar) -> native_c] [c="div_t(int, int)"];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ub_if_used] {

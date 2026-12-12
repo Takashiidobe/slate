@@ -147,7 +147,7 @@ int main(int argc, char *argv[])
 // DEFAULT-NEXT:     global %[[VALUE_p_annotated:[0-9]+]] p_annotated: ptr<@type[[TYPE_annotated]]> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_p_nested_annotated:[0-9]+]] p_nested_annotated: ptr<@type[[TYPE_nested_annotated]]> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_malloc:[0-9]+]] @malloc(%[[VALUE___size:[0-9]+]] __size: u64 [c="size_t"]) -> ptr<void> [linkage=external] [c="void *(size_t)"];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_setup:[0-9]+]] @setup(%[[VALUE_normal_count:[0-9]+]] normal_count: i32, %[[VALUE_attr_count:[0-9]+]] attr_count: i32) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] {
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE_annotated]]>>(%[[VALUE_p_annotated]], pointer_cast<ptr<@type[[TYPE_annotated]]>, reason=explicit>(call<ptr<void>, signature=fn(u64) -> ptr<void>>(%[[VALUE_malloc]], size_of<u64, @type[[TYPE_annotated]]>(16) [c="__size_t"])));
 // DEFAULT-NEXT:         let %[[VALUE0:[0-9]+]]: ptr<@type[[TYPE_annotated]]> [synthetic] = read<ptr<@type[[TYPE_annotated]]>>(%[[VALUE_p_annotated]]);

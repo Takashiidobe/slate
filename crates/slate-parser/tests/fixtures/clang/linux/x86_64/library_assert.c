@@ -87,7 +87,7 @@ void project(int n) { assert(n); }
 // GNU-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // GNU-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // GNU-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
-// GNU-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn];
+// GNU-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn] [cold];
 // GNU-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // GNU-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_text:[0-9]+]] text: ptr<const i8>, %[[VALUE_d:[0-9]+]] d: f64) -> void [linkage=external] [fallthrough=ret_void] {
 // GNU-NEXT:         assert(ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0)));
@@ -179,7 +179,7 @@ void project(int n) { assert(n); }
 // MACROS-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [macro=assert#8 arg0] [linkage=internal];
 // MACROS-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [macro=assert#21 arg0] [macro=FORWARD#20 arg0] [linkage=internal];
 // MACROS-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1] [linkage=internal];
-// MACROS-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn];
+// MACROS-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn] [cold];
 // MACROS-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // MACROS-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_text:[0-9]+]] text: ptr<const i8>, %[[VALUE_d:[0-9]+]] d: f64) -> void [linkage=external] [fallthrough=ret_void] {
 // MACROS-NEXT:         assert(ne<i32>(read<i32>(%[[VALUE_n]]) [macro=assert#0 arg0], const<i32>(0) [macro=assert#0 arg0]) [macro=assert#0 arg0]) [macro=assert#0 body];
@@ -315,7 +315,7 @@ void project(int n) { assert(n); }
 // STRICT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // STRICT-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // STRICT-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
-// STRICT-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn];
+// STRICT-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn] [cold];
 // STRICT-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // STRICT-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_text:[0-9]+]] text: ptr<const i8>, %[[VALUE_d:[0-9]+]] d: f64) -> void [linkage=external] [fallthrough=ret_void] {
 // STRICT-NEXT:         assert(ne<i32>(read<i32>(%[[VALUE_n]]), const<i32>(0)));
@@ -407,7 +407,7 @@ void project(int n) { assert(n); }
 // C23-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i32, 5> [storage=static] = code_units<array<i32, 5>>([119, 105, 100, 101, 0]) [linkage=internal];
 // C23-NEXT:     global %[[VALUE_str_2:[0-9]+]] .str[[VALUE_str_2]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([102, 111, 114, 119, 97, 114, 100, 101, 100, 0]) [linkage=internal];
 // C23-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 9> [storage=static] = code_units<array<i8, 9>>([97, 114, 103, 117, 109, 101, 110, 116, 0]) [linkage=internal];
-// C23-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn];
+// C23-NEXT:     fn %[[VALUE___assert_fail:[0-9]+]] @__assert_fail(%[[VALUE___assertion:[0-9]+]] __assertion: ptr<const i8>, %[[VALUE___file:[0-9]+]] __file: ptr<const i8>, %[[VALUE___line:[0-9]+]] __line: u32, %[[VALUE___function:[0-9]+]] __function: ptr<const i8>) -> void [linkage=external] [noreturn] [cold];
 // C23-NEXT:     fn %[[VALUE___assert_single_arg:[0-9]+]] @__assert_single_arg(%[[VALUE0:[0-9]+]] <unnamed>: bool) -> bool [linkage=external];
 // C23-NEXT:     fn %[[VALUE_next:[0-9]+]] @next() -> i32 [linkage=external];
 // C23-NEXT:     fn %[[VALUE_conditions:[0-9]+]] @conditions(%[[VALUE_n:[0-9]+]] n: i32, %[[VALUE_text:[0-9]+]] text: ptr<const i8>, %[[VALUE_d:[0-9]+]] d: f64) -> void [linkage=external] [fallthrough=ret_void] {

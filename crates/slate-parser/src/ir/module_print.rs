@@ -1542,6 +1542,9 @@ impl fmt::Display for DisplayModule<'_> {
             if function.semantics.noreturn {
                 f.write_str(" [noreturn]")?;
             }
+            if function.semantics.cold {
+                f.write_str(" [cold]")?;
+            }
             if function.semantics.naked {
                 f.write_str(" [naked]")?;
             }

@@ -870,11 +870,16 @@ impl FunctionLowerer<'_, '_> {
             Some(ir::Inlining::Never) => Some(rust::Attr::Inline(rust::InlineHint::Never)),
             Some(ir::Inlining::Hint) | None => None,
         };
+        let cold = function.semantics.cold.then_some(rust::Attr::Cold);
         let ret_spelling = self.return_spelling(function, ret.as_ref());
         Ok(Item::Fn(FnDef {
             comments: self.claim_comments(function.id),
             unsafe_: variadic || target_feature.is_some(),
-            attrs: target_feature.into_iter().chain(inline).collect(),
+            attrs: target_feature
+                .into_iter()
+                .chain(inline)
+                .chain(cold)
+                .collect(),
             vis: rust::Visibility::Private,
             abi: (variadic || abi != rust::Abi::CUnwind).then_some(abi),
             name: self.tables.names[&function.value.id].rust.clone(),

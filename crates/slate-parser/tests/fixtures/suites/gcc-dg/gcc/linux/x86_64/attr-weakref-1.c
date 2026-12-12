@@ -323,7 +323,7 @@ int main () {
 // DEFAULT-NEXT:     global %[[VALUE_pf5:[0-9]+]] pf5: ptr<fn() -> void> [storage=static] = addr_of<ptr<fn() -> void>>(%[[VALUE_uf5:[0-9]+]]) [c="ftype *"] [linkage=internal] [used] [c="ftype *"];
 // DEFAULT-NEXT:     global %[[VALUE_pf6a:[0-9]+]] pf6a: ptr<fn() -> void> [storage=static] = addr_of<ptr<fn() -> void>>(%[[VALUE_Wf6a:[0-9]+]]) [c="ftype *"] [linkage=internal] [used] [c="ftype *"];
 // DEFAULT-NEXT:     global %[[VALUE_pf9a:[0-9]+]] pf9a: ptr<fn() -> void> [storage=static] = addr_of<ptr<fn() -> void>>(%[[VALUE_Wf9a:[0-9]+]]) [c="ftype *"] [linkage=internal] [used] [c="ftype *"];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE___status:[0-9]+]] __status: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_fv7:[0-9]+]] @fv7() -> ptr<i32> [linkage=internal] [used] [fallthrough=ub_if_used] [c="vtype *(void)"] {
 // DEFAULT-NEXT:         return addr_of<ptr<i32>>(%[[VALUE_Wv7a]]) [c="vtype *"];

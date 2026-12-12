@@ -75,7 +75,7 @@ impl StaticSequences<'_> {
         }
     }
 
-    fn function_null_test(&self, condition: &Value) -> Option<bool> {
+    fn address_null_test(&self, condition: &Value) -> Option<bool> {
         let ValueKind::Compare {
             op, left, right, ..
         } = &condition.node.value
@@ -87,24 +87,36 @@ impl StaticSequences<'_> {
             CompareOp::Ne => false,
             _ => return None,
         };
-        let (function, other) = match (&left.node.value, &right.node.value) {
-            (ValueKind::FunctionDecay { .. }, _) => (left, right),
-            (_, ValueKind::FunctionDecay { .. }) => (right, left),
+        let (place, other) = match (self.strong_address(left), self.strong_address(right)) {
+            (Some(place), _) => (place, right),
+            (_, Some(place)) => (place, left),
             _ => return None,
         };
-        let ValueKind::FunctionDecay { place } = &function.node.value else {
-            return None;
-        };
-        let PlaceKind::Binding(id) = place.kind else {
-            return None;
-        };
-        let strong = self.entities.symbol(id).is_none_or(|symbol| {
-            !symbol.weak && symbol.weakref.is_none() && symbol.alias.is_none()
-        });
-        if !strong || pointer_address(other, self.target)? != BigInt::from(0u8) {
+        if !self.static_address(place) || pointer_address(other, self.target)? != BigInt::from(0u8)
+        {
             return None;
         }
         Some(!equal)
+    }
+
+    fn strong_address<'v>(&self, value: &'v Value) -> Option<&'v Place> {
+        let place = match &value.node.value {
+            ValueKind::AddressOf(place)
+            | ValueKind::ArrayDecay { place, .. }
+            | ValueKind::FunctionDecay { place } => place,
+            _ => return None,
+        };
+        let mut root = place;
+        while let PlaceKind::Field { base, .. } = &root.kind {
+            root = base;
+        }
+        let PlaceKind::Binding(id) = root.kind else {
+            return None;
+        };
+        self.entities
+            .symbol(id)
+            .is_none_or(|symbol| !symbol.weak && symbol.weakref.is_none() && symbol.alias.is_none())
+            .then_some(place)
     }
 
     fn static_address(&self, place: &Place) -> bool {
@@ -131,7 +143,7 @@ impl Visitor for StaticSequences<'_> {
             then_value,
             else_value,
         } = &mut value.node.value
-            && let Some(taken) = self.function_null_test(condition)
+            && let Some(taken) = self.address_null_test(condition)
         {
             let branch = if taken { then_value } else { else_value };
             value.node.value = std::mem::replace(&mut branch.node.value, ValueKind::Void);

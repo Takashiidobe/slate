@@ -122,7 +122,7 @@ main (void)
 // DEFAULT-NEXT:         field1 rlim_max: u64 [c="rlim_t"];
 // DEFAULT-NEXT:     } [size=16, align=8, offsets=[0, 8]];
 // DEFAULT-NEXT:     type @type[[TYPE___rlimit_resource_t:[0-9]+]] __rlimit_resource_t = i32;
-// DEFAULT-NEXT:     fn %[[VALUE_RLIMIT_DATA]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_RLIMIT_DATA]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_setrlimit:[0-9]+]] @setrlimit(%[[VALUE___resource:[0-9]+]] __resource: i32 [c="__rlimit_resource_t"], %[[VALUE___rlimits:[0-9]+]] __rlimits: ptr<const @type[[TYPE_rlimit]]>) -> i32 [linkage=external] [c="int(__rlimit_resource_t, const struct rlimit *)"];
 // DEFAULT-NEXT:     fn %[[VALUE_use_buffer:[0-9]+]] @use_buffer(%[[VALUE_buf:[0-9]+]] buf: ptr<i8>, %[[VALUE_c:[0-9]+]] c: u64 [c="size_t"]) -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] [c="void(char *, size_t)"] {
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: u64 [storage=automatic] [c="size_t"];

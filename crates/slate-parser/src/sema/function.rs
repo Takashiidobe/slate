@@ -23,6 +23,7 @@ pub(super) struct FunctionDeclarations {
     declared_inline: bool,
     declared_extern: bool,
     noreturn: bool,
+    cold: bool,
     naked: bool,
     interrupt: bool,
     constructor: Option<u32>,
@@ -207,6 +208,7 @@ impl Lowerer {
                     }
                 }
                 Attribute::NoReturn => state.noreturn = true,
+                Attribute::Cold => state.cold = true,
                 Attribute::Naked => state.naked = true,
                 Attribute::Interrupt => state.interrupt = true,
                 Attribute::Constructor(priority) => {
@@ -313,6 +315,7 @@ impl Lowerer {
                 discardable,
                 weak_odr: comdat && !discardable,
                 noreturn: state.noreturn,
+                cold: state.cold,
                 naked: state.naked,
                 interrupt: state.interrupt,
                 constructor: state.constructor,

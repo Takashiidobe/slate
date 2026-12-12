@@ -85,7 +85,7 @@ int main(void) {
 // DEFAULT-NEXT:     global %[[VALUE_str_3:[0-9]+]] .str[[VALUE_str_3]]: array<i8, 12> [storage=static] = code_units<array<i8, 12>>([111, 112, 101, 110, 32, 102, 97, 105, 108, 101, 100, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_fclose:[0-9]+]] @fclose(%[[VALUE___stream:[0-9]+]] __stream: ptr<@type[[TYPE__IO_FILE]]> [c="FILE *"]) -> i32 [linkage=external] [c="int(FILE *)"];
 // DEFAULT-NEXT:     fn %[[VALUE_fopen:[0-9]+]] @fopen(%[[VALUE___filename:[0-9]+]] __filename: ptr<const i8> [restrict], %[[VALUE___modes:[0-9]+]] __modes: ptr<const i8> [restrict]) -> ptr<@type[[TYPE__IO_FILE]]> [linkage=external] [c="FILE *(const char *restrict, const char *restrict)"];
-// DEFAULT-NEXT:     fn %[[VALUE_perror:[0-9]+]] @perror(%[[VALUE___s:[0-9]+]] __s: ptr<const i8>) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE_perror:[0-9]+]] @perror(%[[VALUE___s:[0-9]+]] __s: ptr<const i8>) -> void [linkage=external] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {
 // DEFAULT-NEXT:         let %[[VALUE_fp:[0-9]+]] fp: ptr<@type[[TYPE__IO_FILE]]> [storage=automatic] = call<ptr<@type[[TYPE__IO_FILE]]>, signature=fn(ptr<const i8>, ptr<const i8>) -> ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_fopen]], pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(31)>(%[[VALUE_str]])), pointer_cast<ptr<const i8>, reason=arg>(array_decay<ptr<i8>, length=Some(2)>(%[[VALUE_str_2]]))) [c="FILE *"] [c="FILE *"];
 // DEFAULT-NEXT:         if eq<ptr<@type[[TYPE__IO_FILE]]>>(read<ptr<@type[[TYPE__IO_FILE]]>>(%[[VALUE_fp]]) [c="FILE *"], null<ptr<@type[[TYPE__IO_FILE]]>> [c="FILE *"])

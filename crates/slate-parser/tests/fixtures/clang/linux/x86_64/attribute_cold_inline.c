@@ -44,7 +44,7 @@ int main(void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 10> [storage=static] = code_units<array<i8, 10>>([37, 100, 32, 37, 100, 32, 37, 100, 10, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE_printf:[0-9]+]] @printf(%[[VALUE___format:[0-9]+]] __format: ptr<const i8> [restrict], ...) -> i32 [linkage=external] [c="int(const char *restrict, ...)"];
-// DEFAULT-NEXT:     fn %[[VALUE_cold_path:[0-9]+]] @cold_path(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=internal] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_cold_path:[0-9]+]] @cold_path(%[[VALUE_x:[0-9]+]] x: i32) -> i32 [linkage=internal] [cold] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return mul<i32, overflow=ub>(read<i32>(%[[VALUE_x]]), const<i32>(2));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_always_inlined:[0-9]+]] @always_inlined(%[[VALUE_x_2:[0-9]+]] x: i32) -> i32 [linkage=internal] [inline=always] [definition=emitted] [fallthrough=ub_if_used] {

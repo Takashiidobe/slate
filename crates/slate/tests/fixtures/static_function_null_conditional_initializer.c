@@ -15,6 +15,19 @@ static int init_b(int x) { return x * 2; }
 #define DECLARE_NE(name, fn, other) \
     { name, (fn != (init_fn)0) ? fn : other }
 
+struct ops {
+    int value;
+};
+
+static const struct ops dma_ops = { 42 };
+
+#define DECLARE_DATA(name, data) \
+    { name, (data == (const struct ops *)0) ? data : data }
+
+static const struct of_entry data_table[] = {
+    DECLARE_DATA("dma", &dma_ops),
+};
+
 static const struct of_entry table[] = {
     DECLARE("a", init_a),
     DECLARE("b", init_b),
@@ -24,6 +37,7 @@ static const struct of_entry table[] = {
 int main(void) {
     for (unsigned i = 0; i < sizeof table / sizeof table[0]; i++)
         printf("%s %d\n", table[i].name, ((init_fn)table[i].data)(10));
+    printf("%s %d\n", data_table[0].name, ((const struct ops *)data_table[0].data)->value);
     return 0;
 }
 
@@ -38,20 +52,37 @@ int main(void) {
 // CHECK-NEXT:     data: *const (),
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[repr(C, align(16))]
-// CHECK-NEXT: struct __SlateAlign16<T>(T);
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
-// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.init_a")]
 // CHECK-NEXT: extern "C-unwind" fn init_a(x: i32) -> i32 {
 // CHECK-NEXT:     x + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: #[repr(C, align(16))]
+// CHECK-NEXT: struct __SlateAlign16<T>(T);
+// CHECK-EMPTY:
+// CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
+// CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.init_b")]
 // CHECK-NEXT: extern "C-unwind" fn init_b(x: i32) -> i32 {
 // CHECK-NEXT:     x * 2
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[repr(C)]
+// CHECK-NEXT: #[derive(Clone, Copy)]
+// CHECK-NEXT: struct ops {
+// CHECK-NEXT:     value: i32,
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: static dma_ops: ops = ops { value: 42i32 };
+// CHECK-EMPTY:
+// CHECK-NEXT: static data_table: __SlateAlign16<[of_entry; 1]> = __SlateAlign16(
+// CHECK-NEXT:     [
+// CHECK-NEXT:         of_entry {
+// CHECK-NEXT:             name: c"dma".as_ptr(),
+// CHECK-NEXT:             data: core::ptr::addr_of!(dma_ops) as *const (),
+// CHECK-NEXT:         },
+// CHECK-NEXT:     ],
+// CHECK-NEXT: );
 // CHECK-EMPTY:
 // CHECK-NEXT: static table: __SlateAlign16<[of_entry; 3]> = __SlateAlign16(
 // CHECK-NEXT:     [
@@ -101,6 +132,15 @@ int main(void) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         i = i.wrapping_add(1);
 // CHECK-NEXT:     }
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%s %d\n".as_ptr(),
+// CHECK-NEXT:             data_table.0[0].name,
+// CHECK-NEXT:             (*(data_table.0[0].data as *const ops)).value,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

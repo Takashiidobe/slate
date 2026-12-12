@@ -386,6 +386,7 @@ pub struct FunctionSemantics {
     pub discardable: bool,
     pub weak_odr: bool,
     pub noreturn: bool,
+    pub cold: bool,
     pub naked: bool,
     pub interrupt: bool,
     pub constructor: Option<u32>,

@@ -65,7 +65,7 @@ int main(int    argc __attribute__((unused)),
 // DEFAULT-NEXT:         field1 end: ptr<i8>;
 // DEFAULT-NEXT:         field2 error: i32;
 // DEFAULT-NEXT:     } [size=24, align=8, offsets=[0, 8, 16]];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_seterr:[0-9]+]] @seterr(%[[VALUE_p:[0-9]+]] p: ptr<@type[[TYPE_parse]]>, %[[VALUE_err:[0-9]+]] err: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         write<i32>(field2(deref(read<ptr<@type[[TYPE_parse]]>>(%[[VALUE_p]]))), read<i32>(%[[VALUE_err]]));
 // DEFAULT-NEXT:         return const<i32>(0);

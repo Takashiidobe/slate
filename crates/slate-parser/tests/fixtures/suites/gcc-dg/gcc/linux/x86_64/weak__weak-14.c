@@ -62,7 +62,7 @@ int main (void) {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     global %[[VALUE_lv1:[0-9]+]] lv1: u64 [storage=static] = const<u64>(3735928559) [linkage=internal];
 // DEFAULT-NEXT:     global %[[VALUE_Av1a:[0-9]+]] Av1a: u64 [storage=static] [linkage=external] [weak] [alias="lv1"];
-// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
+// DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
 // DEFAULT-NEXT:     fn %[[VALUE_exit:[0-9]+]] @exit(%[[VALUE___status:[0-9]+]] __status: i32) -> void [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_lf1:[0-9]+]] @lf1() -> u64 [linkage=internal] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return const<u64>(84983463);

@@ -1728,7 +1728,7 @@ def shard_units(units, project_dir, limit):
         source = os.path.relpath(unit["file"], unit["directory"])
         if source.startswith(".."):
             source = os.path.relpath(unit["file"], project_dir)
-        return str(Path(source).with_suffix(".o"))
+        return kernel_link.archived_member(str(Path(source).with_suffix(".o")), archives.get(unit["directory"]) or {})
 
     def link_position(unit):
         members = archives.get(unit["directory"])
@@ -1913,15 +1913,17 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
     slate_build = project_dir / recipe.slate_build
     if STAGES.index(args.start) <= STAGES.index("link"):
         code, details = kernel_link.link_stage(paths, out, native_build, slate_build, COMPILERS[args.mode], built,
-                                               args.profile, args.jobs)
+                                               args.profile, args.jobs, recipe.kunit_arch)
         if not finish("link", "failed" if code else "ok", **details):
             return 1 if broken or code else 0
     if recipe.kunitconfig:
-        code, details = kernel_kunit.kunit_stage(out, native_build, slate_build, COMPILERS[args.mode], args.jobs)
+        code, details = kernel_kunit.kunit_stage(out, native_build, slate_build, COMPILERS[args.mode], args.jobs,
+                                                 arch=recipe.kunit_arch)
         finish("kunit", "failed" if code else "ok", **details)
         return 1 if broken or code else 0
     if STAGES.index(args.start) <= STAGES.index("boot"):
-        code, details = kernel_boot.boot_stage(out, native_build, slate_build, COMPILERS[args.mode], args.jobs)
+        code, details = kernel_boot.boot_stage(out, native_build, slate_build, COMPILERS[args.mode], args.jobs,
+                                               arch=recipe.kunit_arch)
         if not finish("boot", "failed" if code else "ok", **details):
             return 1 if broken or code else 0
     code, details = kernel_selftest.selftest_stage(out, project_dir, args.mode, COMPILERS[args.mode], args.jobs)

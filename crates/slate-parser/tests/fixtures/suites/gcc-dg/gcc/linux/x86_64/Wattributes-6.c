@@ -565,12 +565,12 @@ decl_common4;                 /* { dg-warning "ignoring attribute .nocommon. bec
 // DEFAULT-NEXT:     fn %[[VALUE_freturns_twice_noret1:[0-9]+]] @freturns_twice_noret1(%[[VALUE33:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_freturns_twice_noret2:[0-9]+]] @freturns_twice_noret2(%[[VALUE34:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [noreturn];
 // DEFAULT-NEXT:     fn %[[VALUE_freturns_twice_noret3:[0-9]+]] @freturns_twice_noret3(%[[VALUE35:[0-9]+]] <unnamed>: i32) -> i32 [linkage=external] [noreturn];
-// DEFAULT-NEXT:     fn %[[VALUE_finline_cold_noreturn:[0-9]+]] @finline_cold_noreturn(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [inline=always] [definition=inline_only] [noreturn] [fallthrough=ub] {
+// DEFAULT-NEXT:     fn %[[VALUE_finline_cold_noreturn:[0-9]+]] @finline_cold_noreturn(%[[VALUE_i:[0-9]+]] i: i32) -> i32 [linkage=external] [inline=always] [definition=inline_only] [noreturn] [cold] [fallthrough=ub] {
 // DEFAULT-NEXT:         addr_of<ptr<i32>>(%[[VALUE_i]]);
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort:[0-9]+]]);
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort]] @__builtin_abort() -> void [linkage=external] [noreturn];
-// DEFAULT-NEXT:     fn %[[VALUE_finline_hot_noret_align:[0-9]+]] @finline_hot_noret_align(%[[VALUE_i_2:[0-9]+]] i: i32) -> i32 [linkage=external] [inline=always] [definition=inline_only] [noreturn] [memory=none] [fallthrough=ub] {
+// DEFAULT-NEXT:     fn %[[VALUE_finline_hot_noret_align:[0-9]+]] @finline_hot_noret_align(%[[VALUE_i_2:[0-9]+]] i: i32) -> i32 [linkage=external] [inline=always] [definition=inline_only] [noreturn] [cold] [memory=none] [fallthrough=ub] {
 // DEFAULT-NEXT:         addr_of<ptr<i32>>(%[[VALUE_i_2]]);
 // DEFAULT-NEXT:         call<void, signature=fn() -> void>(%[[VALUE___builtin_abort]]);
 // DEFAULT-NEXT:     }
