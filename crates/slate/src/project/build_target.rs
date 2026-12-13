@@ -1,6 +1,6 @@
 use super::target_spec::{
     Arch, CrtObjectsFallback, Feature, Features, LinkerFlavor, Os, PanicStrategy, RelocationModel,
-    RustcAbi, StackProbes, TargetSpec,
+    RustcAbi, SpecCodeModel, StackProbes, TargetSpec,
 };
 use crate::backend::rust_ast::Runtime;
 use slate_cargo_toml::{BuildConfig, CargoConfig, StdCrate, UnstableConfig};
@@ -13,6 +13,13 @@ use slate_parser::target_info::TargetFamily;
 use std::path::Path;
 
 pub const I386_SPEC_FILE: &str = "i386-unknown-none.json";
+pub const I386_HARDFLOAT_SPEC_FILE: &str = "i386-unknown-none-hardfloat.json";
+pub const X86_64_HARDFLOAT_SPEC_FILE: &str = "x86_64-unknown-none-hardfloat.json";
+const SPEC_FILES: [&str; 3] = [
+    I386_SPEC_FILE,
+    I386_HARDFLOAT_SPEC_FILE,
+    X86_64_HARDFLOAT_SPEC_FILE,
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuildTarget {
@@ -43,45 +50,60 @@ impl BuildTarget {
             .collect(),
             build_std: false,
         };
-        let machine = module.machine;
-        let isa = match target.isa {
-            TargetIsa::X86(isa) => isa,
-            TargetIsa::AArch64(isa)
-                if !Runtime::for_module(module).has_std()
-                    && !isa.features.contains(AArch64Feature::Fp) =>
-            {
-                return Self {
-                    triple: "aarch64-unknown-none-softfloat".to_string(),
-                    spec: None,
-                    rustflags: host
-                        .rustflags
-                        .into_iter()
-                        .chain(aarch64_flags(machine, isa))
-                        .collect(),
-                    build_std: true,
-                };
-            }
-            TargetIsa::AArch64(_) | TargetIsa::Arm(_) => return host,
-        };
-        if Runtime::for_module(module).has_std() || isa.features.contains(X86Feature::Sse) {
+        if Runtime::for_module(module).has_std() {
             return host;
         }
-        match target.family {
-            TargetFamily::X86_64 if !target.code16 => Self {
-                triple: "x86_64-unknown-none".to_string(),
-                spec: None,
-                rustflags: x86_64_flags(machine)
-                    .chain(shared_flags(machine, isa))
-                    .collect(),
-                build_std: true,
-            },
-            TargetFamily::X86_64 | TargetFamily::X86 => Self {
-                triple: I386_SPEC_FILE.to_string(),
-                spec: Some(i386_spec(isa, target.code16)),
-                rustflags: shared_flags(machine, isa).collect(),
-                build_std: true,
-            },
-            _ => host,
+        let machine = module.machine;
+        let freestanding = |triple: &str, spec: Option<TargetSpec>, flags: Vec<String>| Self {
+            triple: triple.to_string(),
+            spec,
+            rustflags: host.rustflags.iter().cloned().chain(flags).collect(),
+            build_std: true,
+        };
+        match target.isa {
+            TargetIsa::AArch64(isa) => {
+                let triple = match isa.features.contains(AArch64Feature::Fp) {
+                    true => "aarch64-unknown-none",
+                    false => "aarch64-unknown-none-softfloat",
+                };
+                freestanding(triple, None, aarch64_flags(machine, isa).collect())
+            }
+            TargetIsa::Arm(isa) => {
+                let triple = match isa.hard_float() {
+                    true => "armv7a-none-eabihf",
+                    false => "armv7a-none-eabi",
+                };
+                freestanding(triple, None, arm_flags(machine).collect())
+            }
+            TargetIsa::X86(isa) => {
+                let soft_float = !isa.features.contains(X86Feature::Sse);
+                match target.family {
+                    TargetFamily::X86_64 if !target.code16 => {
+                        let flags = x86_64_flags(machine)
+                            .chain(shared_flags(machine, isa))
+                            .collect();
+                        match soft_float {
+                            true => freestanding("x86_64-unknown-none", None, flags),
+                            false => freestanding(
+                                X86_64_HARDFLOAT_SPEC_FILE,
+                                Some(x86_64_hardfloat_spec(isa)),
+                                flags,
+                            ),
+                        }
+                    }
+                    TargetFamily::X86_64 | TargetFamily::X86 => Self {
+                        triple: match soft_float {
+                            true => I386_SPEC_FILE,
+                            false => I386_HARDFLOAT_SPEC_FILE,
+                        }
+                        .to_string(),
+                        spec: Some(i386_spec(isa, target.code16, soft_float)),
+                        rustflags: shared_flags(machine, isa).collect(),
+                        build_std: true,
+                    },
+                    _ => host,
+                }
+            }
         }
     }
 
@@ -101,15 +123,18 @@ impl BuildTarget {
     }
 
     pub fn write_config(target: Option<&Self>, crate_dir: &Path) -> Result<(), String> {
-        let spec_path = crate_dir.join(I386_SPEC_FILE);
-        match target.and_then(|target| target.spec.as_ref()) {
-            Some(spec) => write(
-                &spec_path,
-                &spec
-                    .to_json()
-                    .map_err(|e| format!("serialize {}: {e}", spec_path.display()))?,
-            )?,
-            None => remove(&spec_path)?,
+        let spec = target.and_then(|target| Some((target.triple.as_str(), target.spec.as_ref()?)));
+        for file in SPEC_FILES {
+            let spec_path = crate_dir.join(file);
+            match spec.filter(|(name, _)| *name == file) {
+                Some((_, spec)) => write(
+                    &spec_path,
+                    &spec
+                        .to_json()
+                        .map_err(|e| format!("serialize {}: {e}", spec_path.display()))?,
+                )?,
+                None => remove(&spec_path)?,
+            }
         }
         let directory = crate_dir.join(".cargo");
         let path = directory.join("config.toml");
@@ -217,6 +242,17 @@ fn aarch64_flags(machine: MachineCodegen, isa: AArch64Isa) -> impl Iterator<Item
         )
 }
 
+fn arm_flags(machine: MachineCodegen) -> impl Iterator<Item = String> {
+    relocation_model(machine).into_iter().chain(
+        [
+            "-Zmerge-functions=disabled",
+            "-Zunstable-options",
+            "-Cpanic=immediate-abort",
+        ]
+        .map(String::from),
+    )
+}
+
 fn shared_flags(machine: MachineCodegen, isa: X86Isa) -> impl Iterator<Item = String> {
     let relocation = relocation_model(machine);
     let cf_protection = machine.cf_protection.and_then(|bits| {
@@ -265,12 +301,48 @@ fn shared_flags(machine: MachineCodegen, isa: X86Isa) -> impl Iterator<Item = St
         )
 }
 
-fn i386_spec(isa: X86Isa, code16: bool) -> TargetSpec {
-    let mut features = vec![
-        Feature::off("mmx"),
-        Feature::off("sse"),
-        Feature::on("soft-float"),
-    ];
+fn sse_features(isa: X86Isa) -> Vec<Feature> {
+    [(X86Feature::Sse, "sse"), (X86Feature::Sse2, "sse2")]
+        .into_iter()
+        .filter(|(feature, _)| isa.features.contains(*feature))
+        .map(|(_, name)| Feature::on(name))
+        .collect()
+}
+
+fn x86_64_hardfloat_spec(isa: X86Isa) -> TargetSpec {
+    TargetSpec {
+        arch: Arch::X86_64,
+        cpu: isa.arch.name().to_string(),
+        data_layout:
+            "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+                .to_string(),
+        llvm_target: "x86_64-unknown-none-elf".to_string(),
+        target_pointer_width: 64,
+        max_atomic_width: 64,
+        os: Os::None,
+        panic_strategy: PanicStrategy::Abort,
+        disable_redzone: true,
+        code_model: Some(SpecCodeModel::Kernel),
+        features: Features(sse_features(isa)),
+        rustc_abi: None,
+        linker: "rust-lld".to_string(),
+        linker_flavor: LinkerFlavor::GnuLld,
+        relocation_model: RelocationModel::Static,
+        position_independent_executables: false,
+        crt_objects_fallback: CrtObjectsFallback::False,
+        stack_probes: StackProbes::Inline,
+    }
+}
+
+fn i386_spec(isa: X86Isa, code16: bool, soft_float: bool) -> TargetSpec {
+    let mut features = match soft_float {
+        true => vec![
+            Feature::off("mmx"),
+            Feature::off("sse"),
+            Feature::on("soft-float"),
+        ],
+        false => sse_features(isa),
+    };
     if code16 {
         features.extend([Feature::on("16bit-mode"), Feature::off("32bit-mode")]);
     }
@@ -286,8 +358,9 @@ fn i386_spec(isa: X86Isa, code16: bool) -> TargetSpec {
         os: Os::None,
         panic_strategy: PanicStrategy::Abort,
         disable_redzone: true,
+        code_model: None,
         features: Features(features),
-        rustc_abi: RustcAbi::Softfloat,
+        rustc_abi: soft_float.then_some(RustcAbi::Softfloat),
         linker: "rust-lld".to_string(),
         linker_flavor: LinkerFlavor::GnuLld,
         relocation_model: RelocationModel::Static,

@@ -12,8 +12,11 @@ pub struct TargetSpec {
     pub os: Os,
     pub panic_strategy: PanicStrategy,
     pub disable_redzone: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code_model: Option<SpecCodeModel>,
     pub features: Features,
-    pub rustc_abi: RustcAbi,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rustc_abi: Option<RustcAbi>,
     pub linker: String,
     pub linker_flavor: LinkerFlavor,
     pub relocation_model: RelocationModel,
@@ -32,12 +35,19 @@ impl TargetSpec {
 #[serde(rename_all = "lowercase")]
 pub enum Arch {
     X86,
+    X86_64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Os {
     None,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpecCodeModel {
+    Kernel,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
