@@ -465,9 +465,9 @@ impl FunctionLowerer<'_, '_> {
         arguments: &[ir::Value],
     ) -> Result<Expr> {
         let ir::NumericType::Integer {
-            signed: false,
+            signed,
             bit_precise: false,
-            ..
+            width,
         } = element
         else {
             return Err(unsupported_value(value));
@@ -475,13 +475,39 @@ impl FunctionLowerer<'_, '_> {
         if value.ty != arguments[0].ty || vectors::is_slate_vector(&self.lower_type(&value.ty)?) {
             return Err(unsupported_value(value));
         }
-        let count = |lanes: Expr| Expr::Call {
-            func: Box::new(Expr::var(
-                format!("core::simd::num::SimdUint::{method}").into(),
-            )),
+        let unsigned_lane =
+            self.lower_type(&ir::Type::Numeric(ir::NumericType::integer(width, false)))?;
+        let signed_lane = self.lower_type(&ir::Type::Numeric(element))?;
+        let simd_cast = |trait_name: &str, lane: rust::Type, lanes: Expr| Expr::Call {
+            func: Box::new(Expr::GenericPath {
+                path: rust::Path::new(
+                    ["core", "simd", "num", trait_name, "cast"].map(rust::Ident::from),
+                ),
+                type_args: vec![lane],
+            }),
             args: vec![lanes],
             binding: CallBinding::Generated,
             unsafe_: rust::Unsafe(false),
+        };
+        let count = |lanes: Expr| {
+            let lanes = if signed {
+                simd_cast("SimdInt", unsigned_lane.clone(), lanes)
+            } else {
+                lanes
+            };
+            let counted = Expr::Call {
+                func: Box::new(Expr::var(
+                    format!("core::simd::num::SimdUint::{method}").into(),
+                )),
+                args: vec![lanes],
+                binding: CallBinding::Generated,
+                unsafe_: rust::Unsafe(false),
+            };
+            if signed {
+                simd_cast("SimdUint", signed_lane.clone(), counted)
+            } else {
+                counted
+            }
         };
         let fallback = match arguments {
             [operand] => return Ok(count(self.lower_value(operand)?)),

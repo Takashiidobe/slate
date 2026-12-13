@@ -1,4 +1,4 @@
-use super::builtins::{Expansion, MaskOp, MaskTest, Passthrough};
+use super::builtins::{ConvertSource, Expansion, MaskOp, MaskTest, Passthrough};
 use super::ctype::QualType;
 use super::effects::repeatable;
 use super::expression::Lowerer;
@@ -367,7 +367,10 @@ impl Lowerer {
                 let value = self.shuffle(e, result, low, Some(high), mask);
                 self.captured(e, captures, value)
             }
-            Expansion::MaskedFmaddSub(passthrough) => {
+            Expansion::MaskedFmaddSub {
+                passthrough,
+                negate_addend,
+            } => {
                 let name = match &result {
                     Type::Vector {
                         element: NumericType::Float(FloatType::F64),
@@ -390,6 +393,13 @@ impl Lowerer {
                     .iter()
                     .map(|place| self.read_place(e, place))
                     .collect();
+                if negate_addend {
+                    let addend = operands
+                        .pop()
+                        .ok_or(ResolveError::Internal("fmsubadd addend"))?;
+                    let negated = self.negate(e, addend);
+                    operands.push(negated);
+                }
                 operands.push(rounding);
                 let fused = self.value(e, result.clone(), intrinsic(name, operands));
                 let kept = match passthrough {
@@ -403,6 +413,77 @@ impl Lowerer {
                     intrinsic("slate.vector_select", vec![enabled, fused, kept]),
                 );
                 self.captured(e, captures, value)
+            }
+            Expansion::ScalarFma {
+                passthrough,
+                negate_addend,
+            } => {
+                if immediate(4) != Some(4) {
+                    return Ok(Err((returned, ty, arguments)));
+                }
+                let [a, b, c, enabled, _]: [Value; 5] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("scalar fma arguments"))?;
+                let mut captures = Vec::new();
+                let places = self.bind_all(signature, vec![a, b, c], &mut captures)?;
+                let mut operands: Vec<Value> = places
+                    .iter()
+                    .map(|place| self.read_place(e, place))
+                    .collect();
+                if negate_addend {
+                    let addend = operands
+                        .pop()
+                        .ok_or(ResolveError::Internal("fmsub addend"))?;
+                    let negated = self.negate(e, addend);
+                    operands.push(negated);
+                }
+                let fused = self.value(e, result.clone(), intrinsic("llvm.fma", operands));
+                let one = self.mask_constant(e, &enabled.ty, 1u32.into());
+                let low = self.bitwise(e, ArithOp::And, enabled, one);
+                let value = match passthrough {
+                    Passthrough::First | Passthrough::Third => {
+                        let index = if passthrough == Passthrough::First {
+                            0
+                        } else {
+                            2
+                        };
+                        let kept = self.read_place(e, &places[index]);
+                        self.value(
+                            e,
+                            result,
+                            intrinsic("slate.vector_select", vec![low, fused, kept]),
+                        )
+                    }
+                    Passthrough::Zero => {
+                        let mask_ty = low.ty.clone();
+                        let zero = self.zero(e, &result)?;
+                        let low_lane = self.value(
+                            e,
+                            result.clone(),
+                            intrinsic("slate.vector_select", vec![low, fused, zero]),
+                        );
+                        let only_low = self.mask_constant(e, &mask_ty, 1u32.into());
+                        let upper = self.read_place(e, &places[0]);
+                        self.value(
+                            e,
+                            result,
+                            intrinsic("slate.vector_select", vec![only_low, low_lane, upper]),
+                        )
+                    }
+                };
+                self.captured(e, captures, value)
+            }
+            Expansion::ScalarSelect => {
+                let [enabled, chosen, otherwise]: [Value; 3] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("scalar select arguments"))?;
+                let upper = self.mask_constant(e, &enabled.ty, 0xfeu32.into());
+                let enabled = self.bitwise(e, ArithOp::Or, enabled, upper);
+                self.value(
+                    e,
+                    result,
+                    intrinsic("slate.vector_select", vec![enabled, chosen, otherwise]),
+                )
             }
             Expansion::ShuffleWords { high } => {
                 let (Some(lanes), Some(bits)) = (lanes_of(&result), immediate(1)) else {
@@ -574,11 +655,11 @@ impl Lowerer {
                 arguments.push(low_lane);
                 self.value(e, result, intrinsic("slate.masked_store", arguments))
             }
-            Expansion::TruncateSelect => {
+            Expansion::ConvertSelect(source_kind) => {
                 let (
                     Some(source),
                     Type::Vector {
-                        element: narrow,
+                        element: target,
                         lanes,
                         ..
                     },
@@ -586,28 +667,149 @@ impl Lowerer {
                 else {
                     return Ok(Err((returned, ty, arguments)));
                 };
-                let Type::Vector { element: wide, .. } = source.ty else {
+                let Type::Vector { element, .. } = source.ty else {
                     return Ok(Err((returned, ty, arguments)));
                 };
-                if lanes_of(&source.ty) != Some(*lanes) {
+                let current_direction = arguments.len() == 3 || immediate(3) == Some(4);
+                if lanes_of(&source.ty) != Some(*lanes) || !current_direction {
                     return Ok(Err((returned, ty, arguments)));
                 }
-                let (narrow, lanes) = (*narrow, *lanes);
-                let [source, passthrough, mask]: [Value; 3] = arguments
-                    .try_into()
-                    .map_err(|_| ResolveError::Internal("truncating move arguments"))?;
-                let truncated = self.context.elementwise_conversion(
+                let (target, lanes) = (*target, *lanes);
+                let mut operands = arguments.into_iter();
+                let (Some(source), Some(passthrough), Some(mask)) =
+                    (operands.next(), operands.next(), operands.next())
+                else {
+                    return Err(ResolveError::Internal("converting move arguments"));
+                };
+                let from = match (source_kind, element) {
+                    (ConvertSource::Lanes, element) => element,
+                    (ConvertSource::Unsigned, NumericType::Integer { width, .. }) => {
+                        NumericType::integer(width, false)
+                    }
+                    (ConvertSource::HalfBits, _) => NumericType::Float(FloatType::F16),
+                    (ConvertSource::Unsigned, NumericType::Float(_)) => {
+                        return Err(ResolveError::Internal("unsigned conversion source"));
+                    }
+                };
+                let source = self.context.vector_convert(
                     source,
-                    Type::Numeric(wide),
-                    Type::Numeric(narrow),
+                    Type::vector(from, lanes),
+                    ConversionReason::Explicit,
+                )?;
+                let converted = self.context.elementwise_conversion(
+                    source,
+                    Type::Numeric(from),
+                    Type::Numeric(target),
                     lanes,
                     ConversionReason::Explicit,
                 )?;
                 self.value(
                     e,
                     result,
-                    intrinsic("slate.vector_select", vec![mask, truncated, passthrough]),
+                    intrinsic("slate.vector_select", vec![mask, converted, passthrough]),
                 )
+            }
+            Expansion::MaskedIntrinsicMask(name) => {
+                let mut arguments = arguments;
+                let Some(mask) = arguments.pop() else {
+                    return Err(ResolveError::Internal("masked intrinsic mask"));
+                };
+                let unmasked = self.value(e, result.clone(), intrinsic(name, arguments));
+                self.bitwise(e, ArithOp::And, unmasked, mask)
+            }
+            Expansion::Intersect => {
+                let [a, b, first, second]: [Value; 4] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("vp2intersect arguments"))?;
+                let (
+                    Some(lanes),
+                    Type::Vector {
+                        element: NumericType::Integer { width, .. },
+                        ..
+                    },
+                    Type::Pointer {
+                        pointee, access, ..
+                    },
+                ) = (lanes_of(&a.ty), &a.ty, &first.ty)
+                else {
+                    return Err(ResolveError::Internal("vp2intersect operand types"));
+                };
+                let (width, mask_ty, access) = (*width, (**pointee).clone(), *access);
+                let compare = Type::vector(NumericType::integer(width, true), lanes);
+                let mut captures = Vec::new();
+                let places = self.bind_all(signature, vec![a, b], &mut captures)?;
+                let matches = |this: &mut Self, own: &Place, other: &Place| {
+                    let mut found: Option<Value> = None;
+                    for rotation in 0..lanes {
+                        let own_lanes = this.read_place(e, own);
+                        let other_lanes = this.read_place(e, other);
+                        let rotated = this.shuffle(
+                            e,
+                            other.ty.clone(),
+                            other_lanes,
+                            None,
+                            (0..lanes)
+                                .map(|lane| Some((lane + rotation) % lanes))
+                                .collect(),
+                        );
+                        let equal = this.value(
+                            e,
+                            compare.clone(),
+                            ValueKind::Compare {
+                                op: CompareOp::Eq,
+                                left: Box::new(own_lanes),
+                                right: Box::new(rotated),
+                                exceptions: None,
+                                reason: None,
+                            },
+                        );
+                        let bits = this.value(
+                            e,
+                            mask_ty.clone(),
+                            intrinsic("slate.vector_sign_bitmask", vec![equal]),
+                        );
+                        found = Some(match found {
+                            Some(found) => this.bitwise(e, ArithOp::Or, found, bits),
+                            None => bits,
+                        });
+                    }
+                    found.ok_or(ResolveError::Internal("vp2intersect lanes"))
+                };
+                let first_mask = matches(self, &places[0], &places[1])?;
+                let second_mask = matches(self, &places[1], &places[0])?;
+                let store = |this: &mut Self, pointer: Value, mask: Value| {
+                    let place =
+                        Place::new(mask_ty.clone(), PlaceKind::Deref(Box::new(pointer)), access);
+                    this.value(
+                        e,
+                        mask_ty.clone(),
+                        ValueKind::Store {
+                            ordering: place.implicit_ordering(),
+                            place,
+                            value: Box::new(mask),
+                        },
+                    )
+                };
+                let first_store = store(self, first, first_mask);
+                let second_store = store(self, second, second_mask);
+                let stores = self.value(
+                    e,
+                    mask_ty.clone(),
+                    ValueKind::Sequence {
+                        left: Box::new(first_store),
+                        right: Box::new(second_store),
+                    },
+                );
+                let end = self.value(e, Type::Void, ValueKind::Void);
+                let value = self.value(
+                    e,
+                    result,
+                    ValueKind::Sequence {
+                        left: Box::new(stores),
+                        right: Box::new(end),
+                    },
+                );
+                self.captured(e, captures, value)
             }
             Expansion::FloatClassMask => {
                 let (Some(lanes), Some(classes)) = (
@@ -964,6 +1166,20 @@ impl Lowerer {
                 left: Box::new(left),
                 right: Box::new(right),
                 semantics: ArithSema::Exact,
+            },
+        )
+    }
+
+    fn negate(&mut self, e: &Expr, operand: Value) -> Value {
+        let ty = operand.ty.clone();
+        let semantics = self.context.floating_arith();
+        self.value(
+            e,
+            ty,
+            ValueKind::Unary {
+                op: UnaryArithOp::Neg,
+                operand: Box::new(operand),
+                semantics,
             },
         )
     }

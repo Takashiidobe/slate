@@ -31,6 +31,8 @@ pub(super) fn builtin_intrinsic(
         "_mm_lfence" => Some("llvm.x86.sse2.lfence"),
         "_mm_mfence" => Some("llvm.x86.sse2.mfence"),
         "_mm_sfence" => Some("llvm.x86.sse.sfence"),
+        "__builtin_ia32_sqrtss_round_mask" => Some("llvm.x86.avx512.mask.sqrt.ss"),
+        "__builtin_ia32_sqrtsd_round_mask" => Some("llvm.x86.avx512.mask.sqrt.sd"),
         "__builtin_ia32_pmovdb128_mask" => Some("llvm.x86.avx512.mask.pmov.db.128"),
         "__builtin_ia32_pmovdb256_mask" => Some("llvm.x86.avx512.mask.pmov.db.256"),
         "__builtin_ia32_pmovdw128_mask" => Some("llvm.x86.avx512.mask.pmov.dw.128"),
@@ -276,6 +278,9 @@ fn stdarch_type(name: &str) -> Option<rust::Type> {
             mutable: name.starts_with("*mut "),
             inner: Box::new(rust::Type::Unit),
         });
+    }
+    if let Some(bits) = name.strip_prefix("__mmask") {
+        return scalar_type(&format!("u{bits}"));
     }
     if let Some((element, lanes)) = name.split_once('x') {
         return simd_type(scalar_type(element)?, lanes.parse().ok()?);

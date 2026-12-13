@@ -536,10 +536,20 @@ pub(super) enum Expansion {
     ShuffleLanes,
     AlignBytes,
     PermuteHalves,
-    MaskedFmaddSub(Passthrough),
+    MaskedFmaddSub {
+        passthrough: Passthrough,
+        negate_addend: bool,
+    },
+    ScalarFma {
+        passthrough: Passthrough,
+        negate_addend: bool,
+    },
+    ScalarSelect,
     MaskedStore,
     StoreLowLane,
-    TruncateSelect,
+    ConvertSelect(ConvertSource),
+    MaskedIntrinsicMask(&'static str),
+    Intersect,
     ShuffleWords {
         high: bool,
     },
@@ -567,6 +577,13 @@ pub(super) enum MaskOp {
     Unpack,
     ShiftLeft,
     ShiftRight,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ConvertSource {
+    Lanes,
+    Unsigned,
+    HalfBits,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -742,15 +759,39 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "permti256" | "vperm2f128_pd256" | "vperm2f128_ps256" | "vperm2f128_si256" => {
             Expansion::PermuteHalves
         }
-        "vfmaddsubpd512_mask" | "vfmaddsubps512_mask" => {
-            Expansion::MaskedFmaddSub(Passthrough::First)
-        }
-        "vfmaddsubpd512_maskz" | "vfmaddsubps512_maskz" => {
-            Expansion::MaskedFmaddSub(Passthrough::Zero)
-        }
-        "vfmaddsubpd512_mask3" | "vfmaddsubps512_mask3" => {
-            Expansion::MaskedFmaddSub(Passthrough::Third)
-        }
+        "vfmaddsubpd512_mask" | "vfmaddsubps512_mask" => Expansion::MaskedFmaddSub {
+            passthrough: Passthrough::First,
+            negate_addend: false,
+        },
+        "vfmaddsubpd512_maskz" | "vfmaddsubps512_maskz" => Expansion::MaskedFmaddSub {
+            passthrough: Passthrough::Zero,
+            negate_addend: false,
+        },
+        "vfmaddsubpd512_mask3" | "vfmaddsubps512_mask3" => Expansion::MaskedFmaddSub {
+            passthrough: Passthrough::Third,
+            negate_addend: false,
+        },
+        "vfmsubaddpd512_mask3" | "vfmsubaddps512_mask3" => Expansion::MaskedFmaddSub {
+            passthrough: Passthrough::Third,
+            negate_addend: true,
+        },
+        "vfmaddss3_mask" | "vfmaddsd3_mask" => Expansion::ScalarFma {
+            passthrough: Passthrough::First,
+            negate_addend: false,
+        },
+        "vfmaddss3_maskz" | "vfmaddsd3_maskz" => Expansion::ScalarFma {
+            passthrough: Passthrough::Zero,
+            negate_addend: false,
+        },
+        "vfmaddss3_mask3" | "vfmaddsd3_mask3" => Expansion::ScalarFma {
+            passthrough: Passthrough::Third,
+            negate_addend: false,
+        },
+        "vfmsubss3_mask3" | "vfmsubsd3_mask3" => Expansion::ScalarFma {
+            passthrough: Passthrough::Third,
+            negate_addend: true,
+        },
+        "selectss_128" | "selectsd_128" | "selectsh_128" => Expansion::ScalarSelect,
         "storedquqi128_mask"
         | "storedquqi256_mask"
         | "storedquqi512_mask"
@@ -785,7 +826,24 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         | "storesd128_mask" => Expansion::MaskedStore,
         "movntss" | "movntsd" => Expansion::StoreLowLane,
         "pmovdb512_mask" | "pmovdw256_mask" | "pmovdw512_mask" | "pmovqd512_mask"
-        | "pmovqw512_mask" | "pmovwb512_mask" => Expansion::TruncateSelect,
+        | "pmovqw512_mask" | "pmovwb512_mask" | "cvtqq2ps512_mask" => {
+            Expansion::ConvertSelect(ConvertSource::Lanes)
+        }
+        "cvtuqq2ps512_mask" => Expansion::ConvertSelect(ConvertSource::Unsigned),
+        "vcvtph2ps256_mask" => Expansion::ConvertSelect(ConvertSource::HalfBits),
+        "vpshufbitqmb128_mask" => {
+            Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.128")
+        }
+        "vpshufbitqmb256_mask" => {
+            Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.256")
+        }
+        "vpshufbitqmb512_mask" => {
+            Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.512")
+        }
+        "vp2intersect_d_128" | "vp2intersect_d_256" | "vp2intersect_d_512"
+        | "vp2intersect_q_128" | "vp2intersect_q_256" | "vp2intersect_q_512" => {
+            Expansion::Intersect
+        }
         "roundps" => Expansion::Intrinsic("llvm.x86.sse41.round.ps"),
         "roundpd" => Expansion::Intrinsic("llvm.x86.sse41.round.pd"),
         "roundss" => Expansion::Intrinsic("llvm.x86.sse41.round.ss"),
