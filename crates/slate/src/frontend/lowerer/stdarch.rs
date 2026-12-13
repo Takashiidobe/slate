@@ -121,7 +121,15 @@ pub(super) fn header_intrinsic(
     module: &ir::Module,
     function: &Span<ir::Function>,
 ) -> Option<&'static StdarchFn> {
-    function.provenance.system_header?;
+    let is_builtin = module.target.family == TargetFamily::AArch64
+        && function.body.is_none()
+        && module
+            .metadata
+            .get(&function.id)
+            .is_some_and(|entries| entries.iter().any(|(key, _)| key == "c_builtin"));
+    if function.provenance.system_header.is_none() && !is_builtin {
+        return None;
+    }
     let intrinsic = lookup(arch(module.target.family)?, &function.name)?;
     let ir::Parameters::Prototype {
         fixed,
