@@ -1675,6 +1675,43 @@ impl FunctionLowerer<'_, '_> {
                     expr: Box::new(self.lower_value(operand)?),
                 }
             }
+            ValueKind::Convert {
+                kind: ir::ConversionKind::BitCast,
+                operand,
+                ..
+            } if [&operand.ty, &value.ty].into_iter().any(|ty| {
+                matches!(
+                    self.tables.resolve_type(ty),
+                    ir::Type::Complex(
+                        ir::NumericType::Integer { .. }
+                            | ir::NumericType::Float(
+                                ir::FloatType::F16 | ir::FloatType::F32 | ir::FloatType::F64
+                            )
+                    )
+                )
+            }) && [&operand.ty, &value.ty].into_iter().all(|ty| {
+                matches!(
+                    self.tables.resolve_type(ty),
+                    ir::Type::Complex(
+                        ir::NumericType::Integer { .. }
+                            | ir::NumericType::Float(
+                                ir::FloatType::F16 | ir::FloatType::F32 | ir::FloatType::F64
+                            )
+                    ) | ir::Type::Numeric(
+                        ir::NumericType::Integer { .. }
+                            | ir::NumericType::Float(
+                                ir::FloatType::F16 | ir::FloatType::F32 | ir::FloatType::F64
+                            )
+                    )
+                )
+            }) =>
+            {
+                Expr::Transmute {
+                    from: self.lower_type(&operand.ty)?,
+                    to: self.lower_type(&value.ty)?,
+                    expr: Box::new(self.lower_value(operand)?),
+                }
+            }
             ValueKind::Lane { vector, index } => Expr::Index {
                 base: Box::new(self.lower_value(vector)?),
                 index: Box::new(self.lower_index(index)?),

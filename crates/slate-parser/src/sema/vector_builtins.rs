@@ -89,7 +89,8 @@ impl Lowerer {
             | Expansion::ShuffleLanes
             | Expansion::AlignBytes
             | Expansion::PermuteHalves
-            | Expansion::MaskedFmaddSub { .. }
+            | Expansion::MaskedFma { .. }
+            | Expansion::ComplexFma { .. }
             | Expansion::ScalarFma { .. }
             | Expansion::ScalarSelect
             | Expansion::MaskedStore

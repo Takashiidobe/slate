@@ -536,9 +536,10 @@ pub(super) enum Expansion {
     ShuffleLanes,
     AlignBytes,
     PermuteHalves,
-    MaskedFmaddSub {
+    MaskedFma {
         passthrough: Passthrough,
         negate_addend: bool,
+        alternating: bool,
     },
     ScalarFma {
         passthrough: Passthrough,
@@ -550,6 +551,10 @@ pub(super) enum Expansion {
     ConvertSelect(ConvertSource),
     MaskedIntrinsicMask(&'static str),
     IntrinsicSelect(&'static str),
+    ComplexFma {
+        intrinsic: &'static str,
+        insert_low: bool,
+    },
     Intersect,
     ShuffleWords {
         high: bool,
@@ -667,7 +672,8 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "selectb_128" | "selectb_256" | "selectb_512" | "selectw_128" | "selectw_256"
         | "selectw_512" | "selectd_128" | "selectd_256" | "selectd_512" | "selectq_128"
         | "selectq_256" | "selectq_512" | "selectps_128" | "selectps_256" | "selectps_512"
-        | "selectpd_128" | "selectpd_256" | "selectpd_512" => Expansion::LaneSelect,
+        | "selectpd_128" | "selectpd_256" | "selectpd_512" | "selectph_128" | "selectph_256"
+        | "selectph_512" => Expansion::LaneSelect,
         "pshufd" | "pshufd256" | "pshufd512" | "vpermilps" | "vpermilps256" | "vpermilps512" => {
             Expansion::ShuffleDwords
         }
@@ -701,8 +707,10 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         }
         "pmuludq128" | "pmuludq256" | "pmuludq512" => Expansion::WidenMultiply { signed: false },
         "pmuldq128" | "pmuldq256" | "pmuldq512" => Expansion::WidenMultiply { signed: true },
-        "reduce_fadd_ps512" | "reduce_fadd_pd512" => Expansion::FloatReduce(ArithOp::Add),
-        "reduce_fmul_ps512" | "reduce_fmul_pd512" => Expansion::FloatReduce(ArithOp::Mul),
+        "reduce_fadd_ps512" | "reduce_fadd_pd512" | "reduce_fadd_ph128" | "reduce_fadd_ph256"
+        | "reduce_fadd_ph512" => Expansion::FloatReduce(ArithOp::Add),
+        "reduce_fmul_ps512" | "reduce_fmul_pd512" | "reduce_fmul_ph128" | "reduce_fmul_ph256"
+        | "reduce_fmul_ph512" => Expansion::FloatReduce(ArithOp::Mul),
         "__rdtsc" => Expansion::Intrinsic("llvm.x86.rdtsc"),
         "ElementwiseSqrt" => Expansion::Intrinsic("llvm.sqrt"),
         "ElementwiseFshl" => Expansion::Intrinsic("llvm.fshl"),
@@ -760,35 +768,91 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "permti256" | "vperm2f128_pd256" | "vperm2f128_ps256" | "vperm2f128_si256" => {
             Expansion::PermuteHalves
         }
-        "vfmaddsubpd512_mask" | "vfmaddsubps512_mask" => Expansion::MaskedFmaddSub {
+        "vfmaddsubpd512_mask" | "vfmaddsubps512_mask" | "vfmaddsubph512_mask" => {
+            Expansion::MaskedFma {
+                passthrough: Passthrough::First,
+                negate_addend: false,
+                alternating: true,
+            }
+        }
+        "vfmaddsubpd512_maskz" | "vfmaddsubps512_maskz" | "vfmaddsubph512_maskz" => {
+            Expansion::MaskedFma {
+                passthrough: Passthrough::Zero,
+                negate_addend: false,
+                alternating: true,
+            }
+        }
+        "vfmaddsubpd512_mask3" | "vfmaddsubps512_mask3" | "vfmaddsubph512_mask3" => {
+            Expansion::MaskedFma {
+                passthrough: Passthrough::Third,
+                negate_addend: false,
+                alternating: true,
+            }
+        }
+        "vfmsubaddpd512_mask3" | "vfmsubaddps512_mask3" | "vfmsubaddph512_mask3" => {
+            Expansion::MaskedFma {
+                passthrough: Passthrough::Third,
+                negate_addend: true,
+                alternating: true,
+            }
+        }
+        "vfmaddpd512_mask" | "vfmaddps512_mask" | "vfmaddph512_mask" => Expansion::MaskedFma {
             passthrough: Passthrough::First,
             negate_addend: false,
+            alternating: false,
         },
-        "vfmaddsubpd512_maskz" | "vfmaddsubps512_maskz" => Expansion::MaskedFmaddSub {
+        "vfmaddpd512_maskz" | "vfmaddps512_maskz" | "vfmaddph512_maskz" => Expansion::MaskedFma {
             passthrough: Passthrough::Zero,
             negate_addend: false,
+            alternating: false,
         },
-        "vfmaddsubpd512_mask3" | "vfmaddsubps512_mask3" => Expansion::MaskedFmaddSub {
+        "vfmaddpd512_mask3" | "vfmaddps512_mask3" | "vfmaddph512_mask3" => Expansion::MaskedFma {
             passthrough: Passthrough::Third,
             negate_addend: false,
+            alternating: false,
         },
-        "vfmsubaddpd512_mask3" | "vfmsubaddps512_mask3" => Expansion::MaskedFmaddSub {
+        "vfmsubpd512_mask3" | "vfmsubps512_mask3" | "vfmsubph512_mask3" => Expansion::MaskedFma {
             passthrough: Passthrough::Third,
             negate_addend: true,
+            alternating: false,
         },
-        "vfmaddss3_mask" | "vfmaddsd3_mask" => Expansion::ScalarFma {
+        "vfmaddcph512_mask" => Expansion::ComplexFma {
+            intrinsic: "llvm.x86.avx512fp16.mask.vfmadd.cph.512",
+            insert_low: false,
+        },
+        "vfcmaddcph512_mask" => Expansion::ComplexFma {
+            intrinsic: "llvm.x86.avx512fp16.mask.vfcmadd.cph.512",
+            insert_low: false,
+        },
+        "vfmaddcsh_round_mask" => Expansion::ComplexFma {
+            intrinsic: "llvm.x86.avx512fp16.mask.vfmadd.csh",
+            insert_low: false,
+        },
+        "vfcmaddcsh_round_mask" => Expansion::ComplexFma {
+            intrinsic: "llvm.x86.avx512fp16.mask.vfcmadd.csh",
+            insert_low: false,
+        },
+        "vfmaddcsh_round_mask3" => Expansion::ComplexFma {
+            intrinsic: "llvm.x86.avx512fp16.mask.vfmadd.csh",
+            insert_low: true,
+        },
+        "vfcmaddcsh_round_mask3" => Expansion::ComplexFma {
+            intrinsic: "llvm.x86.avx512fp16.mask.vfcmadd.csh",
+            insert_low: true,
+        },
+        "vfmaddss3_mask" | "vfmaddsd3_mask" | "vfmaddsh3_mask" => Expansion::ScalarFma {
             passthrough: Passthrough::First,
             negate_addend: false,
         },
-        "vfmaddss3_maskz" | "vfmaddsd3_maskz" => Expansion::ScalarFma {
+        "vfmaddss3_maskz" | "vfmaddsd3_maskz" | "vfmaddsh3_maskz" => Expansion::ScalarFma {
             passthrough: Passthrough::Zero,
             negate_addend: false,
         },
-        "vfmaddss3_mask3" | "vfmaddsd3_mask3" => Expansion::ScalarFma {
+        "vfmaddss3_mask3" | "vfmaddsd3_mask3" | "vfmaddsh3_mask3" => Expansion::ScalarFma {
             passthrough: Passthrough::Third,
             negate_addend: false,
         },
-        "vfmsubss3_mask3" | "vfmsubsd3_mask3" => Expansion::ScalarFma {
+        "vfmsubss3_mask3" | "vfmsubsd3_mask3" | "vfmsubsh3_mask3" => Expansion::ScalarFma {
             passthrough: Passthrough::Third,
             negate_addend: true,
         },
@@ -824,13 +888,17 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         | "movdqa64store256_mask"
         | "movdqa64store512_mask"
         | "storess128_mask"
+        | "storesh128_mask"
         | "storesd128_mask" => Expansion::MaskedStore,
         "movntss" | "movntsd" => Expansion::StoreLowLane,
         "pmovdb512_mask" | "pmovdw256_mask" | "pmovdw512_mask" | "pmovqd512_mask"
-        | "pmovqw512_mask" | "pmovwb512_mask" | "cvtqq2ps512_mask" => {
+        | "pmovqw512_mask" | "pmovwb512_mask" | "cvtqq2ps512_mask" | "vcvtw2ph512_mask"
+        | "vcvtdq2ph512_mask" | "vcvtqq2ph512_mask" => {
             Expansion::ConvertSelect(ConvertSource::Lanes)
         }
-        "cvtuqq2ps512_mask" => Expansion::ConvertSelect(ConvertSource::Unsigned),
+        "cvtuqq2ps512_mask" | "vcvtuw2ph512_mask" | "vcvtudq2ph512_mask" | "vcvtuqq2ph512_mask" => {
+            Expansion::ConvertSelect(ConvertSource::Unsigned)
+        }
         "vcvtph2ps256_mask" => Expansion::ConvertSelect(ConvertSource::HalfBits),
         "cvtneps2bf16_256_mask" => {
             Expansion::IntrinsicSelect("llvm.x86.avx512bf16.cvtneps2bf16.256")
@@ -858,12 +926,10 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "roundps256" => Expansion::Intrinsic("llvm.x86.avx.round.ps.256"),
         "roundpd256" => Expansion::Intrinsic("llvm.x86.avx.round.pd.256"),
         "vcvtph2ps512_mask" => Expansion::Intrinsic("llvm.x86.avx512.mask.vcvtph2ps.512"),
-        "reduce_fmax_ps512" | "reduce_fmax_pd512" => {
-            Expansion::Intrinsic("llvm.vector.reduce.fmax")
-        }
-        "reduce_fmin_ps512" | "reduce_fmin_pd512" => {
-            Expansion::Intrinsic("llvm.vector.reduce.fmin")
-        }
+        "reduce_fmax_ps512" | "reduce_fmax_pd512" | "reduce_fmax_ph128" | "reduce_fmax_ph256"
+        | "reduce_fmax_ph512" => Expansion::Intrinsic("llvm.vector.reduce.fmax"),
+        "reduce_fmin_ps512" | "reduce_fmin_pd512" | "reduce_fmin_ph128" | "reduce_fmin_ph256"
+        | "reduce_fmin_ph512" => Expansion::Intrinsic("llvm.vector.reduce.fmin"),
         "gathersiv16si" => Expansion::Intrinsic("llvm.x86.avx512.gather.dpi.512"),
         "gathersiv16sf" => Expansion::Intrinsic("llvm.x86.avx512.gather.dps.512"),
         "gathersiv8df" => Expansion::Intrinsic("llvm.x86.avx512.gather.dpd.512"),
@@ -951,6 +1017,7 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         | "movdqa64load256_mask"
         | "movdqa64load512_mask"
         | "loadss128_mask"
+        | "loadsh128_mask"
         | "loadsd128_mask" => Expansion::MaskedLoad,
         "insert128i256" | "vinsertf128_pd256" | "vinsertf128_ps256" | "vinsertf128_si256"
         | "insertf32x4" | "inserti32x4" | "insertf64x4" | "inserti64x4" | "insertf32x8"

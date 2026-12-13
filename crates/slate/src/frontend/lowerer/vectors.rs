@@ -846,7 +846,7 @@ impl FunctionLowerer<'_, '_> {
         };
         let lane_width = match element {
             ir::NumericType::Integer { width, .. } => width,
-            ir::NumericType::Float(ir::FloatType::BF16) => 16,
+            ir::NumericType::Float(ir::FloatType::BF16 | ir::FloatType::F16) => 16,
             ir::NumericType::Float(ir::FloatType::F32) => 32,
             ir::NumericType::Float(ir::FloatType::F64) => 64,
             ir::NumericType::Float(_) => return Err(unsupported_value(value)),
@@ -1013,6 +1013,7 @@ impl FunctionLowerer<'_, '_> {
         };
         let lane_width = match element {
             ir::NumericType::Integer { width, .. } => width,
+            ir::NumericType::Float(ir::FloatType::F16) => 16,
             ir::NumericType::Float(ir::FloatType::F32) => 32,
             ir::NumericType::Float(ir::FloatType::F64) => 64,
             ir::NumericType::Float(_) => return Err(unsupported_value(value)),

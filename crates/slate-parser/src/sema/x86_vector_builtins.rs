@@ -367,21 +367,29 @@ impl Lowerer {
                 let value = self.shuffle(e, result, low, Some(high), mask);
                 self.captured(e, captures, value)
             }
-            Expansion::MaskedFmaddSub {
+            Expansion::MaskedFma {
                 passthrough,
                 negate_addend,
+                alternating,
             } => {
-                let name = match &result {
-                    Type::Vector {
-                        element: NumericType::Float(FloatType::F64),
-                        scalable: _,
-                        ..
-                    } => "llvm.x86.avx512.vfmaddsub.pd.512",
-                    Type::Vector {
-                        element: NumericType::Float(FloatType::F32),
-                        scalable: _,
-                        ..
-                    } => "llvm.x86.avx512.vfmaddsub.ps.512",
+                let current_direction = immediate(4) == Some(4);
+                let name = match (&result, alternating) {
+                    (_, false) if current_direction => "llvm.fma",
+                    (
+                        Type::Vector {
+                            element: NumericType::Float(float),
+                            ..
+                        },
+                        _,
+                    ) => match (float, alternating) {
+                        (FloatType::F64, true) => "llvm.x86.avx512.vfmaddsub.pd.512",
+                        (FloatType::F32, true) => "llvm.x86.avx512.vfmaddsub.ps.512",
+                        (FloatType::F16, true) => "llvm.x86.avx512fp16.vfmaddsub.ph.512",
+                        (FloatType::F64, false) => "llvm.x86.avx512.vfmadd.pd.512",
+                        (FloatType::F32, false) => "llvm.x86.avx512.vfmadd.ps.512",
+                        (FloatType::F16, false) => "llvm.x86.avx512fp16.vfmadd.ph.512",
+                        _ => return Ok(Err((returned, ty, arguments))),
+                    },
                     _ => return Ok(Err((returned, ty, arguments))),
                 };
                 let [a, b, c, enabled, rounding]: [Value; 5] = arguments
@@ -400,7 +408,9 @@ impl Lowerer {
                     let negated = self.negate(e, addend);
                     operands.push(negated);
                 }
-                operands.push(rounding);
+                if name != "llvm.fma" {
+                    operands.push(rounding);
+                }
                 let fused = self.value(e, result.clone(), intrinsic(name, operands));
                 let kept = match passthrough {
                     Passthrough::First => self.read_place(e, &places[0]),
@@ -728,6 +738,41 @@ impl Lowerer {
                     result,
                     intrinsic("slate.vector_select", vec![mask, unmasked, passthrough]),
                 )
+            }
+            Expansion::ComplexFma {
+                intrinsic: name,
+                insert_low,
+            } => {
+                let Some(lanes) = lanes_of(&result) else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let [a, b, c, enabled, rounding]: [Value; 5] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("complex fma arguments"))?;
+                let mut captures = Vec::new();
+                let places = self.bind_all(signature, vec![a, b, c, enabled], &mut captures)?;
+                let mut operands: Vec<Value> = places
+                    .iter()
+                    .map(|place| self.read_place(e, place))
+                    .collect();
+                operands.push(rounding);
+                let fused = self.value(e, result.clone(), intrinsic(name, operands));
+                let value = if insert_low {
+                    let addend = self.read_place(e, &places[2]);
+                    let mask = (0..lanes)
+                        .map(|lane| Some(if lane == 0 { 0 } else { lanes + lane }))
+                        .collect();
+                    self.shuffle(e, result, fused, Some(addend), mask)
+                } else {
+                    let enabled = self.read_place(e, &places[3]);
+                    let kept = self.read_place(e, &places[0]);
+                    self.value(
+                        e,
+                        result,
+                        intrinsic("slate.vector_select", vec![enabled, fused, kept]),
+                    )
+                };
+                self.captured(e, captures, value)
             }
             Expansion::Intersect => {
                 let [a, b, first, second]: [Value; 4] = arguments
