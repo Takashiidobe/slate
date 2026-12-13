@@ -902,6 +902,55 @@ impl Lowerer {
                 };
                 self.captured(e, captures, value)
             }
+            Expansion::RotateImmediate { left } => {
+                let Some(amount) = immediate(1) else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let vector = arguments
+                    .into_iter()
+                    .next()
+                    .ok_or(ResolveError::Internal("vector rotate operand"))?;
+                let mut captures = Vec::new();
+                let place = self
+                    .bind_all(signature, vec![vector], &mut captures)?
+                    .into_iter()
+                    .next()
+                    .ok_or(ResolveError::Internal("vector rotate operand"))?;
+                let amount = self.splat_constant(e, &place.ty, BigUint::from(amount));
+                let (high, low) = (self.read_place(e, &place), self.read_place(e, &place));
+                let name = if left { "llvm.fshl" } else { "llvm.fshr" };
+                let rotated = self.value(
+                    e,
+                    place.ty.clone(),
+                    intrinsic(name, vec![high, low, amount]),
+                );
+                let rotated = if rotated.ty == result {
+                    rotated
+                } else {
+                    self.context
+                        .vector_convert(rotated, result, ConversionReason::Explicit)?
+                };
+                self.captured(e, captures, rotated)
+            }
+            Expansion::XopCompare { unsigned } => {
+                let Some(predicate) = immediate(2) else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let predicate = [1, 2, 6, 5, 0, 4, 3, 7][(predicate & 7) as usize];
+                let mut captures = Vec::new();
+                let (left, right) = self.bind_pair(signature, arguments, &mut captures)?;
+                let mask = self.integer_predicate_mask(e, predicate, &left, &right, unsigned)?;
+                if matches!(predicate, 3 | 7) {
+                    captures.retain(|(_, operand)| !repeatable(operand));
+                }
+                let mask = if mask.ty == result {
+                    mask
+                } else {
+                    self.context
+                        .vector_convert(mask, result, ConversionReason::Explicit)?
+                };
+                self.captured(e, captures, mask)
+            }
             _ => return Err(ResolveError::Internal("x86 vector expansion")),
         };
         Ok(Ok(Operand { c: returned, value }))

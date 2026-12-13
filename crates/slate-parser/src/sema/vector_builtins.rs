@@ -103,7 +103,9 @@ impl Lowerer {
             | Expansion::PermutePairs
             | Expansion::MaskLogic(_)
             | Expansion::MaskTest(_)
-            | Expansion::FloatClassMask => {
+            | Expansion::FloatClassMask
+            | Expansion::RotateImmediate { .. }
+            | Expansion::XopCompare { .. } => {
                 return self.expand_x86_vector(e, expansion, signature, (returned, ty, arguments));
             }
             Expansion::Ms {

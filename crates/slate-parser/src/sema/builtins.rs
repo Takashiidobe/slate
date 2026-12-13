@@ -563,6 +563,12 @@ pub(super) enum Expansion {
     MaskLogic(MaskOp),
     MaskTest(MaskTest),
     FloatClassMask,
+    RotateImmediate {
+        left: bool,
+    },
+    XopCompare {
+        unsigned: bool,
+    },
     Neon(super::neon_builtins::NeonOp),
     Ms {
         intrinsic: MsIntrinsic,
@@ -980,6 +986,13 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "scatterdiv8si" => Expansion::Intrinsic("llvm.x86.avx512.scatterdiv8.si"),
         "fpclassps128_mask" | "fpclassps256_mask" | "fpclassps512_mask" | "fpclasspd128_mask"
         | "fpclasspd256_mask" | "fpclasspd512_mask" => Expansion::FloatClassMask,
+        "vprotbi" | "vprotwi" | "vprotdi" | "vprotqi" | "prold128" | "prold256" | "prold512"
+        | "prolq128" | "prolq256" | "prolq512" => Expansion::RotateImmediate { left: true },
+        "prord128" | "prord256" | "prord512" | "prorq128" | "prorq256" | "prorq512" => {
+            Expansion::RotateImmediate { left: false }
+        }
+        "vpcomb" | "vpcomw" | "vpcomd" | "vpcomq" => Expansion::XopCompare { unsigned: false },
+        "vpcomub" | "vpcomuw" | "vpcomud" | "vpcomuq" => Expansion::XopCompare { unsigned: true },
         "cvtmask2b128" | "cvtmask2b256" | "cvtmask2b512" | "cvtmask2w128" | "cvtmask2w256"
         | "cvtmask2w512" | "cvtmask2d128" | "cvtmask2d256" | "cvtmask2d512" | "cvtmask2q128"
         | "cvtmask2q256" | "cvtmask2q512" => Expansion::MaskToVector,
