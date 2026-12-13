@@ -1881,7 +1881,15 @@ def sharded_stages(units, project_dir, out, recipe, args, finish):
     if STAGES.index(args.start) <= STAGES.index("build"):
         translated = {name: shard for name, shard in shards.items() if (root / name / "crate").exists()}
         layout = shard_workspace.prepare(out, root, translated)
-        built_shards = shard_workspace.build(out, layout, args.profile, max(1, args.jobs // 4), run, error_line)
+        built_shards = shard_workspace.build(out, layout, args.profile, max(1, args.jobs // 4), run, error_line,
+                                             set(args.shards) if args.shards else None)
+        for name in set(translated) - set(built_shards):
+            log_path = root / name / "build.log"
+            errors = [line for line in log_path.read_text(errors="replace").splitlines()
+                      if error_line(line)] if log_path.exists() else []
+            if not log_path.exists():
+                errors = ["error: shard was never built; rebuild it without --shards"]
+            built_shards[name] = (1 if errors else 0, errors)
         results = [(name, *built_shards.get(name, (1, ["error: shard was not translated"]))) for name in shards]
         clusters = collections.defaultdict(lambda: [0, set(), ""])
         for name, _, errors in results:
@@ -2122,7 +2130,8 @@ def main():
                         default="native", help="sharded projects: skip the barrier pass and every stage before "
                                                "this one (link reuses the built shards, boot and kselftest the linked vmlinux)")
     parser.add_argument("--shards", type=lambda value: set(value.split(",")),
-                        help="sharded projects: re-translate only these shards; build and link use all")
+                        help="sharded projects: re-translate and rebuild only these shards (and their workspaces); "
+                             "the others keep their last build, and link uses all")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 8)
     parser.add_argument("--profile", default="release")
     parser.add_argument("--test-timeout", type=int, default=7200)

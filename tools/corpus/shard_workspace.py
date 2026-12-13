@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 SECTION = re.compile(r"^\[\[?([^\]]+)\]\]?\s*$")
@@ -126,20 +127,29 @@ def merge_profiles(profiles):
     return merged
 
 
-def artifact(out, shard, target, profile):
-    layout = json.loads((out / "workspaces.json").read_text())
-    entry = layout.get(shard)
+def workspace_target(workspace):
+    config = workspace / ".cargo" / "config.toml"
+    target = tomllib.loads(config.read_text()).get("build", {}).get("target") if config.exists() else None
+    return target.removesuffix(".json") if target else None
+
+
+def artifact(out, shard, profile):
+    entry = json.loads((out / "workspaces.json").read_text()).get(shard)
     if not entry:
-        return out / "shards" / shard / "cargo-target" / target / profile / f"lib{CRATE_PACKAGE}.a"
-    return Path(entry["workspace"]) / "cargo-target" / target / profile / f"lib{entry['lib']}.a"
+        return None, None
+    workspace = Path(entry["workspace"])
+    target = workspace_target(workspace)
+    return target, workspace / "cargo-target" / (target or "") / profile / f"lib{entry['lib']}.a"
 
 
-def build(out, layout, profile, jobs, run, error_line):
+def build(out, layout, profile, jobs, run, error_line, only=None):
     by_workspace = {}
     for shard, entry in layout.items():
         by_workspace.setdefault(entry["workspace"], []).append(shard)
     results = {}
     for workspace, members in sorted(by_workspace.items(), key=lambda item: -len(item[1])):
+        if only is not None and not only.intersection(members):
+            continue
         workspace = Path(workspace)
         env = dict(os.environ, CARGO_TARGET_DIR=str(workspace / "cargo-target"), CARGO_INCREMENTAL="1")
         log = workspace / "build.log"

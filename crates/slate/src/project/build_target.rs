@@ -6,7 +6,8 @@ use crate::backend::rust_ast::Runtime;
 use slate_cargo_toml::{BuildConfig, CargoConfig, StdCrate, UnstableConfig};
 use slate_parser::compiler_options::CodeModel;
 use slate_parser::ir::{MachineCodegen, Module};
-use slate_parser::target::aarch64_isa::{AArch64Feature, AArch64Isa};
+use slate_parser::target::aarch64_isa::{AArch64Feature, AArch64Isa, ArmVersion};
+use slate_parser::target::arm_isa::ArmIsa;
 use slate_parser::target::isa::TargetIsa;
 use slate_parser::target::x86_isa::{X86Feature, X86Isa};
 use slate_parser::target_info::TargetFamily;
@@ -73,7 +74,7 @@ impl BuildTarget {
                     true => "armv7a-none-eabihf",
                     false => "armv7a-none-eabi",
                 };
-                freestanding(triple, None, arm_flags(machine).collect())
+                freestanding(triple, None, arm_flags(machine, isa).collect())
             }
             TargetIsa::X86(isa) => {
                 let soft_float = !isa.features.contains(X86Feature::Sse);
@@ -242,8 +243,9 @@ fn aarch64_flags(machine: MachineCodegen, isa: AArch64Isa) -> impl Iterator<Item
         )
 }
 
-fn arm_flags(machine: MachineCodegen) -> impl Iterator<Item = String> {
-    relocation_model(machine).into_iter().chain(
+fn arm_flags(machine: MachineCodegen, isa: ArmIsa) -> impl Iterator<Item = String> {
+    let v8 = (isa.version >= ArmVersion::V8).then(|| "-Ctarget-feature=+v8".to_string());
+    relocation_model(machine).into_iter().chain(v8).chain(
         [
             "-Zmerge-functions=disabled",
             "-Zunstable-options",

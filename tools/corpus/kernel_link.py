@@ -189,24 +189,35 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
     kernel_symbols.write_text("".join(f"{name}\n" for name in sorted(defined_globals(members, build_dir))))
 
     plans = {}
+    not_swapped = {}
     runtime_copies = collections.defaultdict(dict)
     for name in selected:
-        staticlib = shard_workspace.artifact(out, name, TOOLS["target"], profile)
-        if not staticlib.exists():
-            continue
         units = [(archived_member(member, index), module)
                  for member, module in link_units(out / "shards" / name / "crate", project_dir, native_dir)]
         if not any(member in index for member, _ in units):
+            continue
+        target, staticlib = shard_workspace.artifact(out, name, profile)
+        if staticlib is None or not staticlib.exists():
+            not_swapped[name] = f"no {staticlib.name if staticlib else 'library'} for {target}"
             continue
         extracted = work / name / "archive"
         extracted.mkdir(parents=True)
         subprocess.run(["ar", "x", str(staticlib)], cwd=extracted, check=True)
         objects = {path.name: path for path in sorted(extracted.iterdir())}
+        own_runtime = collections.defaultdict(list)
         for member, path in objects.items():
             if TRUNCATED_MEMBER.match(member):
                 raise SystemExit(f"{name}: archive member name {member} was truncated; shorten the crate's lib name")
             if not CRATE_MEMBER.match(member):
-                runtime_copies[member.split(".", 1)[0]].setdefault(name, []).append(path)
+                own_runtime[member.split(".", 1)[0]].append(path)
+        if target == TOOLS["target"]:
+            for crate, paths in own_runtime.items():
+                runtime_copies[crate][name] = paths
+        elif needed := (set().union(*symbol_table([path for member, path in objects.items()
+                                                   if CRATE_MEMBER.match(member)], "-u").values())
+                        & defined_globals([path for paths in own_runtime.values() for path in paths])):
+            raise SystemExit(f"{name}: built for {target}, and needs {sorted(needed)[:5]} from its own core or "
+                             f"compiler_builtins, which cannot be linked next to the {TOOLS['target']} runtime")
         groups = unit_groups(name, units, objects)
         check_groups(name, groups, any(module is None for _, module in units))
         plans[name] = (units, groups)
@@ -287,7 +298,7 @@ def swap(shards, out, build_dir, native_dir, selected, profile, jobs=os.cpu_coun
             archive.append(member)
     (build_dir / "vmlinux.a").unlink()
     subprocess.run(["ar", "cDPrST", "vmlinux.a", *archive], cwd=build_dir, check=True)
-    return report
+    return report, not_swapped
 
 
 def link_errors(log):
@@ -312,7 +323,7 @@ def link_stage(shards, out, native, build_dir, compiler, selected, profile, jobs
     global TOOLS
     TOOLS = TOOLCHAINS[arch]
     prepare(native, build_dir, compiler, jobs, out / "link-native.log", arch)
-    swapped = swap(shards, out, build_dir, native, selected, profile)
+    swapped, not_swapped = swap(shards, out, build_dir, native, selected, profile)
     log = out / "link.log"
     code = make(build_dir, compiler, jobs, log, arch=arch)
     clusters, objtool = link_errors(log)
@@ -326,8 +337,12 @@ def link_stage(shards, out, native, build_dir, compiler, selected, profile, jobs
     report += ["", "| shard | units in vmlinux.a | exported symbols missing |", "| --- | --- | --- |"]
     report += [f"| `{name}` | {entry['linked_units']}/{entry['units']} | {', '.join(entry['missing'][:5]) or '-'} |"
                for name, entry in swapped.items()]
+    if not_swapped:
+        report += ["", "## Not swapped (their C objects stay)", "", "| shard | reason |", "| --- | --- |"]
+        report += [f"| `{name}` | {reason} |" for name, reason in sorted(not_swapped.items())]
     (out / "link.md").write_text("\n".join(report) + "\n")
-    return code, {"swapped": len(swapped), "errors": sum(count for count, _ in clusters.values()),
+    return code, {"swapped": len(swapped), "not_swapped": sorted(not_swapped),
+                  "errors": sum(count for count, _ in clusters.values()),
                   "objtool_warnings": sum(objtool.values()), "report": "link.md"}
 
 
