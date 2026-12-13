@@ -96,7 +96,7 @@ int main() {
 // DEFAULT-NEXT:     global %[[VALUE_global:[0-9]+]] global: @type[[TYPE_tree_node]] [storage=static] [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_malloc:[0-9]+]] @malloc(%[[VALUE___size:[0-9]+]] __size: u64 [c="size_t"]) -> ptr<void> [linkage=external] [c="void *(size_t)"];
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn] [cold];
-// DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: ptr<@type[[TYPE_tree_node]]>, %[[VALUE_i:[0-9]+]] i: i32) -> ptr<@type[[TYPE_tree_node]]> [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_p:[0-9]+]] p: ptr<@type[[TYPE_tree_node]]>, %[[VALUE_i:[0-9]+]] i: i32) -> ptr<@type[[TYPE_tree_node]]> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         let %[[VALUE_q:[0-9]+]] q: ptr<ptr<@type[[TYPE_tree_node]]>> [storage=automatic];
 // DEFAULT-NEXT:         write<ptr<@type[[TYPE_tree_node]]>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field2(field1(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_p]]))))), read<i32>(%[[VALUE_i]]))), null<ptr<@type[[TYPE_tree_node]]>>);
 // DEFAULT-NEXT:         write<ptr<ptr<@type[[TYPE_tree_node]]>>>(%[[VALUE_q]], addr_of<ptr<ptr<@type[[TYPE_tree_node]]>>>(deref(ptr_offset<ptr<ptr<@type[[TYPE_tree_node]]>>, subtract=false, element=ptr<@type[[TYPE_tree_node]]>, overflow=ub>(array_decay<ptr<ptr<@type[[TYPE_tree_node]]>>, length=Some(1)>(field2(field1(deref(read<ptr<@type[[TYPE_tree_node]]>>(%[[VALUE_p]]))))), const<i32>(1)))));

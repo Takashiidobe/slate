@@ -26,6 +26,7 @@ pub struct Pragmas {
     include: HashSet<String>,
     linker_options: Vec<String>,
     decimal64_literals: HashSet<NodeId>,
+    gcc_target: HashMap<NodeId, String>,
 }
 
 impl Pragmas {
@@ -35,6 +36,10 @@ impl Pragmas {
 
     pub fn max_field_alignment(&self, tag: TagId) -> Option<u64> {
         self.pack.get(&tag).copied()
+    }
+
+    pub fn gcc_target(&self, declaration: NodeId) -> Option<&str> {
+        self.gcc_target.get(&declaration).map(String::as_str)
     }
 
     pub fn linker_options(&self) -> &[String] {
@@ -273,13 +278,23 @@ pub fn collect(unit: &TranslationUnit) -> Pragmas {
         pack_stack: Vec::new(),
         ms_struct: false,
         visibility: Vec::new(),
+        gcc_target: Vec::new(),
+        gcc_target_stack: Vec::new(),
         pragmas: Pragmas::default(),
     };
     for declaration in &unit.decls {
         match &declaration.value {
             DeclKind::Pragma(pragma) => walk.pragma(pragma),
-            DeclKind::Function(function) => walk.function(function),
-            DeclKind::Declaration(inner) => walk.declaration(inner),
+            DeclKind::Function(function) => {
+                walk.gcc_target_applies(declaration.id);
+                walk.function(function);
+            }
+            DeclKind::Declaration(inner) => {
+                for declarator in &inner.declarators {
+                    walk.gcc_target_applies(declarator.id);
+                }
+                walk.declaration(inner);
+            }
             DeclKind::Comment(_)
             | DeclKind::StaticAssert(_)
             | DeclKind::Asm(_)
@@ -377,6 +392,8 @@ struct Walk<'a> {
     pack_stack: Vec<(Option<String>, Option<u64>)>,
     ms_struct: bool,
     visibility: Vec<Visibility>,
+    gcc_target: Vec<String>,
+    gcc_target_stack: Vec<Vec<String>>,
     pragmas: Pragmas,
 }
 
@@ -441,6 +458,9 @@ impl Walk<'_> {
                 self.pragmas.weak.insert(name.clone(), alias.clone());
             }
             PragmaKind::Opaque(text) => {
+                if self.unit.dialect.flavor().is_gcc() {
+                    self.gcc_options(text);
+                }
                 if self.unit.dialect.flavor() == CompilerFlavor::Msvc {
                     let undecorated = |symbol: &str| {
                         if self.unit.dialect.target().family == TargetFamily::X86 {
@@ -494,6 +514,38 @@ impl Walk<'_> {
                 }
             }
             PragmaKind::Stdc { .. } | PragmaKind::FloatControl { .. } => {}
+        }
+    }
+
+    fn gcc_options(&mut self, text: &str) {
+        let mut words = text.split_whitespace();
+        if words.next() != Some("GCC") {
+            return;
+        }
+        match words.next() {
+            Some("target") => self.gcc_target.extend(
+                text.split('"')
+                    .skip(1)
+                    .step_by(2)
+                    .filter(|spec| !spec.is_empty())
+                    .map(str::to_string),
+            ),
+            Some("push_options") => self.gcc_target_stack.push(self.gcc_target.clone()),
+            Some("pop_options") => {
+                if let Some(saved) = self.gcc_target_stack.pop() {
+                    self.gcc_target = saved;
+                }
+            }
+            Some("reset_options") => self.gcc_target.clear(),
+            _ => {}
+        }
+    }
+
+    fn gcc_target_applies(&mut self, declaration: NodeId) {
+        if !self.gcc_target.is_empty() {
+            self.pragmas
+                .gcc_target
+                .insert(declaration, self.gcc_target.join(","));
         }
     }
 

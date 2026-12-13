@@ -45,7 +45,7 @@ int main() {
 // DEFAULT-NEXT:         storage d128 [size=16, align=16];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_abort:[0-9]+]] @abort() -> void [linkage=external] [noreturn];
-// DEFAULT-NEXT:     fn %[[VALUE_itos:[0-9]+]] @itos(%[[VALUE_num:[0-9]+]] num: i32) -> ptr<i8> [linkage=internal] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_itos:[0-9]+]] @itos(%[[VALUE_num:[0-9]+]] num: i32) -> ptr<i8> [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return null<ptr<i8>>;
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_i:[0-9]+]] i: i32, %[[VALUE_x:[0-9]+]] x: ptr<const i8>) -> void [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ret_void] {

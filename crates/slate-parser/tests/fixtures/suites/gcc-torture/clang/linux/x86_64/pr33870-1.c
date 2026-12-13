@@ -175,7 +175,7 @@ int main() {
 // DEFAULT-NEXT:         return read<ptr<@type[[TYPE_PgHdr]]>>(field8(field1(%[[VALUE_result]]))) [c="PgHdr *"];
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_memset:[0-9]+]] @__builtin_memset(%[[VALUE1:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE2:[0-9]+]] <unnamed>: i32, %[[VALUE3:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_sort_pagelist:[0-9]+]] @sort_pagelist(%[[VALUE_pIn:[0-9]+]] pIn: ptr<@type[[TYPE_PgHdr]]> [c="PgHdr *"]) -> ptr<@type[[TYPE_PgHdr]]> [linkage=external] [fallthrough=ub_if_used] [c="PgHdr *(PgHdr *)"] {
+// DEFAULT-NEXT:     fn %[[VALUE_sort_pagelist:[0-9]+]] @sort_pagelist(%[[VALUE_pIn:[0-9]+]] pIn: ptr<@type[[TYPE_PgHdr]]> [c="PgHdr *"]) -> ptr<@type[[TYPE_PgHdr]]> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] [c="PgHdr *(PgHdr *)"] {
 // DEFAULT-NEXT:         let %[[VALUE_a:[0-9]+]] a: array<ptr<@type[[TYPE_PgHdr]]>, 25> [storage=automatic] [align=16] [c="PgHdr *[25]"];
 // DEFAULT-NEXT:         let %[[VALUE_p:[0-9]+]] p: ptr<@type[[TYPE_PgHdr]]> [storage=automatic] [c="PgHdr *"];
 // DEFAULT-NEXT:         let %[[VALUE_i:[0-9]+]] i: i32 [storage=automatic];

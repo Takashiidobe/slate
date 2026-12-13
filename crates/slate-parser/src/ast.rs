@@ -1874,6 +1874,46 @@ impl Attribute {
                 | Self::SelectAny
         )
     }
+
+    pub fn is_function_declaration_attribute(&self) -> bool {
+        matches!(
+            self,
+            Self::NoInline
+                | Self::AlwaysInline
+                | Self::Target(_)
+                | Self::Cold
+                | Self::Hot
+                | Self::Flatten
+                | Self::Leaf
+                | Self::NoIpa
+                | Self::NoClone
+                | Self::Optimize(_)
+                | Self::OptimizeNone
+                | Self::Naked
+                | Self::NoSplitStack
+                | Self::ReturnsTwice
+                | Self::Constructor(_)
+                | Self::Destructor(_)
+                | Self::Malloc { .. }
+                | Self::AssumeAligned(_)
+                | Self::ReturnsNonNull
+                | Self::WarnUnusedResult
+                | Self::Sentinel(_)
+                | Self::TargetClones(_)
+                | Self::CpuDispatch(_)
+                | Self::CpuSpecific(_)
+                | Self::GnuInline
+                | Self::NoThrow
+                | Self::RestrictReturn
+                | Self::Pure
+                | Self::Const
+                | Self::Deprecated(_)
+                | Self::NoDiscard(_)
+                | Self::MaybeUnused
+                | Self::Annotate(_)
+                | Self::WeakImport
+        )
+    }
 }
 
 impl TypeSpecifier {
@@ -1927,7 +1967,10 @@ impl DeclarationSpecifiers {
                 declarator
                     .pointer_attributes()
                     .into_iter()
-                    .filter(|attribute| attribute.value.is_symbol_attribute()),
+                    .filter(|attribute| {
+                        attribute.value.is_symbol_attribute()
+                            || attribute.value.is_function_declaration_attribute()
+                    }),
             )
     }
 }

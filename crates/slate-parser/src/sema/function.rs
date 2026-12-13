@@ -5,7 +5,7 @@ use super::expression::Lowerer;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{
-    Attribute, DeclarationSpecifiers, Expr, ExprKind, SmeAttribute, Span, StorageClass,
+    Attribute, DeclarationSpecifiers, Expr, ExprKind, NodeId, SmeAttribute, Span, StorageClass,
 };
 use crate::compiler_options::InlineSemantics;
 use crate::ir::{
@@ -129,6 +129,7 @@ impl Lowerer {
     pub(super) fn record_function(
         &mut self,
         id: BindingId,
+        declaration: NodeId,
         specifiers: &DeclarationSpecifiers,
         attributes: &[&Span<Attribute>],
         definition: bool,
@@ -169,7 +170,15 @@ impl Lowerer {
                 common: None,
             },
         );
+        let pragma_target = self
+            .types
+            .pragmas
+            .gcc_target(declaration)
+            .map(target_features);
         let state = self.function_declarations.entry(id).or_default();
+        if let Some(features) = &pragma_target {
+            state.target.clone_from(features);
+        }
         for deallocator in deallocators {
             if !state.deallocators.contains(&deallocator) {
                 state.deallocators.push(deallocator);
@@ -217,7 +226,10 @@ impl Lowerer {
                 Attribute::Destructor(priority) => {
                     state.destructor = Some(init_priority(*priority))
                 }
-                Attribute::Target(spec) => state.target = target_features(spec),
+                Attribute::Target(spec) => {
+                    state.target = pragma_target.clone().unwrap_or_default();
+                    state.target.extend(target_features(spec));
+                }
                 Attribute::Sme(sme) if !state.sme.contains(sme) => state.sme.push(sme.clone()),
                 Attribute::Const => state.restrict_memory(MemoryEffects::None),
                 Attribute::Pure => state.restrict_memory(MemoryEffects::Read),

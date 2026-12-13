@@ -636,7 +636,7 @@ impl Lowerer {
             .ok_or(ResolveError::Internal("unnamed function"))?;
         self.types.pragmas.apply(name, &mut symbol);
         let id = self.declaration_id(node, name)?;
-        self.record_function(id, &function.specifiers, &attributes, true, true)
+        self.record_function(id, node, &function.specifiers, &attributes, true, true)
             .map_err(ResolveError::checked)?;
         let resolved = self.resolve_type(&function.specifiers, &function.declarator)?;
         let resolved = self.types.apply_convention(resolved, &function.attributes);
@@ -1542,8 +1542,15 @@ impl Lowerer {
                     self.bare_weakrefs.insert(id);
                 }
                 self.types.pragmas.apply(name, &mut symbol);
-                self.record_function(id, &item.specifiers, &attributes, false, global)
-                    .map_err(ResolveError::checked)?;
+                self.record_function(
+                    id,
+                    declarator.id,
+                    &item.specifiers,
+                    &attributes,
+                    false,
+                    global,
+                )
+                .map_err(ResolveError::checked)?;
                 let parameters = match declarator.declarator.function_parameters() {
                     Some(params) => self.parameters(params, None)?,
                     None if !prototyped => Parameters::Unprototyped,

@@ -83,6 +83,17 @@ warn before C23; see
   declaration list: specifiers, trailing, then every `Attributed` layer except
   calling conventions, which `derive` applies to the type. Field layout reads
   the same layers through `field_request`.
+- GNU attributes on a `Pointer` layer (`void *__attribute__((target("lwp")))
+  __slwpcb(void)`, the shape of clang's `lwpintrin.h` and `mm_malloc.h`) join
+  that list when they are declaration attributes: `is_symbol_attribute`
+  (section, visibility, used, ...) or `is_function_declaration_attribute`
+  (`noinline`, `always_inline`, `target`, `cold`, `hot`, `const`, `pure`,
+  `malloc`, `constructor`, ...). Clang (`ProcessDeclAttributes` walks every
+  declarator chunk) and gcc both move these to the declaration, and clang
+  warns about them on a variable just as slate does. Type attributes
+  (`address_space`, `aligned`, `nonnull`, `noreturn`, `format`, conventions)
+  stay on the pointer. Fixture:
+  `clang/linux/x86_64/ir_pointer_declarator_function_attributes.c`.
 
 ## Registration
 
@@ -256,6 +267,16 @@ Fixtures: `sema/ir_attribute_applicability.c`,
 | `TypeResolver::resolve_declarator`            | declarator-position `vector_size`, `ext_vector_type`, `mode`                                                                                    | the declarator's type                                                                                                                                                                                                                                                              |
 | `Lowerer` local declaration                   | `cleanup` on an automatic object                                                                                                                | `Variable.cleanup`, the function's `BindingId` (`[cleanup=%N]`)                                                                                                                                                                                                                    |
 | function type                                 | `CallingConvention`                                                                                                                             | x86 conventions in the type ([calling conventions](ir/calls-abi.md#calling-conventions))                                                                                                                                                                                           |
+
+- gcc flavor: `#pragma GCC target("...")` adds its options to every function
+  declared or defined after it; successive pragmas accumulate, and
+  `push_options` / `pop_options` / `reset_options` save, restore, or clear
+  them (`pragmas::Walk::gcc_options`, keyed by declaration node).
+  `record_function` puts them in front of the function's own `target`
+  attribute. A declaration under a pragma replaces the target of earlier
+  declarations; one without a pragma keeps it, as gcc does. gcc's x86 headers
+  rely on this for every ISA extension. Clang ignores the pragma. Fixture:
+  `gcc/linux/x86_64/ir_pragma_gcc_target.c`.
 
 Statement attributes: the checker validates `[[fallthrough]]` placement;
 lowering drops statement attributes ([control-flow](ir/control-flow.md)).

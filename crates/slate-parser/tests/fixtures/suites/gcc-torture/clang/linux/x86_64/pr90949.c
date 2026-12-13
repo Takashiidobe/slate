@@ -66,7 +66,7 @@ int main() {
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_my_free:[0-9]+]] @my_free(%[[VALUE_p:[0-9]+]] p: ptr<void>) -> void [linkage=external] [inline=never] [definition=emitted] [fallthrough=ret_void] {
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_my_malloc:[0-9]+]] @my_malloc(%[[VALUE_bytes:[0-9]+]] bytes: i32) -> ptr<@type[[TYPE_Node]]> [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_my_malloc:[0-9]+]] @my_malloc(%[[VALUE_bytes:[0-9]+]] bytes: i32) -> ptr<@type[[TYPE_Node]]> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return addr_of<ptr<@type[[TYPE_Node]]>>(deref(ptr_offset<ptr<@type[[TYPE_Node]]>, subtract=false, element=@type[[TYPE_Node]], overflow=ub>(array_decay<ptr<@type[[TYPE_Node]]>, length=Some(2)>(%[[VALUE_space]]), const<i32>(0))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_walk:[0-9]+]] @walk(%[[VALUE_module:[0-9]+]] module: ptr<@type[[TYPE_Node]]>, %[[VALUE_cleanup:[0-9]+]] cleanup: i32) -> void [linkage=external] [fallthrough=ret_void] {

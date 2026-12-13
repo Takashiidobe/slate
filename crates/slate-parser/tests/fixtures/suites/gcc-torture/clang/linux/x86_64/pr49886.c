@@ -134,7 +134,7 @@ void bar_2(int *interp, Pcc_cell *c) {
 // DEFAULT-NEXT:     fn %[[VALUE_foo:[0-9]+]] @foo(%[[VALUE_interp_3:[0-9]+]] interp: ptr<i32>, %[[VALUE_c_2:[0-9]+]] c: ptr<@type[[TYPE_Pcc_cell]]> [c="Pcc_cell *"]) -> void [linkage=internal] [fallthrough=ret_void] [c="void(int *, Pcc_cell *)"] {
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<i32>, ptr<@type[[TYPE_Pcc_cell]]>) -> void>(%[[VALUE_mark_cell]], read<ptr<i32>>(%[[VALUE_interp_3]]), read<ptr<@type[[TYPE_Pcc_cell]]>>(%[[VALUE_c_2]]) [c="Pcc_cell *"]);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_getnull:[0-9]+]] @getnull() -> ptr<@type[[TYPE_Pcc_cell]]> [linkage=internal] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_getnull:[0-9]+]] @getnull() -> ptr<@type[[TYPE_Pcc_cell]]> [linkage=internal] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return null<ptr<@type[[TYPE_Pcc_cell]]>>;
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main(unprototyped) -> i32 [linkage=external] [fallthrough=ret_zero] {

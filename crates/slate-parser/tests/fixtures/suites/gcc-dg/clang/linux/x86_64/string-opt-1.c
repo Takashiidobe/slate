@@ -80,11 +80,11 @@ main (void)
 // DEFAULT-NEXT:     global %[[VALUE_test:[0-9]+]] test: ptr<i8> [storage=static] [linkage=external];
 // DEFAULT-NEXT:     global %[[VALUE_str:[0-9]+]] .str[[VALUE_str]]: array<i8, 12> [storage=static] = code_units<array<i8, 12>>([104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100, 0]) [linkage=internal];
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_memcpy:[0-9]+]] @__builtin_memcpy(%[[VALUE0:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE1:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE2:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_my_memcpy:[0-9]+]] @my_memcpy(%[[VALUE_d:[0-9]+]] d: ptr<i8>, %[[VALUE_s:[0-9]+]] s: ptr<i8>, %[[VALUE_l:[0-9]+]] l: u32) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_my_memcpy:[0-9]+]] @my_memcpy(%[[VALUE_d:[0-9]+]] d: ptr<i8>, %[[VALUE_s:[0-9]+]] s: ptr<i8>, %[[VALUE_l:[0-9]+]] l: u32) -> ptr<i8> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return pointer_cast<ptr<i8>, reason=return>(call<ptr<void>, signature=fn(ptr<void>, ptr<const void>, u64) -> ptr<void>>(%[[VALUE___builtin_memcpy]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i8>>(%[[VALUE_d]])), pointer_cast<ptr<const void>, reason=arg>(read<ptr<i8>>(%[[VALUE_s]])), widen<u64, reason=arg>(read<u32>(%[[VALUE_l]])) [c="__size_t"]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_mempcpy:[0-9]+]] @__builtin_mempcpy(%[[VALUE3:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE4:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE5:[0-9]+]] <unnamed>: u64) -> ptr<void> [linkage=external];
-// DEFAULT-NEXT:     fn %[[VALUE_my_mempcpy:[0-9]+]] @my_mempcpy(%[[VALUE_d_2:[0-9]+]] d: ptr<i8>, %[[VALUE_s_2:[0-9]+]] s: ptr<i8>, %[[VALUE_l_2:[0-9]+]] l: u32) -> ptr<i8> [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_my_mempcpy:[0-9]+]] @my_mempcpy(%[[VALUE_d_2:[0-9]+]] d: ptr<i8>, %[[VALUE_s_2:[0-9]+]] s: ptr<i8>, %[[VALUE_l_2:[0-9]+]] l: u32) -> ptr<i8> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return pointer_cast<ptr<i8>, reason=return>(call<ptr<void>, signature=fn(ptr<void>, ptr<const void>, u64) -> ptr<void>>(%[[VALUE___builtin_mempcpy]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i8>>(%[[VALUE_d_2]])), pointer_cast<ptr<const void>, reason=arg>(read<ptr<i8>>(%[[VALUE_s_2]])), widen<u64, reason=arg>(read<u32>(%[[VALUE_l_2]])) [c="__size_t"]));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE___builtin_abort:[0-9]+]] @__builtin_abort() -> void [linkage=external] [noreturn];

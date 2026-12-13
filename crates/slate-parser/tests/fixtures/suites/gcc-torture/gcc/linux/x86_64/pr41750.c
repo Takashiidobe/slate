@@ -118,7 +118,7 @@ int main() {
 // DEFAULT-NEXT:             }
 // DEFAULT-NEXT:         return read<ptr<i32>>(%[[VALUE_got]]);
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE_elf64_ia64_check_relocs:[0-9]+]] @elf64_ia64_check_relocs(%[[VALUE_abfd_4:[0-9]+]] abfd: ptr<i32>, %[[VALUE_info_3:[0-9]+]] info: ptr<@type[[TYPE_foo_link_info]]>) -> ptr<i32> [linkage=external] [fallthrough=ub_if_used] {
+// DEFAULT-NEXT:     fn %[[VALUE_elf64_ia64_check_relocs:[0-9]+]] @elf64_ia64_check_relocs(%[[VALUE_abfd_4:[0-9]+]] abfd: ptr<i32>, %[[VALUE_info_3:[0-9]+]] info: ptr<@type[[TYPE_foo_link_info]]>) -> ptr<i32> [linkage=external] [inline=never] [definition=emitted] [fallthrough=ub_if_used] {
 // DEFAULT-NEXT:         return call<ptr<i32>, signature=fn(ptr<i32>, ptr<@type[[TYPE_foo_link_info]]>, ptr<@type[[TYPE_foo_link_hash_table]]>) -> ptr<i32>>(%[[VALUE_get_got]], read<ptr<i32>>(%[[VALUE_abfd_4]]), read<ptr<@type[[TYPE_foo_link_info]]>>(%[[VALUE_info_3]]), read<ptr<@type[[TYPE_foo_link_hash_table]]>>(field0(deref(read<ptr<@type[[TYPE_foo_link_info]]>>(%[[VALUE_info_3]])))));
 // DEFAULT-NEXT:     }
 // DEFAULT-NEXT:     fn %[[VALUE_main:[0-9]+]] @main() -> i32 [linkage=external] [fallthrough=ret_zero] {

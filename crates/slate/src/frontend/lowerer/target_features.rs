@@ -137,6 +137,7 @@ fn rustc_features(family: TargetFamily, name: &str) -> Option<&'static [&'static
     match family {
         TargetFamily::AArch64 => rustc_aarch64_feature(name.strip_prefix('+').unwrap_or(name)),
         TargetFamily::Arm32 => (name == "neon").then_some(&["neon"]),
+        family if family.is_x86() && name == "general-regs-only" => Some(&[]),
         family if family.is_x86() => X86_FEATURES
             .iter()
             .find(|(clang, _)| *clang == name)
