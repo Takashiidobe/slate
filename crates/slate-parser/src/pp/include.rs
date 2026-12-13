@@ -165,10 +165,42 @@ impl Preprocessor<'_> {
         if kind == HeaderKind::System {
             self.outermost_system_header.get_or_insert(file);
         }
-        let nodes = self.parse_source(&src, file);
+        let nodes = self.parse_source(&src, file).and_then(|mut nodes| {
+            if kind == HeaderKind::System {
+                nodes.extend(self.declare_header_macros(file, &resolved)?);
+            }
+            Ok(nodes)
+        });
         self.outermost_system_header = enclosing_system_header;
         self.open_stack.pop();
         nodes
+    }
+
+    fn declare_header_macros(
+        &mut self,
+        file: FileId,
+        resolved: &Path,
+    ) -> Result<Vec<PPNode>, PPFailure> {
+        if self.macro_declarations.is_empty() {
+            return Ok(Vec::new());
+        }
+        let declarations = std::sync::Arc::clone(&self.macro_declarations);
+        let mut source = String::new();
+        for (name, declaration) in declarations.iter() {
+            if self.macros.get(name).is_some_and(|entry| {
+                entry.provenance.file == file && entry.definition.parameters.is_some()
+            }) {
+                self.macros.remove(name);
+                source.push_str(declaration);
+                source.push('\n');
+            }
+        }
+        if source.is_empty() {
+            return Ok(Vec::new());
+        }
+        let name = format!("<declarations for {}>", display_path(resolved));
+        let declared = self.files.intern(PathBuf::from(name), HeaderKind::System);
+        self.parse_source(&source, declared)
     }
 
     fn presumed_include_name(

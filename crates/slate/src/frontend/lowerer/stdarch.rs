@@ -1,4 +1,6 @@
 use super::*;
+use slate_parser::compiler_args::CompilerFlavor;
+use slate_parser::pp::MacroDeclarations;
 
 #[derive(Debug)]
 pub(super) struct StdarchFn {
@@ -80,9 +82,7 @@ pub(super) fn header_intrinsic(
     module: &ir::Module,
     function: &Span<ir::Function>,
 ) -> Option<&'static StdarchFn> {
-    if function.body.is_none()
-        || function.provenance.system_header.is_none()
-        || module.target.family != TargetFamily::AArch64
+    if function.provenance.system_header.is_none() || module.target.family != TargetFamily::AArch64
     {
         return None;
     }
@@ -121,6 +121,68 @@ pub(super) fn header_intrinsic(
             }
         })
         .then_some(intrinsic)
+}
+
+fn c_scalar(prim: Prim) -> &'static str {
+    match prim {
+        Prim::I8 => "int8_t",
+        Prim::U8 => "uint8_t",
+        Prim::I16 => "int16_t",
+        Prim::U16 => "uint16_t",
+        Prim::I32 => "int32_t",
+        Prim::U32 => "uint32_t",
+        Prim::I64 => "int64_t",
+        Prim::U64 => "uint64_t",
+        Prim::I128 => "__int128_t",
+        Prim::U128 => "__uint128_t",
+        Prim::F16 => "float16_t",
+        Prim::F32 => "float",
+        Prim::F64 => "double",
+        _ => "void",
+    }
+}
+
+fn c_type(ty: StdarchType) -> &'static str {
+    match ty {
+        StdarchType::Void => "void",
+        StdarchType::Scalar(prim) => c_scalar(prim),
+        StdarchType::Pointer { mutable: true, .. } => "void *",
+        StdarchType::Pointer { mutable: false, .. } => "const void *",
+        StdarchType::Vector { name, .. } => name,
+    }
+}
+
+fn c_prototype(intrinsic: &StdarchFn) -> String {
+    let mut params = intrinsic.params.iter();
+    let arity = intrinsic.params.len() + intrinsic.immediates.len();
+    let parameters: Vec<&str> = (0..arity)
+        .map(|index| match intrinsic.immediates.contains(&index) {
+            true => "int",
+            false => params.next().map_or("int", |&param| c_type(param)),
+        })
+        .collect();
+    format!(
+        "{} {}({});",
+        c_type(intrinsic.ret),
+        intrinsic.name,
+        parameters.join(", ")
+    )
+}
+
+pub(crate) fn macro_declarations(
+    target: &TargetInfo,
+    flavor: CompilerFlavor,
+) -> Option<MacroDeclarations> {
+    static DECLARATIONS: std::sync::LazyLock<MacroDeclarations> = std::sync::LazyLock::new(|| {
+        std::sync::Arc::new(
+            stdarch_table::AARCH64_STDARCH
+                .iter()
+                .map(|intrinsic| (intrinsic.name.to_owned(), c_prototype(intrinsic)))
+                .collect(),
+        )
+    });
+    (target.family == TargetFamily::AArch64 && flavor != CompilerFlavor::Msvc)
+        .then(|| DECLARATIONS.clone())
 }
 
 fn rust_type(ty: StdarchType) -> rust::Type {

@@ -72,47 +72,27 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
-// CHECK-NEXT: fn ops(f: &[f32], w: &[i32]) {
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: core::simd::Simd<f32, 4>;
-// CHECK-NEXT:     let __ret: core::simd::Simd<f32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 (f.as_ptr() as *mut core::simd::Simd<f32, 4>).read_unaligned(),
-// CHECK-NEXT:             ),
+// CHECK-NEXT: fn ops(f: *const f32, w: *const i32) {
+// CHECK-NEXT:     let fa: core::simd::Simd<f32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_f32(f),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]] = __ret;
-// CHECK-NEXT:     let fa: core::simd::Simd<f32, 4> = [[V_0]];
-// CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: core::simd::Simd<f32, 4>;
-// CHECK-NEXT:     let __ret: core::simd::Simd<f32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 (f.as_ptr().add(4) as *mut core::simd::Simd<f32, 4>).read_unaligned(),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:     let fb: core::simd::Simd<f32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_f32(f.add(4)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_1]] = __ret;
-// CHECK-NEXT:     let fb: core::simd::Simd<f32, 4> = [[V_1]];
-// CHECK-NEXT:     let mut [[V_2:__v[0-9]+]]: core::simd::Simd<i32, 4>;
-// CHECK-NEXT:     let __ret: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 (w.as_ptr() as *mut core::simd::Simd<i32, 4>).read_unaligned(),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:     let ia: core::simd::Simd<i32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_s32(w),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_2]] = __ret;
-// CHECK-NEXT:     let ia: core::simd::Simd<i32, 4> = [[V_2]];
-// CHECK-NEXT:     let mut [[V_3:__v[0-9]+]]: core::simd::Simd<i32, 4>;
-// CHECK-NEXT:     let __ret: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 (w.as_ptr().add(4) as *mut core::simd::Simd<i32, 4>).read_unaligned(),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:     let ib: core::simd::Simd<i32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_s32(w.add(4)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_3]] = __ret;
-// CHECK-NEXT:     let ib: core::simd::Simd<i32, 4> = [[V_3]];
 // CHECK-NEXT:     let mut m: core::simd::Simd<u32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4_t, core::simd::Simd<u32, 4>>(
 // CHECK-NEXT:             core::arch::aarch64::vceqzq_f32(
@@ -283,8 +263,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vrecpeq_u32".as_ptr(), core::ptr::addr_of_mut!(ue) as *const (), 16i32);
-// CHECK-NEXT:     let x: i64 = (w[0] as i64) * 99991;
-// CHECK-NEXT:     let y: i64 = (w[1] as i64) * -77;
+// CHECK-NEXT:     let x: i64 = (unsafe { *w.add(0) as i64 }) * 99991;
+// CHECK-NEXT:     let y: i64 = (unsafe { *w.add(1) as i64 }) * -77;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -292,8 +272,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::arch::aarch64::vceqd_s64(x, x) as u64,
 // CHECK-NEXT:             core::arch::aarch64::vcgtd_s64(x, y) as u64,
 // CHECK-NEXT:             core::arch::aarch64::vceqzd_s64(y) as u64,
-// CHECK-NEXT:             core::arch::aarch64::vcges_f32(f[0], f[1]),
-// CHECK-NEXT:             core::arch::aarch64::vcagts_f32(f[2], f[3]),
+// CHECK-NEXT:             core::arch::aarch64::vcges_f32(*f.add(0), *f.add(1)),
+// CHECK-NEXT:             core::arch::aarch64::vcagts_f32(*f.add(2), *f.add(3)),
 // CHECK-NEXT:             core::arch::aarch64::vabsd_s64(y) as i64,
 // CHECK-NEXT:             core::arch::aarch64::vnegd_s64(x) as i64,
 // CHECK-NEXT:             core::arch::aarch64::vaddd_s64(x, y) as i64,
@@ -306,11 +286,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"scalar_fp %.6f %.6f %.6f\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vrecpes_f32(f[5]) as f64,
+// CHECK-NEXT:             core::arch::aarch64::vrecpes_f32(*f.add(5)) as f64,
 // CHECK-NEXT:             core::arch::aarch64::vrsqrted_f64(
-// CHECK-NEXT:                 9.0f64 * (w[2] as f64) * (w[2] as f64) + 1.0f64,
+// CHECK-NEXT:                 9.0f64 * (*w.add(2) as f64) * (*w.add(2) as f64) + 1.0f64,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             core::arch::aarch64::vmulxd_f64(f[6] as f64, f[7] as f64),
+// CHECK-NEXT:             core::arch::aarch64::vmulxd_f64(*f.add(6) as f64, *f.add(7) as f64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -326,7 +306,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         f[i as usize] *= argc as f32;
 // CHECK-NEXT:         w[i as usize] = (i - 3) * 12345 * argc;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     ops(f.as_slice(), w.as_slice());
+// CHECK-NEXT:     ops(f.as_mut_ptr() as *const f32, w.as_mut_ptr() as *const i32);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

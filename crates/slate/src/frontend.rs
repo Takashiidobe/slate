@@ -338,8 +338,11 @@ pub fn parse_module_with_diagnostics(
     parse_module_from_args(path, source, args, diagnostics, &Passes::default())
 }
 
-fn parser_from_args(args: CompilerArgs) -> Result<Parser, Error> {
+fn parser_from_args(mut args: CompilerArgs) -> Result<Parser, Error> {
     let search = args.search_paths()?;
+    if let Some(declarations) = lowerer::stdarch_macro_declarations(&args.target, args.flavor) {
+        args.preprocessor_inputs.macro_declarations = declarations;
+    }
     let dialect = Dialect::new(args.flavor, args.standard, args.target, args.options);
     Ok(Parser::new(search, dialect).with_preprocessor_inputs(args.preprocessor_inputs))
 }

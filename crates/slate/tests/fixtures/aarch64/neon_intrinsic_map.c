@@ -137,6 +137,7 @@ int main(int argc, char **argv) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![feature(f16)]
 // CHECK-NEXT: #![feature(link_llvm_intrinsics)]
+// CHECK-NEXT: #![feature(stdarch_neon_f16)]
 // CHECK-NEXT: #![feature(stdarch_neon_fcma)]
 // CHECK-NEXT: #![feature(portable_simd)]
 // CHECK-NEXT: #![feature(simd_ffi)]
@@ -241,6 +242,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__11 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut shown_: f16 = $v;
+// CHECK-NEXT:         show(
+// CHECK-NEXT:             ($name) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
+// CHECK-NEXT:             2u64 as i32,
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__2 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut shown_: core::simd::Simd<u8, 8> = $v;
@@ -252,7 +264,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__11 {
+// CHECK-NEXT: macro_rules! SHOW__12 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut shown_: core::simd::Simd<f16, 4> = $v;
 // CHECK-NEXT:         show(
@@ -263,7 +275,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__12 {
+// CHECK-NEXT: macro_rules! SHOW__13 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut shown_: core::simd::Simd<i32, 2> = $v;
 // CHECK-NEXT:         show(
@@ -277,10 +289,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.fptoui.sat.i32.f64"]
 // CHECK-NEXT:     fn __slate_intrinsic_13f7d82c2bcd14f1([[ARG_0:arg[0-9]+]]: f64) -> u32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.neon.fcvtas.i32.f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_c03f2a5c5beaf720([[ARG_0]]: f16) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.neon.fmulx.f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_fa88003319914c8e([[ARG_0]]: f16, [[ARG_1:arg[0-9]+]]: f16) -> f16;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "neon")]
@@ -441,7 +449,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__12!(
+// CHECK-NEXT:         SHOW__13!(
 // CHECK-NEXT:             c"vqshl_s32".as_ptr() as *mut u8,
 // CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int32x2_t, core::simd::Simd<i32, 2>>(
 // CHECK-NEXT:                 core::arch::aarch64::vqshl_s32(
@@ -993,7 +1001,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         [2.0f32 as f16, (0.5f32 * (seed as f32)) as f16, -3.0f32 as f16, 1.0f32 as f16],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW__11!(
+// CHECK-NEXT:         SHOW__12!(
 // CHECK-NEXT:             c"vrecps_f16".as_ptr() as *mut u8,
 // CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
 // CHECK-NEXT:                 core::arch::aarch64::vrecps_f16(
@@ -1037,23 +1045,18 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__11!(
+// CHECK-NEXT:             c"vmulxh_f16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vmulxh_f16(
+// CHECK-NEXT:                 (3.0f32 * (seed as f32)) as f16,
+// CHECK-NEXT:                 -0.5f32 as f16,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: f16;
-// CHECK-NEXT:     let __s0: f16 = (3.0f32 * (seed as f32)) as f16;
-// CHECK-NEXT:     let __s1: f16 = -0.5f32 as f16;
-// CHECK-NEXT:     let __ret: f16 = unsafe { __slate_intrinsic_fa88003319914c8e(__s0, __s1) as f16 };
-// CHECK-NEXT:     [[V_0]] = __ret;
-// CHECK-NEXT:     let mut shown_: f16 = [[V_0]];
-// CHECK-NEXT:     show(
-// CHECK-NEXT:         c"vmulxh_f16".as_ptr(),
-// CHECK-NEXT:         core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:         2u64 as i32,
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcvtah_s32_f16 {}",
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vcvtah_s32_f16((2.5f32 * (seed as f32)) as f16) }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let __s0: f16 = (2.5f32 * (seed as f32)) as f16;
-// CHECK-NEXT:     let __ret: i32 = unsafe { __slate_intrinsic_c03f2a5c5beaf720(__s0) as i32 };
-// CHECK-NEXT:     [[V_1]] = __ret;
-// CHECK-NEXT:     println!("vcvtah_s32_f16 {}", [[V_1]]);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {

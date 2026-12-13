@@ -61,7 +61,10 @@ pub struct PreprocessorInputs {
     pub imacros: Vec<PathBuf>,
     pub includes: Vec<PathBuf>,
     pub main_file_name: Option<String>,
+    pub macro_declarations: MacroDeclarations,
 }
+
+pub type MacroDeclarations = std::sync::Arc<std::collections::BTreeMap<String, String>>;
 
 pub type PPNode = Span<PPNodeKind>;
 
@@ -420,6 +423,7 @@ pub struct Preprocessor<'a> {
     trace: Option<Box<PreprocessTrace>>,
     invocations: invocations::InvocationRecorder,
     define_comments: Vec<Loc>,
+    pub macro_declarations: MacroDeclarations,
 }
 
 impl<'a> Preprocessor<'a> {
@@ -457,6 +461,7 @@ impl<'a> Preprocessor<'a> {
             trace: None,
             invocations: invocations::InvocationRecorder::default(),
             define_comments: Vec::new(),
+            macro_declarations: MacroDeclarations::default(),
             build_time: build_time(),
             dialect,
         };

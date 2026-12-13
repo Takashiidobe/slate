@@ -69,6 +69,7 @@ impl Tables<'_> {
                 || self.stdio.functions.contains_key(&function.value.id)
                 || self.intrinsics.contains_key(&function.value.id)
                 || self.sve_intrinsics.contains_key(&function.value.id)
+                || self.stdarch.contains_key(&function.value.id)
                 || !matches!(function.linkage, ir::Linkage::External)
             {
                 continue;

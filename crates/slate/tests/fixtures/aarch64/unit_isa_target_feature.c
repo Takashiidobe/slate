@@ -102,24 +102,23 @@ int main(void) {
 // CHECK-NEXT:         c = unsafe { pick().unwrap()(c, v) };
 // CHECK-NEXT:         v = ((v as i32) + 1) as u8;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let __s0: core::simd::Simd<i32, 4> = r;
-// CHECK-NEXT:     let __ret: i32 = unsafe {
-// CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             __s0,
-// CHECK-NEXT:         )[0] as u32) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_0]] = __ret;
-// CHECK-NEXT:     let mut [[V_1:__v[0-9]+]]: i32;
-// CHECK-NEXT:     let __s0: core::simd::Simd<i32, 4> = r;
-// CHECK-NEXT:     let __ret: i32 = unsafe {
-// CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             __s0,
-// CHECK-NEXT:         )[3] as u32) as i32
-// CHECK-NEXT:     };
-// CHECK-NEXT:     [[V_1]] = __ret;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %d %08x\n".as_ptr(), [[V_0]], [[V_1]], c) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"%d %d %08x\n".as_ptr(),
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (0i32) as i32 }>(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
+// CHECK-NEXT:                     r,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (3i32) as i32 }>(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
+// CHECK-NEXT:                     r,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:             c,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

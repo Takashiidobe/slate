@@ -464,6 +464,7 @@ impl Parser {
             .collect::<Vec<_>>();
         pp.apply_macro_options(&options)
             .map_err(FrontendError::PP)?;
+        pp.macro_declarations = self.preprocessor_inputs.macro_declarations.clone();
         for path in &self.preprocessor_inputs.imacros {
             pp.process_forced_file(path).map_err(FrontendError::PP)?;
         }

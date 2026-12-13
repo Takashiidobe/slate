@@ -160,6 +160,15 @@ Forced files (`-imacros`, `-include`) follow, resolved as quoted includes from
   comments outside the guard.
 - `MAX_INCLUDE_DEPTH = 200`. Cycles are detected only by the limit, as in clang
   and gcc.
+- `PreprocessorInputs::macro_declarations` maps a macro name to a C
+  declaration. When a System header finishes, each function-like macro it
+  defined whose name is in the map is removed, and the declarations are
+  preprocessed as a synthetic System file (`<declarations for PATH>`) still
+  under that header's `outermost_system_header`. A later `NAME(args)` is then an
+  ordinary call to the declared function. Slate fills the map for aarch64 from
+  its stdarch table so clang's macro-form NEON intrinsics become calls (see
+  [intrinsic lowering](intrinsic-lowering.md)). The `slate-parser` CLI leaves it
+  empty. A user `#ifdef NAME` after the header sees the macro as undefined.
 
 ## Provenance
 

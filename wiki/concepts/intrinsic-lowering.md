@@ -87,9 +87,15 @@
   tuples transmuted at the boundary, `rustc_legacy_const_generics` positions as
   const-generic blocks (they must be constant), and the function's unstable
   stdarch gate added to the crate features. This covers clang's and gcc's
-  function-form ACLE intrinsics without lowering their builtin bodies; macro
-  intrinsics and x86 are slate-yar4.87.5 follow-ups. Taking such a function's
-  address is a barrier. Regenerate the table after bumping the toolchain.
+  function-form ACLE intrinsics without lowering their builtin bodies. Clang's
+  macro-form intrinsics (lane and immediate forms, `vldN`/`vstN`) are turned
+  into calls by the parser: for aarch64 outside MSVC, `frontend.rs` passes
+  `stdarch::macro_declarations` (one C prototype per table entry, immediates as
+  `int`, pointers as `void *`/`const void *`) as the preprocessor's
+  [`macro_declarations`](preprocessor.md#includes), and the resulting
+  body-less system-header declaration maps like a function. x86 is a
+  slate-yar4.87.5 follow-up. Taking such a function's address is a barrier.
+  Regenerate the table after bumping the toolchain.
 - Parser `intrinsic<T, llvm.name>(..)` values, produced by sema's
   [vector builtin expansion](ir/builtins.md#vector-builtin-expansion), find
   their entry by LLVM name and take the same path.

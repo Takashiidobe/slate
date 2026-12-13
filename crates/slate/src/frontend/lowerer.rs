@@ -72,6 +72,7 @@ use functions::*;
 use globals::*;
 use names::*;
 use pointers::*;
+pub(crate) use stdarch::macro_declarations as stdarch_macro_declarations;
 use string_views::LocalString;
 use types::*;
 use values::*;
@@ -1489,6 +1490,7 @@ impl<'m> ModuleLowerer<'m> {
                 || self.tables.stdio.unreachable.contains(&function.value.id)
                 || self.tables.intrinsics.contains_key(&function.value.id)
                 || self.tables.sve_intrinsics.contains_key(&function.value.id)
+                || self.tables.stdarch.contains_key(&function.value.id)
                 || self.tables.extern_bridges_long_double(function)
                     && !function.symbol.weak
                     && function
