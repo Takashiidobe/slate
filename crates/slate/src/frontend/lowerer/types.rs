@@ -1050,6 +1050,9 @@ impl FunctionLowerer<'_, '_> {
         ty: &ir::Type,
         binding: ir::BindingId,
     ) -> Result<rust::Type> {
+        if let Some(arch) = self.arch_binding_type(binding) {
+            return Ok(arch);
+        }
         self.lower_c_type(ty, self.tables.c_types.bindings.get(&binding).copied())
     }
 

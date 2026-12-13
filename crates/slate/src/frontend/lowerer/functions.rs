@@ -585,6 +585,9 @@ impl FunctionLowerer<'_, '_> {
                             Ok(c_string_type())
                         }
                         Some(borrow) => self.borrow_type(&parameter.ty, borrow),
+                        None if let Some(arch) = self.arch_binding_type(parameter.value.id) => {
+                            Ok(arch)
+                        }
                         None => self.lower_c_type(
                             &parameter.ty,
                             self.tables.c_types.nodes.get(&parameter.id).copied(),
@@ -688,6 +691,9 @@ impl FunctionLowerer<'_, '_> {
                         self.borrow_type(&param.ty, borrow),
                         rust::Spelling::default(),
                     ),
+                    None if let Some(arch) = self.arch_binding_type(param.value.id) => {
+                        (Ok(arch), rust::Spelling::default())
+                    }
                     None => {
                         let ty = self.lower_c_type(&param.ty, c);
                         let spelling = ty.as_ref().map_or_else(
@@ -907,6 +913,10 @@ impl FunctionLowerer<'_, '_> {
                 .borrow_type(ty, borrow)
                 .map(Some)
                 .map_err(|e| e.used_at(Site::of(function)));
+        }
+        self.returns_arch = self.tables.representation(function.value.id);
+        if let Some(arch) = self.arch_binding_type(function.value.id) {
+            return Ok(Some(arch));
         }
         let returns = self.tables.metadata.get(&function.id).and_then(|entries| {
             entries

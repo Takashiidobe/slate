@@ -200,13 +200,12 @@ impl FunctionLowerer<'_, '_> {
         let mut args = Vec::new();
         let mut params = intrinsic.params.iter();
         for (index, argument) in arguments.iter().enumerate() {
-            let arch_operand = !intrinsic.immediates.contains(&index)
-                && params
-                    .clone()
-                    .next()
-                    .is_some_and(|&expected| self.returns_arch(arch, argument, expected));
-            if arch_operand {
-                self.arch_operand = Some(argument.node.id);
+            if !intrinsic.immediates.contains(&index)
+                && let Some(&expected @ StdarchType::Vector { .. }) = params.clone().next()
+            {
+                params.next();
+                args.push(self.lower_value_as(argument, Some(expected))?);
+                continue;
             }
             let lowered = match (&argument.node.value, params.clone().next()) {
                 (
@@ -228,7 +227,6 @@ impl FunctionLowerer<'_, '_> {
                 }
                 _ => self.lower_value(argument)?,
             };
-            let lowered_raw = arch_operand && self.arch_operand.take().is_none();
             if intrinsic.immediates.contains(&index) {
                 if !intrinsics::constant_argument(argument) {
                     return Err(
@@ -247,14 +245,8 @@ impl FunctionLowerer<'_, '_> {
             let to = rust_type(arch, expected);
             let from = self.lower_type(&argument.ty)?;
             args.push(match expected {
-                _ if from == to || lowered_raw => lowered,
+                _ if from == to => lowered,
                 StdarchType::Pointer { .. } => Expr::cast(lowered, to),
-                _ if has_from_impl(arch, self.simd_shape(&argument.ty, &from)?, expected) => {
-                    Expr::From {
-                        to,
-                        expr: Box::new(lowered),
-                    }
-                }
                 _ => Expr::Transmute {
                     from,
                     to,
@@ -287,32 +279,132 @@ impl FunctionLowerer<'_, '_> {
         });
         let returned = rust_type(arch, intrinsic.ret);
         let wanted = self.lower_type(result)?;
-        Ok(match intrinsic.ret {
-            StdarchType::Void => call,
-            _ if raw || returned == wanted => call,
-            _ if has_from_impl(arch, self.simd_shape(result, &wanted)?, intrinsic.ret) => {
-                Expr::From {
-                    to: wanted,
-                    expr: Box::new(call),
-                }
+        match intrinsic.ret {
+            StdarchType::Void => Ok(call),
+            _ if raw || returned == wanted => Ok(call),
+            StdarchType::Vector { .. } => {
+                self.convert_arch(call, result, Some(intrinsic.ret), None)
             }
-            _ => Expr::Transmute {
+            _ => Ok(Expr::Transmute {
                 from: returned,
                 to: wanted,
                 expr: Box::new(call),
+            }),
+        }
+    }
+
+    fn produced_arch(&self, value: &ir::Value) -> Option<(slate_parser::ast::NodeId, StdarchType)> {
+        match &value.node.value {
+            ValueKind::Copy { operand, .. } => self.produced_arch(operand),
+            ValueKind::Read {
+                place:
+                    ir::Place {
+                        kind: PlaceKind::Binding(binding),
+                        ..
+                    },
+                ordering: None,
+            } => Some((value.node.id, self.tables.representation(*binding)?)),
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                ..
+            } => match self.tables.stdarch.get(id) {
+                Some(intrinsic) => matches!(intrinsic.ret, StdarchType::Vector { count: 1, .. })
+                    .then_some((value.node.id, intrinsic.ret)),
+                None => Some((value.node.id, self.tables.representation(*id)?)),
             },
+            _ => None,
+        }
+    }
+
+    pub(super) fn arch_value(&self, value: &ir::Value) -> Option<StdarchType> {
+        match &value.node.value {
+            ValueKind::Read {
+                place:
+                    ir::Place {
+                        kind: PlaceKind::Binding(binding),
+                        ..
+                    },
+                ordering: None,
+            } => self.tables.representation(*binding),
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                ..
+            } if !self.tables.stdarch.contains_key(id) => self.tables.representation(*id),
+            _ => None,
+        }
+    }
+
+    pub(super) fn take_arch_request(&mut self, node: slate_parser::ast::NodeId) -> bool {
+        let requested = self.arch_operands.remove(&node);
+        if requested {
+            self.arch_raw.insert(node);
+        }
+        requested
+    }
+
+    pub(super) fn lower_value_as(
+        &mut self,
+        value: &ir::Value,
+        want: Option<StdarchType>,
+    ) -> Result<Expr> {
+        let produced = self.produced_arch(value);
+        if let Some((node, _)) = produced {
+            self.arch_operands.insert(node);
+        }
+        let expr = self.lower_value(value)?;
+        let have = match produced {
+            Some((node, ty)) if self.arch_raw.remove(&node) => Some(ty),
+            _ => None,
+        };
+        self.convert_arch(expr, &value.ty, have, want)
+    }
+
+    pub(super) fn convert_arch(
+        &mut self,
+        expr: Expr,
+        ty: &ir::Type,
+        from: Option<StdarchType>,
+        to: Option<StdarchType>,
+    ) -> Result<Expr> {
+        if from == to {
+            return Ok(expr);
+        }
+        let Some(arch) = arch(self.tables.target.family) else {
+            return Ok(expr);
+        };
+        let simd = self.lower_type(ty)?;
+        let shape = self.simd_shape(ty, &simd)?;
+        let expr = match from {
+            Some(from) if has_from_impl(arch, shape, from) => Expr::From {
+                to: simd.clone(),
+                expr: Box::new(expr),
+            },
+            Some(from) => Expr::Transmute {
+                from: rust_type(arch, from),
+                to: simd.clone(),
+                expr: Box::new(expr),
+            },
+            None => expr,
+        };
+        Ok(match to {
+            Some(to) if has_from_impl(arch, shape, to) => Expr::From {
+                to: rust_type(arch, to),
+                expr: Box::new(expr),
+            },
+            Some(to) => Expr::Transmute {
+                from: simd,
+                to: rust_type(arch, to),
+                expr: Box::new(expr),
+            },
+            None => expr,
         })
     }
 
-    fn returns_arch(&self, arch: Arch, argument: &ir::Value, expected: StdarchType) -> bool {
-        matches!(
-            &argument.node.value,
-            ValueKind::Call { callee: ir::Callee::Direct(id), .. }
-                if self.tables.stdarch.get(id).is_some_and(|inner| {
-                    matches!(inner.ret, StdarchType::Vector { .. })
-                        && rust_type(arch, inner.ret) == rust_type(arch, expected)
-                })
-        )
+    pub(super) fn arch_binding_type(&self, binding: BindingId) -> Option<rust::Type> {
+        Some(rust_type(
+            arch(self.tables.target.family)?,
+            self.tables.representation(binding)?,
+        ))
     }
 
     fn simd_shape(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Result<Option<(Prim, u32)>> {

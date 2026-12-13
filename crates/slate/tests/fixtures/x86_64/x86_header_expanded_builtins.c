@@ -147,594 +147,409 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_11".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_12".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__2 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_13".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_24".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__3 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_16".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_17".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__4 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_27".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_13".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__5 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_23".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_0".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__6 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_29".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_18".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__7 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_26".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_22".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__8 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_30".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_29".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__9 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_31".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_10".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__10 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_8".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_1".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__11 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_2".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_11".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__12 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_18".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_19".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__13 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_14".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_25".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__14 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_24".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_26".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__15 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_12".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_4".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__16 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_15".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_23".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__17 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_25".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_21".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__18 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_1".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_14".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__19 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_20".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_7".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__20 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_9".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_30".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__21 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_28".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_3".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__22 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_6".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_27".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__23 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_5".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_9".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__24 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_17".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_5".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__25 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_4".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_16".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__26 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_10".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_15".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__27 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_7".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_2".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__28 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_19".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_8".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__29 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_21".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_28".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__30 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_22".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_6".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__31 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_3".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_31".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CMP256__32 {
 // CHECK-NEXT:     ($p:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"cmp_ps_0".as_ptr() as *mut i8,
-// CHECK-NEXT:             <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cmp_ps::<{ ($p)
-// CHECK-NEXT:                         as i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($a),
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from($b),
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             SHOW!(
+// CHECK-NEXT:                 c"cmp_ps_20".as_ptr() as *mut i8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_ps::<{ ($p) as i32 }>($a, $b)
+// CHECK-NEXT:             );
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__3 {
+// CHECK-NEXT: macro_rules! SHOW__8 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
 // CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = $v;
 // CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__2 {
+// CHECK-NEXT: macro_rules! SHOW__3 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 4> = $v;
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from($v);
 // CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__7 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 4> = $v;
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 4> = <core::simd::Simd<f64, 4>>::from($v);
 // CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__4 {
+// CHECK-NEXT: macro_rules! SHOW {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__5 {
+// CHECK-NEXT: macro_rules! SHOW__2 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 2> = $v;
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from($v);
 // CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__6 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 8> = $v;
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 8> = <core::simd::Simd<i64, 8>>::from($v);
 // CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 64i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__4 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__5 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -761,739 +576,365 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "sse4.1")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn sse(fa: &[f32], fb: &[f32], da: &[f64], db: &[f64], ia: *const i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_loadu_ps(fa.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_loadu_ps(fb.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let c: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_loadu_pd(da.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let d: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_loadu_pd(db.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let i: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_loadu_si128(
-// CHECK-NEXT:                 (ia as *const core::simd::Simd<i64, 2>)
-// CHECK-NEXT:                     as *const core::arch::x86_64::__m128i,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"sqrt_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_sqrt_ps(core::arch::x86_64::__m128::from(a))
-// CHECK-NEXT:             },
+// CHECK-NEXT:     let a: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_loadu_ps(fa.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_loadu_ps(fb.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: core::arch::x86_64::__m128d = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_loadu_pd(da.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let d: core::arch::x86_64::__m128d = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_loadu_pd(db.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let i: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_loadu_si128(
+// CHECK-NEXT:             (ia as *const core::simd::Simd<i64, 2>) as *const core::arch::x86_64::__m128i,
 // CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"sqrt_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_sqrt_pd(core::arch::x86_64::__m128d::from(c))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpeq_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpeq_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmplt_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmplt_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmple_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmple_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpgt_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpgt_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpge_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpge_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpneq_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpneq_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpnlt_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpnlt_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpnle_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpnle_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpngt_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpngt_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpnge_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpnge_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpord_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpord_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpunord_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpunord_ps(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpeq_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpeq_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmplt_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmplt_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmple_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmple_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpgt_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpgt_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpneq_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpneq_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpnlt_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpnlt_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpord_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpord_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmpunord_ss".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpunord_ss(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmpeq_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpeq_pd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmplt_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmplt_pd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmpneq_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpneq_pd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmpord_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpord_pd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmpunord_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpunord_pd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmplt_sd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmplt_sd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"cmpord_sd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmpord_sd(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"insert_epi32".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_insert_epi32::<{ 2i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                     77i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"insert_epi16".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_insert_epi16::<{ 7i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                     -5i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"insert_epi8".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_insert_epi8::<{ 13i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                     9i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__2!(c"sqrt_ps".as_ptr() as *mut i8, core::arch::x86_64::_mm_sqrt_ps(a));
+// CHECK-NEXT:         SHOW__5!(c"sqrt_pd".as_ptr() as *mut i8, core::arch::x86_64::_mm_sqrt_pd(c));
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpeq_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpeq_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmplt_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmplt_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmple_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmple_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpgt_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpgt_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpge_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpge_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpneq_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpneq_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpnlt_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpnlt_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpnle_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpnle_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpngt_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpngt_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpnge_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpnge_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpord_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpord_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpunord_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpunord_ps(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpeq_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpeq_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmplt_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmplt_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmple_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmple_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpgt_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpgt_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpneq_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpneq_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpnlt_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpnlt_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpord_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpord_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmpunord_ss".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpunord_ss(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmpeq_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpeq_pd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmplt_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmplt_pd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmpneq_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpneq_pd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmpord_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpord_pd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmpunord_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpunord_pd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmplt_sd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmplt_sd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"cmpord_sd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmpord_sd(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"insert_epi32".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_insert_epi32::<{ 2i32 }>(i, 77i32)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"insert_epi16".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_insert_epi16::<{ 7i32 }>(i, -5i32)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"insert_epi8".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_insert_epi8::<{ 13i32 }>(i, 9i32)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "extract_epi32 {} {}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_extract_epi32::<{ 1i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_extract_epi32::<{ 3i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_extract_epi32::<{ 1i32 }>(i) },
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_extract_epi32::<{ 3i32 }>(i) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "extract_epi16 {}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_extract_epi16::<{ 5i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_extract_epi16::<{ 5i32 }>(i) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "extract_epi8 {}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_extract_epi8::<{ 6i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(i),
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_extract_epi8::<{ 6i32 }>(i) }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"blend_epi16".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_blend_epi16::<{ 0xa5i32 }>(
+// CHECK-NEXT:                 i,
+// CHECK-NEXT:                 core::arch::x86_64::_mm_set1_epi16(-1 as i16),
 // CHECK-NEXT:             )
-// CHECK-NEXT:         }
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"blend_epi16".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_blend_epi16::<{ 0xa5i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                     core::arch::x86_64::_mm_set1_epi16(-1 as i16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"blend_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_blend_ps::<{ 0x6i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"blend_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_blend_pd::<{ 0x2i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"srli0".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_srli_si128::<{ 0i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"srli3".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_srli_si128::<{ 3i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"srli15".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_srli_si128::<{ 15i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"srli16".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_srli_si128::<{ 16i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"slli5".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_slli_si128::<{ 5i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"slli20".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_slli_si128::<{ 20i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"blend_ps".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_blend_ps::<{ 0x6i32 }>(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"blend_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_blend_pd::<{ 0x2i32 }>(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"srli0".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_srli_si128::<{ 0i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"srli3".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_srli_si128::<{ 3i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"srli15".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_srli_si128::<{ 15i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"srli16".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_srli_si128::<{ 16i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"slli5".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_slli_si128::<{ 5i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"slli20".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_slli_si128::<{ 20i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn avx(fa: &[f32], fb: &[f32], da: &[f64], ia: *const i32) {
-// CHECK-NEXT:     let mut a: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_loadu_ps(fa.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let mut b: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_loadu_ps(fb.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let c: core::simd::Simd<f64, 4> = <core::simd::Simd<f64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_loadu_pd(da.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let i: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_loadu_si256(
-// CHECK-NEXT:                 (ia as *const core::simd::Simd<i64, 4>)
-// CHECK-NEXT:                     as *const core::arch::x86_64::__m256i,
+// CHECK-NEXT:     let mut a: core::arch::x86_64::__m256 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_ps(fa.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut b: core::arch::x86_64::__m256 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_ps(fb.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: core::arch::x86_64::__m256d = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_pd(da.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let i: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_si256(
+// CHECK-NEXT:             (ia as *const core::simd::Simd<i64, 4>) as *const core::arch::x86_64::__m256i,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW!(c"sqrt256_ps".as_ptr() as *mut i8, core::arch::x86_64::_mm256_sqrt_ps(a));
+// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:             c"sqrt256_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_sqrt_pd(c)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     CMP256__5!(0i32, a, b);
+// CHECK-NEXT:     CMP256__10!(1i32, a, b);
+// CHECK-NEXT:     CMP256__27!(2i32, a, b);
+// CHECK-NEXT:     CMP256__21!(3i32, a, b);
+// CHECK-NEXT:     CMP256__15!(4i32, a, b);
+// CHECK-NEXT:     CMP256__24!(5i32, a, b);
+// CHECK-NEXT:     CMP256__30!(6i32, a, b);
+// CHECK-NEXT:     CMP256__19!(7i32, a, b);
+// CHECK-NEXT:     CMP256__28!(8i32, a, b);
+// CHECK-NEXT:     CMP256__23!(9i32, a, b);
+// CHECK-NEXT:     CMP256__9!(10i32, a, b);
+// CHECK-NEXT:     CMP256__11!(11i32, a, b);
+// CHECK-NEXT:     CMP256!(12i32, a, b);
+// CHECK-NEXT:     CMP256__4!(13i32, a, b);
+// CHECK-NEXT:     CMP256__18!(14i32, a, b);
+// CHECK-NEXT:     CMP256__26!(15i32, a, b);
+// CHECK-NEXT:     CMP256__25!(16i32, a, b);
+// CHECK-NEXT:     CMP256__3!(17i32, a, b);
+// CHECK-NEXT:     CMP256__6!(18i32, a, b);
+// CHECK-NEXT:     CMP256__12!(19i32, a, b);
+// CHECK-NEXT:     CMP256__32!(20i32, a, b);
+// CHECK-NEXT:     CMP256__17!(21i32, a, b);
+// CHECK-NEXT:     CMP256__7!(22i32, a, b);
+// CHECK-NEXT:     CMP256__16!(23i32, a, b);
+// CHECK-NEXT:     CMP256__2!(24i32, a, b);
+// CHECK-NEXT:     CMP256__13!(25i32, a, b);
+// CHECK-NEXT:     CMP256__14!(26i32, a, b);
+// CHECK-NEXT:     CMP256__22!(27i32, a, b);
+// CHECK-NEXT:     CMP256__29!(28i32, a, b);
+// CHECK-NEXT:     CMP256__8!(29i32, a, b);
+// CHECK-NEXT:     CMP256__20!(30i32, a, b);
+// CHECK-NEXT:     CMP256__31!(31i32, a, b);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:             c"cmp_pd_lt".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_cmp_pd::<{ 0x11i32 }>(
+// CHECK-NEXT:                 c,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_pd(2.0f64),
 // CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"sqrt256_ps".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_sqrt_ps(core::arch::x86_64::__m256::from(a))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__7!(
-// CHECK-NEXT:         c"sqrt256_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_sqrt_pd(core::arch::x86_64::__m256d::from(c))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     CMP256__32!(0i32, a, b);
-// CHECK-NEXT:     CMP256__18!(1i32, a, b);
-// CHECK-NEXT:     CMP256__11!(2i32, a, b);
-// CHECK-NEXT:     CMP256__31!(3i32, a, b);
-// CHECK-NEXT:     CMP256__25!(4i32, a, b);
-// CHECK-NEXT:     CMP256__23!(5i32, a, b);
-// CHECK-NEXT:     CMP256__22!(6i32, a, b);
-// CHECK-NEXT:     CMP256__27!(7i32, a, b);
-// CHECK-NEXT:     CMP256__10!(8i32, a, b);
-// CHECK-NEXT:     CMP256__20!(9i32, a, b);
-// CHECK-NEXT:     CMP256__26!(10i32, a, b);
-// CHECK-NEXT:     CMP256!(11i32, a, b);
-// CHECK-NEXT:     CMP256__15!(12i32, a, b);
-// CHECK-NEXT:     CMP256__2!(13i32, a, b);
-// CHECK-NEXT:     CMP256__13!(14i32, a, b);
-// CHECK-NEXT:     CMP256__16!(15i32, a, b);
-// CHECK-NEXT:     CMP256__3!(16i32, a, b);
-// CHECK-NEXT:     CMP256__24!(17i32, a, b);
-// CHECK-NEXT:     CMP256__12!(18i32, a, b);
-// CHECK-NEXT:     CMP256__28!(19i32, a, b);
-// CHECK-NEXT:     CMP256__19!(20i32, a, b);
-// CHECK-NEXT:     CMP256__29!(21i32, a, b);
-// CHECK-NEXT:     CMP256__30!(22i32, a, b);
-// CHECK-NEXT:     CMP256__5!(23i32, a, b);
-// CHECK-NEXT:     CMP256__14!(24i32, a, b);
-// CHECK-NEXT:     CMP256__17!(25i32, a, b);
-// CHECK-NEXT:     CMP256__7!(26i32, a, b);
-// CHECK-NEXT:     CMP256__4!(27i32, a, b);
-// CHECK-NEXT:     CMP256__21!(28i32, a, b);
-// CHECK-NEXT:     CMP256__6!(29i32, a, b);
-// CHECK-NEXT:     CMP256__8!(30i32, a, b);
-// CHECK-NEXT:     CMP256__9!(31i32, a, b);
-// CHECK-NEXT:     SHOW__7!(
-// CHECK-NEXT:         c"cmp_pd_lt".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_cmp_pd::<{ 0x11i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_pd(2.0f64),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"cmp128_ps_nge".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_cmp_ps::<{ 0x19i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_castps256_ps128(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from(a),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_castps256_ps128(
-// CHECK-NEXT:                         core::arch::x86_64::__m256::from(b),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"permute4x64_epi64".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_permute4x64_epi64::<{ 0x1bi32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__7!(
-// CHECK-NEXT:         c"permute4x64_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_permute4x64_pd::<{ 0x4ei32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(c),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"blend_epi32".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_blend_epi32::<{ 0x93i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_epi32(-1i32),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"blend256_epi16".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_blend_epi16::<{ 0x0fi32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_epi16(7i16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__7!(
-// CHECK-NEXT:         c"blend256_pd".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_blend_pd::<{ 0x5i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(c),
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_pd(9.0f64),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"srli256".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_srli_si256::<{ 4i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"slli256".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_slli_si256::<{ 9i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"cmp128_ps_nge".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cmp_ps::<{ 0x19i32 }>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_castps256_ps128(a),
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_castps256_ps128(b),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"permute4x64_epi64".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_permute4x64_epi64::<{ 0x1bi32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:             c"permute4x64_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_permute4x64_pd::<{ 0x4ei32 }>(c)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"blend_epi32".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_blend_epi32::<{ 0x93i32 }>(
+// CHECK-NEXT:                 i,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_epi32(-1i32),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"blend256_epi16".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_blend_epi16::<{ 0x0fi32 }>(
+// CHECK-NEXT:                 i,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_epi16(7i16),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:             c"blend256_pd".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_blend_pd::<{ 0x5i32 }>(
+// CHECK-NEXT:                 c,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_pd(9.0f64),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"srli256".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_srli_si256::<{ 4i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"slli256".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_slli_si256::<{ 9i32 }>(i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "extract256_epi32 {}",
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_extract_epi32::<{ 6i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_extract_epi32::<{ 6i32 }>(i) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"extract256_epi64 %lld\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm256_extract_epi64::<{ 3i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_extract_epi64::<{ 3i32 }>(i),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"insert256_epi32".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_insert_epi32::<{ 5i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                     1234i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"insert256_epi32".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_insert_epi32::<{ 5i32 }>(i, 1234i32)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     let wide: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_inserti128_si256::<{ 1i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_castsi128_si256(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                         core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_castsi256_si128(i),
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_extracti128_si256::<{ 1i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_extracti128_si256::<{ 1i32 }>(i),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(c"cast128_256".as_ptr() as *mut i8, wide);
-// CHECK-NEXT:     let undef: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_undefined_si256() },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"undef_blend".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_blend_epi32::<{ 0xffi32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(undef),
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(i),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:     SHOW__8!(c"cast128_256".as_ptr() as *mut i8, wide);
+// CHECK-NEXT:     let undef: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_undefined_si256()
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"undef_blend".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_blend_epi32::<{ 0xffi32 }>(undef, i)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512bw,avx512dq,avx512vl")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn avx512(fa: &[f32], fb: &[f32], ia: *const i32, bytes: *const i8, tail: i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<f32, 16> = <core::simd::Simd<f32, 16>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_loadu_ps(fa.as_ptr()) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<f32, 16> = <core::simd::Simd<f32, 16>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_loadu_ps(fb.as_ptr()) },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let a: core::arch::x86_64::__m512 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_loadu_ps(fa.as_ptr())
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: core::arch::x86_64::__m512 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_loadu_ps(fb.as_ptr())
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cmp512_lt %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x11i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(b),
-// CHECK-NEXT:             ) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x11i32 }>(a, b) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1501,10 +942,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cmp512_unord %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x03i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(b),
-// CHECK-NEXT:             ) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x03i32 }>(a, b) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1512,10 +950,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cmp512_nle %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x16i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(b),
-// CHECK-NEXT:             ) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_ps_mask::<{ 0x16i32 }>(a, b) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1523,60 +958,44 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"mask_cmp512_eq %04x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cmp_ps_mask::<{ 0x00i32 }>(
-// CHECK-NEXT:                 0x5a5au16,
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m512::from(b),
-// CHECK-NEXT:             ) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cmp_ps_mask::<{ 0x00i32 }>(0x5a5au16, a, b)
+// CHECK-NEXT:                 as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let tail_mask: u16 = (1u32 << tail).wrapping_sub(1) as u16;
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"maskz_loadu_epi32".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:             unsafe { core::arch::x86_64::_mm512_maskz_loadu_epi32(tail_mask, ia) },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"mask_loadu_epi32".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_loadu_epi32(
-// CHECK-NEXT:                     core::arch::x86_64::_mm512_set1_epi32(-3i32),
-// CHECK-NEXT:                     tail_mask,
-// CHECK-NEXT:                     ia,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"maskz_loadu256_epi32".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe { core::arch::x86_64::_mm256_maskz_loadu_epi32(tail_mask as u8, ia) },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"maskz_loadu_epi8".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_loadu_epi8(0x00ff00ff00ff00ffu64, bytes)
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 8> = <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_si512(
-// CHECK-NEXT:                 bytes as *const core::arch::x86_64::__m512i,
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"maskz_loadu_epi32".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_maskz_loadu_epi32(tail_mask, ia)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"mask_loadu_epi32".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_loadu_epi32(
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_set1_epi32(-3i32),
+// CHECK-NEXT:                 tail_mask,
+// CHECK-NEXT:                 ia,
 // CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"maskz_loadu256_epi32".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_maskz_loadu_epi32(tail_mask as u8, ia)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"maskz_loadu_epi8".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_maskz_loadu_epi8(0x00ff00ff00ff00ffu64, bytes)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     let v: core::arch::x86_64::__m512i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_loadu_si512(
+// CHECK-NEXT:             bytes as *const core::arch::x86_64::__m512i,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"movepi8_mask %016llx\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm512_movepi8_mask(core::arch::x86_64::__m512i::from(v))
-// CHECK-NEXT:                 as u64,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_movepi8_mask(v) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -1585,57 +1004,39 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"movepi32_mask %02x\n".as_ptr(),
 // CHECK-NEXT:             core::arch::x86_64::_mm_movepi32_mask(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi512_si128(
-// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi512_si128(v),
 // CHECK-NEXT:             ) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"movm_epi8".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:             unsafe { core::arch::x86_64::_mm512_movm_epi8(0x8000000100000003u64) },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"movm256_epi16".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe { core::arch::x86_64::_mm256_movm_epi16(0x8421u16) },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let undef: core::simd::Simd<i64, 8> = <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_undefined_epi32() },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"undef512_mov".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_mov_epi32(
-// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(undef),
-// CHECK-NEXT:                     0xffffu16,
-// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"cast256_512".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_inserti64x4::<{ 1i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm512_castsi256_si512(
-// CHECK-NEXT:                         core::arch::x86_64::_mm512_castsi512_si256(
-// CHECK-NEXT:                             core::arch::x86_64::__m512i::from(v),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::arch::x86_64::_mm512_extracti64x4_epi64::<{ 1i32 }>(
-// CHECK-NEXT:                         core::arch::x86_64::__m512i::from(v),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"movm_epi8".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_movm_epi8(0x8000000100000003u64)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"movm256_epi16".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_movm_epi16(0x8421u16)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
+// CHECK-NEXT:     let undef: core::arch::x86_64::__m512i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_undefined_epi32()
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"undef512_mov".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_mov_epi32(undef, 0xffffu16, v)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"cast256_512".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_inserti64x4::<{ 1i32 }>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi256_si512(
+// CHECK-NEXT:                     core::arch::x86_64::_mm512_castsi512_si256(v),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_extracti64x4_epi64::<{ 1i32 }>(v),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

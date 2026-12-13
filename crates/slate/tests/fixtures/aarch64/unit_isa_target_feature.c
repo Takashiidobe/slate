@@ -33,8 +33,8 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: unsafe fn dot(
 // CHECK-NEXT:     mut acc: core::simd::Simd<i32, 4>,
-// CHECK-NEXT:     a: core::simd::Simd<i8, 16>,
-// CHECK-NEXT:     b: core::simd::Simd<i8, 16>,
+// CHECK-NEXT:     a: core::arch::aarch64::int8x16_t,
+// CHECK-NEXT:     b: core::arch::aarch64::int8x16_t,
 // CHECK-NEXT: ) -> core::simd::Simd<i32, 4> {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         let [[T_0:__t[0-9]+]]: core::arch::aarch64::uint8x16_t;
@@ -45,10 +45,10 @@ int main(void) {
 // CHECK-NEXT:                     acc,
 // CHECK-NEXT:                 ) => [[T_0]],
 // CHECK-NEXT:                 in(vreg) core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a,
+// CHECK-NEXT:                     <core::simd::Simd<i8, 16>>::from(a),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:                 in(vreg) core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     b,
+// CHECK-NEXT:                     <core::simd::Simd<i8, 16>>::from(b),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:                 options(pure, nomem, nostack, preserves_flags),
 // CHECK-NEXT:             );
@@ -86,8 +86,8 @@ int main(void) {
 // CHECK-NEXT:     let r: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         dot(
 // CHECK-NEXT:             <core::simd::Simd<i32, 4>>::from(core::arch::aarch64::vdupq_n_s32(1i32)),
-// CHECK-NEXT:             <core::simd::Simd<i8, 16>>::from(core::arch::aarch64::vdupq_n_s8(2i8)),
-// CHECK-NEXT:             <core::simd::Simd<i8, 16>>::from(core::arch::aarch64::vdupq_n_s8(-3i8)),
+// CHECK-NEXT:             core::arch::aarch64::vdupq_n_s8(2i8),
+// CHECK-NEXT:             core::arch::aarch64::vdupq_n_s8(-3i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut c: u32 = 0xffffffff;

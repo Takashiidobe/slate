@@ -2494,11 +2494,11 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn conversions(seed: i32) {
-// CHECK-NEXT:     let x: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32) },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let x: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let i: core::simd::Simd<i32, 2> = _mm_set_pi32(-seed, 123456789i32);
-// CHECK-NEXT:     show(c"cvtps_pi32".as_ptr(), _mm_cvtps_pi32(x));
+// CHECK-NEXT:     show(c"cvtps_pi32".as_ptr(), _mm_cvtps_pi32(<core::simd::Simd<f32, 4>>::from(x)));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"cvttps_pi32".as_ptr(),
 // CHECK-NEXT:         _mm_cvttps_pi32(

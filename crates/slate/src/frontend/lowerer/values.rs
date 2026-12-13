@@ -890,8 +890,14 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_value(&mut self, value: &ir::Value) -> Result<Expr> {
+        let arch = self
+            .arch_value(value)
+            .filter(|_| !self.take_arch_request(value.node.id));
         let mut expr = stacker::maybe_grow(512 << 10, 16 << 20, || self.lower_value_node(value))
             .map_err(|error| error.at(Site::of(&value.node)))?;
+        if let Some(arch) = arch {
+            expr = self.convert_arch(expr, &value.ty, Some(arch), None)?;
+        }
         if let Expr::Cast { ty, spelling, .. } = &mut expr {
             *spelling = types::type_spelling(
                 &self.tables.c_types.types,
@@ -2991,10 +2997,8 @@ impl FunctionLowerer<'_, '_> {
                 ..
             } if let Some(&intrinsic) = self.tables.stdarch.get(id) => {
                 let label = self.tables.names[id].rust.clone();
-                let raw = self
-                    .arch_operand
-                    .take_if(|operand| *operand == value.node.id);
-                self.lower_stdarch_call(&label, intrinsic, arguments, &value.ty, raw.is_some())?
+                let raw = self.take_arch_request(value.node.id);
+                self.lower_stdarch_call(&label, intrinsic, arguments, &value.ty, raw)?
             }
             ValueKind::Intrinsic { name, arguments } if name == "slate.clear_padding" => {
                 let [pointer] = arguments.as_slice() else {

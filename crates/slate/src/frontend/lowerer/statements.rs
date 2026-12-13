@@ -202,7 +202,7 @@ impl FunctionLowerer<'_, '_> {
                 Some(self.lower_binding_type(ty, *id)?),
                 initializer
                     .as_ref()
-                    .map(|value| self.lower_value(value))
+                    .map(|value| self.lower_value_as(value, self.tables.representation(*id)))
                     .transpose()?,
             ),
             ir::Statement::Let(variable) if self.range_index(variable.id) => {
@@ -221,7 +221,7 @@ impl FunctionLowerer<'_, '_> {
                             PlaceKind::Binding(variable.id),
                             variable.access,
                         );
-                        let value = self.lower_value(value)?;
+                        let value = self.lower_value_into(&place, value)?;
                         self.lower_assignment(&place, value)?
                     }
                     None => Stmt::Block(rust::Block::default()),
@@ -312,11 +312,22 @@ impl FunctionLowerer<'_, '_> {
                     }
                     _ => None,
                 };
+                let auto_value = match auto_value {
+                    Some(value) => {
+                        let arch = self.tables.representation(variable.id);
+                        Some(self.convert_arch(value, &variable.ty, None, arch)?)
+                    }
+                    None => None,
+                };
                 let auto_init = variable.auto_init.filter(|_| auto_value.is_none());
                 let init = init.or(auto_value);
                 let init = Some(match init {
                     Some(init) => init,
-                    None => self.zero_value(&variable.ty)?,
+                    None => {
+                        let zero = self.zero_value(&variable.ty)?;
+                        let arch = self.tables.representation(variable.id);
+                        self.convert_arch(zero, &variable.ty, None, arch)?
+                    }
                 });
                 let ty = self.lower_binding_type(&variable.ty, variable.id)?;
                 let (ty, init) = match alignment {
@@ -528,7 +539,7 @@ impl FunctionLowerer<'_, '_> {
                 ordering,
                 ..
             } => {
-                let value = self.lower_value(value)?;
+                let value = self.lower_value_into(place, value)?;
                 match ordering {
                     Some(ordering) => {
                         Stmt::Expr(self.lower_atomic_access(place, ordering, Some(value))?)
@@ -923,9 +934,18 @@ impl FunctionLowerer<'_, '_> {
                 .facts
                 .binding(object)
                 .is_some_and(|facts| facts.padding_unobserved);
-        let lowered = self.lower_value(value);
+        let lowered = self.lower_value_as(value, self.tables.representation(object));
         self.padding_unobserved = false;
         lowered
+    }
+
+    fn lower_value_into(&mut self, place: &ir::Place, value: &ir::Value) -> Result<Expr> {
+        match place.kind {
+            PlaceKind::Binding(binding) => {
+                self.lower_value_as(value, self.tables.representation(binding))
+            }
+            _ => self.lower_value(value),
+        }
     }
 
     pub(super) fn zero_of(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Option<Expr> {

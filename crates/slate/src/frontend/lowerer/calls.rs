@@ -249,6 +249,13 @@ impl FunctionLowerer<'_, '_> {
                 borrowed.push((args.len() - 1, borrow.mutable));
                 continue;
             }
+            if let ir::Callee::Direct(id) = callee
+                && !variadic
+                && let Some(arch) = self.tables.arch_parameter(*id, index)
+            {
+                args.push(self.lower_value_as(argument, Some(arch))?);
+                continue;
+            }
             let mut lowered = self.lower_call_argument(argument, variadic)?;
             if !variadic
                 && matches!(callee, ir::Callee::Direct(id) if self.tables.support_functions.contains_key(id))

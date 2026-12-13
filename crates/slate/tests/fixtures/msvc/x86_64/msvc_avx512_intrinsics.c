@@ -108,13 +108,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_epi32(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m512i, __m512i>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm512_add_epi32(
-// CHECK-NEXT:                         core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(a),
-// CHECK-NEXT:                         core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(b),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_add_epi32(
+// CHECK-NEXT:                 core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(a),
+// CHECK-NEXT:                 core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(b),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -124,15 +120,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_epi32(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m512i, __m512i>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm512_mask_add_epi32(
-// CHECK-NEXT:                         core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(a),
-// CHECK-NEXT:                         mask as u16,
-// CHECK-NEXT:                         core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(a),
-// CHECK-NEXT:                         core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(b),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_add_epi32(
+// CHECK-NEXT:                 core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(a),
+// CHECK-NEXT:                 mask as u16,
+// CHECK-NEXT:                 core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(a),
+// CHECK-NEXT:                 core::mem::transmute::<__m512i, core::arch::x86_64::__m512i>(b),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -158,11 +150,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, __m256i>(
 // CHECK-NEXT:             core::arch::x86_64::_mm256_maskz_mov_epi32(
 // CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::mem::transmute::<__m256i, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m256i, __m256i>(
-// CHECK-NEXT:                         core::arch::x86_64::_mm256_set1_epi32(9i32),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_epi32(9i32),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

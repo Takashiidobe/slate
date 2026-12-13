@@ -338,23 +338,13 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::arch::x86_64::_mm_cvtsi128_si32(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86_64::_mm_xor_si128(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                             sum,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(sum),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::arch::x86_64::_mm_xor_si128(
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(sum),
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(sum),
 // I686-PC-WINDOWS-MSVC-NEXT:         core::arch::x86::_mm_cvtsi128_si32(
-// I686-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128i, core::arch::x86::__m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86::_mm_xor_si128(
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86::__m128i>(sum),
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86::__m128i>(sum),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     ),
-// I686-PC-WINDOWS-MSVC-NEXT:                     ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 ),
-// I686-PC-WINDOWS-MSVC-NEXT:                 ),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::arch::x86::_mm_xor_si128(
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(sum),
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(sum),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -418,21 +408,13 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::arch::x86_64::_mm_cvtss_f32(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128, core::arch::x86_64::__m128>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128, __m128>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86_64::_mm_mul_ps(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128, core::arch::x86_64::__m128>(f),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128, core::arch::x86_64::__m128>(f),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::arch::x86_64::_mm_mul_ps(
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128, core::arch::x86_64::__m128>(f),
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128, core::arch::x86_64::__m128>(f),
 // I686-PC-WINDOWS-MSVC-NEXT:         core::arch::x86::_mm_cvtss_f32(
-// I686-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128, core::arch::x86::__m128>(
-// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// I686-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86::_mm_mul_ps(
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128, core::arch::x86::__m128>(f),
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128, core::arch::x86::__m128>(f),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     ),
-// I686-PC-WINDOWS-MSVC-NEXT:                     ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 ),
-// I686-PC-WINDOWS-MSVC-NEXT:                 ),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::arch::x86::_mm_mul_ps(
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(f),
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(f),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -456,21 +438,13 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::arch::x86_64::_mm_cvtsd_f64(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128d, core::arch::x86_64::__m128d>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128d, __m128d>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86_64::_mm_add_pd(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128d, core::arch::x86_64::__m128d>(d),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128d, core::arch::x86_64::__m128d>(d),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::arch::x86_64::_mm_add_pd(
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128d, core::arch::x86_64::__m128d>(d),
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128d, core::arch::x86_64::__m128d>(d),
 // I686-PC-WINDOWS-MSVC-NEXT:         core::arch::x86::_mm_cvtsd_f64(
-// I686-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128d, core::arch::x86::__m128d>(
-// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86::__m128d, __m128d>(
-// I686-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86::_mm_add_pd(
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128d, core::arch::x86::__m128d>(d),
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128d, core::arch::x86::__m128d>(d),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     ),
-// I686-PC-WINDOWS-MSVC-NEXT:                     ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 ),
-// I686-PC-WINDOWS-MSVC-NEXT:                 ),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::arch::x86::_mm_add_pd(
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128d, core::arch::x86::__m128d>(d),
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128d, core::arch::x86::__m128d>(d),
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -558,23 +532,13 @@ int main(void) {
 // X86_64-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // I686-PC-WINDOWS-MSVC-NEXT:     if (unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::arch::x86_64::_mm_extract_epi32::<{ 2i32 }>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86_64::_mm_insert_epi32::<{ 2i32 }>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                             bytes,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         ),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             core::arch::x86_64::_mm_insert_epi32::<{ 2i32 }>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(bytes),
 // I686-PC-WINDOWS-MSVC-NEXT:         core::arch::x86::_mm_extract_epi32::<{ 2i32 }>(
-// I686-PC-WINDOWS-MSVC-NEXT:             core::mem::transmute::<__m128i, core::arch::x86::__m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                     core::arch::x86::_mm_insert_epi32::<{ 2i32 }>(
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::mem::transmute::<__m128i, core::arch::x86::__m128i>(bytes),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         99i32,
-// I686-PC-WINDOWS-MSVC-NEXT:                         99i32,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     ),
-// I686-PC-WINDOWS-MSVC-NEXT:                     ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 ),
-// I686-PC-WINDOWS-MSVC-NEXT:                 ),
+// I686-PC-WINDOWS-MSVC-NEXT:             core::arch::x86::_mm_insert_epi32::<{ 2i32 }>(
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(bytes),
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 99i32,
+// I686-PC-WINDOWS-MSVC-NEXT:                 99i32,
 // X86_64-PC-WINDOWS-MSVC-NEXT:             ),
 // I686-PC-WINDOWS-MSVC-NEXT:             ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         )
@@ -641,30 +605,14 @@ int main(void) {
 // I686-PC-WINDOWS-MSVC-NEXT:     let back: __m128i = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
 // X86_64-PC-WINDOWS-MSVC-NEXT:             core::arch::x86_64::_mm_aesdeclast_si128(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128i, __m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         core::arch::x86_64::_mm_aesenclast_si128(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                             core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:                 core::arch::x86_64::_mm_aesenclast_si128(
+// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(state),
+// X86_64-PC-WINDOWS-MSVC-NEXT:                     core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(key),
 // I686-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
 // I686-PC-WINDOWS-MSVC-NEXT:             core::arch::x86::_mm_aesdeclast_si128(
-// I686-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86::__m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                     core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                         core::arch::x86::_mm_aesenclast_si128(
-// I686-PC-WINDOWS-MSVC-NEXT:                             core::mem::transmute::<__m128i, core::arch::x86::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                                 state,
-// I686-PC-WINDOWS-MSVC-NEXT:                                 state,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                             ),
-// I686-PC-WINDOWS-MSVC-NEXT:                             ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                             core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(
-// I686-PC-WINDOWS-MSVC-NEXT:                             core::mem::transmute::<__m128i, core::arch::x86::__m128i>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:                                 key,
-// I686-PC-WINDOWS-MSVC-NEXT:                                 key,
-// X86_64-PC-WINDOWS-MSVC-NEXT:                             ),
-// I686-PC-WINDOWS-MSVC-NEXT:                             ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                         ),
-// I686-PC-WINDOWS-MSVC-NEXT:                         ),
-// X86_64-PC-WINDOWS-MSVC-NEXT:                     ),
-// I686-PC-WINDOWS-MSVC-NEXT:                     ),
+// I686-PC-WINDOWS-MSVC-NEXT:                 core::arch::x86::_mm_aesenclast_si128(
+// I686-PC-WINDOWS-MSVC-NEXT:                     core::mem::transmute::<__m128i, core::arch::x86::__m128i>(state),
+// I686-PC-WINDOWS-MSVC-NEXT:                     core::mem::transmute::<__m128i, core::arch::x86::__m128i>(key),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 ),
 // I686-PC-WINDOWS-MSVC-NEXT:                 ),
 // X86_64-PC-WINDOWS-MSVC-NEXT:                 core::mem::transmute::<__m128i, core::arch::x86_64::__m128i>(key),

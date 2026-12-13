@@ -11,7 +11,7 @@ use crate::padding;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
-use crate::stdarch::{self, StdarchFn};
+use crate::stdarch::{self, StdarchFn, StdarchType};
 use crate::stdout;
 use crate::sunk_declarations;
 use crate::vla_elements;
@@ -48,6 +48,7 @@ pub struct Facts {
     values: HashMap<(UnitId, NodeId), ValueFacts>,
     identities: HashMap<ProgramBinding, FunctionIdentity>,
     stdarch: HashMap<ProgramBinding, &'static StdarchFn>,
+    representations: HashMap<ProgramBinding, StdarchType>,
     counted_loops: Vec<HashMap<BindingId, CountedLoop>>,
     range_indices: Vec<HashSet<BindingId>>,
     guarded_heap: Vec<GuardedHeap>,
@@ -153,6 +154,10 @@ impl<'f> UnitFacts<'f> {
 
     pub fn stdarch(&self, function: BindingId) -> Option<&'static StdarchFn> {
         self.facts.stdarch.get(&self.key(function)).copied()
+    }
+
+    pub fn representation(&self, binding: BindingId) -> Option<StdarchType> {
+        self.facts.representations.get(&self.key(binding)).copied()
     }
 }
 
@@ -444,6 +449,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         block_captures,
         values,
         identities,
+        representations: stdarch::representation::analyze(program, &stdarch),
         stdarch,
         counted_loops,
         range_indices,

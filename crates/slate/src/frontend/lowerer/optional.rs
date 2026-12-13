@@ -294,7 +294,7 @@ impl FunctionLowerer<'_, '_> {
     pub(super) fn lower_returned(&mut self, value: &ir::Value) -> Result<Expr> {
         match self.returns {
             Some(borrow) => self.lower_borrow(value, borrow),
-            None => self.lower_value(value),
+            None => self.lower_value_as(value, self.returns_arch),
         }
     }
 

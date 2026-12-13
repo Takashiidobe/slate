@@ -63,26 +63,21 @@ int main(void) {
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
 // CHECK-NEXT: fn gnu_sse2_intrinsics() -> i32 {
-// CHECK-NEXT:     let left: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setr_epi32(1i32, 2i32, 3i32, 4i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let right: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_epi32(10i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let sum: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_add_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(left),
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(right),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let left: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setr_epi32(1i32, 2i32, 3i32, 4i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let right: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_epi32(10i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let sum: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_add_epi32(left, right)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (values.0.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
-// CHECK-NEXT:             core::arch::x86_64::__m128i::from(sum),
+// CHECK-NEXT:             sum,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     values.0[0] + values.0[1] + values.0[2] + values.0[3]
@@ -90,20 +85,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "ssse3")]
 // CHECK-NEXT: unsafe fn gnu_ssse3_intrinsics() -> i32 {
-// CHECK-NEXT:     let values: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setr_epi32(-1i32, -2i32, -3i32, -4i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let absolute: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_abs_epi32(core::arch::x86_64::__m128i::from(values))
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let values: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setr_epi32(-1i32, -2i32, -3i32, -4i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let absolute: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_abs_epi32(values)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut result: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (result.0.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
-// CHECK-NEXT:             core::arch::x86_64::__m128i::from(absolute),
+// CHECK-NEXT:             absolute,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     result.0[0] + result.0[1] + result.0[2] + result.0[3]
@@ -111,26 +104,21 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: unsafe fn gnu_avx2_intrinsics() -> i32 {
-// CHECK-NEXT:     let left: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_set1_epi32(3i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let right: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_set1_epi32(4i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let product: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mullo_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(left),
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(right),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let left: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi32(3i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let right: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi32(4i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let product: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_mullo_epi32(left, right)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut values: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32; 8]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (values.0.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m256i,
-// CHECK-NEXT:             core::arch::x86_64::__m256i::from(product),
+// CHECK-NEXT:             product,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     values.0[0] + values.0[7]

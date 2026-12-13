@@ -1,3 +1,4 @@
+pub(crate) mod representation;
 mod table;
 
 use slate_parser::ast::Span;

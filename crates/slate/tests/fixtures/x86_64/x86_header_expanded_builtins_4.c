@@ -173,24 +173,24 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__2 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__3 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = $v;
-// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -257,80 +257,60 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let idx: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_loadu_si256(
-// CHECK-NEXT:                 (index.as_ptr() as *const core::simd::Simd<i64, 4>)
-// CHECK-NEXT:                     as *const core::arch::x86_64::__m256i,
+// CHECK-NEXT:     let idx: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_si256(
+// CHECK-NEXT:             (index.as_ptr() as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:                 as *const core::arch::x86_64::__m256i,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let old: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi32(-1i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"gather3siv8si".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mmask_i32gather_epi32::<{ 4i32 }>(
+// CHECK-NEXT:                 old,
+// CHECK-NEXT:                 m as u8,
+// CHECK-NEXT:                 idx,
+// CHECK-NEXT:                 table as *const i32,
 // CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let old: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_set1_epi32(-1i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"gather3siv8si".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mmask_i32gather_epi32::<{ 4i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(old),
-// CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(idx),
-// CHECK-NEXT:                     table as *const i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"gather3siv8sf".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mmask_i32gather_ps::<{ 4i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_ps(-1i32 as f32),
-// CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(idx),
-// CHECK-NEXT:                     table as *const f32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"gather3siv4si".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mmask_i32gather_epi32::<{ 4i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm_set1_epi32(7i32),
-// CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                         core::arch::x86_64::__m256i::from(idx),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     table as *const i32,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"gather3div4di".as_ptr() as *mut i8,
-// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mmask_i64gather_epi64::<{ 4i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_epi64x(9i64),
-// CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_cvtepi32_epi64(
-// CHECK-NEXT:                         core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                             core::arch::x86_64::__m256i::from(idx),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     table as *const i64,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"gather3siv8sf".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mmask_i32gather_ps::<{ 4i32 }>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(-1i32 as f32),
+// CHECK-NEXT:                 m as u8,
+// CHECK-NEXT:                 idx,
+// CHECK-NEXT:                 table as *const f32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"gather3siv4si".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm_mmask_i32gather_epi32::<{ 4i32 }>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm_set1_epi32(7i32),
+// CHECK-NEXT:                 m as u8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_castsi256_si128(idx),
+// CHECK-NEXT:                 table as *const i32,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"gather3div4di".as_ptr() as *mut i8,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mmask_i64gather_epi64::<{ 4i32 }>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_epi64x(9i64),
+// CHECK-NEXT:                 m as u8,
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_cvtepi32_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_castsi256_si128(idx),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 table as *const i64,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_mask_i32scatter_epi32::<{ 4i32 }>(
 // CHECK-NEXT:             table,
 // CHECK-NEXT:             ((m as i32) >> 3i32) as u8,
-// CHECK-NEXT:             core::arch::x86_64::__m256i::from(idx),
+// CHECK-NEXT:             idx,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_epi32(1000 + (m as i32)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -338,9 +318,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::x86_64::_mm_mask_i32scatter_epi32::<{ 4i32 }>(
 // CHECK-NEXT:             table.add(32),
 // CHECK-NEXT:             m as u8,
-// CHECK-NEXT:             core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(idx),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_castsi256_si128(idx),
 // CHECK-NEXT:             core::arch::x86_64::_mm_set1_epi32(-5i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

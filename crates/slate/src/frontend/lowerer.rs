@@ -115,6 +115,7 @@ struct Tables<'m> {
     builtin_features: HashMap<BindingId, &'m str>,
     sve_intrinsics: HashMap<BindingId, &'static sve::SveIntrinsic>,
     stdarch: HashMap<BindingId, &'static stdarch::StdarchFn>,
+    arch_parameters: HashMap<BindingId, Vec<Option<slate_analysis::stdarch::StdarchType>>>,
     bindings: HashMap<BindingId, String>,
     shadowed: BTreeMap<rust::Ident, rust::Ident>,
     strings: HashMap<BindingId, Vec<u8>>,
@@ -263,7 +264,8 @@ struct FunctionLowerer<'a, 'm> {
     inlined_expansions: HashSet<slate_parser::ast::MacroExpansionId>,
     written_cast_operand: Option<slate_parser::ast::NodeId>,
     discarded_call: Option<slate_parser::ast::NodeId>,
-    arch_operand: Option<slate_parser::ast::NodeId>,
+    arch_operands: HashSet<slate_parser::ast::NodeId>,
+    arch_raw: HashSet<slate_parser::ast::NodeId>,
     old_value: Option<Expr>,
     declaring: std::cell::Cell<Option<(BindingId, bool)>>,
     after_declaration: Option<Stmt>,
@@ -284,6 +286,7 @@ struct FunctionLowerer<'a, 'm> {
     unborrowed: HashSet<BindingId>,
     reassigned_borrows: HashSet<BindingId>,
     returns: Option<slate_analysis::Borrow>,
+    returns_arch: Option<slate_analysis::stdarch::StdarchType>,
     lifted_call: Option<slate_parser::ast::NodeId>,
     present: HashSet<BindingId>,
     views: HashMap<BindingId, (BindingId, ir::Value, ir::Value)>,
@@ -516,6 +519,18 @@ impl Tables<'_> {
             .binding(binding)
             .and_then(|facts| facts.pointer)
             .and_then(|fact| fact.borrow)
+    }
+
+    fn representation(&self, binding: BindingId) -> Option<slate_analysis::stdarch::StdarchType> {
+        self.facts.representation(binding)
+    }
+
+    fn arch_parameter(
+        &self,
+        function: BindingId,
+        index: usize,
+    ) -> Option<slate_analysis::stdarch::StdarchType> {
+        *self.arch_parameters.get(&function)?.get(index)?
     }
 
     fn return_borrow(&self, function: BindingId) -> Option<slate_analysis::Borrow> {
@@ -1142,6 +1157,19 @@ impl<'m> ModuleLowerer<'m> {
                 .functions
                 .iter()
                 .filter_map(|function| Some((function.value.id, facts.stdarch(function.value.id)?)))
+                .collect(),
+            arch_parameters: module
+                .functions
+                .iter()
+                .filter_map(|function| {
+                    let arch: Vec<_> = types::fixed_parameters(&function.parameters)
+                        .iter()
+                        .map(|parameter| facts.representation(parameter.value.id))
+                        .collect();
+                    arch.iter()
+                        .any(Option::is_some)
+                        .then_some((function.value.id, arch))
+                })
                 .collect(),
             bindings,
             shadowed,

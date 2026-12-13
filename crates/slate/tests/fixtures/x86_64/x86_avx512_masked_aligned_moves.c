@@ -120,22 +120,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             idst.0[i as usize] = -1;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let f: core::simd::Simd<f32, 16> = <core::simd::Simd<f32, 16>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_load_ps(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_set1_ps(-2.0f32),
-// CHECK-NEXT:                 mask as u16,
-// CHECK-NEXT:                 (core::ptr::addr_of_mut!(fsrc.0) as *const ()) as *const f32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let mut fo: __SlateAlign16<[f32; 16]> = __SlateAlign16([0 as f32; 16]);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_ps(
-// CHECK-NEXT:             fo.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::__m512::from(f),
+// CHECK-NEXT:     let f: core::arch::x86_64::__m512 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_mask_load_ps(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_set1_ps(-2.0f32),
+// CHECK-NEXT:             mask as u16,
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(fsrc.0) as *const ()) as *const f32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     let mut fo: __SlateAlign16<[f32; 16]> = __SlateAlign16([0 as f32; 16]);
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm512_storeu_ps(fo.0.as_mut_ptr(), f) };
 // CHECK-NEXT:     print!("load_ps");
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     for i in 0i32..16i32 {
@@ -159,19 +152,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 8> = <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_maskz_load_epi32(
-// CHECK-NEXT:                 !mask as u16,
-// CHECK-NEXT:                 (core::ptr::addr_of_mut!(isrc.0) as *const ()) as *const i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let v: core::arch::x86_64::__m512i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_maskz_load_epi32(
+// CHECK-NEXT:             !mask as u16,
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(isrc.0) as *const ()) as *const i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut io: __SlateAlign16<[i32; 16]> = __SlateAlign16([0i32; 16]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_si512(
 // CHECK-NEXT:             io.0.as_mut_ptr() as *mut core::arch::x86_64::__m512i,
-// CHECK-NEXT:             core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:             v,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print!("load_epi32");
@@ -211,15 +202,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT:     let mut one: f32 = 9.0f32;
 // CHECK-NEXT:     let mut dout: f64 = -4.0f64;
-// CHECK-NEXT:     let s: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_load_ss(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_set1_ps(6.0f32),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::ptr::addr_of_mut!(one) as *const f32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let s: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_mask_load_ss(
+// CHECK-NEXT:             core::arch::x86_64::_mm_set1_ps(6.0f32),
+// CHECK-NEXT:             mask as u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(one) as *const f32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_mask_store_sd(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(dout),
@@ -231,13 +220,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"scalar %.1f %.1f %.1f\n".as_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_cvtss_f32(core::arch::x86_64::__m128::from(s))
-// CHECK-NEXT:                 as f64,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cvtss_f32(s) as f64,
 // CHECK-NEXT:             core::arch::x86_64::_mm_cvtss_f32(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_shuffle_ps::<{ 1i32 }>(
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(s),
-// CHECK-NEXT:                     core::arch::x86_64::__m128::from(s),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm_shuffle_ps::<{ 1i32 }>(s, s),
 // CHECK-NEXT:             ) as f64,
 // CHECK-NEXT:             dout,
 // CHECK-NEXT:         )

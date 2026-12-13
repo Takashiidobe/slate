@@ -124,16 +124,20 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[target_feature(enable = "avx512vp2intersect")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn _mm512_2intersect_epi32(
-// CHECK-NEXT:     __a: core::simd::Simd<i64, 8>,
-// CHECK-NEXT:     __b: core::simd::Simd<i64, 8>,
+// CHECK-NEXT:     __a: core::arch::x86_64::__m512i,
+// CHECK-NEXT:     __b: core::arch::x86_64::__m512i,
 // CHECK-NEXT:     __m0: &mut u16,
 // CHECK-NEXT:     __m1: &mut u16,
 // CHECK-NEXT: ) {
 // CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::simd::Simd<i32, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(__a)
+// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(
+// CHECK-NEXT:             <core::simd::Simd<i64, 8>>::from(__a),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let [[V_1:__v[0-9]+]]: core::simd::Simd<i32, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(__b)
+// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(
+// CHECK-NEXT:             <core::simd::Simd<i64, 8>>::from(__b),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     *__m0 = (core::simd::cmp::SimdPartialOrd::simd_lt(
 // CHECK-NEXT:             <core::simd::Simd<i32, 16> as core::simd::cmp::SimdPartialEq>::simd_eq(
@@ -606,35 +610,30 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn scalar_masks(mask: u32) {
-// CHECK-NEXT:     let a: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setr_ps(2.0f32, 10.0f32, 20.0f32, 30.0f32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_ps(3.0f32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let c: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_ps(4.0f32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let da: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setr_pd(5.0f64, 50.0f64) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let db: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_pd(6.0f64) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let dc: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_pd(7.0f64) },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let a: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setr_ps(2.0f32, 10.0f32, 20.0f32, 30.0f32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_ps(3.0f32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_ps(4.0f32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let da: core::arch::x86_64::__m128d = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setr_pd(5.0f64, 50.0f64)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let db: core::arch::x86_64::__m128d = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_pd(6.0f64)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let dc: core::arch::x86_64::__m128d = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_pd(7.0f64)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut r: __SlateAlign16<[f32; 4]> = __SlateAlign16([0 as f32; 4]);
 // CHECK-NEXT:     let mut s: __SlateAlign16<[f64; 2]> = __SlateAlign16([0 as f64; 2]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             r.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_fmadd_ss(
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(c),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_fmadd_ss(a, mask as u8, b, c),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -649,12 +648,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_pd(
 // CHECK-NEXT:             s.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask3_fmsub_sd(
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(da),
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(db),
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(dc),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask3_fmsub_sd(da, db, dc, mask as u8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -664,11 +658,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             r.0.as_mut_ptr(),
 // CHECK-NEXT:             core::arch::x86_64::_mm_maskz_sqrt_round_ss::<{ (0x00i32 | 0x08i32)
-// CHECK-NEXT:                 as i32 }>(
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::_mm_set1_ps(16.0f32),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:                 as i32 }>(mask as u8, a, core::arch::x86_64::_mm_set1_ps(16.0f32)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -683,12 +673,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             r.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_move_ss(
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 (mask >> 1i32) as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_move_ss(a, (mask >> 1i32) as u8, a, b),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -703,11 +688,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_pd(
 // CHECK-NEXT:             s.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_maskz_move_sd(
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(da),
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(db),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_maskz_move_sd(mask as u8, da, db),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -716,12 +697,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             r.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_maskz_fmadd_ss(
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(c),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_maskz_fmadd_ss(mask as u8, a, b, c),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -736,12 +712,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             r.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_maskz_fnmadd_ss(
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(c),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_maskz_fnmadd_ss(mask as u8, a, b, c),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -756,12 +727,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_pd(
 // CHECK-NEXT:             s.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask3_fmadd_sd(
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(da),
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(db),
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(dc),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask3_fmadd_sd(da, db, dc, mask as u8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -772,12 +738,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             r.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask3_fmsub_ss(
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(b),
-// CHECK-NEXT:                 core::arch::x86_64::__m128::from(c),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask3_fmsub_ss(a, b, c, mask as u8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -792,12 +753,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_pd(
 // CHECK-NEXT:             s.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_fmadd_sd(
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(da),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(db),
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(dc),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_fmadd_sd(da, mask as u8, db, dc),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -809,12 +765,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_pd(
 // CHECK-NEXT:             s.0.as_mut_ptr(),
 // CHECK-NEXT:             core::arch::x86_64::_mm_mask_sqrt_round_sd::<{ (0x00i32 | 0x08i32)
-// CHECK-NEXT:                 as i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(dc),
-// CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(da),
-// CHECK-NEXT:                 core::arch::x86_64::_mm_set1_pd(81.0f64),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:                 as i32 }>(dc, mask as u8, da, core::arch::x86_64::_mm_set1_pd(81.0f64)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -904,21 +855,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
-// CHECK-NEXT:     let half: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_setr_epi16(
-// CHECK-NEXT:                 0x3c00i16, 0x4000i16, 0x4200i16, 0x4400i16, 0x4500i16, 0x4600i16,
-// CHECK-NEXT:                 0x4700i16, 0x4800i16,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let half: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setr_epi16(
+// CHECK-NEXT:             0x3c00i16, 0x4000i16, 0x4200i16, 0x4400i16, 0x4500i16, 0x4600i16, 0x4700i16,
+// CHECK-NEXT:             0x4800i16,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mask_cvtph_ps(
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(-1.0f32),
 // CHECK-NEXT:                 mask as u8,
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(half),
+// CHECK-NEXT:                 half,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -1011,14 +960,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut k2: u16 = 0;
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         _mm512_2intersect_epi32(
-// CHECK-NEXT:             <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_set1_epi32(3i32),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             <core::simd::Simd<i64, 8>>::from(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_setr_epi32(
-// CHECK-NEXT:                     0i32, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32, 7i32, 8i32, 9i32, 10i32,
-// CHECK-NEXT:                     11i32, 12i32, 13i32, 14i32, 15i32,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_set1_epi32(3i32),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_setr_epi32(
+// CHECK-NEXT:                 0i32, 1i32, 2i32, 3i32, 4i32, 5i32, 6i32, 7i32, 8i32, 9i32, 10i32, 11i32,
+// CHECK-NEXT:                 12i32, 13i32, 14i32, 15i32,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             &mut k1,
 // CHECK-NEXT:             &mut k2,

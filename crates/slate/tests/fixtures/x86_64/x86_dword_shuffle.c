@@ -40,20 +40,18 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn sse2_shuffles(r#in: &[i32], out: &mut [i32]) {
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_loadu_si128(
-// CHECK-NEXT:                 (r#in.as_ptr() as *const core::simd::Simd<i64, 2>)
-// CHECK-NEXT:                     as *const core::arch::x86_64::__m128i,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let v: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_loadu_si128(
+// CHECK-NEXT:             (r#in.as_ptr() as *const core::simd::Simd<i64, 2>)
+// CHECK-NEXT:                 as *const core::arch::x86_64::__m128i,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
 // CHECK-NEXT:             core::arch::x86_64::_mm_shuffle_epi32::<{ (0i32 << 6i32 | 1i32 << 4i32
-// CHECK-NEXT:                 | 2i32 << 2i32 | 3) as i32 }>(core::arch::x86_64::__m128i::from(v)),
+// CHECK-NEXT:                 | 2i32 << 2i32 | 3) as i32 }>(v),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
@@ -61,16 +59,14 @@ int main(void) {
 // CHECK-NEXT:             (out.as_mut_ptr().add(4) as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
 // CHECK-NEXT:             core::arch::x86_64::_mm_shuffle_epi32::<{ (3i32 << 6i32 | 3i32 << 4i32
-// CHECK-NEXT:                 | 0i32 << 2i32 | 0) as i32 }>(core::arch::x86_64::__m128i::from(v)),
+// CHECK-NEXT:                 | 0i32 << 2i32 | 0) as i32 }>(v),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.as_mut_ptr().add(8) as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
-// CHECK-NEXT:             core::arch::x86_64::_mm_shuffle_epi32::<{ 0x31i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(v),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_shuffle_epi32::<{ 0x31i32 }>(v),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -78,20 +74,18 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn avx2_shuffle(r#in: &[i32], out: &mut [i32]) {
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_loadu_si256(
-// CHECK-NEXT:                 (r#in.as_ptr() as *const core::simd::Simd<i64, 4>)
-// CHECK-NEXT:                     as *const core::arch::x86_64::__m256i,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let v: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_loadu_si256(
+// CHECK-NEXT:             (r#in.as_ptr() as *const core::simd::Simd<i64, 4>)
+// CHECK-NEXT:                 as *const core::arch::x86_64::__m256i,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m256i,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_shuffle_epi32::<{ (1i32 << 6i32 | 0i32 << 4i32
-// CHECK-NEXT:                 | 3i32 << 2i32 | 2) as i32 }>(core::arch::x86_64::__m256i::from(v)),
+// CHECK-NEXT:                 | 3i32 << 2i32 | 2) as i32 }>(v),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

@@ -145,18 +145,18 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__3 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<i32, 4> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:             16u64 as i32,
+// CHECK-NEXT:             8u64 as i32,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__6 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<f16, 8> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<f64, 2> = <core::simd::Simd<f64, 2>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
@@ -167,51 +167,18 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__7 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<f64, 2> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<i32, 2> = <core::simd::Simd<i32, 2>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:             16u64 as i32,
+// CHECK-NEXT:             8u64 as i32,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__8 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<u16, 8> = $v;
-// CHECK-NEXT:         show(
-// CHECK-NEXT:             ($name) as *const u8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:             16u64 as i32,
-// CHECK-NEXT:         );
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__4 {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<i8, 8> = $v;
-// CHECK-NEXT:         show(
-// CHECK-NEXT:             ($name) as *const u8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:             8u64 as i32,
-// CHECK-NEXT:         );
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__5 {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<f32, 2> = $v;
-// CHECK-NEXT:         show(
-// CHECK-NEXT:             ($name) as *const u8,
-// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:             8u64 as i32,
-// CHECK-NEXT:         );
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<i16, 4> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<u16, 4> = <core::simd::Simd<u16, 4>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
@@ -222,7 +189,7 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__9 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<u32, 4> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
@@ -233,7 +200,29 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__10 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<u16, 4> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<f16, 8> = <core::simd::Simd<f16, 8>>::from($v);
+// CHECK-NEXT:         show(
+// CHECK-NEXT:             ($name) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
+// CHECK-NEXT:             16u64 as i32,
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__4 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<i32, 4> = <core::simd::Simd<i32, 4>>::from($v);
+// CHECK-NEXT:         show(
+// CHECK-NEXT:             ($name) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
+// CHECK-NEXT:             16u64 as i32,
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
@@ -255,7 +244,7 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__2 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<u8, 8> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
@@ -266,7 +255,18 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__12 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<f16, 4> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from($v);
+// CHECK-NEXT:         show(
+// CHECK-NEXT:             ($name) as *const u8,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
+// CHECK-NEXT:             8u64 as i32,
+// CHECK-NEXT:         );
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SHOW__5 {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<f32, 2> = <core::simd::Simd<f32, 2>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
@@ -277,11 +277,11 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__13 {
 // CHECK-NEXT:     ($name:expr, $v:expr) => {
-// CHECK-NEXT:         let mut shown_: core::simd::Simd<i32, 2> = $v;
+// CHECK-NEXT:         let mut shown_: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from($v);
 // CHECK-NEXT:         show(
 // CHECK-NEXT:             ($name) as *const u8,
 // CHECK-NEXT:             core::ptr::addr_of_mut!(shown_) as *const (),
-// CHECK-NEXT:             8u64 as i32,
+// CHECK-NEXT:             16u64 as i32,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -319,280 +319,156 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn vectors(seed: i32) {
-// CHECK-NEXT:     let s16: core::simd::Simd<i16, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [(30000 + seed) as i16, -32768i16, 1234i16, (-7 * seed) as i16],
+// CHECK-NEXT:     let s16: core::arch::aarch64::int16x4_t = core::arch::aarch64::int16x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [(30000 + seed) as i16, -32768i16, 1234i16, (-7 * seed) as i16],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let t16: core::simd::Simd<i16, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [(20000 - seed) as i16, -32768i16, -4321i16, 99i16],
+// CHECK-NEXT:     let t16: core::arch::aarch64::int16x4_t = core::arch::aarch64::int16x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([(20000 - seed) as i16, -32768i16, -4321i16, 99i16]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let s32: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0x7fffffffi32, (-5 * seed) as i32, 65536i32, -2i32],
+// CHECK-NEXT:     let s32: core::arch::aarch64::int32x4_t = core::arch::aarch64::int32x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [0x7fffffffi32, (-5 * seed) as i32, 65536i32, -2i32],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let t32: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0x40000000i32, 1i32 << 20i32, -65536i32, (3 * seed) as i32],
+// CHECK-NEXT:     let t32: core::arch::aarch64::int32x4_t = core::arch::aarch64::int32x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [0x40000000i32, 1i32 << 20i32, -65536i32, (3 * seed) as i32],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let u8: core::simd::Simd<u8, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [(250 + seed) as u8, 1u8, 128u8, 255u8, 0u8, 17u8, 200u8, 3u8],
+// CHECK-NEXT:     let u8: core::arch::aarch64::uint8x8_t = core::arch::aarch64::uint8x8_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [(250 + seed) as u8, 1u8, 128u8, 255u8, 0u8, 17u8, 200u8, 3u8],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let v8: core::simd::Simd<u8, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [7u8, 255u8, (128 + seed) as u8, 255u8, 1u8, 18u8, 100u8, 4u8],
+// CHECK-NEXT:     let v8: core::arch::aarch64::uint8x8_t = core::arch::aarch64::uint8x8_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [7u8, 255u8, (128 + seed) as u8, 255u8, 1u8, 18u8, 100u8, 4u8],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let i8: core::simd::Simd<i8, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [(-128 + seed) as i8, 127i8, -1i8, 5i8, -128i8, 64i8, -64i8, 0i8],
+// CHECK-NEXT:     let i8: core::arch::aarch64::int8x8_t = core::arch::aarch64::int8x8_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [(-128 + seed) as i8, 127i8, -1i8, 5i8, -128i8, 64i8, -64i8, 0i8],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let u16: core::simd::Simd<u16, 8> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [65535u16, (1 + seed) as u16, 300u16, 65000u16, 0u16, 256u16, 255u16, 1024u16],
+// CHECK-NEXT:     let u16: core::arch::aarch64::uint16x8_t = core::arch::aarch64::uint16x8_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [
+// CHECK-NEXT:                 65535u16,
+// CHECK-NEXT:                 (1 + seed) as u16,
+// CHECK-NEXT:                 300u16,
+// CHECK-NEXT:                 65000u16,
+// CHECK-NEXT:                 0u16,
+// CHECK-NEXT:                 256u16,
+// CHECK-NEXT:                 255u16,
+// CHECK-NEXT:                 1024u16,
+// CHECK-NEXT:             ],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let f: core::simd::Simd<f32, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [1.5f32 * (seed as f32), -0.25f32],
+// CHECK-NEXT:     let f: core::arch::aarch64::float32x2_t = core::arch::aarch64::float32x2_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([1.5f32 * (seed as f32), -0.25f32]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let g: core::simd::Simd<f32, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [2.0f32, 3.0f32 + (seed as f32)],
+// CHECK-NEXT:     let g: core::arch::aarch64::float32x2_t = core::arch::aarch64::float32x2_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([2.0f32, 3.0f32 + (seed as f32)]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vqdmulh_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqdmulh_s16(
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(s16),
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(t16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"vqdmulhq_s32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqdmulhq_s32(
-// CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(s32),
-// CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(t32),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vqrdmulh_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqrdmulh_s16(
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(s16),
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(t16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"vhadd_u8".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vhadd_u8(
-// CHECK-NEXT:                     core::arch::aarch64::uint8x8_t::from(u8),
-// CHECK-NEXT:                     core::arch::aarch64::uint8x8_t::from(v8),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"vhadd_s8".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vhadd_s8(
-// CHECK-NEXT:                     core::arch::aarch64::int8x8_t::from(i8),
-// CHECK-NEXT:                     core::arch::aarch64::vreinterpret_s8_u8(
-// CHECK-NEXT:                         core::arch::aarch64::uint8x8_t::from(v8),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__8!(
-// CHECK-NEXT:         c"vrhaddq_u16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u16, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrhaddq_u16(
-// CHECK-NEXT:                     core::arch::aarch64::uint16x8_t::from(u16),
-// CHECK-NEXT:                     core::arch::aarch64::vdupq_n_u16(seed as u16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vhsub_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vhsub_s16(
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(s16),
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(t16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__13!(
-// CHECK-NEXT:         c"vqshl_s32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i32, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqshl_s32(
-// CHECK-NEXT:                     core::arch::aarch64::vget_low_s32(
-// CHECK-NEXT:                         core::arch::aarch64::int32x4_t::from(s32),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::arch::aarch64::vdup_n_s32(seed),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"vqshl_u8".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqshl_u8(
-// CHECK-NEXT:                     core::arch::aarch64::uint8x8_t::from(u8),
-// CHECK-NEXT:                     core::arch::aarch64::vdup_n_s8((seed - 2) as i8),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vrshl_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrshl_s16(
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(s16),
-// CHECK-NEXT:                     core::arch::aarch64::vdup_n_s16((-seed - 1) as i16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"vqrshlq_s32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqrshlq_s32(
-// CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(s32),
-// CHECK-NEXT:                     core::arch::aarch64::vdupq_n_s32(seed),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vqmovn_s32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqmovn_s32(
-// CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(s32),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"vqmovn_u16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqmovn_u16(
-// CHECK-NEXT:                     core::arch::aarch64::uint16x8_t::from(u16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__10!(
-// CHECK-NEXT:         c"vqmovun_s32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqmovun_s32(
-// CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(s32),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"vqabs_s8".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqabs_s8(core::arch::aarch64::int8x8_t::from(i8))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vqneg_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqneg_s16(core::arch::aarch64::int16x4_t::from(s16))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__2!(
-// CHECK-NEXT:         c"vcnt_u8".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vcnt_u8(core::arch::aarch64::uint8x8_t::from(u8))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW!(
-// CHECK-NEXT:         c"vcls_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vcls_s16(core::arch::aarch64::int16x4_t::from(s16))
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__3!(
-// CHECK-NEXT:         c"vqdmull_s16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vqdmull_s16(
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(s16),
-// CHECK-NEXT:                     core::arch::aarch64::int16x4_t::from(t16),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__4!(
-// CHECK-NEXT:         c"vrhadd_s8".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<i8, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrhadd_s8(
-// CHECK-NEXT:                     core::arch::aarch64::int8x8_t::from(i8),
-// CHECK-NEXT:                     core::arch::aarch64::vdup_n_s8((seed - 3) as i8),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__9!(
-// CHECK-NEXT:         c"vrshlq_u32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<u32, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrshlq_u32(
-// CHECK-NEXT:                     core::arch::aarch64::vreinterpretq_u32_s32(
-// CHECK-NEXT:                         core::arch::aarch64::int32x4_t::from(s32),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::arch::aarch64::vdupq_n_s32(-seed - 4),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"vrecps_f32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrecps_f32(
-// CHECK-NEXT:                     core::arch::aarch64::float32x2_t::from(f),
-// CHECK-NEXT:                     core::arch::aarch64::float32x2_t::from(g),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"vrsqrts_f32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrsqrts_f32(
-// CHECK-NEXT:                     core::arch::aarch64::float32x2_t::from(f),
-// CHECK-NEXT:                     core::arch::aarch64::float32x2_t::from(g),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"vqdmulh_s16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqdmulh_s16(s16, t16)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"vqdmulhq_s32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqdmulhq_s32(s32, t32)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"vqrdmulh_s16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqrdmulh_s16(s16, t16)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(c"vhadd_u8".as_ptr() as *mut u8, core::arch::aarch64::vhadd_u8(u8, v8));
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"vhadd_s8".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vhadd_s8(
+// CHECK-NEXT:                 i8,
+// CHECK-NEXT:                 core::arch::aarch64::vreinterpret_s8_u8(v8),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__9!(
+// CHECK-NEXT:             c"vrhaddq_u16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrhaddq_u16(
+// CHECK-NEXT:                 u16,
+// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_u16(seed as u16),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"vhsub_s16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vhsub_s16(s16, t16)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__7!(
+// CHECK-NEXT:             c"vqshl_s32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqshl_s32(
+// CHECK-NEXT:                 core::arch::aarch64::vget_low_s32(s32),
+// CHECK-NEXT:                 core::arch::aarch64::vdup_n_s32(seed),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"vqshl_u8".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqshl_u8(
+// CHECK-NEXT:                 u8,
+// CHECK-NEXT:                 core::arch::aarch64::vdup_n_s8((seed - 2) as i8),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"vrshl_s16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrshl_s16(
+// CHECK-NEXT:                 s16,
+// CHECK-NEXT:                 core::arch::aarch64::vdup_n_s16((-seed - 1) as i16),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"vqrshlq_s32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqrshlq_s32(s32, core::arch::aarch64::vdupq_n_s32(seed))
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW!(c"vqmovn_s32".as_ptr() as *mut u8, core::arch::aarch64::vqmovn_s32(s32));
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"vqmovn_u16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqmovn_u16(u16)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__8!(
+// CHECK-NEXT:             c"vqmovun_s32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqmovun_s32(s32)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(c"vqabs_s8".as_ptr() as *mut u8, core::arch::aarch64::vqabs_s8(i8));
+// CHECK-NEXT:         SHOW!(c"vqneg_s16".as_ptr() as *mut u8, core::arch::aarch64::vqneg_s16(s16));
+// CHECK-NEXT:         SHOW__2!(c"vcnt_u8".as_ptr() as *mut u8, core::arch::aarch64::vcnt_u8(u8));
+// CHECK-NEXT:         SHOW!(c"vcls_s16".as_ptr() as *mut u8, core::arch::aarch64::vcls_s16(s16));
+// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:             c"vqdmull_s16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vqdmull_s16(s16, t16)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"vrhadd_s8".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrhadd_s8(
+// CHECK-NEXT:                 i8,
+// CHECK-NEXT:                 core::arch::aarch64::vdup_n_s8((seed - 3) as i8),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__13!(
+// CHECK-NEXT:             c"vrshlq_u32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrshlq_u32(
+// CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_u32_s32(s32),
+// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s32(-seed - 4),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"vrecps_f32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrecps_f32(f, g)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"vrsqrts_f32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrsqrts_f32(f, g)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn scalars(seed: i32) {
@@ -880,77 +756,64 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "fcma,jsconv")]
 // CHECK-NEXT: unsafe fn complex_add(seed: i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<f32, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [1.0f32 * (seed as f32), 2.0f32],
+// CHECK-NEXT:     let a: core::arch::aarch64::float32x2_t = core::arch::aarch64::float32x2_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([1.0f32 * (seed as f32), 2.0f32]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<f32, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [3.0f32, -4.0f32 * (seed as f32)],
+// CHECK-NEXT:     let b: core::arch::aarch64::float32x2_t = core::arch::aarch64::float32x2_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([3.0f32, -4.0f32 * (seed as f32)]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let c: core::simd::Simd<f64, 2> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0.5f64 * (seed as f64), -1.5f64],
+// CHECK-NEXT:     let c: core::arch::aarch64::float64x2_t = core::arch::aarch64::float64x2_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([0.5f64 * (seed as f64), -1.5f64]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let d: core::simd::Simd<f64, 2> = core::simd::Simd::from_array([2.25f64, 8.0f64]);
-// CHECK-NEXT:     SHOW__5!(
-// CHECK-NEXT:         c"vcadd_rot90_f32".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<f32, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vcadd_rot90_f32(
-// CHECK-NEXT:                     core::arch::aarch64::float32x2_t::from(a),
-// CHECK-NEXT:                     core::arch::aarch64::float32x2_t::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
+// CHECK-NEXT:     let d: core::arch::aarch64::float64x2_t = core::arch::aarch64::float64x2_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([2.25f64, 8.0f64]),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__7!(
-// CHECK-NEXT:         c"vcaddq_rot270_f64".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vcaddq_rot270_f64(
-// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(c),
-// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(d),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__5!(
+// CHECK-NEXT:             c"vcadd_rot90_f32".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vcadd_rot90_f32(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__6!(
+// CHECK-NEXT:             c"vcaddq_rot270_f64".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vcaddq_rot270_f64(c, d)
+// CHECK-NEXT:         );
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "fp16")]
 // CHECK-NEXT: unsafe fn half_forms(seed: i32) {
-// CHECK-NEXT:     let a: core::simd::Simd<f16, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [(1.5f32 * (seed as f32)) as f16, -2.0f32 as f16, 0.25f32 as f16, 7.0f32 as f16],
+// CHECK-NEXT:     let a: core::arch::aarch64::float16x4_t = core::arch::aarch64::float16x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [
+// CHECK-NEXT:                 (1.5f32 * (seed as f32)) as f16,
+// CHECK-NEXT:                 -2.0f32 as f16,
+// CHECK-NEXT:                 0.25f32 as f16,
+// CHECK-NEXT:                 7.0f32 as f16,
+// CHECK-NEXT:             ],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<f16, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [2.0f32 as f16, (0.5f32 * (seed as f32)) as f16, -3.0f32 as f16, 1.0f32 as f16],
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__12!(
-// CHECK-NEXT:         c"vrecps_f16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<f16, 4>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrecps_f16(
-// CHECK-NEXT:                     core::arch::aarch64::float16x4_t::from(a),
-// CHECK-NEXT:                     core::arch::aarch64::float16x4_t::from(b),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     );
-// CHECK-NEXT:     SHOW__6!(
-// CHECK-NEXT:         c"vrsqrtsq_f16".as_ptr() as *mut u8,
-// CHECK-NEXT:         <core::simd::Simd<f16, 8>>::from(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::arch::aarch64::vrsqrtsq_f16(
-// CHECK-NEXT:                     core::arch::aarch64::vcombine_f16(
-// CHECK-NEXT:                         core::arch::aarch64::float16x4_t::from(a),
-// CHECK-NEXT:                         core::arch::aarch64::float16x4_t::from(b),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::arch::aarch64::vcombine_f16(
-// CHECK-NEXT:                         core::arch::aarch64::float16x4_t::from(b),
-// CHECK-NEXT:                         core::arch::aarch64::float16x4_t::from(a),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
+// CHECK-NEXT:     let b: core::arch::aarch64::float16x4_t = core::arch::aarch64::float16x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array(
+// CHECK-NEXT:             [
+// CHECK-NEXT:                 2.0f32 as f16,
+// CHECK-NEXT:                 (0.5f32 * (seed as f32)) as f16,
+// CHECK-NEXT:                 -3.0f32 as f16,
+// CHECK-NEXT:                 1.0f32 as f16,
+// CHECK-NEXT:             ],
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         SHOW__12!(
+// CHECK-NEXT:             c"vrecps_f16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrecps_f16(a, b)
+// CHECK-NEXT:         );
+// CHECK-NEXT:         SHOW__10!(
+// CHECK-NEXT:             c"vrsqrtsq_f16".as_ptr() as *mut u8,
+// CHECK-NEXT:             core::arch::aarch64::vrsqrtsq_f16(
+// CHECK-NEXT:                 core::arch::aarch64::vcombine_f16(a, b),
+// CHECK-NEXT:                 core::arch::aarch64::vcombine_f16(b, a),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW__11!(
 // CHECK-NEXT:             c"vmulxh_f16".as_ptr() as *mut u8,
 // CHECK-NEXT:             core::arch::aarch64::vmulxh_f16(

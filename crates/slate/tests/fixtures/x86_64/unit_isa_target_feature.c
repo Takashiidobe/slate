@@ -45,69 +45,36 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "avx,avx2,fma,popcnt,sse3,sse4.1,sse4.2,ssse3,xsave")]
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.gather_sum")]
 // CHECK-NEXT: unsafe fn gather_sum(table: *const i32, index: core::simd::Simd<i64, 4>) -> i32 {
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_i32gather_epi32::<{ 4i32 }>(
-// CHECK-NEXT:                 table,
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(index),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let lo: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(v),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let hi: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_extracti128_si256::<{ 1i32 }>(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(v),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let mut sum: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_add_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(lo),
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(hi),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     sum = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_hadd_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(sum),
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(sum),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     sum = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_hadd_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(sum),
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(sum),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::x86_64::_mm_cvtsi128_si32(core::arch::x86_64::__m128i::from(sum))
-// CHECK-NEXT:     }
+// CHECK-NEXT:     let v: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_i32gather_epi32::<{ 4i32 }>(
+// CHECK-NEXT:             table,
+// CHECK-NEXT:             core::arch::x86_64::__m256i::from(index),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let lo: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_castsi256_si128(v)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let hi: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_extracti128_si256::<{ 1i32 }>(v)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut sum: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_add_epi32(lo, hi)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     sum = unsafe { core::arch::x86_64::_mm_hadd_epi32(sum, sum) };
+// CHECK-NEXT:     sum = unsafe { core::arch::x86_64::_mm_hadd_epi32(sum, sum) };
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_cvtsi128_si32(sum) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx,avx2,fma,popcnt,sse3,sse4.1,sse4.2,ssse3,xsave")]
 // CHECK-NEXT: unsafe fn fused(a: f32, b: f32, c: f32) -> f32 {
-// CHECK-NEXT:     let r: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_fmadd_ps(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(a),
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(b),
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(c),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm256_cvtss_f32(core::arch::x86_64::__m256::from(r)) }
+// CHECK-NEXT:     let r: core::arch::x86_64::__m256 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_fmadd_ps(
+// CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(a),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(b),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(c),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm256_cvtss_f32(r) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx,avx2,fma,popcnt,sse3,sse4.1,sse4.2,ssse3,xsave")]
@@ -121,15 +88,16 @@ int main(void) {
 // CHECK-NEXT:     for i in 0i32..16i32 {
 // CHECK-NEXT:         table.0[i as usize] = i * i;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let index: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_setr_epi32(
-// CHECK-NEXT:                 1i32, 3i32, 5i32, 7i32, 9i32, 11i32, 13i32, 15i32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let index: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_setr_epi32(
+// CHECK-NEXT:             1i32, 3i32, 5i32, 7i32, 9i32, 11i32, 13i32, 15i32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let __slate_printf_arg0 = unsafe {
-// CHECK-NEXT:         gather_sum(table.0.as_mut_ptr() as *const i32, index)
+// CHECK-NEXT:         gather_sum(
+// CHECK-NEXT:             table.0.as_mut_ptr() as *const i32,
+// CHECK-NEXT:             <core::simd::Simd<i64, 4>>::from(index),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     println!("{}", __slate_printf_arg0);
 // CHECK-NEXT:     let __slate_printf_arg0 = unsafe {

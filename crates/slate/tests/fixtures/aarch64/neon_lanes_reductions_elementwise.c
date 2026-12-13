@@ -721,15 +721,15 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let select: core::simd::Simd<u32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [0xffffffffu32, 0u32, 0xffff0000u32, 0x0000ffffu32],
+// CHECK-NEXT:     let select: core::arch::aarch64::uint32x4_t = core::arch::aarch64::uint32x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([0xffffffffu32, 0u32, 0xffff0000u32, 0x0000ffffu32]),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"bsl_f32".as_ptr(),
 // CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vbslq_f32(
-// CHECK-NEXT:                     core::arch::aarch64::uint32x4_t::from(select),
+// CHECK-NEXT:                     select,
 // CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
 // CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fb),
 // CHECK-NEXT:                 )

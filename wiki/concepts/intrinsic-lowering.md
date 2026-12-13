@@ -97,10 +97,22 @@
   `int32x4_t::from(v)` / `<Simd<i32, 4>>::from(call)`): NEON when lane type
   and count match the ACLE type exactly; x86 any integer lanes of the same
   width to `__m*i`, and `f32`/`f64` lanes to `__m*`/`__m*d`. Types without an
-  impl (`__m*h`, tuple records) are transmuted. A stdarch call that is directly
-  the argument of another stdarch call taking the same core::arch type stays
-  in the arch representation (`FunctionLowerer::arch_operand`), so nested
-  intrinsics never convert. Pointers are cast; a const-pointer parameter takes
+  impl (`__m*h`, tuple records) are transmuted.
+- Representation rule: a C vector value is `core::simd` unless slate-analysis
+  gives its binding a core::arch type (`UnitFacts::representation`, see
+  [slate-analysis](slate-analysis.md#stdarch-representation)). Such a local,
+  parameter or function return is declared with the core::arch type.
+  `lower_value` always yields `core::simd`, so any other use of it converts
+  with `From`. Consumers that take the arch type call
+  `lower_value_as(value, Some(ty))`: stdarch vector arguments, `let`/temporary
+  initializers and writes to an arch binding, `return` from an arch-returning
+  function, and arguments to arch parameters (`Tables::arch_parameter`). These
+  request the raw value by node id (`arch_operands`, answered in
+  `arch_raw`): a read of an arch binding, a stdarch call, or a call returning
+  the arch type is then emitted without conversion, so nested intrinsics and
+  values fed only to intrinsics never convert. Anything else converts once
+  where the representations differ (`convert_arch`, through `Simd` when two
+  arch types meet). Pointers are cast; a const-pointer parameter takes
   `addr_of!` of a plain local, because the analysis reads the header body's
   parameter as read-only and leaves the local immutable.
   `rustc_legacy_const_generics` positions become `rust::Type::ConstArg`

@@ -53,91 +53,78 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "ssse3")]
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_abs_epi8(__a: core::simd::Simd<i64, 2>) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::Simd::from_array(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                         __a,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                     .to_array()
-// CHECK-NEXT:                     .map(|__lane| __lane.wrapping_abs()),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: fn sse2_probe(out: &mut [i32]) {
-// CHECK-NEXT:     let a: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_epi32(5i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_epi32(3i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let c: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT: unsafe fn _mm_abs_epi8(__a: core::arch::x86_64::__m128i) -> core::arch::x86_64::__m128i {
+// CHECK-NEXT:     return core::arch::x86_64::__m128i::from(
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_add_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(b),
+// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:                 core::simd::Simd::from_array(
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:                             <core::simd::Simd<i64, 2>>::from(__a),
+// CHECK-NEXT:                         )
+// CHECK-NEXT:                         .to_array()
+// CHECK-NEXT:                         .map(|__lane| __lane.wrapping_abs()),
+// CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn sse2_probe(out: &mut [i32]) {
+// CHECK-NEXT:     let a: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_epi32(5i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_epi32(3i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_add_epi32(a, b)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
-// CHECK-NEXT:             core::arch::x86_64::__m128i::from(c),
+// CHECK-NEXT:             c,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "ssse3")]
 // CHECK-NEXT: unsafe fn ssse3_probe(out: &mut [i8]) {
-// CHECK-NEXT:     let a: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_epi8(-1i8) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let idx: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setzero_si128() },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let abs_a: core::simd::Simd<i64, 2> = unsafe { _mm_abs_epi8(a) };
-// CHECK-NEXT:     let shuf: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_shuffle_epi8(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(abs_a),
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(idx),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let a: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_set1_epi8(-1i8)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let idx: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_setzero_si128()
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let abs_a: core::arch::x86_64::__m128i = unsafe { _mm_abs_epi8(a) };
+// CHECK-NEXT:     let shuf: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_shuffle_epi8(abs_a, idx)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
-// CHECK-NEXT:             core::arch::x86_64::__m128i::from(shuf),
+// CHECK-NEXT:             shuf,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: unsafe fn avx2_probe(out: &mut [i32]) {
-// CHECK-NEXT:     let a: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_set1_epi32(7i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_set1_epi32(2i32) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let c: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_add_epi32(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(a),
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(b),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let a: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi32(7i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi32(2i32)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let c: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_add_epi32(a, b)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m256i,
-// CHECK-NEXT:             core::arch::x86_64::__m256i::from(c),
+// CHECK-NEXT:             c,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

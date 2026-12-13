@@ -38,16 +38,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn add3(
 // CHECK-NEXT:     a: core::simd::Simd<i32, 4>,
-// CHECK-NEXT:     b: core::simd::Simd<i32, 4>,
+// CHECK-NEXT:     b: core::arch::aarch64::int32x4_t,
 // CHECK-NEXT: ) -> core::simd::Simd<i32, 4> {
 // CHECK-NEXT:     return <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vaddq_s32(
 // CHECK-NEXT:                 core::arch::aarch64::vaddq_s32(
 // CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(a),
-// CHECK-NEXT:                     core::arch::aarch64::int32x4_t::from(b),
+// CHECK-NEXT:                     b,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(b),
+// CHECK-NEXT:                 b,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -55,47 +55,41 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn mix(
 // CHECK-NEXT:     a: core::simd::Simd<i32, 4>,
-// CHECK-NEXT:     b: core::simd::Simd<i32, 4>,
+// CHECK-NEXT:     b: core::arch::aarch64::int32x4_t,
 // CHECK-NEXT: ) -> core::simd::Simd<i32, 4> {
 // CHECK-NEXT:     return <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vaddq_s32(
-// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(a + b),
-// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(b),
+// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(
+// CHECK-NEXT:                     a + <core::simd::Simd<i32, 4>>::from(b),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 b,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     ) * a;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn poly_unsigned(
-// CHECK-NEXT:     a: core::simd::Simd<u8, 16>,
-// CHECK-NEXT:     b: core::simd::Simd<u8, 16>,
+// CHECK-NEXT:     a: core::arch::aarch64::uint8x16_t,
+// CHECK-NEXT:     b: core::arch::aarch64::poly8x16_t,
 // CHECK-NEXT: ) -> core::simd::Simd<u8, 16> {
 // CHECK-NEXT:     return <core::simd::Simd<u8, 16>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vaddq_u8(
-// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a),
+// CHECK-NEXT:                 a,
 // CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_u8_p8(
-// CHECK-NEXT:                     core::arch::aarch64::vmulq_p8(
-// CHECK-NEXT:                         core::arch::aarch64::poly8x16_t::from(b),
-// CHECK-NEXT:                         core::arch::aarch64::poly8x16_t::from(b),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::aarch64::vmulq_p8(b, b),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn nested_float(a: core::simd::Simd<f32, 4>) -> core::simd::Simd<f32, 4> {
+// CHECK-NEXT: fn nested_float(a: core::arch::aarch64::float32x4_t) -> core::simd::Simd<f32, 4> {
 // CHECK-NEXT:     return <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vmulq_f32(
-// CHECK-NEXT:                 core::arch::aarch64::vaddq_f32(
-// CHECK-NEXT:                     core::arch::aarch64::vabsq_f32(
-// CHECK-NEXT:                         core::arch::aarch64::float32x4_t::from(a),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(a),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::vaddq_f32(core::arch::aarch64::vabsq_f32(a), a),
 // CHECK-NEXT:                 core::arch::aarch64::vdupq_n_f32(0.5f32),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
@@ -106,25 +100,25 @@ int main(void) {
 // CHECK-NEXT:     let a: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [1i32, -2i32, 3i32, -4i32],
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let b: core::simd::Simd<i32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [10i32, 20i32, 30i32, 40i32],
+// CHECK-NEXT:     let b: core::arch::aarch64::int32x4_t = core::arch::aarch64::int32x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([10i32, 20i32, 30i32, 40i32]),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let r: core::simd::Simd<i32, 4> = add3(a, b);
 // CHECK-NEXT:     let m: core::simd::Simd<i32, 4> = mix(a, b);
 // CHECK-NEXT:     println!("{} {} {} {}", r[0], r[1], r[2], r[3]);
 // CHECK-NEXT:     println!("{} {} {} {}", m[0], m[1], m[2], m[3]);
-// CHECK-NEXT:     let u: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
-// CHECK-NEXT:         unsafe { core::arch::aarch64::vdupq_n_u8(3u8) },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let p: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
-// CHECK-NEXT:         unsafe { core::arch::aarch64::vdupq_n_p8(5u8) },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let u: core::arch::aarch64::uint8x16_t = unsafe {
+// CHECK-NEXT:         core::arch::aarch64::vdupq_n_u8(3u8)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let p: core::arch::aarch64::poly8x16_t = unsafe {
+// CHECK-NEXT:         core::arch::aarch64::vdupq_n_p8(5u8)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let q: core::simd::Simd<u8, 16> = poly_unsigned(u, p);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"%u %u\n".as_ptr(), q[0] as i32, q[15] as i32) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let f: core::simd::Simd<f32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [-1.5f32, 2.0f32, -3.0f32, 4.5f32],
+// CHECK-NEXT:     let f: core::arch::aarch64::float32x4_t = core::arch::aarch64::float32x4_t::from(
+// CHECK-NEXT:         core::simd::Simd::from_array([-1.5f32, 2.0f32, -3.0f32, 4.5f32]),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let g: core::simd::Simd<f32, 4> = nested_float(f);
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

@@ -220,56 +220,38 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx2")]
 // CHECK-NEXT: unsafe fn intrinsics() {
-// CHECK-NEXT:     let bytes: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_setr_epi64x(
-// CHECK-NEXT:                 0x0102030405060708i64, -0x1112131415161718i64, 0x2122232425262728i64,
-// CHECK-NEXT:                 -0x3132333435363738i64,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let low: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(bytes),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let words: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_cvtepi8_epi16(
-// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(low),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let masked: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_andnot_si256(
-// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(bytes),
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_epi64x(0x00ff00ff00ff00ffi64),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let floats: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_setr_ps(
-// CHECK-NEXT:                 1.5f32, -2.25f32, 3.0f32, 4.75f32, 5.5f32, 6.0f32, -7.0f32, 8.25f32,
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let low_floats: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_castps256_ps128(
-// CHECK-NEXT:                 core::arch::x86_64::__m256::from(floats),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
+// CHECK-NEXT:     let bytes: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_setr_epi64x(
+// CHECK-NEXT:             0x0102030405060708i64, -0x1112131415161718i64, 0x2122232425262728i64,
+// CHECK-NEXT:             -0x3132333435363738i64,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let low: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_castsi256_si128(bytes)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let words: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_cvtepi8_epi16(low)
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let masked: core::arch::x86_64::__m256i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_andnot_si256(
+// CHECK-NEXT:             bytes,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_set1_epi64x(0x00ff00ff00ff00ffi64),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let floats: core::arch::x86_64::__m256 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_setr_ps(
+// CHECK-NEXT:             1.5f32, -2.25f32, 3.0f32, 4.75f32, 5.5f32, 6.0f32, -7.0f32, 8.25f32,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let low_floats: core::arch::x86_64::__m128 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_castps256_ps128(floats)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut out: __SlateAlign16<[i64; 4]> = __SlateAlign16([0i64; 4]);
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m256i,
-// CHECK-NEXT:             core::arch::x86_64::__m256i::from(words),
+// CHECK-NEXT:             words,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -284,7 +266,7 @@ int main(void) {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_si256(
 // CHECK-NEXT:             (out.0.as_mut_ptr() as *mut core::simd::Simd<i64, 4>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m256i,
-// CHECK-NEXT:             core::arch::x86_64::__m256i::from(masked),
+// CHECK-NEXT:             masked,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -296,12 +278,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut f: __SlateAlign16<[f32; 4]> = __SlateAlign16([0 as f32; 4]);
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
-// CHECK-NEXT:             f.0.as_mut_ptr(),
-// CHECK-NEXT:             core::arch::x86_64::__m128::from(low_floats),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_storeu_ps(f.0.as_mut_ptr(), low_floats) };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

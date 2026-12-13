@@ -25,6 +25,7 @@
   - [Byte-buffer control flow](#byte-buffer-control-flow)
   - [Guarded typed allocations](#guarded-typed-allocations)
 - [Effect summaries](#effect-summaries)
+- [Stdarch representation](#stdarch-representation)
 - [Padding observation](#padding-observation)
 - [Def-use](#def-use)
   - [Binding mutability](#binding-mutability)
@@ -927,6 +928,47 @@ questions of the same shape (`slate-8ge7.17`, purity for `slate-8ge7.9`).
 Limits: a static whose address is stored anywhere (a `static int *tail =
 &values[2]` initializer) never proves, even when the callee cannot load that
 pointer; that needs points-to for the holders.
+
+## Stdarch representation
+
+`stdarch/` classifies functions and vector values for intrinsic lowering
+(`slate-yar4.87.5.8`). `header_intrinsic` matches a system-header (or aarch64
+`c_builtin`) function to the generated stdarch table by name and signature;
+`UnitFacts::stdarch` exposes the match. The table uses neutral `Lane` and
+`Gate` enums; lowering maps them to Rust types and crate features.
+
+`representation::analyze` gives a vector binding a core::arch type
+(`UnitFacts::representation`) when that saves conversions:
+
+- Nodes: vector locals, temporaries and parameters, and a vector return slot
+  keyed by the function's binding. Value flow unions them: a plain read used
+  as a `let`/temporary initializer, written to a binding, returned, or passed
+  to a parameter of a participating function (defined with a known body, not
+  `main`, prototyped and not variadic, address never taken, not itself a
+  stdarch function). Exported functions participate: a core::arch vector has
+  the same C ABI as `core::simd`.
+- Votes: a member passed to a stdarch parameter, or defined by a stdarch call,
+  votes for that arch type. Any other read (operator, lane, ordinary call) or
+  any other definition (literal, operator result) votes `Simd`. A class takes
+  the arch type T with the most votes when the conversions it would cost (Simd
+  votes plus other arch votes) do not exceed the arch votes. Ties go to the
+  arch type.
+- Pinned to `Simd`: a binding that appears in any place other than a plain
+  read or a plain write target (address taken, lane write, compound update,
+  `Store` in value position, atomics, asm operands), static/thread/byref/
+  register/cleanup variables, block, nested-function and OpenMP captures,
+  reads that are a macro argument hole (the hole and its template are lowered
+  separately), parameters and returns of non-participating functions, and
+  every node of a function containing an inner function.
+- A declaration resolved to a participating definition gets the
+  definition's parameter and return facts, so extern declarations and call
+  sites agree with it.
+
+Fixture: `tests/fixtures/aarch64/neon_stdarch_boundaries.c`.
+
+Limits: pointers, arrays, fields and globals stay `Simd`, so a vector loaded
+or stored through memory converts at the access. Tuple records
+(`int32x4x2_t`) are not nodes and still transmute at stdarch calls.
 
 ## Padding observation
 
