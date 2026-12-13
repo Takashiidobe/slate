@@ -54,13 +54,25 @@ pub(super) enum NeonOp {
     HalfAcross(&'static str),
     Extract,
     PolyMultiplyLong64,
+    ShiftLeftLong,
+    BFloatMultiply(&'static str),
+    BFloatNarrow(BFloatHalf),
+    BFloatScalar,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum BFloatHalf {
+    Whole,
+    Low,
+    High,
 }
 
 impl NeonOp {
     fn shape(self) -> NeonShape {
         match self {
             Self::AbsGreater | Self::ConvertRounding(_) => NeonShape::Float,
-            Self::Widen | Self::MultiplyLong => NeonShape::Half,
+            Self::Widen | Self::MultiplyLong | Self::ShiftLeftLong => NeonShape::Half,
+            Self::BFloatMultiply(_) => NeonShape::BFloatProduct,
             Self::Narrow => NeonShape::Double,
             Self::Dot => NeonShape::Quarter,
             Self::FloatResize => NeonShape::FloatResize,
@@ -77,7 +89,10 @@ pub(super) fn neon_op(record: &str) -> Option<NeonOp> {
     if let Some(op) = direct_op(name) {
         return Some(op);
     }
-    if name.starts_with("vgetq_lane_") || name.starts_with("vget_lane_") {
+    if name.starts_with("vgetq_lane_")
+        || name.starts_with("vget_lane_")
+        || matches!(name, "vduph_lane_bf16" | "vduph_laneq_bf16")
+    {
         return Some(NeonOp::LaneRead);
     }
     if name.starts_with("vsetq_lane_") || name.starts_with("vset_lane_") {
@@ -169,6 +184,15 @@ pub(super) fn neon_op(record: &str) -> Option<NeonOp> {
         "vmull_p64" => NeonOp::PolyMultiplyLong64,
         "vext_v" | "vextq_v" => NeonOp::Extract,
         "vcvt_f32_f16" | "vcvt_f16_f32" => NeonOp::FloatResize,
+        "vshll_n_v" => NeonOp::ShiftLeftLong,
+        "vbfdot_f32" | "vbfdotq_f32" => NeonOp::BFloatMultiply("llvm.aarch64.neon.bfdot"),
+        "vbfmlalbq_f32" => NeonOp::BFloatMultiply("llvm.aarch64.neon.bfmlalb"),
+        "vbfmlaltq_f32" => NeonOp::BFloatMultiply("llvm.aarch64.neon.bfmlalt"),
+        "vbfmmlaq_f32" => NeonOp::BFloatMultiply("llvm.aarch64.neon.bfmmla"),
+        "vcvt_bf16_f32" => NeonOp::BFloatNarrow(BFloatHalf::Whole),
+        "vcvtq_low_bf16_f32" => NeonOp::BFloatNarrow(BFloatHalf::Low),
+        "vcvtq_high_bf16_f32" => NeonOp::BFloatNarrow(BFloatHalf::High),
+        "vcvth_bf16_f32" => NeonOp::BFloatScalar,
         "splat_lane_v" | "splat_laneq_v" => NeonOp::Splat { quad: false },
         "splatq_lane_v" | "splatq_laneq_v" => NeonOp::Splat { quad: true },
         _ if convert_rounding(name).is_some() => NeonOp::ConvertRounding(convert_rounding(name)?),
@@ -199,6 +223,7 @@ impl Lowerer {
                 | NeonOp::ScalarVector(_)
                 | NeonOp::HalfAcross(_)
                 | NeonOp::PolyMultiplyLong64
+                | NeonOp::BFloatScalar
         );
         let code = arguments.last().and_then(|code| self.neon_constant(code));
         let poly = code.is_some_and(|code| matches!(code & 0xf, 4..=6));
@@ -586,6 +611,145 @@ impl Lowerer {
                 );
                 self.context
                     .vector_convert(product, result, ConversionReason::Explicit)?
+            }
+            NeonOp::ShiftLeftLong => {
+                let Some(amount) = arguments
+                    .get(1)
+                    .and_then(|amount| self.neon_constant(amount))
+                else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let (narrow, wide) = shape;
+                let (
+                    Type::Vector { element, .. },
+                    Type::Vector {
+                        element: wide_element,
+                        lanes,
+                        ..
+                    },
+                ) = (&narrow, &wide)
+                else {
+                    return Err(ResolveError::Internal("neon shift long shape"));
+                };
+                let (element, wide_element, lanes) = (*element, *wide_element, *lanes);
+                let vector = arguments
+                    .into_iter()
+                    .next()
+                    .ok_or(ResolveError::Internal("neon shift long operand"))?;
+                let vector =
+                    self.context
+                        .vector_convert(vector, narrow, ConversionReason::Explicit)?;
+                let widened = self.context.elementwise_conversion(
+                    vector,
+                    Type::Numeric(element),
+                    Type::Numeric(wide_element),
+                    lanes,
+                    ConversionReason::Explicit,
+                )?;
+                let shifted = self.neon_shift_immediate(
+                    e,
+                    NeonOp::ShiftLeftImmediate,
+                    wide,
+                    widened,
+                    amount,
+                )?;
+                self.context
+                    .vector_convert(shifted, result, ConversionReason::Explicit)?
+            }
+            NeonOp::BFloatMultiply(name) => {
+                let (pairs, single) = shape;
+                let mut operands = arguments;
+                operands.pop();
+                let operands = operands
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, value)| {
+                        let ty = if index == 0 { &single } else { &pairs };
+                        self.context
+                            .vector_convert(value, ty.clone(), ConversionReason::Explicit)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                let computed = self.value(
+                    e,
+                    single,
+                    ValueKind::Intrinsic {
+                        name: name.into(),
+                        arguments: operands,
+                    },
+                );
+                self.context
+                    .vector_convert(computed, result, ConversionReason::Explicit)?
+            }
+            NeonOp::BFloatNarrow(half) => {
+                let (_, bfloat) = shape;
+                let Type::Vector {
+                    element: element @ NumericType::Float(FloatType::BF16),
+                    ..
+                } = bfloat
+                else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let single = NumericType::Float(FloatType::F32);
+                let mut operands = arguments;
+                operands.pop();
+                let source = operands
+                    .pop()
+                    .ok_or(ResolveError::Internal("neon bf16 convert operand"))?;
+                let source = self.context.vector_convert(
+                    source,
+                    Type::vector(single, 4),
+                    ConversionReason::Explicit,
+                )?;
+                let narrowed = self.context.elementwise_conversion(
+                    source,
+                    Type::Numeric(single),
+                    Type::Numeric(element),
+                    4,
+                    ConversionReason::Explicit,
+                )?;
+                let combined = match half {
+                    BFloatHalf::Whole => narrowed,
+                    BFloatHalf::Low => {
+                        let zero = self.zero(e, &Type::vector(element, 4))?;
+                        self.shuffle(e, bfloat, narrowed, Some(zero), (0..8).map(Some).collect())
+                    }
+                    BFloatHalf::High => {
+                        let low = operands
+                            .pop()
+                            .ok_or(ResolveError::Internal("neon bf16 convert low half"))?;
+                        let low = self.context.vector_convert(
+                            low,
+                            bfloat.clone(),
+                            ConversionReason::Explicit,
+                        )?;
+                        let mask = (0..4).chain(8..12).map(Some).collect();
+                        let widened = self.shuffle(
+                            e,
+                            bfloat.clone(),
+                            narrowed,
+                            None,
+                            (0..4).map(Some).chain([None; 4]).collect(),
+                        );
+                        self.shuffle(e, bfloat, low, Some(widened), mask)
+                    }
+                };
+                self.context
+                    .vector_convert(combined, result, ConversionReason::Explicit)?
+            }
+            NeonOp::BFloatScalar => {
+                let [source]: [Value; 1] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("neon bf16 scalar operand count"))?;
+                let narrowed = self.context.emit_arithmetic_conversion(
+                    source,
+                    Type::Numeric(NumericType::Float(FloatType::BF16)),
+                    ConversionReason::Explicit,
+                )?;
+                self.context.emit_arithmetic_conversion(
+                    narrowed,
+                    result,
+                    ConversionReason::Explicit,
+                )?
             }
             NeonOp::Table(count) => {
                 let mut operands = arguments;
@@ -1255,6 +1419,7 @@ enum NeonShape {
     Double,
     Quarter,
     FloatResize,
+    BFloatProduct,
 }
 
 fn neon_vector(code: u32, shape: NeonShape) -> Option<(Type, Type)> {
@@ -1272,11 +1437,12 @@ fn neon_vector(code: u32, shape: NeonShape) -> Option<(Type, Type)> {
         8 => NumericType::Float(FloatType::F16),
         9 => NumericType::Float(FloatType::F32),
         10 => NumericType::Float(FloatType::F64),
+        11 => NumericType::Float(FloatType::BF16),
         _ => return None,
     };
     let width = match element {
         NumericType::Integer { width, .. } => width,
-        NumericType::Float(FloatType::F16) => 16,
+        NumericType::Float(FloatType::F16 | FloatType::BF16) => 16,
         NumericType::Float(FloatType::F32) => 32,
         NumericType::Float(_) => 64,
     };
@@ -1301,6 +1467,12 @@ fn neon_vector(code: u32, shape: NeonShape) -> Option<(Type, Type)> {
         (NeonShape::Double, NumericType::Integer { .. }) if width <= 32 && bits == 64 => {
             NumericType::integer(width * 2, signed)
         }
+        (NeonShape::BFloatProduct, NumericType::Float(FloatType::F32)) => {
+            return Some((
+                Type::vector(NumericType::Float(FloatType::BF16), lanes * 2),
+                result,
+            ));
+        }
         (NeonShape::Quarter, NumericType::Integer { .. }) if width == 32 => {
             return Some((
                 Type::vector(NumericType::integer(8, signed), lanes * 4),
@@ -1315,7 +1487,7 @@ fn neon_vector(code: u32, shape: NeonShape) -> Option<(Type, Type)> {
 fn element_bytes(element: NumericType) -> u64 {
     match element {
         NumericType::Integer { width, .. } => u64::from(width / 8),
-        NumericType::Float(FloatType::F16) => 2,
+        NumericType::Float(FloatType::F16 | FloatType::BF16) => 2,
         NumericType::Float(FloatType::F32) => 4,
         NumericType::Float(_) => 8,
     }

@@ -173,6 +173,7 @@ fn scalar_type(name: &str) -> Option<rust::Type> {
         "u64" => Prim::U64,
         "i128" => Prim::I128,
         "u128" => Prim::U128,
+        "bfloat" => return Some(rust::Type::BFloat16),
         "half" | "f16" => Prim::F16,
         "float" | "f32" => Prim::F32,
         "double" | "f64" => Prim::F64,
@@ -197,6 +198,7 @@ fn mangle_llvm_type(ty: &rust::Type) -> Option<String> {
             rust::Type::Prim(Prim::F32) => "f32",
             rust::Type::Prim(Prim::F64) => "f64",
             rust::Type::Prim(Prim::F128) => "f128",
+            rust::Type::BFloat16 => "bf16",
             rust::Type::Ptr { .. } => "p0",
             _ => return None,
         }
@@ -248,7 +250,11 @@ fn resolve_llvm_type(name: &str, overloads: &[rust::Type]) -> Option<rust::Type>
     }
     if let Some(vector) = name.strip_prefix('<').and_then(|s| s.strip_suffix('>')) {
         let (lanes, element) = vector.split_once(" x ")?;
-        return simd_type(resolve_llvm_type(element, overloads)?, lanes.parse().ok()?);
+        let element = match element {
+            "bfloat" => rust::Type::Prim(Prim::U16),
+            element => resolve_llvm_type(element, overloads)?,
+        };
+        return simd_type(element, lanes.parse().ok()?);
     }
     scalar_type(name)
 }
@@ -456,9 +462,24 @@ impl FunctionLowerer<'_, '_> {
         } else if overloads.is_empty() {
             intrinsic.name.to_owned()
         } else {
-            let suffixes = overloads
+            let ir_types: Vec<_> = std::iter::once(return_type)
+                .chain(arguments.iter().map(|argument| &argument.ty))
+                .collect();
+            let suffixes = intrinsic
+                .overloaded_positions
+                .unwrap_or_default()
                 .iter()
-                .map(|ty| mangle_llvm_type(ty).ok_or_else(unsupported))
+                .zip(&overloads)
+                .map(|(&position, ty)| {
+                    match ir_types
+                        .get(position as usize)
+                        .and_then(|ty| self.bf16_lanes(ty))
+                    {
+                        Some(lanes) => Some(format!("v{lanes}bf16")),
+                        None => mangle_llvm_type(ty),
+                    }
+                    .ok_or_else(unsupported)
+                })
                 .collect::<std::result::Result<Vec<_>, _>>()?;
             format!("{}.{}", intrinsic.name, suffixes.join("."))
         };

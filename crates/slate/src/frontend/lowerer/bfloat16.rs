@@ -109,6 +109,13 @@ impl FunctionLowerer<'_, '_> {
                 };
                 support_call("from_bits", vec![self.lower_value(&read)?])
             }
+            ValueKind::Lane { vector, index } if self.is_bf16(&value.ty) => support_call(
+                "from_bits",
+                vec![Expr::Index {
+                    base: Box::new(self.lower_value(vector)?),
+                    index: Box::new(self.lower_index(index)?),
+                }],
+            ),
             ValueKind::Aggregate { members, zero_fill }
                 if let Some(lanes) = self.bf16_lanes(&value.ty) =>
             {
@@ -132,15 +139,15 @@ impl FunctionLowerer<'_, '_> {
                 })?
             }
             ValueKind::Convert { kind, operand, .. }
-                if self.is_bf16(&value.ty) || self.is_bf16(&operand.ty) =>
-            {
-                self.lower_bf16_conversion(value, *kind, operand)?
-            }
-            ValueKind::Convert { kind, operand, .. }
                 if self.bf16_lanes(&value.ty).is_some()
                     || self.bf16_lanes(&operand.ty).is_some() =>
             {
                 return self.lower_bf16_lane_conversion(value, *kind, operand);
+            }
+            ValueKind::Convert { kind, operand, .. }
+                if self.is_bf16(&value.ty) || self.is_bf16(&operand.ty) =>
+            {
+                self.lower_bf16_conversion(value, *kind, operand)?
             }
             ValueKind::Arith {
                 op,

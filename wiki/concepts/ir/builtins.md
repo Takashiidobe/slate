@@ -350,14 +350,14 @@ clang NEON builtins (`__builtin_neon_*`, `Expansion::Neon`,
 `sema/neon_builtins.rs`) lower to the LLVM intrinsic clang's CGBuiltin picks, so
 lanes, NaNs and saturation match the hardware instruction. Polymorphic `_v`
 forms take `int8x16_t`/`int8x8_t` operands and a constant NEON type code as the
-last argument (`& 0xf` element: 0-3 int8..int64, 4-6 poly8/16/64, 9 f32, 10 f64;
-`0x10` unsigned; `0x20` quad): operands are bit cast to the decoded vector, the
-result back to the prototype's vector. Codes for f16, bf16 and poly128 fall back
-to the extern call.
+last argument (`& 0xf` element: 0-3 int8..int64, 4-6 poly8/16/64, 8 f16,
+9 f32, 10 f64, 11 bf16; `0x10` unsigned; `0x20` quad): operands are bit cast to
+the decoded vector, the result back to the prototype's vector. Codes for
+poly128 fall back to the extern call.
 
 | Builtins                                                             | Expansion                                                                                                                                                                                |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vget[q]_lane_*`                                                     | `lane` read, index modulo lanes, converted to the return type                                                                                                                            |
+| `vget[q]_lane_*`, `vduph_lane[q]_bf16`                               | `lane` read, index modulo lanes, converted to the return type                                                                                                                            |
 | `vaddv[q]_*`                                                         | f32/f64 `llvm.aarch64.neon.faddv` (pairwise), integers `llvm.vector.reduce.add`                                                                                                          |
 | `vaddlv[q]_*`                                                        | lanes widened to twice the width, then `llvm.vector.reduce.add`                                                                                                                          |
 | `vmaxv`/`vminv[q]_*`, `vmaxnmv`/`vminnmv[q]_*`                       | floats `llvm.aarch64.neon.f{max,min}[nm]v`, integers `llvm.vector.reduce.{s,u}{max,min}`                                                                                                 |
@@ -380,6 +380,9 @@ to the extern call.
 | `vmul[q]_v`                                                          | poly8 only (`vmul[q]_p8`): `llvm.aarch64.neon.pmul`, the carryless per-byte product                                                                                                      |
 | `vmull_p64`                                                          | `llvm.aarch64.neon.pmull64` on the two `u64`s, the `<16 x i8>` result bit cast to `poly128_t`                                                                                            |
 | `vext[q]_v(a, b, n)`                                                 | two-operand shuffle taking lanes `n .. n + lanes` of `a:b` (`n` modulo lanes)                                                                                                            |
+| `vshll_n_v`                                                          | lanes widened to twice the width, then `shl` by the immediate                                                                                                                            |
+| `vbfdot[q]_f32`, `vbfmlal{b,t}q_f32`, `vbfmmlaq_f32`                 | `llvm.aarch64.neon.{bfdot,bfmlalb,bfmlalt,bfmmla}` on `bf16` vectors                                                                                                                     |
+| `vcvt_bf16_f32`, `vcvtq_{low,high}_bf16_f32`, `vcvth_bf16_f32`       | `f32` -> `bf16` elementwise narrow (`low` pads with zero, `high` interleaves into the upper 4 lanes; `vcvth` is scalar)                                                                  |
 
 ## Atomic operations
 
