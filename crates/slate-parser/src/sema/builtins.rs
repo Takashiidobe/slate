@@ -539,6 +539,7 @@ pub(super) enum Expansion {
     MaskedFmaddSub(Passthrough),
     MaskedStore,
     StoreLowLane,
+    TruncateSelect,
     ShuffleWords {
         high: bool,
     },
@@ -783,6 +784,8 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         | "storess128_mask"
         | "storesd128_mask" => Expansion::MaskedStore,
         "movntss" | "movntsd" => Expansion::StoreLowLane,
+        "pmovdb512_mask" | "pmovdw256_mask" | "pmovdw512_mask" | "pmovqd512_mask"
+        | "pmovqw512_mask" | "pmovwb512_mask" => Expansion::TruncateSelect,
         "roundps" => Expansion::Intrinsic("llvm.x86.sse41.round.ps"),
         "roundpd" => Expansion::Intrinsic("llvm.x86.sse41.round.pd"),
         "roundss" => Expansion::Intrinsic("llvm.x86.sse41.round.ss"),

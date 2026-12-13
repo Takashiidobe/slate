@@ -574,6 +574,41 @@ impl Lowerer {
                 arguments.push(low_lane);
                 self.value(e, result, intrinsic("slate.masked_store", arguments))
             }
+            Expansion::TruncateSelect => {
+                let (
+                    Some(source),
+                    Type::Vector {
+                        element: narrow,
+                        lanes,
+                        ..
+                    },
+                ) = (arguments.first(), &result)
+                else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                let Type::Vector { element: wide, .. } = source.ty else {
+                    return Ok(Err((returned, ty, arguments)));
+                };
+                if lanes_of(&source.ty) != Some(*lanes) {
+                    return Ok(Err((returned, ty, arguments)));
+                }
+                let (narrow, lanes) = (*narrow, *lanes);
+                let [source, passthrough, mask]: [Value; 3] = arguments
+                    .try_into()
+                    .map_err(|_| ResolveError::Internal("truncating move arguments"))?;
+                let truncated = self.context.elementwise_conversion(
+                    source,
+                    Type::Numeric(wide),
+                    Type::Numeric(narrow),
+                    lanes,
+                    ConversionReason::Explicit,
+                )?;
+                self.value(
+                    e,
+                    result,
+                    intrinsic("slate.vector_select", vec![mask, truncated, passthrough]),
+                )
+            }
             Expansion::FloatClassMask => {
                 let (Some(lanes), Some(classes)) = (
                     arguments.first().and_then(|vector| lanes_of(&vector.ty)),

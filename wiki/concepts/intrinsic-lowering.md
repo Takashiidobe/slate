@@ -62,7 +62,8 @@
 - Uniquely matching stdarch signatures take precedence over LLVM signatures.
   A stdarch signature also stands in for an LLVM one the generator cannot
   decode (`<N x i1>` masks: stdarch passes an integer mask, which rustc casts).
-  A builtin clang maps by hand gets a `builtin_intrinsic` name: AVX-512
+  A builtin clang maps by hand gets a `builtin_intrinsic` name (also the
+  partial-vector `pmov{db,dw,qb,qd,qw,wb}*_mask` truncations): AVX-512
   `compress*`/`expand*` go to `llvm.x86.avx512.mask.compress`/`expand`, and
   `compressstore*`/`expandload*` to `X86_STDARCH_ONLY_INTRINSICS` families that
   exist only as stdarch link names (LLVM auto-upgrades them). The result may

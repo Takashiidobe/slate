@@ -92,6 +92,7 @@ impl Lowerer {
             | Expansion::MaskedFmaddSub(_)
             | Expansion::MaskedStore
             | Expansion::StoreLowLane
+            | Expansion::TruncateSelect
             | Expansion::ShuffleWords { .. }
             | Expansion::PermutePairs
             | Expansion::MaskLogic(_)

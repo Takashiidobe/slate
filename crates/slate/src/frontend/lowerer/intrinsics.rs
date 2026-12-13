@@ -31,6 +31,16 @@ pub(super) fn builtin_intrinsic(
         "_mm_lfence" => Some("llvm.x86.sse2.lfence"),
         "_mm_mfence" => Some("llvm.x86.sse2.mfence"),
         "_mm_sfence" => Some("llvm.x86.sse.sfence"),
+        "__builtin_ia32_pmovdb128_mask" => Some("llvm.x86.avx512.mask.pmov.db.128"),
+        "__builtin_ia32_pmovdb256_mask" => Some("llvm.x86.avx512.mask.pmov.db.256"),
+        "__builtin_ia32_pmovdw128_mask" => Some("llvm.x86.avx512.mask.pmov.dw.128"),
+        "__builtin_ia32_pmovqb128_mask" => Some("llvm.x86.avx512.mask.pmov.qb.128"),
+        "__builtin_ia32_pmovqb256_mask" => Some("llvm.x86.avx512.mask.pmov.qb.256"),
+        "__builtin_ia32_pmovqb512_mask" => Some("llvm.x86.avx512.mask.pmov.qb.512"),
+        "__builtin_ia32_pmovqd128_mask" => Some("llvm.x86.avx512.mask.pmov.qd.128"),
+        "__builtin_ia32_pmovqw128_mask" => Some("llvm.x86.avx512.mask.pmov.qw.128"),
+        "__builtin_ia32_pmovqw256_mask" => Some("llvm.x86.avx512.mask.pmov.qw.256"),
+        "__builtin_ia32_pmovwb128_mask" => Some("llvm.x86.avx512.mask.pmov.wb.128"),
         name if name.starts_with("__builtin_ia32_compressstore") => {
             Some("llvm.x86.avx512.mask.compress.store")
         }
