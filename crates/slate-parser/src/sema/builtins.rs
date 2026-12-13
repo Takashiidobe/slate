@@ -538,6 +538,7 @@ pub(super) enum Expansion {
     PermuteHalves,
     MaskedFmaddSub(Passthrough),
     MaskedStore,
+    StoreLowLane,
     ShuffleWords {
         high: bool,
     },
@@ -749,12 +750,39 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "vfmaddsubpd512_mask3" | "vfmaddsubps512_mask3" => {
             Expansion::MaskedFmaddSub(Passthrough::Third)
         }
-        "storedquqi128_mask" | "storedquqi256_mask" | "storedquqi512_mask"
-        | "storedquhi128_mask" | "storedquhi256_mask" | "storedquhi512_mask"
-        | "storedqusi128_mask" | "storedqusi256_mask" | "storedqusi512_mask"
-        | "storedqudi128_mask" | "storedqudi256_mask" | "storedqudi512_mask"
-        | "storeups128_mask" | "storeups256_mask" | "storeups512_mask" | "storeupd128_mask"
-        | "storeupd256_mask" | "storeupd512_mask" => Expansion::MaskedStore,
+        "storedquqi128_mask"
+        | "storedquqi256_mask"
+        | "storedquqi512_mask"
+        | "storedquhi128_mask"
+        | "storedquhi256_mask"
+        | "storedquhi512_mask"
+        | "storedqusi128_mask"
+        | "storedqusi256_mask"
+        | "storedqusi512_mask"
+        | "storedqudi128_mask"
+        | "storedqudi256_mask"
+        | "storedqudi512_mask"
+        | "storeups128_mask"
+        | "storeups256_mask"
+        | "storeups512_mask"
+        | "storeupd128_mask"
+        | "storeupd256_mask"
+        | "storeupd512_mask"
+        | "storeaps128_mask"
+        | "storeaps256_mask"
+        | "storeaps512_mask"
+        | "storeapd128_mask"
+        | "storeapd256_mask"
+        | "storeapd512_mask"
+        | "movdqa32store128_mask"
+        | "movdqa32store256_mask"
+        | "movdqa32store512_mask"
+        | "movdqa64store128_mask"
+        | "movdqa64store256_mask"
+        | "movdqa64store512_mask"
+        | "storess128_mask"
+        | "storesd128_mask" => Expansion::MaskedStore,
+        "movntss" | "movntsd" => Expansion::StoreLowLane,
         "roundps" => Expansion::Intrinsic("llvm.x86.sse41.round.ps"),
         "roundpd" => Expansion::Intrinsic("llvm.x86.sse41.round.pd"),
         "roundss" => Expansion::Intrinsic("llvm.x86.sse41.round.ss"),
@@ -824,11 +852,38 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "cvtb2mask128" | "cvtb2mask256" | "cvtb2mask512" | "cvtw2mask128" | "cvtw2mask256"
         | "cvtw2mask512" | "cvtd2mask128" | "cvtd2mask256" | "cvtd2mask512" | "cvtq2mask128"
         | "cvtq2mask256" | "cvtq2mask512" => Expansion::VectorToMask,
-        "loaddquqi128_mask" | "loaddquqi256_mask" | "loaddquqi512_mask" | "loaddquhi128_mask"
-        | "loaddquhi256_mask" | "loaddquhi512_mask" | "loaddqusi128_mask" | "loaddqusi256_mask"
-        | "loaddqusi512_mask" | "loaddqudi128_mask" | "loaddqudi256_mask" | "loaddqudi512_mask"
-        | "loadups128_mask" | "loadups256_mask" | "loadups512_mask" | "loadupd128_mask"
-        | "loadupd256_mask" | "loadupd512_mask" => Expansion::MaskedLoad,
+        "loaddquqi128_mask"
+        | "loaddquqi256_mask"
+        | "loaddquqi512_mask"
+        | "loaddquhi128_mask"
+        | "loaddquhi256_mask"
+        | "loaddquhi512_mask"
+        | "loaddqusi128_mask"
+        | "loaddqusi256_mask"
+        | "loaddqusi512_mask"
+        | "loaddqudi128_mask"
+        | "loaddqudi256_mask"
+        | "loaddqudi512_mask"
+        | "loadups128_mask"
+        | "loadups256_mask"
+        | "loadups512_mask"
+        | "loadupd128_mask"
+        | "loadupd256_mask"
+        | "loadupd512_mask"
+        | "loadaps128_mask"
+        | "loadaps256_mask"
+        | "loadaps512_mask"
+        | "loadapd128_mask"
+        | "loadapd256_mask"
+        | "loadapd512_mask"
+        | "movdqa32load128_mask"
+        | "movdqa32load256_mask"
+        | "movdqa32load512_mask"
+        | "movdqa64load128_mask"
+        | "movdqa64load256_mask"
+        | "movdqa64load512_mask"
+        | "loadss128_mask"
+        | "loadsd128_mask" => Expansion::MaskedLoad,
         "insert128i256" | "vinsertf128_pd256" | "vinsertf128_ps256" | "vinsertf128_si256"
         | "insertf32x4" | "inserti32x4" | "insertf64x4" | "inserti64x4" | "insertf32x8"
         | "inserti32x8" | "insertf64x2_512" | "inserti64x2_512" | "insertf32x4_256"

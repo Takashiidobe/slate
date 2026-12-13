@@ -564,6 +564,16 @@ impl Lowerer {
             Expansion::MaskedStore => {
                 self.value(e, result, intrinsic("slate.masked_store", arguments))
             }
+            Expansion::StoreLowLane => {
+                let mut arguments = arguments;
+                let low_lane = self.mask_constant(
+                    e,
+                    &Type::Numeric(NumericType::integer(8, false)),
+                    1u32.into(),
+                );
+                arguments.push(low_lane);
+                self.value(e, result, intrinsic("slate.masked_store", arguments))
+            }
             Expansion::FloatClassMask => {
                 let (Some(lanes), Some(classes)) = (
                     arguments.first().and_then(|vector| lanes_of(&vector.ty)),
