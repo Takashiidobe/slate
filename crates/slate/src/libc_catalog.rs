@@ -122,6 +122,37 @@ const X86_BUILTINS: &[Symbol] = support_intrinsics!(X86_TARGETS;
     "__builtin_ia32_xrstors"
 );
 
+const GCC_MMX_BUILTINS: &[Symbol] = support_intrinsics!(X86_TARGETS;
+    "__builtin_ia32_vec_init_v2si" "__builtin_ia32_vec_init_v4hi" "__builtin_ia32_vec_init_v8qi"
+    "__builtin_ia32_vec_ext_v2si" "__builtin_ia32_vec_ext_v4hi" "__builtin_ia32_vec_set_v4hi"
+    "__builtin_ia32_packsswb" "__builtin_ia32_packssdw" "__builtin_ia32_packuswb"
+    "__builtin_ia32_punpckhbw" "__builtin_ia32_punpckhwd" "__builtin_ia32_punpckhdq"
+    "__builtin_ia32_punpcklbw" "__builtin_ia32_punpcklwd" "__builtin_ia32_punpckldq"
+    "__builtin_ia32_paddb" "__builtin_ia32_paddw" "__builtin_ia32_paddd" "__builtin_ia32_paddq"
+    "__builtin_ia32_paddsb" "__builtin_ia32_paddsw" "__builtin_ia32_paddusb"
+    "__builtin_ia32_paddusw" "__builtin_ia32_psubb" "__builtin_ia32_psubw" "__builtin_ia32_psubd"
+    "__builtin_ia32_psubq" "__builtin_ia32_psubsb" "__builtin_ia32_psubsw"
+    "__builtin_ia32_psubusb" "__builtin_ia32_psubusw" "__builtin_ia32_pmaddwd"
+    "__builtin_ia32_pmulhw" "__builtin_ia32_pmullw" "__builtin_ia32_psllw" "__builtin_ia32_psllwi"
+    "__builtin_ia32_pslld" "__builtin_ia32_pslldi" "__builtin_ia32_psllq" "__builtin_ia32_psllqi"
+    "__builtin_ia32_psrlw" "__builtin_ia32_psrlwi" "__builtin_ia32_psrld" "__builtin_ia32_psrldi"
+    "__builtin_ia32_psrlq" "__builtin_ia32_psrlqi" "__builtin_ia32_psraw" "__builtin_ia32_psrawi"
+    "__builtin_ia32_psrad" "__builtin_ia32_psradi" "__builtin_ia32_pand" "__builtin_ia32_pandn"
+    "__builtin_ia32_por" "__builtin_ia32_pxor" "__builtin_ia32_pcmpeqb" "__builtin_ia32_pcmpeqw"
+    "__builtin_ia32_pcmpeqd" "__builtin_ia32_pcmpgtb" "__builtin_ia32_pcmpgtw"
+    "__builtin_ia32_pcmpgtd" "__builtin_ia32_pmaxsw" "__builtin_ia32_pmaxub"
+    "__builtin_ia32_pminsw" "__builtin_ia32_pminub" "__builtin_ia32_pmovmskb"
+    "__builtin_ia32_pmulhuw" "__builtin_ia32_pavgb" "__builtin_ia32_pavgw"
+    "__builtin_ia32_psadbw" "__builtin_ia32_pshufw" "__builtin_ia32_maskmovq"
+    "__builtin_ia32_movntq" "__builtin_ia32_cvtps2pi" "__builtin_ia32_cvttps2pi"
+    "__builtin_ia32_cvtpi2ps" "__builtin_ia32_pabsb" "__builtin_ia32_pabsw" "__builtin_ia32_pabsd"
+    "__builtin_ia32_phaddw" "__builtin_ia32_phaddd" "__builtin_ia32_phaddsw"
+    "__builtin_ia32_phsubw" "__builtin_ia32_phsubd" "__builtin_ia32_phsubsw"
+    "__builtin_ia32_pmaddubsw" "__builtin_ia32_pmulhrsw" "__builtin_ia32_pshufb"
+    "__builtin_ia32_psignb" "__builtin_ia32_psignw" "__builtin_ia32_psignd"
+    "__builtin_ia32_palignr"
+);
+
 const X86_64_BUILTINS: &[Symbol] = support_intrinsics!(X86_64_TARGETS;
     "__builtin_ia32_tzcnt_u64" "__builtin_ia32_lzcnt_u64" "__builtin_ia32_pdep_di"
     "__builtin_ia32_pext_di" "__builtin_ia32_addcarryx_u64" "__builtin_ia32_subborrow_u64"
@@ -157,6 +188,41 @@ impl VectorType {
         })
     }
 
+    fn of_vector(ty: &Type) -> Option<Self> {
+        let Type::Vector {
+            element,
+            lanes,
+            scalable: None,
+        } = ty
+        else {
+            return None;
+        };
+        let element_bits = match element {
+            ir::NumericType::Integer {
+                width,
+                bit_precise: false,
+                ..
+            } => *width,
+            ir::NumericType::Float(ir::FloatType::F32) => 32,
+            ir::NumericType::Float(ir::FloatType::F64) => 64,
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "intrinsic vector types hold plain integers, f32 or f64 lanes"
+            )]
+            _ => return None,
+        };
+        Some(match (element_bits * lanes, element) {
+            (64, _) => Self::M64,
+            (128, ir::NumericType::Float(ir::FloatType::F32)) => Self::M128,
+            (128, ir::NumericType::Float(_)) => Self::M128d,
+            (128, _) => Self::M128i,
+            (256, ir::NumericType::Float(ir::FloatType::F32)) => Self::M256,
+            (256, ir::NumericType::Float(_)) => Self::M256d,
+            (256, _) => Self::M256i,
+            _ => return None,
+        })
+    }
+
     pub fn rust_path(self, pointer_width: u32) -> String {
         let name = match self {
             Self::M64 => return "slate_support::__m64".into(),
@@ -177,6 +243,9 @@ pub fn vector_type(
     ctypes: &ir::CTypeTable,
     mut c: Option<QualType>,
 ) -> Option<VectorType> {
+    if let Some(vector) = VectorType::of_vector(ty) {
+        return Some(vector);
+    }
     if !matches!(ty, Type::Defined(_)) {
         return None;
     }
@@ -249,6 +318,7 @@ pub fn lookup(name: &str, target: &str, kind: Kind) -> Option<&'static Symbol> {
         .chain(MSVC_MMX)
         .chain(MSVC_SIMD)
         .chain(X86_BUILTINS)
+        .chain(GCC_MMX_BUILTINS)
         .chain(X86_64_BUILTINS)
         .find(|symbol| {
             symbol.name == name && symbol.kind == kind && symbol.targets.contains(&target)
@@ -325,6 +395,7 @@ pub fn shape(
             }
             Type::Numeric(ir::NumericType::Float(ir::FloatType::F32)) => "f32".into(),
             Type::Numeric(ir::NumericType::Float(ir::FloatType::F64)) => "f64".into(),
+            Type::Vector { .. } => VectorType::of_vector(ty)?.rust_path(pointer_width),
             Type::Defined(id) => {
                 let definition = definitions
                     .iter()

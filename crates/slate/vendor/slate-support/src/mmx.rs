@@ -738,3 +738,117 @@ pub fn __emul(a: i32, b: i32) -> i64 {
 pub fn __emulu(a: u32, b: u32) -> u64 {
     a as u64 * b as u64
 }
+
+pub use self::{
+    _mm_setr_pi32 as __builtin_ia32_vec_init_v2si,
+    _mm_setr_pi16 as __builtin_ia32_vec_init_v4hi,
+    _mm_setr_pi8 as __builtin_ia32_vec_init_v8qi,
+    _m_packsswb as __builtin_ia32_packsswb,
+    _m_packssdw as __builtin_ia32_packssdw,
+    _m_packuswb as __builtin_ia32_packuswb,
+    _m_punpckhbw as __builtin_ia32_punpckhbw,
+    _m_punpckhwd as __builtin_ia32_punpckhwd,
+    _m_punpckhdq as __builtin_ia32_punpckhdq,
+    _m_punpcklbw as __builtin_ia32_punpcklbw,
+    _m_punpcklwd as __builtin_ia32_punpcklwd,
+    _m_punpckldq as __builtin_ia32_punpckldq,
+    _m_paddb as __builtin_ia32_paddb,
+    _m_paddw as __builtin_ia32_paddw,
+    _m_paddd as __builtin_ia32_paddd,
+    _mm_add_si64 as __builtin_ia32_paddq,
+    _m_paddsb as __builtin_ia32_paddsb,
+    _m_paddsw as __builtin_ia32_paddsw,
+    _m_paddusb as __builtin_ia32_paddusb,
+    _m_paddusw as __builtin_ia32_paddusw,
+    _m_psubb as __builtin_ia32_psubb,
+    _m_psubw as __builtin_ia32_psubw,
+    _m_psubd as __builtin_ia32_psubd,
+    _mm_sub_si64 as __builtin_ia32_psubq,
+    _m_psubsb as __builtin_ia32_psubsb,
+    _m_psubsw as __builtin_ia32_psubsw,
+    _m_psubusb as __builtin_ia32_psubusb,
+    _m_psubusw as __builtin_ia32_psubusw,
+    _m_pmaddwd as __builtin_ia32_pmaddwd,
+    _m_pmulhw as __builtin_ia32_pmulhw,
+    _m_pmullw as __builtin_ia32_pmullw,
+    _m_psllw as __builtin_ia32_psllw,
+    _m_psllwi as __builtin_ia32_psllwi,
+    _m_pslld as __builtin_ia32_pslld,
+    _m_pslldi as __builtin_ia32_pslldi,
+    _m_psllq as __builtin_ia32_psllq,
+    _m_psllqi as __builtin_ia32_psllqi,
+    _m_psrlw as __builtin_ia32_psrlw,
+    _m_psrlwi as __builtin_ia32_psrlwi,
+    _m_psrld as __builtin_ia32_psrld,
+    _m_psrldi as __builtin_ia32_psrldi,
+    _m_psrlq as __builtin_ia32_psrlq,
+    _m_psrlqi as __builtin_ia32_psrlqi,
+    _m_psraw as __builtin_ia32_psraw,
+    _m_psrawi as __builtin_ia32_psrawi,
+    _m_psrad as __builtin_ia32_psrad,
+    _m_psradi as __builtin_ia32_psradi,
+    _m_pand as __builtin_ia32_pand,
+    _m_pandn as __builtin_ia32_pandn,
+    _m_por as __builtin_ia32_por,
+    _m_pxor as __builtin_ia32_pxor,
+    _m_pcmpeqb as __builtin_ia32_pcmpeqb,
+    _m_pcmpeqw as __builtin_ia32_pcmpeqw,
+    _m_pcmpeqd as __builtin_ia32_pcmpeqd,
+    _m_pcmpgtb as __builtin_ia32_pcmpgtb,
+    _m_pcmpgtw as __builtin_ia32_pcmpgtw,
+    _m_pcmpgtd as __builtin_ia32_pcmpgtd,
+    _m_pmaxsw as __builtin_ia32_pmaxsw,
+    _m_pmaxub as __builtin_ia32_pmaxub,
+    _m_pminsw as __builtin_ia32_pminsw,
+    _m_pminub as __builtin_ia32_pminub,
+    _m_pmovmskb as __builtin_ia32_pmovmskb,
+    _m_pmulhuw as __builtin_ia32_pmulhuw,
+    _m_pavgb as __builtin_ia32_pavgb,
+    _m_pavgw as __builtin_ia32_pavgw,
+    _m_psadbw as __builtin_ia32_psadbw,
+    _m_pshufw as __builtin_ia32_pshufw,
+    _m_maskmovq as __builtin_ia32_maskmovq,
+    _mm_cvt_ps2pi as __builtin_ia32_cvtps2pi,
+    _mm_cvtt_ps2pi as __builtin_ia32_cvttps2pi,
+    _mm_cvt_pi2ps as __builtin_ia32_cvtpi2ps,
+    _mm_abs_pi8 as __builtin_ia32_pabsb,
+    _mm_abs_pi16 as __builtin_ia32_pabsw,
+    _mm_abs_pi32 as __builtin_ia32_pabsd,
+    _mm_hadd_pi16 as __builtin_ia32_phaddw,
+    _mm_hadd_pi32 as __builtin_ia32_phaddd,
+    _mm_hadds_pi16 as __builtin_ia32_phaddsw,
+    _mm_hsub_pi16 as __builtin_ia32_phsubw,
+    _mm_hsub_pi32 as __builtin_ia32_phsubd,
+    _mm_hsubs_pi16 as __builtin_ia32_phsubsw,
+    _mm_maddubs_pi16 as __builtin_ia32_pmaddubsw,
+    _mm_mulhrs_pi16 as __builtin_ia32_pmulhrsw,
+    _mm_shuffle_pi8 as __builtin_ia32_pshufb,
+    _mm_sign_pi8 as __builtin_ia32_psignb,
+    _mm_sign_pi16 as __builtin_ia32_psignw,
+    _mm_sign_pi32 as __builtin_ia32_psignd,
+};
+
+#[inline]
+pub fn __builtin_ia32_vec_ext_v2si(a: __m64, n: i32) -> i32 {
+    lanes::<i32, 2>(a)[(n & 1) as usize]
+}
+
+#[inline]
+pub fn __builtin_ia32_vec_ext_v4hi(a: __m64, n: i32) -> i16 {
+    lanes::<i16, 4>(a)[(n & 3) as usize]
+}
+
+#[inline]
+pub fn __builtin_ia32_vec_set_v4hi(a: __m64, d: i16, n: i32) -> __m64 {
+    _m_pinsrw(a, d as i32, n)
+}
+
+#[inline]
+pub unsafe fn __builtin_ia32_movntq(p: *mut u64, a: u64) {
+    unsafe { p.write_unaligned(a) }
+}
+
+#[inline]
+pub fn __builtin_ia32_palignr(a: __m64, b: __m64, bits: i32) -> __m64 {
+    _mm_alignr_pi8(a, b, bits >> 3)
+}

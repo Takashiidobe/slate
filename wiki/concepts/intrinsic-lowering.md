@@ -98,6 +98,12 @@
   typedef when the function is bound (`SupportFunction::vectors`); never
   decide it from the spelled Rust path in the shape string. `_m_empty` is a no-op: no Rust code uses
   the MMX register file. 3DNow! stays unmapped (slate-yar4.87.2.5).
+- gcc's MMX/SSE `_pi`/SSSE3 `_pi` builtins (`GCC_MMX_BUILTINS`) bind to the
+  same `slate-support/src/mmx.rs` functions, re-exported under their
+  `__builtin_ia32_*` names. Their C parameters are bare GCC vectors, so
+  `VectorType::of_vector` classifies an `ir::Type::Vector` by bit size and lane
+  kind (64 bits is `M64`). gcc 3DNow! is a `target feature 3dnow` barrier on
+  purpose: no host runs it (`fixtures.ignored/gcc/x86_64/gcc_3dnow_builtins.c`).
 - `__builtin_flt_rounds()` calls `__slate_fenv_flt_rounds` in
   `frontend/shims/fenv.c`: `fegetround()` maps target `FE_TOWARDZERO`,
   `FE_TONEAREST`, `FE_UPWARD`, `FE_DOWNWARD` to 0, 1, 2, 3; unknown modes to -1.
