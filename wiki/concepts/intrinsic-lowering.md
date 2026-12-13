@@ -68,7 +68,14 @@
   Counts use the low six bits on x64 and the low five on x86.
   The signed right shift sign-extends, and the unsigned right shift zero-fills.
 - MSVC `__mulh` and `__umulh` on x64 and ARM64 use shared support functions
-  that return the high 64 bits of an `i128` or `u128` product.
+  that return the high 64 bits of an `i128` or `u128` product. `__emul` and
+  `__emulu` on x86 and x64 are widening `i32`/`u32` multiplies.
+- core::arch has no MMX, so the i686 MSVC MMX, SSE `_pi*` and SSSE3 `_pi*`
+  externs (`MSVC_MMX` in `libc_catalog.rs`) call portable scalar functions in
+  `slate-support/src/mmx.rs`. The catalog shape spells the C `__m64` union as
+  `slate_support::__m64` (a `u64` newtype), and calls transmute through it
+  like the `core::arch` vector types. `_m_empty` is a no-op: no Rust code uses
+  the MMX register file. 3DNow! stays unmapped (slate-yar4.87.2.5).
 - `__builtin_flt_rounds()` calls `__slate_fenv_flt_rounds` in
   `frontend/shims/fenv.c`: `fegetround()` maps target `FE_TOWARDZERO`,
   `FE_TONEAREST`, `FE_UPWARD`, `FE_DOWNWARD` to 0, 1, 2, 3; unknown modes to -1.

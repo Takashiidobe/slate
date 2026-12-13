@@ -92,6 +92,11 @@ mod string_intrinsics {
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 pub use string_intrinsics::*;
 
+#[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
+mod mmx;
+#[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
+pub use mmx::*;
+
 #[cfg(all(windows, any(target_arch = "x86_64", target_arch = "aarch64")))]
 #[inline]
 pub fn __mulh(a: i64, b: i64) -> i64 {

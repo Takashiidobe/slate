@@ -57,7 +57,40 @@ const MSVC_INTRINSICS: &[Symbol] = &[
     msvc_intrinsic("__umulh", "slate_support::__umulh", MSVC_X64_ARM64),
     msvc_intrinsic("_mul128", "slate_support::_mul128", MSVC_X64),
     msvc_intrinsic("_umul128", "slate_support::_umul128", MSVC_X64),
+    msvc_intrinsic("__emul", "slate_support::__emul", MSVC_X86),
+    msvc_intrinsic("__emulu", "slate_support::__emulu", MSVC_X86),
+    msvc_intrinsic("_mm_loadh_pi", "slate_support::_mm_loadh_pi", MSVC_X86),
+    msvc_intrinsic("_mm_loadl_pi", "slate_support::_mm_loadl_pi", MSVC_X86),
+    msvc_intrinsic("_mm_storeh_pi", "slate_support::_mm_storeh_pi", MSVC_X86),
+    msvc_intrinsic("_mm_storel_pi", "slate_support::_mm_storel_pi", MSVC_X86),
 ];
+
+macro_rules! support_intrinsics {
+    ($targets:expr; $($name:literal)*) => {
+        &[$(msvc_intrinsic($name, concat!("slate_support::", $name), $targets)),*]
+    };
+}
+
+const MSVC_MMX: &[Symbol] = support_intrinsics!(MSVC_IA32;
+    "_m_empty" "_m_from_int" "_m_to_int" "_m_packsswb" "_m_packssdw" "_m_packuswb"
+    "_m_punpckhbw" "_m_punpckhwd" "_m_punpckhdq" "_m_punpcklbw" "_m_punpcklwd" "_m_punpckldq"
+    "_m_paddb" "_m_paddw" "_m_paddd" "_m_paddsb" "_m_paddsw" "_m_paddusb" "_m_paddusw"
+    "_m_psubb" "_m_psubw" "_m_psubd" "_m_psubsb" "_m_psubsw" "_m_psubusb" "_m_psubusw"
+    "_m_pmaddwd" "_m_pmulhw" "_m_pmullw" "_m_psllw" "_m_psllwi" "_m_pslld" "_m_pslldi"
+    "_m_psllq" "_m_psllqi" "_m_psrlw" "_m_psrlwi" "_m_psrld" "_m_psrldi" "_m_psrlq" "_m_psrlqi"
+    "_m_psraw" "_m_psrawi" "_m_psrad" "_m_psradi" "_m_pand" "_m_pandn" "_m_por" "_m_pxor"
+    "_m_pcmpeqb" "_m_pcmpeqw" "_m_pcmpeqd" "_m_pcmpgtb" "_m_pcmpgtw" "_m_pcmpgtd"
+    "_mm_setzero_si64" "_mm_set_pi32" "_mm_set_pi16" "_mm_set_pi8" "_mm_setr_pi32"
+    "_mm_setr_pi16" "_mm_setr_pi8" "_mm_set1_pi32" "_mm_set1_pi16" "_mm_set1_pi8"
+    "_mm_cvt_ps2pi" "_mm_cvtt_ps2pi" "_mm_cvt_pi2ps" "_mm_stream_pi" "_m_pextrw" "_m_pinsrw"
+    "_m_pmaxsw" "_m_pmaxub" "_m_pminsw" "_m_pminub" "_m_pmovmskb" "_m_pmulhuw" "_m_pshufw"
+    "_m_maskmovq" "_m_pavgb" "_m_pavgw" "_m_psadbw" "_mm_cvtpd_pi32" "_mm_cvttpd_pi32"
+    "_mm_cvtpi32_pd" "_mm_add_si64" "_mm_sub_si64" "_mm_mul_su32" "_mm_set_epi64"
+    "_mm_setr_epi64" "_mm_set1_epi64" "_mm_movpi64_epi64" "_mm_movepi64_pi64" "_mm_abs_pi8"
+    "_mm_abs_pi16" "_mm_abs_pi32" "_mm_alignr_pi8" "_mm_hadd_pi16" "_mm_hadd_pi32"
+    "_mm_hadds_pi16" "_mm_hsub_pi16" "_mm_hsub_pi32" "_mm_hsubs_pi16" "_mm_maddubs_pi16"
+    "_mm_mulhrs_pi16" "_mm_shuffle_pi8" "_mm_sign_pi8" "_mm_sign_pi16" "_mm_sign_pi32"
+);
 
 include!("msvc_simd_table.rs");
 
@@ -65,14 +98,17 @@ const MSVC_VECTOR_TYPES: &[&str] = &[
     "__m128", "__m128i", "__m128d", "__m256", "__m256i", "__m256d",
 ];
 
+const SUPPORT_M64: &str = "slate_support::__m64";
+
 pub fn is_vector_path(rust_type: &str) -> bool {
-    rust_type.starts_with("core::arch::")
+    rust_type.starts_with("core::arch::") || rust_type == SUPPORT_M64
 }
 
 pub fn lookup(name: &str, target: &str, kind: Kind) -> Option<&'static Symbol> {
     SYMBOLS
         .iter()
         .chain(MSVC_INTRINSICS)
+        .chain(MSVC_MMX)
         .chain(MSVC_SIMD)
         .find(|symbol| {
             symbol.name == name && symbol.kind == kind && symbol.targets.contains(&target)
@@ -123,6 +159,9 @@ pub fn shape(
                     {
                         let arch = if pointer_width == 64 { "x86_64" } else { "x86" };
                         return Some(format!("core::arch::{arch}::{name}"));
+                    }
+                    if name == "__m64" && matches!(ty, Type::Defined(_)) {
+                        return Some(SUPPORT_M64.into());
                     }
                     c = Some(*underlying);
                 }
