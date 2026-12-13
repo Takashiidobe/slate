@@ -106,12 +106,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (0i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     r,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     r,
 // CHECK-NEXT:                 ),

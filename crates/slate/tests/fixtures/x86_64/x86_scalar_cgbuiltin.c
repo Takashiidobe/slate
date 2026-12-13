@@ -97,27 +97,18 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign64<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_stream_si32(__p: *mut (), __a: i32) {
-// CHECK-NEXT:     unsafe { __builtin_ia32_movnti(__p as *mut i32, __a) };
+// CHECK-NEXT: fn __tzcnt_u16(__X: u16) -> u16 {
+// CHECK-NEXT:     unsafe { __builtin_ia32_tzcnt_u16(__X) as u16 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: use slate_support::__builtin_ia32_movnti;
-// CHECK-NEXT: use slate_support::__builtin_ia32_movnti64;
 // CHECK-NEXT: use slate_support::__builtin_ia32_tzcnt_u16;
 // CHECK-NEXT: use slate_support::__builtin_ia32_tzcnt_u32;
 // CHECK-NEXT: use slate_support::__builtin_ia32_tzcnt_u64;
-// CHECK-NEXT: use slate_support::__builtin_ia32_pdep_si;
-// CHECK-NEXT: use slate_support::__builtin_ia32_pext_si;
-// CHECK-NEXT: use slate_support::__builtin_ia32_pdep_di;
-// CHECK-NEXT: use slate_support::__builtin_ia32_pext_di;
 // CHECK-NEXT: use slate_support::__builtin_ia32_lzcnt_u32;
 // CHECK-NEXT: use slate_support::__builtin_ia32_rdrand16_step;
 // CHECK-NEXT: use slate_support::__builtin_ia32_rdrand32_step;
 // CHECK-NEXT: use slate_support::__builtin_ia32_rdrand64_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_xsave;
-// CHECK-NEXT: use slate_support::__builtin_ia32_xrstor;
 // CHECK-NEXT: use slate_support::__builtin_ia32_subborrow_u32;
 // CHECK-NEXT: use slate_support::__builtin_ia32_subborrow_u64;
 // CHECK-NEXT: use slate_support::__builtin_ia32_addcarryx_u32;
@@ -125,20 +116,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: use slate_support::__builtin_ia32_rdseed16_step;
 // CHECK-NEXT: use slate_support::__builtin_ia32_rdseed32_step;
 // CHECK-NEXT: use slate_support::__builtin_ia32_rdseed64_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdtscp;
 // CHECK-NEXT: use slate_support::__builtin_ia32_lzcnt_u16;
 // CHECK-NEXT: use slate_support::__builtin_ia32_lzcnt_u64;
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_stream_si64(__p: *mut (), __a: i64) {
-// CHECK-NEXT:     unsafe { __builtin_ia32_movnti64(__p as *mut i64, __a) };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn __tzcnt_u16(__X: u16) -> u16 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_tzcnt_u16(__X) as u16 }
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn __tzcnt_u32(__X: u32) -> u32 {
@@ -148,30 +127,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn __tzcnt_u64(__X: u64) -> u64 {
 // CHECK-NEXT:     unsafe { __builtin_ia32_tzcnt_u64(__X) as u64 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "bmi2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _pdep_u32(__X: u32, __Y: u32) -> u32 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_pdep_si(__X, __Y) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "bmi2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _pext_u32(__X: u32, __Y: u32) -> u32 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_pext_si(__X, __Y) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "bmi2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _pdep_u64(__X: u64, __Y: u64) -> u64 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_pdep_di(__X, __Y) as u64 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "bmi2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _pext_u64(__X: u64, __Y: u64) -> u64 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_pext_di(__X, __Y) as u64 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
@@ -195,18 +150,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn _rdrand64_step(__p: *mut u64) -> i32 {
 // CHECK-NEXT:     unsafe { (__builtin_ia32_rdrand64_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "xsave")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _xsave(__p: *mut (), __m: u64) {
-// CHECK-NEXT:     unsafe { __builtin_ia32_xsave(__p as *mut core::ffi::c_void, __m) };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "xsave")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _xrstor(__p: *mut (), __m: u64) {
-// CHECK-NEXT:     unsafe { __builtin_ia32_xrstor(__p as *mut core::ffi::c_void, __m) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
@@ -247,11 +190,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn _rdseed64_step(__p: *mut u64) -> i32 {
 // CHECK-NEXT:     unsafe { (__builtin_ia32_rdseed64_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn __rdtscp(__A: *mut u32) -> u64 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_rdtscp(__A) as u64 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
@@ -295,8 +233,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"pdep %08x %016llx\n".as_ptr(),
-// CHECK-NEXT:             _pdep_u32(w, 0xf0f0f0f0u32),
-// CHECK-NEXT:             _pdep_u64(q, 0x00ff00ff00ff00ffu64),
+// CHECK-NEXT:             core::arch::x86_64::_pdep_u32(w, 0xf0f0f0f0u32),
+// CHECK-NEXT:             core::arch::x86_64::_pdep_u64(q, 0x00ff00ff00ff00ffu64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -304,8 +242,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"pext %08x %016llx\n".as_ptr(),
-// CHECK-NEXT:             _pext_u32(w, 0xff00ff00u32),
-// CHECK-NEXT:             _pext_u64(q, 0xf0f0f0f0f0f0f0f0u64),
+// CHECK-NEXT:             core::arch::x86_64::_pext_u32(w, 0xff00ff00u32),
+// CHECK-NEXT:             core::arch::x86_64::_pext_u64(q, 0xf0f0f0f0f0f0f0f0u64),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -380,14 +318,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn timestamps() {
 // CHECK-NEXT:     let mut aux: u32 = 0xffffffff;
 // CHECK-NEXT:     let first: u64 = unsafe { __slate_intrinsic_9e72945d5c6a2d09() };
-// CHECK-NEXT:     let next: u64 = __rdtscp(core::ptr::addr_of_mut!(aux));
+// CHECK-NEXT:     let next: u64 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::__rdtscp(core::ptr::addr_of_mut!(aux))
+// CHECK-NEXT:     };
 // CHECK-NEXT:     println!("rdtscp {} {}", (next >= first) as i32, (aux < 0x10000000) as i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn streams(w: *mut i32, q: *mut i64) {
-// CHECK-NEXT:     unsafe { _mm_stream_si32(w as *mut (), 0x1234i32) };
-// CHECK-NEXT:     unsafe { _mm_stream_si64(q as *mut (), 0x123456789i64) };
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_stream_si32(w, 0x1234i32) };
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_stream_si64(q, 0x123456789i64) };
 // CHECK-NEXT:     unsafe { __slate_intrinsic_b2ae1adafd1df521() };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe { slate_support::printf(c"movnti %x %llx\n".as_ptr(), *w, *q) };
@@ -397,8 +337,18 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[target_feature(enable = "xsave")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn save_restore() {
-// CHECK-NEXT:     unsafe { _xsave(core::ptr::addr_of_mut!(area.0) as *mut (), 3u64) };
-// CHECK-NEXT:     unsafe { _xrstor(core::ptr::addr_of_mut!(area.0) as *mut (), 3u64) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_xsave(
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(area.0) as *mut ()) as *mut u8,
+// CHECK-NEXT:             3u64,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_xrstor(
+// CHECK-NEXT:             (core::ptr::addr_of_mut!(area.0) as *mut ()) as *const u8,
+// CHECK-NEXT:             3u64,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     println!("xsave {}", (unsafe { area.0[0] as i32 }) | 1);
 // CHECK-NEXT: }
 // CHECK-EMPTY:

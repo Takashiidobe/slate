@@ -70,590 +70,14 @@ int main(int argc, char **argv) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
-// CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![feature(portable_simd)]
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "llvm-intrinsic" {
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.qd.128"]
-// CHECK-NEXT:     fn __slate_intrinsic_35d59d9f4ebfc4b(
-// CHECK-NEXT:         [[ARG_0:arg[0-9]+]]: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: core::simd::Simd<i32, 4>,
-// CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i32, 4>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.db.128"]
-// CHECK-NEXT:     fn __slate_intrinsic_3828472ed150f34c(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i32, 4>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i8, 16>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i8, 16>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.qb.512"]
-// CHECK-NEXT:     fn __slate_intrinsic_56aae8f628a9077f(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i64, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i8, 16>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i8, 16>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.qb.256"]
-// CHECK-NEXT:     fn __slate_intrinsic_6959a1a033acbf5(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i64, 4>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i8, 16>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i8, 16>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.db.256"]
-// CHECK-NEXT:     fn __slate_intrinsic_ab1f6310eea2afba(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i32, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i8, 16>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i8, 16>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.qw.256"]
-// CHECK-NEXT:     fn __slate_intrinsic_b2309bee2c8b2e2e(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i64, 4>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i16, 8>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.dw.128"]
-// CHECK-NEXT:     fn __slate_intrinsic_cd11b628104d115c(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i32, 4>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i16, 8>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512.mask.pmov.wb.128"]
-// CHECK-NEXT:     fn __slate_intrinsic_d7e879209ed1cce7(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i16, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i8, 16>,
-// CHECK-NEXT:         [[ARG_2]]: i8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i8, 16>;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[repr(C, packed)]
-// CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __loadu_si512 {
-// CHECK-NEXT:     __v: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_undefined_si128() -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<f64, 2>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::Simd::splat(0.0f64),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_set_epi16(
-// CHECK-NEXT:     __w7: i16,
-// CHECK-NEXT:     __w6: i16,
-// CHECK-NEXT:     __w5: i16,
-// CHECK-NEXT:     __w4: i16,
-// CHECK-NEXT:     __w3: i16,
-// CHECK-NEXT:     __w2: i16,
-// CHECK-NEXT:     __w1: i16,
-// CHECK-NEXT:     __w0: i16,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             *{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [__w0, __w1, __w2, __w3, __w4, __w5, __w6, __w7],
-// CHECK-NEXT:                 );
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_set_epi8(
-// CHECK-NEXT:     __b15: i8,
-// CHECK-NEXT:     __b14: i8,
-// CHECK-NEXT:     __b13: i8,
-// CHECK-NEXT:     __b12: i8,
-// CHECK-NEXT:     __b11: i8,
-// CHECK-NEXT:     __b10: i8,
-// CHECK-NEXT:     __b9: i8,
-// CHECK-NEXT:     __b8: i8,
-// CHECK-NEXT:     __b7: i8,
-// CHECK-NEXT:     __b6: i8,
-// CHECK-NEXT:     __b5: i8,
-// CHECK-NEXT:     __b4: i8,
-// CHECK-NEXT:     __b3: i8,
-// CHECK-NEXT:     __b2: i8,
-// CHECK-NEXT:     __b1: i8,
-// CHECK-NEXT:     __b0: i8,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             *{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [
-// CHECK-NEXT:                         __b0,
-// CHECK-NEXT:                         __b1,
-// CHECK-NEXT:                         __b2,
-// CHECK-NEXT:                         __b3,
-// CHECK-NEXT:                         __b4,
-// CHECK-NEXT:                         __b5,
-// CHECK-NEXT:                         __b6,
-// CHECK-NEXT:                         __b7,
-// CHECK-NEXT:                         __b8,
-// CHECK-NEXT:                         __b9,
-// CHECK-NEXT:                         __b10,
-// CHECK-NEXT:                         __b11,
-// CHECK-NEXT:                         __b12,
-// CHECK-NEXT:                         __b13,
-// CHECK-NEXT:                         __b14,
-// CHECK-NEXT:                         __b15,
-// CHECK-NEXT:                     ],
-// CHECK-NEXT:                 );
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:             },
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_set1_epi16(__w: i16) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe { _mm_set_epi16(__w, __w, __w, __w, __w, __w, __w, __w) };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_set1_epi8(__b: i8) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         _mm_set_epi8(
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:             __b,
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_setzero_si128() -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([0i64, 0i64]);
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_undefined_si256() -> core::simd::Simd<i64, 4> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<f64, 4>, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:             core::simd::Simd::splat(0.0f64),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_setzero_si256() -> core::simd::Simd<i64, 4> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([0i64, 0i64, 0i64, 0i64]);
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_castsi512_si128(
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return core::simd::simd_swizzle!(__A, __A, [0, 1]);
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_castsi512_si256(
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 4> {
-// CHECK-NEXT:     return core::simd::simd_swizzle!(__A, __A, [0, 1, 2, 3]);
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_loadu_si512(__P: *const ()) -> core::simd::Simd<i64, 8> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::ptr::addr_of!((*(__P as *const __loadu_si512)).__v).read_unaligned()
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_mask_cvtepi32_epi8(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u16,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::Select::select(
-// CHECK-NEXT:                 core::simd::Mask::<i8, 16>::from_bitmask((__M as u16) as u64),
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i8>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(
-// CHECK-NEXT:                         __A,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_cvtepi32_epi16(
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 4> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 16>, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:             core::simd::Select::select(
-// CHECK-NEXT:                 core::simd::Mask::<i16, 16>::from_bitmask(
-// CHECK-NEXT:                     ((-1i32 as u16) as u16) as u64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i16>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(
-// CHECK-NEXT:                         __A,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i16, 16>>(
-// CHECK-NEXT:                     _mm256_undefined_si256(),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_mask_cvtepi64_epi8(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_56aae8f628a9077f(
-// CHECK-NEXT:                 __A,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_maskz_cvtepi64_epi32(
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 4> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 8>, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:             core::simd::Select::select(
-// CHECK-NEXT:                 core::simd::Mask::<i32, 8>::from_bitmask((__M as u8) as u64),
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i32>(__A),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i32, 8>>(
-// CHECK-NEXT:                     _mm256_setzero_si256(),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_cvtepi64_epi16(
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::Select::select(
-// CHECK-NEXT:                 core::simd::Mask::<i16, 8>::from_bitmask(((-1i32 as u8) as u8) as u64),
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i16>(__A),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     _mm_undefined_si128(),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_mask_cvtepi32_epi8(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 2>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_3828472ed150f34c(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:                     __A,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_mask_cvtepi32_epi8(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 4>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_ab1f6310eea2afba(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i32, 8>>(
-// CHECK-NEXT:                     __A,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_mask_cvtepi32_epi16(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 2>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_cd11b628104d115c(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:                     __A,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_mask_cvtepi32_epi16(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 4>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::Select::select(
-// CHECK-NEXT:                 core::simd::Mask::<i16, 8>::from_bitmask((__M as u8) as u64),
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i16>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i32, 8>>(
-// CHECK-NEXT:                         __A,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_cvtepi64_epi8(__A: core::simd::Simd<i64, 2>) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i8, 2> = unsafe { core::mem::zeroed() };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::simd_swizzle!(
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i8>(__A),
-// CHECK-NEXT:                 *{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([0i8, 0i8]);
-// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:                 },
-// CHECK-NEXT:                 [0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_maskz_cvtepi64_epi8(
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 4>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_6959a1a033acbf5(
-// CHECK-NEXT:                 __A,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                     _mm_setzero_si128(),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_mask_cvtepi64_epi32(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 2>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_35d59d9f4ebfc4b(
-// CHECK-NEXT:                 __A,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_cvtepi64_epi16(__A: core::simd::Simd<i64, 2>) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i16, 2> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::simd_swizzle!(
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i16>(__A),
-// CHECK-NEXT:                 *{
-// CHECK-NEXT:                     [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([0i16, 0i16]);
-// CHECK-NEXT:                     core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:                 },
-// CHECK-NEXT:                 [0, 1, 2, 3, 3, 3, 3, 3]
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_mask_cvtepi64_epi16(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 4>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_b2309bee2c8b2e2e(
-// CHECK-NEXT:                 __A,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_cvtepi16_epi8(
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 4> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 32>, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:             core::simd::Select::select(
-// CHECK-NEXT:                 core::simd::Mask::<i8, 32>::from_bitmask(((-1i32 as u32) as u32) as u64),
-// CHECK-NEXT:                 core::simd::num::SimdInt::cast::<i8>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i16, 32>>(
-// CHECK-NEXT:                         __A,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i8, 32>>(
-// CHECK-NEXT:                     _mm256_undefined_si256(),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_mask_cvtepi16_epi8(
-// CHECK-NEXT:     __O: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __M: u8,
-// CHECK-NEXT:     __A: core::simd::Simd<i64, 2>,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             __slate_intrinsic_d7e879209ed1cce7(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     __A,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                     __O,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __M as i8,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn print_bytes(name: *const i8, p: *const (), n: i32) {
 // CHECK-NEXT:     let b: *const u8 = p as *const u8;
@@ -686,37 +110,118 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         w.0[i as usize] = (seed * 0x0123 * (i + 1)) as i16;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let vd: core::simd::Simd<i64, 8> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_si512(d.0.as_mut_ptr() as *const ())
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_si512(
+// CHECK-NEXT:                 d.0.as_mut_ptr() as *const core::arch::x86_64::__m512i,
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let vq: core::simd::Simd<i64, 8> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_si512(q.0.as_mut_ptr() as *const ())
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_si512(
+// CHECK-NEXT:                 q.0.as_mut_ptr() as *const core::arch::x86_64::__m512i,
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let vw: core::simd::Simd<i64, 8> = unsafe {
-// CHECK-NEXT:         _mm512_loadu_si512(w.0.as_mut_ptr() as *const ())
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_si512(
+// CHECK-NEXT:                 w.0.as_mut_ptr() as *const core::arch::x86_64::__m512i,
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut dw: core::simd::Simd<i64, 4> = unsafe { _mm512_cvtepi32_epi16(vd) };
+// CHECK-NEXT:     let mut dw: core::simd::Simd<i64, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cvtepi32_epi16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovdw".as_ptr(), core::ptr::addr_of_mut!(dw) as *const (), 32i32);
 // CHECK-NEXT:     let mut db: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm512_mask_cvtepi32_epi8(_mm_set1_epi8(0x55i8), mask as u16, vd)
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cvtepi32_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:                         core::arch::x86_64::_mm_set1_epi8(0x55i8),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u16,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovdb".as_ptr(), core::ptr::addr_of_mut!(db) as *const (), 16i32);
 // CHECK-NEXT:     let mut qd: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         _mm512_maskz_cvtepi64_epi32(mask as u8, vq)
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_maskz_cvtepi64_epi32(
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqd".as_ptr(), core::ptr::addr_of_mut!(qd) as *const (), 32i32);
-// CHECK-NEXT:     let mut qw: core::simd::Simd<i64, 2> = unsafe { _mm512_cvtepi64_epi16(vq) };
+// CHECK-NEXT:     let mut qw: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cvtepi64_epi16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqw".as_ptr(), core::ptr::addr_of_mut!(qw) as *const (), 16i32);
 // CHECK-NEXT:     let mut qb: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm512_mask_cvtepi64_epi8(_mm_set1_epi8(0x33i8), mask as u8, vq)
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_cvtepi64_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:                         core::arch::x86_64::_mm_set1_epi8(0x33i8),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqb".as_ptr(), core::ptr::addr_of_mut!(qb) as *const (), 16i32);
-// CHECK-NEXT:     let mut wb: core::simd::Simd<i64, 4> = unsafe { _mm512_cvtepi16_epi8(vw) };
+// CHECK-NEXT:     let mut wb: core::simd::Simd<i64, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cvtepi16_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vw,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovwb".as_ptr(), core::ptr::addr_of_mut!(wb) as *const (), 32i32);
 // CHECK-NEXT:     let mut dw256: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm256_mask_cvtepi32_epi16(
-// CHECK-NEXT:             _mm_set1_epi16(-1i16),
-// CHECK-NEXT:             mask as u8,
-// CHECK-NEXT:             _mm512_castsi512_si256(vd),
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_cvtepi32_epi16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:                         core::arch::x86_64::_mm_set1_epi16(-1i16),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
+// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:                         core::arch::x86_64::_mm512_castsi512_si256(
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                                 vd,
+// CHECK-NEXT:                             ),
+// CHECK-NEXT:                         ),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(
@@ -724,31 +229,170 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(dw256) as *const (),
 // CHECK-NEXT:         16i32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let xd: core::simd::Simd<i64, 2> = unsafe { _mm512_castsi512_si128(vd) };
-// CHECK-NEXT:     let xq: core::simd::Simd<i64, 2> = unsafe { _mm512_castsi512_si128(vq) };
-// CHECK-NEXT:     let xw: core::simd::Simd<i64, 2> = unsafe { _mm512_castsi512_si128(vw) };
-// CHECK-NEXT:     let yd: core::simd::Simd<i64, 4> = unsafe { _mm512_castsi512_si256(vd) };
-// CHECK-NEXT:     let yq: core::simd::Simd<i64, 4> = unsafe { _mm512_castsi512_si256(vq) };
-// CHECK-NEXT:     let fill: core::simd::Simd<i64, 2> = unsafe { _mm_set1_epi8(0x77i8) };
+// CHECK-NEXT:     let xd: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_castsi512_si128(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let xq: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_castsi512_si128(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let xw: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_castsi512_si128(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vw,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let yd: core::simd::Simd<i64, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_castsi512_si256(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let yq: core::simd::Simd<i64, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_castsi512_si256(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
+// CHECK-NEXT:                     vq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let fill: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_set1_epi8(0x77i8),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut r: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm_mask_cvtepi32_epi8(fill, mask as u8, xd)
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_cvtepi32_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     fill,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     xd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovdb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm256_mask_cvtepi32_epi8(fill, mask as u8, yd) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_cvtepi32_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     fill,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
+// CHECK-NEXT:                     yd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovdb256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm_mask_cvtepi32_epi16(fill, mask as u8, xd) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_cvtepi32_epi16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     fill,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     xd,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovdw128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm_cvtepi64_epi8(xq) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_cvtepi64_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     xq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm256_maskz_cvtepi64_epi8(mask as u8, yq) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm256_maskz_cvtepi64_epi8(
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
+// CHECK-NEXT:                     yq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqb256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm_mask_cvtepi64_epi32(fill, mask as u8, xq) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_cvtepi64_epi32(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     fill,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     xq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqd128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm_cvtepi64_epi16(xq) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_cvtepi64_epi16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     xq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqw128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm256_mask_cvtepi64_epi16(fill, mask as u8, yq) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_cvtepi64_epi16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     fill,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
+// CHECK-NEXT:                     yq,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovqw256".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
-// CHECK-NEXT:     r = unsafe { _mm_mask_cvtepi16_epi8(fill, mask as u8, xw) };
+// CHECK-NEXT:     r = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_cvtepi16_epi8(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     fill,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     xw,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     print_bytes(c"pmovwb128".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:

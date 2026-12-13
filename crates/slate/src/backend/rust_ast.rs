@@ -342,6 +342,8 @@ pub enum Feature {
     F16,
     F128,
     Faminmax,
+    StdarchX86Avx512F16,
+    StdarchX86Rtm,
     Fma4TargetFeature,
     Linkage,
     LinkLlvmIntrinsics,
@@ -384,6 +386,8 @@ impl Feature {
             Feature::F16 => "f16",
             Feature::F128 => "f128",
             Feature::Faminmax => "faminmax",
+            Feature::StdarchX86Avx512F16 => "stdarch_x86_avx512_f16",
+            Feature::StdarchX86Rtm => "stdarch_x86_rtm",
             Feature::Fma4TargetFeature => "fma4_target_feature",
             Feature::Linkage => "linkage",
             Feature::LinkLlvmIntrinsics => "link_llvm_intrinsics",
@@ -1918,6 +1922,7 @@ pub enum Type {
     Never,
     Option(Box<Type>),
     BFloat16,
+    ConstArg(Box<Expr>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

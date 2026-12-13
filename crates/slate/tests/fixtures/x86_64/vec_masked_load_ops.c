@@ -22,84 +22,38 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: #[repr(C, packed)]
-// CHECK-NEXT: #[derive(Clone, Copy)]
-// CHECK-NEXT: struct __storeu_si128 {
-// CHECK-NEXT:     __v: core::simd::Simd<i64, 2>,
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_set_epi32(
-// CHECK-NEXT:     __i3: i32,
-// CHECK-NEXT:     __i2: i32,
-// CHECK-NEXT:     __i1: i32,
-// CHECK-NEXT:     __i0: i32,
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             *{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [__i0, __i1, __i2, __i3],
-// CHECK-NEXT:                 );
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:             },
+// CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl")]
+// CHECK-NEXT: unsafe fn masked_load_probe(p: *mut i32, mask: u32, out: &mut [i32]) {
+// CHECK-NEXT:     let w: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_set1_epi32(-1i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_set1_epi32(__i: i32) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe { _mm_set_epi32(__i, __i, __i, __i) };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sse2")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_storeu_si128(
-// CHECK-NEXT:     __p: *mut core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __b: core::simd::Simd<i64, 2>,
-// CHECK-NEXT: ) {
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::ptr::addr_of_mut!((*(__p as *mut __storeu_si128)).__v).write_unaligned(__b)
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_mask_loadu_epi32(
-// CHECK-NEXT:     __W: core::simd::Simd<i64, 2>,
-// CHECK-NEXT:     __U: u8,
-// CHECK-NEXT:     __P: *const (),
-// CHECK-NEXT: ) -> core::simd::Simd<i64, 2> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::simd::Simd::load_select_ptr(
-// CHECK-NEXT:                 (__P as *const core::simd::Simd<i32, 4>) as *const i32,
-// CHECK-NEXT:                 core::simd::Mask::<i32, 4>::from_bitmask((__U as u8) as u64),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:                     __W,
+// CHECK-NEXT:     let v: core::simd::Simd<i64, 2> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_loadu_epi32(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                     w,
 // CHECK-NEXT:                 ),
+// CHECK-NEXT:                 mask as u8,
+// CHECK-NEXT:                 p as *const i32,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl")]
-// CHECK-NEXT: unsafe fn masked_load_probe(p: *mut i32, mask: u32, out: &mut [i32]) {
-// CHECK-NEXT:     let w: core::simd::Simd<i64, 2> = unsafe { _mm_set1_epi32(-1i32) };
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         _mm_mask_loadu_epi32(w, mask as u8, p as *const ())
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
+// CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
+// CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
+// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
+// CHECK-NEXT:                 v,
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe { _mm_storeu_si128(out.as_mut_ptr() as *mut core::simd::Simd<i64, 2>, v) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

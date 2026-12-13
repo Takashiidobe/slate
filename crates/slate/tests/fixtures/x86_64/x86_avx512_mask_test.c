@@ -35,94 +35,6 @@ int main(int argc, char **argv) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_kortestc(__A: u16, __B: u16) -> i32 {
-// CHECK-NEXT:     (__A | __B == 65535) as i32
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_kortestz(__A: u16, __B: u16) -> i32 {
-// CHECK-NEXT:     (__A | __B == 0) as i32
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512f")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _kortest_mask16_u8(__A: u16, __B: u16, __C: &mut u8) -> u8 {
-// CHECK-NEXT:     *__C = ((__A | __B == 65535) as i32) as u8;
-// CHECK-NEXT:     ((__A | __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _kortest_mask32_u8(__A: u32, __B: u32, __C: &mut u8) -> u8 {
-// CHECK-NEXT:     *__C = ((__A | __B == 4294967295) as i32) as u8;
-// CHECK-NEXT:     ((__A | __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _kortest_mask64_u8(__A: u64, __B: u64, __C: &mut u8) -> u8 {
-// CHECK-NEXT:     *__C = ((__A | __B == 18446744073709551615) as i32) as u8;
-// CHECK-NEXT:     ((__A | __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktestc_mask32_u8(__A: u32, __B: u32) -> u8 {
-// CHECK-NEXT:     ((!__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktestz_mask32_u8(__A: u32, __B: u32) -> u8 {
-// CHECK-NEXT:     ((__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bw")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktest_mask64_u8(__A: u64, __B: u64, __C: &mut u8) -> u8 {
-// CHECK-NEXT:     *__C = ((!__A & __B == 0) as i32) as u8;
-// CHECK-NEXT:     ((__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512dq")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _kortestc_mask8_u8(__A: u8, __B: u8) -> u8 {
-// CHECK-NEXT:     ((__A | __B == 255) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512dq")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _kortestz_mask8_u8(__A: u8, __B: u8) -> u8 {
-// CHECK-NEXT:     ((__A | __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512dq")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktestc_mask8_u8(__A: u8, __B: u8) -> u8 {
-// CHECK-NEXT:     ((!__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512dq")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktestz_mask8_u8(__A: u8, __B: u8) -> u8 {
-// CHECK-NEXT:     ((__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512dq")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktestc_mask16_u8(__A: u16, __B: u16) -> u8 {
-// CHECK-NEXT:     ((!__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512dq")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _ktestz_mask16_u8(__A: u16, __B: u16) -> u8 {
-// CHECK-NEXT:     ((__A & __B == 0) as i32) as u8
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512dq,avx512bw")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn mask_tests(a: u64, b: u64) {
@@ -137,30 +49,36 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut carry: u8 = 0;
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "kortest16 {} {}",
-// CHECK-NEXT:         unsafe { _mm512_kortestc(a16, b16) },
-// CHECK-NEXT:         unsafe { _mm512_kortestz(a16, b16) }
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_kortestc(a16, b16) },
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_kortestz(a16, b16) }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"kortestc8 %u kortestz8 %u\n".as_ptr(),
-// CHECK-NEXT:             _kortestc_mask8_u8(a8, b8) as i32,
-// CHECK-NEXT:             _kortestz_mask8_u8(a8, b8) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_kortestc_mask8_u8(a8, b8) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_kortestz_mask8_u8(a8, b8) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let mut zero: u8 = unsafe { _kortest_mask16_u8(a16, b16, &mut carry) };
+// CHECK-NEXT:     let mut zero: u8 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_kortest_mask16_u8(a16, b16, core::ptr::addr_of_mut!(carry))
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"kortest16 %u %u\n".as_ptr(), zero as i32, carry as i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     zero = unsafe { _kortest_mask32_u8(a32, b32, &mut carry) };
+// CHECK-NEXT:     zero = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_kortest_mask32_u8(a32, b32, core::ptr::addr_of_mut!(carry))
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"kortest32 %u %u\n".as_ptr(), zero as i32, carry as i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     zero = unsafe { _kortest_mask64_u8(a64, b64, &mut carry) };
+// CHECK-NEXT:     zero = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_kortest_mask64_u8(a64, b64, core::ptr::addr_of_mut!(carry))
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"kortest64 %u %u\n".as_ptr(), zero as i32, carry as i32)
@@ -170,8 +88,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"ktest8 %u %u\n".as_ptr(),
-// CHECK-NEXT:             _ktestc_mask8_u8(a8, b8) as i32,
-// CHECK-NEXT:             _ktestz_mask8_u8(a8, b8) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_ktestc_mask8_u8(a8, b8) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_ktestz_mask8_u8(a8, b8) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -179,8 +97,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"ktest16 %u %u\n".as_ptr(),
-// CHECK-NEXT:             _ktestc_mask16_u8(a16, b16) as i32,
-// CHECK-NEXT:             _ktestz_mask16_u8(a16, b16) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_ktestc_mask16_u8(a16, b16) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_ktestz_mask16_u8(a16, b16) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -188,12 +106,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"ktest32 %u %u\n".as_ptr(),
-// CHECK-NEXT:             _ktestc_mask32_u8(a32, b32) as i32,
-// CHECK-NEXT:             _ktestz_mask32_u8(a32, b32) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_ktestc_mask32_u8(a32, b32) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_ktestz_mask32_u8(a32, b32) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     zero = unsafe { _ktest_mask64_u8(a64, b64, &mut carry) };
+// CHECK-NEXT:     zero = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_ktest_mask64_u8(a64, b64, core::ptr::addr_of_mut!(carry))
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"ktest64 %u %u\n".as_ptr(), zero as i32, carry as i32)

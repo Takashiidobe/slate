@@ -1662,19 +1662,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn _mm_setr_ps(__Z: f32, __Y: f32, __X: f32, __W: f32) -> core::simd::Simd<f32, 4> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<f32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([__Z, __Y, __X, __W]);
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn _mm_max_pi16(
 // CHECK-NEXT:     __A: core::simd::Simd<i32, 2>,
 // CHECK-NEXT:     __B: core::simd::Simd<i32, 2>,
@@ -2507,15 +2494,34 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn conversions(seed: i32) {
-// CHECK-NEXT:     let x: core::simd::Simd<f32, 4> = _mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32);
+// CHECK-NEXT:     let x: core::simd::Simd<f32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:             core::arch::x86_64::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let i: core::simd::Simd<i32, 2> = _mm_set_pi32(-seed, 123456789i32);
 // CHECK-NEXT:     show(c"cvtps_pi32".as_ptr(), _mm_cvtps_pi32(x));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"cvttps_pi32".as_ptr(),
-// CHECK-NEXT:         _mm_cvttps_pi32(_mm_setr_ps(-2.9f32, 1e10f32, 0i32 as f32, 0i32 as f32)),
+// CHECK-NEXT:         _mm_cvttps_pi32(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:                     core::arch::x86_64::_mm_setr_ps(
+// CHECK-NEXT:                         -2.9f32,
+// CHECK-NEXT:                         1e10f32,
+// CHECK-NEXT:                         0i32 as f32,
+// CHECK-NEXT:                         0i32 as f32,
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let y: core::simd::Simd<f32, 4> = _mm_cvtpi32_ps(
-// CHECK-NEXT:         _mm_setr_ps(7.0f32, 7.0f32, 7.0f32, 7.0f32),
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm_setr_ps(7.0f32, 7.0f32, 7.0f32, 7.0f32),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
 // CHECK-NEXT:         i,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     _mm_empty();

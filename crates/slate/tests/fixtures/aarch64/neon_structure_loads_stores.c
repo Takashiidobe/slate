@@ -163,7 +163,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     dump(c"vld3q_f32".as_ptr(), core::ptr::addr_of_mut!(f3) as *const (), 48i32);
 // CHECK-NEXT:     let mut ln: uint8x8x2_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x8x2_t, uint8x8x2_t>(
-// CHECK-NEXT:             core::arch::aarch64::vld2_lane_u8::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vld2_lane_u8::<{ 3i32 }>(
 // CHECK-NEXT:                 p.add(40),
 // CHECK-NEXT:                 core::mem::transmute::<uint8x8x2_t, core::arch::aarch64::uint8x8x2_t>(x2),
 // CHECK-NEXT:             ),
@@ -200,7 +200,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     dump(c"vst4q_u8".as_ptr(), out.as_mut_ptr() as *const (), 64i32);
 // CHECK-NEXT:     out[0usize..64usize].fill(0u8);
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::aarch64::vst2_lane_u8::<{ (6i32) as i32 }>(
+// CHECK-NEXT:         core::arch::aarch64::vst2_lane_u8::<{ 6i32 }>(
 // CHECK-NEXT:             out.as_mut_ptr(),
 // CHECK-NEXT:             core::mem::transmute::<uint8x8x2_t, core::arch::aarch64::uint8x8x2_t>(x2),
 // CHECK-NEXT:         )

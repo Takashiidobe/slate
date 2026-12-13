@@ -165,10 +165,10 @@ Forced files (`-imacros`, `-include`) follow, resolved as quoted includes from
   defined whose name is in the map is removed, and the declarations are
   preprocessed as a synthetic System file (`<declarations for PATH>`) still
   under that header's `outermost_system_header`. A later `NAME(args)` is then an
-  ordinary call to the declared function. Slate fills the map for aarch64 from
-  its stdarch table so clang's macro-form NEON intrinsics become calls (see
-  [intrinsic lowering](intrinsic-lowering.md)). The `slate-parser` CLI leaves it
-  empty. A user `#ifdef NAME` after the header sees the macro as undefined.
+  ordinary call to the declared function. Slate fills the map from its stdarch
+  table (aarch64, x86_64, i686) so clang's macro-form intrinsics become calls
+  (see [intrinsic lowering](intrinsic-lowering.md)). The `slate-parser` CLI
+  leaves it empty. A user `#ifdef NAME` after the header sees the macro as undefined.
 
 ## Provenance
 

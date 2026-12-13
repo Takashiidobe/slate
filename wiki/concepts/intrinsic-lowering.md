@@ -79,23 +79,32 @@
   preserve that requirement through code generation.
 - Explicit C adapters cover byte swaps, fabs/copysign, and clear-cache calls.
 - Standard C intrinsics map to stdarch by name (`frontend/lowerer/stdarch.rs`,
-  table `stdarch_table.rs` from `tools/gen_stdarch_table.py` over the pinned
-  toolchain's `rust-src` stdarch). A function with a body in a system header
-  whose name and signature match a `core::arch::aarch64` function (vector lane
-  type and count, scalar width and kind, pointer, tuple record) is not emitted;
-  calls become `unsafe { core::arch::aarch64::name::<{imm}>(...) }`, vectors and
-  tuples transmuted at the boundary, `rustc_legacy_const_generics` positions as
-  const-generic blocks (they must be constant), and the function's unstable
-  stdarch gate added to the crate features. This covers clang's and gcc's
-  function-form ACLE intrinsics without lowering their builtin bodies. Clang's
-  macro-form intrinsics (lane and immediate forms, `vldN`/`vstN`) are turned
-  into calls by the parser: for aarch64 outside MSVC, `frontend.rs` passes
+  tables `AARCH64_STDARCH`, `X86_STDARCH` and `X86_64_STDARCH` in
+  `stdarch_table.rs`, from `tools/gen_stdarch_table.py` over the pinned
+  toolchain's `rust-src` stdarch). aarch64 uses `core::arch::aarch64`, x86_64
+  `core::arch::x86_64` (both x86 tables), i686 `core::arch::x86` (no
+  x86_64-only functions). A system-header function, with or without a body,
+  whose name and signature match a table entry (vector lane type and count,
+  scalar width and kind, any pointer, tuple record) is not emitted; calls become
+  `unsafe { core::arch::<arch>::name::<{ imm }>(...) }`. Vectors and tuples are
+  transmuted at the boundary and pointers cast; a const-pointer parameter takes
+  `addr_of!` of a plain local, because the analysis reads the header body's
+  parameter as read-only and leaves the local immutable.
+  `rustc_legacy_const_generics` positions become `rust::Type::ConstArg`
+  generic arguments (they must be constant). `ConstArg` holds an `Expr`, so a
+  user macro's hole there still becomes `$p` in a `macro_rules!` template. The
+  function's unstable stdarch gate is added to the crate features. This covers
+  clang's and gcc's function-form ACLE and Intel intrinsics without lowering
+  their builtin bodies. Clang's macro-form intrinsics (NEON lane and immediate
+  forms, `vldN`/`vstN`, x86 `_mm_shuffle_epi32` and other immediate forms) are
+  turned into calls by the parser: outside MSVC, `frontend.rs` passes
   `stdarch::macro_declarations` (one C prototype per table entry, immediates as
-  `int`, pointers as `void *`/`const void *`) as the preprocessor's
-  [`macro_declarations`](preprocessor.md#includes), and the resulting
-  body-less system-header declaration maps like a function. x86 is a
-  slate-yar4.87.5 follow-up. Taking such a function's address is a barrier.
-  Regenerate the table after bumping the toolchain.
+  `int`, pointers as `void *`/`const void *`; NEON types by ACLE name, x86
+  vectors spelled structurally as `long long __attribute__((__vector_size__(16)))`
+  so a prototype never names a typedef that may be missing) as the
+  preprocessor's [`macro_declarations`](preprocessor.md#includes). Taking such a
+  function's address is a barrier. Regenerate the table after bumping the
+  toolchain.
 - Parser `intrinsic<T, llvm.name>(..)` values, produced by sema's
   [vector builtin expansion](ir/builtins.md#vector-builtin-expansion), find
   their entry by LLVM name and take the same path.

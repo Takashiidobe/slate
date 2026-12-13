@@ -144,7 +144,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     dump(c"vcvtq_s64_f64".as_ptr(), core::ptr::addr_of_mut!(i64) as *const (), 16i32);
 // CHECK-NEXT:     let mut fx: core::simd::Simd<f32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vcvtq_n_f32_s32::<{ (8i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vcvtq_n_f32_s32::<{ 8i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     i,
 // CHECK-NEXT:                 ),
@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     dump(c"vcvtq_n_f32_s32".as_ptr(), core::ptr::addr_of_mut!(fx) as *const (), 16i32);
 // CHECK-NEXT:     let mut ix: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vcvtq_n_s32_f32::<{ (4i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vcvtq_n_s32_f32::<{ 4i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
 // CHECK-NEXT:                     f,
 // CHECK-NEXT:                 ),
@@ -204,7 +204,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::arch::aarch64::vcvtns_s32_f32(*d.add(0) as f32),
 // CHECK-NEXT:             core::arch::aarch64::vcvtps_s32_f32(*d.add(0) as f32),
 // CHECK-NEXT:             core::arch::aarch64::vcvts_f32_s32(*w.add(1)) as f64,
-// CHECK-NEXT:             core::arch::aarch64::vcvtd_n_f64_s64::<{ (3i32) as i32 }>(*w.add(2) as i64),
+// CHECK-NEXT:             core::arch::aarch64::vcvtd_n_f64_s64::<{ 3i32 }>(*w.add(2) as i64),
 // CHECK-NEXT:             core::arch::aarch64::vrndns_f32(2.5f32) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };

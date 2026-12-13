@@ -2245,6 +2245,11 @@ impl Codegen {
             Type::Unit => self.word("()"),
             Type::Variadic => self.word("..."),
             Type::Never => self.word("!"),
+            Type::ConstArg(value) => {
+                self.word("{ ");
+                self.expr(value);
+                self.word(" }");
+            }
         }
     }
 }

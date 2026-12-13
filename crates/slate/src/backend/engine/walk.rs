@@ -1,4 +1,4 @@
-use crate::backend::rust_ast::{AsmOperand, Block, Expr, Stmt};
+use crate::backend::rust_ast::{AsmOperand, Block, Expr, Stmt, Type};
 
 pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
     match expr {
@@ -76,6 +76,13 @@ pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
             }
             out
         }
+        Expr::GenericPath { type_args, .. } => type_args
+            .iter()
+            .filter_map(|arg| match arg {
+                Type::ConstArg(value) => Some(&**value),
+                _ => None,
+            })
+            .collect(),
         Expr::Value(_)
         | Expr::Str(_)
         | Expr::MacroName(_)
@@ -88,7 +95,6 @@ pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
         | Expr::Path(_)
         | Expr::LayoutQuery { .. }
         | Expr::ZeroOf(_)
-        | Expr::GenericPath { .. }
         | Expr::Todo(_)
         | Expr::AtomicFence { .. }
         | Expr::AtomicRef { .. }
@@ -172,6 +178,13 @@ pub(in crate::backend::engine) fn child_exprs_mut(expr: &mut Expr) -> Vec<&mut E
             }
             out
         }
+        Expr::GenericPath { type_args, .. } => type_args
+            .iter_mut()
+            .filter_map(|arg| match arg {
+                Type::ConstArg(value) => Some(&mut **value),
+                _ => None,
+            })
+            .collect(),
         Expr::Value(_)
         | Expr::Str(_)
         | Expr::MacroName(_)
@@ -184,7 +197,6 @@ pub(in crate::backend::engine) fn child_exprs_mut(expr: &mut Expr) -> Vec<&mut E
         | Expr::Path(_)
         | Expr::LayoutQuery { .. }
         | Expr::ZeroOf(_)
-        | Expr::GenericPath { .. }
         | Expr::Todo(_)
         | Expr::AtomicFence { .. }
         | Expr::AtomicRef { .. }

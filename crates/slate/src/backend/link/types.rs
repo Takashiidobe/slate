@@ -655,7 +655,7 @@ fn abstract_type(
             abstract_name(&codegen::type_to_string(ty), scope, refs, wrappers)?;
             Type::LongDouble
         }
-        Type::VaList => return None,
+        Type::VaList | Type::ConstArg(_) => return None,
         Type::Prim(_)
         | Type::BFloat16
         | Type::String

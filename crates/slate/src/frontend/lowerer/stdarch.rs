@@ -17,7 +17,7 @@ pub(super) enum StdarchType {
     Scalar(Prim),
     Pointer {
         mutable: bool,
-        pointee: Prim,
+        pointee: &'static StdarchType,
     },
     Vector {
         name: &'static str,
@@ -27,7 +27,46 @@ pub(super) enum StdarchType {
     },
 }
 
-const ARCH: &str = "core::arch::aarch64";
+#[derive(Clone, Copy)]
+struct Arch {
+    path: &'static str,
+    tables: &'static [&'static [StdarchFn]],
+    vectors_by_name: bool,
+}
+
+const AARCH64: Arch = Arch {
+    path: "core::arch::aarch64",
+    tables: &[stdarch_table::AARCH64_STDARCH],
+    vectors_by_name: true,
+};
+const X86_64: Arch = Arch {
+    path: "core::arch::x86_64",
+    tables: &[stdarch_table::X86_STDARCH, stdarch_table::X86_64_STDARCH],
+    vectors_by_name: false,
+};
+const X86: Arch = Arch {
+    path: "core::arch::x86",
+    tables: &[stdarch_table::X86_STDARCH],
+    vectors_by_name: false,
+};
+
+fn arch(family: TargetFamily) -> Option<Arch> {
+    match family {
+        TargetFamily::AArch64 => Some(AARCH64),
+        TargetFamily::X86_64 => Some(X86_64),
+        TargetFamily::X86 => Some(X86),
+        _ => None,
+    }
+}
+
+fn lookup(arch: Arch, name: &str) -> Option<&'static StdarchFn> {
+    arch.tables.iter().find_map(|table| {
+        table
+            .binary_search_by(|entry| entry.name.cmp(name))
+            .ok()
+            .map(|index| &table[index])
+    })
+}
 
 fn prim_shape(prim: Prim) -> Option<(u32, bool)> {
     Some(match prim {
@@ -82,14 +121,8 @@ pub(super) fn header_intrinsic(
     module: &ir::Module,
     function: &Span<ir::Function>,
 ) -> Option<&'static StdarchFn> {
-    if function.provenance.system_header.is_none() || module.target.family != TargetFamily::AArch64
-    {
-        return None;
-    }
-    let table = stdarch_table::AARCH64_STDARCH;
-    let intrinsic = &table[table
-        .binary_search_by(|entry| entry.name.cmp(function.name.as_str()))
-        .ok()?];
+    function.provenance.system_header?;
+    let intrinsic = lookup(arch(module.target.family)?, &function.name)?;
     let ir::Parameters::Prototype {
         fixed,
         variadic: false,
@@ -123,6 +156,21 @@ pub(super) fn header_intrinsic(
         .then_some(intrinsic)
 }
 
+fn c_builtin_scalar(prim: Prim) -> &'static str {
+    match prim {
+        Prim::I8 => "signed char",
+        Prim::U8 => "unsigned char",
+        Prim::I16 => "short",
+        Prim::U16 => "unsigned short",
+        Prim::I32 => "int",
+        Prim::U32 => "unsigned int",
+        Prim::I64 => "long long",
+        Prim::U64 => "unsigned long long",
+        Prim::F16 => "_Float16",
+        _ => c_scalar(prim),
+    }
+}
+
 fn c_scalar(prim: Prim) -> &'static str {
     match prim {
         Prim::I8 => "int8_t",
@@ -142,28 +190,38 @@ fn c_scalar(prim: Prim) -> &'static str {
     }
 }
 
-fn c_type(ty: StdarchType) -> &'static str {
+fn c_type(arch: Arch, ty: StdarchType) -> String {
     match ty {
-        StdarchType::Void => "void",
-        StdarchType::Scalar(prim) => c_scalar(prim),
-        StdarchType::Pointer { mutable: true, .. } => "void *",
-        StdarchType::Pointer { mutable: false, .. } => "const void *",
-        StdarchType::Vector { name, .. } => name,
+        StdarchType::Void => "void".to_owned(),
+        StdarchType::Scalar(prim) if arch.vectors_by_name => c_scalar(prim).to_owned(),
+        StdarchType::Scalar(prim) => c_builtin_scalar(prim).to_owned(),
+        StdarchType::Pointer { mutable: true, .. } => "void *".to_owned(),
+        StdarchType::Pointer { mutable: false, .. } => "const void *".to_owned(),
+        StdarchType::Vector { name, .. } if arch.vectors_by_name => name.to_owned(),
+        StdarchType::Vector { element, lanes, .. } => {
+            let bytes = lanes * prim_shape(element).map_or(0, |(bits, _)| bits) / 8;
+            format!(
+                "{} __attribute__((__vector_size__({bytes})))",
+                c_builtin_scalar(element)
+            )
+        }
     }
 }
 
-fn c_prototype(intrinsic: &StdarchFn) -> String {
+fn c_prototype(arch: Arch, intrinsic: &StdarchFn) -> String {
     let mut params = intrinsic.params.iter();
     let arity = intrinsic.params.len() + intrinsic.immediates.len();
-    let parameters: Vec<&str> = (0..arity)
+    let parameters: Vec<String> = (0..arity)
         .map(|index| match intrinsic.immediates.contains(&index) {
-            true => "int",
-            false => params.next().map_or("int", |&param| c_type(param)),
+            true => "int".to_owned(),
+            false => params
+                .next()
+                .map_or_else(|| "int".to_owned(), |&param| c_type(arch, param)),
         })
         .collect();
     format!(
         "{} {}({});",
-        c_type(intrinsic.ret),
+        c_type(arch, intrinsic.ret),
         intrinsic.name,
         parameters.join(", ")
     )
@@ -173,27 +231,41 @@ pub(crate) fn macro_declarations(
     target: &TargetInfo,
     flavor: CompilerFlavor,
 ) -> Option<MacroDeclarations> {
-    static DECLARATIONS: std::sync::LazyLock<MacroDeclarations> = std::sync::LazyLock::new(|| {
+    fn declarations(arch: Arch) -> MacroDeclarations {
         std::sync::Arc::new(
-            stdarch_table::AARCH64_STDARCH
+            arch.tables
                 .iter()
-                .map(|intrinsic| (intrinsic.name.to_owned(), c_prototype(intrinsic)))
+                .flat_map(|table| table.iter())
+                .map(|intrinsic| (intrinsic.name.to_owned(), c_prototype(arch, intrinsic)))
                 .collect(),
         )
-    });
-    (target.family == TargetFamily::AArch64 && flavor != CompilerFlavor::Msvc)
-        .then(|| DECLARATIONS.clone())
+    }
+    static AARCH64_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
+        std::sync::LazyLock::new(|| declarations(AARCH64));
+    static X86_64_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
+        std::sync::LazyLock::new(|| declarations(X86_64));
+    static X86_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
+        std::sync::LazyLock::new(|| declarations(X86));
+    if flavor == CompilerFlavor::Msvc {
+        return None;
+    }
+    Some(match target.family {
+        TargetFamily::AArch64 => AARCH64_DECLARATIONS.clone(),
+        TargetFamily::X86_64 => X86_64_DECLARATIONS.clone(),
+        TargetFamily::X86 => X86_DECLARATIONS.clone(),
+        _ => return None,
+    })
 }
 
-fn rust_type(ty: StdarchType) -> rust::Type {
+fn rust_type(arch: Arch, ty: StdarchType) -> rust::Type {
     match ty {
         StdarchType::Void => rust::Type::Unit,
         StdarchType::Scalar(prim) => rust::Type::Prim(prim),
         StdarchType::Pointer { mutable, pointee } => rust::Type::Ptr {
             mutable,
-            inner: Box::new(rust::Type::Prim(pointee)),
+            inner: Box::new(rust_type(arch, *pointee)),
         },
-        StdarchType::Vector { name, .. } => rust::Type::Custom(format!("{ARCH}::{name}")),
+        StdarchType::Vector { name, .. } => rust::Type::Custom(format!("{}::{name}", arch.path)),
     }
 }
 
@@ -205,25 +277,48 @@ impl FunctionLowerer<'_, '_> {
         arguments: &[ir::Value],
         result: &ir::Type,
     ) -> Result<Expr> {
+        let arch = arch(self.tables.target.family)
+            .ok_or_else(|| stdarch_unsupported(label, intrinsic, "target architecture"))?;
         let mut generics = Vec::new();
         let mut args = Vec::new();
         let mut params = intrinsic.params.iter();
         for (index, argument) in arguments.iter().enumerate() {
-            let lowered = self.lower_value(argument)?;
+            let lowered = match (&argument.node.value, params.clone().next()) {
+                (
+                    ValueKind::AddressOf(
+                        place @ ir::Place {
+                            kind: PlaceKind::Binding(id),
+                            ..
+                        },
+                    ),
+                    Some(StdarchType::Pointer { mutable: false, .. }),
+                ) if !intrinsic.immediates.contains(&index)
+                    && !self.tables.names.contains_key(id)
+                    && !self.place_is_unsafe(place) =>
+                {
+                    Expr::AddrOf {
+                        mutable: false,
+                        expr: Box::new(self.lower_place(place)?),
+                    }
+                }
+                _ => self.lower_value(argument)?,
+            };
             if intrinsic.immediates.contains(&index) {
                 if !intrinsics::constant_argument(argument) {
                     return Err(
                         stdarch_unsupported(label, intrinsic, "non-constant immediate").into(),
                     );
                 }
-                let value = crate::backend::codegen::expr_to_string(&lowered);
-                generics.push(rust::Type::Custom(format!("{{ ({value}) as i32 }}")));
+                generics.push(rust::Type::ConstArg(Box::new(Expr::cast(
+                    lowered,
+                    rust::Type::Prim(Prim::I32),
+                ))));
                 continue;
             }
             let expected = *params
                 .next()
                 .ok_or_else(|| stdarch_unsupported(label, intrinsic, "argument count"))?;
-            let to = rust_type(expected);
+            let to = rust_type(arch, expected);
             let from = self.lower_type(&argument.ty)?;
             args.push(match expected {
                 _ if from == to => lowered,
@@ -239,7 +334,8 @@ impl FunctionLowerer<'_, '_> {
             self.dependencies.feature_gates.insert(feature);
         }
         let path = rust::Path::new(
-            ARCH.split("::")
+            arch.path
+                .split("::")
                 .chain([intrinsic.name])
                 .map(rust::Ident::from),
         );
@@ -257,7 +353,7 @@ impl FunctionLowerer<'_, '_> {
             binding: CallBinding::Generated,
             unsafe_: rust::Unsafe(false),
         });
-        let returned = rust_type(intrinsic.ret);
+        let returned = rust_type(arch, intrinsic.ret);
         let wanted = self.lower_type(result)?;
         Ok(match intrinsic.ret {
             StdarchType::Void => call,

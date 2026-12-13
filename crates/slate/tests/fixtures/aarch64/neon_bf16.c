@@ -742,12 +742,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vbfdot %.6g %.6g\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vget_lane_f32::<{ (0i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vget_lane_f32::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 2>, core::arch::aarch64::float32x2_t>(
 // CHECK-NEXT:                     d,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as f64,
-// CHECK-NEXT:             core::arch::aarch64::vget_lane_f32::<{ (1i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vget_lane_f32::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 2>, core::arch::aarch64::float32x2_t>(
 // CHECK-NEXT:                     d,
 // CHECK-NEXT:                 ),
@@ -1354,7 +1354,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let sl: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vshll_n_s16::<{ (16i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vshll_n_s16::<{ 16i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
 // CHECK-NEXT:                     s,
 // CHECK-NEXT:                 ),
@@ -1363,7 +1363,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let ul: core::simd::Simd<u16, 8> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x8_t, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:             core::arch::aarch64::vshll_n_u8::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vshll_n_u8::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
 // CHECK-NEXT:                     u,
 // CHECK-NEXT:                 ),
@@ -1372,7 +1372,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let ql: core::simd::Simd<i64, 2> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int64x2_t, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::arch::aarch64::vshll_n_s32::<{ (7i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vshll_n_s32::<{ 7i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 2>, core::arch::aarch64::int32x2_t>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::int32x2_t, core::simd::Simd<i32, 2>>(
 // CHECK-NEXT:                         core::arch::aarch64::vget_low_s32(
@@ -1388,28 +1388,28 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "vshll_n_s16 {} {} {} {}",
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (0i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     sl,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (1i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     sl,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (2i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 2i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     sl,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
 // CHECK-NEXT:                     sl,
 // CHECK-NEXT:                 ),
@@ -1419,22 +1419,22 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vshll_n_u8 %u %u %u %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ (0i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
 // CHECK-NEXT:                     ul,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
 // CHECK-NEXT:                     ul,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ (5i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 5i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
 // CHECK-NEXT:                     ul,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ (7i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 7i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
 // CHECK-NEXT:                     ul,
 // CHECK-NEXT:                 ),
@@ -1446,12 +1446,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vshll_n_s32 %lld %lld\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ (0i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::aarch64::int64x2_t>(
 // CHECK-NEXT:                     ql,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i64,
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ (1i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::aarch64::int64x2_t>(
 // CHECK-NEXT:                     ql,
 // CHECK-NEXT:                 ),
@@ -1461,7 +1461,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let full: core::simd::Simd<u32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4_t, core::simd::Simd<u32, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vshll_n_u16::<{ (16i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vshll_n_u16::<{ 16i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 4>, core::arch::aarch64::uint16x4_t>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::uint16x4_t, core::simd::Simd<u16, 4>>(
 // CHECK-NEXT:                         core::arch::aarch64::vreinterpret_u16_s16(
@@ -1478,12 +1478,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vshll_n_u16 %08x %08x\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ (0i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 0i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
 // CHECK-NEXT:                     full,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
 // CHECK-NEXT:                     full,
 // CHECK-NEXT:                 ),

@@ -267,7 +267,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     r = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::arch::aarch64::vfmaq_laneq_f16::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vfmaq_laneq_f16::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
 // CHECK-NEXT:                     a,
 // CHECK-NEXT:                 ),

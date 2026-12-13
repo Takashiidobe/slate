@@ -342,17 +342,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"dup_lane %u %u %u %llu\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vdupb_lane_u8::<{ (3i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vdupb_lane_u8::<{ 3i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
 // CHECK-NEXT:                     a,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vduph_laneq_u16::<{ (5i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vduph_laneq_u16::<{ 5i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
 // CHECK-NEXT:                     qa,
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vdups_lane_u32::<{ (1i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vdups_lane_u32::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 2>, core::arch::aarch64::uint32x2_t>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::uint32x2_t, core::simd::Simd<u32, 2>>(
 // CHECK-NEXT:                         core::arch::aarch64::vreinterpret_u32_u8(
@@ -363,7 +363,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             core::arch::aarch64::vdupd_laneq_u64::<{ (1i32) as i32 }>(
+// CHECK-NEXT:             core::arch::aarch64::vdupd_laneq_u64::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u64, 2>, core::arch::aarch64::uint64x2_t>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::uint64x2_t, core::simd::Simd<u64, 2>>(
 // CHECK-NEXT:                         core::arch::aarch64::vreinterpretq_u64_u16(
