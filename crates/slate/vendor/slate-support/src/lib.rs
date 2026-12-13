@@ -26,6 +26,11 @@ pub use vec::VecExt;
 #[cfg(target_vendor = "apple")]
 pub use mach2 as mach;
 
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+mod x86_builtins;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+pub use x86_builtins::*;
+
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 mod string_intrinsics {
     #[inline]

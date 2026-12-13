@@ -60,11 +60,10 @@ impl Tables<'_> {
             )
         };
         for function in &module.functions {
-            let intrinsic = module.metadata.get(&function.id).is_some_and(|entries| {
-                entries
-                    .iter()
-                    .any(|(key, value)| key == "c_builtin_header" && value.ends_with("intrin.h"))
-            });
+            let intrinsic = module
+                .metadata
+                .get(&function.id)
+                .is_some_and(|entries| functions::codegen_builtin(entries));
             if function.body.is_some()
                 || (function.provenance.system_header.is_none() && !intrinsic)
                 || self.stdio.functions.contains_key(&function.value.id)

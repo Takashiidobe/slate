@@ -92,6 +92,44 @@ const MSVC_MMX: &[Symbol] = support_intrinsics!(MSVC_IA32;
     "_mm_mulhrs_pi16" "_mm_shuffle_pi8" "_mm_sign_pi8" "_mm_sign_pi16" "_mm_sign_pi32"
 );
 
+const X86_64_TARGETS: &[&str] = &[
+    "x86_64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-freebsd",
+    "x86_64-linux-android",
+    "x86_64-pc-windows-msvc",
+];
+const X86_TARGETS: &[&str] = &[
+    "x86_64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-freebsd",
+    "x86_64-linux-android",
+    "x86_64-pc-windows-msvc",
+    "i686-unknown-linux-gnu",
+    "i686-pc-windows-msvc",
+];
+
+const X86_BUILTINS: &[Symbol] = support_intrinsics!(X86_TARGETS;
+    "__builtin_ia32_tzcnt_u16" "__builtin_ia32_tzcnt_u32" "__builtin_ia32_lzcnt_u16"
+    "__builtin_ia32_lzcnt_u32" "__builtin_ia32_pdep_si" "__builtin_ia32_pext_si"
+    "__builtin_ia32_addcarryx_u32" "__builtin_ia32_subborrow_u32"
+    "__builtin_ia32_rdrand16_step" "__builtin_ia32_rdrand32_step"
+    "__builtin_ia32_rdseed16_step" "__builtin_ia32_rdseed32_step" "__builtin_ia32_rdtscp"
+    "__builtin_ia32_movnti" "__builtin_ia32_xsave" "__builtin_ia32_xrstor"
+    "__builtin_ia32_xsaveopt" "__builtin_ia32_xsavec" "__builtin_ia32_xsaves"
+    "__builtin_ia32_xrstors"
+);
+
+const X86_64_BUILTINS: &[Symbol] = support_intrinsics!(X86_64_TARGETS;
+    "__builtin_ia32_tzcnt_u64" "__builtin_ia32_lzcnt_u64" "__builtin_ia32_pdep_di"
+    "__builtin_ia32_pext_di" "__builtin_ia32_addcarryx_u64" "__builtin_ia32_subborrow_u64"
+    "__builtin_ia32_rdrand64_step" "__builtin_ia32_rdseed64_step" "__builtin_ia32_movnti64"
+    "__builtin_ia32_xsave64" "__builtin_ia32_xrstor64" "__builtin_ia32_xsaveopt64"
+    "__builtin_ia32_xsavec64" "__builtin_ia32_xsaves64" "__builtin_ia32_xrstors64"
+);
+
 include!("msvc_simd_table.rs");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -210,6 +248,8 @@ pub fn lookup(name: &str, target: &str, kind: Kind) -> Option<&'static Symbol> {
         .chain(MSVC_INTRINSICS)
         .chain(MSVC_MMX)
         .chain(MSVC_SIMD)
+        .chain(X86_BUILTINS)
+        .chain(X86_64_BUILTINS)
         .find(|symbol| {
             symbol.name == name && symbol.kind == kind && symbol.targets.contains(&target)
         })
