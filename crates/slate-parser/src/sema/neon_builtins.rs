@@ -58,6 +58,7 @@ pub(super) enum NeonOp {
     BFloatMultiply(&'static str),
     BFloatNarrow(BFloatHalf),
     BFloatScalar,
+    Mapped(&'static NeonMapped),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -196,8 +197,22 @@ pub(super) fn neon_op(record: &str) -> Option<NeonOp> {
         "splat_lane_v" | "splat_laneq_v" => NeonOp::Splat { quad: false },
         "splatq_lane_v" | "splatq_laneq_v" => NeonOp::Splat { quad: true },
         _ if convert_rounding(name).is_some() => NeonOp::ConvertRounding(convert_rounding(name)?),
-        _ => return None,
+        _ => return mapped_builtin(name).map(NeonOp::Mapped),
     })
+}
+
+fn mapped_builtin(name: &str) -> Option<&'static NeonMapped> {
+    NEON_MAPPED_BUILTINS
+        .binary_search_by_key(&name, |mapped| mapped.builtin)
+        .ok()
+        .map(|index| &NEON_MAPPED_BUILTINS[index])
+}
+
+fn mapped_intrinsic(name: &str) -> Option<&'static NeonIntrinsic> {
+    NEON_MAPPED_INTRINSICS
+        .binary_search_by_key(&name, |intrinsic| intrinsic.name)
+        .ok()
+        .map(|index| &NEON_MAPPED_INTRINSICS[index])
 }
 
 impl Lowerer {
@@ -209,6 +224,14 @@ impl Lowerer {
         (returned, ty, arguments): LoweredCall,
     ) -> Result<Result<Operand, LoweredCall>, ResolveError> {
         let result = self.types.ir_type(returned);
+        if let NeonOp::Mapped(mapped) = op {
+            let Some((name, call, params)) = self.mapped_signature(mapped, &result, &arguments)
+            else {
+                return Ok(Err((returned, ty, arguments)));
+            };
+            let value = self.neon_mapped(e, mapped, name, call, params, result, arguments)?;
+            return Ok(Ok(Operand { c: returned, value }));
+        }
         let typed = !matches!(
             op,
             NeonOp::LaneRead
@@ -1506,4 +1529,307 @@ fn neon_pointer(pointer: Value, pointee: &Type) -> Value {
         ConversionReason::Explicit,
         ConversionSema::Exact,
     )
+}
+
+const ADD_RET_TYPE: u16 = 1 << 0;
+const ADD_1_ARG_TYPE: u16 = 1 << 1;
+const ADD_2_ARG_TYPES: u16 = 1 << 2;
+const VECTORIZE_RET_TYPE: u16 = 1 << 3;
+const VECTORIZE_ARG_TYPES: u16 = 1 << 4;
+const INVENT_FLOAT_TYPE: u16 = 1 << 5;
+const UNSIGNED_ALTS: u16 = 1 << 6;
+const USE_64_BIT_VECTORS: u16 = 1 << 7;
+const USE_128_BIT_VECTORS: u16 = 1 << 8;
+
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct NeonMapped {
+    builtin: &'static str,
+    scalar: bool,
+    intrinsic: &'static str,
+    signed: Option<&'static str>,
+    modifiers: u16,
+    swap: bool,
+}
+
+struct NeonIntrinsic {
+    name: &'static str,
+    ret: NeonParam,
+    params: &'static [NeonParam],
+}
+
+#[derive(Clone, Copy)]
+enum NeonParam {
+    Overload(usize),
+    Extend(usize),
+    Trunc(usize),
+    Element(usize),
+    Fixed(NeonLane, u32),
+}
+
+#[derive(Clone, Copy)]
+enum NeonLane {
+    Int(u32),
+    BFloat,
+    Float,
+    Double,
+}
+
+include!("neon_intrinsic_map.rs");
+
+fn lane_parts(ty: &Type) -> Option<(NumericType, Option<u32>)> {
+    match ty {
+        Type::Numeric(element) => Some((*element, None)),
+        Type::Vector {
+            element,
+            lanes,
+            scalable: None,
+            ..
+        } => Some((*element, Some(*lanes))),
+        _ => None,
+    }
+}
+
+fn with_lanes(element: NumericType, lanes: Option<u32>) -> Type {
+    match lanes {
+        Some(lanes) => Type::vector(element, lanes),
+        None => Type::Numeric(element),
+    }
+}
+
+fn resized(element: NumericType, wider: bool) -> Option<NumericType> {
+    Some(match element {
+        NumericType::Integer { width, signed, .. } => {
+            NumericType::integer(if wider { width * 2 } else { width / 2 }, signed)
+        }
+        NumericType::Float(FloatType::F16) if wider => NumericType::Float(FloatType::F32),
+        NumericType::Float(FloatType::F32) if wider => NumericType::Float(FloatType::F64),
+        NumericType::Float(FloatType::F32) => NumericType::Float(FloatType::F16),
+        NumericType::Float(FloatType::F64) if !wider => NumericType::Float(FloatType::F32),
+        _ => return None,
+    })
+}
+
+fn type_bits(ty: &Type) -> Option<u64> {
+    let (element, lanes) = lane_parts(ty)?;
+    Some(element_bytes(element) * 8 * u64::from(lanes.unwrap_or(1)))
+}
+
+fn adaptable(from: &Type, to: &Type) -> bool {
+    let (Some(from_bits), Some(to_bits)) = (type_bits(from), type_bits(to)) else {
+        return false;
+    };
+    from_bits == to_bits
+        || matches!(
+            (lane_parts(from), lane_parts(to)),
+            (Some((_, None)), Some((_, Some(_)))) | (Some((_, Some(_))), Some((_, None)))
+        )
+}
+
+impl Lowerer {
+    fn mapped_signature(
+        &self,
+        mapped: &NeonMapped,
+        result: &Type,
+        arguments: &[Value],
+    ) -> Option<(&'static str, Type, Vec<Type>)> {
+        let vector_bits = if mapped.modifiers & USE_64_BIT_VECTORS != 0 {
+            64
+        } else if mapped.modifiers & USE_128_BIT_VECTORS != 0 {
+            128
+        } else {
+            0
+        };
+        let vectorized = |ty: &Type| {
+            let (element, None) = lane_parts(ty)? else {
+                return None;
+            };
+            let bits = element_bytes(element) as u32 * 8;
+            Some(Type::vector(
+                element,
+                if vector_bits == 0 {
+                    1
+                } else {
+                    vector_bits / bits
+                },
+            ))
+        };
+        let (argument, operands, code) = if mapped.scalar {
+            (arguments.first()?.ty.clone(), arguments.len(), None)
+        } else {
+            let code = self.neon_constant(arguments.last()?)?;
+            (
+                neon_vector(code, NeonShape::Same)?.1,
+                arguments.len() - 1,
+                Some(code),
+            )
+        };
+        let mut overloads = Vec::new();
+        if mapped.modifiers & ADD_RET_TYPE != 0 {
+            overloads.push(if mapped.modifiers & VECTORIZE_RET_TYPE != 0 {
+                vectorized(result)?
+            } else {
+                result.clone()
+            });
+        }
+        let argument = if mapped.modifiers & VECTORIZE_ARG_TYPES != 0 {
+            vectorized(&argument)?
+        } else {
+            argument
+        };
+        if mapped.modifiers & (ADD_1_ARG_TYPE | ADD_2_ARG_TYPES) != 0 {
+            overloads.push(argument.clone());
+        }
+        if mapped.modifiers & ADD_2_ARG_TYPES != 0 {
+            overloads.push(argument.clone());
+        }
+        if mapped.modifiers & INVENT_FLOAT_TYPE != 0 {
+            overloads.push(Type::Numeric(NumericType::Float(FloatType::F32)));
+        }
+        let unsigned = code.is_some_and(|code| code & 0x10 != 0);
+        let name = match mapped.signed {
+            Some(signed) if mapped.modifiers & UNSIGNED_ALTS != 0 && !unsigned => signed,
+            _ => mapped.intrinsic,
+        };
+        let intrinsic = mapped_intrinsic(name)?;
+        let signed = !matches!(
+            lane_parts(&argument),
+            Some((NumericType::Integer { signed: false, .. }, _))
+        );
+        let resolve = |param: NeonParam| -> Option<Type> {
+            Some(match param {
+                NeonParam::Overload(index) => overloads.get(index)?.clone(),
+                NeonParam::Extend(index) | NeonParam::Trunc(index) => {
+                    let (element, lanes) = lane_parts(overloads.get(index)?)?;
+                    with_lanes(
+                        resized(element, matches!(param, NeonParam::Extend(_)))?,
+                        lanes,
+                    )
+                }
+                NeonParam::Element(index) => Type::Numeric(lane_parts(overloads.get(index)?)?.0),
+                NeonParam::Fixed(lane, lanes) => {
+                    let element = match lane {
+                        NeonLane::Int(width) => NumericType::integer(width, signed),
+                        NeonLane::BFloat => NumericType::Float(FloatType::BF16),
+                        NeonLane::Float => NumericType::Float(FloatType::F32),
+                        NeonLane::Double => NumericType::Float(FloatType::F64),
+                    };
+                    with_lanes(element, (lanes > 0).then_some(lanes))
+                }
+            })
+        };
+        let call = resolve(intrinsic.ret)?;
+        let params = intrinsic
+            .params
+            .iter()
+            .map(|&param| resolve(param))
+            .collect::<Option<Vec<_>>>()?;
+        let usable = params.len() == operands
+            && params
+                .iter()
+                .zip(arguments)
+                .all(|(param, argument)| adaptable(&argument.ty, param))
+            && adaptable(&call, result);
+        usable.then_some((name, call, params))
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the resolved signature travels from mapped_signature, which must not consume the operands"
+    )]
+    fn neon_mapped(
+        &mut self,
+        e: &Expr,
+        mapped: &NeonMapped,
+        name: &'static str,
+        call: Type,
+        params: Vec<Type>,
+        result: Type,
+        mut arguments: Vec<Value>,
+    ) -> Result<Value, ResolveError> {
+        arguments.truncate(params.len());
+        if mapped.swap {
+            arguments.swap(0, 1);
+        }
+        let operands = arguments
+            .into_iter()
+            .zip(params)
+            .map(|(value, param)| self.neon_adapted(e, value, param))
+            .collect::<Result<Vec<_>, _>>()?;
+        let computed = self.value(
+            e,
+            call,
+            ValueKind::Intrinsic {
+                name: name.into(),
+                arguments: operands,
+            },
+        );
+        self.neon_adapted(e, computed, result)
+    }
+
+    fn neon_adapted(&mut self, e: &Expr, value: Value, to: Type) -> Result<Value, ResolveError> {
+        if value.ty == to {
+            return Ok(value);
+        }
+        let (
+            Some((from_element, from_lanes)),
+            Some((to_element, to_lanes)),
+            Some(from_bits),
+            Some(to_bits),
+        ) = (
+            lane_parts(&value.ty),
+            lane_parts(&to),
+            type_bits(&value.ty),
+            type_bits(&to),
+        )
+        else {
+            return Err(ResolveError::Internal("neon mapped operand type"));
+        };
+        if from_bits == to_bits {
+            let kind = match (from_lanes, to_lanes) {
+                (Some(_), Some(_)) => ConversionKind::VectorBitCast,
+                _ => ConversionKind::BitCast,
+            };
+            return Ok(conversion(
+                value,
+                to,
+                kind,
+                ConversionReason::Explicit,
+                ConversionSema::Exact,
+            ));
+        }
+        match (from_lanes, to_lanes) {
+            (None, Some(_)) => {
+                let element = self.neon_adapted(e, value, Type::Numeric(to_element))?;
+                Ok(conversion(
+                    element,
+                    to,
+                    ConversionKind::VectorSplat,
+                    ConversionReason::Explicit,
+                    ConversionSema::Exact,
+                ))
+            }
+            (Some(_), None) => {
+                let index = self.neon_index(e, 0);
+                let lane = self.value(
+                    e,
+                    Type::Numeric(from_element),
+                    ValueKind::Lane {
+                        vector: Box::new(value),
+                        index: Box::new(index),
+                    },
+                );
+                self.neon_adapted(e, lane, to)
+            }
+            (None, None)
+                if matches!(
+                    (from_element, to_element),
+                    (NumericType::Integer { .. }, NumericType::Integer { .. })
+                ) =>
+            {
+                self.context
+                    .emit_arithmetic_conversion(value, to, ConversionReason::Explicit)
+            }
+            _ => Err(ResolveError::Internal("neon mapped operand type")),
+        }
+    }
 }

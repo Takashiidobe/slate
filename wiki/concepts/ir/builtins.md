@@ -355,6 +355,22 @@ last argument (`& 0xf` element: 0-3 int8..int64, 4-6 poly8/16/64, 8 f16,
 the decoded vector, the result back to the prototype's vector. Codes for
 poly128 fall back to the extern call.
 
+Builtins without a hand-written `NeonOp` fall back to `NeonOp::Mapped`, a row of
+clang's `AArch64SIMDIntrinsicMap`/`AArch64SISDIntrinsicMap` (and the f16 names
+`NEONEquivalentIntrinsicMap` sends to them) that clang lowers generically
+(`sema/neon_intrinsic_map.rs`, generated). Sema repeats
+`LookupNeonLLVMIntrinsic`: the overload types come from the `TypeModifier` bits
+(`AddRetType` the C return type, `Add1ArgType` the type code's vector or, for
+SISD rows, the first argument's type, `Vectorize*` widened to 64 or 128 bits,
+`UnsignedAlts` taking the signed alternate for signed codes), and the
+intrinsic's parameter templates from slate's LLVM catalog resolve against them.
+Operands and the result are bit cast when the sizes match; a narrower scalar
+operand is converted to the lane type and splatted, a wider vector result reads
+lane 0 (clang inserts into and extracts lane 0). SISD rows clang swaps
+(`vcale`, `vcalt`) carry `swap`, and scalar `fcvtzs`/`fcvtzu` become
+`llvm.fpto{s,u}i.sat` as in clang. Rows any clang switch special-cases are left
+out and stay hand-written or barriers.
+
 | Builtins                                                             | Expansion                                                                                                                                                                                |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vget[q]_lane_*`, `vduph_lane[q]_bf16`                               | `lane` read, index modulo lanes, converted to the return type                                                                                                                            |
