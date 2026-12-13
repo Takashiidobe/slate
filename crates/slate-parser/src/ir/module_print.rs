@@ -1293,6 +1293,9 @@ impl fmt::Display for DisplayModule<'_> {
             machine
                 .red_zone
                 .map(|on| format!("red_zone={}", if on { "on" } else { "off" })),
+            machine
+                .omit_frame_pointer
+                .map(|omit| format!("frame_pointer={}", if omit { "omit" } else { "keep" })),
             machine.cf_protection.map(|bits| {
                 let level = ["none", "branch", "return", "full"][usize::from(bits & 3)];
                 match bits & 8 {

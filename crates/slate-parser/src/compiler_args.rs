@@ -382,6 +382,7 @@ struct ParsedCompilerArgs {
     sanitize: Vec<String>,
     code_model: Option<CodeModel>,
     red_zone: Option<bool>,
+    omit_frame_pointer: Option<bool>,
     indirect_branch_cs_prefix: Option<bool>,
     retpoline: Option<bool>,
     function_return_thunk_extern: Option<bool>,
@@ -2164,6 +2165,9 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
             flag.check_value(argument)?;
             parsed.saw(Opt::CodegenOnly(flag.spelling), argument);
             parsed.stack_protector_guard |= flag.spelling.starts_with("-mstack-protector-guard");
+            if flag.spelling == "-fomit-frame-pointer" {
+                parsed.omit_frame_pointer = Some(argument == flag.spelling);
+            }
             if flag.separate && argument == flag.spelling {
                 next_value(arguments, &mut index, argument, "")?;
             }
@@ -3137,6 +3141,7 @@ fn codegen_options(raw: &ParsedCompilerArgs, target: &TargetInfo) -> CodegenOpti
         cf_protection,
         code_model: raw.code_model,
         red_zone: raw.red_zone,
+        omit_frame_pointer: raw.omit_frame_pointer,
         indirect_branch_cs_prefix: raw.indirect_branch_cs_prefix.unwrap_or(false),
         retpoline: raw.retpoline.unwrap_or(false),
         function_return_thunk_extern: raw.function_return_thunk_extern.unwrap_or(false),

@@ -48,6 +48,7 @@ impl BuildTarget {
             .into_iter()
             .filter(|(on, _)| *on)
             .map(|(_, flag)| flag.to_string())
+            .chain(frame_pointer_flag(module.machine))
             .collect(),
             build_std: false,
         };
@@ -99,7 +100,10 @@ impl BuildTarget {
                         }
                         .to_string(),
                         spec: Some(i386_spec(isa, target.code16, soft_float)),
-                        rustflags: shared_flags(machine, isa).collect(),
+                        rustflags: frame_pointer_flag(machine)
+                            .into_iter()
+                            .chain(shared_flags(machine, isa))
+                            .collect(),
                         build_std: true,
                     },
                     _ => host,
@@ -192,6 +196,10 @@ fn x86_64_flags(machine: MachineCodegen) -> impl Iterator<Item = String> {
     };
     let red_zone = (machine.red_zone != Some(false)).then(|| "-Cno-redzone=n".to_string());
     code_model.into_iter().chain(red_zone)
+}
+
+fn frame_pointer_flag(machine: MachineCodegen) -> Option<String> {
+    (machine.omit_frame_pointer == Some(false)).then(|| "-Cforce-frame-pointers=yes".to_string())
 }
 
 fn relocation_model(machine: MachineCodegen) -> Option<String> {
