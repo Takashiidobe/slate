@@ -58,4 +58,41 @@ fn main() {
         "VENDORED_BITFIELDS_IMPL",
         &["Cargo.toml.template", "src"],
     );
+    write_vendored_crate(
+        "slate-support",
+        "VENDORED_SLATE_SUPPORT",
+        &["Cargo.toml.template", "src"],
+    );
+    write_vendored_crate(
+        "slate-blocks",
+        "VENDORED_SLATE_BLOCKS",
+        &["Cargo.toml.template", "build.rs", "src", "c"],
+    );
+    write_vendored_crate(
+        "aligned",
+        "VENDORED_ALIGNED",
+        &[
+            "Cargo.toml.template",
+            "LICENSE-MIT",
+            "LICENSE-APACHE",
+            "src",
+        ],
+    );
+    write_vendored_crate("bitint", "VENDORED_BITINT", &["Cargo.toml.template", "src"]);
+    for (name, constant) in [
+        ("num-complex", "VENDORED_NUM_COMPLEX"),
+        ("num-traits", "VENDORED_NUM_TRAITS"),
+    ] {
+        write_vendored_crate(
+            name,
+            constant,
+            &[
+                "Cargo.toml.template",
+                "build.rs",
+                "LICENSE-MIT",
+                "LICENSE-APACHE",
+                "src",
+            ],
+        );
+    }
 }

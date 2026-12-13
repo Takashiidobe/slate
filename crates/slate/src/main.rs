@@ -894,16 +894,13 @@ fn write_crate_manifest(crate_dir: &Path, manifest: &cargo_toml::Manifest) -> Re
 }
 
 /// Scaffold a Cargo crate at `crate_dir` for translated output: `cargo init`,
-/// a manifest with the shared dependencies, and the vendored `aligned` crate.
+/// a manifest with the shared dependencies, and the vendored support crates.
 fn init_crate(crate_dir: &Path, lib_crate_types: Option<&[String]>) -> Result<(), String> {
     let src_dir = crate_dir.join("src");
     std::fs::create_dir_all(&src_dir).map_err(|e| format!("create {}: {e}", src_dir.display()))?;
     let package = package_name(crate_dir);
     write_crate_manifest(crate_dir, &crate_manifest(&package, lib_crate_types))?;
     write_slate_support(crate_dir)?;
-    write_aligned_support(crate_dir)?;
-    write_bitint_support(crate_dir)?;
-    write_num_complex_support(crate_dir)?;
     let stale_root = src_dir.join(if lib_crate_types.is_some() {
         "main.rs"
     } else {
@@ -916,33 +913,6 @@ fn init_crate(crate_dir: &Path, lib_crate_types: Option<&[String]>) -> Result<()
     Ok(())
 }
 
-fn write_aligned_support(crate_dir: &Path) -> Result<(), String> {
-    let aligned_dir = crate_dir.join("aligned");
-    let src_dir = aligned_dir.join("src");
-    std::fs::create_dir_all(&src_dir).map_err(|e| format!("create {}: {e}", src_dir.display()))?;
-    for (path, contents) in [
-        (
-            aligned_dir.join("Cargo.toml"),
-            include_str!("../vendor/aligned/Cargo.toml.template"),
-        ),
-        (
-            aligned_dir.join("LICENSE-MIT"),
-            include_str!("../vendor/aligned/LICENSE-MIT"),
-        ),
-        (
-            aligned_dir.join("LICENSE-APACHE"),
-            include_str!("../vendor/aligned/LICENSE-APACHE"),
-        ),
-        (
-            src_dir.join("lib.rs"),
-            include_str!("../vendor/aligned/src/lib.rs"),
-        ),
-    ] {
-        write_file(&path, contents)?;
-    }
-    Ok(())
-}
-
 fn write_file(path: &Path, contents: &str) -> Result<(), String> {
     backend::write_if_changed(path, contents)
 }
@@ -951,6 +921,12 @@ include!(concat!(env!("OUT_DIR"), "/vendored_libc.rs"));
 include!(concat!(env!("OUT_DIR"), "/vendored_mach2.rs"));
 include!(concat!(env!("OUT_DIR"), "/vendored_bitfields.rs"));
 include!(concat!(env!("OUT_DIR"), "/vendored_bitfields-impl.rs"));
+include!(concat!(env!("OUT_DIR"), "/vendored_slate-support.rs"));
+include!(concat!(env!("OUT_DIR"), "/vendored_slate-blocks.rs"));
+include!(concat!(env!("OUT_DIR"), "/vendored_aligned.rs"));
+include!(concat!(env!("OUT_DIR"), "/vendored_bitint.rs"));
+include!(concat!(env!("OUT_DIR"), "/vendored_num-complex.rs"));
+include!(concat!(env!("OUT_DIR"), "/vendored_num-traits.rs"));
 
 fn write_vendored_crate(
     crate_dir: &Path,
@@ -974,245 +950,11 @@ fn write_slate_support(crate_dir: &Path) -> Result<(), String> {
     write_vendored_crate(crate_dir, "mach2", VENDORED_MACH2)?;
     write_vendored_crate(crate_dir, "bitfields", VENDORED_BITFIELDS)?;
     write_vendored_crate(crate_dir, "bitfields-impl", VENDORED_BITFIELDS_IMPL)?;
-    let support_dir = crate_dir.join("slate-support");
-    let src_dir = support_dir.join("src");
-    std::fs::create_dir_all(&src_dir).map_err(|e| format!("create {}: {e}", src_dir.display()))?;
-    write_file(
-        &support_dir.join("Cargo.toml"),
-        include_str!("../vendor/slate-support/Cargo.toml.template"),
-    )?;
-    write_file(
-        &src_dir.join("lib.rs"),
-        include_str!("../vendor/slate-support/src/lib.rs"),
-    )?;
-    write_file(
-        &src_dir.join("hosted.rs"),
-        include_str!("../vendor/slate-support/src/hosted.rs"),
-    )?;
-    write_file(
-        &src_dir.join("mmx.rs"),
-        include_str!("../vendor/slate-support/src/mmx.rs"),
-    )?;
-    write_file(
-        &src_dir.join("strings.rs"),
-        include_str!("../vendor/slate-support/src/strings.rs"),
-    )?;
-    write_file(
-        &src_dir.join("process.rs"),
-        include_str!("../vendor/slate-support/src/process.rs"),
-    )?;
-    write_file(
-        &src_dir.join("vec.rs"),
-        include_str!("../vendor/slate-support/src/vec.rs"),
-    )
-}
-
-fn write_blocks_support(crate_dir: &Path) -> Result<(), String> {
-    let blocks_dir = crate_dir.join("slate-blocks");
-    let c_dir = blocks_dir.join("c");
-    let src_dir = blocks_dir.join("src");
-    for dir in [&c_dir, &src_dir] {
-        std::fs::create_dir_all(dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
-    }
-    for (path, contents) in [
-        (
-            blocks_dir.join("Cargo.toml"),
-            include_str!("../vendor/slate-blocks/Cargo.toml.template"),
-        ),
-        (
-            blocks_dir.join("build.rs"),
-            include_str!("../vendor/slate-blocks/build.rs"),
-        ),
-        (
-            src_dir.join("lib.rs"),
-            include_str!("../vendor/slate-blocks/src/lib.rs"),
-        ),
-        (
-            c_dir.join("runtime.c"),
-            include_str!("../vendor/slate-blocks/c/runtime.c"),
-        ),
-        (
-            c_dir.join("data.c"),
-            include_str!("../vendor/slate-blocks/c/data.c"),
-        ),
-        (
-            c_dir.join("Block_private.h"),
-            include_str!("../vendor/slate-blocks/c/Block_private.h"),
-        ),
-        (
-            c_dir.join("Block.h"),
-            include_str!("../vendor/slate-blocks/c/Block.h"),
-        ),
-        (
-            c_dir.join("config.h"),
-            include_str!("../vendor/slate-blocks/c/config.h"),
-        ),
-    ] {
-        write_file(&path, contents)?;
-    }
-    Ok(())
-}
-
-fn write_bitint_support(crate_dir: &Path) -> Result<(), String> {
-    let bitint_dir = crate_dir.join("bitint");
-    let src_dir = bitint_dir.join("src");
-    std::fs::create_dir_all(&src_dir).map_err(|e| format!("create {}: {e}", src_dir.display()))?;
-    let manifest = bitint_dir.join("Cargo.toml");
-    write_file(
-        &manifest,
-        include_str!("../vendor/bitint/Cargo.toml.template"),
-    )?;
-    write_file(
-        &src_dir.join("lib.rs"),
-        include_str!("../vendor/bitint/src/lib.rs"),
-    )?;
-    Ok(())
-}
-
-fn write_num_complex_support(crate_dir: &Path) -> Result<(), String> {
-    let num_complex_dir = crate_dir.join("num-complex");
-    let src_dir = num_complex_dir.join("src");
-    std::fs::create_dir_all(&src_dir).map_err(|e| format!("create {}: {e}", src_dir.display()))?;
-    for (path, contents) in [
-        (
-            num_complex_dir.join("Cargo.toml"),
-            include_str!("../vendor/num-complex/Cargo.toml.template"),
-        ),
-        (
-            num_complex_dir.join("LICENSE-MIT"),
-            include_str!("../vendor/num-complex/LICENSE-MIT"),
-        ),
-        (
-            num_complex_dir.join("LICENSE-APACHE"),
-            include_str!("../vendor/num-complex/LICENSE-APACHE"),
-        ),
-        (
-            num_complex_dir.join("build.rs"),
-            include_str!("../vendor/num-complex/build.rs"),
-        ),
-    ] {
-        write_file(&path, contents)?;
-    }
-    for (source, contents) in [
-        ("lib.rs", include_str!("../vendor/num-complex/src/lib.rs")),
-        (
-            "c_ops.rs",
-            include_str!("../vendor/num-complex/src/c_ops.rs"),
-        ),
-        ("cast.rs", include_str!("../vendor/num-complex/src/cast.rs")),
-        (
-            "complex_float.rs",
-            include_str!("../vendor/num-complex/src/complex_float.rs"),
-        ),
-        (
-            "crand.rs",
-            include_str!("../vendor/num-complex/src/crand.rs"),
-        ),
-        ("pow.rs", include_str!("../vendor/num-complex/src/pow.rs")),
-    ] {
-        write_file(&src_dir.join(source), contents)?;
-    }
-    write_num_traits_support(crate_dir)
-}
-
-fn write_num_traits_support(crate_dir: &Path) -> Result<(), String> {
-    let num_traits_dir = crate_dir.join("num-traits");
-    let ops_dir = num_traits_dir.join("src/ops");
-    std::fs::create_dir_all(&ops_dir).map_err(|e| format!("create {}: {e}", ops_dir.display()))?;
-    for (path, contents) in [
-        (
-            "Cargo.toml",
-            include_str!("../vendor/num-traits/Cargo.toml.template"),
-        ),
-        ("build.rs", include_str!("../vendor/num-traits/build.rs")),
-        (
-            "LICENSE-MIT",
-            include_str!("../vendor/num-traits/LICENSE-MIT"),
-        ),
-        (
-            "LICENSE-APACHE",
-            include_str!("../vendor/num-traits/LICENSE-APACHE"),
-        ),
-        (
-            "src/bounds.rs",
-            include_str!("../vendor/num-traits/src/bounds.rs"),
-        ),
-        (
-            "src/cast.rs",
-            include_str!("../vendor/num-traits/src/cast.rs"),
-        ),
-        (
-            "src/float.rs",
-            include_str!("../vendor/num-traits/src/float.rs"),
-        ),
-        (
-            "src/identities.rs",
-            include_str!("../vendor/num-traits/src/identities.rs"),
-        ),
-        (
-            "src/int.rs",
-            include_str!("../vendor/num-traits/src/int.rs"),
-        ),
-        (
-            "src/lib.rs",
-            include_str!("../vendor/num-traits/src/lib.rs"),
-        ),
-        (
-            "src/macros.rs",
-            include_str!("../vendor/num-traits/src/macros.rs"),
-        ),
-        (
-            "src/pow.rs",
-            include_str!("../vendor/num-traits/src/pow.rs"),
-        ),
-        (
-            "src/real.rs",
-            include_str!("../vendor/num-traits/src/real.rs"),
-        ),
-        (
-            "src/sign.rs",
-            include_str!("../vendor/num-traits/src/sign.rs"),
-        ),
-        (
-            "src/ops/bytes.rs",
-            include_str!("../vendor/num-traits/src/ops/bytes.rs"),
-        ),
-        (
-            "src/ops/checked.rs",
-            include_str!("../vendor/num-traits/src/ops/checked.rs"),
-        ),
-        (
-            "src/ops/euclid.rs",
-            include_str!("../vendor/num-traits/src/ops/euclid.rs"),
-        ),
-        (
-            "src/ops/inv.rs",
-            include_str!("../vendor/num-traits/src/ops/inv.rs"),
-        ),
-        (
-            "src/ops/mod.rs",
-            include_str!("../vendor/num-traits/src/ops/mod.rs"),
-        ),
-        (
-            "src/ops/mul_add.rs",
-            include_str!("../vendor/num-traits/src/ops/mul_add.rs"),
-        ),
-        (
-            "src/ops/overflowing.rs",
-            include_str!("../vendor/num-traits/src/ops/overflowing.rs"),
-        ),
-        (
-            "src/ops/saturating.rs",
-            include_str!("../vendor/num-traits/src/ops/saturating.rs"),
-        ),
-        (
-            "src/ops/wrapping.rs",
-            include_str!("../vendor/num-traits/src/ops/wrapping.rs"),
-        ),
-    ] {
-        write_file(&num_traits_dir.join(path), contents)?;
-    }
-    Ok(())
+    write_vendored_crate(crate_dir, "slate-support", VENDORED_SLATE_SUPPORT)?;
+    write_vendored_crate(crate_dir, "aligned", VENDORED_ALIGNED)?;
+    write_vendored_crate(crate_dir, "bitint", VENDORED_BITINT)?;
+    write_vendored_crate(crate_dir, "num-complex", VENDORED_NUM_COMPLEX)?;
+    write_vendored_crate(crate_dir, "num-traits", VENDORED_NUM_TRAITS)
 }
 
 fn translate_project_command(args: &[String]) -> Result<String, String> {
@@ -2030,7 +1772,7 @@ fn write_project_crate(
         write_file(&build_script, &script.render())?;
     }
     if uses_blocks {
-        write_blocks_support(crate_dir)?;
+        write_vendored_crate(crate_dir, "slate-blocks", VENDORED_SLATE_BLOCKS)?;
     }
     let mut manifest = crate_manifest(&package_name(crate_dir), lib_crate_types.as_deref());
     if has_shims {
