@@ -78,6 +78,18 @@
 - Immediate arguments must have constant expression trees; Rust const blocks
   preserve that requirement through code generation.
 - Explicit C adapters cover byte swaps, fabs/copysign, and clear-cache calls.
+- Standard C intrinsics map to stdarch by name (`frontend/lowerer/stdarch.rs`,
+  table `stdarch_table.rs` from `tools/gen_stdarch_table.py` over the pinned
+  toolchain's `rust-src` stdarch). A function with a body in a system header
+  whose name and signature match a `core::arch::aarch64` function (vector lane
+  type and count, scalar width and kind, pointer, tuple record) is not emitted;
+  calls become `unsafe { core::arch::aarch64::name::<{imm}>(...) }`, vectors and
+  tuples transmuted at the boundary, `rustc_legacy_const_generics` positions as
+  const-generic blocks (they must be constant), and the function's unstable
+  stdarch gate added to the crate features. This covers clang's and gcc's
+  function-form ACLE intrinsics without lowering their builtin bodies; macro
+  intrinsics and x86 are slate-yar4.87.5 follow-ups. Taking such a function's
+  address is a barrier. Regenerate the table after bumping the toolchain.
 - Parser `intrinsic<T, llvm.name>(..)` values, produced by sema's
   [vector builtin expansion](ir/builtins.md#vector-builtin-expansion), find
   their entry by LLVM name and take the same path.

@@ -30,55 +30,6 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8.2-a+dotprod" }
-// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdupq_n_s8(__p0: i8) -> core::simd::Simd<i8, 16> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let __ret: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                 [
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                 ],
-// CHECK-NEXT:             );
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdupq_n_s32(__p0: i32) -> core::simd::Simd<i32, 4> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let __ret: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([__p0, __p0, __p0, __p0]);
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: unsafe fn dot(
 // CHECK-NEXT:     mut acc: core::simd::Simd<i32, 4>,
@@ -133,7 +84,17 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let r: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         dot(vdupq_n_s32(1i32), vdupq_n_s8(2i8), vdupq_n_s8(-3i8))
+// CHECK-NEXT:         dot(
+// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
+// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s32(1i32),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s8(2i8),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s8(-3i8),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut c: u32 = 0xffffffff;
 // CHECK-NEXT:     let mut v: u8 = 1;

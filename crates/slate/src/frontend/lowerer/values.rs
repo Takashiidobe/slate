@@ -359,7 +359,9 @@ impl FunctionLowerer<'_, '_> {
         if self.tables.stdio.functions.contains_key(&id) {
             self.dependencies.stdio_layout_used = true;
         }
-        if self.tables.intrinsics.contains_key(&id) || self.tables.sve_intrinsics.contains_key(&id)
+        if self.tables.intrinsics.contains_key(&id)
+            || self.tables.sve_intrinsics.contains_key(&id)
+            || self.tables.stdarch.contains_key(&id)
         {
             return Err(unsupported_value(value));
         }
@@ -2982,6 +2984,14 @@ impl FunctionLowerer<'_, '_> {
             } if let Some(&intrinsic) = self.tables.sve_intrinsics.get(id) => {
                 let label = self.tables.names[id].rust.clone();
                 self.lower_sve_call(&label, intrinsic, arguments)?
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if let Some(&intrinsic) = self.tables.stdarch.get(id) => {
+                let label = self.tables.names[id].rust.clone();
+                self.lower_stdarch_call(&label, intrinsic, arguments, &value.ty)?
             }
             ValueKind::Intrinsic { name, arguments } if name == "slate.clear_padding" => {
                 let [pointer] = arguments.as_slice() else {

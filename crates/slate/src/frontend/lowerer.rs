@@ -48,6 +48,8 @@ mod pointers;
 pub(crate) mod printf;
 mod selectany;
 mod statements;
+mod stdarch;
+mod stdarch_table;
 mod stdio;
 mod string_views;
 mod structure;
@@ -112,6 +114,7 @@ struct Tables<'m> {
     intrinsics: HashMap<BindingId, &'static intrinsics_table::IntrinsicSignature>,
     builtin_features: HashMap<BindingId, &'m str>,
     sve_intrinsics: HashMap<BindingId, &'static sve::SveIntrinsic>,
+    stdarch: HashMap<BindingId, &'static stdarch::StdarchFn>,
     bindings: HashMap<BindingId, String>,
     shadowed: BTreeMap<rust::Ident, rust::Ident>,
     strings: HashMap<BindingId, Vec<u8>>,
@@ -1134,6 +1137,16 @@ impl<'m> ModuleLowerer<'m> {
                     Some((function.value.id, sve::builtin_sve(module, function)?))
                 })
                 .collect(),
+            stdarch: module
+                .functions
+                .iter()
+                .filter_map(|function| {
+                    Some((
+                        function.value.id,
+                        stdarch::header_intrinsic(module, function)?,
+                    ))
+                })
+                .collect(),
             bindings,
             shadowed,
             strings,
@@ -1564,6 +1577,7 @@ impl<'m> ModuleLowerer<'m> {
             };
             if self.tables.stdio.functions.contains_key(&function.value.id)
                 || self.tables.stdio.unreachable.contains(&function.value.id)
+                || self.tables.stdarch.contains_key(&function.value.id)
             {
                 continue;
             }

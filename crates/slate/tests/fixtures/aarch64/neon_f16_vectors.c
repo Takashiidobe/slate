@@ -50,317 +50,28 @@ int main(void) {
 // SLATE-FILECHECK-BEGIN aarch64-unknown-linux-gnu
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![feature(f16)]
-// CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![feature(portable_simd)]
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8.2-a+fp16" }
-// CHECK-NEXT: unsafe extern "llvm-intrinsic" {
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.neon.fminnm.v8f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_8b3ed422042b512c(
-// CHECK-NEXT:         [[ARG_0:arg[0-9]+]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.roundeven.v8f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_8e22bf589d4bf710(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.sqrt.v4f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_bb251146fde0ebd6(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f16, 4>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f16, 4>;
-// CHECK-NEXT:     #[link_name = "llvm.fma.v8f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_cb52361392f5d6d1(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.neon.fmax.v8f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_dab3412d98a6e580(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.fabs.v8f16"]
-// CHECK-NEXT:     fn __slate_intrinsic_eb9000da2d7b20e9(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vabsq_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_eb9000da2d7b20e9(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vaddq_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p1: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = __p0 + __p1;
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vcgtq_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p1: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:             <core::simd::Simd<f16, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                     __p0,
-// CHECK-NEXT:                     __p1,
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_simd(),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vfmaq_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p1: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p2: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_cb52361392f5d6d1(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p1,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p2,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vmaxq_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p1: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_dab3412d98a6e580(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p1,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vmulq_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p1: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = __p0 * __p1;
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdupq_n_s32(__p0: i32) -> core::simd::Simd<i32, 4> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let __ret: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array([__p0, __p0, __p0, __p0]);
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vget_high_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 4> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = core::simd::simd_swizzle!(
-// CHECK-NEXT:         __p0,
-// CHECK-NEXT:         __p0,
-// CHECK-NEXT:         [4, 5, 6, 7]
-// CHECK-NEXT:     );
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vget_low_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 4> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = core::simd::simd_swizzle!(
-// CHECK-NEXT:         __p0,
-// CHECK-NEXT:         __p0,
-// CHECK-NEXT:         [0, 1, 2, 3]
-// CHECK-NEXT:     );
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vcvt_f16_f32(__p0: core::simd::Simd<f32, 4>) -> core::simd::Simd<f16, 4> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 8>, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 4>, core::simd::Simd<i8, 8>>(
-// CHECK-NEXT:                 core::simd::num::SimdFloat::cast::<f16>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vcvt_f32_f16(__p0: core::simd::Simd<f16, 4>) -> core::simd::Simd<f32, 4> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 core::simd::num::SimdFloat::cast::<f32>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 8>, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 4>, core::simd::Simd<i8, 8>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vrndnq_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_8e22bf589d4bf710(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vminnmq_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT:     __p1: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_8b3ed422042b512c(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             __p1,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vsqrt_f16(__p0: core::simd::Simd<f16, 4>) -> core::simd::Simd<f16, 4> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i8, 8>, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 4>, core::simd::Simd<i8, 8>>(
-// CHECK-NEXT:                 __slate_intrinsic_bb251146fde0ebd6(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i8, 8>, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<f16, 4>, core::simd::Simd<i8, 8>>(
-// CHECK-NEXT:                             __p0,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vreinterpretq_u16_f16(
-// CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     let __ret: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<f16, 8>, core::simd::Simd<u16, 8>>(__p0)
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return __ret;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn add(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
 // CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vaddq_f16(a, b) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vaddq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     b,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
@@ -368,7 +79,18 @@ int main(void) {
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
 // CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vmulq_f16(a, b) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vmulq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     b,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
@@ -377,7 +99,21 @@ int main(void) {
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     c: core::simd::Simd<f16, 8>,
 // CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vfmaq_f16(a, b, c) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vfmaq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     b,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     c,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
@@ -385,7 +121,18 @@ int main(void) {
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
 // CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vmaxq_f16(a, b) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vmaxq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     b,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
@@ -393,22 +140,57 @@ int main(void) {
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
 // CHECK-NEXT: ) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vminnmq_f16(a, b) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vminnmq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     b,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn ab(a: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vabsq_f16(a) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vabsq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn rn(a: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
-// CHECK-NEXT:     return unsafe { vrndnq_f16(a) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vrndnq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn sq(a: core::simd::Simd<f16, 4>) -> core::simd::Simd<f16, 4> {
-// CHECK-NEXT:     return unsafe { vsqrt_f16(a) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vsqrt_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
@@ -416,7 +198,18 @@ int main(void) {
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
 // CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     return unsafe { vcgtq_f16(a, b) };
+// CHECK-NEXT:     return unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x8_t, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vcgtq_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     a,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     b,
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
@@ -446,10 +239,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: core::simd::Simd<f16, 8> = unsafe {
+// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<f16, 8> = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_2:__slate_compound_[0-9]+]]: core::simd::Simd<f32, 4> = unsafe {
+// CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: core::simd::Simd<f32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut r#in: [f16; 8] = [
@@ -476,10 +269,10 @@ int main(void) {
 // CHECK-NEXT:     let __s0: f16 = 2.0f64 as f16;
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
 // CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_1]] = core::simd::Simd::from_array(
+// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
 // CHECK-NEXT:                 [__s0, __s0, __s0, __s0, __s0, __s0, __s0, __s0],
 // CHECK-NEXT:             );
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
+// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[V_1]] = __ret;
@@ -518,7 +311,17 @@ int main(void) {
 // CHECK-NEXT:     unsafe { show(c"minnm".as_ptr(), mnm(a, n)) };
 // CHECK-NEXT:     unsafe { show(c"abs".as_ptr(), ab(a)) };
 // CHECK-NEXT:     unsafe { show(c"rndn".as_ptr(), rn(a)) };
-// CHECK-NEXT:     let s: core::simd::Simd<f16, 4> = unsafe { sq(vget_low_f16(a)) };
+// CHECK-NEXT:     let s: core::simd::Simd<f16, 4> = unsafe {
+// CHECK-NEXT:         sq(
+// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:                 core::arch::aarch64::vget_low_f16(
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                         a,
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_4:__v[0-9]+]]: f16;
 // CHECK-NEXT:     let __s0_847: core::simd::Simd<f16, 4> = s;
 // CHECK-NEXT:     let mut [[V_5:__v[0-9]+]]: i16;
@@ -589,7 +392,21 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let w: core::simd::Simd<f32, 4> = unsafe { vcvt_f32_f16(vget_high_f16(a)) };
+// CHECK-NEXT:     let w: core::simd::Simd<f32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vcvt_f32_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
+// CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:                         core::arch::aarch64::vget_high_f16(
+// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                                 a,
+// CHECK-NEXT:                             ),
+// CHECK-NEXT:                         ),
+// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_11:__v[0-9]+]]: f32;
 // CHECK-NEXT:     let __s0: core::simd::Simd<f32, 4> = w;
 // CHECK-NEXT:     let __ret: f32 = __s0[0] as f32;
@@ -618,13 +435,17 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let h: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         vcvt_f16_f32(
-// CHECK-NEXT:             *{
-// CHECK-NEXT:                 [[SLATE_COMPOUND_2]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                     [1.0f32 / 3.0f32, 70000.0f32, -1e-9f32, 2049.0f32],
-// CHECK-NEXT:                 );
-// CHECK-NEXT:                 core::ptr::addr_of_mut!([[SLATE_COMPOUND_2]])
-// CHECK-NEXT:             },
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_f32(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
+// CHECK-NEXT:                     *{
+// CHECK-NEXT:                         [[SLATE_COMPOUND_1]] = core::simd::Simd::from_array(
+// CHECK-NEXT:                             [1.0f32 / 3.0f32, 70000.0f32, -1e-9f32, 2049.0f32],
+// CHECK-NEXT:                         );
+// CHECK-NEXT:                         core::ptr::addr_of_mut!([[SLATE_COMPOUND_1]])
+// CHECK-NEXT:                     },
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut [[V_15:__v[0-9]+]]: f16;
@@ -704,7 +525,11 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let mut [[V_23:__v[0-9]+]]: core::simd::Simd<i32, 4>;
 // CHECK-NEXT:     let __s0: i32 = -7;
-// CHECK-NEXT:     let __s1: core::simd::Simd<i32, 4> = unsafe { vdupq_n_s32(1i32) };
+// CHECK-NEXT:     let __s1: core::simd::Simd<i32, 4> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
+// CHECK-NEXT:             core::arch::aarch64::vdupq_n_s32(1i32),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let __ret: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 4>, core::simd::Simd<i32, 4>>(
 // CHECK-NEXT:             core::simd::simd_swizzle!(
@@ -736,7 +561,15 @@ int main(void) {
 // CHECK-NEXT:     [[V_25]] = __ret;
 // CHECK-NEXT:     println!("set {} {}", [[V_24]], [[V_25]]);
 // CHECK-NEXT:     let mut [[V_26:__v[0-9]+]]: u16;
-// CHECK-NEXT:     let __s0: core::simd::Simd<u16, 8> = unsafe { vreinterpretq_u16_f16(add(a, b)) };
+// CHECK-NEXT:     let __s0: core::simd::Simd<u16, 8> = unsafe {
+// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x8_t, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:             core::arch::aarch64::vreinterpretq_u16_f16(
+// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
+// CHECK-NEXT:                     add(a, b),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:             ),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let __ret: u16 = unsafe {
 // CHECK-NEXT:         (core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
 // CHECK-NEXT:             __s0,
