@@ -256,10 +256,10 @@ impl FunctionLowerer<'_, '_> {
                 let ir::Callee::Direct(id) = callee else {
                     unreachable!()
                 };
-                let expected =
-                    crate::libc_catalog::parameters(&self.tables.support_functions[id].shape);
-                let expected = expected[index].to_string();
-                lowered = self.support_argument(argument, lowered, &expected)?;
+                let support = &self.tables.support_functions[id];
+                let expected = crate::libc_catalog::parameters(&support.shape)[index].to_string();
+                let vector = support.vectors.parameters.get(index).copied().flatten();
+                lowered = self.support_argument(argument, lowered, &expected, vector)?;
             }
             args.push(lowered);
         }
@@ -325,12 +325,7 @@ impl FunctionLowerer<'_, '_> {
             let ir::Callee::Direct(id) = callee else {
                 unreachable!()
             };
-            let vector_return = self.tables.support_functions[id]
-                .shape
-                .rsplit_once(" -> ")
-                .map(|(_, ret)| ret.to_string())
-                .filter(|ret| crate::libc_catalog::is_vector_path(ret));
-            if let Some(vector) = vector_return
+            if let Some(vector) = self.tables.support_functions[id].vectors.ret
                 && let ir::Type::Function {
                     return_type: Some(ret),
                     variadic: _,
@@ -339,7 +334,7 @@ impl FunctionLowerer<'_, '_> {
                 } = self.tables.resolve_type(signature)
             {
                 Expr::Transmute {
-                    from: rust::Type::Custom(vector),
+                    from: rust::Type::Custom(vector.rust_path(self.tables.target.pointer_width)),
                     to: self.lower_type(ret)?,
                     expr: Box::new(call),
                 }

@@ -74,7 +74,10 @@
   externs (`MSVC_MMX` in `libc_catalog.rs`) call portable scalar functions in
   `slate-support/src/mmx.rs`. The catalog shape spells the C `__m64` union as
   `slate_support::__m64` (a `u64` newtype), and calls transmute through it
-  like the `core::arch` vector types. `_m_empty` is a no-op: no Rust code uses
+  like the `core::arch` vector types. Which support parameters and returns
+  are vectors is the typed `libc_catalog::VectorType` fact, read from the C
+  typedef when the function is bound (`SupportFunction::vectors`); never
+  decide it from the spelled Rust path in the shape string. `_m_empty` is a no-op: no Rust code uses
   the MMX register file. 3DNow! stays unmapped (slate-yar4.87.2.5).
 - `__builtin_flt_rounds()` calls `__slate_fenv_flt_rounds` in
   `frontend/shims/fenv.c`: `fegetround()` maps target `FE_TOWARDZERO`,

@@ -4,6 +4,7 @@ use crate::libc_catalog::{self, Kind};
 pub(super) struct SupportFunction {
     pub symbol: &'static libc_catalog::Symbol,
     pub shape: String,
+    pub vectors: libc_catalog::SignatureVectors,
 }
 
 fn record(name: &str, module: &ir::Module) -> Option<String> {
@@ -102,6 +103,11 @@ impl Tables<'_> {
                     SupportFunction {
                         symbol,
                         shape: actual,
+                        vectors: libc_catalog::signature_vectors(
+                            &ty,
+                            &module.c_types,
+                            module.c_types.bindings.get(&function.value.id).copied(),
+                        ),
                     },
                 );
             }
@@ -161,11 +167,11 @@ impl FunctionLowerer<'_, '_> {
         argument: &ir::Value,
         lowered: Expr,
         expected: &str,
+        vector: Option<libc_catalog::VectorType>,
     ) -> Result<Expr> {
         let ty = self.tables.resolve_type(&argument.ty);
-        let vector = libc_catalog::is_vector_path(expected);
         let expected = catalog_type(&expected.replace("libc::", "slate_support::"));
-        if vector
+        if vector.is_some()
             || matches!(ty, ir::Type::Pointer { pointee, space: _, .. } if matches!(self.tables.resolve_type(pointee), ir::Type::Function { .. }))
         {
             return Ok(Expr::Transmute {

@@ -94,14 +94,114 @@ const MSVC_MMX: &[Symbol] = support_intrinsics!(MSVC_IA32;
 
 include!("msvc_simd_table.rs");
 
-const MSVC_VECTOR_TYPES: &[&str] = &[
-    "__m128", "__m128i", "__m128d", "__m256", "__m256i", "__m256d",
-];
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VectorType {
+    M64,
+    M128,
+    M128i,
+    M128d,
+    M256,
+    M256i,
+    M256d,
+}
 
-const SUPPORT_M64: &str = "slate_support::__m64";
+impl VectorType {
+    fn from_typedef(name: &str) -> Option<Self> {
+        Some(match name {
+            "__m64" => Self::M64,
+            "__m128" => Self::M128,
+            "__m128i" => Self::M128i,
+            "__m128d" => Self::M128d,
+            "__m256" => Self::M256,
+            "__m256i" => Self::M256i,
+            "__m256d" => Self::M256d,
+            _ => return None,
+        })
+    }
 
-pub fn is_vector_path(rust_type: &str) -> bool {
-    rust_type.starts_with("core::arch::") || rust_type == SUPPORT_M64
+    pub fn rust_path(self, pointer_width: u32) -> String {
+        let name = match self {
+            Self::M64 => return "slate_support::__m64".into(),
+            Self::M128 => "__m128",
+            Self::M128i => "__m128i",
+            Self::M128d => "__m128d",
+            Self::M256 => "__m256",
+            Self::M256i => "__m256i",
+            Self::M256d => "__m256d",
+        };
+        let arch = if pointer_width == 64 { "x86_64" } else { "x86" };
+        format!("core::arch::{arch}::{name}")
+    }
+}
+
+pub fn vector_type(
+    ty: &Type,
+    ctypes: &ir::CTypeTable,
+    mut c: Option<QualType>,
+) -> Option<VectorType> {
+    if !matches!(ty, Type::Defined(_)) {
+        return None;
+    }
+    while let Some(qual) = c {
+        match ctypes.types.kind(qual.ty) {
+            CTypeKind::Typedef {
+                name, underlying, ..
+            } => {
+                if let Some(vector) = VectorType::from_typedef(name) {
+                    return Some(vector);
+                }
+                c = Some(*underlying);
+            }
+            CTypeKind::TypeOf { underlying, .. } | CTypeKind::Macro { underlying, .. } => {
+                c = Some(*underlying)
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "only a typedef chain can name an intrinsic vector type"
+            )]
+            _ => return None,
+        }
+    }
+    None
+}
+
+pub struct SignatureVectors {
+    pub parameters: Vec<Option<VectorType>>,
+    pub ret: Option<VectorType>,
+}
+
+pub fn signature_vectors(
+    ty: &Type,
+    ctypes: &ir::CTypeTable,
+    c: Option<QualType>,
+) -> SignatureVectors {
+    let (cparams, cret) = c
+        .and_then(|c| match ctypes.types.kind(c.ty) {
+            CTypeKind::Function { params, ret, .. } => Some((params.as_slice(), Some(*ret))),
+            _ => None,
+        })
+        .unwrap_or((&[], None));
+    let Type::Function {
+        parameters,
+        return_type,
+        ..
+    } = ty
+    else {
+        return SignatureVectors {
+            parameters: Vec::new(),
+            ret: None,
+        };
+    };
+    SignatureVectors {
+        parameters: parameters
+            .iter()
+            .enumerate()
+            .map(|(index, ty)| vector_type(ty, ctypes, cparams.get(index).copied()))
+            .collect(),
+        ret: return_type
+            .as_deref()
+            .and_then(|ty| vector_type(ty, ctypes, cret)),
+    }
 }
 
 pub fn lookup(name: &str, target: &str, kind: Kind) -> Option<&'static Symbol> {
@@ -155,13 +255,10 @@ pub fn shape(
                     {
                         return Some(name.into());
                     }
-                    if MSVC_VECTOR_TYPES.contains(&name.as_str()) && matches!(ty, Type::Defined(_))
+                    if let Some(vector) = VectorType::from_typedef(name)
+                        && matches!(ty, Type::Defined(_))
                     {
-                        let arch = if pointer_width == 64 { "x86_64" } else { "x86" };
-                        return Some(format!("core::arch::{arch}::{name}"));
-                    }
-                    if name == "__m64" && matches!(ty, Type::Defined(_)) {
-                        return Some(SUPPORT_M64.into());
+                        return Some(vector.rust_path(pointer_width));
                     }
                     c = Some(*underlying);
                 }
