@@ -1,4 +1,4 @@
-use super::builtins::{Expansion, MaskOp, Passthrough};
+use super::builtins::{Expansion, MaskOp, MaskTest, Passthrough};
 use super::ctype::QualType;
 use super::effects::repeatable;
 use super::expression::Lowerer;
@@ -512,6 +512,54 @@ impl Lowerer {
                         }
                     }
                 }
+            }
+            Expansion::MaskTest(test) => {
+                let mut operands = arguments.into_iter();
+                let (Some(left), Some(right), None) =
+                    (operands.next(), operands.next(), operands.next())
+                else {
+                    return Err(ResolveError::Internal("mask test operands"));
+                };
+                let Type::Numeric(NumericType::Integer { width, .. }) = left.ty else {
+                    return Err(ResolveError::Internal("mask test operand type"));
+                };
+                let mask = left.ty.clone();
+                let (combined, expected) = match test {
+                    MaskTest::OrAllOnes => (
+                        self.bitwise(e, ArithOp::Or, left, right),
+                        (BigUint::from(1u32) << width) - 1u32,
+                    ),
+                    MaskTest::OrZero => (self.bitwise(e, ArithOp::Or, left, right), BigUint::ZERO),
+                    MaskTest::AndNotZero => {
+                        let inverted = self.not(e, left);
+                        (
+                            self.bitwise(e, ArithOp::And, inverted, right),
+                            BigUint::ZERO,
+                        )
+                    }
+                    MaskTest::AndZero => {
+                        (self.bitwise(e, ArithOp::And, left, right), BigUint::ZERO)
+                    }
+                };
+                let expected = self.mask_constant(e, &mask, expected);
+                let holds = self.value(
+                    e,
+                    Type::Bool,
+                    ValueKind::Compare {
+                        op: CompareOp::Eq,
+                        left: Box::new(combined),
+                        right: Box::new(expected),
+                        exceptions: None,
+                        reason: None,
+                    },
+                );
+                conversion(
+                    holds,
+                    result,
+                    ConversionKind::FromBool,
+                    ConversionReason::Explicit,
+                    ConversionSema::Exact,
+                )
             }
             Expansion::MaskedStore => {
                 self.value(e, result, intrinsic("slate.masked_store", arguments))

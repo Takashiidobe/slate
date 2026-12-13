@@ -543,6 +543,7 @@ pub(super) enum Expansion {
     },
     PermutePairs,
     MaskLogic(MaskOp),
+    MaskTest(MaskTest),
     FloatClassMask,
     Neon(super::neon_builtins::NeonOp),
     Ms {
@@ -564,6 +565,14 @@ pub(super) enum MaskOp {
     Unpack,
     ShiftLeft,
     ShiftRight,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MaskTest {
+    OrAllOnes,
+    OrZero,
+    AndNotZero,
+    AndZero,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -641,6 +650,16 @@ pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
         "kxnorqi" | "kxnorhi" | "kxnorsi" | "kxnordi" => Expansion::MaskLogic(MaskOp::Xnor),
         "knotqi" | "knothi" | "knotsi" | "knotdi" => Expansion::MaskLogic(MaskOp::Not),
         "kmovb" | "kmovw" | "kmovd" | "kmovq" => Expansion::MaskLogic(MaskOp::Move),
+        "kortestcqi" | "kortestchi" | "kortestcsi" | "kortestcdi" => {
+            Expansion::MaskTest(MaskTest::OrAllOnes)
+        }
+        "kortestzqi" | "kortestzhi" | "kortestzsi" | "kortestzdi" => {
+            Expansion::MaskTest(MaskTest::OrZero)
+        }
+        "ktestcqi" | "ktestchi" | "ktestcsi" | "ktestcdi" => {
+            Expansion::MaskTest(MaskTest::AndNotZero)
+        }
+        "ktestzqi" | "ktestzhi" | "ktestzsi" | "ktestzdi" => Expansion::MaskTest(MaskTest::AndZero),
         "kaddqi" | "kaddhi" | "kaddsi" | "kadddi" => Expansion::MaskLogic(MaskOp::Add),
         "kunpckhi" | "kunpcksi" | "kunpckdi" => Expansion::MaskLogic(MaskOp::Unpack),
         "kshiftliqi" | "kshiftlihi" | "kshiftlisi" | "kshiftlidi" => {
@@ -1879,6 +1898,14 @@ const FOLDABLE_BUILTINS: &[&str] = &[
     "__builtin_ia32_korhi",
     "__builtin_ia32_korqi",
     "__builtin_ia32_korsi",
+    "__builtin_ia32_kortestcdi",
+    "__builtin_ia32_kortestchi",
+    "__builtin_ia32_kortestcqi",
+    "__builtin_ia32_kortestcsi",
+    "__builtin_ia32_kortestzdi",
+    "__builtin_ia32_kortestzhi",
+    "__builtin_ia32_kortestzqi",
+    "__builtin_ia32_kortestzsi",
     "__builtin_ia32_kshiftlidi",
     "__builtin_ia32_kshiftlihi",
     "__builtin_ia32_kshiftliqi",
@@ -1887,6 +1914,14 @@ const FOLDABLE_BUILTINS: &[&str] = &[
     "__builtin_ia32_kshiftrihi",
     "__builtin_ia32_kshiftriqi",
     "__builtin_ia32_kshiftrisi",
+    "__builtin_ia32_ktestcdi",
+    "__builtin_ia32_ktestchi",
+    "__builtin_ia32_ktestcqi",
+    "__builtin_ia32_ktestcsi",
+    "__builtin_ia32_ktestzdi",
+    "__builtin_ia32_ktestzhi",
+    "__builtin_ia32_ktestzqi",
+    "__builtin_ia32_ktestzsi",
     "__builtin_ia32_kxnordi",
     "__builtin_ia32_kxnorhi",
     "__builtin_ia32_kxnorqi",
