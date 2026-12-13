@@ -456,6 +456,14 @@ looks a name up in this order:
   records are the `BUILT_IN_*` enum names, so custom semantics keyed on clang
   records do not apply to gcc-only builtins such as `__builtin_parityg`; those
   dispatch on their `BUILT_IN_*` record (`BUILT_IN_ADD_OVERFLOW_P`).
+  gcc's x86 target table (`gcc_x86_builtins.rs`) keeps `IX86_BUILTIN_*`
+  records except where the generator found a clang builtin of the same name
+  with an ABI-equivalent prototype (same arity, vector shapes and integer
+  widths; a clang `_Constant` immediate accepts any integer): such a row takes
+  clang's record, so clang's [vector builtin expansion](#vector-builtin-expansion)
+  applies, and clang's value parameter types (gcc's pointer types stay, for
+  header type checking). Other gcc-only names (`ptestmd512`, `paddd512_mask`,
+  `palignr128` counting bits) are rows of the slate-yar4.87.1.11 rules or barriers.
   A `__builtin_X` declaration whose `X` is a registered library builtin also
   carries `c_builtin_library="X"`, the symbol clang calls when it does not
   open-code the builtin; Slate declares the extern with that `link_name`.

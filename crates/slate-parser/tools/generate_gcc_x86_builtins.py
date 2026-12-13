@@ -184,6 +184,120 @@ def type_aliases(path):
     return dict(re.findall(r"#define\s+(MULTI_ARG_\w+)\s+(\w+_FTYPE_\w+)", path.read_text()))
 
 
+SCALAR_WIDTHS = {
+    "char": 8,
+    "short": 16,
+    "int": 32,
+    "long long": 64,
+    "long": "long",
+    "__int128_t": 128,
+    "__uint128_t": 128,
+    "int8_t": 8,
+    "int16_t": 16,
+    "int32_t": 32,
+    "int64_t": 64,
+    "uint8_t": 8,
+    "uint16_t": 16,
+    "uint32_t": 32,
+    "uint64_t": 64,
+}
+
+
+def scalar_shape(words):
+    words = [word for word in words if word not in ("signed", "unsigned", "const", "volatile", "restrict")]
+    if words[-1:] == ["int"] and len(words) > 1:
+        words = words[:-1]
+    text = " ".join(words) or "int"
+    if text in SCALAR_WIDTHS:
+        return ("int", SCALAR_WIDTHS[text])
+    return (text,)
+
+
+def parameter_shape(tokens):
+    constant = "_Constant" in tokens
+    tokens = [token for token in tokens if token != "_Constant"]
+    if "*" in tokens:
+        return ("ptr",), constant
+    if tokens and tokens[0] in clang.VECTORS:
+        lanes = int(tokens[2])
+        return ("vec", lanes, scalar_shape(tokens[4:-1])), constant
+    return scalar_shape(tokens), constant
+
+
+def prototype_shape(spelling):
+    tokens = clang.TOKEN.findall(spelling)
+    depth = 0
+    for position, token in enumerate(tokens):
+        if token == "<":
+            depth += 1
+        elif token == ">":
+            depth -= 1
+        elif token == "(" and depth == 0:
+            break
+    ret = parameter_shape(tokens[:position])
+    params = [parameter_shape(group) for group in clang.split_parameters(tokens[position + 1 : -1])]
+    return [ret, *params]
+
+
+def abi_equivalent(gcc_spelling, clang_spelling):
+    gcc, clang_shape = prototype_shape(gcc_spelling), prototype_shape(clang_spelling)
+    if len(gcc) != len(clang_shape):
+        return False
+    for (ours, _), (theirs, constant) in zip(gcc, clang_shape):
+        if ours == theirs or (constant and ours[0] == "int" and theirs[0] == "int"):
+            continue
+        return False
+    return True
+
+
+def prototype_parts(spelling):
+    depth = 0
+    for position, char in enumerate(spelling):
+        if char == "<":
+            depth += 1
+        elif char == ">":
+            depth -= 1
+        elif char == "(" and depth == 0:
+            break
+    params, current = [], []
+    for char in spelling[position + 1 : -1]:
+        if char in "<(":
+            depth += 1
+        elif char in ">)":
+            depth -= 1
+        elif char == "," and depth == 0:
+            params.append("".join(current).strip())
+            current = []
+            continue
+        current.append(char)
+    if "".join(current).strip():
+        params.append("".join(current).strip())
+    return spelling[:position].strip(), params
+
+
+def merged_prototype(gcc_spelling, clang_spelling):
+    gcc_ret, gcc_params = prototype_parts(gcc_spelling)
+    clang_ret, clang_params = prototype_parts(clang_spelling)
+    pick = lambda ours, theirs: ours if "*" in ours else theirs
+    params = [pick(ours, theirs) for ours, theirs in zip(gcc_params, clang_params)]
+    return f"{pick(gcc_ret, clang_ret)}({', '.join(params)})"
+
+
+def clang_records(path):
+    text = path.read_text()
+    spellings = dict(
+        re.findall(r'static (\w+): BuiltinPrototype = BuiltinPrototype \{\s*spelling: ("(?:[^"\\]|\\.)*")', text)
+    )
+    records = {}
+    for match in re.finditer(
+        r'ClangBuiltin \{\s*name: "(\w+)",\s*record: "(\w+)",\s*prototype: (?:Some\(&(\w+)\)|None)', text
+    ):
+        name, record, prototype = match.groups()
+        if prototype:
+            records[name] = (record, json.loads(spellings[prototype]))
+    return records
+
+
 def collect(source):
     spellings, functions = type_tables(source / "i386-builtin-types.def")
     aliases = type_aliases(source / "i386-builtins.h")
@@ -247,8 +361,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--gcc-source", type=Path, required=True, help="the gcc/ directory of a GCC checkout")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--clang-builtins",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent / "src" / "sema" / "clang_builtins.rs",
+    )
     args = parser.parse_args()
-    entries = collect(args.gcc_source / "config" / "i386")
+    clang_table = clang_records(args.clang_builtins)
+    entries = [
+        (name, clang_table[name][0], merged_prototype(spelling, clang_table[name][1]), *rest)
+        if name in clang_table and abi_equivalent(spelling, clang_table[name][1])
+        else (name, code, spelling, *rest)
+        for name, code, spelling, *rest in collect(args.gcc_source / "config" / "i386")
+    ]
     prototypes = {}
     for spelling in sorted({entry[2] for entry in entries}):
         prototypes[spelling] = f"GCC_X86_PROTOTYPE_{len(prototypes):04}"
