@@ -442,7 +442,13 @@ looks a name up in this order:
   dispatch on their `BUILT_IN_*` record (`BUILT_IN_ADD_OVERFLOW_P`).
   A `__builtin_X` declaration whose `X` is a registered library builtin also
   carries `c_builtin_library="X"`, the symbol clang calls when it does not
-  open-code the builtin; Slate declares the extern with that `link_name`. Slate
+  open-code the builtin; Slate declares the extern with that `link_name`.
+  A declaration resolved from a clang table (`CLANG_BUILTINS`,
+  `CLANG_X86_BUILTINS`, `CLANG_X86_64_BUILTINS`, `CLANG_AARCH64_BUILTINS`,
+  `CLANG_NEON_BUILTINS`) whose `TARGET_BUILTIN` names features also carries
+  `c_builtin_features="avx512vl,avx512vnni|avxvnni"`, clang's requirement
+  syntax (`,` all, `|` any). gcc-table entries carry none: gcc's mask lists
+  mix and/or (`vpdpbusd_v8si` lists `avx512vl,avx512vnni,avxvnni`). Slate
   maps library symbols through `lowerer/names.rs` and intrinsic aliases through
   `lowerer/intrinsics.rs` plus `lowerer/intrinsics_table.rs`. `__rdtsc` expands
   in `sema/vector_builtins.rs`. See

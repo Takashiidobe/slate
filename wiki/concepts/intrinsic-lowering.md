@@ -45,6 +45,13 @@
 - Calls emit `extern "llvm-intrinsic"` declarations with LLVM `link_name` and
   the `link_llvm_intrinsics` feature gate. No ordinary C extern is emitted for a
   mapped builtin.
+- A call to a builtin with `c_builtin_features` is a barrier when the calling
+  function cannot reach them: `TargetIsa::function_satisfies` closes the unit
+  ISA plus the function's `[target=...]` under clang's implications and checks
+  clang's requirement (`,` all, `|` any; unknown names count as present).
+  Without it rustc aborts in LLVM ("Cannot select: intrinsic
+  %llvm.x86.slwpcb") with no location. x86 only; AArch64 and ARM always pass.
+  Fixture: `tests/fixtures.cli/builtin_target_feature_barriers.c`.
 - Uniquely matching stdarch signatures take precedence over LLVM signatures.
 - Overload positions select call-site types; mangling ignores integer
   signedness, uses vector lane counts, and uses `p0` for ordinary pointers.

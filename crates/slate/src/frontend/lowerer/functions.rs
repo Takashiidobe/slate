@@ -674,6 +674,7 @@ impl FunctionLowerer<'_, '_> {
         };
         self.dependencies.vectorcall |= abi == rust::Abi::VectorcallUnwind;
         self.target_features = self.tables.enabled_target_features(function)?;
+        self.function_target.clone_from(&function.semantics.target);
         let ret = self.lower_return(function)?;
         let mut params = fixed
             .iter()

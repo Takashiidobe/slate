@@ -310,10 +310,6 @@ pub(super) struct BuiltinPrototype {
 }
 
 #[derive(Clone, Copy, Debug)]
-#[expect(
-    dead_code,
-    reason = "generated semantic metadata is consumed incrementally"
-)]
 pub(super) struct ClangBuiltin {
     pub name: &'static str,
     pub record: &'static str,
@@ -367,6 +363,11 @@ impl ClangBuiltin {
                 .map(|header| ("c_builtin_header".into(), header.into())),
         );
         metadata.extend(
+            self.features
+                .filter(|_| self.is_clang_entry())
+                .map(|features| ("c_builtin_features".into(), features.into())),
+        );
+        metadata.extend(
             self.name
                 .strip_prefix("__builtin_")
                 .and_then(|library| {
@@ -377,6 +378,18 @@ impl ClangBuiltin {
                 .map(|library| ("c_builtin_library".into(), library.name.into())),
         );
         metadata
+    }
+
+    fn is_clang_entry(&self) -> bool {
+        [
+            CLANG_BUILTINS,
+            CLANG_X86_BUILTINS,
+            CLANG_X86_64_BUILTINS,
+            CLANG_AARCH64_BUILTINS,
+            CLANG_NEON_BUILTINS,
+        ]
+        .iter()
+        .any(|table| table.as_ptr_range().contains(&std::ptr::from_ref(self)))
     }
 
     // cl.exe gives a bare `exit` or `toupper` declaration no builtin semantics.

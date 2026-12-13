@@ -109,6 +109,7 @@ struct Tables<'m> {
     support_functions: HashMap<BindingId, libc_symbols::SupportFunction>,
     support_globals: HashMap<BindingId, &'static crate::libc_catalog::Symbol>,
     intrinsics: HashMap<BindingId, &'static intrinsics_table::IntrinsicSignature>,
+    builtin_features: HashMap<BindingId, &'m str>,
     sve_intrinsics: HashMap<BindingId, &'static sve::SveIntrinsic>,
     bindings: HashMap<BindingId, String>,
     shadowed: BTreeMap<rust::Ident, rust::Ident>,
@@ -265,6 +266,7 @@ struct FunctionLowerer<'a, 'm> {
     padding_unobserved: bool,
     address_image_fill: bool,
     target_features: Vec<&'static str>,
+    function_target: Vec<ir::TargetFeature>,
     shared_pointers: HashMap<BindingId, String>,
     captured: HashSet<BindingId>,
     byref: HashSet<BindingId>,
@@ -1109,6 +1111,18 @@ impl<'m> ModuleLowerer<'m> {
                         function.value.id,
                         intrinsics::builtin_intrinsic(module, function)?,
                     ))
+                })
+                .collect(),
+            builtin_features: module
+                .functions
+                .iter()
+                .filter_map(|function| {
+                    let (_, features) = module
+                        .metadata
+                        .get(&function.id)?
+                        .iter()
+                        .find(|(key, _)| key == "c_builtin_features")?;
+                    Some((function.value.id, features.as_str()))
                 })
                 .collect(),
             sve_intrinsics: module

@@ -632,6 +632,30 @@ impl X86Isa {
         flavor: CompilerFlavor,
         features: &[TargetFeature],
     ) -> u64 {
+        self.vector_register_bytes()
+            .max(Self::function(family, flavor, features).vector_register_bytes())
+    }
+
+    pub fn function_satisfies(
+        self,
+        family: TargetFamily,
+        features: &[TargetFeature],
+        requirement: &str,
+    ) -> bool {
+        let enabled = self
+            .features
+            .union(Self::function(family, CompilerFlavor::Clang, features).features);
+        requirement.split('|').any(|alternative| {
+            alternative.split(',').all(|name| {
+                ALL_FEATURES
+                    .iter()
+                    .find(|feature| feature.spelling() == name.trim())
+                    .is_none_or(|feature| enabled.contains(*feature))
+            })
+        })
+    }
+
+    fn function(family: TargetFamily, flavor: CompilerFlavor, features: &[TargetFeature]) -> Self {
         let mut arch = None;
         let mut request = X86IsaRequest::default();
         for feature in features {
@@ -652,9 +676,7 @@ impl X86Isa {
                 request.set(feature, enabled);
             }
         }
-        let function = Self::resolve(family, arch, &request, flavor);
-        self.vector_register_bytes()
-            .max(function.vector_register_bytes())
+        Self::resolve(family, arch, &request, flavor)
     }
 
     pub fn predefines(self, family: TargetFamily, flavor: CompilerFlavor) -> Vec<String> {

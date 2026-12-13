@@ -67,6 +67,7 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             padding_unobserved: false,
             address_image_fill: false,
             target_features: Vec::new(),
+            function_target: Vec::new(),
             shared_pointers: HashMap::new(),
             captured: HashSet::new(),
             byref: HashSet::new(),
@@ -315,6 +316,7 @@ impl FunctionLowerer<'_, '_> {
             child.locals = std::cell::RefCell::new(self.locals.borrow().clone());
             child.byref = self.byref.clone();
             child.target_features = self.target_features.clone();
+            child.function_target = self.function_target.clone();
             child.lower_block_function(&block.function, &function_name, &captures_ty, loads)?
         };
         self.dependencies.block_items.push(item);

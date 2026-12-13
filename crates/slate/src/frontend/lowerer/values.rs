@@ -2906,6 +2906,7 @@ impl FunctionLowerer<'_, '_> {
                 ..
             } if self.tables.intrinsics.contains_key(id) => {
                 let label = self.tables.names[id].rust.clone();
+                self.require_builtin_features(*id)?;
                 self.lower_intrinsic(&label, self.tables.intrinsics[id], arguments, &value.ty)?
             }
             ValueKind::Call {

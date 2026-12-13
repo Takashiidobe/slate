@@ -288,6 +288,27 @@ impl Tables<'_> {
 }
 
 impl FunctionLowerer<'_, '_> {
+    pub(super) fn require_builtin_features(&self, builtin: BindingId) -> Result<()> {
+        let Some(requirement) = self.tables.builtin_features.get(&builtin) else {
+            return Ok(());
+        };
+        let target = self.tables.target;
+        if target
+            .isa
+            .function_satisfies(target.family, &self.function_target, requirement)
+        {
+            return Ok(());
+        }
+        Err(Construct::Function {
+            name: self.owner.clone(),
+            detail: format!(
+                "builtin `{}` needs target feature `{requirement}`",
+                self.tables.builtin_name(builtin).unwrap_or_default()
+            ),
+        }
+        .into())
+    }
+
     pub(super) fn lower_cpu_builtin(
         &mut self,
         value: &ir::Value,

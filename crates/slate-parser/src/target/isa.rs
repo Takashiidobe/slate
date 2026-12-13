@@ -206,6 +206,18 @@ impl TargetIsa {
         }
     }
 
+    pub fn function_satisfies(
+        self,
+        family: TargetFamily,
+        features: &[TargetFeature],
+        requirement: &str,
+    ) -> bool {
+        match self {
+            Self::X86(isa) => isa.function_satisfies(family, features, requirement),
+            Self::AArch64(_) | Self::Arm(_) => true,
+        }
+    }
+
     pub fn arm_hard_float(self) -> bool {
         matches!(self, Self::Arm(isa) if isa.hard_float())
     }
