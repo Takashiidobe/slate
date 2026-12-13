@@ -41,7 +41,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: const SV_PLDL1KEEP: u32 = 0;
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn scaled_sum(
 // CHECK-NEXT:     pg: core::arch::aarch64::svbool_t,
 // CHECK-NEXT:     a: core::arch::aarch64::svint32_t,
@@ -56,7 +56,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn rotate_one(
 // CHECK-NEXT:     a: core::arch::aarch64::svint32_t,
 // CHECK-NEXT:     b: core::arch::aarch64::svint32_t,
@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { core::arch::aarch64::svext_s32::<{ (1u64) as i32 }>(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn bump(
 // CHECK-NEXT:     slot: &mut core::arch::aarch64::svint32_t,
 // CHECK-NEXT:     by: core::arch::aarch64::svint32_t,
@@ -74,7 +74,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut r#in: [i32; 64] = [0i32; 64];
 // CHECK-NEXT:     let mut out: [i32; 64] = [0i32; 64];

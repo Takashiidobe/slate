@@ -78,6 +78,7 @@ const X86_FEATURES: &[(&str, &str, Option<rust::Feature>)] = &[
         "clflushopt",
         Some(rust::Feature::ClflushoptTargetFeature),
     ),
+    ("crc32", "sse4.2", None),
     ("cx16", "cmpxchg16b", None),
     ("f16c", "f16c", None),
     ("fma", "fma", None),
@@ -177,7 +178,40 @@ const AARCH64_UNSTABLE_FEATURES: &[&str] = &[
     "sve2p1",
 ];
 
-const X86_UNDETECTABLE_FEATURES: &[&str] = &["fma4"];
+const X86_UNDETECTABLE_FEATURES: &[&str] = &["fma4", "crc32"];
+
+const X86_LLVM_ONLY_FEATURES: &[&str] = &[
+    "amx-tf32",
+    "cldemote",
+    "clwb",
+    "clzero",
+    "enqcmd",
+    "fsgsbase",
+    "hreset",
+    "invpcid",
+    "lwp",
+    "mmx",
+    "mwaitx",
+    "pconfig",
+    "pku",
+    "prefetchi",
+    "ptwrite",
+    "raoint",
+    "rdpid",
+    "rdpru",
+    "serialize",
+    "sgx",
+    "shstk",
+    "tsxldtrk",
+    "uintr",
+    "usermsr",
+    "waitpkg",
+    "wbnoinvd",
+];
+
+fn x86_llvm_only(name: &str) -> bool {
+    X86_LLVM_ONLY_FEATURES.contains(&name.trim())
+}
 
 fn rustc_x86_feature(clang: &str) -> Option<(&'static str, Option<rust::Feature>)> {
     X86_FEATURES
@@ -220,6 +254,7 @@ pub(super) fn unit_target_features(target: &TargetInfo) -> Vec<&'static str> {
             features.push(*rustc);
         }
     }
+    features.sort_unstable();
     features
 }
 
@@ -345,8 +380,13 @@ impl Tables<'_> {
             match feature {
                 ir::TargetFeature::Enable(name) if name == "default" => {}
                 ir::TargetFeature::Enable(name) => {
-                    let rustc = rustc_features(self.target.family, name)
-                        .ok_or_else(|| unsupported(format!("target feature `{name}`")))?;
+                    let rustc = rustc_features(self.target.family, name).ok_or_else(|| {
+                        unsupported(if self.is_x86() && x86_llvm_only(name) {
+                            format!("target feature `{name}` has no rustc spelling")
+                        } else {
+                            format!("target feature `{name}`")
+                        })
+                    })?;
                     for feature in rustc {
                         if !enabled.contains(feature) {
                             enabled.push(feature);
@@ -392,20 +432,38 @@ impl FunctionLowerer<'_, '_> {
             return Ok(());
         };
         let target = self.tables.target;
-        if target
-            .isa
-            .function_satisfies(target.family, &self.function_target, requirement)
-        {
+        let satisfies = |alternative: &str| {
+            target
+                .isa
+                .function_satisfies(target.family, &self.function_target, alternative)
+        };
+        if !satisfies(requirement) {
+            return Err(self.builtin_feature_barrier(builtin, requirement, ""));
+        }
+        let rustc_reachable = !target.family.is_x86()
+            || requirement.split('|').any(|alternative| {
+                satisfies(alternative) && !alternative.split(',').any(x86_llvm_only)
+            });
+        if rustc_reachable {
             return Ok(());
         }
-        Err(Construct::Function {
+        Err(self.builtin_feature_barrier(builtin, requirement, ", which rustc cannot enable"))
+    }
+
+    fn builtin_feature_barrier(
+        &self,
+        builtin: BindingId,
+        requirement: &str,
+        reason: &str,
+    ) -> Failure {
+        Construct::Function {
             name: self.owner.clone(),
             detail: format!(
-                "builtin `{}` needs target feature `{requirement}`",
+                "builtin `{}` needs target feature `{requirement}`{reason}",
                 self.tables.builtin_name(builtin).unwrap_or_default()
             ),
         }
-        .into())
+        .into()
     }
 
     pub(super) fn lower_cpu_builtin(
@@ -423,8 +481,8 @@ impl FunctionLowerer<'_, '_> {
                 let (rustc, gate) = self
                     .tables
                     .string_argument(feature)
+                    .filter(|clang| !X86_UNDETECTABLE_FEATURES.contains(clang))
                     .and_then(rustc_x86_feature)
-                    .filter(|(rustc, _)| !X86_UNDETECTABLE_FEATURES.contains(rustc))
                     .ok_or_else(|| unsupported_value(value))?;
                 self.dependencies.feature_gates.extend(gate);
                 Ok(Expr::Macro {

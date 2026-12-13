@@ -87,7 +87,7 @@ int main(void) {
 // CHECK-NEXT:     ) -> core::simd::Simd<f16, 8>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vabsq_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
@@ -106,7 +106,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vaddq_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -116,7 +116,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcgtq_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -134,7 +134,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vfmaq_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -167,7 +167,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vmaxq_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -194,7 +194,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vmulq_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -204,7 +204,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_s32(__p0: i32) -> core::simd::Simd<i32, 4> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i32, 4> = unsafe {
@@ -219,7 +219,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vget_high_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 4> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = core::simd::simd_swizzle!(
@@ -230,7 +230,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vget_low_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 4> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = core::simd::simd_swizzle!(
@@ -241,7 +241,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcvt_f16_f32(__p0: core::simd::Simd<f32, 4>) -> core::simd::Simd<f16, 4> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = unsafe {
@@ -260,7 +260,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcvt_f32_f16(__p0: core::simd::Simd<f16, 4>) -> core::simd::Simd<f32, 4> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f32, 4> = unsafe {
@@ -279,7 +279,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vrndnq_f16(__p0: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 8> = unsafe {
@@ -298,7 +298,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vminnmq_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -325,7 +325,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsqrt_f16(__p0: core::simd::Simd<f16, 4>) -> core::simd::Simd<f16, 4> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f16, 4> = unsafe {
@@ -344,7 +344,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vreinterpretq_u16_f16(
 // CHECK-NEXT:     __p0: core::simd::Simd<f16, 8>,
@@ -355,7 +355,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn add(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
@@ -363,7 +363,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vaddq_f16(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn mul(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
@@ -371,7 +371,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vmulq_f16(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn fma_(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
@@ -380,7 +380,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vfmaq_f16(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn mx(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
@@ -388,7 +388,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vmaxq_f16(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn mnm(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
@@ -396,22 +396,22 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vminnmq_f16(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn ab(a: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
 // CHECK-NEXT:     return unsafe { vabsq_f16(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn rn(a: core::simd::Simd<f16, 8>) -> core::simd::Simd<f16, 8> {
 // CHECK-NEXT:     return unsafe { vrndnq_f16(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn sq(a: core::simd::Simd<f16, 4>) -> core::simd::Simd<f16, 4> {
 // CHECK-NEXT:     return unsafe { vsqrt_f16(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn gt(
 // CHECK-NEXT:     a: core::simd::Simd<f16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<f16, 8>,
@@ -419,7 +419,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vcgtq_f16(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn show(name: *const u8, v: core::simd::Simd<f16, 8>) {
 // CHECK-NEXT:     let mut out: [f16; 8] = [0 as f16; 8];
 // CHECK-NEXT:     let __s1: core::simd::Simd<f16, 8> = v;
@@ -444,7 +444,7 @@ int main(void) {
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fp16,lse,rdm")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: core::simd::Simd<f16, 8> = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()

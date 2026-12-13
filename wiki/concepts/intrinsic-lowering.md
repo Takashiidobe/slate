@@ -51,6 +51,13 @@
   clang's requirement (`,` all, `|` any; unknown names count as present).
   Without it rustc aborts in LLVM ("Cannot select: intrinsic
   %llvm.x86.slwpcb") with no location. x86 only; AArch64 and ARM always pass.
+  An alternative that needs a feature in `X86_LLVM_ONLY_FEATURES` (clwb,
+  rdpid, lwp, …: LLVM knows it, rustc's `#[target_feature]` cannot name it,
+  and `-Ctarget-feature=+<f>` for unknown names is being phased out) never
+  satisfies, even under `-m<f>`, since rustc cannot pass the feature to LLVM.
+  A function whose `target(...)` names one is a "has no rustc spelling"
+  barrier. Lowering these builtins to `asm!` is deferred until a project needs
+  one (slate-yar4.90).
   Fixture: `tests/fixtures.cli/builtin_target_feature_barriers.c`.
 - Uniquely matching stdarch signatures take precedence over LLVM signatures.
 - Overload positions select call-site types; mangling ignores integer

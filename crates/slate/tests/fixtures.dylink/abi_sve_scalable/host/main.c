@@ -71,7 +71,7 @@ int main(void) {
 // CHECK-NEXT: use slate_support::dlclose;
 // CHECK-NEXT: use slate_support::dlsym;
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.host_double_plus_one")]
 // CHECK-NEXT: unsafe extern "C-unwind" fn host_double_plus_one(
 // CHECK-NEXT:     v: core::arch::aarch64::svint32_t,
@@ -89,7 +89,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut u8);
 // CHECK-NEXT:     if lib.is_null() {

@@ -121,7 +121,7 @@ int main(void) {
 // CHECK-NEXT:     ".arch armv8.2-a+sve\n.text\n.globl zreg_mul_add\n.type zreg_mul_add, %function\nzreg_mul_add:\n  ptrue p0.s\n  mul z0.s, p0/m, z0.s, z1.s\n  mov z2.s, w0\n  add z0.s, z0.s, z2.s\n  ret\n.size zreg_mul_add, .-zreg_mul_add\n.globl zreg_scale\n.type zreg_scale, %function\nzreg_scale:\n  ptrue p0.d\n  fmul z0.d, p0/m, z0.d, z1.d\n  ret\n.size zreg_scale, .-zreg_scale\n",
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let a: core::simd::Simd<i32, 16> = core::simd::Simd::from_array(
 // CHECK-NEXT:         [

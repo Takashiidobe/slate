@@ -271,7 +271,7 @@ int main(void) {
 // CHECK-NEXT:     ) -> core::simd::Simd<f32, 4>;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdotq_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -304,7 +304,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdotq_s32(
 // CHECK-NEXT:     __p0: core::simd::Simd<i32, 4>,
@@ -333,7 +333,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdot_s32(
 // CHECK-NEXT:     __p0: core::simd::Simd<i32, 2>,
@@ -362,7 +362,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_u8(__p0: u8) -> core::simd::Simd<u8, 16> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<u8, 16> = unsafe {
@@ -396,7 +396,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_u32(__p0: u32) -> core::simd::Simd<u32, 4> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<u32, 4> = unsafe {
@@ -411,7 +411,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_s8(__p0: i8) -> core::simd::Simd<i8, 16> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i8, 16> = unsafe {
@@ -445,7 +445,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_s32(__p0: i32) -> core::simd::Simd<i32, 4> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i32, 4> = unsafe {
@@ -460,7 +460,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_s16(__p0: i16) -> core::simd::Simd<i16, 8> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i16, 8> = unsafe {
@@ -477,7 +477,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdup_n_s8(__p0: i8) -> core::simd::Simd<i8, 8> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i8, 8> = unsafe { core::mem::zeroed() };
@@ -492,7 +492,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdup_n_s32(__p0: i32) -> core::simd::Simd<i32, 2> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i32, 2> = unsafe {
@@ -507,7 +507,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdup_n_s16(__p0: i16) -> core::simd::Simd<i16, 4> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i16, 4> = unsafe {
@@ -522,7 +522,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vqrdmlahq_s32(
 // CHECK-NEXT:     __p0: core::simd::Simd<i32, 4>,
@@ -555,7 +555,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vqrdmlsh_s16(
 // CHECK-NEXT:     __p0: core::simd::Simd<i16, 4>,
@@ -588,7 +588,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcmlaq_f32(
 // CHECK-NEXT:     __p0: core::simd::Simd<f32, 4>,
@@ -621,7 +621,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcmlaq_rot90_f32(
 // CHECK-NEXT:     __p0: core::simd::Simd<f32, 4>,
@@ -654,7 +654,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vaesdq_u8(
 // CHECK-NEXT:     __p0: core::simd::Simd<u8, 16>,
@@ -687,7 +687,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vaeseq_u8(
 // CHECK-NEXT:     __p0: core::simd::Simd<u8, 16>,
@@ -720,7 +720,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vaesimcq_u8(__p0: core::simd::Simd<u8, 16>) -> core::simd::Simd<u8, 16> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<u8, 16> = unsafe {
@@ -743,7 +743,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vaesmcq_u8(__p0: core::simd::Simd<u8, 16>) -> core::simd::Simd<u8, 16> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<u8, 16> = unsafe {
@@ -766,7 +766,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha1su0q_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -807,7 +807,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha1su1q_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -840,7 +840,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha256hq_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -881,7 +881,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha256h2q_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -922,7 +922,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha256su0q_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -955,7 +955,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha256su1q_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -996,7 +996,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vbcaxq_u8(
 // CHECK-NEXT:     __p0: core::simd::Simd<u8, 16>,
@@ -1029,7 +1029,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vbcaxq_s16(
 // CHECK-NEXT:     __p0: core::simd::Simd<i16, 8>,
@@ -1062,7 +1062,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn veor3q_u8(
 // CHECK-NEXT:     __p0: core::simd::Simd<u8, 16>,
@@ -1095,7 +1095,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn veor3q_s16(
 // CHECK-NEXT:     __p0: core::simd::Simd<i16, 8>,
@@ -1128,7 +1128,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vrax1q_u64(
 // CHECK-NEXT:     __p0: core::simd::Simd<u64, 2>,
@@ -1161,7 +1161,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha512hq_u64(
 // CHECK-NEXT:     __p0: core::simd::Simd<u64, 2>,
@@ -1202,7 +1202,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha512h2q_u64(
 // CHECK-NEXT:     __p0: core::simd::Simd<u64, 2>,
@@ -1243,7 +1243,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha512su0q_u64(
 // CHECK-NEXT:     __p0: core::simd::Simd<u64, 2>,
@@ -1276,7 +1276,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsha512su1q_u64(
 // CHECK-NEXT:     __p0: core::simd::Simd<u64, 2>,
@@ -1317,7 +1317,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsm4eq_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -1350,7 +1350,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vsm4ekeyq_u32(
 // CHECK-NEXT:     __p0: core::simd::Simd<u32, 4>,
@@ -1383,7 +1383,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcmlaq_rot180_f64(
 // CHECK-NEXT:     __p0: core::simd::Simd<f64, 2>,
@@ -1416,7 +1416,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vcmlaq_rot270_f64(
 // CHECK-NEXT:     __p0: core::simd::Simd<f64, 2>,
@@ -1449,7 +1449,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vrnd32xq_f32(__p0: core::simd::Simd<f32, 4>) -> core::simd::Simd<f32, 4> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f32, 4> = unsafe {
@@ -1468,7 +1468,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vrnd32z_f32(__p0: core::simd::Simd<f32, 2>) -> core::simd::Simd<f32, 2> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f32, 2> = unsafe {
@@ -1487,7 +1487,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vrnd64xq_f64(__p0: core::simd::Simd<f64, 2>) -> core::simd::Simd<f64, 2> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f64, 2> = unsafe {
@@ -1506,7 +1506,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4,neon")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vrnd64zq_f64(__p0: core::simd::Simd<f64, 2>) -> core::simd::Simd<f64, 2> {
 // CHECK-NEXT:     let __ret: core::simd::Simd<f64, 2> = unsafe {
@@ -1525,55 +1525,55 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32b(__a: u32, __b: u8) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_462155345eff895(__a as i32, (__b as u32) as i32) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32h(__a: u32, __b: u16) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_272725c78f4b77d8(__a as i32, (__b as u32) as i32) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32w(__a: u32, __b: u32) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_e2d7c1a8b1fbce0c(__a as i32, __b as i32) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32d(__a: u32, __b: u64) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_17cb5fa68264df63(__a as i32, __b as i64) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32cb(__a: u32, __b: u8) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_4abbdc21752fc676(__a as i32, (__b as u32) as i32) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32ch(__a: u32, __b: u16) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_a24e9017c6d6c1f5(__a as i32, (__b as u32) as i32) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32cw(__a: u32, __b: u32) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_cf85b123f0c23c23(__a as i32, __b as i32) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn __crc32cd(__a: u32, __b: u64) -> u32 {
 // CHECK-NEXT:     unsafe { __slate_intrinsic_9cea499d891e45a3(__a as i32, __b as i64) as u32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn dot(
 // CHECK-NEXT:     a: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<i8, 16>,
@@ -1582,7 +1582,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vdotq_s32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn udot(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u8, 16>,
@@ -1591,7 +1591,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vdotq_u32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn dot64(
 // CHECK-NEXT:     a: core::simd::Simd<i32, 2>,
 // CHECK-NEXT:     b: core::simd::Simd<i8, 8>,
@@ -1600,7 +1600,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vdot_s32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn rdm(
 // CHECK-NEXT:     a: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<i32, 4>,
@@ -1609,7 +1609,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vqrdmlahq_s32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn rdms(
 // CHECK-NEXT:     a: core::simd::Simd<i16, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<i16, 4>,
@@ -1618,7 +1618,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vqrdmlsh_s16(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn sha(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u32, 4>,
@@ -1627,7 +1627,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vsha256hq_u32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn sha2(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u32, 4>,
@@ -1636,7 +1636,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vsha256h2q_u32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn shas0(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u32, 4>,
@@ -1644,7 +1644,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vsha256su0q_u32(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn shas1(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u32, 4>,
@@ -1653,7 +1653,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vsha256su1q_u32(a, b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn aes(
 // CHECK-NEXT:     a: core::simd::Simd<u8, 16>,
 // CHECK-NEXT:     b: core::simd::Simd<u8, 16>,
@@ -1661,7 +1661,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vaesmcq_u8(vaeseq_u8(a, b)) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn aesd(
 // CHECK-NEXT:     a: core::simd::Simd<u8, 16>,
 // CHECK-NEXT:     b: core::simd::Simd<u8, 16>,
@@ -1669,7 +1669,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vaesimcq_u8(vaesdq_u8(a, b)) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn cmla(
 // CHECK-NEXT:     a: core::simd::Simd<f32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<f32, 4>,
@@ -1678,22 +1678,22 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vcmlaq_rot90_f32(vcmlaq_f32(a, b, c), b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn r32(a: core::simd::Simd<f32, 4>) -> core::simd::Simd<f32, 4> {
 // CHECK-NEXT:     return unsafe { vrnd32xq_f32(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn r64(a: core::simd::Simd<f64, 2>) -> core::simd::Simd<f64, 2> {
 // CHECK-NEXT:     return unsafe { vrnd64zq_f64(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn crc(a: u32, b: u8) -> u32 {
 // CHECK-NEXT:     unsafe { __crc32b(a, b) ^ __crc32cd(a, 0x1234567890u64) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn sha512(
 // CHECK-NEXT:     a: core::simd::Simd<u64, 2>,
 // CHECK-NEXT:     b: core::simd::Simd<u64, 2>,
@@ -1708,7 +1708,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn sha1s(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u32, 4>,
@@ -1717,7 +1717,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vsha1su1q_u32(vsha1su0q_u32(a, b, c), b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn eor3(
 // CHECK-NEXT:     a: core::simd::Simd<u8, 16>,
 // CHECK-NEXT:     b: core::simd::Simd<u8, 16>,
@@ -1726,7 +1726,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vbcaxq_u8(veor3q_u8(a, b, c), b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn eor3s(
 // CHECK-NEXT:     a: core::simd::Simd<i16, 8>,
 // CHECK-NEXT:     b: core::simd::Simd<i16, 8>,
@@ -1735,7 +1735,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vbcaxq_s16(veor3q_s16(a, b, c), b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn rax(
 // CHECK-NEXT:     a: core::simd::Simd<u64, 2>,
 // CHECK-NEXT:     b: core::simd::Simd<u64, 2>,
@@ -1743,7 +1743,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vrax1q_u64(a, b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn sm4(
 // CHECK-NEXT:     a: core::simd::Simd<u32, 4>,
 // CHECK-NEXT:     b: core::simd::Simd<u32, 4>,
@@ -1751,17 +1751,17 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vsm4ekeyq_u32(vsm4eq_u32(a, b), b) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn r32z(a: core::simd::Simd<f32, 2>) -> core::simd::Simd<f32, 2> {
 // CHECK-NEXT:     return unsafe { vrnd32z_f32(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn r64x(a: core::simd::Simd<f64, 2>) -> core::simd::Simd<f64, 2> {
 // CHECK-NEXT:     return unsafe { vrnd64xq_f64(a) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn cmla64(
 // CHECK-NEXT:     a: core::simd::Simd<f64, 2>,
 // CHECK-NEXT:     b: core::simd::Simd<f64, 2>,
@@ -1770,7 +1770,7 @@ int main(void) {
 // CHECK-NEXT:     return unsafe { vcmlaq_rot270_f64(vcmlaq_rot180_f64(a, b, c), b, c) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn crcs(a: u32, h: u16, w: u32, d: u64) -> u32 {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         __crc32h(a, h) ^ __crc32w(a, w) ^ __crc32d(a, d) ^ __crc32cb(a, w as u8)
@@ -1778,7 +1778,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,rcpc,dotprod,bti,fcma,jsconv,frintts,aes,sha2,sha3,sm4")]
+// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: core::simd::Simd<f32, 4> = unsafe {
 // CHECK-NEXT:         core::mem::zeroed()

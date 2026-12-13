@@ -69,31 +69,31 @@ int main(void) {
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn scale(a: core::simd::Simd<i32, 16>, factor: i32) -> core::simd::Simd<i32, 16> {
 // CHECK-NEXT:     return a * core::simd::Simd::splat(factor) + (a >> core::simd::Simd::splat(1i32));
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn halve(a: core::simd::Simd<f64, 8>) -> core::simd::Simd<f64, 8> {
 // CHECK-NEXT:     return a / core::simd::Simd::splat(2.0f64);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn as_gnu(a: core::simd::Simd<i32, 16>) -> core::simd::Simd<i32, 16> {
 // CHECK-NEXT:     return unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i32, 16>, core::simd::Simd<i32, 16>>(a)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn predicate_of(bytes: core::simd::Simd<u8, 8>) -> core::simd::Simd<i8, 8> {
 // CHECK-NEXT:     return unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<u8, 8>, core::simd::Simd<i8, 8>>(bytes)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };

@@ -30,7 +30,7 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8.2-a+dotprod" }
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,dotprod,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_s8(__p0: i8) -> core::simd::Simd<i8, 16> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<i8, 16> = unsafe {
@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,dotprod,neon")]
+// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm,neon")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn vdupq_n_s32(__p0: i32) -> core::simd::Simd<i32, 4> {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<i32, 4> = unsafe {
@@ -79,7 +79,7 @@ int main(void) {
 // CHECK-NEXT:     return __ret;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,dotprod")]
+// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: unsafe fn dot(
 // CHECK-NEXT:     mut acc: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:     a: core::simd::Simd<i8, 16>,
@@ -111,7 +111,7 @@ int main(void) {
 // CHECK-NEXT:     return acc;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,dotprod")]
+// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: #[unsafe(link_section = ".text.slate_distinct.main.crc")]
 // CHECK-NEXT: unsafe extern "C-unwind" fn crc(mut c: u32, v: u8) -> u32 {
 // CHECK-NEXT:     unsafe {
@@ -125,12 +125,12 @@ int main(void) {
 // CHECK-NEXT:     c
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,dotprod")]
+// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: unsafe fn pick() -> Option<unsafe extern "C-unwind" fn(u32, u8) -> u32> {
 // CHECK-NEXT:     Some(crc)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,crc,lse,dotprod")]
+// CHECK-NEXT: #[target_feature(enable = "crc,dotprod,lse,rdm")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let r: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         dot(vdupq_n_s32(1i32), vdupq_n_s8(2i8), vdupq_n_s8(-3i8))

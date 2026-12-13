@@ -38,7 +38,7 @@ int main(void) {
 // CHECK-NEXT:     ],
 // CHECK-NEXT: );
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn widen(v: core::simd::Simd<i32, 16>) -> core::arch::aarch64::svint32_t {
 // CHECK-NEXT:     return unsafe {
 // CHECK-NEXT:         core::arch::aarch64::svld1_s32(
@@ -48,7 +48,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn narrow(v: core::arch::aarch64::svint32_t) -> core::simd::Simd<i32, 16> {
 // CHECK-NEXT:     return {
 // CHECK-NEXT:         let mut __sve_lanes: [i32; 16] = [0i32; 16];
@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdm,fp16,crc,lse,sve,fcma")]
+// CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let live: core::arch::aarch64::svint32_t = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::svadd_n_s32_x(
