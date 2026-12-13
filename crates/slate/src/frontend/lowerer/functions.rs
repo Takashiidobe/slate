@@ -865,7 +865,9 @@ impl FunctionLowerer<'_, '_> {
                 self.lower_returned(value)?
             })));
         }
-        let target_feature = self.tables.target_feature_attr(function)?;
+        let target_feature = self
+            .tables
+            .target_feature_attr(function, &mut self.dependencies.feature_gates)?;
         let inline = match function.semantics.inlining {
             Some(ir::Inlining::Always) => Some(rust::Attr::Inline(rust::InlineHint::Always)),
             Some(ir::Inlining::Never) => Some(rust::Attr::Inline(rust::InlineHint::Never)),

@@ -1,53 +1,128 @@
 use super::*;
 use slate_parser::target_info::TargetFamily;
 
-const X86_FEATURES: &[(&str, &str)] = &[
-    ("adx", "adx"),
-    ("aes", "aes"),
-    ("avx", "avx"),
-    ("avx2", "avx2"),
-    ("avx512bf16", "avx512bf16"),
-    ("avx512bitalg", "avx512bitalg"),
-    ("avx512bw", "avx512bw"),
-    ("avx512cd", "avx512cd"),
-    ("avx512dq", "avx512dq"),
-    ("avx512f", "avx512f"),
-    ("avx512ifma", "avx512ifma"),
-    ("avx512vbmi", "avx512vbmi"),
-    ("avx512vbmi2", "avx512vbmi2"),
-    ("avx512vl", "avx512vl"),
-    ("avx512vnni", "avx512vnni"),
-    ("avx512vp2intersect", "avx512vp2intersect"),
-    ("avx512vpopcntdq", "avx512vpopcntdq"),
-    ("bmi", "bmi1"),
-    ("bmi2", "bmi2"),
-    ("cx16", "cmpxchg16b"),
-    ("f16c", "f16c"),
-    ("fma", "fma"),
-    ("fxsr", "fxsr"),
-    ("gfni", "gfni"),
-    ("lzcnt", "lzcnt"),
-    ("movbe", "movbe"),
-    ("pclmul", "pclmulqdq"),
-    ("popcnt", "popcnt"),
-    ("rdrnd", "rdrand"),
-    ("rdseed", "rdseed"),
-    ("rtm", "rtm"),
-    ("sha", "sha"),
-    ("sse", "sse"),
-    ("sse2", "sse2"),
-    ("sse3", "sse3"),
-    ("sse4.1", "sse4.1"),
-    ("sse4.2", "sse4.2"),
-    ("sse4a", "sse4a"),
-    ("ssse3", "ssse3"),
-    ("tbm", "tbm"),
-    ("vaes", "vaes"),
-    ("vpclmulqdq", "vpclmulqdq"),
-    ("xsave", "xsave"),
-    ("xsavec", "xsavec"),
-    ("xsaveopt", "xsaveopt"),
-    ("xsaves", "xsaves"),
+const X86_FEATURES: &[(&str, &str, Option<rust::Feature>)] = &[
+    ("adx", "adx", None),
+    ("aes", "aes", None),
+    (
+        "amx-avx512",
+        "amx-avx512",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    (
+        "amx-bf16",
+        "amx-bf16",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    (
+        "amx-complex",
+        "amx-complex",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    (
+        "amx-fp16",
+        "amx-fp16",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    ("amx-fp8", "amx-fp8", Some(rust::Feature::X86AmxIntrinsics)),
+    (
+        "amx-int8",
+        "amx-int8",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    (
+        "amx-movrs",
+        "amx-movrs",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    (
+        "amx-tile",
+        "amx-tile",
+        Some(rust::Feature::X86AmxIntrinsics),
+    ),
+    ("avx", "avx", None),
+    (
+        "avx10.1",
+        "avx10.1",
+        Some(rust::Feature::Avx10TargetFeature),
+    ),
+    (
+        "avx10.2",
+        "avx10.2",
+        Some(rust::Feature::Avx10TargetFeature),
+    ),
+    ("avx2", "avx2", None),
+    ("avx512bf16", "avx512bf16", None),
+    ("avx512bitalg", "avx512bitalg", None),
+    ("avx512bw", "avx512bw", None),
+    ("avx512cd", "avx512cd", None),
+    ("avx512dq", "avx512dq", None),
+    ("avx512f", "avx512f", None),
+    ("avx512fp16", "avx512fp16", None),
+    ("avx512ifma", "avx512ifma", None),
+    ("avx512vbmi", "avx512vbmi", None),
+    ("avx512vbmi2", "avx512vbmi2", None),
+    ("avx512vl", "avx512vl", None),
+    ("avx512vnni", "avx512vnni", None),
+    ("avx512vp2intersect", "avx512vp2intersect", None),
+    ("avx512vpopcntdq", "avx512vpopcntdq", None),
+    ("avxifma", "avxifma", None),
+    ("avxneconvert", "avxneconvert", None),
+    ("avxvnni", "avxvnni", None),
+    ("avxvnniint16", "avxvnniint16", None),
+    ("avxvnniint8", "avxvnniint8", None),
+    ("bmi", "bmi1", None),
+    ("bmi2", "bmi2", None),
+    (
+        "clflushopt",
+        "clflushopt",
+        Some(rust::Feature::ClflushoptTargetFeature),
+    ),
+    ("cx16", "cmpxchg16b", None),
+    ("f16c", "f16c", None),
+    ("fma", "fma", None),
+    ("fma4", "fma4", Some(rust::Feature::Fma4TargetFeature)),
+    ("fxsr", "fxsr", None),
+    ("gfni", "gfni", None),
+    ("kl", "kl", None),
+    ("lzcnt", "lzcnt", None),
+    ("movbe", "movbe", None),
+    (
+        "movdir64b",
+        "movdir64b",
+        Some(rust::Feature::Movdir64bTargetFeature),
+    ),
+    (
+        "movdiri",
+        "movdiri",
+        Some(rust::Feature::MovdiriTargetFeature),
+    ),
+    ("movrs", "movrs", Some(rust::Feature::MovrsTargetFeature)),
+    ("pclmul", "pclmulqdq", None),
+    ("popcnt", "popcnt", None),
+    ("rdrnd", "rdrand", None),
+    ("rdseed", "rdseed", None),
+    ("rtm", "rtm", Some(rust::Feature::RtmTargetFeature)),
+    ("sha", "sha", None),
+    ("sha512", "sha512", None),
+    ("sm3", "sm3", None),
+    ("sm4", "sm4", None),
+    ("sse", "sse", None),
+    ("sse2", "sse2", None),
+    ("sse3", "sse3", None),
+    ("sse4.1", "sse4.1", None),
+    ("sse4.2", "sse4.2", None),
+    ("sse4a", "sse4a", None),
+    ("ssse3", "ssse3", None),
+    ("tbm", "tbm", None),
+    ("vaes", "vaes", None),
+    ("vpclmulqdq", "vpclmulqdq", None),
+    ("widekl", "widekl", None),
+    ("xop", "xop", Some(rust::Feature::XopTargetFeature)),
+    ("xsave", "xsave", None),
+    ("xsavec", "xsavec", None),
+    ("xsaveopt", "xsaveopt", None),
+    ("xsaves", "xsaves", None),
 ];
 
 const AARCH64_FEATURES: &[(&str, &[&str])] = &[
@@ -97,15 +172,30 @@ const AARCH64_FEATURES: &[(&str, &[&str])] = &[
     ("v8.5a", &["frintts"]),
 ];
 
-pub(super) const AARCH64_UNSTABLE_FEATURES: &[&str] = &[
+const AARCH64_UNSTABLE_FEATURES: &[&str] = &[
     "cssc", "faminmax", "fp8", "fp8dot2", "fp8dot4", "fp8fma", "lut", "mops", "sme", "sme2",
     "sve2p1",
 ];
 
-fn rustc_x86_feature(clang: &str) -> Option<&'static str> {
+const X86_UNDETECTABLE_FEATURES: &[&str] = &["fma4"];
+
+fn rustc_x86_feature(clang: &str) -> Option<(&'static str, Option<rust::Feature>)> {
     X86_FEATURES
         .iter()
-        .find_map(|(name, rustc)| (*name == clang).then_some(*rustc))
+        .find_map(|(name, rustc, gate)| (*name == clang).then_some((*rustc, *gate)))
+}
+
+fn feature_gate(family: TargetFamily, rustc: &str) -> Option<rust::Feature> {
+    match family {
+        TargetFamily::AArch64 => AARCH64_UNSTABLE_FEATURES
+            .contains(&rustc)
+            .then_some(rust::Feature::Aarch64UnstableTargetFeature),
+        TargetFamily::Arm32 => Some(rust::Feature::ArmTargetFeature),
+        family if family.is_x86() => X86_FEATURES
+            .iter()
+            .find_map(|(_, name, gate)| (*name == rustc).then_some(*gate)?),
+        _ => None,
+    }
 }
 
 pub(super) fn unit_target_features(target: &TargetInfo) -> Vec<&'static str> {
@@ -140,8 +230,8 @@ fn rustc_features(family: TargetFamily, name: &str) -> Option<&'static [&'static
         family if family.is_x86() && name == "general-regs-only" => Some(&[]),
         family if family.is_x86() => X86_FEATURES
             .iter()
-            .find(|(clang, _)| *clang == name)
-            .map(|(_, rustc)| std::slice::from_ref(rustc)),
+            .find(|(clang, _, _)| *clang == name)
+            .map(|(_, rustc, _)| std::slice::from_ref(rustc)),
         _ => None,
     }
 }
@@ -157,8 +247,17 @@ impl Tables<'_> {
         self.target.family.is_x86()
     }
 
-    pub(super) fn target_feature_attr(&self, function: &ir::Function) -> Result<Option<Attr>> {
+    pub(super) fn target_feature_attr(
+        &self,
+        function: &ir::Function,
+        gates: &mut BTreeSet<rust::Feature>,
+    ) -> Result<Option<Attr>> {
         let enabled = self.enabled_target_features(function)?;
+        gates.extend(
+            enabled
+                .iter()
+                .filter_map(|rustc| feature_gate(self.target.family, rustc)),
+        );
         Ok((!enabled.is_empty()).then(|| Attr::TargetFeature(enabled.join(","))))
     }
 
@@ -321,11 +420,13 @@ impl FunctionLowerer<'_, '_> {
         match (self.tables.builtin_name(builtin), arguments) {
             (Some("__builtin_cpu_init"), []) => Ok(Expr::Block(Box::default())),
             (Some("__builtin_cpu_supports"), [feature]) => {
-                let rustc = self
+                let (rustc, gate) = self
                     .tables
                     .string_argument(feature)
                     .and_then(rustc_x86_feature)
+                    .filter(|(rustc, _)| !X86_UNDETECTABLE_FEATURES.contains(rustc))
                     .ok_or_else(|| unsupported_value(value))?;
+                self.dependencies.feature_gates.extend(gate);
                 Ok(Expr::Macro {
                     name: "std::arch::is_x86_feature_detected".into(),
                     args: vec![Expr::Str(rustc.into())],

@@ -990,6 +990,10 @@ fn write_slate_support(crate_dir: &Path) -> Result<(), String> {
         include_str!("../vendor/slate-support/src/hosted.rs"),
     )?;
     write_file(
+        &src_dir.join("mmx.rs"),
+        include_str!("../vendor/slate-support/src/mmx.rs"),
+    )?;
+    write_file(
         &src_dir.join("strings.rs"),
         include_str!("../vendor/slate-support/src/strings.rs"),
     )?;

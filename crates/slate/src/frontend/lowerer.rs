@@ -198,6 +198,7 @@ struct Dependencies {
     libgcc: bool,
     simd: bool,
     sve: bool,
+    feature_gates: BTreeSet<rust::Feature>,
     intrinsics: BTreeMap<String, rust::ExternFnDecl>,
     bridges: BTreeMap<String, rust::ExternFnDecl>,
     align_wrappers: BTreeSet<u32>,
@@ -2124,27 +2125,13 @@ impl<'m> ModuleLowerer<'m> {
         }) {
             features.push(rust::CrateAttr::Feature(rust::Feature::Linkage));
         }
-        if items.iter().any(|item| {
-            matches!(item, Item::Fn(definition) if definition.attrs.iter().any(|attr| {
-                matches!(attr, Attr::TargetFeature(enabled) if enabled.split(',').any(|feature| feature == "rtm"))
-            }))
-        }) {
-            features.push(rust::CrateAttr::Feature(rust::Feature::RtmTargetFeature));
-        }
-        if items.iter().any(|item| {
-            matches!(item, Item::Fn(definition) if definition.attrs.iter().any(|attr| {
-                matches!(attr, Attr::TargetFeature(enabled) if enabled.split(',').any(|feature| target_features::AARCH64_UNSTABLE_FEATURES.contains(&feature)))
-            }))
-        }) {
-            features.push(rust::CrateAttr::Feature(rust::Feature::Aarch64UnstableTargetFeature));
-        }
-        if tables.target.family == TargetFamily::Arm32
-            && items.iter().any(|item| {
-                matches!(item, Item::Fn(definition) if definition.attrs.iter().any(|attr| matches!(attr, Attr::TargetFeature(_))))
-            })
-        {
-            features.push(rust::CrateAttr::Feature(rust::Feature::ArmTargetFeature));
-        }
+        features.extend(
+            dependencies
+                .feature_gates
+                .iter()
+                .copied()
+                .map(rust::CrateAttr::Feature),
+        );
         if dependencies.sve {
             features.push(rust::CrateAttr::Feature(rust::Feature::StdarchAarch64Sve));
         }
