@@ -85,15 +85,9 @@ int main(void) {
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
 // CHECK-NEXT:     let r: core::simd::Simd<i32, 4> = unsafe {
 // CHECK-NEXT:         dot(
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s32(1i32),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s8(2i8),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                 core::arch::aarch64::vdupq_n_s8(-3i8),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             <core::simd::Simd<i32, 4>>::from(core::arch::aarch64::vdupq_n_s32(1i32)),
+// CHECK-NEXT:             <core::simd::Simd<i8, 16>>::from(core::arch::aarch64::vdupq_n_s8(2i8)),
+// CHECK-NEXT:             <core::simd::Simd<i8, 16>>::from(core::arch::aarch64::vdupq_n_s8(-3i8)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut c: u32 = 0xffffffff;
@@ -107,14 +101,10 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"%d %d %08x\n".as_ptr(),
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     r,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(r),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 3i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     r,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(r),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:             c,
 // CHECK-NEXT:         )

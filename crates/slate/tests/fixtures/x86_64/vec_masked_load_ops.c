@@ -29,29 +29,23 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl")]
 // CHECK-NEXT: unsafe fn masked_load_probe(p: *mut i32, mask: u32, out: &mut [i32]) {
-// CHECK-NEXT:     let w: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:             core::arch::x86_64::_mm_set1_epi32(-1i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let v: core::simd::Simd<i64, 2> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:     let w: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_set1_epi32(-1i32) },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let v: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm_mask_loadu_epi32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                     w,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(w),
 // CHECK-NEXT:                 mask as u8,
 // CHECK-NEXT:                 p as *const i32,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_si128(
 // CHECK-NEXT:             (out.as_mut_ptr() as *mut core::simd::Simd<i64, 2>)
 // CHECK-NEXT:                 as *mut core::arch::x86_64::__m128i,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                 v,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::__m128i::from(v),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

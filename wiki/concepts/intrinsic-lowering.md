@@ -86,8 +86,15 @@
   x86_64-only functions). A system-header function, with or without a body,
   whose name and signature match a table entry (vector lane type and count,
   scalar width and kind, any pointer, tuple record) is not emitted; calls become
-  `unsafe { core::arch::<arch>::name::<{ imm }>(...) }`. Vectors and tuples are
-  transmuted at the boundary and pointers cast; a const-pointer parameter takes
+  `unsafe { core::arch::<arch>::name::<{ imm }>(...) }`. A `core::simd` value
+  crosses the boundary with core::simd's `From` impls (`Expr::From`, rendered
+  `int32x4_t::from(v)` / `<Simd<i32, 4>>::from(call)`): NEON when lane type
+  and count match the ACLE type exactly; x86 any integer lanes of the same
+  width to `__m*i`, and `f32`/`f64` lanes to `__m*`/`__m*d`. Types without an
+  impl (`__m*h`, tuple records) are transmuted. A stdarch call that is directly
+  the argument of another stdarch call taking the same core::arch type stays
+  in the arch representation (`FunctionLowerer::arch_operand`), so nested
+  intrinsics never convert. Pointers are cast; a const-pointer parameter takes
   `addr_of!` of a plain local, because the analysis reads the header body's
   parameter as read-only and leaves the local immutable.
   `rustc_legacy_const_generics` positions become `rust::Type::ConstArg`

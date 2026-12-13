@@ -321,9 +321,9 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_storeu_ps(
 // CHECK-NEXT:             out4.0.as_mut_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
+// CHECK-NEXT:             core::arch::x86_64::__m128::from(
 // CHECK-NEXT:                 vabi_double4(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 4>>::from(
 // CHECK-NEXT:                         core::arch::x86_64::_mm_set_ps(4.0f32, 3.0f32, 2.0f32, 1.0f32),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
@@ -335,12 +335,12 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out8.0.as_mut_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
+// CHECK-NEXT:             core::arch::x86_64::__m256::from(
 // CHECK-NEXT:                 vabi_add8(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8>>::from(
 // CHECK-NEXT:                         core::arch::x86_64::_mm256_set1_ps(1.5f32),
 // CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 8>>::from(
 // CHECK-NEXT:                         core::arch::x86_64::_mm256_set_ps(
 // CHECK-NEXT:                             8i32 as f32,
 // CHECK-NEXT:                             7i32 as f32,
@@ -361,9 +361,9 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_ps(
 // CHECK-NEXT:             out16.0.as_mut_ptr(),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
+// CHECK-NEXT:             core::arch::x86_64::__m512::from(
 // CHECK-NEXT:                 __vabi_scale_by16(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m512, core::simd::Simd<f32, 16>>(
+// CHECK-NEXT:                     <core::simd::Simd<f32, 16>>::from(
 // CHECK-NEXT:                         core::arch::x86_64::_mm512_set1_ps(2.0f32),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     0.25f32,
@@ -377,7 +377,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"sum8: %g\n".as_ptr(),
 // CHECK-NEXT:             __vabi_sum8(
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
+// CHECK-NEXT:                 <core::simd::Simd<f64, 8>>::from(
 // CHECK-NEXT:                     core::arch::x86_64::_mm512_set_pd(
 // CHECK-NEXT:                         8i32 as f64,
 // CHECK-NEXT:                         7i32 as f64,
@@ -400,7 +400,7 @@ int main(void) {
 // CHECK-NEXT:             __slate_vabi_ld_double__rf80_f80(
 // CHECK-NEXT:                 __slate_f80_from_f64(
 // CHECK-NEXT:                     __vabi_sum8(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
+// CHECK-NEXT:                         <core::simd::Simd<f64, 8>>::from(
 // CHECK-NEXT:                             core::arch::x86_64::_mm512_set1_pd(0.5f64),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),

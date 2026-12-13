@@ -311,6 +311,7 @@ impl FunctionLowerer<'_, '_> {
         intrinsic: &StdarchFn,
         arguments: &[ir::Value],
         result: &ir::Type,
+        raw: bool,
     ) -> Result<Expr> {
         let arch = arch(self.tables.target.family)
             .ok_or_else(|| stdarch_unsupported(label, intrinsic, "target architecture"))?;
@@ -318,6 +319,14 @@ impl FunctionLowerer<'_, '_> {
         let mut args = Vec::new();
         let mut params = intrinsic.params.iter();
         for (index, argument) in arguments.iter().enumerate() {
+            let arch_operand = !intrinsic.immediates.contains(&index)
+                && params
+                    .clone()
+                    .next()
+                    .is_some_and(|&expected| self.returns_arch(arch, argument, expected));
+            if arch_operand {
+                self.arch_operand = Some(argument.node.id);
+            }
             let lowered = match (&argument.node.value, params.clone().next()) {
                 (
                     ValueKind::AddressOf(
@@ -338,6 +347,7 @@ impl FunctionLowerer<'_, '_> {
                 }
                 _ => self.lower_value(argument)?,
             };
+            let lowered_raw = arch_operand && self.arch_operand.take().is_none();
             if intrinsic.immediates.contains(&index) {
                 if !intrinsics::constant_argument(argument) {
                     return Err(
@@ -356,8 +366,14 @@ impl FunctionLowerer<'_, '_> {
             let to = rust_type(arch, expected);
             let from = self.lower_type(&argument.ty)?;
             args.push(match expected {
-                _ if from == to => lowered,
+                _ if from == to || lowered_raw => lowered,
                 StdarchType::Pointer { .. } => Expr::cast(lowered, to),
+                _ if has_from_impl(arch, self.simd_shape(&argument.ty, &from)?, expected) => {
+                    Expr::From {
+                        to,
+                        expr: Box::new(lowered),
+                    }
+                }
                 _ => Expr::Transmute {
                     from,
                     to,
@@ -392,13 +408,72 @@ impl FunctionLowerer<'_, '_> {
         let wanted = self.lower_type(result)?;
         Ok(match intrinsic.ret {
             StdarchType::Void => call,
-            _ if returned == wanted => call,
+            _ if raw || returned == wanted => call,
+            _ if has_from_impl(arch, self.simd_shape(result, &wanted)?, intrinsic.ret) => {
+                Expr::From {
+                    to: wanted,
+                    expr: Box::new(call),
+                }
+            }
             _ => Expr::Transmute {
                 from: returned,
                 to: wanted,
                 expr: Box::new(call),
             },
         })
+    }
+
+    fn returns_arch(&self, arch: Arch, argument: &ir::Value, expected: StdarchType) -> bool {
+        matches!(
+            &argument.node.value,
+            ValueKind::Call { callee: ir::Callee::Direct(id), .. }
+                if self.tables.stdarch.get(id).is_some_and(|inner| {
+                    matches!(inner.ret, StdarchType::Vector { .. })
+                        && rust_type(arch, inner.ret) == rust_type(arch, expected)
+                })
+        )
+    }
+
+    fn simd_shape(&mut self, ty: &ir::Type, lowered: &rust::Type) -> Result<Option<(Prim, u32)>> {
+        let &ir::Type::Vector {
+            element,
+            lanes,
+            scalable: None,
+        } = self.tables.resolve_type(ty)
+        else {
+            return Ok(None);
+        };
+        let rust::Type::Prim(lane) = self.lower_type(&ir::Type::Numeric(element))? else {
+            return Ok(None);
+        };
+        let simd = intrinsics::simd_type(rust::Type::Prim(lane), lanes.into());
+        Ok((simd.as_ref() == Some(lowered)).then_some((lane, lanes)))
+    }
+}
+
+fn has_from_impl(arch: Arch, simd: Option<(Prim, u32)>, ty: StdarchType) -> bool {
+    let (
+        Some((lane, lanes)),
+        StdarchType::Vector {
+            element,
+            lanes: arch_lanes,
+            count: 1,
+            ..
+        },
+    ) = (simd, ty)
+    else {
+        return false;
+    };
+    if arch.vectors_by_name {
+        return lane == element && lanes == arch_lanes;
+    }
+    match element {
+        Prim::I64 => matches!(
+            prim_shape(lane),
+            Some((bits @ 8..=64, false)) if bits * lanes == 64 * arch_lanes
+        ),
+        Prim::F32 | Prim::F64 => lane == element && lanes == arch_lanes,
+        _ => false,
     }
 }
 

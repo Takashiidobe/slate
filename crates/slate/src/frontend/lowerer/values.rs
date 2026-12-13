@@ -2991,7 +2991,10 @@ impl FunctionLowerer<'_, '_> {
                 ..
             } if let Some(&intrinsic) = self.tables.stdarch.get(id) => {
                 let label = self.tables.names[id].rust.clone();
-                self.lower_stdarch_call(&label, intrinsic, arguments, &value.ty)?
+                let raw = self
+                    .arch_operand
+                    .take_if(|operand| *operand == value.node.id);
+                self.lower_stdarch_call(&label, intrinsic, arguments, &value.ty, raw.is_some())?
             }
             ValueKind::Intrinsic { name, arguments } if name == "slate.clear_padding" => {
                 let [pointer] = arguments.as_slice() else {

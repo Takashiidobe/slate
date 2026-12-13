@@ -1821,6 +1821,10 @@ pub enum Expr {
         to: Type,
         expr: Box<Expr>,
     },
+    From {
+        to: Type,
+        expr: Box<Expr>,
+    },
     CopyNonoverlapping {
         src: Box<Expr>,
         dst: Box<Expr>,
@@ -2384,7 +2388,8 @@ impl Expr {
             | Expr::Cast { expr, .. }
             | Expr::Ref { expr, .. }
             | Expr::AddrOf { expr, .. }
-            | Expr::Transmute { expr, .. } => expr.reads_var(name),
+            | Expr::Transmute { expr, .. }
+            | Expr::From { expr, .. } => expr.reads_var(name),
             Expr::Block(block) | Expr::Unsafe(block) => {
                 block.stmts.iter().any(|stmt| stmt_reads_var(stmt, name))
                     || block.tail.as_ref().is_some_and(|tail| tail.reads_var(name))
@@ -2472,7 +2477,8 @@ impl Expr {
             | Expr::Cast { expr, .. }
             | Expr::Ref { expr, .. }
             | Expr::AddrOf { expr, .. }
-            | Expr::Transmute { expr, .. } => expr.collect_vars(out),
+            | Expr::Transmute { expr, .. }
+            | Expr::From { expr, .. } => expr.collect_vars(out),
             Expr::Block(block) | Expr::Unsafe(block) => {
                 for stmt in &block.stmts {
                     stmt_collect_vars(stmt, out);
@@ -2632,7 +2638,8 @@ impl Expr {
             | Expr::Cast { expr, .. }
             | Expr::Ref { expr, .. }
             | Expr::AddrOf { expr, .. }
-            | Expr::Transmute { expr, .. } => expr.collect_offset_calls(out),
+            | Expr::Transmute { expr, .. }
+            | Expr::From { expr, .. } => expr.collect_offset_calls(out),
             Expr::Block(block) | Expr::Unsafe(block) => {
                 for stmt in &block.stmts {
                     stmt_collect_offset_calls(stmt, out);
@@ -2780,7 +2787,8 @@ impl Expr {
             | Expr::Cast { expr, .. }
             | Expr::Ref { expr, .. }
             | Expr::AddrOf { expr, .. }
-            | Expr::Transmute { expr, .. } => expr.collect_calls(out),
+            | Expr::Transmute { expr, .. }
+            | Expr::From { expr, .. } => expr.collect_calls(out),
             Expr::Block(block) | Expr::Unsafe(block) => {
                 for stmt in &block.stmts {
                     stmt_collect_calls(stmt, out);
@@ -2923,7 +2931,8 @@ impl Expr {
             | Expr::Cast { expr, .. }
             | Expr::Ref { expr, .. }
             | Expr::AddrOf { expr, .. }
-            | Expr::Transmute { expr, .. } => expr.substitute_var(name, replacement),
+            | Expr::Transmute { expr, .. }
+            | Expr::From { expr, .. } => expr.substitute_var(name, replacement),
             Expr::Block(block) | Expr::Unsafe(block) => {
                 let mut changed = false;
                 for stmt in &mut block.stmts {

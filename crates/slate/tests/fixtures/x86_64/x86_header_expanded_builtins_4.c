@@ -94,55 +94,35 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"pd %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n".as_ptr(),
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x01i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x02i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x04i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x08i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x10i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x20i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x40i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x80i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_pd_mask::<{ 0x66i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_fpclass_pd_mask::<{ 0xffi32 }>(
 // CHECK-NEXT:                     $m,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
@@ -157,55 +137,35 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"ps %04x %04x %04x %04x %04x %04x %04x %04x %04x %04x\n".as_ptr(),
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x01i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x02i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x04i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x08i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x10i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x20i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x40i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x80i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_fpclass_ps_mask::<{ 0x99i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_fpclass_ps_mask::<{ 0xffi32 }>(
 // CHECK-NEXT:                     $m,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         $a,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from($a),
 // CHECK-NEXT:                 ) as i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
@@ -257,21 +217,15 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512dq,avx512vl")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn avx512(fs: &[f32], ds: &[f64], table: *mut i32, index: &[i32], m: u16) {
-// CHECK-NEXT:     let a: core::simd::Simd<f32, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m512, core::simd::Simd<f32, 16>>(
-// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_ps(fs.as_ptr()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let b: core::simd::Simd<f64, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
-// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_pd(ds.as_ptr()),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let c: core::simd::Simd<f64, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
-// CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_pd(ds.as_ptr().add(8)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let a: core::simd::Simd<f32, 16> = <core::simd::Simd<f32, 16>>::from(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_loadu_ps(fs.as_ptr()) },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let b: core::simd::Simd<f64, 8> = <core::simd::Simd<f64, 8>>::from(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_loadu_pd(ds.as_ptr()) },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let c: core::simd::Simd<f64, 8> = <core::simd::Simd<f64, 8>>::from(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm512_loadu_pd(ds.as_ptr().add(8)) },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     CLASSES_PS!(a, m);
 // CHECK-NEXT:     CLASSES_PD!(b, m as u8);
 // CHECK-NEXT:     CLASSES_PD!(c, ((m as i32) >> 8i32) as u8);
@@ -280,184 +234,114 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"ps128 %x ps256 %x pd128 %x pd256 %x\n".as_ptr(),
 // CHECK-NEXT:             core::arch::x86_64::_mm_fpclass_ps_mask::<{ 0x81i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                         core::arch::x86_64::_mm512_castps512_ps128(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                                 a,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castps512_ps128(
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(a),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mask_fpclass_ps_mask::<{ 0x26i32 }>(
 // CHECK-NEXT:                 m as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                         core::arch::x86_64::_mm512_castps512_ps256(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                                 a,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castps512_ps256(
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(a),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
 // CHECK-NEXT:             core::arch::x86_64::_mm_fpclass_pd_mask::<{ 0x18i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m128d, core::simd::Simd<f64, 2>>(
-// CHECK-NEXT:                         core::arch::x86_64::_mm512_castpd512_pd128(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                                 c,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castpd512_pd128(
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(c),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_fpclass_pd_mask::<{ 0x06i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::x86_64::__m256d, core::simd::Simd<f64, 4>>(
-// CHECK-NEXT:                         core::arch::x86_64::_mm512_castpd512_pd256(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                                 b,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castpd512_pd256(
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(b),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let idx: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:     let idx: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::x86_64::_mm256_loadu_si256(
 // CHECK-NEXT:                 (index.as_ptr() as *const core::simd::Simd<i64, 4>)
 // CHECK-NEXT:                     as *const core::arch::x86_64::__m256i,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let old: core::simd::Simd<i64, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:             core::arch::x86_64::_mm256_set1_epi32(-1i32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"gather3siv8si".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let old: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm256_set1_epi32(-1i32) },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     SHOW!(
+// CHECK-NEXT:         c"gather3siv8si".as_ptr() as *mut i8,
+// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_mmask_i32gather_epi32::<{ 4i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         old,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(old),
 // CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         idx,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(idx),
 // CHECK-NEXT:                     table as *const i32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__2!(
-// CHECK-NEXT:             c"gather3siv8sf".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     );
+// CHECK-NEXT:     SHOW__2!(
+// CHECK-NEXT:         c"gather3siv8sf".as_ptr() as *mut i8,
+// CHECK-NEXT:         <core::simd::Simd<f32, 8>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_mmask_i32gather_ps::<{ 4i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                             core::arch::x86_64::_mm256_set1_ps(-1i32 as f32),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_ps(-1i32 as f32),
 // CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         idx,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(idx),
 // CHECK-NEXT:                     table as *const f32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__3!(
-// CHECK-NEXT:             c"gather3siv4si".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     );
+// CHECK-NEXT:     SHOW__3!(
+// CHECK-NEXT:         c"gather3siv4si".as_ptr() as *mut i8,
+// CHECK-NEXT:         <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::x86_64::_mm_mmask_i32gather_epi32::<{ 4i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                             core::arch::x86_64::_mm_set1_epi32(7i32),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::_mm_set1_epi32(7i32),
 // CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                             core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                                     idx,
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_castsi256_si128(
+// CHECK-NEXT:                         core::arch::x86_64::__m256i::from(idx),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     table as *const i32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW!(
-// CHECK-NEXT:             c"gather3div4di".as_ptr() as *mut i8,
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     );
+// CHECK-NEXT:     SHOW!(
+// CHECK-NEXT:         c"gather3div4di".as_ptr() as *mut i8,
+// CHECK-NEXT:         <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_mmask_i64gather_epi64::<{ 4i32 }>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                             core::arch::x86_64::_mm256_set1_epi64x(9i64),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_epi64x(9i64),
 // CHECK-NEXT:                     m as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                             core::arch::x86_64::_mm256_cvtepi32_epi64(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                                     core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                                         core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                                             core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                                                 idx,
-// CHECK-NEXT:                                             ),
-// CHECK-NEXT:                                         ),
-// CHECK-NEXT:                                     ),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             ),
+// CHECK-NEXT:                     core::arch::x86_64::_mm256_cvtepi32_epi64(
+// CHECK-NEXT:                         core::arch::x86_64::_mm256_castsi256_si128(
+// CHECK-NEXT:                             core::arch::x86_64::__m256i::from(idx),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     table as *const i64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         );
-// CHECK-NEXT:     }
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         )
+// CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_mask_i32scatter_epi32::<{ 4i32 }>(
 // CHECK-NEXT:             table,
 // CHECK-NEXT:             ((m as i32) >> 3i32) as u8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                 idx,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_set1_epi32(1000 + (m as i32)),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::__m256i::from(idx),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_set1_epi32(1000 + (m as i32)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_mask_i32scatter_epi32::<{ 4i32 }>(
 // CHECK-NEXT:             table.add(32),
 // CHECK-NEXT:             m as u8,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                             idx,
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_castsi256_si128(
+// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(idx),
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                     core::arch::x86_64::_mm_set1_epi32(-5i32),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_set1_epi32(-5i32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     show(

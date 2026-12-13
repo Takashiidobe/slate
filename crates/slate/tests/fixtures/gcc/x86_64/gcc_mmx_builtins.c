@@ -2494,34 +2494,30 @@ int main(int argc, char **argv) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: fn conversions(seed: i32) {
-// CHECK-NEXT:     let x: core::simd::Simd<f32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:             core::arch::x86_64::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let x: core::simd::Simd<f32, 4> = <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32) },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let i: core::simd::Simd<i32, 2> = _mm_set_pi32(-seed, 123456789i32);
 // CHECK-NEXT:     show(c"cvtps_pi32".as_ptr(), _mm_cvtps_pi32(x));
 // CHECK-NEXT:     show(
 // CHECK-NEXT:         c"cvttps_pi32".as_ptr(),
 // CHECK-NEXT:         _mm_cvttps_pi32(
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:             <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:                 unsafe {
 // CHECK-NEXT:                     core::arch::x86_64::_mm_setr_ps(
 // CHECK-NEXT:                         -2.9f32,
 // CHECK-NEXT:                         1e10f32,
 // CHECK-NEXT:                         0i32 as f32,
 // CHECK-NEXT:                         0i32 as f32,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             },
+// CHECK-NEXT:                     )
+// CHECK-NEXT:                 },
+// CHECK-NEXT:             ),
 // CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let y: core::simd::Simd<f32, 4> = _mm_cvtpi32_ps(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_setr_ps(7.0f32, 7.0f32, 7.0f32, 7.0f32),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe { core::arch::x86_64::_mm_setr_ps(7.0f32, 7.0f32, 7.0f32, 7.0f32) },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:         i,
 // CHECK-NEXT:     );
 // CHECK-NEXT:     _mm_empty();

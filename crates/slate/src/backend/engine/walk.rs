@@ -7,6 +7,7 @@ pub(crate) fn child_exprs(expr: &Expr) -> Vec<&Expr> {
         | Expr::Ref { expr, .. }
         | Expr::AddrOf { expr, .. }
         | Expr::Transmute { expr, .. }
+        | Expr::From { expr, .. }
         | Expr::Field { base: expr, .. }
         | Expr::TupleField { base: expr, .. }
         | Expr::ArrayPtr { array: expr, .. }
@@ -109,6 +110,7 @@ pub(in crate::backend::engine) fn child_exprs_mut(expr: &mut Expr) -> Vec<&mut E
         | Expr::Ref { expr, .. }
         | Expr::AddrOf { expr, .. }
         | Expr::Transmute { expr, .. }
+        | Expr::From { expr, .. }
         | Expr::Field { base: expr, .. }
         | Expr::TupleField { base: expr, .. }
         | Expr::ArrayPtr { array: expr, .. }

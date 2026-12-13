@@ -219,6 +219,7 @@ fn walk_expr(expr: &mut Expr, names: &mut impl Names) {
         | Expr::Ref { expr, .. }
         | Expr::AddrOf { expr, .. }
         | Expr::Transmute { expr, .. }
+        | Expr::From { expr, .. }
         | Expr::Field { base: expr, .. }
         | Expr::TupleField { base: expr, .. }
         | Expr::ArrayPtr { array: expr, .. }

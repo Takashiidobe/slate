@@ -264,6 +264,7 @@ struct FunctionLowerer<'a, 'm> {
     inlined_expansions: HashSet<slate_parser::ast::MacroExpansionId>,
     written_cast_operand: Option<slate_parser::ast::NodeId>,
     discarded_call: Option<slate_parser::ast::NodeId>,
+    arch_operand: Option<slate_parser::ast::NodeId>,
     old_value: Option<Expr>,
     declaring: std::cell::Cell<Option<(BindingId, bool)>>,
     after_declaration: Option<Stmt>,

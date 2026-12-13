@@ -131,11 +131,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vld1q_u8_x3".as_ptr(), core::ptr::addr_of_mut!(x3) as *const (), 48i32);
-// CHECK-NEXT:     let mut d1: core::simd::Simd<u8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x8_t, core::simd::Simd<u8, 8>>(
-// CHECK-NEXT:             core::arch::aarch64::vld1_dup_u8(p.add(5)),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut d1: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
+// CHECK-NEXT:         unsafe { core::arch::aarch64::vld1_dup_u8(p.add(5)) },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vld1_dup_u8".as_ptr(), core::ptr::addr_of_mut!(d1) as *const (), 8i32);
 // CHECK-NEXT:     let mut d2: uint16x4x2_t = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x4x2_t, uint16x4x2_t>(

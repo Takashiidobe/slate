@@ -2018,15 +2018,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vcvt_n_f16_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vcvt_n_f16_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vcvt_n_f16_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -2110,9 +2108,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut r: u8 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdupb_lane_p8::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::poly8x8_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::poly8x8_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2128,9 +2124,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
 // CHECK-NEXT:     let mut r: u8 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdupb_laneq_p8::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::poly8x16_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::poly8x16_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2146,9 +2140,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut r: f64 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdupd_lane_f64::<{ 0i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f64, 1>, core::arch::aarch64::float64x1_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float64x1_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2164,9 +2156,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
 // CHECK-NEXT:     let mut r: f64 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdupd_laneq_f64::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float64x2_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2182,9 +2172,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut r: f16 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vduph_lane_f16::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x4_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vduph_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -2196,9 +2184,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
 // CHECK-NEXT:     let mut r: f16 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vduph_laneq_f16::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x8_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vduph_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -2210,9 +2196,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut r: f32 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdups_lane_f32::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 2>, core::arch::aarch64::float32x2_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float32x2_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2228,9 +2212,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
 // CHECK-NEXT:     let mut r: f32 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vdups_laneq_f32::<{ 1i32 }>(
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                 a0,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float32x4_t::from(a0),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2248,21 +2230,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a2: core::simd::Simd<f16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a2) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vfma_lane_f16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a2,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a1),
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a2),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vfma_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -2274,21 +2250,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a2: core::simd::Simd<f16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a2) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vfma_laneq_f16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
-// CHECK-NEXT:                     a2,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a1),
+// CHECK-NEXT:                 core::arch::aarch64::float16x8_t::from(a2),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vfma_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -2304,9 +2274,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmad_lane_f64::<{ 0i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f64, 1>, core::arch::aarch64::float64x1_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float64x1_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2328,9 +2296,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmad_laneq_f64::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float64x2_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2364,9 +2330,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmah_lane_f16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vfmah_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -2384,9 +2348,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmah_laneq_f16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x8_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vfmah_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -2404,9 +2366,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmas_lane_f32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 2>, core::arch::aarch64::float32x2_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float32x2_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2428,9 +2388,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmas_laneq_f32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float32x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2446,41 +2404,27 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut i1: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(i1) as *mut (), 8u32);
-// CHECK-NEXT:     let a1: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     i1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let a1: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_s16(core::arch::aarch64::int16x4_t::from(i1))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut i2: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(i2) as *mut (), 8u32);
-// CHECK-NEXT:     let a2: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     i2,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:     let a2: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_s16(core::arch::aarch64::int16x4_t::from(i2))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vfms_lane_f16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a2,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a1),
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a2),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vfms_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -2490,41 +2434,27 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut i1: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(i1) as *mut (), 8u32);
-// CHECK-NEXT:     let a1: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     i1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let a1: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vcvt_f16_s16(core::arch::aarch64::int16x4_t::from(i1))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let mut i2: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(i2) as *mut (), 16u32);
-// CHECK-NEXT:     let a2: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
-// CHECK-NEXT:             core::arch::aarch64::vcvtq_f16_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     i2,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:     let a2: core::simd::Simd<f16, 8> = <core::simd::Simd<f16, 8>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vcvtq_f16_s16(core::arch::aarch64::int16x8_t::from(i2))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vfms_laneq_f16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
-// CHECK-NEXT:                     a2,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a1),
+// CHECK-NEXT:                 core::arch::aarch64::float16x8_t::from(a2),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vfms_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -2540,9 +2470,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmsd_lane_f64::<{ 0i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f64, 1>, core::arch::aarch64::float64x1_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float64x1_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2564,9 +2492,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmsd_laneq_f64::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float64x2_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2600,9 +2526,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmsh_lane_f16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vfmsh_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -2620,9 +2544,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmsh_laneq_f16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x8_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vfmsh_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -2640,9 +2562,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmss_lane_f32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 2>, core::arch::aarch64::float32x2_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float32x2_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2664,9 +2584,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vfmss_laneq_f32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float32x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -2680,13 +2598,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vld1_dup_f16() {
 // CHECK-NEXT:     let mut a0: __SlateAlign16<[u8; 128]> = __SlateAlign16([0u8; 128]);
 // CHECK-NEXT:     take(a0.0.as_mut_ptr() as *mut (), core::mem::size_of::<[u8; 128]>() as u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x4_t, core::simd::Simd<f16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vld1_dup_f16(
 // CHECK-NEXT:                 (a0.0.as_mut_ptr() as *mut ()) as *const f16,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vld1_dup_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3403,18 +3321,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = <core::simd::Simd<f16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti2_lane_f16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vluti2_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3424,18 +3338,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = <core::simd::Simd<f16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti2_laneq_f16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vluti2_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3445,18 +3355,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = <core::simd::Simd<f16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_lane_f16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<float16x8x2_t, core::arch::aarch64::float16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_lane_f16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3470,18 +3378,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::poly16x8_t, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_lane_p16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<poly16x8x2_t, core::arch::aarch64::poly16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_lane_p16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3495,18 +3401,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::poly8x16_t, core::simd::Simd<u8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_lane_p8::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::poly8x16_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::poly8x16_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vluti4q_lane_p8".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3516,18 +3418,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x8_t, core::simd::Simd<i16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 8> = <core::simd::Simd<i16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_lane_s16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<int16x8x2_t, core::arch::aarch64::int16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_lane_s16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3541,18 +3441,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x8_t, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_lane_u16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<uint16x8x2_t, core::arch::aarch64::uint16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_lane_u16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3566,18 +3464,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float16x8_t, core::simd::Simd<f16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f16, 8> = <core::simd::Simd<f16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_laneq_f16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<float16x8x2_t, core::arch::aarch64::float16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_laneq_f16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3591,18 +3487,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::poly16x8_t, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_laneq_p16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<poly16x8x2_t, core::arch::aarch64::poly16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_laneq_p16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3616,18 +3510,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::poly8x16_t, core::simd::Simd<u8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_laneq_p8::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::poly8x16_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::poly8x16_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vluti4q_laneq_p8".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3637,18 +3527,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x8_t, core::simd::Simd<i16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 8> = <core::simd::Simd<i16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_laneq_s16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<int16x8x2_t, core::arch::aarch64::int16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_laneq_s16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3662,18 +3550,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 32u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u8, 16> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x8_t, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vluti4q_laneq_u16_x2::<{ 1i32 }>(
 // CHECK-NEXT:                 core::mem::transmute::<uint16x8x2_t, core::arch::aarch64::uint16x8x2_t>(
 // CHECK-NEXT:                     a0,
 // CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vluti4q_laneq_u16_x2".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -3727,18 +3613,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<f64, 1> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f64, 1> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float64x1_t, core::simd::Simd<f64, 1>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f64, 1> = <core::simd::Simd<f64, 1>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vmul_lane_f64::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 1>, core::arch::aarch64::float64x1_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 1>, core::arch::aarch64::float64x1_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float64x1_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::float64x1_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vmul_lane_f64".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3748,18 +3630,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<f64, 2> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<f64, 1> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::float64x1_t, core::simd::Simd<f64, 1>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<f64, 1> = <core::simd::Simd<f64, 1>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vmul_laneq_f64::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 1>, core::arch::aarch64::float64x1_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float64x1_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::float64x2_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vmul_laneq_f64".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -3782,9 +3660,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: f16 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vmulxh_lane_f16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 4>, core::arch::aarch64::float16x4_t>(
-// CHECK-NEXT:                 a1,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x4_t::from(a1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vmulxh_lane_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -3799,9 +3675,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: f16 = unsafe {
 // CHECK-NEXT:         core::arch::aarch64::vmulxh_laneq_f16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<f16, 8>, core::arch::aarch64::float16x8_t>(
-// CHECK-NEXT:                 a1,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::float16x8_t::from(a1),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(c"vmulxh_laneq_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 2u32);
@@ -3827,9 +3701,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlalh_lane_s16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int16x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3851,9 +3723,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlalh_laneq_s16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int16x8_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3875,9 +3745,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlals_lane_s32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 2>, core::arch::aarch64::int32x2_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int32x2_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3899,9 +3767,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlals_laneq_s32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int32x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3923,9 +3789,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlslh_lane_s16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int16x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3947,9 +3811,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlslh_laneq_s16::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int16x8_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3971,9 +3833,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlsls_lane_s32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 2>, core::arch::aarch64::int32x2_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int32x2_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -3995,9 +3855,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::arch::aarch64::vqdmlsls_laneq_s32::<{ 1i32 }>(
 // CHECK-NEXT:             a0,
 // CHECK-NEXT:             a1,
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                 a2,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::int32x4_t::from(a2),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     dump(
@@ -4013,18 +3871,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqdmulh_lane_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqdmulh_lane_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4034,18 +3888,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqdmulh_laneq_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqdmulh_laneq_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4055,18 +3905,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqrdmulh_lane_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqrdmulh_lane_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4076,18 +3922,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqrdmulh_laneq_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqrdmulh_laneq_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4097,18 +3939,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqrshrn_high_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 8>, core::arch::aarch64::int8x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int8x8_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqrshrn_high_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4116,15 +3954,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vqrshrn_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x8_t, core::simd::Simd<i8, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqrshrn_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqrshrn_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4134,18 +3970,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x16_t, core::simd::Simd<u8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqrshrun_high_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"vqrshrun_high_n_s16".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(r) as *const (),
@@ -4157,15 +3989,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vqrshrun_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x8_t, core::simd::Simd<u8, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqrshrun_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqrshrun_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4173,15 +4003,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vqshl_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshl_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqshl_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4201,15 +4029,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vqshlu_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x4_t, core::simd::Simd<u16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 4> = <core::simd::Simd<u16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshlu_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqshlu_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4231,18 +4057,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshrn_high_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 8>, core::arch::aarch64::int8x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int8x8_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqshrn_high_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4250,15 +4072,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vqshrn_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x8_t, core::simd::Simd<i8, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshrn_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqshrn_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4268,18 +4088,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x16_t, core::simd::Simd<u8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshrun_high_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 8>, core::arch::aarch64::uint8x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x8_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqshrun_high_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4287,15 +4103,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vqshrun_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x8_t, core::simd::Simd<u8, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u8, 8> = <core::simd::Simd<u8, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqshrun_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vqshrun_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4369,15 +4183,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vrshr_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vrshr_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vrshr_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4399,18 +4211,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vrshrn_high_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 8>, core::arch::aarch64::int8x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int8x8_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vrshrn_high_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4418,15 +4226,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vrshrn_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x8_t, core::simd::Simd<i8, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vrshrn_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vrshrn_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4436,18 +4242,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vrsra_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vrsra_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4495,18 +4297,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vshrn_high_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 8>, core::arch::aarch64::int8x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int8x8_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vshrn_high_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4514,15 +4312,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: unsafe fn t_vshrn_n_s16() {
 // CHECK-NEXT:     let mut a0: core::simd::Simd<i16, 8> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 16u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x8_t, core::simd::Simd<i8, 8>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i8, 8> = <core::simd::Simd<i8, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vshrn_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(a0),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vshrn_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4532,18 +4328,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::poly16x4_t, core::simd::Simd<u16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 4> = <core::simd::Simd<u16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vsli_n_p16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 4>, core::arch::aarch64::poly16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 4>, core::arch::aarch64::poly16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::poly16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::poly16x4_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vsli_n_p16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4561,18 +4353,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<i16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x4_t, core::simd::Simd<i16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<i16, 4> = <core::simd::Simd<i16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vsra_n_s16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 4>, core::arch::aarch64::int16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::int16x4_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vsra_n_s16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -4596,18 +4384,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a0) as *mut (), 8u32);
 // CHECK-NEXT:     let mut a1: core::simd::Simd<u16, 4> = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     take(core::ptr::addr_of_mut!(a1) as *mut (), 8u32);
-// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::poly16x4_t, core::simd::Simd<u16, 4>>(
+// CHECK-NEXT:     let mut r: core::simd::Simd<u16, 4> = <core::simd::Simd<u16, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vsri_n_p16::<{ 1i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 4>, core::arch::aarch64::poly16x4_t>(
-// CHECK-NEXT:                     a0,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 4>, core::arch::aarch64::poly16x4_t>(
-// CHECK-NEXT:                     a1,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::poly16x4_t::from(a0),
+// CHECK-NEXT:                 core::arch::aarch64::poly16x4_t::from(a1),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(c"vsri_n_p16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8u32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:

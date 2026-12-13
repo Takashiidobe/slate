@@ -59,6 +59,7 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             inlined_expansions: HashSet::new(),
             written_cast_operand: None,
             discarded_call: None,
+            arch_operand: None,
             old_value: None,
             declaring: std::cell::Cell::new(None),
             after_declaration: None,

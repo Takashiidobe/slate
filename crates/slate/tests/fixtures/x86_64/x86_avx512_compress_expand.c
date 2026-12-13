@@ -86,82 +86,70 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_ps(
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_pd(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_compress_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_compress_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_ps(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_pd(
+// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compress_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compress_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_ps(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_pd(
+// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_expand_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_expand_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_ps(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f32,
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_pd(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f64,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::x86_64::__m128>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m128d::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compressstoreu_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compressstoreu_pd".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_ps(
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_pd(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f64,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_expandloadu_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_expandloadu_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
@@ -178,94 +166,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 64 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 64 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi32(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi8(
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_compress_epi32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compress_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_compress_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi8(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_expand_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compress_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi8(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm_mask_expand_epi8".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi32(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i32,
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi8(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i8,
 // CHECK-NEXT:                 ($m) as u16,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi8".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi32(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi8(
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i8,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -280,94 +256,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi32(
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_pd(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_compress_epi32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compress_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_compress_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_pd(
+// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_expand_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compress_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_pd(
+// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm256_mask_expand_pd".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi32(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i32,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_pd(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f64,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m256d::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compressstoreu_pd".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi32(
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_pd(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f64,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_expandloadu_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -382,94 +346,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi8(
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_compress_epi8".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi64(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi8(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compress_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_compress_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi8(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_expand_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compress_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm_mask_expand_epi64".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi8(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i8,
-// CHECK-NEXT:                 ($m) as u32,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi64(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i64,
+// CHECK-NEXT:                 ($m) as u8,
+// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi64".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi8(
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i8,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi64(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i64,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -494,82 +446,70 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi64(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi8(
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_compress_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_compress_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi8(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compress_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compress_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi8(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_expand_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_expand_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi64(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i64,
-// CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi8(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i8,
+// CHECK-NEXT:                 ($m) as u32,
+// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi8".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi64(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi8(
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i8,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
@@ -596,82 +536,70 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512, core::simd::Simd<f32, 16>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_ps(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi32(
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_compress_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_compress_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512, core::simd::Simd<f32, 16>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_ps(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi32(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compress_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compress_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512, core::simd::Simd<f32, 16>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_ps(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi32(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_expand_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_expand_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_ps(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi32(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i32,
 // CHECK-NEXT:                 ($m) as u16,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 16>, core::arch::x86_64::__m512>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m512i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compressstoreu_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi32".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512, core::simd::Simd<f32, 16>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_ps(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi32(
 // CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i32,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_expandloadu_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
@@ -688,94 +616,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi8(
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_compress_epi8".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_pd(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi8(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compress_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_compress_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi8(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_pd(
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_expand_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compress_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_pd(
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m512d::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm512_mask_expand_pd".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi8(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i8,
-// CHECK-NEXT:                 ($m) as u16,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_pd(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f64,
+// CHECK-NEXT:                 ($m) as u8,
+// CHECK-NEXT:                 core::arch::x86_64::__m512d::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compressstoreu_pd".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi8(
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i8,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_pd(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f64,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_expandloadu_pd".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -800,82 +716,70 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi16(
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 16>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_ps(
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_compress_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_compress_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi16(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 16>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_ps(
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(s),
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compress_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compress_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi16(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 16>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_ps(
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(s),
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m512::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_expand_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_expand_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi16(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i16,
-// CHECK-NEXT:                 ($m) as u32,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_ps(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f32,
+// CHECK-NEXT:                 ($m) as u16,
+// CHECK-NEXT:                 core::arch::x86_64::__m512::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compressstoreu_ps".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi16(
-// CHECK-NEXT:                     ($m) as u32,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i16,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 16>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_ps(
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f32,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_expandloadu_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
@@ -902,82 +806,70 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_pd(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi64(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_compress_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_compress_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_pd(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compress_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compress_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_pd(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_expand_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_expand_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_pd(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f64,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi64(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i64,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 8>, core::arch::x86_64::__m512d>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m512i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compressstoreu_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi64".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512d, core::simd::Simd<f64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_pd(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi64(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i64,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_expandloadu_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
@@ -994,94 +886,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi64(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_compress_epi64".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi16(
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compress_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_compress_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi16(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_expand_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compress_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi16(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm512_mask_expand_epi16".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi64(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i64,
-// CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi16(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i16,
+// CHECK-NEXT:                 ($m) as u32,
+// CHECK-NEXT:                 core::arch::x86_64::__m512i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi16".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi64(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi16(
+// CHECK-NEXT:                     ($m) as u32,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i16,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1096,94 +976,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256d, core::simd::Simd<f64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_pd(
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_ps(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_compress_pd".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:                     core::arch::x86_64::__m128::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256d, core::simd::Simd<f64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_pd(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compress_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_compress_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256d, core::simd::Simd<f64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_pd(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_ps(
+// CHECK-NEXT:                     core::arch::x86_64::__m128::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_expand_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compress_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_ps(
+// CHECK-NEXT:                     core::arch::x86_64::__m128::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m128::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm_mask_expand_ps".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_pd(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f64,
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_ps(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f32,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 4>, core::arch::x86_64::__m256d>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m128::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compressstoreu_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compressstoreu_ps".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256d, core::simd::Simd<f64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_pd(
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_ps(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f32,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_expandloadu_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_expandloadu_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1198,94 +1066,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 64 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 64 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi8(
-// CHECK-NEXT:                     $m,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_compress_epi8".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_ps(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi8(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     $m,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compress_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_compress_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi8(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     $m,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_ps(
+// CHECK-NEXT:                     core::arch::x86_64::__m256::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_expand_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compress_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_ps(
+// CHECK-NEXT:                     core::arch::x86_64::__m256::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm256_mask_expand_ps".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi8(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i8,
-// CHECK-NEXT:                 $m,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_ps(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f32,
+// CHECK-NEXT:                 ($m) as u8,
+// CHECK-NEXT:                 core::arch::x86_64::__m256::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compressstoreu_ps".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi8(
-// CHECK-NEXT:                     $m,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i8,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<f32, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_ps(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f32,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi8".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_expandloadu_ps".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1300,94 +1156,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi32(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi32(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_compress_epi32".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compress_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_compress_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi32(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_expand_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compress_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi32(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm_mask_expand_epi32".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi32(
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi32(
 // CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i32,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi32".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi32(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi32(
 // CHECK-NEXT:                     ($m) as u8,
 // CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi32".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1412,82 +1256,70 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi16(
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi64(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_compress_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_compress_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi16(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compress_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compress_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi16(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi64(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_expand_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_expand_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi16(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i16,
-// CHECK-NEXT:                 ($m) as u16,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 4>, core::arch::x86_64::__m256i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi64(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i64,
+// CHECK-NEXT:                 ($m) as u8,
+// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi64".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256i, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi16(
-// CHECK-NEXT:                     ($m) as u16,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i16,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi64(
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i64,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi64".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
 // CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
@@ -1504,94 +1336,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 64 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi16(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_compress_epi16".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi8(
+// CHECK-NEXT:                     $m,
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi16(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compress_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_compress_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi16(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi8(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
+// CHECK-NEXT:                     $m,
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_expand_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compress_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi8(
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(s),
+// CHECK-NEXT:                     $m,
+// CHECK-NEXT:                     core::arch::x86_64::__m512i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm512_mask_expand_epi8".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi16(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i16,
-// CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::x86_64::__m128i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi8(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i8,
+// CHECK-NEXT:                 $m,
+// CHECK-NEXT:                 core::arch::x86_64::__m512i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi8".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128i, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi16(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i16,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 8>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi8(
+// CHECK-NEXT:                     $m,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i8,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi16".as_ptr(),
+// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi8".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             64u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1606,94 +1426,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 64 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 64 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_compress_epi64(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_compress_epi64".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi16(
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_compress_epi64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compress_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_compress_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_expand_epi64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi16(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_expand_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compress_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi16(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm256_mask_expand_epi16".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm512_mask_compressstoreu_epi64(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i64,
-// CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 8>, core::arch::x86_64::__m512i>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi16(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i16,
+// CHECK-NEXT:                 ($m) as u16,
+// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_mask_compressstoreu_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi16".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m512i, core::simd::Simd<i64, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_maskz_expandloadu_epi64(
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi16(
+// CHECK-NEXT:                     ($m) as u16,
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i16,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm512_maskz_expandloadu_epi64".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             64u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1708,94 +1516,82 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 16 as usize,
+// CHECK-NEXT:                 32 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128d, core::simd::Simd<f64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_pd(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_epi32(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_compress_pd".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128d, core::simd::Simd<f64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_pd(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compress_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_compress_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128d, core::simd::Simd<f64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_pd(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_epi32(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_expand_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compress_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_epi32(
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m256i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm256_mask_expand_epi32".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_pd(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f64,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_epi32(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i32,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::x86_64::__m128d>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m256i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_mask_compressstoreu_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm256_mask_compressstoreu_epi32".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m128d, core::simd::Simd<f64, 2>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_pd(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 4>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_epi32(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f64,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i32,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm_maskz_expandloadu_pd".as_ptr(),
+// CHECK-NEXT:             c"_mm256_maskz_expandloadu_epi32".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             16u64,
+// CHECK-NEXT:             32u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -1810,143 +1606,131 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(src.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(v) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:                 (core::ptr::addr_of_mut!(fill.0) as *const ()) as *const u8,
 // CHECK-NEXT:                 core::ptr::addr_of_mut!(s) as *mut u8,
-// CHECK-NEXT:                 32 as usize,
+// CHECK-NEXT:                 16 as usize,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_compress_ps(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_compress_epi16(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
-// CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_compress_ps".as_ptr(),
-// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_compress_ps(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compress_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_compress_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_mask_expand_ps(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                         s,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_compress_epi16(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                         v,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_expand_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compress_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
+// CHECK-NEXT:         );
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_expand_epi16(
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(s),
+// CHECK-NEXT:                     ($m) as u8,
+// CHECK-NEXT:                     core::arch::x86_64::__m128i::from(v),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
+// CHECK-NEXT:         dump(
+// CHECK-NEXT:             c"_mm_mask_expand_epi16".as_ptr(),
+// CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:         out.0[0usize..64usize].fill(0xeeu8);
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::x86_64::_mm256_mask_compressstoreu_ps(
-// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut f32,
+// CHECK-NEXT:             core::arch::x86_64::_mm_mask_compressstoreu_epi16(
+// CHECK-NEXT:                 out.0.as_mut_ptr() as *mut i16,
 // CHECK-NEXT:                 ($m) as u8,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 8>, core::arch::x86_64::__m256>(
-// CHECK-NEXT:                     v,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::x86_64::__m128i::from(v),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_mask_compressstoreu_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_mask_compressstoreu_epi16".as_ptr(),
 // CHECK-NEXT:             out.0.as_mut_ptr() as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
-// CHECK-NEXT:         r = unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::x86_64::__m256, core::simd::Simd<f32, 8>>(
-// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_expandloadu_ps(
+// CHECK-NEXT:         r = <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 core::arch::x86_64::_mm_maskz_expandloadu_epi16(
 // CHECK-NEXT:                     ($m) as u8,
-// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const f32,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         };
+// CHECK-NEXT:                     (core::ptr::addr_of_mut!(src.0) as *const ()) as *const i16,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         );
 // CHECK-NEXT:         dump(
-// CHECK-NEXT:             c"_mm256_maskz_expandloadu_ps".as_ptr(),
+// CHECK-NEXT:             c"_mm_maskz_expandloadu_epi16".as_ptr(),
 // CHECK-NEXT:             core::ptr::addr_of_mut!(r) as *const (),
-// CHECK-NEXT:             32u64,
+// CHECK-NEXT:             16u64,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! WIDTHS {
 // CHECK-NEXT:     ($V128:ty, $V256:ty, $V512:ty, $m:expr) => {
-// CHECK-NEXT:         OPS__7!($V128, $m);
-// CHECK-NEXT:         OPS__4!($V256, $m);
-// CHECK-NEXT:         OPS__12!($V512, $m);
+// CHECK-NEXT:         OPS__4!($V128, $m);
+// CHECK-NEXT:         OPS__14!($V256, $m);
+// CHECK-NEXT:         OPS__9!($V512, $m);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! WIDTHS__2 {
 // CHECK-NEXT:     ($V128:ty, $V256:ty, $V512:ty, $m:expr) => {
-// CHECK-NEXT:         OPS!($V128, $m);
-// CHECK-NEXT:         OPS__18!($V256, $m);
-// CHECK-NEXT:         OPS__6!($V512, $m);
+// CHECK-NEXT:         OPS__2!($V128, $m);
+// CHECK-NEXT:         OPS__5!($V256, $m);
+// CHECK-NEXT:         OPS__15!($V512, $m);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! WIDTHS__3 {
 // CHECK-NEXT:     ($V128:ty, $V256:ty, $V512:ty, $m:expr) => {
-// CHECK-NEXT:         OPS__17!($V128, $m);
-// CHECK-NEXT:         OPS__11!($V256, $m);
-// CHECK-NEXT:         OPS__9!($V512, $m);
+// CHECK-NEXT:         OPS__18!($V128, $m);
+// CHECK-NEXT:         OPS__16!($V256, $m);
+// CHECK-NEXT:         OPS__10!($V512, $m);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! WIDTHS__4 {
 // CHECK-NEXT:     ($V128:ty, $V256:ty, $V512:ty, $m:expr) => {
-// CHECK-NEXT:         OPS__10!($V128, $m);
-// CHECK-NEXT:         OPS__5!($V256, $m);
-// CHECK-NEXT:         OPS__16!($V512, $m);
+// CHECK-NEXT:         OPS__13!($V128, $m);
+// CHECK-NEXT:         OPS__17!($V256, $m);
+// CHECK-NEXT:         OPS__6!($V512, $m);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! WIDTHS__5 {
 // CHECK-NEXT:     ($V128:ty, $V256:ty, $V512:ty, $m:expr) => {
-// CHECK-NEXT:         OPS__15!($V128, $m);
-// CHECK-NEXT:         OPS__14!($V256, $m);
-// CHECK-NEXT:         OPS__8!($V512, $m);
+// CHECK-NEXT:         OPS!($V128, $m);
+// CHECK-NEXT:         OPS__3!($V256, $m);
+// CHECK-NEXT:         OPS__7!($V512, $m);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! WIDTHS__6 {
 // CHECK-NEXT:     ($V128:ty, $V256:ty, $V512:ty, $m:expr) => {
-// CHECK-NEXT:         OPS__3!($V128, $m);
-// CHECK-NEXT:         OPS__13!($V256, $m);
-// CHECK-NEXT:         OPS__2!($V512, $m);
+// CHECK-NEXT:         OPS__11!($V128, $m);
+// CHECK-NEXT:         OPS__12!($V256, $m);
+// CHECK-NEXT:         OPS__8!($V512, $m);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -1985,19 +1769,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[target_feature(enable = "avx512f,avx512vl,avx512bw,avx512vbmi2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn compress_expand(mut m: u64) {
-// CHECK-NEXT:     WIDTHS!(
+// CHECK-NEXT:     WIDTHS__2!(
 // CHECK-NEXT:         core::simd::Simd<i64, 2>,
 // CHECK-NEXT:         core::simd::Simd<i64, 4>,
 // CHECK-NEXT:         core::simd::Simd<i64, 8>,
 // CHECK-NEXT:         m
 // CHECK-NEXT:     );
-// CHECK-NEXT:     WIDTHS__5!(
-// CHECK-NEXT:         core::simd::Simd<i64, 2>,
-// CHECK-NEXT:         core::simd::Simd<i64, 4>,
-// CHECK-NEXT:         core::simd::Simd<i64, 8>,
-// CHECK-NEXT:         m
-// CHECK-NEXT:     );
-// CHECK-NEXT:     WIDTHS__6!(
+// CHECK-NEXT:     WIDTHS__3!(
 // CHECK-NEXT:         core::simd::Simd<i64, 2>,
 // CHECK-NEXT:         core::simd::Simd<i64, 4>,
 // CHECK-NEXT:         core::simd::Simd<i64, 8>,
@@ -2009,13 +1787,19 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         core::simd::Simd<i64, 8>,
 // CHECK-NEXT:         m
 // CHECK-NEXT:     );
-// CHECK-NEXT:     WIDTHS__2!(
+// CHECK-NEXT:     WIDTHS!(
+// CHECK-NEXT:         core::simd::Simd<i64, 2>,
+// CHECK-NEXT:         core::simd::Simd<i64, 4>,
+// CHECK-NEXT:         core::simd::Simd<i64, 8>,
+// CHECK-NEXT:         m
+// CHECK-NEXT:     );
+// CHECK-NEXT:     WIDTHS__6!(
 // CHECK-NEXT:         core::simd::Simd<f32, 4>,
 // CHECK-NEXT:         core::simd::Simd<f32, 8>,
 // CHECK-NEXT:         core::simd::Simd<f32, 16>,
 // CHECK-NEXT:         m
 // CHECK-NEXT:     );
-// CHECK-NEXT:     WIDTHS__3!(
+// CHECK-NEXT:     WIDTHS__5!(
 // CHECK-NEXT:         core::simd::Simd<f64, 2>,
 // CHECK-NEXT:         core::simd::Simd<f64, 4>,
 // CHECK-NEXT:         core::simd::Simd<f64, 8>,

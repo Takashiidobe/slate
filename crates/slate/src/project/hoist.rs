@@ -167,6 +167,10 @@ fn walk_expr(
             walk_type(to, f);
             walk_expr(expr, None, ret, f);
         }
+        Expr::From { to, expr } => {
+            walk_type(to, f);
+            walk_expr(expr, None, ret, f);
+        }
         Expr::GenericPath { type_args, .. } => {
             type_args.iter_mut().for_each(|ty| walk_type(ty, f));
         }

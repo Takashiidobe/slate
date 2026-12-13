@@ -479,9 +479,7 @@ int main(void) {
 // CHECK-NEXT:         c"lane_f32".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_f32::<{ 2i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fa,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::float32x4_t::from(fa),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -489,9 +487,7 @@ int main(void) {
 // CHECK-NEXT:         c"lane_f64".as_ptr(),
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_f64::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     da,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::float64x2_t::from(da),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
@@ -499,16 +495,12 @@ int main(void) {
 // CHECK-NEXT:         "lane_s8 {} {}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s8::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sa,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::int8x16_t::from(sa),
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s8::<{ 15i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sa,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::int8x16_t::from(sa),
 // CHECK-NEXT:             ) as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
@@ -516,9 +508,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"lane_u16 %u\n".as_ptr(),
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u16::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wa,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::uint16x8_t::from(wa),
 // CHECK-NEXT:             ) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -527,9 +517,7 @@ int main(void) {
 // CHECK-NEXT:         "lane_s32 {}",
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s32::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     ia,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(ia),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
@@ -537,19 +525,11 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"lane_u64 %llu %lld\n".as_ptr(),
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u64::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u64, 2>, core::arch::aarch64::uint64x2_t>(
-// CHECK-NEXT:                     qa,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::uint64x2_t::from(qa),
 // CHECK-NEXT:             ) as u64,
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_s64::<{ 0i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i64, 2>, core::arch::aarch64::int64x2_t>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::int64x2_t, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                         core::arch::aarch64::vreinterpretq_s64_u64(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<u64, 2>, core::arch::aarch64::uint64x2_t>(
-// CHECK-NEXT:                                 qa,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_s64_u64(
+// CHECK-NEXT:                     core::arch::aarch64::uint64x2_t::from(qa),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             ) as i64,
 // CHECK-NEXT:         )
@@ -560,9 +540,7 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"lane_u32 %u\n".as_ptr(),
 // CHECK-NEXT:             core::arch::aarch64::vgetq_lane_u32::<{ 3i32 }>(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     ja,
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::uint32x4_t::from(ja),
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -570,42 +548,27 @@ int main(void) {
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"addv_f32".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vaddvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vaddvq_f32(core::arch::aarch64::float32x4_t::from(fa))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"addv_f32_big".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vaddvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vaddvq_f32(core::arch::aarch64::float32x4_t::from(fb))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f64(
 // CHECK-NEXT:         c"addv_f64".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vaddvq_f64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     db,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vaddvq_f64(core::arch::aarch64::float64x2_t::from(db))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"addv_u16 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vaddvq_u16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             core::arch::aarch64::vaddvq_u16(core::arch::aarch64::uint16x8_t::from(wa))
+// CHECK-NEXT:                 as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -613,11 +576,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"addv_u32 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vaddvq_u32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     ja,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::vaddvq_u32(core::arch::aarch64::uint32x4_t::from(ja)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -625,11 +584,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"addv_u64 %llu\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vaddvq_u64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u64, 2>, core::arch::aarch64::uint64x2_t>(
-// CHECK-NEXT:                     qa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as u64,
+// CHECK-NEXT:             core::arch::aarch64::vaddvq_u64(core::arch::aarch64::uint64x2_t::from(qa))
+// CHECK-NEXT:                 as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -637,11 +593,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"addlv_u8 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vaddlvq_u8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     ua,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             core::arch::aarch64::vaddlvq_u8(core::arch::aarch64::uint8x16_t::from(ua))
+// CHECK-NEXT:                 as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -649,168 +602,102 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"addlv_u16 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vaddlvq_u16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::vaddlvq_u16(core::arch::aarch64::uint16x8_t::from(wa)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"maxv_f32".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_f32(core::arch::aarch64::float32x4_t::from(fa))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"maxv_f32_nan".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fc,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_f32(core::arch::aarch64::float32x4_t::from(fc))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"minv_f32".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vminvq_f32(core::arch::aarch64::float32x4_t::from(fb))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f64(
 // CHECK-NEXT:         c"maxv_f64".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_f64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     da,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_f64(core::arch::aarch64::float64x2_t::from(da))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f64(
 // CHECK-NEXT:         c"minv_f64_nan".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminvq_f64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     dn,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vminvq_f64(core::arch::aarch64::float64x2_t::from(dn))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"maxnmv_f32_nan".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxnmvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fc,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vmaxnmvq_f32(core::arch::aarch64::float32x4_t::from(fc))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f32(
 // CHECK-NEXT:         c"minnmv_f32_nan".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminnmvq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fc,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vminnmvq_f32(core::arch::aarch64::float32x4_t::from(fc))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f64(
 // CHECK-NEXT:         c"maxnmv_f64_nan".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxnmvq_f64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     dn,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vmaxnmvq_f64(core::arch::aarch64::float64x2_t::from(dn))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_scalar_f64(
 // CHECK-NEXT:         c"minnmv_f64".as_ptr(),
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminnmvq_f64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     db,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vminnmvq_f64(core::arch::aarch64::float64x2_t::from(db))
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "maxv_s8 {} minv_s8 {}",
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_s8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_s8(core::arch::aarch64::int8x16_t::from(sa))
+// CHECK-NEXT:                 as i32
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminvq_s8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:             core::arch::aarch64::vminvq_s8(core::arch::aarch64::int8x16_t::from(sb))
+// CHECK-NEXT:                 as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "maxv_s16 {} minv_s16 {}",
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     ha,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_s16(core::arch::aarch64::int16x8_t::from(ha))
+// CHECK-NEXT:                 as i32
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminvq_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     hb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32
+// CHECK-NEXT:             core::arch::aarch64::vminvq_s16(core::arch::aarch64::int16x8_t::from(hb))
+// CHECK-NEXT:                 as i32
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "maxv_s32 {} minv_s32 {}",
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_s32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     ia,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_s32(core::arch::aarch64::int32x4_t::from(ia))
 // CHECK-NEXT:         },
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::arch::aarch64::vminvq_s32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     ib,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
+// CHECK-NEXT:             core::arch::aarch64::vminvq_s32(core::arch::aarch64::int32x4_t::from(ib))
 // CHECK-NEXT:         }
 // CHECK-NEXT:     );
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"maxv_u8 %u minv_u8 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_u8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     ua,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vminvq_u8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     ua,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_u8(core::arch::aarch64::uint8x16_t::from(ua))
+// CHECK-NEXT:                 as i32,
+// CHECK-NEXT:             core::arch::aarch64::vminvq_u8(core::arch::aarch64::uint8x16_t::from(ua))
+// CHECK-NEXT:                 as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -818,16 +705,10 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"maxv_u16 %u minv_u16 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_u16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
-// CHECK-NEXT:             core::arch::aarch64::vminvq_u16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ) as i32,
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_u16(core::arch::aarch64::uint16x8_t::from(wa))
+// CHECK-NEXT:                 as i32,
+// CHECK-NEXT:             core::arch::aarch64::vminvq_u16(core::arch::aarch64::uint16x8_t::from(wb))
+// CHECK-NEXT:                 as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -835,16 +716,8 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"maxv_u32 %u minv_u32 %u\n".as_ptr(),
-// CHECK-NEXT:             core::arch::aarch64::vmaxvq_u32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     ja,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             core::arch::aarch64::vminvq_u32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     jb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::aarch64::vmaxvq_u32(core::arch::aarch64::uint32x4_t::from(ja)),
+// CHECK-NEXT:             core::arch::aarch64::vminvq_u32(core::arch::aarch64::uint32x4_t::from(jb)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -853,420 +726,292 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"bsl_f32".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vbslq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                         select,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fa,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fb,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::aarch64::uint32x4_t::from(select),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fb),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut bsl_u8: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vbslq_u8(
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(ua),
+// CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_u8_s8(
+// CHECK-NEXT:                     core::arch::aarch64::int8x16_t::from(sa),
+// CHECK-NEXT:                 ),
+// CHECK-NEXT:                 core::arch::aarch64::vreinterpretq_u8_s8(
+// CHECK-NEXT:                     core::arch::aarch64::int8x16_t::from(sb),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut bsl_u8: core::simd::Simd<u8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x16_t, core::simd::Simd<u8, 16>>(
-// CHECK-NEXT:             core::arch::aarch64::vbslq_u8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     ua,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::uint8x16_t, core::simd::Simd<u8, 16>>(
-// CHECK-NEXT:                         core::arch::aarch64::vreinterpretq_u8_s8(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                                 sa,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     core::mem::transmute::<core::arch::aarch64::uint8x16_t, core::simd::Simd<u8, 16>>(
-// CHECK-NEXT:                         core::arch::aarch64::vreinterpretq_u8_s8(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                                 sb,
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     SHOW!(c"bsl_u8".as_ptr() as *mut u8, bsl_u8);
-// CHECK-NEXT:     let mut abs_s8: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:             core::arch::aarch64::vabsq_s8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut abs_s8: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vabsq_s8(core::arch::aarch64::int8x16_t::from(sa))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"abs_s8".as_ptr() as *mut u8, abs_s8);
-// CHECK-NEXT:     let mut abs_s32: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vabsq_s32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     ia,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     let mut abs_s32: core::simd::Simd<i32, 4> = <core::simd::Simd<i32, 4>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vabsq_s32(core::arch::aarch64::int32x4_t::from(ia))
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"abs_s32".as_ptr() as *mut u8, abs_s32);
 // CHECK-NEXT:     show_f64(
 // CHECK-NEXT:         c"abs_f64".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float64x2_t, core::simd::Simd<f64, 2>>(
+// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vabsq_f64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         da,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(da),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"abs_f32_nan".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vabsq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fc,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fc),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut max_u16: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vmaxq_u16(
+// CHECK-NEXT:                 core::arch::aarch64::uint16x8_t::from(wa),
+// CHECK-NEXT:                 core::arch::aarch64::uint16x8_t::from(wb),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut max_u16: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x8_t, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:             core::arch::aarch64::vmaxq_u16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::aarch64::uint16x8_t>(
-// CHECK-NEXT:                     wb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     SHOW!(c"max_u16".as_ptr() as *mut u8, max_u16);
-// CHECK-NEXT:     let mut max_s32: core::simd::Simd<i32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int32x4_t, core::simd::Simd<i32, 4>>(
+// CHECK-NEXT:     let mut max_s32: core::simd::Simd<i32, 4> = <core::simd::Simd<i32, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vmaxq_s32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     ia,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i32, 4>, core::arch::aarch64::int32x4_t>(
-// CHECK-NEXT:                     ib,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(ia),
+// CHECK-NEXT:                 core::arch::aarch64::int32x4_t::from(ib),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"max_s32".as_ptr() as *mut u8, max_s32);
-// CHECK-NEXT:     let mut min_s8: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
+// CHECK-NEXT:     let mut min_s8: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vminq_s8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int8x16_t::from(sa),
+// CHECK-NEXT:                 core::arch::aarch64::int8x16_t::from(sb),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"min_s8".as_ptr() as *mut u8, min_s8);
-// CHECK-NEXT:     let mut min_u32: core::simd::Simd<u32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4_t, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:     let mut min_u32: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vminq_u32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     ja,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     jb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint32x4_t::from(ja),
+// CHECK-NEXT:                 core::arch::aarch64::uint32x4_t::from(jb),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"min_u32".as_ptr() as *mut u8, min_u32);
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"max_f32_nan".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vmaxq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fa,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fc,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fc),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"max_f32_zero".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vmaxq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fa,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fb,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fb),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f64(
 // CHECK-NEXT:         c"min_f64".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float64x2_t, core::simd::Simd<f64, 2>>(
+// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vminq_f64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         da,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         db,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(da),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(db),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"maxnm_f32_nan".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vmaxnmq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fa,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fc,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fc),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"minnm_f32_nan".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vminnmq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fc,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fb,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fc),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fb),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f64(
 // CHECK-NEXT:         c"maxnm_f64".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float64x2_t, core::simd::Simd<f64, 2>>(
+// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vmaxnmq_f64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         dn,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         db,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(dn),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(db),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f64(
 // CHECK-NEXT:         c"minnm_f64".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float64x2_t, core::simd::Simd<f64, 2>>(
+// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vminnmq_f64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         da,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         db,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(da),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(db),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut qadd_s8: core::simd::Simd<i8, 16> = <core::simd::Simd<i8, 16>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vqaddq_s8(
+// CHECK-NEXT:                 core::arch::aarch64::int8x16_t::from(sa),
+// CHECK-NEXT:                 core::arch::aarch64::int8x16_t::from(sb),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut qadd_s8: core::simd::Simd<i8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int8x16_t, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:             core::arch::aarch64::vqaddq_s8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i8, 16>, core::arch::aarch64::int8x16_t>(
-// CHECK-NEXT:                     sb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     SHOW!(c"qadd_s8".as_ptr() as *mut u8, qadd_s8);
-// CHECK-NEXT:     let mut qadd_u32: core::simd::Simd<u32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4_t, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:     let mut qadd_u32: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqaddq_u32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     ja,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u32, 4>, core::arch::aarch64::uint32x4_t>(
-// CHECK-NEXT:                     jb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint32x4_t::from(ja),
+// CHECK-NEXT:                 core::arch::aarch64::uint32x4_t::from(jb),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"qadd_u32".as_ptr() as *mut u8, qadd_u32);
-// CHECK-NEXT:     let mut qsub_s16: core::simd::Simd<i16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::int16x8_t, core::simd::Simd<i16, 8>>(
+// CHECK-NEXT:     let mut qsub_s16: core::simd::Simd<i16, 8> = <core::simd::Simd<i16, 8>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqsubq_s16(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     ha,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<i16, 8>, core::arch::aarch64::int16x8_t>(
-// CHECK-NEXT:                     hb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(ha),
+// CHECK-NEXT:                 core::arch::aarch64::int16x8_t::from(hb),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"qsub_s16".as_ptr() as *mut u8, qsub_s16);
-// CHECK-NEXT:     let mut qsub_u64: core::simd::Simd<u64, 2> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint64x2_t, core::simd::Simd<u64, 2>>(
+// CHECK-NEXT:     let mut qsub_u64: core::simd::Simd<u64, 2> = <core::simd::Simd<u64, 2>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqsubq_u64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u64, 2>, core::arch::aarch64::uint64x2_t>(
-// CHECK-NEXT:                     qb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u64, 2>, core::arch::aarch64::uint64x2_t>(
-// CHECK-NEXT:                     qa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint64x2_t::from(qb),
+// CHECK-NEXT:                 core::arch::aarch64::uint64x2_t::from(qa),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"qsub_u64".as_ptr() as *mut u8, qsub_u64);
-// CHECK-NEXT:     let mut qadd_u8: core::simd::Simd<u8, 16> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint8x16_t, core::simd::Simd<u8, 16>>(
+// CHECK-NEXT:     let mut qadd_u8: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vqaddq_u8(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     ua,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u8, 16>, core::arch::aarch64::uint8x16_t>(
-// CHECK-NEXT:                     ua,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(ua),
+// CHECK-NEXT:                 core::arch::aarch64::uint8x16_t::from(ua),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"qadd_u8".as_ptr() as *mut u8, qadd_u8);
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"fma_f32".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vfmaq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fa,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fb,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         fa,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fb),
+// CHECK-NEXT:                     core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f64(
 // CHECK-NEXT:         c"fma_f64".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float64x2_t, core::simd::Simd<f64, 2>>(
+// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vfmaq_f64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         da,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         db,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         da,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(da),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(db),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(da),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f32(
 // CHECK-NEXT:         c"sqrt_f32".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
+// CHECK-NEXT:         <core::simd::Simd<f32, 4>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vsqrtq_f32(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                         core::mem::transmute::<core::arch::aarch64::float32x4_t, core::simd::Simd<f32, 4>>(
-// CHECK-NEXT:                             core::arch::aarch64::vabsq_f32(
-// CHECK-NEXT:                                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                                     fa,
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         ),
+// CHECK-NEXT:                     core::arch::aarch64::vabsq_f32(
+// CHECK-NEXT:                         core::arch::aarch64::float32x4_t::from(fa),
 // CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
 // CHECK-NEXT:     );
 // CHECK-NEXT:     show_f64(
 // CHECK-NEXT:         c"sqrt_f64".as_ptr(),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::arch::aarch64::float64x2_t, core::simd::Simd<f64, 2>>(
+// CHECK-NEXT:         <core::simd::Simd<f64, 2>>::from(
+// CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::arch::aarch64::vsqrtq_f64(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                         db,
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
+// CHECK-NEXT:                     core::arch::aarch64::float64x2_t::from(db),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             },
+// CHECK-NEXT:         ),
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let mut cagt_f32: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::aarch64::vcagtq_f32(
+// CHECK-NEXT:                 core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:                 core::arch::aarch64::float32x4_t::from(fb),
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     let mut cagt_f32: core::simd::Simd<u32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4_t, core::simd::Simd<u32, 4>>(
-// CHECK-NEXT:             core::arch::aarch64::vcagtq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fb,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     SHOW!(c"cagt_f32".as_ptr() as *mut u8, cagt_f32);
-// CHECK-NEXT:     let mut cagt_nan: core::simd::Simd<u32, 4> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint32x4_t, core::simd::Simd<u32, 4>>(
+// CHECK-NEXT:     let mut cagt_nan: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vcagtq_f32(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fc,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f32, 4>, core::arch::aarch64::float32x4_t>(
-// CHECK-NEXT:                     fa,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float32x4_t::from(fc),
+// CHECK-NEXT:                 core::arch::aarch64::float32x4_t::from(fa),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"cagt_nan".as_ptr() as *mut u8, cagt_nan);
-// CHECK-NEXT:     let mut cagt_f64: core::simd::Simd<u64, 2> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint64x2_t, core::simd::Simd<u64, 2>>(
+// CHECK-NEXT:     let mut cagt_f64: core::simd::Simd<u64, 2> = <core::simd::Simd<u64, 2>>::from(
+// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             core::arch::aarch64::vcagtq_f64(
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     da,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<f64, 2>, core::arch::aarch64::float64x2_t>(
-// CHECK-NEXT:                     db,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:                 core::arch::aarch64::float64x2_t::from(da),
+// CHECK-NEXT:                 core::arch::aarch64::float64x2_t::from(db),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     SHOW!(c"cagt_f64".as_ptr() as *mut u8, cagt_f64);
 // CHECK-NEXT:     0
 // CHECK-NEXT: }

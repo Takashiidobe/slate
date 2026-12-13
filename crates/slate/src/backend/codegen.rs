@@ -1889,6 +1889,16 @@ impl Codegen {
                 self.word(">");
                 self.call_tail(std::slice::from_ref(expr));
             }
+            Expr::From { to, expr } => {
+                if let Type::Custom(path) = to {
+                    self.word(format!("{path}::from"));
+                } else {
+                    self.word("<");
+                    self.ty(to);
+                    self.word(">::from");
+                }
+                self.call_tail(std::slice::from_ref(expr));
+            }
             Expr::CopyNonoverlapping { src, dst, count } => {
                 self.word("core::ptr::copy_nonoverlapping(");
                 self.pieces(&[
