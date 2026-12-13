@@ -92,7 +92,7 @@ fn numeric_shape(numeric: &ir::NumericType) -> (u32, bool) {
     }
 }
 
-fn compatible(c: &ir::Type, rust: StdarchType) -> bool {
+fn compatible(module: &ir::Module, c: &ir::Type, rust: StdarchType) -> bool {
     match (c, rust) {
         (ir::Type::Void, StdarchType::Void) => true,
         (ir::Type::Numeric(numeric), StdarchType::Scalar(prim)) => {
@@ -112,7 +112,30 @@ fn compatible(c: &ir::Type, rust: StdarchType) -> bool {
                 ..
             },
         ) => *lanes == expected && prim_shape(prim) == Some(numeric_shape(element)),
-        (ir::Type::Defined(_), StdarchType::Vector { count, .. }) => count > 1,
+        (ir::Type::Defined(_), StdarchType::Vector { count, .. }) if count > 1 => true,
+        (
+            ir::Type::Defined(id),
+            StdarchType::Vector {
+                element,
+                lanes,
+                count: 1,
+                ..
+            },
+        ) => module
+            .types
+            .iter()
+            .find(|definition| definition.value.id == *id)
+            .is_some_and(|definition| {
+                matches!(
+                    &definition.kind,
+                    ir::TypeDefinitionKind::Record {
+                        layout: Some(layout),
+                        ..
+                    } if prim_shape(element).is_some_and(|(bits, _)| {
+                        layout.size == u64::from(lanes) * u64::from(bits) / 8
+                    })
+                )
+            }),
         _ => false,
     }
 }
@@ -141,7 +164,11 @@ pub(super) fn header_intrinsic(
     let parameters: Vec<&ir::Type> = fixed.iter().map(|param| &param.ty).collect();
     let return_type = function.return_type.as_ref();
     if parameters.len() != intrinsic.params.len() + intrinsic.immediates.len()
-        || !compatible(return_type.unwrap_or(&ir::Type::Void), intrinsic.ret)
+        || !compatible(
+            module,
+            return_type.unwrap_or(&ir::Type::Void),
+            intrinsic.ret,
+        )
     {
         return None;
     }
@@ -158,7 +185,7 @@ pub(super) fn header_intrinsic(
             } else {
                 params
                     .next()
-                    .is_some_and(|&expected| compatible(parameter, expected))
+                    .is_some_and(|&expected| compatible(module, parameter, expected))
             }
         })
         .then_some(intrinsic)

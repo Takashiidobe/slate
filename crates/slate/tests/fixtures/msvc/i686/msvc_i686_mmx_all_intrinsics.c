@@ -269,7 +269,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             _mm_cvt_pi2ps(
 // CHECK-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                         _mm_setzero_ps(),
+// CHECK-NEXT:                         core::arch::x86::_mm_setzero_ps(),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:                 core::mem::transmute::<__m64, slate_support::__m64>(
@@ -288,7 +288,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             _mm_cvt_pi2ps(
 // CHECK-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                         _mm_movelh_ps(
+// CHECK-NEXT:                         core::arch::x86::_mm_movelh_ps(
 // CHECK-NEXT:                             core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                                 _Tmp,
 // CHECK-NEXT:                             ),
@@ -318,7 +318,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             _mm_cvt_pi2ps(
 // CHECK-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                         _mm_setzero_ps(),
+// CHECK-NEXT:                         core::arch::x86::_mm_setzero_ps(),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:                 core::mem::transmute::<__m64, slate_support::__m64>(
@@ -337,7 +337,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             _mm_cvt_pi2ps(
 // CHECK-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                         _mm_movelh_ps(
+// CHECK-NEXT:                         core::arch::x86::_mm_movelh_ps(
 // CHECK-NEXT:                             core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                                 _Tmp,
 // CHECK-NEXT:                             ),
@@ -427,8 +427,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: use slate_support::_mm_cvtt_ps2pi;
 // CHECK-NEXT: use slate_support::_mm_cvt_pi2ps;
 // CHECK-NEXT: use slate_support::_mm_loadh_pi;
-// CHECK-NEXT: use core::arch::x86::_mm_movehl_ps;
-// CHECK-NEXT: use core::arch::x86::_mm_movelh_ps;
 // CHECK-NEXT: use slate_support::_mm_storeh_pi;
 // CHECK-NEXT: use slate_support::_mm_loadl_pi;
 // CHECK-NEXT: use slate_support::_mm_storel_pi;
@@ -445,19 +443,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: use slate_support::_m_pavgb;
 // CHECK-NEXT: use slate_support::_m_pavgw;
 // CHECK-NEXT: use slate_support::_m_psadbw;
-// CHECK-NEXT: use core::arch::x86::_mm_set_ps1;
-// CHECK-NEXT: use core::arch::x86::_mm_setr_ps;
-// CHECK-NEXT: use core::arch::x86::_mm_setzero_ps;
 // CHECK-NEXT: use slate_support::_mm_stream_pi;
 // CHECK-NEXT: use slate_support::_mm_cvtpd_pi32;
 // CHECK-NEXT: use slate_support::_mm_cvttpd_pi32;
 // CHECK-NEXT: use slate_support::_mm_cvtpi32_pd;
-// CHECK-NEXT: use core::arch::x86::_mm_setr_pd;
 // CHECK-NEXT: use slate_support::_mm_add_si64;
 // CHECK-NEXT: use slate_support::_mm_mul_su32;
 // CHECK-NEXT: use slate_support::_mm_sub_si64;
 // CHECK-NEXT: use slate_support::_mm_set_epi64;
-// CHECK-NEXT: use core::arch::x86::_mm_set_epi32;
 // CHECK-NEXT: use slate_support::_mm_set1_epi64;
 // CHECK-NEXT: use slate_support::_mm_setr_epi64;
 // CHECK-NEXT: use slate_support::_mm_movpi64_epi64;
@@ -497,7 +490,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                         _mm_cvt_ps2pi(
 // CHECK-NEXT:                             core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                                 core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                                     _mm_movehl_ps(
+// CHECK-NEXT:                                     core::arch::x86::_mm_movehl_ps(
 // CHECK-NEXT:                                         core::mem::transmute::<__m128, core::arch::x86::__m128>(_A),
 // CHECK-NEXT:                                         core::mem::transmute::<__m128, core::arch::x86::__m128>(_A),
 // CHECK-NEXT:                                     ),
@@ -571,13 +564,13 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn _mm_cvtpi32x2_ps(_A: __m64, _B: __m64) -> __m128 {
 // CHECK-NEXT:     return unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:             _mm_movelh_ps(
+// CHECK-NEXT:             core::arch::x86::_mm_movelh_ps(
 // CHECK-NEXT:                 core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                     core::mem::transmute::<core::arch::x86::__m128, __m128>(
 // CHECK-NEXT:                         _mm_cvt_pi2ps(
 // CHECK-NEXT:                             core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                                 core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                                     _mm_setzero_ps(),
+// CHECK-NEXT:                                     core::arch::x86::_mm_setzero_ps(),
 // CHECK-NEXT:                                 ),
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                             core::mem::transmute::<__m64, slate_support::__m64>(_A),
@@ -589,7 +582,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                         _mm_cvt_pi2ps(
 // CHECK-NEXT:                             core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                                 core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                                     _mm_setzero_ps(),
+// CHECK-NEXT:                                     core::arch::x86::_mm_setzero_ps(),
 // CHECK-NEXT:                                 ),
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                             core::mem::transmute::<__m64, slate_support::__m64>(_B),
@@ -1665,12 +1658,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut bytes: [i8; 8] = [0i8; 8];
 // CHECK-NEXT:     let x: __m128 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:             _mm_setr_ps(
-// CHECK-NEXT:                 1.0f32 as f32,
-// CHECK-NEXT:                 -2.0f32 as f32,
-// CHECK-NEXT:                 3.5f32 as f32,
-// CHECK-NEXT:                 (seed as f32) as f32,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86::_mm_setr_ps(1.0f32, -2.0f32, 3.5f32, seed as f32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let m: __m64 = unsafe {
@@ -1719,7 +1707,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_loadl_pi(
 // CHECK-NEXT:                     core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                             _mm_set_ps1(8.0f32 as f32),
+// CHECK-NEXT:                             core::arch::x86::_mm_set_ps1(8.0f32),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     buffer.as_mut_ptr().add(1) as *const slate_support::__m64,
@@ -1734,7 +1722,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_loadh_pi(
 // CHECK-NEXT:                     core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                             _mm_set_ps1(8.0f32 as f32),
+// CHECK-NEXT:                             core::arch::x86::_mm_set_ps1(8.0f32),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     buffer.as_mut_ptr().add(0) as *const slate_support::__m64,
@@ -1784,17 +1772,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: fn conversions(seed: i32) {
 // CHECK-NEXT:     let x: __m128 = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:             _mm_setr_ps(
-// CHECK-NEXT:                 2.5f32 as f32,
-// CHECK-NEXT:                 -3.5f32 as f32,
-// CHECK-NEXT:                 1e10f32 as f32,
-// CHECK-NEXT:                 (seed as f32) as f32,
-// CHECK-NEXT:             ),
+// CHECK-NEXT:             core::arch::x86::_mm_setr_ps(2.5f32, -3.5f32, 1e10f32, seed as f32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let y: __m128d = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<core::arch::x86::__m128d, __m128d>(
-// CHECK-NEXT:             _mm_setr_pd(-1.5f64 as f64, (2.5f64 * (seed as f64)) as f64),
+// CHECK-NEXT:             core::arch::x86::_mm_setr_pd(-1.5f64, 2.5f64 * (seed as f64)),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let i: __m64 = unsafe {
@@ -1817,11 +1800,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_cvtt_ps2pi(
 // CHECK-NEXT:                     core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                             _mm_setr_ps(
-// CHECK-NEXT:                                 -2.9f32 as f32,
-// CHECK-NEXT:                                 1e10f32 as f32,
-// CHECK-NEXT:                                 (0i32 as f32) as f32,
-// CHECK-NEXT:                                 (0i32 as f32) as f32,
+// CHECK-NEXT:                             core::arch::x86::_mm_setr_ps(
+// CHECK-NEXT:                                 -2.9f32,
+// CHECK-NEXT:                                 1e10f32,
+// CHECK-NEXT:                                 0i32 as f32,
+// CHECK-NEXT:                                 0i32 as f32,
 // CHECK-NEXT:                             ),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
@@ -1836,7 +1819,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_cvt_pi2ps(
 // CHECK-NEXT:                     core::mem::transmute::<__m128, core::arch::x86::__m128>(
 // CHECK-NEXT:                         core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                             _mm_set_ps1(7.0f32 as f32),
+// CHECK-NEXT:                             core::arch::x86::_mm_set_ps1(7.0f32),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                     core::mem::transmute::<__m64, slate_support::__m64>(i),
@@ -1918,12 +1901,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _mm_cvtps_pi16(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                     _mm_setr_ps(
-// CHECK-NEXT:                         1e6f32 as f32,
-// CHECK-NEXT:                         -1e6f32 as f32,
-// CHECK-NEXT:                         2.5f32 as f32,
-// CHECK-NEXT:                         (-seed as f32) as f32,
-// CHECK-NEXT:                     ),
+// CHECK-NEXT:                     core::arch::x86::_mm_setr_ps(1e6f32, -1e6f32, 2.5f32, -seed as f32),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
 // CHECK-NEXT:         ),
@@ -1933,11 +1911,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         _mm_cvtps_pi8(
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 core::mem::transmute::<core::arch::x86::__m128, __m128>(
-// CHECK-NEXT:                     _mm_setr_ps(
-// CHECK-NEXT:                         300.0f32 as f32,
-// CHECK-NEXT:                         -300.0f32 as f32,
-// CHECK-NEXT:                         3.5f32 as f32,
-// CHECK-NEXT:                         (seed as f32) as f32,
+// CHECK-NEXT:                     core::arch::x86::_mm_setr_ps(
+// CHECK-NEXT:                         300.0f32,
+// CHECK-NEXT:                         -300.0f32,
+// CHECK-NEXT:                         3.5f32,
+// CHECK-NEXT:                         seed as f32,
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             },
@@ -2024,7 +2002,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:                 _mm_movepi64_pi64(
 // CHECK-NEXT:                     core::mem::transmute::<__m128i, core::arch::x86::__m128i>(
 // CHECK-NEXT:                         core::mem::transmute::<core::arch::x86::__m128i, __m128i>(
-// CHECK-NEXT:                             _mm_set_epi32(1i32, 2i32, 3i32, seed),
+// CHECK-NEXT:                             core::arch::x86::_mm_set_epi32(1i32, 2i32, 3i32, seed),
 // CHECK-NEXT:                         ),
 // CHECK-NEXT:                     ),
 // CHECK-NEXT:                 ),
