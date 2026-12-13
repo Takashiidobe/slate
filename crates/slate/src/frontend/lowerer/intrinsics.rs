@@ -31,6 +31,18 @@ pub(super) fn builtin_intrinsic(
         "_mm_lfence" => Some("llvm.x86.sse2.lfence"),
         "_mm_mfence" => Some("llvm.x86.sse2.mfence"),
         "_mm_sfence" => Some("llvm.x86.sse.sfence"),
+        name if name.starts_with("__builtin_ia32_compressstore") => {
+            Some("llvm.x86.avx512.mask.compress.store")
+        }
+        name if name.starts_with("__builtin_ia32_expandload") => {
+            Some("llvm.x86.avx512.mask.expand.load")
+        }
+        name if name.starts_with("__builtin_ia32_compress") && name.ends_with("_mask") => {
+            Some("llvm.x86.avx512.mask.compress")
+        }
+        name if name.starts_with("__builtin_ia32_expand") && name.ends_with("_mask") => {
+            Some("llvm.x86.avx512.mask.expand")
+        }
         name if module.target.long_double != LongDoubleFormat::Binary128 => match name {
             "__builtin_ceill" => Some("llvm.ceil"),
             "__builtin_floorl" => Some("llvm.floor"),
@@ -42,10 +54,36 @@ pub(super) fn builtin_intrinsic(
         },
         _ => None,
     };
-    catalog(module.target.family).find(|intrinsic| {
-        intrinsic.builtins.contains(&function.name.as_str()) || explicit == Some(intrinsic.name)
-    })
+    catalog(module.target.family)
+        .chain(
+            module
+                .target
+                .family
+                .is_x86()
+                .then_some(X86_STDARCH_ONLY_INTRINSICS)
+                .into_iter()
+                .flatten(),
+        )
+        .find(|intrinsic| {
+            intrinsic.builtins.contains(&function.name.as_str()) || explicit == Some(intrinsic.name)
+        })
 }
+
+const fn stdarch_only(name: &'static str) -> IntrinsicSignature {
+    IntrinsicSignature {
+        name,
+        builtins: &[],
+        overloaded: false,
+        ret: None,
+        params: None,
+        overloaded_positions: None,
+    }
+}
+
+const X86_STDARCH_ONLY_INTRINSICS: &[IntrinsicSignature] = &[
+    stdarch_only("llvm.x86.avx512.mask.compress.store"),
+    stdarch_only("llvm.x86.avx512.mask.expand.load"),
+];
 
 pub(super) fn named_intrinsic(
     family: TargetFamily,
@@ -248,17 +286,26 @@ fn find_stdarch_override(
                 && std::iter::once(entry.ret.unwrap_or("void"))
                     .chain(entry.params.iter().copied())
                     .zip(types)
-                    .all(|(mined, ty)| {
+                    .enumerate()
+                    .all(|(position, (mined, ty))| {
                         stdarch_type(mined).is_some_and(|mined| {
                             (mined == rust::Type::Unit && *ty == rust::Type::Unit)
-                                || mangle_llvm_type(&mined)
-                                    .zip(mangle_llvm_type(ty))
-                                    .is_some_and(|(a, b)| a == b)
+                                || compatible_at(position, ty, &mined)
                         })
                     })
         });
     let only = matches.next()?;
     matches.next().is_none().then_some(only)
+}
+
+fn vector_bits(ty: &rust::Type) -> Option<u64> {
+    let (element, lanes) = simd_parts(ty)?;
+    Some(mangle_llvm_type(element)?[1..].parse::<u64>().ok()? * lanes)
+}
+
+fn compatible_at(position: usize, from: &rust::Type, to: &rust::Type) -> bool {
+    compatible_type(from, to)
+        || position == 0 && vector_bits(from).is_some_and(|bits| vector_bits(to) == Some(bits))
 }
 
 fn compatible_type(from: &rust::Type, to: &rust::Type) -> bool {
@@ -322,9 +369,7 @@ impl FunctionLowerer<'_, '_> {
                 intrinsic.name
             ),
         };
-        let params = intrinsic.params.ok_or_else(unsupported)?;
-        let ret = intrinsic.ret.ok_or_else(unsupported)?;
-        if params.len() != arguments.len() || std::iter::once(return_type).chain(arguments.iter().map(|arg| &arg.ty))
+        if intrinsic.params.is_some_and(|params| params.len() != arguments.len()) || std::iter::once(return_type).chain(arguments.iter().map(|arg| &arg.ty))
             .any(|ty| matches!(self.tables.resolve_type(ty), ir::Type::Pointer { space, .. } if *space != ir::PointerSpace::Default))
         { return Err(unsupported().into()); }
         let mut types = vec![self.lower_type(return_type)?];
@@ -370,6 +415,9 @@ impl FunctionLowerer<'_, '_> {
                 .map(|ty| stdarch_type(ty).ok_or_else(unsupported))
                 .collect::<std::result::Result<Vec<_>, _>>()?
         } else {
+            let (Some(ret), Some(params)) = (intrinsic.ret, intrinsic.params) else {
+                return Err(unsupported().into());
+            };
             let mut types = vec![resolve_llvm_type(ret, &overloads).ok_or_else(unsupported)?];
             for param in params {
                 types.push(resolve_llvm_type(param.llvm_type, &overloads).ok_or_else(unsupported)?);
@@ -379,7 +427,8 @@ impl FunctionLowerer<'_, '_> {
         if !types
             .iter()
             .zip(&shim_types)
-            .all(|(source, expected)| compatible_type(source, expected))
+            .enumerate()
+            .all(|(position, (source, expected))| compatible_at(position, source, expected))
         {
             return Err(unsupported().into());
         }
@@ -398,18 +447,14 @@ impl FunctionLowerer<'_, '_> {
         };
         let mut args = Vec::new();
         let mut fixed = Vec::new();
-        for (index, ((param, argument), ty)) in params
-            .iter()
-            .zip(arguments)
-            .zip(&shim_types[1..])
-            .enumerate()
-        {
-            if param.immarg && !constant_argument(argument) {
+        for (index, (argument, ty)) in arguments.iter().zip(&shim_types[1..]).enumerate() {
+            let immarg = intrinsic.params.is_some_and(|params| params[index].immarg);
+            if immarg && !constant_argument(argument) {
                 return Err(unsupported().into());
             }
             let expr = self.lower_value(argument)?;
             let expr = adapt_type(expr, &types[index + 1], ty);
-            args.push(if param.immarg {
+            args.push(if immarg {
                 Expr::ConstBlock(Box::new(expr))
             } else {
                 expr

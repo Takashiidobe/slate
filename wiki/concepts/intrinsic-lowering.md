@@ -60,6 +60,17 @@
   one (slate-yar4.90).
   Fixture: `tests/fixtures.cli/builtin_target_feature_barriers.c`.
 - Uniquely matching stdarch signatures take precedence over LLVM signatures.
+  A stdarch signature also stands in for an LLVM one the generator cannot
+  decode (`<N x i1>` masks: stdarch passes an integer mask, which rustc casts).
+  A builtin clang maps by hand gets a `builtin_intrinsic` name: AVX-512
+  `compress*`/`expand*` go to `llvm.x86.avx512.mask.compress`/`expand`, and
+  `compressstore*`/`expandload*` to `X86_STDARCH_ONLY_INTRINSICS` families that
+  exist only as stdarch link names (LLVM auto-upgrades them). The result may
+  differ from stdarch's as a same-width vector (clang declares
+  `expandloaddi128_mask` as returning `V4i`); it is transmuted back.
+- Clang-hand-lowered scalar builtins whose result is a `{iN, i32}` pair
+  (rdrand, rdseed, rdtscp, addcarry) bind instead as `libc_catalog`
+  `X86_BUILTINS` to `slate_support` wrappers over `core::arch`.
 - Overload positions select call-site types; mangling ignores integer
   signedness, uses vector lane counts, and uses `p0` for ordinary pointers.
 - Declarations deduplicate by LLVM link name and complete Rust signature.
