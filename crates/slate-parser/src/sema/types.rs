@@ -1037,6 +1037,77 @@ impl TypeResolver {
         }
     }
 
+    fn constant_mask_builtin(
+        &mut self,
+        expansion: super::builtins::Expansion,
+        record: &str,
+        arguments: &[crate::ast::Expr],
+        ty: &Type,
+    ) -> Result<BigInt, ResolveError> {
+        use super::builtins::{Expansion, MaskOp, MaskTest};
+        let rejected = ResolveError::Rejected("mask builtin call is not a constant");
+        let width = match expansion {
+            Expansion::MaskTest(_) => match &record[record.len() - 2..] {
+                "qi" => 8,
+                "hi" => 16,
+                "si" => 32,
+                "di" => 64,
+                _ => return Err(rejected),
+            },
+            _ => match ty {
+                Type::Numeric(NumericType::Integer { width, .. }) => *width,
+                _ => return Err(rejected),
+            },
+        };
+        let modulus = BigInt::from(1u8) << width;
+        let ones = &modulus - 1u8;
+        let mut operands = Vec::with_capacity(arguments.len());
+        for argument in arguments {
+            operands.push(self.constant_integer(argument)?);
+        }
+        let mask = |value: &BigInt| ((value % &modulus) + &modulus) % &modulus;
+        let operand = |index: usize| operands.get(index).map(mask).ok_or(rejected.clone());
+        let truth = |holds: bool| BigInt::from(u8::from(holds));
+        Ok(match expansion {
+            Expansion::MaskTest(test) => {
+                let (left, right) = (operand(0)?, operand(1)?);
+                match test {
+                    MaskTest::OrAllOnes => truth((left | right) == ones),
+                    MaskTest::OrZero => truth((left | right).sign() == Sign::NoSign),
+                    MaskTest::AndNotZero => truth(((&ones ^ left) & right).sign() == Sign::NoSign),
+                    MaskTest::AndZero => truth((left & right).sign() == Sign::NoSign),
+                }
+            }
+            Expansion::MaskLogic(op) => match op {
+                MaskOp::And => operand(0)? & operand(1)?,
+                MaskOp::AndNot => (&ones ^ operand(0)?) & operand(1)?,
+                MaskOp::Or => operand(0)? | operand(1)?,
+                MaskOp::Xor => operand(0)? ^ operand(1)?,
+                MaskOp::Xnor => &ones ^ (operand(0)? ^ operand(1)?),
+                MaskOp::Not => &ones ^ operand(0)?,
+                MaskOp::Move => operand(0)?,
+                MaskOp::Add => mask(&(operand(0)? + operand(1)?)),
+                MaskOp::Unpack => {
+                    let half = width / 2;
+                    let low = (BigInt::from(1u8) << half) - 1u8;
+                    mask(&(operand(0)? << half)) | (operand(1)? & low)
+                }
+                MaskOp::ShiftLeft | MaskOp::ShiftRight => {
+                    let shift = operands.get(1).ok_or(rejected.clone())?;
+                    let shift = u32::try_from(shift).map_err(|_| rejected.clone())? & 0xff;
+                    if shift >= width {
+                        BigInt::ZERO
+                    } else if op == MaskOp::ShiftLeft {
+                        mask(&(operand(0)? << shift))
+                    } else {
+                        operand(0)? >> shift
+                    }
+                }
+            },
+            _ => return Err(rejected),
+        })
+    }
+
     fn constant_builtin(
         &mut self,
         context: &super::numeric::Context,
@@ -1496,6 +1567,17 @@ impl TypeResolver {
                 }
                 let zero_fill = members.len() < mask.len();
                 (c, ValueKind::Aggregate { members, zero_fill })
+            }
+            ExprKind::Call { callee, arguments } if mask_register_call(callee).is_some() => {
+                let (expansion, record) =
+                    mask_register_call(callee).ok_or(ResolveError::Internal("mask builtin"))?;
+                let c = self.typed(e)?.c;
+                let ty = self.ir_type(c);
+                let value = self.constant_mask_builtin(expansion, record, arguments, &ty)?;
+                (
+                    c,
+                    ValueKind::Constant(super::fold::integer_number(&ty, value)),
+                )
             }
             ExprKind::Call { callee, arguments }
                 if self.constant_builtin_call(callee, arguments).is_some() =>
@@ -5833,5 +5915,12 @@ fn ordering(ordering: std::cmp::Ordering) -> BigInt {
         std::cmp::Ordering::Less => BigInt::from(-1),
         std::cmp::Ordering::Equal => BigInt::from(0),
         std::cmp::Ordering::Greater => BigInt::from(1),
+    }
+}
+
+fn mask_register_call(callee: &crate::ast::Expr) -> Option<(super::builtins::Expansion, &str)> {
+    match &callee.value {
+        crate::ast::ExprKind::Identifier(name) => super::builtins::mask_register_expansion(name),
+        _ => None,
     }
 }

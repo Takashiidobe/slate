@@ -596,7 +596,18 @@ pub(super) enum Reduction {
 }
 
 pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
-    Some(match builtin.record {
+    record_expansion(builtin.record)
+}
+
+pub(super) fn mask_register_expansion(name: &str) -> Option<(Expansion, &str)> {
+    let record = name.strip_prefix("__builtin_ia32_")?;
+    record_expansion(record)
+        .filter(|expansion| matches!(expansion, Expansion::MaskLogic(_) | Expansion::MaskTest(_)))
+        .map(|expansion| (expansion, record))
+}
+
+fn record_expansion(record: &str) -> Option<Expansion> {
+    Some(match record {
         "SaddOverflow" | "UaddOverflow" => Expansion::Overflow(ArithOp::Add),
         "SsubOverflow" | "UsubOverflow" => Expansion::Overflow(ArithOp::Sub),
         "SmulOverflow" | "UmulOverflow" => Expansion::Overflow(ArithOp::Mul),
