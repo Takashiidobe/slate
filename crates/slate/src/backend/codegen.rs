@@ -2178,6 +2178,7 @@ impl Codegen {
             Type::Custom(n) => self.ident_path(n),
             Type::String => self.word("String"),
             Type::LongDouble => self.word("LongDouble"),
+            Type::BFloat16 => self.word("slate_support::bf16"),
             Type::TyVar(name) => self.ident(name.as_str()),
             Type::CLib(c) => self.word(c.path()),
             Type::Complex(inner) => {
@@ -2272,6 +2273,7 @@ fn returns_as_tail(ty: &Type) -> bool {
     match ty {
         Type::Prim(_)
         | Type::LongDouble
+        | Type::BFloat16
         | Type::CLib(_)
         | Type::Ref { .. }
         | Type::Ptr { .. }

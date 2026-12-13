@@ -69,7 +69,7 @@ int sizes = sizeof(__bf16) + _Alignof(__bf16);
 // IR-NEXT:     global %[[VALUE_classify:[0-9]+]] classify: i32 [storage=static] = const<i32>(8) [linkage=external];
 // IR-NEXT:     global %[[VALUE_sizes:[0-9]+]] sizes: i32 [storage=static] = reinterpret<i32, reason=assign, fits=unknown>(truncate<u32, reason=assign, fits=unknown>(add<u64, overflow=wrap>(size_of<u64, bf16>(2) [c="__size_t"], align_of<u64, bf16>(2) [c="__size_t"]) [c="__size_t"])) [linkage=external];
 // IR-NEXT:     fn %[[VALUE_same:[0-9]+]] @same(%[[VALUE_x:[0-9]+]] x: bf16, %[[VALUE_y:[0-9]+]] y: bf16) -> bf16 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return add<bf16, rounding=nearest_even, exceptions=ignore, contract=on>(read<bf16>(%[[VALUE_x]]), read<bf16>(%[[VALUE_y]]));
+// IR-NEXT:         return float_narrow<bf16, reason=excess_precision, rounding=nearest_even, exceptions=ignore>(add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(float_widen<f32, reason=excess_precision>(read<bf16>(%[[VALUE_x]])), float_widen<f32, reason=excess_precision>(read<bf16>(%[[VALUE_y]]))));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_half:[0-9]+]] @half(%[[VALUE_x_2:[0-9]+]] x: bf16, %[[VALUE_y_2:[0-9]+]] y: f16) -> f16 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return float_narrow<f16, reason=excess_precision, rounding=nearest_even, exceptions=ignore>(add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(float_widen<f32, reason=excess_precision>(float_narrow<f16, reason=usual_arith, rounding=nearest_even, exceptions=ignore>(read<bf16>(%[[VALUE_x_2]]))), float_widen<f32, reason=excess_precision>(read<f16>(%[[VALUE_y_2]]))));
@@ -78,7 +78,7 @@ int sizes = sizeof(__bf16) + _Alignof(__bf16);
 // IR-NEXT:         return add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(float_widen<f32, reason=usual_arith>(read<bf16>(%[[VALUE_x_3]])), read<f32>(%[[VALUE_y_3]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_with_int:[0-9]+]] @with_int(%[[VALUE_x_4:[0-9]+]] x: bf16, %[[VALUE_i:[0-9]+]] i: i32) -> bf16 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return add<bf16, rounding=nearest_even, exceptions=ignore, contract=on>(read<bf16>(%[[VALUE_x_4]]), int_to_float<bf16, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=ignore>(read<i32>(%[[VALUE_i]])));
+// IR-NEXT:         return float_narrow<bf16, reason=excess_precision, rounding=nearest_even, exceptions=ignore>(add<f32, rounding=nearest_even, exceptions=ignore, contract=on>(float_widen<f32, reason=excess_precision>(read<bf16>(%[[VALUE_x_4]])), float_widen<f32, reason=excess_precision>(int_to_float<bf16, reason=usual_arith, exact=false, rounding=nearest_even, exceptions=ignore>(read<i32>(%[[VALUE_i]])))));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_with_literal:[0-9]+]] @with_literal(%[[VALUE_x_5:[0-9]+]] x: bf16) -> f64 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         return add<f64, rounding=nearest_even, exceptions=ignore, contract=on>(float_widen<f64, reason=usual_arith>(read<bf16>(%[[VALUE_x_5]])), const<f64>(1.0));

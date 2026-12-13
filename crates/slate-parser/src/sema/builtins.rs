@@ -549,6 +549,7 @@ pub(super) enum Expansion {
     StoreLowLane,
     ConvertSelect(ConvertSource),
     MaskedIntrinsicMask(&'static str),
+    IntrinsicSelect(&'static str),
     Intersect,
     ShuffleWords {
         high: bool,
@@ -831,6 +832,12 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         }
         "cvtuqq2ps512_mask" => Expansion::ConvertSelect(ConvertSource::Unsigned),
         "vcvtph2ps256_mask" => Expansion::ConvertSelect(ConvertSource::HalfBits),
+        "cvtneps2bf16_256_mask" => {
+            Expansion::IntrinsicSelect("llvm.x86.avx512bf16.cvtneps2bf16.256")
+        }
+        "cvtneps2bf16_512_mask" => {
+            Expansion::IntrinsicSelect("llvm.x86.avx512bf16.cvtneps2bf16.512")
+        }
         "vpshufbitqmb128_mask" => {
             Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.128")
         }

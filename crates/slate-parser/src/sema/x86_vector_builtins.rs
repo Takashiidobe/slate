@@ -717,6 +717,18 @@ impl Lowerer {
                 let unmasked = self.value(e, result.clone(), intrinsic(name, arguments));
                 self.bitwise(e, ArithOp::And, unmasked, mask)
             }
+            Expansion::IntrinsicSelect(name) => {
+                let mut arguments = arguments;
+                let (Some(mask), Some(passthrough)) = (arguments.pop(), arguments.pop()) else {
+                    return Err(ResolveError::Internal("masked intrinsic select"));
+                };
+                let unmasked = self.value(e, result.clone(), intrinsic(name, arguments));
+                self.value(
+                    e,
+                    result,
+                    intrinsic("slate.vector_select", vec![mask, unmasked, passthrough]),
+                )
+            }
             Expansion::Intersect => {
                 let [a, b, first, second]: [Value; 4] = arguments
                     .try_into()

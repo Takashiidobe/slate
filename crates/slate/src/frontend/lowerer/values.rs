@@ -935,6 +935,9 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_value_node(&mut self, value: &ir::Value) -> Result<Expr> {
+        if let Some(lowered) = self.lower_bf16_value(value)? {
+            return Ok(lowered);
+        }
         if self
             .tables
             .macro_written_casts
@@ -3814,6 +3817,9 @@ impl FunctionLowerer<'_, '_> {
             ),
             Number::FloatBits(bits) => {
                 let (literal, finite, infinite, name) = match ty {
+                    ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::BF16)) => {
+                        return Ok(bfloat16::bf16_from_bits(*bits as u16));
+                    }
                     ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F16)) => {
                         self.lower_type(ty)?;
                         apfloat_literal::<Half>(*bits, "f16")

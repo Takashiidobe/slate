@@ -96,6 +96,7 @@ impl Lowerer {
             | Expansion::StoreLowLane
             | Expansion::ConvertSelect(_)
             | Expansion::MaskedIntrinsicMask(_)
+            | Expansion::IntrinsicSelect(_)
             | Expansion::Intersect
             | Expansion::ShuffleWords { .. }
             | Expansion::PermutePairs

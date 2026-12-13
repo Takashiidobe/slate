@@ -1,9 +1,12 @@
 #![no_std]
-#![feature(core_intrinsics)]
+#![feature(core_intrinsics, f16, portable_simd)]
 #![allow(non_camel_case_types, non_upper_case_globals, internal_features)]
 
 mod strings;
 pub use strings::*;
+
+mod bfloat16;
+pub use bfloat16::bf16;
 
 #[cfg(feature = "std")]
 extern crate std;

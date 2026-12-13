@@ -15,6 +15,7 @@ mod arithmetic;
 mod asm;
 mod atomics;
 mod auto_init;
+mod bfloat16;
 mod bitint;
 mod blocks;
 mod borrows;

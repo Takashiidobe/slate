@@ -33,6 +33,7 @@ pub(super) fn builtin_intrinsic(
         "_mm_sfence" => Some("llvm.x86.sse.sfence"),
         "__builtin_ia32_sqrtss_round_mask" => Some("llvm.x86.avx512.mask.sqrt.ss"),
         "__builtin_ia32_sqrtsd_round_mask" => Some("llvm.x86.avx512.mask.sqrt.sd"),
+        "__builtin_ia32_cvtneps2bf16_128_mask" => Some("llvm.x86.avx512bf16.mask.cvtneps2bf16.128"),
         "__builtin_ia32_pmovdb128_mask" => Some("llvm.x86.avx512.mask.pmov.db.128"),
         "__builtin_ia32_pmovdb256_mask" => Some("llvm.x86.avx512.mask.pmov.db.256"),
         "__builtin_ia32_pmovdw128_mask" => Some("llvm.x86.avx512.mask.pmov.dw.128"),

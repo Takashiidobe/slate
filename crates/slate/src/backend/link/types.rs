@@ -251,6 +251,7 @@ impl SharedTypes {
             (Type::LongDouble | Type::VaList, _) => false,
             (
                 Type::Prim(_)
+                | Type::BFloat16
                 | Type::String
                 | Type::Str
                 | Type::TyVar(_)
@@ -656,6 +657,7 @@ fn abstract_type(
         }
         Type::VaList => return None,
         Type::Prim(_)
+        | Type::BFloat16
         | Type::String
         | Type::Str
         | Type::TyVar(_)

@@ -1281,6 +1281,9 @@ impl FunctionLowerer<'_, '_> {
                 );
                 Prim::F128
             }
+            ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::BF16)) => {
+                return Ok(rust::Type::BFloat16);
+            }
             ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F32)) => Prim::F32,
             ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F64)) => Prim::F64,
             ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F80)) => {
@@ -1398,7 +1401,10 @@ impl FunctionLowerer<'_, '_> {
                 if odd_width(&ir::Type::Numeric(*element)).is_some() {
                     return Err(unsupported_type(ty));
                 }
-                let lane = self.lower_type(&ir::Type::Numeric(*element))?;
+                let lane = match element {
+                    ir::NumericType::Float(ir::FloatType::BF16) => rust::Type::Prim(Prim::U16),
+                    _ => self.lower_type(&ir::Type::Numeric(*element))?,
+                };
                 if self.tables.wide_int(&ir::Type::Numeric(*element)).is_some() {
                     let (_, alignment) = self
                         .tables

@@ -156,7 +156,10 @@ impl FunctionLowerer<'_, '_> {
             .vector_element(&base.ty)
             .ok_or_else(unsupported)?;
         let vector = self.lower_type(&base.ty)?;
-        let element = self.lower_type(&ir::Type::Numeric(element))?;
+        let element = match element {
+            ir::NumericType::Float(ir::FloatType::BF16) => rust::Type::Prim(Prim::U16),
+            _ => self.lower_type(&ir::Type::Numeric(element))?,
+        };
         let address = Expr::cast(
             Expr::cast(
                 self.lower_address(base, mutable)?,
@@ -843,6 +846,7 @@ impl FunctionLowerer<'_, '_> {
         };
         let lane_width = match element {
             ir::NumericType::Integer { width, .. } => width,
+            ir::NumericType::Float(ir::FloatType::BF16) => 16,
             ir::NumericType::Float(ir::FloatType::F32) => 32,
             ir::NumericType::Float(ir::FloatType::F64) => 64,
             ir::NumericType::Float(_) => return Err(unsupported_value(value)),

@@ -1899,6 +1899,7 @@ pub enum Type {
     Variadic,
     Never,
     Option(Box<Type>),
+    BFloat16,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

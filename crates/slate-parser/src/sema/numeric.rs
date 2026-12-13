@@ -175,6 +175,7 @@ impl X87Excess {
 type Resolved = (Type, ValueKind);
 
 const HALF: NumericType = NumericType::Float(FloatType::F16);
+const BFLOAT: NumericType = NumericType::Float(FloatType::BF16);
 const SINGLE: NumericType = NumericType::Float(FloatType::F32);
 const DOUBLE: NumericType = NumericType::Float(FloatType::F64);
 const X87: NumericType = NumericType::Float(FloatType::F80);
@@ -212,8 +213,9 @@ impl Context {
         reason = "excess precision covers real and complex values, as in excess_type; imaginary values are never widened"
     )]
     fn half_excess(&self, ty: &Type) -> bool {
-        self.target.float16_excess_precision()
-            && matches!(ty, Type::Numeric(HALF) | Type::Complex(HALF))
+        matches!(ty, Type::Numeric(BFLOAT) | Type::Complex(BFLOAT))
+            || self.target.float16_excess_precision()
+                && matches!(ty, Type::Numeric(HALF) | Type::Complex(HALF))
     }
 
     fn excess_type(&self, ty: &Type) -> Option<Type> {
@@ -225,6 +227,7 @@ impl Context {
         let x87 = self.x87.map(|x87| x87.formats);
         let wide = match format {
             FloatType::F16 if self.target.float16_excess_precision() => SINGLE,
+            FloatType::BF16 => SINGLE,
             FloatType::F32 if x87.is_some_and(|formats| formats.float) => X87,
             FloatType::F64 if x87.is_some_and(|formats| formats.double) => X87,
             _ => return None,

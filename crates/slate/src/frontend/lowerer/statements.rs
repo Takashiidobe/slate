@@ -38,6 +38,9 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_assignment(&mut self, place: &ir::Place, value: Expr) -> Result<Stmt> {
+        if let Some(bits) = self.bf16_lane_bits(place) {
+            return self.lower_assignment(&bits, bfloat16::bf16_to_bits(value));
+        }
         if let Some(store) = self.lower_heap_store(place, &value) {
             return Ok(store);
         }
