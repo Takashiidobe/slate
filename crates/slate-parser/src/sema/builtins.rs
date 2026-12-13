@@ -1342,6 +1342,45 @@ fn gcc_target_builtin(name: &str, family: TargetFamily) -> Option<&'static Clang
     }
 }
 
+pub(super) struct GccMaskedBuiltin {
+    pub name: &'static str,
+    pub base: &'static str,
+    pub passthrough: MaskPassthrough,
+    pub rounding: MaskRounding,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MaskPassthrough {
+    Source,
+    Zero,
+    Third,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MaskRounding {
+    None,
+    Trailing,
+    Current,
+}
+
+pub(super) fn gcc_masked_builtin(
+    builtin: &ClangBuiltin,
+    dialect: &Dialect,
+) -> Option<(&'static GccMaskedBuiltin, &'static ClangBuiltin)> {
+    let family = dialect.target().family;
+    if dialect.flavor() != CompilerFlavor::Gcc
+        || !matches!(family, TargetFamily::X86 | TargetFamily::X86_64)
+        || !builtin.record.starts_with("IX86_BUILTIN_")
+    {
+        return None;
+    }
+    let index = GCC_X86_MASKED_BUILTINS
+        .binary_search_by_key(&builtin.name, |masked| masked.name)
+        .ok()?;
+    let masked = &GCC_X86_MASKED_BUILTINS[index];
+    Some((masked, target_builtin(masked.base, family)?))
+}
+
 fn gcc_target_types(family: TargetFamily) -> &'static [(&'static str, BuiltinParam)] {
     match family {
         TargetFamily::AArch64 => GCC_AARCH64_TYPES,

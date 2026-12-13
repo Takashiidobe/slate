@@ -462,8 +462,15 @@ looks a name up in this order:
   widths; a clang `_Constant` immediate accepts any integer): such a row takes
   clang's record, so clang's [vector builtin expansion](#vector-builtin-expansion)
   applies, and clang's value parameter types (gcc's pointer types stay, for
-  header type checking). Other gcc-only names (`ptestmd512`, `paddd512_mask`,
-  `palignr128` counting bits) are rows of the slate-yar4.87.1.11 rules or barriers.
+  header type checking). A gcc masked row (`X_mask(args, src, k)`,
+  `X_maskz(args, k)`, `X_mask3(a, b, c, k)`) whose unmasked X is a clang builtin
+  is listed in `GCC_X86_MASKED_BUILTINS` with its passthrough and rounding
+  layout; sema calls or expands X with the operands retyped to X's parameters
+  and returns `slate.vector_select(k, X(...), src | zero | c)`. A trailing
+  rounding operand is trusted only from the `.def`'s `ROUND_ARGS` section; a row
+  without one whose `_round` twin has it passes `_MM_FROUND_CUR_DIRECTION`.
+  Other gcc-only names (`ptestmd512`, `paddd512_mask`, `palignr128` counting
+  bits) are rows of the remaining slate-yar4.87.1.11 rules or barriers.
   A `__builtin_X` declaration whose `X` is a registered library builtin also
   carries `c_builtin_library="X"`, the symbol clang calls when it does not
   open-code the builtin; Slate declares the extern with that `link_name`.

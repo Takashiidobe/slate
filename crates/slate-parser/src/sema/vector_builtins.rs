@@ -1,4 +1,6 @@
-use super::builtins::{Expansion, Reduction};
+use super::builtins::{
+    ClangBuiltin, Expansion, GccMaskedBuiltin, MaskPassthrough, MaskRounding, Reduction,
+};
 use super::ctype::{CTypeKind, QualType};
 use super::expression::Lowerer;
 use super::numeric::{ResolveError, conversion};
@@ -9,6 +11,8 @@ use crate::ir::*;
 use num_bigint::BigInt;
 
 pub(super) type LoweredCall = (QualType, Type, Vec<Value>);
+
+const ROUND_CURRENT_DIRECTION: u32 = 4;
 
 impl Lowerer {
     pub(super) fn expand_builtin(
@@ -300,6 +304,148 @@ impl Lowerer {
             }
         };
         Ok(Ok(self.operand(e, returned, kind)))
+    }
+
+    pub(super) fn gcc_masked_builtin(
+        &mut self,
+        e: &Expr,
+        masked: &GccMaskedBuiltin,
+        base: &'static ClangBuiltin,
+        signature: QualType,
+        arguments: &[Expr],
+    ) -> Result<Operand, ResolveError> {
+        let (returned, _, values) = self.call_arguments(e, signature, arguments)?;
+        let gcc_params = self
+            .types
+            .ctypes
+            .function_parts(signature)
+            .map(|(_, params, _, _)| params.to_vec())
+            .ok_or(ResolveError::Internal("gcc masked builtin signature"))?;
+        let base_signature = self
+            .types
+            .builtin_signature(base)
+            .ok_or(ResolveError::Internal("gcc masked builtin base signature"))?;
+        let base_ty = self.types.ir_type(base_signature);
+        let Type::Function { parameters, .. } = &base_ty else {
+            return Err(ResolveError::Internal("gcc masked builtin base signature"));
+        };
+        let base_params = parameters.clone();
+        let kept = base_params.len() - usize::from(masked.rounding != MaskRounding::None);
+        let mut captures = Vec::new();
+        let mut values: Vec<Option<Value>> = values.into_iter().map(Some).collect();
+        let mut take = |index: usize| {
+            values
+                .get_mut(index)
+                .and_then(Option::take)
+                .ok_or(ResolveError::Internal("gcc masked builtin operand"))
+        };
+        let mut operands = (0..kept).map(&mut take).collect::<Result<Vec<_>, _>>()?;
+        let (passthrough, mask) = match masked.passthrough {
+            MaskPassthrough::Source => (Some(take(kept)?), take(kept + 1)?),
+            MaskPassthrough::Zero => (None, take(kept)?),
+            MaskPassthrough::Third => (None, take(kept)?),
+        };
+        match masked.rounding {
+            MaskRounding::None => {}
+            MaskRounding::Trailing => {
+                let last = arguments.len() - 1;
+                operands.push(take(last)?);
+            }
+            MaskRounding::Current => {
+                let int = self.types.ctypes.int();
+                let current = self.operand(
+                    e,
+                    int,
+                    ValueKind::Constant(Number::Integer(ROUND_CURRENT_DIRECTION.into())),
+                );
+                operands.push(current.value);
+            }
+        }
+        let passthrough = match masked.passthrough {
+            MaskPassthrough::Source => {
+                passthrough.ok_or(ResolveError::Internal("gcc masked builtin source"))?
+            }
+            MaskPassthrough::Zero => self.zero(e, &self.types.ir_type(returned))?,
+            MaskPassthrough::Third => {
+                if operands.len() < 3 {
+                    return Err(ResolveError::Internal("gcc masked builtin third operand"));
+                }
+                let value = operands.remove(2);
+                let place = self.bind_once(
+                    Operand {
+                        c: gcc_params[2],
+                        value,
+                    },
+                    &mut captures,
+                );
+                let read = self.read_place(e, &place);
+                operands.insert(2, read);
+                self.read_place(e, &place)
+            }
+        };
+        let operands = operands
+            .into_iter()
+            .zip(&base_params)
+            .map(|(value, to)| self.retyped(value, to))
+            .collect::<Result<Vec<_>, _>>()?;
+        let base_returned = self
+            .types
+            .ctypes
+            .function_parts(base_signature)
+            .map(|(returned, _, _, _)| returned)
+            .ok_or(ResolveError::Internal("gcc masked builtin base signature"))?;
+        let parts = (base_returned, base_ty, operands);
+        let computed = match super::builtins::expansion(base) {
+            Some(expansion) => self.expand_builtin(e, expansion, base_signature, parts)?,
+            None => Err(parts),
+        };
+        let computed = match computed {
+            Ok(value) => value,
+            Err(parts) => {
+                let id = self.builtin_declaration(e, base, base_signature)?;
+                self.lowered_call(e, Callee::Direct(id), base_signature, parts)?
+            }
+        };
+        let result_type = self.types.ir_type(returned);
+        let computed = self.retyped(computed.value, &result_type)?;
+        let selected = self.value(
+            e,
+            result_type,
+            intrinsic("slate.vector_select", vec![mask, computed, passthrough]),
+        );
+        Ok(Operand {
+            c: returned,
+            value: self.captured(e, captures, selected),
+        })
+    }
+
+    fn retyped(&self, value: Value, to: &Type) -> Result<Value, ResolveError> {
+        if &value.ty == to {
+            return Ok(value);
+        }
+        let kind = match (&value.ty, to) {
+            (Type::Vector { .. }, Type::Vector { .. }) => ConversionKind::VectorBitCast,
+            (Type::Pointer { .. }, Type::Pointer { .. }) => ConversionKind::PointerCast,
+            (Type::Numeric(_), Type::Numeric(_)) => {
+                return self.context.emit_arithmetic_conversion(
+                    value,
+                    to.clone(),
+                    ConversionReason::Explicit,
+                );
+            }
+            #[expect(
+                slate::sensitive_wildcard,
+                reason = "gcc masked builtin operands are vectors, scalars or pointers; anything else would be an abi_equivalent bug in the generator"
+            )]
+            _ => return Err(ResolveError::Internal("gcc masked builtin operand type")),
+        };
+        Ok(conversion(
+            value,
+            to.clone(),
+            kind,
+            ConversionReason::Explicit,
+            ConversionSema::Exact,
+        ))
     }
 
     fn low_half_lanes(

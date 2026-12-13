@@ -298,6 +298,92 @@ def clang_records(path):
     return records
 
 
+def round_arg_names(source):
+    return {
+        name
+        for category, _mask, _mask2, name, _code, _flag in descriptor_entries(source / "i386-builtin.def")
+        if category == "round_args"
+    }
+
+
+def shapes_match(ours, theirs):
+    return len(ours) == len(theirs) and all(
+        mine == other or (constant and mine[0] == "int" and other[0] == "int")
+        for (mine, _), (other, constant) in zip(ours, theirs)
+    )
+
+
+MASK_SUFFIXES = (("_mask3", "Third"), ("_maskz", "Zero"), ("_mask", "Source"))
+
+
+def masked_layout(name, spelling, round_args, base_spelling, passthrough):
+    gcc = prototype_shape(spelling)
+    base = prototype_shape(base_spelling)
+    if not shapes_match(gcc[:1], base[:1]):
+        return None
+    ret, params, base_params = gcc[0][0], gcc[1:], base[1:]
+    arity = len(base_params)
+    if name in round_args:
+        rounding = "Trailing"
+        kept = arity - 1
+    elif base_params and base_params[-1][1] and f"{name}_round" in round_args:
+        rounding = "Current"
+        kept = arity - 1
+    else:
+        rounding = "None"
+        kept = arity
+    if kept < 0 or not shapes_match(params[:kept], base_params[:kept]):
+        return None
+    if rounding == "Trailing" and not shapes_match(params[-1:], base_params[-1:]):
+        return None
+    extra = params[kept : len(params) - (rounding == "Trailing")]
+    mask_ok = lambda shape: shape[0][0] == "int"
+    if passthrough == "Source" and len(extra) == 2 and extra[0][0] == ret and mask_ok(extra[1]):
+        return passthrough, rounding
+    if passthrough == "Zero" and len(extra) == 1 and mask_ok(extra[0]):
+        return passthrough, rounding
+    if passthrough == "Third" and len(extra) == 1 and kept >= 3 and params[2][0] == ret and mask_ok(extra[0]):
+        return passthrough, rounding
+    return None
+
+
+def masked_entries(entries, clang_table, round_args):
+    masked = []
+    for name, code, spelling, *_ in entries:
+        if not code.startswith("IX86_BUILTIN_"):
+            continue
+        for suffix, passthrough in MASK_SUFFIXES:
+            if not name.endswith(suffix):
+                continue
+            stem = name[: -len(suffix)]
+            for base in dict.fromkeys((stem, f"{stem}_round", stem.removesuffix("_round"))):
+                if base not in clang_table:
+                    continue
+                layout = masked_layout(name, spelling, round_args, clang_table[base][1], passthrough)
+                if layout:
+                    masked.append((name, base, *layout))
+                    break
+            break
+    return masked
+
+
+def masked_lines(masked):
+    lines = ["pub(super) static GCC_X86_MASKED_BUILTINS: &[GccMaskedBuiltin] = &["]
+    for name, base, passthrough, rounding in masked:
+        lines.extend(
+            [
+                "    GccMaskedBuiltin {",
+                f"        name: {json.dumps(name)},",
+                f"        base: {json.dumps(base)},",
+                f"        passthrough: MaskPassthrough::{passthrough},",
+                f"        rounding: MaskRounding::{rounding},",
+                "    },",
+            ]
+        )
+    lines.append("];")
+    return lines
+
+
 def collect(source):
     spellings, functions = type_tables(source / "i386-builtin-types.def")
     aliases = type_aliases(source / "i386-builtins.h")
@@ -389,6 +475,9 @@ def main():
     lines.extend(table_lines("GCC_X86_BUILTINS", both, prototypes))
     lines.append("")
     lines.extend(table_lines("GCC_X86_64_BUILTINS", only_64, prototypes))
+    lines.append("")
+    source = args.gcc_source / "config" / "i386"
+    lines.extend(masked_lines(masked_entries(entries, clang_table, round_arg_names(source))))
     args.output.write_text("\n".join(lines) + "\n")
 
 
