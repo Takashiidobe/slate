@@ -2,30 +2,8 @@ use super::*;
 use slate_parser::compiler_args::CompilerFlavor;
 use slate_parser::pp::MacroDeclarations;
 
-#[derive(Debug)]
-pub(super) struct StdarchFn {
-    pub name: &'static str,
-    pub params: &'static [StdarchType],
-    pub ret: StdarchType,
-    pub immediates: &'static [usize],
-    pub feature: Option<rust::Feature>,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub(super) enum StdarchType {
-    Void,
-    Scalar(Prim),
-    Pointer {
-        mutable: bool,
-        pointee: &'static StdarchType,
-    },
-    Vector {
-        name: &'static str,
-        element: Prim,
-        lanes: u32,
-        count: u32,
-    },
-}
+pub(super) use slate_analysis::stdarch::StdarchFn;
+use slate_analysis::stdarch::{self as table, Gate, Lane, StdarchType};
 
 #[derive(Clone, Copy)]
 struct Arch {
@@ -34,165 +12,65 @@ struct Arch {
     vectors_by_name: bool,
 }
 
-const AARCH64: Arch = Arch {
-    path: "core::arch::aarch64",
-    tables: &[stdarch_table::AARCH64_STDARCH],
-    vectors_by_name: true,
-};
-const X86_64: Arch = Arch {
-    path: "core::arch::x86_64",
-    tables: &[stdarch_table::X86_STDARCH, stdarch_table::X86_64_STDARCH],
-    vectors_by_name: false,
-};
-const X86: Arch = Arch {
-    path: "core::arch::x86",
-    tables: &[stdarch_table::X86_STDARCH],
-    vectors_by_name: false,
-};
-
 fn arch(family: TargetFamily) -> Option<Arch> {
-    match family {
-        TargetFamily::AArch64 => Some(AARCH64),
-        TargetFamily::X86_64 => Some(X86_64),
-        TargetFamily::X86 => Some(X86),
+    Some(Arch {
+        path: match family {
+            TargetFamily::AArch64 => "core::arch::aarch64",
+            TargetFamily::X86_64 => "core::arch::x86_64",
+            TargetFamily::X86 => "core::arch::x86",
+            _ => return None,
+        },
+        tables: table::tables(family)?,
+        vectors_by_name: table::vectors_by_name(family),
+    })
+}
+
+fn prim(lane: Lane) -> Prim {
+    match lane {
+        Lane::I8 => Prim::I8,
+        Lane::I16 => Prim::I16,
+        Lane::I32 => Prim::I32,
+        Lane::I64 => Prim::I64,
+        Lane::U8 => Prim::U8,
+        Lane::U16 => Prim::U16,
+        Lane::U32 => Prim::U32,
+        Lane::U64 => Prim::U64,
+        Lane::U128 => Prim::U128,
+        Lane::F16 => Prim::F16,
+        Lane::F32 => Prim::F32,
+        Lane::F64 => Prim::F64,
+    }
+}
+
+fn feature(gate: Gate) -> rust::Feature {
+    match gate {
+        Gate::Faminmax => rust::Feature::Faminmax,
+        Gate::MovrsTargetFeature => rust::Feature::MovrsTargetFeature,
+        Gate::StdarchNeonF16 => rust::Feature::StdarchNeonF16,
+        Gate::StdarchNeonFcma => rust::Feature::StdarchNeonFcma,
+        Gate::StdarchNeonFeatLrcpc3 => rust::Feature::StdarchNeonFeatLrcpc3,
+        Gate::StdarchNeonFeatLut => rust::Feature::StdarchNeonFeatLut,
+        Gate::StdarchNeonFp8 => rust::Feature::StdarchNeonFp8,
+        Gate::StdarchNeonFtts => rust::Feature::StdarchNeonFtts,
+        Gate::StdarchNeonI8mm => rust::Feature::StdarchNeonI8mm,
+        Gate::StdarchNeonSm4 => rust::Feature::StdarchNeonSm4,
+        Gate::StdarchX86Avx512F16 => rust::Feature::StdarchX86Avx512F16,
+        Gate::StdarchX86Rtm => rust::Feature::StdarchX86Rtm,
+    }
+}
+
+fn integer_bits(prim: Prim) -> Option<u32> {
+    match prim {
+        Prim::I8 | Prim::U8 => Some(8),
+        Prim::I16 | Prim::U16 => Some(16),
+        Prim::I32 | Prim::U32 => Some(32),
+        Prim::I64 | Prim::U64 => Some(64),
         _ => None,
     }
 }
 
-fn lookup(arch: Arch, name: &str) -> Option<&'static StdarchFn> {
-    arch.tables.iter().find_map(|table| {
-        table
-            .binary_search_by(|entry| entry.name.cmp(name))
-            .ok()
-            .map(|index| &table[index])
-    })
-}
-
-fn prim_shape(prim: Prim) -> Option<(u32, bool)> {
-    Some(match prim {
-        Prim::I8 | Prim::U8 => (8, false),
-        Prim::I16 | Prim::U16 => (16, false),
-        Prim::I32 | Prim::U32 => (32, false),
-        Prim::I64 | Prim::U64 => (64, false),
-        Prim::U128 | Prim::I128 => (128, false),
-        Prim::F16 => (16, true),
-        Prim::F32 => (32, true),
-        Prim::F64 => (64, true),
-        _ => return None,
-    })
-}
-
-fn numeric_shape(numeric: &ir::NumericType) -> (u32, bool) {
-    match numeric {
-        ir::NumericType::Integer { width, .. } => (*width, false),
-        ir::NumericType::Float(ir::FloatType::F16) => (16, true),
-        ir::NumericType::Float(ir::FloatType::F32) => (32, true),
-        ir::NumericType::Float(ir::FloatType::F64) => (64, true),
-        ir::NumericType::Float(_) => (0, true),
-    }
-}
-
-fn compatible(module: &ir::Module, c: &ir::Type, rust: StdarchType) -> bool {
-    match (c, rust) {
-        (ir::Type::Void, StdarchType::Void) => true,
-        (ir::Type::Numeric(numeric), StdarchType::Scalar(prim)) => {
-            prim_shape(prim) == Some(numeric_shape(numeric))
-        }
-        (ir::Type::Pointer { .. }, StdarchType::Pointer { .. }) => true,
-        (
-            ir::Type::Vector {
-                element,
-                lanes,
-                scalable: None,
-            },
-            StdarchType::Vector {
-                element: prim,
-                lanes: expected,
-                count: 1,
-                ..
-            },
-        ) => *lanes == expected && prim_shape(prim) == Some(numeric_shape(element)),
-        (ir::Type::Defined(_), StdarchType::Vector { count, .. }) if count > 1 => true,
-        (
-            ir::Type::Defined(id),
-            StdarchType::Vector {
-                element,
-                lanes,
-                count: 1,
-                ..
-            },
-        ) => module
-            .types
-            .iter()
-            .find(|definition| definition.value.id == *id)
-            .is_some_and(|definition| {
-                matches!(
-                    &definition.kind,
-                    ir::TypeDefinitionKind::Record {
-                        layout: Some(layout),
-                        ..
-                    } if prim_shape(element).is_some_and(|(bits, _)| {
-                        layout.size == u64::from(lanes) * u64::from(bits) / 8
-                    })
-                )
-            }),
-        _ => false,
-    }
-}
-
-pub(super) fn header_intrinsic(
-    module: &ir::Module,
-    function: &Span<ir::Function>,
-) -> Option<&'static StdarchFn> {
-    let is_builtin = module.target.family == TargetFamily::AArch64
-        && function.body.is_none()
-        && module
-            .metadata
-            .get(&function.id)
-            .is_some_and(|entries| entries.iter().any(|(key, _)| key == "c_builtin"));
-    if function.provenance.system_header.is_none() && !is_builtin {
-        return None;
-    }
-    let intrinsic = lookup(arch(module.target.family)?, &function.name)?;
-    let ir::Parameters::Prototype {
-        fixed,
-        variadic: false,
-    } = &function.parameters
-    else {
-        return None;
-    };
-    let parameters: Vec<&ir::Type> = fixed.iter().map(|param| &param.ty).collect();
-    let return_type = function.return_type.as_ref();
-    if parameters.len() != intrinsic.params.len() + intrinsic.immediates.len()
-        || !compatible(
-            module,
-            return_type.unwrap_or(&ir::Type::Void),
-            intrinsic.ret,
-        )
-    {
-        return None;
-    }
-    let mut params = intrinsic.params.iter();
-    parameters
-        .iter()
-        .enumerate()
-        .all(|(index, parameter)| {
-            if intrinsic.immediates.contains(&index) {
-                matches!(
-                    parameter,
-                    ir::Type::Numeric(ir::NumericType::Integer { .. })
-                )
-            } else {
-                params
-                    .next()
-                    .is_some_and(|&expected| compatible(module, parameter, expected))
-            }
-        })
-        .then_some(intrinsic)
-}
-
-fn c_builtin_scalar(prim: Prim) -> &'static str {
-    match prim {
+fn c_builtin_scalar(lane: Lane) -> &'static str {
+    match prim(lane) {
         Prim::I8 => "signed char",
         Prim::U8 => "unsigned char",
         Prim::I16 => "short",
@@ -202,12 +80,12 @@ fn c_builtin_scalar(prim: Prim) -> &'static str {
         Prim::I64 => "long long",
         Prim::U64 => "unsigned long long",
         Prim::F16 => "_Float16",
-        _ => c_scalar(prim),
+        _ => c_scalar(lane),
     }
 }
 
-fn c_scalar(prim: Prim) -> &'static str {
-    match prim {
+fn c_scalar(lane: Lane) -> &'static str {
+    match prim(lane) {
         Prim::I8 => "int8_t",
         Prim::U8 => "uint8_t",
         Prim::I16 => "int16_t",
@@ -228,13 +106,13 @@ fn c_scalar(prim: Prim) -> &'static str {
 fn c_type(arch: Arch, ty: StdarchType) -> String {
     match ty {
         StdarchType::Void => "void".to_owned(),
-        StdarchType::Scalar(prim) if arch.vectors_by_name => c_scalar(prim).to_owned(),
-        StdarchType::Scalar(prim) => c_builtin_scalar(prim).to_owned(),
+        StdarchType::Scalar(lane) if arch.vectors_by_name => c_scalar(lane).to_owned(),
+        StdarchType::Scalar(lane) => c_builtin_scalar(lane).to_owned(),
         StdarchType::Pointer { mutable: true, .. } => "void *".to_owned(),
         StdarchType::Pointer { mutable: false, .. } => "const void *".to_owned(),
         StdarchType::Vector { name, .. } if arch.vectors_by_name => name.to_owned(),
         StdarchType::Vector { element, lanes, .. } => {
-            let bytes = lanes * prim_shape(element).map_or(0, |(bits, _)| bits) / 8;
+            let bytes = lanes * element.bits() / 8;
             format!(
                 "{} __attribute__((__vector_size__({bytes})))",
                 c_builtin_scalar(element)
@@ -275,12 +153,15 @@ pub(crate) fn macro_declarations(
                 .collect(),
         )
     }
+    fn of(family: TargetFamily) -> MacroDeclarations {
+        arch(family).map(declarations).unwrap_or_default()
+    }
     static AARCH64_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
-        std::sync::LazyLock::new(|| declarations(AARCH64));
+        std::sync::LazyLock::new(|| of(TargetFamily::AArch64));
     static X86_64_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
-        std::sync::LazyLock::new(|| declarations(X86_64));
+        std::sync::LazyLock::new(|| of(TargetFamily::X86_64));
     static X86_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
-        std::sync::LazyLock::new(|| declarations(X86));
+        std::sync::LazyLock::new(|| of(TargetFamily::X86));
     if flavor == CompilerFlavor::Msvc {
         return None;
     }
@@ -295,7 +176,7 @@ pub(crate) fn macro_declarations(
 fn rust_type(arch: Arch, ty: StdarchType) -> rust::Type {
     match ty {
         StdarchType::Void => rust::Type::Unit,
-        StdarchType::Scalar(prim) => rust::Type::Prim(prim),
+        StdarchType::Scalar(lane) => rust::Type::Prim(prim(lane)),
         StdarchType::Pointer { mutable, pointee } => rust::Type::Ptr {
             mutable,
             inner: Box::new(rust_type(arch, *pointee)),
@@ -381,8 +262,8 @@ impl FunctionLowerer<'_, '_> {
                 },
             });
         }
-        if let Some(feature) = intrinsic.feature {
-            self.dependencies.feature_gates.insert(feature);
+        if let Some(gate) = intrinsic.gate {
+            self.dependencies.feature_gates.insert(feature(gate));
         }
         let path = rust::Path::new(
             arch.path
@@ -465,14 +346,11 @@ fn has_from_impl(arch: Arch, simd: Option<(Prim, u32)>, ty: StdarchType) -> bool
         return false;
     };
     if arch.vectors_by_name {
-        return lane == element && lanes == arch_lanes;
+        return lane == prim(element) && lanes == arch_lanes;
     }
     match element {
-        Prim::I64 => matches!(
-            prim_shape(lane),
-            Some((bits @ 8..=64, false)) if bits * lanes == 64 * arch_lanes
-        ),
-        Prim::F32 | Prim::F64 => lane == element && lanes == arch_lanes,
+        Lane::I64 => integer_bits(lane).is_some_and(|bits| bits * lanes == 64 * arch_lanes),
+        Lane::F32 | Lane::F64 => lane == prim(element) && lanes == arch_lanes,
         _ => false,
     }
 }

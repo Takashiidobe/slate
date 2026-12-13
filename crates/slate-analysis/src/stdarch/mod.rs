@@ -1,0 +1,214 @@
+mod table;
+
+use slate_parser::ast::Span;
+use slate_parser::ir;
+use slate_parser::target_info::TargetFamily;
+
+#[derive(Debug)]
+pub struct StdarchFn {
+    pub name: &'static str,
+    pub params: &'static [StdarchType],
+    pub ret: StdarchType,
+    pub immediates: &'static [usize],
+    pub gate: Option<Gate>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StdarchType {
+    Void,
+    Scalar(Lane),
+    Pointer {
+        mutable: bool,
+        pointee: &'static StdarchType,
+    },
+    Vector {
+        name: &'static str,
+        element: Lane,
+        lanes: u32,
+        count: u32,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Lane {
+    I8,
+    I16,
+    I32,
+    I64,
+    U8,
+    U16,
+    U32,
+    U64,
+    U128,
+    F16,
+    F32,
+    F64,
+}
+
+impl Lane {
+    pub fn bits(self) -> u32 {
+        match self {
+            Lane::I8 | Lane::U8 => 8,
+            Lane::I16 | Lane::U16 | Lane::F16 => 16,
+            Lane::I32 | Lane::U32 | Lane::F32 => 32,
+            Lane::I64 | Lane::U64 | Lane::F64 => 64,
+            Lane::U128 => 128,
+        }
+    }
+
+    pub fn is_float(self) -> bool {
+        matches!(self, Lane::F16 | Lane::F32 | Lane::F64)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Gate {
+    Faminmax,
+    MovrsTargetFeature,
+    StdarchNeonF16,
+    StdarchNeonFcma,
+    StdarchNeonFeatLrcpc3,
+    StdarchNeonFeatLut,
+    StdarchNeonFp8,
+    StdarchNeonFtts,
+    StdarchNeonI8mm,
+    StdarchNeonSm4,
+    StdarchX86Avx512F16,
+    StdarchX86Rtm,
+}
+
+static AARCH64: [&[StdarchFn]; 1] = [table::AARCH64_STDARCH];
+static X86_64: [&[StdarchFn]; 2] = [table::X86_STDARCH, table::X86_64_STDARCH];
+static X86: [&[StdarchFn]; 1] = [table::X86_STDARCH];
+
+pub fn tables(family: TargetFamily) -> Option<&'static [&'static [StdarchFn]]> {
+    match family {
+        TargetFamily::AArch64 => Some(&AARCH64),
+        TargetFamily::X86_64 => Some(&X86_64),
+        TargetFamily::X86 => Some(&X86),
+        _ => None,
+    }
+}
+
+pub fn vectors_by_name(family: TargetFamily) -> bool {
+    family == TargetFamily::AArch64
+}
+
+fn lookup(family: TargetFamily, name: &str) -> Option<&'static StdarchFn> {
+    tables(family)?.iter().find_map(|table| {
+        table
+            .binary_search_by(|entry| entry.name.cmp(name))
+            .ok()
+            .map(|index| &table[index])
+    })
+}
+
+fn numeric_shape(numeric: &ir::NumericType) -> (u32, bool) {
+    match numeric {
+        ir::NumericType::Integer { width, .. } => (*width, false),
+        ir::NumericType::Float(ir::FloatType::F16) => (16, true),
+        ir::NumericType::Float(ir::FloatType::F32) => (32, true),
+        ir::NumericType::Float(ir::FloatType::F64) => (64, true),
+        ir::NumericType::Float(_) => (0, true),
+    }
+}
+
+fn lane_matches(lane: Lane, numeric: &ir::NumericType) -> bool {
+    (lane.bits(), lane.is_float()) == numeric_shape(numeric)
+}
+
+fn compatible(module: &ir::Module, c: &ir::Type, rust: StdarchType) -> bool {
+    match (c, rust) {
+        (ir::Type::Void, StdarchType::Void) => true,
+        (ir::Type::Numeric(numeric), StdarchType::Scalar(lane)) => lane_matches(lane, numeric),
+        (ir::Type::Pointer { .. }, StdarchType::Pointer { .. }) => true,
+        (
+            ir::Type::Vector {
+                element,
+                lanes,
+                scalable: None,
+            },
+            StdarchType::Vector {
+                element: lane,
+                lanes: expected,
+                count: 1,
+                ..
+            },
+        ) => *lanes == expected && lane_matches(lane, element),
+        (ir::Type::Defined(_), StdarchType::Vector { count, .. }) if count > 1 => true,
+        (
+            ir::Type::Defined(id),
+            StdarchType::Vector {
+                element,
+                lanes,
+                count: 1,
+                ..
+            },
+        ) => module
+            .types
+            .iter()
+            .find(|definition| definition.value.id == *id)
+            .is_some_and(|definition| {
+                matches!(
+                    &definition.kind,
+                    ir::TypeDefinitionKind::Record {
+                        layout: Some(layout),
+                        ..
+                    } if layout.size == u64::from(lanes) * u64::from(element.bits()) / 8
+                )
+            }),
+        _ => false,
+    }
+}
+
+pub(crate) fn header_intrinsic(
+    module: &ir::Module,
+    function: &Span<ir::Function>,
+) -> Option<&'static StdarchFn> {
+    let family = module.target.family;
+    let is_builtin = family == TargetFamily::AArch64
+        && function.body.is_none()
+        && module
+            .metadata
+            .get(&function.id)
+            .is_some_and(|entries| entries.iter().any(|(key, _)| key == "c_builtin"));
+    if function.provenance.system_header.is_none() && !is_builtin {
+        return None;
+    }
+    let intrinsic = lookup(family, &function.name)?;
+    let ir::Parameters::Prototype {
+        fixed,
+        variadic: false,
+    } = &function.parameters
+    else {
+        return None;
+    };
+    let parameters: Vec<&ir::Type> = fixed.iter().map(|param| &param.ty).collect();
+    let return_type = function.return_type.as_ref();
+    if parameters.len() != intrinsic.params.len() + intrinsic.immediates.len()
+        || !compatible(
+            module,
+            return_type.unwrap_or(&ir::Type::Void),
+            intrinsic.ret,
+        )
+    {
+        return None;
+    }
+    let mut params = intrinsic.params.iter();
+    parameters
+        .iter()
+        .enumerate()
+        .all(|(index, parameter)| {
+            if intrinsic.immediates.contains(&index) {
+                matches!(
+                    parameter,
+                    ir::Type::Numeric(ir::NumericType::Integer { .. })
+                )
+            } else {
+                params
+                    .next()
+                    .is_some_and(|&expected| compatible(module, parameter, expected))
+            }
+        })
+        .then_some(intrinsic)
+}

@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "crates/slate/src/frontend/lowerer/stdarch_table.rs"
+OUT = ROOT / "crates/slate-analysis/src/stdarch/table.rs"
 FN = re.compile(
     r"^pub (?:const )?(?:unsafe )?fn (\w+)\s*(?:<([^>]*)>)?\s*\(([^)]*)\)\s*(?:->\s*([^{]+?))?\s*\{",
     re.MULTILINE,
@@ -71,20 +71,20 @@ def attributes(block: str) -> list[str]:
 def value_type(spelling: str) -> str | None:
     spelling = X86_ALIASES.get(spelling, spelling)
     if spelling in PRIMS:
-        return f"Scalar(Prim::{PRIMS[spelling]})"
+        return f"Scalar(Lane::{PRIMS[spelling]})"
     m = NEON_VECTOR.fullmatch(spelling)
     if m:
         kind, bits, lanes, count = m.groups()
         prefix = {"int": "I", "uint": "U", "poly": "U", "float": "F"}[kind]
         return (
-            f'Vector {{ name: "{spelling}", element: Prim::{prefix}{bits}, '
+            f'Vector {{ name: "{spelling}", element: Lane::{prefix}{bits}, '
             f"lanes: {lanes}, count: {count or 1} }}"
         )
     m = X86_VECTOR.fullmatch(spelling)
     if m:
         element, bits = X86_ELEMENTS[m.group(2)]
         lanes = int(m.group(1)) // bits
-        return f'Vector {{ name: "{spelling}", element: Prim::{element}, lanes: {lanes}, count: 1 }}'
+        return f'Vector {{ name: "{spelling}", element: Lane::{element}, lanes: {lanes}, count: 1 }}'
     return None
 
 
@@ -145,8 +145,7 @@ def functions(sources: list[str], prefix: str):
 
 def main() -> None:
     out = [
-        "use super::stdarch::{StdarchFn, StdarchType::*};",
-        "use crate::backend::rust_ast::{Feature, Prim};",
+        "use super::{Gate, Lane, StdarchFn, StdarchType::*};",
     ]
     counts = []
     for table, sources, prefix in TABLES:
@@ -155,10 +154,10 @@ def main() -> None:
         out += ["", f"pub(super) static {table}: &[StdarchFn] = &["]
         for name in sorted(rows):
             params, ret, legacy, gate = rows[name]
-            feature = f"Some(Feature::{FEATURES[gate]})" if gate else "None"
+            feature = f"Some(Gate::{FEATURES[gate]})" if gate else "None"
             out.append(
                 f'    StdarchFn {{ name: "{name}", params: &[{", ".join(params)}], ret: {ret}, '
-                f"immediates: &[{', '.join(map(str, legacy))}], feature: {feature} }},"
+                f"immediates: &[{', '.join(map(str, legacy))}], gate: {feature} }},"
             )
         out.append("];")
     OUT.write_text("\n".join(out) + "\n")

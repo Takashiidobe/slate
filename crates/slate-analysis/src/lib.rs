@@ -27,6 +27,7 @@ mod path_calls;
 mod pointer;
 mod printf;
 mod program;
+pub mod stdarch;
 mod stdout;
 mod sunk_declarations;
 pub mod transform;

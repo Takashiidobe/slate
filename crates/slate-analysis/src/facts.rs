@@ -11,6 +11,7 @@ use crate::padding;
 use crate::pointer::{self, Borrow, HeapStatement, PointerFact};
 use crate::printf::{self, PrintfFormat};
 use crate::program::{Program, ProgramBinding, UnitId};
+use crate::stdarch::{self, StdarchFn};
 use crate::stdout;
 use crate::sunk_declarations;
 use crate::vla_elements;
@@ -46,6 +47,7 @@ pub struct Facts {
     block_captures: HashMap<(ProgramBinding, BindingId), BindingMutability>,
     values: HashMap<(UnitId, NodeId), ValueFacts>,
     identities: HashMap<ProgramBinding, FunctionIdentity>,
+    stdarch: HashMap<ProgramBinding, &'static StdarchFn>,
     counted_loops: Vec<HashMap<BindingId, CountedLoop>>,
     range_indices: Vec<HashSet<BindingId>>,
     guarded_heap: Vec<GuardedHeap>,
@@ -148,12 +150,26 @@ impl<'f> UnitFacts<'f> {
             .copied()
             .unwrap_or_default()
     }
+
+    pub fn stdarch(&self, function: BindingId) -> Option<&'static StdarchFn> {
+        self.facts.stdarch.get(&self.key(function)).copied()
+    }
 }
 
 pub fn analyze(program: &Program<'_>) -> Facts {
     let mut identities = HashMap::new();
+    let mut stdarch = HashMap::new();
     for (unit, program_unit) in program.units() {
         for function in &program_unit.module.functions {
+            if let Some(intrinsic) = stdarch::header_intrinsic(program_unit.module, function) {
+                stdarch.insert(
+                    ProgramBinding {
+                        unit,
+                        binding: function.value.id,
+                    },
+                    intrinsic,
+                );
+            }
             let identity = identify(function, program_unit.files, program_unit.module.hosted);
             if identity != FunctionIdentity::Unknown {
                 identities.insert(
@@ -428,6 +444,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         block_captures,
         values,
         identities,
+        stdarch,
         counted_loops,
         range_indices,
         guarded_heap,

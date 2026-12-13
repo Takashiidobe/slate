@@ -49,7 +49,6 @@ pub(crate) mod printf;
 mod selectany;
 mod statements;
 mod stdarch;
-mod stdarch_table;
 mod stdio;
 mod string_views;
 mod structure;
@@ -1142,12 +1141,7 @@ impl<'m> ModuleLowerer<'m> {
             stdarch: module
                 .functions
                 .iter()
-                .filter_map(|function| {
-                    Some((
-                        function.value.id,
-                        stdarch::header_intrinsic(module, function)?,
-                    ))
-                })
+                .filter_map(|function| Some((function.value.id, facts.stdarch(function.value.id)?)))
                 .collect(),
             bindings,
             shadowed,
