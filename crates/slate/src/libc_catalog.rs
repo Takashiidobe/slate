@@ -92,6 +92,40 @@ const MSVC_MMX: &[Symbol] = support_intrinsics!(MSVC_IA32;
     "_mm_mulhrs_pi16" "_mm_shuffle_pi8" "_mm_sign_pi8" "_mm_sign_pi16" "_mm_sign_pi32"
 );
 
+const MSVC_3DNOW: &[&str] = &[
+    "_m_femms",
+    "_m_from_float",
+    "_m_pavgusb",
+    "_m_pf2id",
+    "_m_pf2iw",
+    "_m_pfacc",
+    "_m_pfadd",
+    "_m_pfcmpeq",
+    "_m_pfcmpge",
+    "_m_pfcmpgt",
+    "_m_pfmax",
+    "_m_pfmin",
+    "_m_pfmul",
+    "_m_pfnacc",
+    "_m_pfpnacc",
+    "_m_pfrcp",
+    "_m_pfrcpit1",
+    "_m_pfrcpit2",
+    "_m_pfrsqit1",
+    "_m_pfrsqrt",
+    "_m_pfsub",
+    "_m_pfsubr",
+    "_m_pi2fd",
+    "_m_pi2fw",
+    "_m_pmulhrw",
+    "_m_pswapd",
+    "_m_to_float",
+];
+
+pub fn unsupported_intrinsic_feature(name: &str, target: &str) -> Option<&'static str> {
+    (MSVC_IA32.contains(&target) && MSVC_3DNOW.contains(&name)).then_some("3dnow")
+}
+
 const X86_64_TARGETS: &[&str] = &[
     "x86_64-unknown-linux-gnu",
     "x86_64-unknown-linux-musl",

@@ -138,6 +138,22 @@ impl FunctionLowerer<'_, '_> {
                     }
                     .into());
                 }
+                if name.is_extern
+                    && name.library.is_none()
+                    && let Some(feature) = crate::libc_catalog::unsupported_intrinsic_feature(
+                        &name.rust,
+                        &self.tables.target.triple,
+                    )
+                {
+                    return Err(Construct::Function {
+                        name: self.owner.clone(),
+                        detail: format!(
+                            "intrinsic `{}` needs target feature `{feature}`, which rustc cannot enable",
+                            name.rust
+                        ),
+                    }
+                    .into());
+                }
                 if name.weak_extern {
                     Expr::MethodCall {
                         recv: Box::new(Expr::var(name.rust.as_str().into())),

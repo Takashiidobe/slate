@@ -153,7 +153,9 @@
   are vectors is the typed `libc_catalog::VectorType` fact, read from the C
   typedef when the function is bound (`SupportFunction::vectors`); never
   decide it from the spelled Rust path in the shape string. `_m_empty` is a no-op: no Rust code uses
-  the MMX register file. 3DNow! stays unmapped (slate-yar4.87.2.5).
+  the MMX register file. MSVC 3DNow! (`MSVC_3DNOW`, i686 only) is a
+  `needs target feature 3dnow` barrier at the call; `_m_prefetch`/`_m_prefetchw`
+  are excluded because PREFETCHW still runs on current CPUs.
 - gcc's MMX/SSE `_pi`/SSSE3 `_pi` builtins (`GCC_MMX_BUILTINS`) bind to the
   same `slate-support/src/mmx.rs` functions, re-exported under their
   `__builtin_ia32_*` names. Their C parameters are bare GCC vectors, so
