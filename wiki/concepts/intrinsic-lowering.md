@@ -60,6 +60,13 @@
   barrier. Lowering these builtins to `asm!` is deferred until a project needs
   one (slate-yar4.90).
   Fixture: `tests/fixtures.cli/builtin_target_feature_barriers.c`.
+- Arm32 `target(...)` names map through `ARM32_FEATURES` to rustc's arm
+  spellings: `fullfp16` becomes rustc `fp16` (which rustc passes to LLVM as
+  `fullfp16`, and which stdarch's f16 intrinsics require); `aes`, `bf16`,
+  `crc`, `dotprod`, `dsp`, `i8mm`, `neon` and `sha2` keep their names.
+  Architecture versions (`v8.1a`, `v8.3a`, `v8.5a`) have no rustc arm spelling
+  and are "has no rustc spelling" barriers.
+  Fixture: `tests/fixtures/arm/arm32_function_target_features.c`.
 - Uniquely matching stdarch signatures take precedence over LLVM signatures.
   A stdarch signature also stands in for an LLVM one the generator cannot
   decode (`<N x i1>` masks: stdarch passes an integer mask, which rustc casts).

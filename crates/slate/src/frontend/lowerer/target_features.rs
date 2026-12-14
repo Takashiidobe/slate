@@ -173,6 +173,23 @@ const AARCH64_FEATURES: &[(&str, &[&str])] = &[
     ("v8.5a", &["frintts"]),
 ];
 
+const ARM32_FEATURES: &[(&str, &str)] = &[
+    ("aes", "aes"),
+    ("bf16", "bf16"),
+    ("crc", "crc"),
+    ("dotprod", "dotprod"),
+    ("dsp", "dsp"),
+    ("fullfp16", "fp16"),
+    ("i8mm", "i8mm"),
+    ("neon", "neon"),
+    ("sha2", "sha2"),
+];
+
+fn arm32_llvm_only(name: &str) -> bool {
+    name.strip_prefix('v')
+        .is_some_and(|version| version.ends_with('a') && version.contains('.'))
+}
+
 const AARCH64_UNSTABLE_FEATURES: &[&str] = &[
     "cssc", "faminmax", "fp8", "fp8dot2", "fp8dot4", "fp8fma", "lut", "mops", "sme", "sme2",
     "sve2p1",
@@ -261,7 +278,10 @@ pub(super) fn unit_target_features(target: &TargetInfo) -> Vec<&'static str> {
 fn rustc_features(family: TargetFamily, name: &str) -> Option<&'static [&'static str]> {
     match family {
         TargetFamily::AArch64 => rustc_aarch64_feature(name.strip_prefix('+').unwrap_or(name)),
-        TargetFamily::Arm32 => (name == "neon").then_some(&["neon"]),
+        TargetFamily::Arm32 => ARM32_FEATURES
+            .iter()
+            .find(|(clang, _)| *clang == name)
+            .map(|(_, rustc)| std::slice::from_ref(rustc)),
         family if family.is_x86() && name == "general-regs-only" => Some(&[]),
         family if family.is_x86() => X86_FEATURES
             .iter()
@@ -381,11 +401,16 @@ impl Tables<'_> {
                 ir::TargetFeature::Enable(name) if name == "default" => {}
                 ir::TargetFeature::Enable(name) => {
                     let rustc = rustc_features(self.target.family, name).ok_or_else(|| {
-                        unsupported(if self.is_x86() && x86_llvm_only(name) {
-                            format!("target feature `{name}` has no rustc spelling")
-                        } else {
-                            format!("target feature `{name}`")
-                        })
+                        unsupported(
+                            if self.is_x86() && x86_llvm_only(name)
+                                || self.target.family == TargetFamily::Arm32
+                                    && arm32_llvm_only(name)
+                            {
+                                format!("target feature `{name}` has no rustc spelling")
+                            } else {
+                                format!("target feature `{name}`")
+                            },
+                        )
                     })?;
                     for feature in rustc {
                         if !enabled.contains(feature) {
