@@ -379,24 +379,26 @@ impl FunctionLowerer<'_, '_> {
     fn produced_arch(&self, value: &ir::Value) -> Option<(slate_parser::ast::NodeId, StdarchType)> {
         match &value.node.value {
             ValueKind::Copy { operand, .. } => self.produced_arch(operand),
-            ValueKind::Read {
-                place:
-                    ir::Place {
-                        kind: PlaceKind::Binding(binding),
-                        ..
-                    },
-                ordering: None,
-            } => Some((value.node.id, self.tables.representation(*binding)?)),
+            ValueKind::Read { .. } => Some((value.node.id, self.arch_value(value)?)),
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
                 ..
             } => match self.tables.stdarch.get(id) {
-                Some(intrinsic) => matches!(intrinsic.ret, StdarchType::Vector { count: 1, .. })
+                Some(intrinsic) => matches!(intrinsic.ret, StdarchType::Vector { .. })
                     .then_some((value.node.id, intrinsic.ret)),
                 None => Some((value.node.id, self.tables.representation(*id)?)),
             },
             _ => None,
         }
+    }
+
+    pub(super) fn arch_tuple_element(
+        &self,
+        place: &ir::Place,
+    ) -> Option<(BindingId, u32, StdarchType)> {
+        let (binding, index, _) = table::tuple_element_place(place, |_| false)?;
+        let element = table::tuple_element(self.tables.representation(binding)?)?;
+        Some((binding, index, element))
     }
 
     pub(super) fn arch_value(&self, value: &ir::Value) -> Option<StdarchType> {
@@ -409,6 +411,10 @@ impl FunctionLowerer<'_, '_> {
                     },
                 ordering: None,
             } => self.tables.representation(*binding),
+            ValueKind::Read {
+                place,
+                ordering: None,
+            } => Some(self.arch_tuple_element(place)?.2),
             ValueKind::Call {
                 callee: ir::Callee::Direct(id),
                 ..
@@ -430,6 +436,24 @@ impl FunctionLowerer<'_, '_> {
         value: &ir::Value,
         want: Option<StdarchType>,
     ) -> Result<Expr> {
+        if let Some(tuple) = want
+            && let Some(element) = table::tuple_element(tuple)
+            && let Some(elements) = table::tuple_aggregate(value)
+        {
+            let args = elements
+                .into_iter()
+                .map(|element_value| self.lower_value_as(element_value, Some(element)))
+                .collect::<Result<_>>()?;
+            let rust::Type::Custom(path) = rust_type(arch(self.tables.target.family), tuple) else {
+                unreachable!("stdarch vectors lower to a path");
+            };
+            return Ok(Expr::Call {
+                func: Box::new(Expr::var(path.into())),
+                args,
+                binding: CallBinding::Generated,
+                unsafe_: rust::Unsafe(false),
+            });
+        }
         let produced = self.produced_arch(value);
         if let Some((node, _)) = produced {
             self.arch_operands.insert(node);

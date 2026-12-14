@@ -637,6 +637,13 @@ impl FunctionLowerer<'_, '_> {
                 index: Box::new(self.lower_index(index)?),
             });
         }
+        if let Some((binding, index, _)) = self.arch_tuple_element(place) {
+            return Ok(Expr::Field {
+                base: Box::new(self.lower_binding(binding)),
+                field: index.to_string(),
+                union: rust::UnsafeCmp(false),
+            });
+        }
         if let Some((array, index)) = tables.array_subscript(place) {
             return Ok(Expr::Index {
                 base: Box::new(self.lower_place(array)?),

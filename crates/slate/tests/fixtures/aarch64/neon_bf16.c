@@ -1005,19 +1005,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let pair: bfloat16x4x2_t = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::arch::aarch64::uint16x4x2_t, bfloat16x4x2_t>(
-// CHECK-NEXT:             core::arch::aarch64::vld2_u16(mem.as_mut_ptr() as *const u16),
-// CHECK-NEXT:         )
+// CHECK-NEXT:     let pair: core::arch::aarch64::uint16x4x2_t = unsafe {
+// CHECK-NEXT:         core::arch::aarch64::vld2_u16(mem.as_mut_ptr() as *const u16)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::aarch64::vst2_u16(
-// CHECK-NEXT:             out.as_mut_ptr() as *mut u16,
-// CHECK-NEXT:             core::mem::transmute::<bfloat16x4x2_t, core::arch::aarch64::uint16x4x2_t>(
-// CHECK-NEXT:                 pair,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::arch::aarch64::vst2_u16(out.as_mut_ptr() as *mut u16, pair) };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         print_bf16x8(
 // CHECK-NEXT:             c"vld2_vst2".as_ptr(),

@@ -323,11 +323,15 @@ impl FunctionLowerer<'_, '_> {
                 let init = init.or(auto_value);
                 let init = Some(match init {
                     Some(init) => init,
-                    None => {
-                        let zero = self.zero_value(&variable.ty)?;
-                        let arch = self.tables.representation(variable.id);
-                        self.convert_arch(zero, &variable.ty, None, arch)?
-                    }
+                    None => match self.tables.representation(variable.id) {
+                        Some(arch) if slate_analysis::stdarch::tuple_element(arch).is_some() => {
+                            values::zeroed()
+                        }
+                        arch => {
+                            let zero = self.zero_value(&variable.ty)?;
+                            self.convert_arch(zero, &variable.ty, None, arch)?
+                        }
+                    },
                 });
                 let ty = self.lower_binding_type(&variable.ty, variable.id)?;
                 let (ty, init) = match alignment {
@@ -943,6 +947,9 @@ impl FunctionLowerer<'_, '_> {
         match place.kind {
             PlaceKind::Binding(binding) => {
                 self.lower_value_as(value, self.tables.representation(binding))
+            }
+            _ if let Some((_, _, element)) = self.arch_tuple_element(place) => {
+                self.lower_value_as(value, Some(element))
             }
             _ => self.lower_value(value),
         }

@@ -964,11 +964,25 @@ pointer; that needs points-to for the holders.
   definition's parameter and return facts, so extern declarations and call
   sites agree with it.
 
-Fixture: `tests/fixtures/aarch64/neon_stdarch_boundaries.c`.
+- NEON tuple records (`slate-yar4.87.5.9`): a struct whose only field is
+  `array<vector, 2..4>` (`int32x4x2_t`, `Program::vector_tuple_length`) is a
+  node like a vector, and its arch type is the xN tuple
+  (`core::arch::aarch64::int32x4x2_t`). A constant element access `r.val[k]`
+  (`stdarch::tuple_element_place`) is a plain use, and lowers to `r.k`, which
+  has the arch element type. An element read passed to a stdarch parameter
+  votes for the tuple (`tuple_of`). An element written from a stdarch call
+  votes the same way. Copies from an element of another tuple of the same
+  length union the two tuples. A full aggregate `{ {a, b} }`
+  (`tuple_aggregate`) counts as element writes and lowers to the tuple
+  constructor `int32x4x2_t(a, b)`. A variable index, an element address, a
+  lane write or an element inside a macro hole pins the tuple to the C record.
+  An arch tuple with no initializer is `zeroed()`.
+
+Fixtures: `tests/fixtures/aarch64/neon_stdarch_boundaries.c`,
+`tests/fixtures/aarch64/neon_stdarch_tuples.c`.
 
 Limits: pointers, arrays, fields and globals stay `Simd`, so a vector loaded
-or stored through memory converts at the access. Tuple records
-(`int32x4x2_t`) are not nodes and still transmute at stdarch calls.
+or stored through memory converts at the access (`slate-yar4.87.5.17`).
 
 ## Padding observation
 

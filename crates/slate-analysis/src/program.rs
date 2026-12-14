@@ -357,6 +357,32 @@ impl<'m> Program<'m> {
         )
     }
 
+    pub fn vector_tuple_length(&self, unit: UnitId, ty: &ir::Type) -> Option<u32> {
+        let ir::TypeDefinitionKind::Record {
+            kind: ir::RecordKind::Struct,
+            fields: Some(fields),
+            ..
+        } = &self.definition(unit, ty)?.kind
+        else {
+            return None;
+        };
+        let [field] = fields.as_slice() else {
+            return None;
+        };
+        let ir::Type::Array {
+            element,
+            length: Some(length @ 2..=4),
+        } = self.resolve(unit, &field.ty)
+        else {
+            return None;
+        };
+        matches!(
+            self.resolve(unit, element),
+            ir::Type::Vector { scalable: None, .. }
+        )
+        .then_some(*length as u32)
+    }
+
     fn resolve<'t>(&'t self, unit: UnitId, mut ty: &'t ir::Type) -> &'t ir::Type {
         while let ir::Type::Defined(id) = ty
             && let Some(definition) = self.type_definition(unit, *id)

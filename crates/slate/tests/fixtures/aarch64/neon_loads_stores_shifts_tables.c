@@ -650,33 +650,17 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[f32; 9]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let pair: float32x4x2_t = float32x4x2_t {
-// CHECK-NEXT:         val: [
-// CHECK-NEXT:             <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::aarch64::vld1q_f32(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(f32_buf) as *const ()) as *const f32,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
+// CHECK-NEXT:     let pair: core::arch::aarch64::float32x4x2_t = unsafe {
+// CHECK-NEXT:         core::arch::aarch64::float32x4x2_t(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_f32(
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(f32_buf) as *const ()) as *const f32,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             <core::simd::Simd<f32, 4>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::aarch64::vld1q_f32(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(f32_buf) as *mut f32).add(4)
-// CHECK-NEXT:                             as *const f32,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         ],
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::aarch64::vst2q_f32(
-// CHECK-NEXT:             f32_out.as_mut_ptr().add(1),
-// CHECK-NEXT:             core::mem::transmute::<float32x4x2_t, core::arch::aarch64::float32x4x2_t>(
-// CHECK-NEXT:                 pair,
+// CHECK-NEXT:             core::arch::aarch64::vld1q_f32(
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(f32_buf) as *mut f32).add(4) as *const f32,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::arch::aarch64::vst2q_f32(f32_out.as_mut_ptr().add(1), pair) };
 // CHECK-NEXT:     show_bytes(
 // CHECK-NEXT:         c"vst2q_f32".as_ptr(),
 // CHECK-NEXT:         f32_out.as_mut_ptr() as *const (),
@@ -684,32 +668,17 @@ int main(void) {
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut u8_out: [u8; 33] = [0u8; 33];
 // CHECK-NEXT:     u8_out[0usize..33usize].fill(0u8);
-// CHECK-NEXT:     let bytes: uint8x16x2_t = uint8x16x2_t {
-// CHECK-NEXT:         val: [
-// CHECK-NEXT:             <core::simd::Simd<u8, 16>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::aarch64::vld1q_u8(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(u8_buf) as *const ()) as *const u8,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
+// CHECK-NEXT:     let bytes: core::arch::aarch64::uint8x16x2_t = unsafe {
+// CHECK-NEXT:         core::arch::aarch64::uint8x16x2_t(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_u8(
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(u8_buf) as *const ()) as *const u8,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             <core::simd::Simd<u8, 16>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::aarch64::vld1q_u8(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(u8_buf) as *mut u8).add(16) as *const u8,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         ],
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::aarch64::vst2q_u8(
-// CHECK-NEXT:             u8_out.as_mut_ptr().add(1),
-// CHECK-NEXT:             core::mem::transmute::<uint8x16x2_t, core::arch::aarch64::uint8x16x2_t>(
-// CHECK-NEXT:                 bytes,
+// CHECK-NEXT:             core::arch::aarch64::vld1q_u8(
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(u8_buf) as *mut u8).add(16) as *const u8,
 // CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::arch::aarch64::vst2q_u8(u8_out.as_mut_ptr().add(1), bytes) };
 // CHECK-NEXT:     show_bytes(
 // CHECK-NEXT:         c"vst2q_u8".as_ptr(),
 // CHECK-NEXT:         u8_out.as_mut_ptr() as *const (),
@@ -723,31 +692,17 @@ int main(void) {
 // CHECK-NEXT:             (core::mem::size_of::<[i16; 17]>() as u64) as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let words: int16x8x2_t = int16x8x2_t {
-// CHECK-NEXT:         val: [
-// CHECK-NEXT:             <core::simd::Simd<i16, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::aarch64::vld1q_s16(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(s16_buf) as *const ()) as *const i16,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
+// CHECK-NEXT:     let words: core::arch::aarch64::int16x8x2_t = unsafe {
+// CHECK-NEXT:         core::arch::aarch64::int16x8x2_t(
+// CHECK-NEXT:             core::arch::aarch64::vld1q_s16(
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(s16_buf) as *const ()) as *const i16,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:             <core::simd::Simd<i16, 8>>::from(
-// CHECK-NEXT:                 unsafe {
-// CHECK-NEXT:                     core::arch::aarch64::vld1q_s16(
-// CHECK-NEXT:                         (core::ptr::addr_of_mut!(s16_buf) as *mut i16).add(8)
-// CHECK-NEXT:                             as *const i16,
-// CHECK-NEXT:                     )
-// CHECK-NEXT:                 },
+// CHECK-NEXT:             core::arch::aarch64::vld1q_s16(
+// CHECK-NEXT:                 (core::ptr::addr_of_mut!(s16_buf) as *mut i16).add(8) as *const i16,
 // CHECK-NEXT:             ),
-// CHECK-NEXT:         ],
-// CHECK-NEXT:     };
-// CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         core::arch::aarch64::vst2q_s16(
-// CHECK-NEXT:             s16_out.as_mut_ptr().add(1),
-// CHECK-NEXT:             core::mem::transmute::<int16x8x2_t, core::arch::aarch64::int16x8x2_t>(words),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
+// CHECK-NEXT:     unsafe { core::arch::aarch64::vst2q_s16(s16_out.as_mut_ptr().add(1), words) };
 // CHECK-NEXT:     show_bytes(
 // CHECK-NEXT:         c"vst2q_s16".as_ptr(),
 // CHECK-NEXT:         s16_out.as_mut_ptr() as *const (),

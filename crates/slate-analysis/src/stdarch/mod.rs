@@ -1,9 +1,11 @@
 pub(crate) mod representation;
 mod table;
 
+use foldhash::{HashMap, HashMapExt};
 use slate_parser::ast::Span;
 use slate_parser::ir;
 use slate_parser::target_info::TargetFamily;
+use std::sync::LazyLock;
 
 #[derive(Debug)]
 pub struct StdarchFn {
@@ -193,6 +195,148 @@ pub fn tables(family: TargetFamily) -> &'static [&'static [StdarchFn]] {
         TargetFamily::Arm32 => &ARM32,
         TargetFamily::X86_64 => &X86_64,
         TargetFamily::X86 => &X86,
+    }
+}
+
+fn arm_vectors() -> &'static HashMap<&'static str, StdarchType> {
+    static VECTORS: LazyLock<HashMap<&'static str, StdarchType>> = LazyLock::new(|| {
+        fn collect(ty: StdarchType, out: &mut HashMap<&'static str, StdarchType>) {
+            match ty {
+                StdarchType::Vector { name, .. } => {
+                    out.entry(name).or_insert(ty);
+                }
+                StdarchType::Pointer { pointee, .. } | StdarchType::Reference { pointee, .. } => {
+                    collect(*pointee, out);
+                }
+                StdarchType::Void | StdarchType::Scalar(_) => {}
+            }
+        }
+        let mut out = HashMap::new();
+        for intrinsic in AARCH64.iter().chain(&ARM32).flat_map(|table| table.iter()) {
+            for &ty in intrinsic.params.iter().chain([&intrinsic.ret]) {
+                collect(ty, &mut out);
+            }
+        }
+        out
+    });
+    &VECTORS
+}
+
+pub fn tuple_element(tuple: StdarchType) -> Option<StdarchType> {
+    let StdarchType::Vector {
+        name,
+        element,
+        lanes,
+        count: count @ 2..,
+    } = tuple
+    else {
+        return None;
+    };
+    let prefix = name.strip_suffix(&format!("x{count}_t"))?;
+    let found = *arm_vectors().get(format!("{prefix}_t").as_str())?;
+    matches!(found, StdarchType::Vector { element: e, lanes: l, count: 1, .. } if e == element && l == lanes)
+        .then_some(found)
+}
+
+pub fn tuple_of(element: StdarchType, count: u32) -> Option<StdarchType> {
+    let StdarchType::Vector { name, count: 1, .. } = element else {
+        return None;
+    };
+    let found = *arm_vectors().get(format!("{}x{count}_t", name.strip_suffix("_t")?).as_str())?;
+    (tuple_element(found) == Some(element)).then_some(found)
+}
+
+pub fn tuple_element_place(
+    place: &ir::Place,
+    opaque: impl Fn(&ir::Value) -> bool,
+) -> Option<(ir::BindingId, u32, u32)> {
+    let ir::PlaceKind::Deref(offset) = &place.kind else {
+        return None;
+    };
+    let ir::ValueKind::PointerOffset {
+        pointer: decay,
+        amount,
+        subtract: false,
+        ..
+    } = &offset.node.value
+    else {
+        return None;
+    };
+    let ir::ValueKind::ArrayDecay {
+        place: array,
+        length: Some(length),
+    } = &decay.node.value
+    else {
+        return None;
+    };
+    if [offset, decay, amount]
+        .into_iter()
+        .any(|value| opaque(value))
+    {
+        return None;
+    }
+    let ir::PlaceKind::Field {
+        base,
+        index: 0,
+        bits: None,
+    } = &array.kind
+    else {
+        return None;
+    };
+    let ir::PlaceKind::Binding(binding) = base.kind else {
+        return None;
+    };
+    let index = constant_index(amount)?;
+    let length = u32::try_from(*length).ok()?;
+    (index < length).then_some((binding, index, length))
+}
+
+pub fn tuple_aggregate(value: &ir::Value) -> Option<Vec<&ir::Value>> {
+    let ir::ValueKind::Aggregate { members, .. } = &value.node.value else {
+        return None;
+    };
+    let [
+        ir::AggregateMember {
+            target: ir::AggregateTarget::Field(0),
+            value: array,
+        },
+    ] = members.as_slice()
+    else {
+        return None;
+    };
+    let ir::ValueKind::Aggregate { members, .. } = &array.node.value else {
+        return None;
+    };
+    let ir::Type::Array {
+        length: Some(length),
+        ..
+    } = &array.ty
+    else {
+        return None;
+    };
+    let elements: Vec<&ir::Value> = members
+        .iter()
+        .enumerate()
+        .map(|(position, member)| match member.target {
+            ir::AggregateTarget::Index(index) if index == position as u64 => Some(&member.value),
+            _ => None,
+        })
+        .collect::<Option<_>>()?;
+    (elements.len() as u64 == *length).then_some(elements)
+}
+
+fn constant_index(value: &ir::Value) -> Option<u32> {
+    match &value.node.value {
+        ir::ValueKind::Constant(ir::Number::Integer(magnitude)) => u32::try_from(magnitude).ok(),
+        ir::ValueKind::Convert {
+            kind:
+                ir::ConversionKind::Widen
+                | ir::ConversionKind::Truncate
+                | ir::ConversionKind::Reinterpret,
+            operand,
+            ..
+        } => constant_index(operand),
+        _ => None,
     }
 }
 

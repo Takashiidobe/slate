@@ -123,6 +123,10 @@ fn is_vector(ty: &ir::Type) -> bool {
     matches!(ty, ir::Type::Vector { scalable: None, .. })
 }
 
+fn represented(program: &Program<'_>, unit: UnitId, ty: &ir::Type) -> bool {
+    is_vector(ty) || program.vector_tuple_length(unit, ty).is_some()
+}
+
 fn parameters(function: &ir::Function) -> Option<&[slate_parser::ast::Span<ir::Parameter>]> {
     match &function.parameters {
         Parameters::Prototype {
@@ -133,8 +137,11 @@ fn parameters(function: &ir::Function) -> Option<&[slate_parser::ast::Span<ir::P
     }
 }
 
-fn return_slot(function: &ir::Function) -> bool {
-    function.return_type.as_ref().is_some_and(is_vector)
+fn return_slot(program: &Program<'_>, unit: UnitId, function: &ir::Function) -> bool {
+    function
+        .return_type
+        .as_ref()
+        .is_some_and(|ty| represented(program, unit, ty))
 }
 
 struct Context<'p, 'm> {
@@ -182,8 +189,19 @@ impl Walker<'_, '_, '_> {
             .copied()
     }
 
+    fn represented(&self, ty: &ir::Type) -> bool {
+        represented(self.context.program, self.unit, ty)
+    }
+
+    fn element(&self, place: &Place) -> Option<(usize, u32)> {
+        let (binding, _, length) = super::tuple_element_place(place, |value| {
+            self.macro_values.contains_key(&value.node.id)
+        })?;
+        Some((self.node(binding)?, length))
+    }
+
     fn declare(&mut self, variable: &ir::Variable) {
-        if !is_vector(&variable.ty) {
+        if !self.represented(&variable.ty) {
             return;
         }
         let pinned = variable.storage != StorageDuration::Automatic
@@ -209,18 +227,68 @@ impl Walker<'_, '_, '_> {
     }
 
     fn written(&mut self, place: &Place, value: &Value, ordering_free: bool) {
+        if !ordering_free {
+            return;
+        }
         if let PlaceKind::Binding(binding) = place.kind
             && let Some(node) = self.node(binding)
-            && ordering_free
         {
             self.graph.plain_uses[node] += 1;
             self.flow(value, Sink::Node(node));
+        } else if let Some((tuple, length)) = self.element(place) {
+            self.graph.plain_uses[tuple] += 1;
+            self.flow_element(value, tuple, length);
+        }
+    }
+
+    fn flow_element(&mut self, value: &Value, tuple: usize, length: u32) {
+        match &value.node.value {
+            ValueKind::Copy { operand, .. } => self.flow_element(operand, tuple, length),
+            ValueKind::Read {
+                place,
+                ordering: None,
+            } if let Some((source, source_length)) = self.element(place)
+                && source_length == length =>
+            {
+                self.graph.handled_reads[source] += 1;
+                self.graph.union(source, tuple);
+            }
+            ValueKind::Call { callee, .. }
+                if let Some(intrinsic) = self.context.stdarch(self.unit, callee)
+                    && let Some(ty) = super::tuple_of(intrinsic.ret, length) =>
+            {
+                self.graph.vote(tuple, ty);
+            }
+            _ => self.graph.simd[tuple] += 1,
         }
     }
 
     fn flow(&mut self, value: &Value, sink: Sink) {
         match &value.node.value {
             ValueKind::Copy { operand, .. } => self.flow(operand, sink),
+            ValueKind::Aggregate { .. }
+                if let Sink::Node(tuple) = sink
+                    && let Some(length) = self
+                        .context
+                        .program
+                        .vector_tuple_length(self.unit, &value.ty)
+                    && let Some(elements) = super::tuple_aggregate(value) =>
+            {
+                for element in elements {
+                    self.flow_element(element, tuple, length);
+                }
+            }
+            ValueKind::Read {
+                place,
+                ordering: None,
+            } if let Some((tuple, length)) = self.element(place) => {
+                if let Sink::Arch(ty) = sink
+                    && let Some(ty) = super::tuple_of(ty, length)
+                {
+                    self.graph.handled_reads[tuple] += 1;
+                    self.graph.vote(tuple, ty);
+                }
+            }
             ValueKind::Read {
                 place:
                     Place {
@@ -238,16 +306,14 @@ impl Walker<'_, '_, '_> {
             ValueKind::Call { callee, .. }
                 if let Some(intrinsic) = self.context.stdarch(self.unit, callee) =>
             {
-                if let (Sink::Node(target), StdarchType::Vector { count: 1, .. }) =
-                    (sink, intrinsic.ret)
-                {
+                if let (Sink::Node(target), StdarchType::Vector { .. }) = (sink, intrinsic.ret) {
                     self.graph.vote(target, intrinsic.ret);
                 }
             }
             ValueKind::Call { callee, .. }
                 if let Some(function) = self.context.participating(self.unit, callee)
                     && let Some(entry) = self.context.program.function(function)
-                    && return_slot(&entry.function.value) =>
+                    && return_slot(self.context.program, entry.unit, &entry.function.value) =>
             {
                 let returned = self.graph.add(
                     ProgramBinding {
@@ -261,7 +327,7 @@ impl Walker<'_, '_, '_> {
                     Sink::Arch(ty) => self.graph.vote(returned, ty),
                 }
             }
-            _ if is_vector(&value.ty) => {
+            _ if self.represented(&value.ty) => {
                 if let Sink::Node(target) = sink {
                     self.graph.simd[target] += 1;
                 }
@@ -277,7 +343,7 @@ impl Walker<'_, '_, '_> {
                 if intrinsic.immediate(index).is_some() {
                     continue;
                 }
-                if let Some(&param @ StdarchType::Vector { count: 1, .. }) = params.next() {
+                if let Some(&param @ StdarchType::Vector { .. }) = params.next() {
                     self.flow(argument, Sink::Arch(param));
                 }
             }
@@ -293,7 +359,7 @@ impl Walker<'_, '_, '_> {
             return;
         };
         for (parameter, argument) in fixed.iter().zip(arguments) {
-            if is_vector(&parameter.value.ty) {
+            if represented(self.context.program, entry.unit, &parameter.value.ty) {
                 let node = self.graph.add(
                     ProgramBinding {
                         unit: entry.unit,
@@ -323,7 +389,7 @@ impl ReadVisitor for Walker<'_, '_, '_> {
                 ty,
                 initializer,
                 ..
-            } if is_vector(ty) => {
+            } if self.represented(ty) => {
                 let node = self.graph.add(
                     ProgramBinding {
                         unit: self.unit,
@@ -378,6 +444,16 @@ impl ReadVisitor for Walker<'_, '_, '_> {
             self.pin(binding);
         }
         match &value.node.value {
+            ValueKind::Read {
+                place,
+                ordering: None,
+            } if let Some((tuple, _)) = self.element(place) => {
+                if self.macro_values.contains_key(&value.node.id) {
+                    self.graph.pinned[tuple] = true;
+                }
+                self.graph.reads[tuple] += 1;
+                self.graph.plain_uses[tuple] += 1;
+            }
             ValueKind::Read {
                 place:
                     Place {
@@ -497,7 +573,7 @@ pub(crate) fn analyze(
         let pinned_signature = !participating[id.0 as usize];
         let mut members = Vec::new();
         for parameter in parameters(function).unwrap_or_default() {
-            if is_vector(&parameter.value.ty) {
+            if represented(program, entry.unit, &parameter.value.ty) {
                 members.push(graph.add(
                     ProgramBinding {
                         unit: entry.unit,
@@ -507,7 +583,7 @@ pub(crate) fn analyze(
                 ));
             }
         }
-        let returns = return_slot(function).then(|| {
+        let returns = return_slot(program, entry.unit, function).then(|| {
             graph.add(
                 ProgramBinding {
                     unit: entry.unit,
