@@ -57,17 +57,18 @@ void load_quad(int32_t out[16], const int32_t *in) { __builtin_neon_vld1q_x4_v(o
 // DEFAULT-NEXT:         }
 // DEFAULT-NEXT:         return read<f16>(%[[VALUE3]]) [c="float16_t"];
 // DEFAULT-NEXT:     }
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vcvth_n_f16_s32:[0-9]+]] @__builtin_neon_vcvth_n_f16_s32(%[[VALUE4:[0-9]+]] <unnamed>: i32, %[[VALUE5:[0-9]+]] <unnamed>: i32) -> f16 [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_fixed_point:[0-9]+]] @fixed_point(%[[VALUE_x_3:[0-9]+]] x: i32 [c="int32_t"]) -> f16 [linkage=external] [fallthrough=ub_if_used] [c="float16_t(int32_t)"] {
-// DEFAULT-NEXT:         let %[[VALUE4:[0-9]+]]: f16 [synthetic] [c="float16_t"];
+// DEFAULT-NEXT:         let %[[VALUE6:[0-9]+]]: f16 [synthetic] [c="float16_t"];
 // DEFAULT-NEXT:         {
 // DEFAULT-NEXT:             let %[[VALUE___ret_3:[0-9]+]] __ret: f16 [storage=automatic] [c="float16_t"];
 // DEFAULT-NEXT:             let %[[VALUE___s0_3:[0-9]+]] __s0: i32 [storage=automatic] = read<i32>(%[[VALUE_x_3]]) [c="int32_t"] [c="int32_t"];
-// DEFAULT-NEXT:             write<f16>(%[[VALUE___ret_3]], bit_cast<f16, reason=explicit>(intrinsic<f16, llvm.aarch64.neon.vcvtfxs2fp>(reinterpret<i32, reason=arg>(read<i32>(%[[VALUE___s0_3]]) [c="int32_t"]), const<i32>(2))) [c="float16_t"]) [c="float16_t"];
-// DEFAULT-NEXT:             write<f16>(%[[VALUE4]], read<f16>(%[[VALUE___ret_3]]) [c="float16_t"]) [c="float16_t"];
+// DEFAULT-NEXT:             write<f16>(%[[VALUE___ret_3]], bit_cast<f16, reason=explicit>(call<f16, signature=fn(i32, i32) -> f16>(%[[VALUE___builtin_neon_vcvth_n_f16_s32]], reinterpret<i32, reason=arg>(read<i32>(%[[VALUE___s0_3]]) [c="int32_t"]), const<i32>(2))) [c="float16_t"]) [c="float16_t"];
+// DEFAULT-NEXT:             write<f16>(%[[VALUE6]], read<f16>(%[[VALUE___ret_3]]) [c="float16_t"]) [c="float16_t"];
 // DEFAULT-NEXT:         }
-// DEFAULT-NEXT:         return read<f16>(%[[VALUE4]]) [c="float16_t"];
+// DEFAULT-NEXT:         return read<f16>(%[[VALUE6]]) [c="float16_t"];
 // DEFAULT-NEXT:     }
-// DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vld1q_x4_v:[0-9]+]] @__builtin_neon_vld1q_x4_v(%[[VALUE5:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE6:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE7:[0-9]+]] <unnamed>: i32) -> void [linkage=external];
+// DEFAULT-NEXT:     fn %[[VALUE___builtin_neon_vld1q_x4_v:[0-9]+]] @__builtin_neon_vld1q_x4_v(%[[VALUE7:[0-9]+]] <unnamed>: ptr<void>, %[[VALUE8:[0-9]+]] <unnamed>: ptr<const void>, %[[VALUE9:[0-9]+]] <unnamed>: i32) -> void [linkage=external];
 // DEFAULT-NEXT:     fn %[[VALUE_load_quad:[0-9]+]] @load_quad(%[[VALUE_out:[0-9]+]] out: ptr<i32> [array=16] [c="int32_t[16]"], %[[VALUE_in:[0-9]+]] in: ptr<const i32> [c="const int32_t *"]) -> void [linkage=external] [fallthrough=ret_void] [c="void(int32_t[16], const int32_t *)"] {
 // DEFAULT-NEXT:         call<void, signature=fn(ptr<void>, ptr<const void>, i32) -> void>(%[[VALUE___builtin_neon_vld1q_x4_v]], pointer_cast<ptr<void>, reason=arg>(read<ptr<i32>>(%[[VALUE_out]]) [c="int32_t *"]), pointer_cast<ptr<const void>, reason=arg>(read<ptr<const i32>>(%[[VALUE_in]]) [c="const int32_t *"]), const<i32>(34));
 // DEFAULT-NEXT:     }

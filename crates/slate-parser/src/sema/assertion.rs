@@ -2715,7 +2715,7 @@ fn call_shape<'e>(expr: &'e Expr, callee: &Expr, arguments: &'e [Expr]) -> Shape
     if super::expression::constant_p_operand(callee, arguments).is_some()
         || super::builtins::BitBuiltin::of_call(callee, arguments).is_some()
         || super::builtins::ConstantBuiltin::of_call(callee, arguments).is_some()
-        || matches!(&callee.value, ExprKind::Identifier(name) if super::builtins::mask_register_expansion(name).is_some())
+        || matches!(&callee.value, ExprKind::Identifier(name) if super::builtins::mask_register_builtin(name).is_some())
     {
         return Shape::Constant;
     }

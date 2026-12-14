@@ -504,72 +504,17 @@ pub(super) enum Expansion {
     Max,
     Min,
     Fma,
-    Extract,
-    TernaryLogic,
-    WidenMultiply {
-        signed: bool,
-    },
-    ShuffleDwords,
-    LaneSelect,
-    FloatReduce(ArithOp),
     Intrinsic(&'static str),
     Zero,
     Unhardened,
-    LaneInsert,
-    LaneExtract,
-    Blend,
-    PermuteQuads,
-    ByteShift {
-        left: bool,
-    },
-    Compare {
-        predicate: Option<u8>,
-        scalar: bool,
-    },
-    CompareMask {
-        integer: Option<bool>,
-    },
-    MaskToVector,
-    VectorToMask,
-    MaskedLoad,
-    InsertSubvector,
-    ShuffleLanes,
-    AlignBytes,
-    PermuteHalves,
-    MaskedFma {
-        passthrough: Passthrough,
-        negate_addend: bool,
-        alternating: bool,
-    },
-    ScalarFma {
-        passthrough: Passthrough,
-        negate_addend: bool,
-    },
-    ScalarSelect,
-    MaskedStore,
-    StoreLowLane,
-    ConvertSelect(ConvertSource),
-    MaskedIntrinsicMask(&'static str),
-    IntrinsicSelect(&'static str),
-    ComplexFma {
-        intrinsic: &'static str,
-        insert_low: bool,
-    },
-    Intersect,
-    ShuffleWords {
-        high: bool,
-    },
-    PermutePairs,
-    MaskLogic(MaskOp),
-    MaskTest(MaskTest),
-    FloatClassMask,
-    RotateImmediate {
-        left: bool,
-    },
+    XopRotate,
     XopCompare {
         unsigned: bool,
     },
-    Neon(super::neon_builtins::NeonOp),
+    NeonSplat {
+        quad: bool,
+    },
+    NeonBFloatMultiply(&'static str),
     Ms {
         intrinsic: MsIntrinsic,
         ordering: MsOrdering,
@@ -592,25 +537,11 @@ pub(super) enum MaskOp {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum ConvertSource {
-    Lanes,
-    Unsigned,
-    HalfBits,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum MaskTest {
     OrAllOnes,
     OrZero,
     AndNotZero,
     AndZero,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Passthrough {
-    First,
-    Zero,
-    Third,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -630,11 +561,43 @@ pub(super) fn expansion(builtin: &ClangBuiltin) -> Option<Expansion> {
     record_expansion(builtin.record)
 }
 
-pub(super) fn mask_register_expansion(name: &str) -> Option<(Expansion, &str)> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MaskRegister {
+    Logic(MaskOp),
+    Test(MaskTest),
+}
+
+pub(super) fn mask_register_builtin(name: &str) -> Option<(MaskRegister, &str)> {
     let record = name.strip_prefix("__builtin_ia32_")?;
-    record_expansion(record)
-        .filter(|expansion| matches!(expansion, Expansion::MaskLogic(_) | Expansion::MaskTest(_)))
-        .map(|expansion| (expansion, record))
+    let op = match record {
+        "kandqi" | "kandhi" | "kandsi" | "kanddi" => MaskRegister::Logic(MaskOp::And),
+        "kandnqi" | "kandnhi" | "kandnsi" | "kandndi" => MaskRegister::Logic(MaskOp::AndNot),
+        "korqi" | "korhi" | "korsi" | "kordi" => MaskRegister::Logic(MaskOp::Or),
+        "kxorqi" | "kxorhi" | "kxorsi" | "kxordi" => MaskRegister::Logic(MaskOp::Xor),
+        "kxnorqi" | "kxnorhi" | "kxnorsi" | "kxnordi" => MaskRegister::Logic(MaskOp::Xnor),
+        "knotqi" | "knothi" | "knotsi" | "knotdi" => MaskRegister::Logic(MaskOp::Not),
+        "kmovb" | "kmovw" | "kmovd" | "kmovq" => MaskRegister::Logic(MaskOp::Move),
+        "kortestcqi" | "kortestchi" | "kortestcsi" | "kortestcdi" => {
+            MaskRegister::Test(MaskTest::OrAllOnes)
+        }
+        "kortestzqi" | "kortestzhi" | "kortestzsi" | "kortestzdi" => {
+            MaskRegister::Test(MaskTest::OrZero)
+        }
+        "ktestcqi" | "ktestchi" | "ktestcsi" | "ktestcdi" => {
+            MaskRegister::Test(MaskTest::AndNotZero)
+        }
+        "ktestzqi" | "ktestzhi" | "ktestzsi" | "ktestzdi" => MaskRegister::Test(MaskTest::AndZero),
+        "kaddqi" | "kaddhi" | "kaddsi" | "kadddi" => MaskRegister::Logic(MaskOp::Add),
+        "kunpckhi" | "kunpcksi" | "kunpckdi" => MaskRegister::Logic(MaskOp::Unpack),
+        "kshiftliqi" | "kshiftlihi" | "kshiftlisi" | "kshiftlidi" => {
+            MaskRegister::Logic(MaskOp::ShiftLeft)
+        }
+        "kshiftriqi" | "kshiftrihi" | "kshiftrisi" | "kshiftridi" => {
+            MaskRegister::Logic(MaskOp::ShiftRight)
+        }
+        _ => return None,
+    };
+    Some((op, record))
 }
 
 fn record_expansion(record: &str) -> Option<Expansion> {
@@ -655,68 +618,6 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "ElementwiseMax" => Expansion::Max,
         "ElementwiseMin" => Expansion::Min,
         "ElementwiseFma" => Expansion::Fma,
-        "extract128i256"
-        | "vextractf128_pd256"
-        | "vextractf128_ps256"
-        | "vextractf128_si256"
-        | "extractf32x4_mask"
-        | "extracti32x4_mask"
-        | "extractf64x4_mask"
-        | "extracti64x4_mask"
-        | "extractf32x8_mask"
-        | "extracti32x8_mask"
-        | "extractf64x2_512_mask"
-        | "extracti64x2_512_mask"
-        | "extractf32x4_256_mask"
-        | "extracti32x4_256_mask"
-        | "extractf64x2_256_mask"
-        | "extracti64x2_256_mask" => Expansion::Extract,
-        "pternlogd128_mask" | "pternlogd256_mask" | "pternlogd512_mask" | "pternlogq128_mask"
-        | "pternlogq256_mask" | "pternlogq512_mask" | "pternlogd128_maskz"
-        | "pternlogd256_maskz" | "pternlogd512_maskz" | "pternlogq128_maskz"
-        | "pternlogq256_maskz" | "pternlogq512_maskz" => Expansion::TernaryLogic,
-        "selectb_128" | "selectb_256" | "selectb_512" | "selectw_128" | "selectw_256"
-        | "selectw_512" | "selectd_128" | "selectd_256" | "selectd_512" | "selectq_128"
-        | "selectq_256" | "selectq_512" | "selectps_128" | "selectps_256" | "selectps_512"
-        | "selectpd_128" | "selectpd_256" | "selectpd_512" | "selectph_128" | "selectph_256"
-        | "selectph_512" => Expansion::LaneSelect,
-        "pshufd" | "pshufd256" | "pshufd512" | "vpermilps" | "vpermilps256" | "vpermilps512" => {
-            Expansion::ShuffleDwords
-        }
-        "vpermilpd" | "vpermilpd256" | "vpermilpd512" => Expansion::PermutePairs,
-        "pshuflw" | "pshuflw256" | "pshuflw512" => Expansion::ShuffleWords { high: false },
-        "pshufhw" | "pshufhw256" | "pshufhw512" => Expansion::ShuffleWords { high: true },
-        "kandqi" | "kandhi" | "kandsi" | "kanddi" => Expansion::MaskLogic(MaskOp::And),
-        "kandnqi" | "kandnhi" | "kandnsi" | "kandndi" => Expansion::MaskLogic(MaskOp::AndNot),
-        "korqi" | "korhi" | "korsi" | "kordi" => Expansion::MaskLogic(MaskOp::Or),
-        "kxorqi" | "kxorhi" | "kxorsi" | "kxordi" => Expansion::MaskLogic(MaskOp::Xor),
-        "kxnorqi" | "kxnorhi" | "kxnorsi" | "kxnordi" => Expansion::MaskLogic(MaskOp::Xnor),
-        "knotqi" | "knothi" | "knotsi" | "knotdi" => Expansion::MaskLogic(MaskOp::Not),
-        "kmovb" | "kmovw" | "kmovd" | "kmovq" => Expansion::MaskLogic(MaskOp::Move),
-        "kortestcqi" | "kortestchi" | "kortestcsi" | "kortestcdi" => {
-            Expansion::MaskTest(MaskTest::OrAllOnes)
-        }
-        "kortestzqi" | "kortestzhi" | "kortestzsi" | "kortestzdi" => {
-            Expansion::MaskTest(MaskTest::OrZero)
-        }
-        "ktestcqi" | "ktestchi" | "ktestcsi" | "ktestcdi" => {
-            Expansion::MaskTest(MaskTest::AndNotZero)
-        }
-        "ktestzqi" | "ktestzhi" | "ktestzsi" | "ktestzdi" => Expansion::MaskTest(MaskTest::AndZero),
-        "kaddqi" | "kaddhi" | "kaddsi" | "kadddi" => Expansion::MaskLogic(MaskOp::Add),
-        "kunpckhi" | "kunpcksi" | "kunpckdi" => Expansion::MaskLogic(MaskOp::Unpack),
-        "kshiftliqi" | "kshiftlihi" | "kshiftlisi" | "kshiftlidi" => {
-            Expansion::MaskLogic(MaskOp::ShiftLeft)
-        }
-        "kshiftriqi" | "kshiftrihi" | "kshiftrisi" | "kshiftridi" => {
-            Expansion::MaskLogic(MaskOp::ShiftRight)
-        }
-        "pmuludq128" | "pmuludq256" | "pmuludq512" => Expansion::WidenMultiply { signed: false },
-        "pmuldq128" | "pmuldq256" | "pmuldq512" => Expansion::WidenMultiply { signed: true },
-        "reduce_fadd_ps512" | "reduce_fadd_pd512" | "reduce_fadd_ph128" | "reduce_fadd_ph256"
-        | "reduce_fadd_ph512" => Expansion::FloatReduce(ArithOp::Add),
-        "reduce_fmul_ps512" | "reduce_fmul_pd512" | "reduce_fmul_ph128" | "reduce_fmul_ph256"
-        | "reduce_fmul_ph512" => Expansion::FloatReduce(ArithOp::Mul),
         "__rdtsc" => Expansion::Intrinsic("llvm.x86.rdtsc"),
         "ElementwiseSqrt" => Expansion::Intrinsic("llvm.sqrt"),
         "ElementwiseFshl" => Expansion::Intrinsic("llvm.fshl"),
@@ -732,199 +633,6 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         | "BUILT_IN_SPECULATION_SAFE_VALUE_4"
         | "BUILT_IN_SPECULATION_SAFE_VALUE_8"
         | "BUILT_IN_SPECULATION_SAFE_VALUE_16" => Expansion::Unhardened,
-        "vec_set_v16qi" | "vec_set_v8hi" | "vec_set_v4si" | "vec_set_v2di" | "vec_set_v32qi"
-        | "vec_set_v16hi" | "vec_set_v8si" | "vec_set_v4di" => Expansion::LaneInsert,
-        "vec_ext_v16qi" | "vec_ext_v8hi" | "vec_ext_v4si" | "vec_ext_v2di" | "vec_ext_v4sf"
-        | "vec_ext_v32qi" | "vec_ext_v16hi" | "vec_ext_v8si" | "vec_ext_v4di" => {
-            Expansion::LaneExtract
-        }
-        "pblendw128" | "pblendw256" | "pblendd128" | "pblendd256" | "blendps" | "blendpd"
-        | "blendps256" | "blendpd256" => Expansion::Blend,
-        "permdi256" | "permdf256" | "permdi512" | "permdf512" => Expansion::PermuteQuads,
-        "psrldqi128_byteshift" | "psrldqi256_byteshift" | "psrldqi512_byteshift" => {
-            Expansion::ByteShift { left: false }
-        }
-        "pslldqi128_byteshift" | "pslldqi256_byteshift" | "pslldqi512_byteshift" => {
-            Expansion::ByteShift { left: true }
-        }
-        "cmpps" | "cmppd" | "cmpps256" | "cmppd256" => Expansion::Compare {
-            predicate: None,
-            scalar: false,
-        },
-        "cmpss" | "cmpsd" => Expansion::Compare {
-            predicate: None,
-            scalar: true,
-        },
-        "cmpps128_mask" | "cmppd128_mask" | "cmpps256_mask" | "cmppd256_mask" | "cmpps512_mask"
-        | "cmppd512_mask" => Expansion::CompareMask { integer: None },
-        "cmpb128_mask" | "cmpb256_mask" | "cmpb512_mask" | "cmpw128_mask" | "cmpw256_mask"
-        | "cmpw512_mask" | "cmpd128_mask" | "cmpd256_mask" | "cmpd512_mask" | "cmpq128_mask"
-        | "cmpq256_mask" | "cmpq512_mask" => Expansion::CompareMask {
-            integer: Some(false),
-        },
-        "ucmpb128_mask" | "ucmpb256_mask" | "ucmpb512_mask" | "ucmpw128_mask" | "ucmpw256_mask"
-        | "ucmpw512_mask" | "ucmpd128_mask" | "ucmpd256_mask" | "ucmpd512_mask"
-        | "ucmpq128_mask" | "ucmpq256_mask" | "ucmpq512_mask" => Expansion::CompareMask {
-            integer: Some(true),
-        },
-        "shufps" | "shufpd" | "shufps256" | "shufpd256" | "shufps512" | "shufpd512" => {
-            Expansion::ShuffleLanes
-        }
-        "palignr128" | "palignr256" | "palignr512" => Expansion::AlignBytes,
-        "permti256" | "vperm2f128_pd256" | "vperm2f128_ps256" | "vperm2f128_si256" => {
-            Expansion::PermuteHalves
-        }
-        "vfmaddsubpd512_mask" | "vfmaddsubps512_mask" | "vfmaddsubph512_mask" => {
-            Expansion::MaskedFma {
-                passthrough: Passthrough::First,
-                negate_addend: false,
-                alternating: true,
-            }
-        }
-        "vfmaddsubpd512_maskz" | "vfmaddsubps512_maskz" | "vfmaddsubph512_maskz" => {
-            Expansion::MaskedFma {
-                passthrough: Passthrough::Zero,
-                negate_addend: false,
-                alternating: true,
-            }
-        }
-        "vfmaddsubpd512_mask3" | "vfmaddsubps512_mask3" | "vfmaddsubph512_mask3" => {
-            Expansion::MaskedFma {
-                passthrough: Passthrough::Third,
-                negate_addend: false,
-                alternating: true,
-            }
-        }
-        "vfmsubaddpd512_mask3" | "vfmsubaddps512_mask3" | "vfmsubaddph512_mask3" => {
-            Expansion::MaskedFma {
-                passthrough: Passthrough::Third,
-                negate_addend: true,
-                alternating: true,
-            }
-        }
-        "vfmaddpd512_mask" | "vfmaddps512_mask" | "vfmaddph512_mask" => Expansion::MaskedFma {
-            passthrough: Passthrough::First,
-            negate_addend: false,
-            alternating: false,
-        },
-        "vfmaddpd512_maskz" | "vfmaddps512_maskz" | "vfmaddph512_maskz" => Expansion::MaskedFma {
-            passthrough: Passthrough::Zero,
-            negate_addend: false,
-            alternating: false,
-        },
-        "vfmaddpd512_mask3" | "vfmaddps512_mask3" | "vfmaddph512_mask3" => Expansion::MaskedFma {
-            passthrough: Passthrough::Third,
-            negate_addend: false,
-            alternating: false,
-        },
-        "vfmsubpd512_mask3" | "vfmsubps512_mask3" | "vfmsubph512_mask3" => Expansion::MaskedFma {
-            passthrough: Passthrough::Third,
-            negate_addend: true,
-            alternating: false,
-        },
-        "vfmaddcph512_mask" => Expansion::ComplexFma {
-            intrinsic: "llvm.x86.avx512fp16.mask.vfmadd.cph.512",
-            insert_low: false,
-        },
-        "vfcmaddcph512_mask" => Expansion::ComplexFma {
-            intrinsic: "llvm.x86.avx512fp16.mask.vfcmadd.cph.512",
-            insert_low: false,
-        },
-        "vfmaddcsh_round_mask" => Expansion::ComplexFma {
-            intrinsic: "llvm.x86.avx512fp16.mask.vfmadd.csh",
-            insert_low: false,
-        },
-        "vfcmaddcsh_round_mask" => Expansion::ComplexFma {
-            intrinsic: "llvm.x86.avx512fp16.mask.vfcmadd.csh",
-            insert_low: false,
-        },
-        "vfmaddcsh_round_mask3" => Expansion::ComplexFma {
-            intrinsic: "llvm.x86.avx512fp16.mask.vfmadd.csh",
-            insert_low: true,
-        },
-        "vfcmaddcsh_round_mask3" => Expansion::ComplexFma {
-            intrinsic: "llvm.x86.avx512fp16.mask.vfcmadd.csh",
-            insert_low: true,
-        },
-        "vfmaddss3_mask" | "vfmaddsd3_mask" | "vfmaddsh3_mask" => Expansion::ScalarFma {
-            passthrough: Passthrough::First,
-            negate_addend: false,
-        },
-        "vfmaddss3_maskz" | "vfmaddsd3_maskz" | "vfmaddsh3_maskz" => Expansion::ScalarFma {
-            passthrough: Passthrough::Zero,
-            negate_addend: false,
-        },
-        "vfmaddss3_mask3" | "vfmaddsd3_mask3" | "vfmaddsh3_mask3" => Expansion::ScalarFma {
-            passthrough: Passthrough::Third,
-            negate_addend: false,
-        },
-        "vfmsubss3_mask3" | "vfmsubsd3_mask3" | "vfmsubsh3_mask3" => Expansion::ScalarFma {
-            passthrough: Passthrough::Third,
-            negate_addend: true,
-        },
-        "selectss_128" | "selectsd_128" | "selectsh_128" => Expansion::ScalarSelect,
-        "storedquqi128_mask"
-        | "storedquqi256_mask"
-        | "storedquqi512_mask"
-        | "storedquhi128_mask"
-        | "storedquhi256_mask"
-        | "storedquhi512_mask"
-        | "storedqusi128_mask"
-        | "storedqusi256_mask"
-        | "storedqusi512_mask"
-        | "storedqudi128_mask"
-        | "storedqudi256_mask"
-        | "storedqudi512_mask"
-        | "storeups128_mask"
-        | "storeups256_mask"
-        | "storeups512_mask"
-        | "storeupd128_mask"
-        | "storeupd256_mask"
-        | "storeupd512_mask"
-        | "storeaps128_mask"
-        | "storeaps256_mask"
-        | "storeaps512_mask"
-        | "storeapd128_mask"
-        | "storeapd256_mask"
-        | "storeapd512_mask"
-        | "movdqa32store128_mask"
-        | "movdqa32store256_mask"
-        | "movdqa32store512_mask"
-        | "movdqa64store128_mask"
-        | "movdqa64store256_mask"
-        | "movdqa64store512_mask"
-        | "storess128_mask"
-        | "storesh128_mask"
-        | "storesd128_mask" => Expansion::MaskedStore,
-        "movntss" | "movntsd" => Expansion::StoreLowLane,
-        "pmovdb512_mask" | "pmovdw256_mask" | "pmovdw512_mask" | "pmovqd512_mask"
-        | "pmovqw512_mask" | "pmovwb512_mask" | "cvtqq2ps512_mask" | "vcvtw2ph512_mask"
-        | "vcvtdq2ph512_mask" | "vcvtqq2ph512_mask" => {
-            Expansion::ConvertSelect(ConvertSource::Lanes)
-        }
-        "cvtuqq2ps512_mask" | "vcvtuw2ph512_mask" | "vcvtudq2ph512_mask" | "vcvtuqq2ph512_mask" => {
-            Expansion::ConvertSelect(ConvertSource::Unsigned)
-        }
-        "vcvtph2ps256_mask" => Expansion::ConvertSelect(ConvertSource::HalfBits),
-        "cvtneps2bf16_256_mask" => {
-            Expansion::IntrinsicSelect("llvm.x86.avx512bf16.cvtneps2bf16.256")
-        }
-        "cvtneps2bf16_512_mask" => {
-            Expansion::IntrinsicSelect("llvm.x86.avx512bf16.cvtneps2bf16.512")
-        }
-        "vpshufbitqmb128_mask" => {
-            Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.128")
-        }
-        "vpshufbitqmb256_mask" => {
-            Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.256")
-        }
-        "vpshufbitqmb512_mask" => {
-            Expansion::MaskedIntrinsicMask("llvm.x86.avx512.vpshufbitqmb.512")
-        }
-        "vp2intersect_d_128" | "vp2intersect_d_256" | "vp2intersect_d_512"
-        | "vp2intersect_q_128" | "vp2intersect_q_256" | "vp2intersect_q_512" => {
-            Expansion::Intersect
-        }
         "roundps" => Expansion::Intrinsic("llvm.x86.sse41.round.ps"),
         "roundpd" => Expansion::Intrinsic("llvm.x86.sse41.round.pd"),
         "roundss" => Expansion::Intrinsic("llvm.x86.sse41.round.ss"),
@@ -984,87 +692,28 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "scatterdiv4si" => Expansion::Intrinsic("llvm.x86.avx512.scatterdiv4.si"),
         "scatterdiv8sf" => Expansion::Intrinsic("llvm.x86.avx512.scatterdiv8.sf"),
         "scatterdiv8si" => Expansion::Intrinsic("llvm.x86.avx512.scatterdiv8.si"),
-        "fpclassps128_mask" | "fpclassps256_mask" | "fpclassps512_mask" | "fpclasspd128_mask"
-        | "fpclasspd256_mask" | "fpclasspd512_mask" => Expansion::FloatClassMask,
-        "vprotbi" | "vprotwi" | "vprotdi" | "vprotqi" | "prold128" | "prold256" | "prold512"
-        | "prolq128" | "prolq256" | "prolq512" => Expansion::RotateImmediate { left: true },
-        "prord128" | "prord256" | "prord512" | "prorq128" | "prorq256" | "prorq512" => {
-            Expansion::RotateImmediate { left: false }
-        }
+        "vprotbi" | "vprotwi" | "vprotdi" | "vprotqi" => Expansion::XopRotate,
         "vpcomb" | "vpcomw" | "vpcomd" | "vpcomq" => Expansion::XopCompare { unsigned: false },
         "vpcomub" | "vpcomuw" | "vpcomud" | "vpcomuq" => Expansion::XopCompare { unsigned: true },
-        "cvtmask2b128" | "cvtmask2b256" | "cvtmask2b512" | "cvtmask2w128" | "cvtmask2w256"
-        | "cvtmask2w512" | "cvtmask2d128" | "cvtmask2d256" | "cvtmask2d512" | "cvtmask2q128"
-        | "cvtmask2q256" | "cvtmask2q512" => Expansion::MaskToVector,
-        "cvtb2mask128" | "cvtb2mask256" | "cvtb2mask512" | "cvtw2mask128" | "cvtw2mask256"
-        | "cvtw2mask512" | "cvtd2mask128" | "cvtd2mask256" | "cvtd2mask512" | "cvtq2mask128"
-        | "cvtq2mask256" | "cvtq2mask512" => Expansion::VectorToMask,
-        "loaddquqi128_mask"
-        | "loaddquqi256_mask"
-        | "loaddquqi512_mask"
-        | "loaddquhi128_mask"
-        | "loaddquhi256_mask"
-        | "loaddquhi512_mask"
-        | "loaddqusi128_mask"
-        | "loaddqusi256_mask"
-        | "loaddqusi512_mask"
-        | "loaddqudi128_mask"
-        | "loaddqudi256_mask"
-        | "loaddqudi512_mask"
-        | "loadups128_mask"
-        | "loadups256_mask"
-        | "loadups512_mask"
-        | "loadupd128_mask"
-        | "loadupd256_mask"
-        | "loadupd512_mask"
-        | "loadaps128_mask"
-        | "loadaps256_mask"
-        | "loadaps512_mask"
-        | "loadapd128_mask"
-        | "loadapd256_mask"
-        | "loadapd512_mask"
-        | "movdqa32load128_mask"
-        | "movdqa32load256_mask"
-        | "movdqa32load512_mask"
-        | "movdqa64load128_mask"
-        | "movdqa64load256_mask"
-        | "movdqa64load512_mask"
-        | "loadss128_mask"
-        | "loadsh128_mask"
-        | "loadsd128_mask" => Expansion::MaskedLoad,
-        "insert128i256" | "vinsertf128_pd256" | "vinsertf128_ps256" | "vinsertf128_si256"
-        | "insertf32x4" | "inserti32x4" | "insertf64x4" | "inserti64x4" | "insertf32x8"
-        | "inserti32x8" | "insertf64x2_512" | "inserti64x2_512" | "insertf32x4_256"
-        | "inserti32x4_256" | "insertf64x2_256" | "inserti64x2_256" => Expansion::InsertSubvector,
-        record => {
-            return named_compare(record)
-                .or_else(|| ms_expansion(record))
-                .or_else(|| super::neon_builtins::neon_op(record).map(Expansion::Neon));
+        "__builtin_neon_splat_lane_v" | "__builtin_neon_splat_laneq_v" => {
+            Expansion::NeonSplat { quad: false }
         }
-    })
-}
-
-fn named_compare(record: &str) -> Option<Expansion> {
-    let rest = record.strip_prefix("cmp")?;
-    let (name, scalar) = match rest.len().checked_sub(2).map(|split| rest.split_at(split)) {
-        Some((name, "ps" | "pd")) => (name, false),
-        Some((name, "ss" | "sd")) => (name, true),
-        _ => return None,
-    };
-    let predicate = match name {
-        "eq" => 0,
-        "lt" => 1,
-        "le" => 2,
-        "unord" => 3,
-        "neq" => 4,
-        "nlt" => 5,
-        "nle" => 6,
-        "ord" => 7,
-        _ => return None,
-    };
-    Some(Expansion::Compare {
-        predicate: Some(predicate),
-        scalar,
+        "__builtin_neon_splatq_lane_v" | "__builtin_neon_splatq_laneq_v" => {
+            Expansion::NeonSplat { quad: true }
+        }
+        "__builtin_neon_vbfdot_f32" | "__builtin_neon_vbfdotq_f32" => {
+            Expansion::NeonBFloatMultiply("llvm.aarch64.neon.bfdot")
+        }
+        "__builtin_neon_vbfmlalbq_f32" => {
+            Expansion::NeonBFloatMultiply("llvm.aarch64.neon.bfmlalb")
+        }
+        "__builtin_neon_vbfmlaltq_f32" => {
+            Expansion::NeonBFloatMultiply("llvm.aarch64.neon.bfmlalt")
+        }
+        "__builtin_neon_vbfmmlaq_f32" => Expansion::NeonBFloatMultiply("llvm.aarch64.neon.bfmmla"),
+        record => {
+            return ms_expansion(record);
+        }
     })
 }
 
@@ -1340,45 +989,6 @@ fn gcc_target_builtin(name: &str, family: TargetFamily) -> Option<&'static Clang
         TargetFamily::AArch64 => registered_builtin(GCC_AARCH64_BUILTINS, name),
         TargetFamily::Arm32 => registered_builtin(GCC_ARM_BUILTINS, name),
     }
-}
-
-pub(super) struct GccMaskedBuiltin {
-    pub name: &'static str,
-    pub base: &'static str,
-    pub passthrough: MaskPassthrough,
-    pub rounding: MaskRounding,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum MaskPassthrough {
-    Source,
-    Zero,
-    Third,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum MaskRounding {
-    None,
-    Trailing,
-    Current,
-}
-
-pub(super) fn gcc_masked_builtin(
-    builtin: &ClangBuiltin,
-    dialect: &Dialect,
-) -> Option<(&'static GccMaskedBuiltin, &'static ClangBuiltin)> {
-    let family = dialect.target().family;
-    if dialect.flavor() != CompilerFlavor::Gcc
-        || !matches!(family, TargetFamily::X86 | TargetFamily::X86_64)
-        || !builtin.record.starts_with("IX86_BUILTIN_")
-    {
-        return None;
-    }
-    let index = GCC_X86_MASKED_BUILTINS
-        .binary_search_by_key(&builtin.name, |masked| masked.name)
-        .ok()?;
-    let masked = &GCC_X86_MASKED_BUILTINS[index];
-    Some((masked, target_builtin(masked.base, family)?))
 }
 
 fn gcc_target_types(family: TargetFamily) -> &'static [(&'static str, BuiltinParam)] {

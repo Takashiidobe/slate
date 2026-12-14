@@ -53,23 +53,23 @@ __attribute__((target("xop"))) v2l compare_true(v2l a, v2l b) { return __builtin
 // IR-NEXT:         let %[[VALUE1:[0-9]+]]: vector<i64, 2> [synthetic] = read<vector<i64, 2>>(%[[VALUE_a_2]]);
 // IR-NEXT:         return intrinsic<vector<i64, 2>, llvm.fshl>(read<vector<i64, 2>>(%[[VALUE1]]), read<vector<i64, 2>>(%[[VALUE1]]), vector_splat<vector<i64, 2>>(const<i64>(63)));
 // IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE___builtin_ia32_prold512:[0-9]+]] @__builtin_ia32_prold512(%[[VALUE2:[0-9]+]] <unnamed>: vector<i32, 16>, %[[VALUE3:[0-9]+]] <unnamed>: i32) -> vector<i32, 16> [linkage=external] [memory=none] [abi=sysv64(byval<align=64>, scalar) -> direct];
 // IR-NEXT:     fn %[[VALUE_rotate_left_dwords:[0-9]+]] @rotate_left_dwords(%[[VALUE_a_3:[0-9]+]] a: vector<i32, 16> [c="v16i"]) -> vector<i32, 16> [linkage=external] [target=+avx512f] [abi=sysv64(direct) -> direct] [fallthrough=ub_if_used] [c="v16i(v16i)"] {
-// IR-NEXT:         let %[[VALUE2:[0-9]+]]: vector<i32, 16> [synthetic] = read<vector<i32, 16>>(%[[VALUE_a_3]]);
-// IR-NEXT:         return intrinsic<vector<i32, 16>, llvm.fshl>(read<vector<i32, 16>>(%[[VALUE2]]), read<vector<i32, 16>>(%[[VALUE2]]), vector_splat<vector<i32, 16>>(const<i32>(33)));
+// IR-NEXT:         return call<vector<i32, 16>, abi=sysv64(byval<align=64>, scalar) -> direct>(%[[VALUE___builtin_ia32_prold512]], read<vector<i32, 16>>(%[[VALUE_a_3]]), const<i32>(33)) [c="v16i"];
 // IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE___builtin_ia32_prorq256:[0-9]+]] @__builtin_ia32_prorq256(%[[VALUE4:[0-9]+]] <unnamed>: vector<i64, 4>, %[[VALUE5:[0-9]+]] <unnamed>: i32) -> vector<i64, 4> [linkage=external] [memory=none] [abi=sysv64(byval<align=32>, scalar) -> direct];
 // IR-NEXT:     fn %[[VALUE_rotate_right_quads:[0-9]+]] @rotate_right_quads(%[[VALUE_a_4:[0-9]+]] a: vector<i64, 4> [c="v4l"]) -> vector<i64, 4> [linkage=external] [target=+avx512f,+avx512vl] [abi=sysv64(direct) -> direct] [fallthrough=ub_if_used] [c="v4l(v4l)"] {
-// IR-NEXT:         let %[[VALUE3:[0-9]+]]: vector<i64, 4> [synthetic] = read<vector<i64, 4>>(%[[VALUE_a_4]]);
-// IR-NEXT:         return intrinsic<vector<i64, 4>, llvm.fshr>(read<vector<i64, 4>>(%[[VALUE3]]), read<vector<i64, 4>>(%[[VALUE3]]), vector_splat<vector<i64, 4>>(const<i64>(70)));
+// IR-NEXT:         return call<vector<i64, 4>, abi=sysv64(byval<align=32>, scalar) -> direct>(%[[VALUE___builtin_ia32_prorq256]], read<vector<i64, 4>>(%[[VALUE_a_4]]), const<i32>(70)) [c="v4l"];
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compare_lt_unsigned:[0-9]+]] @compare_lt_unsigned(%[[VALUE_a_5:[0-9]+]] a: vector<i16, 8> [c="v8s"], %[[VALUE_b:[0-9]+]] b: vector<i16, 8> [c="v8s"]) -> vector<i16, 8> [linkage=external] [target=+xop] [abi=sysv64(direct, direct) -> direct] [fallthrough=ub_if_used] [c="v8s(v8s, v8s)"] {
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: vector<i16, 8> [synthetic] = read<vector<i16, 8>>(%[[VALUE_a_5]]);
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: vector<i16, 8> [synthetic] = read<vector<i16, 8>>(%[[VALUE_b]]);
-// IR-NEXT:         return lt<vector<u16, 8>, result=vector<i16, 8>>(vector_bit_cast<vector<u16, 8>>(read<vector<i16, 8>>(%[[VALUE4]])), vector_bit_cast<vector<u16, 8>>(read<vector<i16, 8>>(%[[VALUE5]])));
+// IR-NEXT:         let %[[VALUE6:[0-9]+]]: vector<i16, 8> [synthetic] = read<vector<i16, 8>>(%[[VALUE_a_5]]);
+// IR-NEXT:         let %[[VALUE7:[0-9]+]]: vector<i16, 8> [synthetic] = read<vector<i16, 8>>(%[[VALUE_b]]);
+// IR-NEXT:         return lt<vector<u16, 8>, result=vector<i16, 8>>(vector_bit_cast<vector<u16, 8>>(read<vector<i16, 8>>(%[[VALUE6]])), vector_bit_cast<vector<u16, 8>>(read<vector<i16, 8>>(%[[VALUE7]])));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compare_ge_signed:[0-9]+]] @compare_ge_signed(%[[VALUE_a_6:[0-9]+]] a: vector<i32, 4> [c="v4i"], %[[VALUE_b_2:[0-9]+]] b: vector<i32, 4> [c="v4i"]) -> vector<i32, 4> [linkage=external] [target=+xop] [abi=sysv64(direct, direct) -> direct] [fallthrough=ub_if_used] [c="v4i(v4i, v4i)"] {
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: vector<i32, 4> [synthetic] = read<vector<i32, 4>>(%[[VALUE_a_6]]);
-// IR-NEXT:         let %[[VALUE7:[0-9]+]]: vector<i32, 4> [synthetic] = read<vector<i32, 4>>(%[[VALUE_b_2]]);
-// IR-NEXT:         return ge<vector<i32, 4>, result=vector<i32, 4>>(read<vector<i32, 4>>(%[[VALUE6]]), read<vector<i32, 4>>(%[[VALUE7]]));
+// IR-NEXT:         let %[[VALUE8:[0-9]+]]: vector<i32, 4> [synthetic] = read<vector<i32, 4>>(%[[VALUE_a_6]]);
+// IR-NEXT:         let %[[VALUE9:[0-9]+]]: vector<i32, 4> [synthetic] = read<vector<i32, 4>>(%[[VALUE_b_2]]);
+// IR-NEXT:         return ge<vector<i32, 4>, result=vector<i32, 4>>(read<vector<i32, 4>>(%[[VALUE8]]), read<vector<i32, 4>>(%[[VALUE9]]));
 // IR-NEXT:     }
 // IR-NEXT:     fn %[[VALUE_compare_false:[0-9]+]] @compare_false(%[[VALUE_a_7:[0-9]+]] a: vector<i8, 16> [c="v16c"], %[[VALUE_b_3:[0-9]+]] b: vector<i8, 16> [c="v16c"]) -> vector<i8, 16> [linkage=external] [target=+xop] [abi=sysv64(direct, direct) -> direct] [fallthrough=ub_if_used] [c="v16c(v16c, v16c)"] {
 // IR-NEXT:         return vector_splat<vector<i8, 16>>(const<i8>(0)) [c="v16c"];

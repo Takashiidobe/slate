@@ -3008,18 +3008,6 @@ impl FunctionLowerer<'_, '_> {
                 };
                 self.lower_clear_padding(value, pointer)?
             }
-            ValueKind::Intrinsic { name, arguments } if name == "slate.vector_select" => {
-                self.lower_vector_select(value, arguments)?
-            }
-            ValueKind::Intrinsic { name, arguments } if name == "slate.vector_sign_bitmask" => {
-                self.lower_vector_sign_bitmask(value, arguments)?
-            }
-            ValueKind::Intrinsic { name, arguments } if name == "slate.masked_load" => {
-                self.lower_masked_load(value, arguments)?
-            }
-            ValueKind::Intrinsic { name, arguments } if name == "slate.masked_store" => {
-                self.lower_masked_store(value, arguments)?
-            }
             ValueKind::Intrinsic { name, arguments }
                 if matches!(name.as_str(), "llvm.fshl" | "llvm.fshr")
                     && matches!(

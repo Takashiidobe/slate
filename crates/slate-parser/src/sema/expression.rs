@@ -269,14 +269,6 @@ impl Lowerer {
                 .annotate(&value.value.node, [("c_builtin".into(), name)]);
             return Ok(Some(value));
         }
-        if let Some((masked, base)) =
-            super::builtins::gcc_masked_builtin(builtin, self.types.dialect())
-        {
-            let value = self.gcc_masked_builtin(e, masked, base, signature, arguments)?;
-            self.module
-                .annotate(&value.value.node, [("c_builtin".into(), name)]);
-            return Ok(Some(value));
-        }
         let mut lowered = None;
         if let Some(expansion) = super::builtins::expansion(builtin) {
             let parts = self.call_arguments(e, signature, arguments)?;

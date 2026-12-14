@@ -40,17 +40,21 @@ int ktestz(unsigned int a, unsigned int b) {
 // IR-NEXT:         storage d64 [size=8, align=8];
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE___builtin_ia32_kortestchi:[0-9]+]] @__builtin_ia32_kortestchi(%[[VALUE0:[0-9]+]] <unnamed>: u16, %[[VALUE1:[0-9]+]] <unnamed>: u16) -> i32 [linkage=external] [memory=none];
 // IR-NEXT:     fn %[[VALUE_kortestc:[0-9]+]] @kortestc(%[[VALUE_a:[0-9]+]] a: u16, %[[VALUE_b:[0-9]+]] b: u16) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return from_bool<i32>(eq<u16>(or<u16>(read<u16>(%[[VALUE_a]]), read<u16>(%[[VALUE_b]])), const<u16>(65535)));
+// IR-NEXT:         return call<i32>(%[[VALUE___builtin_ia32_kortestchi]], read<u16>(%[[VALUE_a]]), read<u16>(%[[VALUE_b]]));
 // IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE___builtin_ia32_kortestzdi:[0-9]+]] @__builtin_ia32_kortestzdi(%[[VALUE2:[0-9]+]] <unnamed>: u64, %[[VALUE3:[0-9]+]] <unnamed>: u64) -> i32 [linkage=external] [memory=none];
 // IR-NEXT:     fn %[[VALUE_kortestz:[0-9]+]] @kortestz(%[[VALUE_a_2:[0-9]+]] a: u64, %[[VALUE_b_2:[0-9]+]] b: u64) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return from_bool<i32>(eq<u64>(or<u64>(read<u64>(%[[VALUE_a_2]]), read<u64>(%[[VALUE_b_2]])), const<u64>(0)));
+// IR-NEXT:         return call<i32>(%[[VALUE___builtin_ia32_kortestzdi]], read<u64>(%[[VALUE_a_2]]), read<u64>(%[[VALUE_b_2]]));
 // IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE___builtin_ia32_ktestcqi:[0-9]+]] @__builtin_ia32_ktestcqi(%[[VALUE4:[0-9]+]] <unnamed>: u8, %[[VALUE5:[0-9]+]] <unnamed>: u8) -> i32 [linkage=external] [memory=none];
 // IR-NEXT:     fn %[[VALUE_ktestc:[0-9]+]] @ktestc(%[[VALUE_a_3:[0-9]+]] a: u8, %[[VALUE_b_3:[0-9]+]] b: u8) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return from_bool<i32>(eq<u8>(and<u8>(not<u8>(read<u8>(%[[VALUE_a_3]])), read<u8>(%[[VALUE_b_3]])), const<u8>(0)));
+// IR-NEXT:         return call<i32>(%[[VALUE___builtin_ia32_ktestcqi]], read<u8>(%[[VALUE_a_3]]), read<u8>(%[[VALUE_b_3]]));
 // IR-NEXT:     }
+// IR-NEXT:     fn %[[VALUE___builtin_ia32_ktestzsi:[0-9]+]] @__builtin_ia32_ktestzsi(%[[VALUE6:[0-9]+]] <unnamed>: u32, %[[VALUE7:[0-9]+]] <unnamed>: u32) -> i32 [linkage=external] [memory=none];
 // IR-NEXT:     fn %[[VALUE_ktestz:[0-9]+]] @ktestz(%[[VALUE_a_4:[0-9]+]] a: u32, %[[VALUE_b_4:[0-9]+]] b: u32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         return from_bool<i32>(eq<u32>(and<u32>(read<u32>(%[[VALUE_a_4]]), read<u32>(%[[VALUE_b_4]])), const<u32>(0)));
+// IR-NEXT:         return call<i32>(%[[VALUE___builtin_ia32_ktestzsi]], read<u32>(%[[VALUE_a_4]]), read<u32>(%[[VALUE_b_4]]));
 // IR-NEXT:     }
 // IR-NEXT: }
 // SLATE-FILECHECK-END IR

@@ -231,11 +231,9 @@
   would emit a bogus trampoline for it. A non-`direct` vector pass (a vector
   wider than the unit's ISA, `byval`), weak externs, other targets, and exported
   definitions with vector ABI stay barriers (`extern_vector_abi.c`).
-- `slate.vector_sign_bitmask(v)` (signed integer lanes) is
-  `simd_lt(v, Simd::default()).to_bitmask() as T`; `slate.masked_load(p, w, k)`
-  is `Simd::load_select_ptr(p as *const Lane, Mask::from_bitmask(k), w)`, which
-  reads no disabled lane; `slate.masked_store(p, v, k)` is
-  `Simd::store_select_ptr(v, p as *mut Lane, Mask::from_bitmask(k))`.
 - Only default-address-space pointers participate in intrinsic signatures.
-- TableGen aliases cover direct builtin mappings; builtins Clang expands by hand
-  expand in sema. Unexpanded ones stay `builtin without a lowering` barriers.
+- TableGen aliases cover direct builtin mappings. Builtins clang expands by hand
+  are not expanded unless stdarch lacks the intrinsic (XOP, NEON bf16 dot and
+  lane splat; see [builtins](ir/builtins.md#vector-builtin-expansion)); the
+  header function maps to stdarch instead. Others stay `builtin without a
+  lowering` barriers.

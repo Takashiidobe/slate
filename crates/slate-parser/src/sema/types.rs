@@ -1039,15 +1039,15 @@ impl TypeResolver {
 
     fn constant_mask_builtin(
         &mut self,
-        expansion: super::builtins::Expansion,
+        op: super::builtins::MaskRegister,
         record: &str,
         arguments: &[crate::ast::Expr],
         ty: &Type,
     ) -> Result<BigInt, ResolveError> {
-        use super::builtins::{Expansion, MaskOp, MaskTest};
+        use super::builtins::{MaskOp, MaskRegister, MaskTest};
         let rejected = ResolveError::Rejected("mask builtin call is not a constant");
-        let width = match expansion {
-            Expansion::MaskTest(_) => match &record[record.len() - 2..] {
+        let width = match op {
+            MaskRegister::Test(_) => match &record[record.len() - 2..] {
                 "qi" => 8,
                 "hi" => 16,
                 "si" => 32,
@@ -1068,8 +1068,8 @@ impl TypeResolver {
         let mask = |value: &BigInt| ((value % &modulus) + &modulus) % &modulus;
         let operand = |index: usize| operands.get(index).map(mask).ok_or(rejected.clone());
         let truth = |holds: bool| BigInt::from(u8::from(holds));
-        Ok(match expansion {
-            Expansion::MaskTest(test) => {
+        Ok(match op {
+            MaskRegister::Test(test) => {
                 let (left, right) = (operand(0)?, operand(1)?);
                 match test {
                     MaskTest::OrAllOnes => truth((left | right) == ones),
@@ -1078,7 +1078,7 @@ impl TypeResolver {
                     MaskTest::AndZero => truth((left & right).sign() == Sign::NoSign),
                 }
             }
-            Expansion::MaskLogic(op) => match op {
+            MaskRegister::Logic(op) => match op {
                 MaskOp::And => operand(0)? & operand(1)?,
                 MaskOp::AndNot => (&ones ^ operand(0)?) & operand(1)?,
                 MaskOp::Or => operand(0)? | operand(1)?,
@@ -1104,7 +1104,6 @@ impl TypeResolver {
                     }
                 }
             },
-            _ => return Err(rejected),
         })
     }
 
@@ -1569,11 +1568,11 @@ impl TypeResolver {
                 (c, ValueKind::Aggregate { members, zero_fill })
             }
             ExprKind::Call { callee, arguments } if mask_register_call(callee).is_some() => {
-                let (expansion, record) =
+                let (op, record) =
                     mask_register_call(callee).ok_or(ResolveError::Internal("mask builtin"))?;
                 let c = self.typed(e)?.c;
                 let ty = self.ir_type(c);
-                let value = self.constant_mask_builtin(expansion, record, arguments, &ty)?;
+                let value = self.constant_mask_builtin(op, record, arguments, &ty)?;
                 (
                     c,
                     ValueKind::Constant(super::fold::integer_number(&ty, value)),
@@ -5918,9 +5917,9 @@ fn ordering(ordering: std::cmp::Ordering) -> BigInt {
     }
 }
 
-fn mask_register_call(callee: &crate::ast::Expr) -> Option<(super::builtins::Expansion, &str)> {
+fn mask_register_call(callee: &crate::ast::Expr) -> Option<(super::builtins::MaskRegister, &str)> {
     match &callee.value {
-        crate::ast::ExprKind::Identifier(name) => super::builtins::mask_register_expansion(name),
+        crate::ast::ExprKind::Identifier(name) => super::builtins::mask_register_builtin(name),
         _ => None,
     }
 }
