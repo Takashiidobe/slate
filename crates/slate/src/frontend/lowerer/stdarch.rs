@@ -10,6 +10,7 @@ struct Arch {
     path: &'static str,
     tables: &'static [&'static [StdarchFn]],
     vectors_by_name: bool,
+    bf16_struct: bool,
 }
 
 fn arch(family: TargetFamily) -> Option<Arch> {
@@ -22,6 +23,7 @@ fn arch(family: TargetFamily) -> Option<Arch> {
         },
         tables: table::tables(family)?,
         vectors_by_name: table::vectors_by_name(family),
+        bf16_struct: family.is_x86(),
     })
 }
 
@@ -46,6 +48,7 @@ fn feature(gate: Gate) -> rust::Feature {
     match gate {
         Gate::Faminmax => rust::Feature::Faminmax,
         Gate::MovrsTargetFeature => rust::Feature::MovrsTargetFeature,
+        Gate::SimdX86Clflushopt => rust::Feature::SimdX86Clflushopt,
         Gate::StdarchAarch64Rand => rust::Feature::StdarchAarch64Rand,
         Gate::StdarchArmHints => rust::Feature::StdarchArmHints,
         Gate::StdarchNeonF16 => rust::Feature::StdarchNeonF16,
@@ -56,7 +59,12 @@ fn feature(gate: Gate) -> rust::Feature {
         Gate::StdarchNeonFtts => rust::Feature::StdarchNeonFtts,
         Gate::StdarchNeonI8mm => rust::Feature::StdarchNeonI8mm,
         Gate::StdarchNeonSm4 => rust::Feature::StdarchNeonSm4,
+        Gate::StdarchX86Avx512Bf16 => rust::Feature::StdarchX86Avx512Bf16,
         Gate::StdarchX86Avx512F16 => rust::Feature::StdarchX86Avx512F16,
+        Gate::StdarchX86Avx512VlU32ToF32Conversions => {
+            rust::Feature::StdarchX86Avx512VlU32ToF32Conversions
+        }
+        Gate::StdarchX86Avx512vp2intersect => rust::Feature::StdarchX86Avx512vp2intersect,
         Gate::StdarchX86Rtm => rust::Feature::StdarchX86Rtm,
     }
 }
@@ -73,7 +81,8 @@ fn integer_bits(prim: Prim) -> Option<u32> {
 
 fn c_builtin_scalar(lane: Lane) -> &'static str {
     match prim(lane) {
-        _ if matches!(lane, Lane::BF16 | Lane::MF8) => c_scalar(lane),
+        _ if lane == Lane::BF16 => "__bf16",
+        _ if lane == Lane::MF8 => c_scalar(lane),
         Prim::I8 => "signed char",
         Prim::U8 => "unsigned char",
         Prim::I16 => "short",
@@ -113,8 +122,10 @@ fn c_type(arch: Arch, ty: StdarchType) -> String {
         StdarchType::Void => "void".to_owned(),
         StdarchType::Scalar(lane) if arch.vectors_by_name => c_scalar(lane).to_owned(),
         StdarchType::Scalar(lane) => c_builtin_scalar(lane).to_owned(),
-        StdarchType::Pointer { mutable: true, .. } => "void *".to_owned(),
-        StdarchType::Pointer { mutable: false, .. } => "const void *".to_owned(),
+        StdarchType::Pointer { mutable: true, .. }
+        | StdarchType::Reference { mutable: true, .. } => "void *".to_owned(),
+        StdarchType::Pointer { mutable: false, .. }
+        | StdarchType::Reference { mutable: false, .. } => "const void *".to_owned(),
         StdarchType::Vector {
             element: element @ (Lane::BF16 | Lane::MF8),
             lanes,
@@ -194,8 +205,15 @@ pub(crate) fn macro_declarations(
 fn rust_type(arch: Arch, ty: StdarchType) -> rust::Type {
     match ty {
         StdarchType::Void => rust::Type::Unit,
+        StdarchType::Scalar(Lane::BF16) if arch.bf16_struct => {
+            rust::Type::Custom(format!("{}::bf16", arch.path))
+        }
         StdarchType::Scalar(lane) => rust::Type::Prim(prim(lane)),
         StdarchType::Pointer { mutable, pointee } => rust::Type::Ptr {
+            mutable,
+            inner: Box::new(rust_type(arch, *pointee)),
+        },
+        StdarchType::Reference { mutable, pointee } => rust::Type::Ref {
             mutable,
             inner: Box::new(rust_type(arch, *pointee)),
         },
@@ -264,8 +282,27 @@ impl FunctionLowerer<'_, '_> {
             let from = self.lower_type(&argument.ty)?;
             args.push(match expected {
                 _ if from == to => lowered,
+                StdarchType::Scalar(Lane::BF16) if arch.bf16_struct => Expr::Call {
+                    func: Box::new(Expr::var(format!("{}::bf16::from_bits", arch.path).into())),
+                    args: vec![bfloat16::bf16_to_bits(lowered)],
+                    binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                },
                 StdarchType::Scalar(Lane::BF16) => bfloat16::bf16_to_bits(lowered),
                 StdarchType::Pointer { .. } => Expr::cast(lowered, to),
+                StdarchType::Reference { mutable, pointee } => Expr::Ref {
+                    mutable,
+                    expr: Box::new(Expr::Unary {
+                        op: rust::UnaryOp::Deref(rust::Pointee::Raw),
+                        expr: Box::new(Expr::cast(
+                            lowered,
+                            rust::Type::Ptr {
+                                mutable,
+                                inner: Box::new(rust_type(arch, *pointee)),
+                            },
+                        )),
+                    }),
+                },
                 _ => Expr::Transmute {
                     from,
                     to,
@@ -275,6 +312,17 @@ impl FunctionLowerer<'_, '_> {
         }
         if let Some(gate) = intrinsic.gate {
             self.dependencies.feature_gates.insert(feature(gate));
+        }
+        if arch.bf16_struct
+            && intrinsic
+                .params
+                .iter()
+                .chain([&intrinsic.ret])
+                .any(|&ty| bf16_scalar(ty))
+        {
+            self.dependencies
+                .feature_gates
+                .insert(rust::Feature::StdarchX86Avx512Bf16);
         }
         let provider = match table::in_slate_support(intrinsic) {
             true => "slate_support",
@@ -307,6 +355,14 @@ impl FunctionLowerer<'_, '_> {
             _ if raw || returned == wanted => Ok(call),
             StdarchType::Vector { .. } => {
                 self.convert_arch(call, result, Some(intrinsic.ret), None)
+            }
+            StdarchType::Scalar(Lane::BF16) if arch.bf16_struct => {
+                Ok(bfloat16::bf16_from_bits_expr(Expr::MethodCall {
+                    recv: Box::new(call),
+                    method: "to_bits".into(),
+                    args: Vec::new(),
+                    unsafe_: rust::Unsafe(false),
+                }))
             }
             StdarchType::Scalar(Lane::BF16) => Ok(bfloat16::bf16_from_bits_expr(call)),
             _ => Ok(Expr::Transmute {
@@ -449,6 +505,16 @@ impl FunctionLowerer<'_, '_> {
         };
         let simd = intrinsics::simd_type(rust::Type::Prim(lane), lanes.into());
         Ok((simd.as_ref() == Some(lowered)).then_some((lane, lanes)))
+    }
+}
+
+fn bf16_scalar(ty: StdarchType) -> bool {
+    match ty {
+        StdarchType::Scalar(lane) => lane == Lane::BF16,
+        StdarchType::Pointer { pointee, .. } | StdarchType::Reference { pointee, .. } => {
+            bf16_scalar(*pointee)
+        }
+        StdarchType::Void | StdarchType::Vector { .. } => false,
     }
 }
 

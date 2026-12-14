@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
 
 // SLATE-FILECHECK-BEGIN x86_64-unknown-linux-gnu
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
-// CHECK-NEXT: #![feature(link_llvm_intrinsics)]
+// CHECK-NEXT: #![feature(stdarch_x86_avx512_bf16)]
 // CHECK-NEXT: #![feature(portable_simd)]
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
@@ -66,197 +66,10 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "llvm-intrinsic" {
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512bf16.dpbf16ps.256"]
-// CHECK-NEXT:     fn __slate_intrinsic_4a8a77c255cf772a(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f32, 8>,
-// CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: core::simd::Simd<i16, 16>,
-// CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: core::simd::Simd<i16, 16>,
-// CHECK-NEXT:     ) -> core::simd::Simd<f32, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512bf16.mask.cvtneps2bf16.128"]
-// CHECK-NEXT:     fn __slate_intrinsic_52cd930595a0b132(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f32, 4>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<i16, 8>,
-// CHECK-NEXT:         [[ARG_2]]: u8,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512bf16.cvtneps2bf16.256"]
-// CHECK-NEXT:     fn __slate_intrinsic_802186aeca4b39c5(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f32, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 8>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512bf16.cvtneps2bf16.512"]
-// CHECK-NEXT:     fn __slate_intrinsic_9437ce4051331e(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f32, 16>,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 16>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.avx512bf16.cvtne2ps2bf16.256"]
-// CHECK-NEXT:     fn __slate_intrinsic_b15a608964cb870c(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<f32, 8>,
-// CHECK-NEXT:         [[ARG_1]]: core::simd::Simd<f32, 8>,
-// CHECK-NEXT:     ) -> core::simd::Simd<i16, 16>;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_cvtsbh_ss(__A: slate_support::bf16) -> f32 {
-// CHECK-NEXT:     slate_support::bf16::to_f32(__A)
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_cvtneps_pbh(
-// CHECK-NEXT:     __A: core::arch::x86_64::__m512,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 16> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::simd::Select::select(
-// CHECK-NEXT:             core::simd::Mask::<i16, 16>::from_bitmask(((-1i32 as u16) as u16) as u64),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 16>, core::simd::Simd<u16, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_9437ce4051331e(<core::simd::Simd<f32, 16>>::from(__A)),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<u16, 16>>(
-// CHECK-NEXT:                 <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:                     core::arch::x86_64::_mm256_undefined_si256(),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_mask_cvtneps_pbh(
-// CHECK-NEXT:     __W: core::simd::Simd<u16, 16>,
-// CHECK-NEXT:     __U: u16,
-// CHECK-NEXT:     __A: core::arch::x86_64::__m512,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 16> {
-// CHECK-NEXT:     return core::simd::Select::select(
-// CHECK-NEXT:         core::simd::Mask::<i16, 16>::from_bitmask((__U as u16) as u64),
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 16>, core::simd::Simd<u16, 16>>(
-// CHECK-NEXT:                 __slate_intrinsic_9437ce4051331e(<core::simd::Simd<f32, 16>>::from(__A)),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:         __W,
-// CHECK-NEXT:     );
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm512_cvtpbh_ps(
-// CHECK-NEXT:     __A: core::simd::Simd<u16, 16>,
-// CHECK-NEXT: ) -> core::arch::x86_64::__m512 {
-// CHECK-NEXT:     return core::arch::x86_64::__m512::from(slate_support::bf16::lanes_to_f32(__A));
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_cvtne2ps_pbh(
-// CHECK-NEXT:     __A: core::arch::x86_64::__m256,
-// CHECK-NEXT:     __B: core::arch::x86_64::__m256,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 16> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 16>, core::simd::Simd<u16, 16>>(
-// CHECK-NEXT:             __slate_intrinsic_b15a608964cb870c(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8>>::from(__A),
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8>>::from(__B),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_mask_cvtneps_pbh(
-// CHECK-NEXT:     __W: core::simd::Simd<u16, 8>,
-// CHECK-NEXT:     __U: u8,
-// CHECK-NEXT:     __A: core::arch::x86_64::__m128,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:             __slate_intrinsic_52cd930595a0b132(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 4>>::from(__A),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     __W,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 __U,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_maskz_cvtneps_pbh(
-// CHECK-NEXT:     __U: u8,
-// CHECK-NEXT:     __A: core::arch::x86_64::__m256,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         core::simd::Select::select(
-// CHECK-NEXT:             core::simd::Mask::<i16, 8>::from_bitmask((__U as u8) as u64),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                 __slate_intrinsic_802186aeca4b39c5(<core::simd::Simd<f32, 8>>::from(__A)),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                 <core::simd::Simd<i64, 2>>::from(core::arch::x86_64::_mm_setzero_si128()),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_dpbf16_ps(
-// CHECK-NEXT:     __D: core::arch::x86_64::__m256,
-// CHECK-NEXT:     __A: core::simd::Simd<u16, 16>,
-// CHECK-NEXT:     __B: core::simd::Simd<u16, 16>,
-// CHECK-NEXT: ) -> core::arch::x86_64::__m256 {
-// CHECK-NEXT:     return core::arch::x86_64::__m256::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             __slate_intrinsic_4a8a77c255cf772a(
-// CHECK-NEXT:                 <core::simd::Simd<f32, 8>>::from(__D),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 16>, core::simd::Simd<i16, 16>>(
-// CHECK-NEXT:                     __A,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 16>, core::simd::Simd<i16, 16>>(
-// CHECK-NEXT:                     __B,
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_cvtness_sbh(__A: f32) -> slate_support::bf16 {
-// CHECK-NEXT:     let __V: core::simd::Simd<f32, 4> = core::simd::Simd::from_array(
-// CHECK-NEXT:         [__A, 0i32 as f32, 0i32 as f32, 0i32 as f32],
-// CHECK-NEXT:     );
-// CHECK-NEXT:     let __R: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i16, 8>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:             __slate_intrinsic_52cd930595a0b132(
-// CHECK-NEXT:                 __V,
-// CHECK-NEXT:                 core::mem::transmute::<core::simd::Simd<u16, 8>, core::simd::Simd<i16, 8>>(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:                             core::arch::x86_64::_mm_undefined_si128(),
-// CHECK-NEXT:                         ),
-// CHECK-NEXT:                     ),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:                 -1i32 as u8,
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
-// CHECK-NEXT:     slate_support::bf16::from_bits(__R[0])
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "avx512vl,avx512bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm256_cvtpbh_ps(__A: core::simd::Simd<u16, 8>) -> core::arch::x86_64::__m256 {
-// CHECK-NEXT:     return core::arch::x86_64::__m256::from(slate_support::bf16::lanes_to_f32(__A));
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut global_half: slate_support::bf16 = slate_support::bf16::from_bits(16320u16);
 // CHECK-EMPTY:
@@ -268,12 +81,16 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[target_feature(enable = "avx512bf16,avx512vl")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn bf16_conversions(seed: f32) {
-// CHECK-NEXT:     let h: slate_support::bf16 = unsafe { _mm_cvtness_sbh(seed) };
+// CHECK-NEXT:     let h: slate_support::bf16 = slate_support::bf16::from_bits(
+// CHECK-NEXT:         unsafe { core::arch::x86_64::_mm_cvtness_sbh(seed).to_bits() },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cvtness %.4f %.4f\n".as_ptr(),
-// CHECK-NEXT:             _mm_cvtsbh_ss(h) as f64,
+// CHECK-NEXT:             core::arch::x86_64::_mm_cvtsbh_ss(
+// CHECK-NEXT:                 core::arch::x86_64::bf16::from_bits(slate_support::bf16::to_bits(h)),
+// CHECK-NEXT:             ) as f64,
 // CHECK-NEXT:             slate_support::bf16::to_f32(h) as f64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
@@ -283,15 +100,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     for i in 0i32..16i32 {
 // CHECK-NEXT:         r#in.0[i as usize] = seed * ((i + 1) as f32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     let packed: core::simd::Simd<u16, 16> = unsafe {
-// CHECK-NEXT:         _mm512_cvtneps_pbh(
+// CHECK-NEXT:     let packed: core::arch::x86_64::__m256bh = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_cvtneps_pbh(
 // CHECK-NEXT:             core::arch::x86_64::_mm512_loadu_ps(r#in.0.as_mut_ptr() as *const f32),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             _mm512_cvtpbh_ps(packed),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cvtpbh_ps(packed),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print!("cvtneps");
@@ -312,13 +129,17 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let wide: core::arch::x86_64::__m512 = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_loadu_ps(r#in.0.as_mut_ptr() as *const f32)
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let pass: core::simd::Simd<u16, 16> = unsafe {
-// CHECK-NEXT:         _mm512_cvtneps_pbh(core::arch::x86_64::_mm512_set1_ps(-7.0f32))
+// CHECK-NEXT:     let pass: core::arch::x86_64::__m256bh = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm512_cvtneps_pbh(
+// CHECK-NEXT:             core::arch::x86_64::_mm512_set1_ps(-7.0f32),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm512_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             _mm512_cvtpbh_ps(_mm512_mask_cvtneps_pbh(pass, 0x5a3cu16, wide)),
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cvtpbh_ps(
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_mask_cvtneps_pbh(pass, 0x5a3cu16, wide),
+// CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     print!("mask512");
@@ -332,8 +153,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             _mm256_cvtpbh_ps(
-// CHECK-NEXT:                 _mm256_maskz_cvtneps_pbh(
+// CHECK-NEXT:             core::arch::x86_64::_mm256_cvtpbh_ps(
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_maskz_cvtneps_pbh(
 // CHECK-NEXT:                     183u8,
 // CHECK-NEXT:                     core::arch::x86_64::_mm512_castps512_ps256(wide),
 // CHECK-NEXT:                 ),
@@ -351,14 +172,18 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             _mm256_cvtpbh_ps(
-// CHECK-NEXT:                 _mm_mask_cvtneps_pbh(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<u16, 8>>(
-// CHECK-NEXT:                         <core::simd::Simd<i64, 2>>::from(
-// CHECK-NEXT:                             core::arch::x86_64::_mm256_castsi256_si128(
-// CHECK-NEXT:                                 core::arch::x86_64::__m256i::from(
-// CHECK-NEXT:                                     core::mem::transmute::<core::simd::Simd<u16, 16>, core::simd::Simd<i64, 4>>(
-// CHECK-NEXT:                                         pass,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_cvtpbh_ps(
+// CHECK-NEXT:                 core::arch::x86_64::_mm_mask_cvtneps_pbh(
+// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<u16, 8>, core::arch::x86_64::__m128bh>(
+// CHECK-NEXT:                         core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<u16, 8>>(
+// CHECK-NEXT:                             <core::simd::Simd<i64, 2>>::from(
+// CHECK-NEXT:                                 core::arch::x86_64::_mm256_castsi256_si128(
+// CHECK-NEXT:                                     core::arch::x86_64::__m256i::from(
+// CHECK-NEXT:                                         core::mem::transmute::<core::simd::Simd<u16, 16>, core::simd::Simd<i64, 4>>(
+// CHECK-NEXT:                                             core::mem::transmute::<core::arch::x86_64::__m256bh, core::simd::Simd<u16, 16>>(
+// CHECK-NEXT:                                                 pass,
+// CHECK-NEXT:                                             ),
+// CHECK-NEXT:                                         ),
 // CHECK-NEXT:                                     ),
 // CHECK-NEXT:                                 ),
 // CHECK-NEXT:                             ),
@@ -378,14 +203,14 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     }
 // CHECK-NEXT:     println!("");
-// CHECK-NEXT:     let lhs: core::simd::Simd<u16, 16> = unsafe {
-// CHECK-NEXT:         _mm256_cvtne2ps_pbh(
+// CHECK-NEXT:     let lhs: core::arch::x86_64::__m256bh = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_cvtne2ps_pbh(
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(seed),
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(seed),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let rhs: core::simd::Simd<u16, 16> = unsafe {
-// CHECK-NEXT:         _mm256_cvtne2ps_pbh(
+// CHECK-NEXT:     let rhs: core::arch::x86_64::__m256bh = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm256_cvtne2ps_pbh(
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(1.0f32),
 // CHECK-NEXT:             core::arch::x86_64::_mm256_set1_ps(2.0f32),
 // CHECK-NEXT:         )
@@ -393,7 +218,11 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_storeu_ps(
 // CHECK-NEXT:             out.0.as_mut_ptr(),
-// CHECK-NEXT:             _mm256_dpbf16_ps(core::arch::x86_64::_mm256_set1_ps(1.0f32), lhs, rhs),
+// CHECK-NEXT:             core::arch::x86_64::_mm256_dpbf16_ps(
+// CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(1.0f32),
+// CHECK-NEXT:                 lhs,
+// CHECK-NEXT:                 rhs,
+// CHECK-NEXT:             ),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());

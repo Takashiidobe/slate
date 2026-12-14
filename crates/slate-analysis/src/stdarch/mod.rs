@@ -38,6 +38,10 @@ pub enum StdarchType {
         mutable: bool,
         pointee: &'static StdarchType,
     },
+    Reference {
+        mutable: bool,
+        pointee: &'static StdarchType,
+    },
     Vector {
         name: &'static str,
         element: Lane,
@@ -84,6 +88,7 @@ impl Lane {
 pub enum Gate {
     Faminmax,
     MovrsTargetFeature,
+    SimdX86Clflushopt,
     StdarchAarch64Rand,
     StdarchArmHints,
     StdarchNeonF16,
@@ -94,7 +99,10 @@ pub enum Gate {
     StdarchNeonFtts,
     StdarchNeonI8mm,
     StdarchNeonSm4,
+    StdarchX86Avx512Bf16,
     StdarchX86Avx512F16,
+    StdarchX86Avx512VlU32ToF32Conversions,
+    StdarchX86Avx512vp2intersect,
     StdarchX86Rtm,
 }
 
@@ -229,7 +237,9 @@ fn compatible(module: &ir::Module, c: &ir::Type, rust: StdarchType) -> bool {
     match (c, rust) {
         (ir::Type::Void, StdarchType::Void) => true,
         (ir::Type::Numeric(numeric), StdarchType::Scalar(lane)) => lane_matches(lane, numeric),
-        (ir::Type::Pointer { .. }, StdarchType::Pointer { .. }) => true,
+        (ir::Type::Pointer { .. }, StdarchType::Pointer { .. } | StdarchType::Reference { .. }) => {
+            true
+        }
         (
             ir::Type::Vector {
                 element,

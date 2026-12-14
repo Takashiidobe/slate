@@ -97577,6 +97577,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_addcarry_u32",
+        symbol: "_addcarry_u32",
+        params: &[
+            Scalar(Lane::U8),
+            Scalar(Lane::U32),
+            Scalar(Lane::U32),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U32),
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_addcarryx_u32",
+        symbol: "_addcarryx_u32",
+        params: &[
+            Scalar(Lane::U8),
+            Scalar(Lane::U32),
+            Scalar(Lane::U32),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U32),
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_andn_u32",
         symbol: "_andn_u32",
         params: &[Scalar(Lane::U32), Scalar(Lane::U32)],
@@ -98457,6 +98489,64 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: Some(Gate::MovrsTargetFeature),
     },
     StdarchFn {
+        name: "_mm256_2intersect_epi32",
+        symbol: "_mm256_2intersect_epi32",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512vp2intersect),
+    },
+    StdarchFn {
+        name: "_mm256_2intersect_epi64",
+        symbol: "_mm256_2intersect_epi64",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512vp2intersect),
+    },
+    StdarchFn {
         name: "_mm256_abs_epi16",
         symbol: "_mm256_abs_epi16",
         params: &[Vector {
@@ -99284,6 +99374,22 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_bcstnebf16_ps",
+        symbol: "_mm256_bcstnebf16_ps",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512Bf16),
+    },
+    StdarchFn {
         name: "_mm256_bcstnesh_ps",
         symbol: "_mm256_bcstnesh_ps",
         params: &[Pointer {
@@ -99635,6 +99741,80 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m256i",
             element: Lane::I64,
             lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_broadcast_pd",
+        symbol: "_mm256_broadcast_pd",
+        params: &[Reference {
+            mutable: false,
+            pointee: &Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        }],
+        ret: Vector {
+            name: "__m256d",
+            element: Lane::F64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_broadcast_ps",
+        symbol: "_mm256_broadcast_ps",
+        params: &[Reference {
+            mutable: false,
+            pointee: &Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_broadcast_sd",
+        symbol: "_mm256_broadcast_sd",
+        params: &[Reference {
+            mutable: false,
+            pointee: &Scalar(Lane::F64),
+        }],
+        ret: Vector {
+            name: "__m256d",
+            element: Lane::F64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_broadcast_ss",
+        symbol: "_mm256_broadcast_ss",
+        params: &[Reference {
+            mutable: false,
+            pointee: &Scalar(Lane::F32),
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
             count: 1,
         },
         immediates: &[],
@@ -102328,6 +102508,24 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_cvtepu32_ps",
+        symbol: "_mm256_cvtepu32_ps",
+        params: &[Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512VlU32ToF32Conversions),
+    },
+    StdarchFn {
         name: "_mm256_cvtepu64_pd",
         symbol: "_mm256_cvtepu64_pd",
         params: &[Vector {
@@ -102436,6 +102634,53 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_cvtne2ps_pbh",
+        symbol: "_mm256_cvtne2ps_pbh",
+        params: &[
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cvtneebf16_ps",
+        symbol: "_mm256_cvtneebf16_ps",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm256_cvtneeph_ps",
         symbol: "_mm256_cvtneeph_ps",
         params: &[Pointer {
@@ -102443,6 +102688,27 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             pointee: &Vector {
                 name: "__m256h",
                 element: Lane::F16,
+                lanes: 16,
+                count: 1,
+            },
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cvtneobf16_ps",
+        symbol: "_mm256_cvtneobf16_ps",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
                 lanes: 16,
                 count: 1,
             },
@@ -102467,6 +102733,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
                 lanes: 16,
                 count: 1,
             },
+        }],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cvtneps_avx_pbh",
+        symbol: "_mm256_cvtneps_avx_pbh",
+        params: &[Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cvtneps_pbh",
+        symbol: "_mm256_cvtneps_pbh",
+        params: &[Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cvtpbh_ps",
+        symbol: "_mm256_cvtpbh_ps",
+        params: &[Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
         }],
         ret: Vector {
             name: "__m256",
@@ -103530,6 +103850,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 2,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_dpbf16_ps",
+        symbol: "_mm256_dpbf16_ps",
+        params: &[
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -111859,6 +112211,33 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_mask_cvtepu32_ps",
+        symbol: "_mm256_mask_cvtepu32_ps",
+        params: &[
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512VlU32ToF32Conversions),
+    },
+    StdarchFn {
         name: "_mm256_mask_cvtepu64_pd",
         symbol: "_mm256_mask_cvtepu64_pd",
         params: &[
@@ -112015,6 +112394,93 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m256i",
             element: Lane::I64,
             lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cvtne2ps_pbh",
+        symbol: "_mm256_mask_cvtne2ps_pbh",
+        params: &[
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cvtneps_pbh",
+        symbol: "_mm256_mask_cvtneps_pbh",
+        params: &[
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cvtpbh_ps",
+        symbol: "_mm256_mask_cvtpbh_ps",
+        params: &[
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
             count: 1,
         },
         immediates: &[],
@@ -113668,6 +114134,39 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_mask_dpbf16_ps",
+        symbol: "_mm256_mask_dpbf16_ps",
+        params: &[
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm256_mask_dpbusd_epi32",
         symbol: "_mm256_mask_dpbusd_epi32",
         params: &[
@@ -115165,6 +115664,114 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_getmant_pd",
+        symbol: "_mm256_mask_getmant_pd",
+        params: &[
+            Vector {
+                name: "__m256d",
+                element: Lane::F64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256d",
+                element: Lane::F64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256d",
+            element: Lane::F64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_getmant_ph",
+        symbol: "_mm256_mask_getmant_ph",
+        params: &[
+            Vector {
+                name: "__m256h",
+                element: Lane::F16,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256h",
+                element: Lane::F16,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256h",
+            element: Lane::F16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_getmant_ps",
+        symbol: "_mm256_mask_getmant_ps",
+        params: &[
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -124849,6 +125456,27 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_maskz_cvtepu32_ps",
+        symbol: "_mm256_maskz_cvtepu32_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512VlU32ToF32Conversions),
+    },
+    StdarchFn {
         name: "_mm256_maskz_cvtepu64_pd",
         symbol: "_mm256_maskz_cvtepu64_pd",
         params: &[
@@ -124969,6 +125597,75 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m256i",
             element: Lane::I64,
             lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_cvtne2ps_pbh",
+        symbol: "_mm256_maskz_cvtne2ps_pbh",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_cvtneps_pbh",
+        symbol: "_mm256_maskz_cvtneps_pbh",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_cvtpbh_ps",
+        symbol: "_mm256_maskz_cvtpbh_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
             count: 1,
         },
         immediates: &[],
@@ -126063,6 +126760,39 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
                 name: "__m256",
                 element: Lane::F32,
                 lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_dpbf16_ps",
+        symbol: "_mm256_maskz_dpbf16_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
                 count: 1,
             },
         ],
@@ -127390,6 +128120,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_getmant_pd",
+        symbol: "_mm256_maskz_getmant_pd",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256d",
+                element: Lane::F64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256d",
+            element: Lane::F64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_getmant_ph",
+        symbol: "_mm256_maskz_getmant_ph",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256h",
+                element: Lane::F16,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256h",
+            element: Lane::F16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_getmant_ps",
+        symbol: "_mm256_maskz_getmant_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256",
+                element: Lane::F32,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256",
+            element: Lane::F32,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -140174,6 +140994,64 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_2intersect_epi32",
+        symbol: "_mm512_2intersect_epi32",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U16),
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U16),
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512vp2intersect),
+    },
+    StdarchFn {
+        name: "_mm512_2intersect_epi64",
+        symbol: "_mm512_2intersect_epi64",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512vp2intersect),
+    },
+    StdarchFn {
         name: "_mm512_abs_epi16",
         symbol: "_mm512_abs_epi16",
         params: &[Vector {
@@ -145177,6 +146055,68 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_cvtne2ps_pbh",
+        symbol: "_mm512_cvtne2ps_pbh",
+        params: &[
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512bh",
+            element: Lane::BF16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_cvtneps_pbh",
+        symbol: "_mm512_cvtneps_pbh",
+        params: &[Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_cvtpbh_ps",
+        symbol: "_mm512_cvtpbh_ps",
+        params: &[Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_cvtpd_epi32",
         symbol: "_mm512_cvtpd_epi32",
         params: &[Vector {
@@ -146659,6 +147599,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 2,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_dpbf16_ps",
+        symbol: "_mm512_dpbf16_ps",
+        params: &[
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -148800,6 +149772,99 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
             Immediate {
                 position: 2,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_getmant_round_pd",
+        symbol: "_mm512_getmant_round_pd",
+        params: &[Vector {
+            name: "__m512d",
+            element: Lane::F64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512d",
+            element: Lane::F64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_getmant_round_ph",
+        symbol: "_mm512_getmant_round_ph",
+        params: &[Vector {
+            name: "__m512h",
+            element: Lane::F16,
+            lanes: 32,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512h",
+            element: Lane::F16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_getmant_round_ps",
+        symbol: "_mm512_getmant_round_ps",
+        params: &[Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
                 lane: Lane::I32,
             },
         ],
@@ -157668,6 +158733,93 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_mask_cvtne2ps_pbh",
+        symbol: "_mm512_mask_cvtne2ps_pbh",
+        params: &[
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512bh",
+            element: Lane::BF16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_cvtneps_pbh",
+        symbol: "_mm512_mask_cvtneps_pbh",
+        params: &[
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_cvtpbh_ps",
+        symbol: "_mm512_mask_cvtpbh_ps",
+        params: &[
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_mask_cvtpd_epi32",
         symbol: "_mm512_mask_cvtpd_epi32",
         params: &[
@@ -159981,6 +161133,39 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 4,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_dpbf16_ps",
+        symbol: "_mm512_mask_dpbf16_ps",
+        params: &[
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -162567,6 +163752,234 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 3,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_getmant_pd",
+        symbol: "_mm512_mask_getmant_pd",
+        params: &[
+            Vector {
+                name: "__m512d",
+                element: Lane::F64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512d",
+                element: Lane::F64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512d",
+            element: Lane::F64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_getmant_ph",
+        symbol: "_mm512_mask_getmant_ph",
+        params: &[
+            Vector {
+                name: "__m512h",
+                element: Lane::F16,
+                lanes: 32,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512h",
+                element: Lane::F16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512h",
+            element: Lane::F16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_getmant_ps",
+        symbol: "_mm512_mask_getmant_ps",
+        params: &[
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_getmant_round_pd",
+        symbol: "_mm512_mask_getmant_round_pd",
+        params: &[
+            Vector {
+                name: "__m512d",
+                element: Lane::F64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512d",
+                element: Lane::F64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512d",
+            element: Lane::F64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_getmant_round_ph",
+        symbol: "_mm512_mask_getmant_round_ph",
+        params: &[
+            Vector {
+                name: "__m512h",
+                element: Lane::F16,
+                lanes: 32,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512h",
+                element: Lane::F16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512h",
+            element: Lane::F16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_getmant_round_ps",
+        symbol: "_mm512_mask_getmant_round_ps",
+        params: &[
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -174540,6 +175953,75 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_maskz_cvtne2ps_pbh",
+        symbol: "_mm512_maskz_cvtne2ps_pbh",
+        params: &[
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512bh",
+            element: Lane::BF16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_cvtneps_pbh",
+        symbol: "_mm512_maskz_cvtneps_pbh",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256bh",
+            element: Lane::BF16,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_cvtpbh_ps",
+        symbol: "_mm512_maskz_cvtpbh_ps",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256bh",
+                element: Lane::BF16,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_maskz_cvtpd_epi32",
         symbol: "_mm512_maskz_cvtpd_epi32",
         params: &[
@@ -176133,6 +177615,39 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 3,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_dpbf16_ps",
+        symbol: "_mm512_maskz_dpbf16_ps",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+            Vector {
+                name: "__m512bh",
+                element: Lane::BF16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -178482,6 +179997,198 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 2,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_getmant_pd",
+        symbol: "_mm512_maskz_getmant_pd",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512d",
+                element: Lane::F64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512d",
+            element: Lane::F64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_getmant_ph",
+        symbol: "_mm512_maskz_getmant_ph",
+        params: &[
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512h",
+                element: Lane::F16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512h",
+            element: Lane::F16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_getmant_ps",
+        symbol: "_mm512_maskz_getmant_ps",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_getmant_round_pd",
+        symbol: "_mm512_maskz_getmant_round_pd",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512d",
+                element: Lane::F64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512d",
+            element: Lane::F64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_getmant_round_ph",
+        symbol: "_mm512_maskz_getmant_round_ph",
+        params: &[
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512h",
+                element: Lane::F16,
+                lanes: 32,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512h",
+            element: Lane::F16,
+            lanes: 32,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_getmant_round_ps",
+        symbol: "_mm512_maskz_getmant_round_ps",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512",
+                element: Lane::F32,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512",
+            element: Lane::F32,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -192088,6 +193795,64 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_2intersect_epi32",
+        symbol: "_mm_2intersect_epi32",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512vp2intersect),
+    },
+    StdarchFn {
+        name: "_mm_2intersect_epi64",
+        symbol: "_mm_2intersect_epi64",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::U8),
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512vp2intersect),
+    },
+    StdarchFn {
         name: "_mm_abs_epi16",
         symbol: "_mm_abs_epi16",
         params: &[Vector {
@@ -193355,6 +195120,22 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_bcstnebf16_ps",
+        symbol: "_mm_bcstnebf16_ps",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512Bf16),
+    },
+    StdarchFn {
         name: "_mm_bcstnesh_ps",
         symbol: "_mm_bcstnesh_ps",
         params: &[Pointer {
@@ -193616,6 +195397,22 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m128i",
             element: Lane::I64,
             lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_broadcast_ss",
+        symbol: "_mm_broadcast_ss",
+        params: &[Reference {
+            mutable: false,
+            pointee: &Scalar(Lane::F32),
+        }],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
             count: 1,
         },
         immediates: &[],
@@ -194129,6 +195926,17 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         ret: Void,
         immediates: &[],
         gate: None,
+    },
+    StdarchFn {
+        name: "_mm_clflushopt",
+        symbol: "_mm_clflushopt",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::U8),
+        }],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::SimdX86Clflushopt),
     },
     StdarchFn {
         name: "_mm_clmulepi64_si128",
@@ -199161,6 +200969,24 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_cvtepu32_ps",
+        symbol: "_mm_cvtepu32_ps",
+        params: &[Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512VlU32ToF32Conversions),
+    },
+    StdarchFn {
         name: "_mm_cvtepu64_pd",
         symbol: "_mm_cvtepu64_pd",
         params: &[Vector {
@@ -199332,6 +201158,53 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_cvtne2ps_pbh",
+        symbol: "_mm_cvtne2ps_pbh",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtneebf16_ps",
+        symbol: "_mm_cvtneebf16_ps",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        }],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_cvtneeph_ps",
         symbol: "_mm_cvtneeph_ps",
         params: &[Pointer {
@@ -199339,6 +201212,27 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             pointee: &Vector {
                 name: "__m128h",
                 element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        }],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtneobf16_ps",
+        symbol: "_mm_cvtneobf16_ps",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
                 lanes: 8,
                 count: 1,
             },
@@ -199363,6 +201257,68 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
                 lanes: 8,
                 count: 1,
             },
+        }],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtneps_avx_pbh",
+        symbol: "_mm_cvtneps_avx_pbh",
+        params: &[Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtneps_pbh",
+        symbol: "_mm_cvtneps_pbh",
+        params: &[Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtness_sbh",
+        symbol: "_mm_cvtness_sbh",
+        params: &[Scalar(Lane::F32)],
+        ret: Scalar(Lane::BF16),
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512Bf16),
+    },
+    StdarchFn {
+        name: "_mm_cvtpbh_ps",
+        symbol: "_mm_cvtpbh_ps",
+        params: &[Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
         }],
         ret: Vector {
             name: "__m128",
@@ -199735,6 +201691,14 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lane: Lane::I32,
         }],
         gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtsbh_ss",
+        symbol: "_mm_cvtsbh_ss",
+        params: &[Scalar(Lane::BF16)],
+        ret: Scalar(Lane::F32),
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512Bf16),
     },
     StdarchFn {
         name: "_mm_cvtsd_f64",
@@ -201269,6 +203233,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 2,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_dpbf16_ps",
+        symbol: "_mm_dpbf16_ps",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -204523,6 +206519,123 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
             Immediate {
                 position: 2,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_getmant_round_sd",
+        symbol: "_mm_getmant_round_sd",
+        params: &[
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_getmant_round_sh",
+        symbol: "_mm_getmant_round_sh",
+        params: &[
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_getmant_round_ss",
+        symbol: "_mm_getmant_round_ss",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
                 lane: Lane::I32,
             },
         ],
@@ -212682,6 +214795,33 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_mask_cvtepu32_ps",
+        symbol: "_mm_mask_cvtepu32_ps",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512VlU32ToF32Conversions),
+    },
+    StdarchFn {
         name: "_mm_mask_cvtepu64_pd",
         symbol: "_mm_mask_cvtepu64_pd",
         params: &[
@@ -212838,6 +214978,93 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m128i",
             element: Lane::I64,
             lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cvtne2ps_pbh",
+        symbol: "_mm_mask_cvtne2ps_pbh",
+        params: &[
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cvtneps_pbh",
+        symbol: "_mm_mask_cvtneps_pbh",
+        params: &[
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cvtpbh_ps",
+        symbol: "_mm_mask_cvtpbh_ps",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
             count: 1,
         },
         immediates: &[],
@@ -214883,6 +217110,39 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
                 name: "__m128",
                 element: Lane::F32,
                 lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_dpbf16_ps",
+        symbol: "_mm_mask_dpbf16_ps",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
                 count: 1,
             },
         ],
@@ -217797,6 +220057,378 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_pd",
+        symbol: "_mm_mask_getmant_pd",
+        params: &[
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_ph",
+        symbol: "_mm_mask_getmant_ph",
+        params: &[
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_ps",
+        symbol: "_mm_mask_getmant_ps",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_round_sd",
+        symbol: "_mm_mask_getmant_round_sd",
+        params: &[
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 6,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_round_sh",
+        symbol: "_mm_mask_getmant_round_sh",
+        params: &[
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 6,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_round_ss",
+        symbol: "_mm_mask_getmant_round_ss",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 6,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_sd",
+        symbol: "_mm_mask_getmant_sd",
+        params: &[
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_sh",
+        symbol: "_mm_mask_getmant_sh",
+        params: &[
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_getmant_ss",
+        symbol: "_mm_mask_getmant_ss",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -229675,6 +232307,27 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_maskz_cvtepu32_ps",
+        symbol: "_mm_maskz_cvtepu32_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: Some(Gate::StdarchX86Avx512VlU32ToF32Conversions),
+    },
+    StdarchFn {
         name: "_mm_maskz_cvtepu64_pd",
         symbol: "_mm_maskz_cvtepu64_pd",
         params: &[
@@ -229795,6 +232448,75 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m128i",
             element: Lane::I64,
             lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_cvtne2ps_pbh",
+        symbol: "_mm_maskz_cvtne2ps_pbh",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_cvtneps_pbh",
+        symbol: "_mm_maskz_cvtneps_pbh",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128bh",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_cvtpbh_ps",
+        symbol: "_mm_maskz_cvtpbh_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
             count: 1,
         },
         immediates: &[],
@@ -231222,6 +233944,39 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
                 name: "__m128",
                 element: Lane::F32,
                 lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_dpbf16_ps",
+        symbol: "_mm_maskz_dpbf16_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128bh",
+                element: Lane::BF16,
+                lanes: 8,
                 count: 1,
             },
         ],
@@ -233860,6 +236615,324 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_pd",
+        symbol: "_mm_maskz_getmant_pd",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_ph",
+        symbol: "_mm_maskz_getmant_ph",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_ps",
+        symbol: "_mm_maskz_getmant_ps",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_round_sd",
+        symbol: "_mm_maskz_getmant_round_sd",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_round_sh",
+        symbol: "_mm_maskz_getmant_round_sh",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_round_ss",
+        symbol: "_mm_maskz_getmant_round_ss",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_sd",
+        symbol: "_mm_maskz_getmant_sd",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_sh",
+        symbol: "_mm_maskz_getmant_sh",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_getmant_ss",
+        symbol: "_mm_maskz_getmant_ss",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -250258,6 +253331,21 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mulx_u32",
+        symbol: "_mulx_u32",
+        params: &[
+            Scalar(Lane::U32),
+            Scalar(Lane::U32),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U32),
+            },
+        ],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_pdep_u32",
         symbol: "_pdep_u32",
         params: &[Scalar(Lane::U32), Scalar(Lane::U32)],
@@ -250277,6 +253365,50 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         name: "_popcnt32",
         symbol: "_popcnt32",
         params: &[Scalar(Lane::I32)],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_rdrand16_step",
+        symbol: "_rdrand16_step",
+        params: &[Reference {
+            mutable: true,
+            pointee: &Scalar(Lane::U16),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_rdrand32_step",
+        symbol: "_rdrand32_step",
+        params: &[Reference {
+            mutable: true,
+            pointee: &Scalar(Lane::U32),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_rdseed16_step",
+        symbol: "_rdseed16_step",
+        params: &[Reference {
+            mutable: true,
+            pointee: &Scalar(Lane::U16),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_rdseed32_step",
+        symbol: "_rdseed32_step",
+        params: &[Reference {
+            mutable: true,
+            pointee: &Scalar(Lane::U32),
+        }],
         ret: Scalar(Lane::I32),
         immediates: &[],
         gate: None,
@@ -250342,6 +253474,22 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::U8),
         ],
         ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_subborrow_u32",
+        symbol: "_subborrow_u32",
+        params: &[
+            Scalar(Lane::U8),
+            Scalar(Lane::U32),
+            Scalar(Lane::U32),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U32),
+            },
+        ],
+        ret: Scalar(Lane::U8),
         immediates: &[],
         gate: None,
     },
@@ -250524,6 +253672,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
 
 pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
     StdarchFn {
+        name: "_addcarry_u64",
+        symbol: "_addcarry_u64",
+        params: &[
+            Scalar(Lane::U8),
+            Scalar(Lane::U64),
+            Scalar(Lane::U64),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U64),
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_addcarryx_u64",
+        symbol: "_addcarryx_u64",
+        params: &[
+            Scalar(Lane::U8),
+            Scalar(Lane::U64),
+            Scalar(Lane::U64),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U64),
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_andn_u64",
         symbol: "_andn_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U64)],
@@ -250545,6 +253725,17 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
         params: &[Scalar(Lane::U64), Scalar(Lane::U32), Scalar(Lane::U32)],
         ret: Scalar(Lane::U64),
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_bextri_u64",
+        symbol: "_bextri_u64",
+        params: &[Scalar(Lane::U64)],
+        ret: Scalar(Lane::U64),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U64,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -251823,6 +255014,21 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
         gate: Some(Gate::MovrsTargetFeature),
     },
     StdarchFn {
+        name: "_mulx_u64",
+        symbol: "_mulx_u64",
+        params: &[
+            Scalar(Lane::U64),
+            Scalar(Lane::U64),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U64),
+            },
+        ],
+        ret: Scalar(Lane::U64),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_pdep_u64",
         symbol: "_pdep_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U64)],
@@ -251843,6 +255049,44 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
         symbol: "_popcnt64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_rdrand64_step",
+        symbol: "_rdrand64_step",
+        params: &[Reference {
+            mutable: true,
+            pointee: &Scalar(Lane::U64),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_rdseed64_step",
+        symbol: "_rdseed64_step",
+        params: &[Reference {
+            mutable: true,
+            pointee: &Scalar(Lane::U64),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_subborrow_u64",
+        symbol: "_subborrow_u64",
+        params: &[
+            Scalar(Lane::U8),
+            Scalar(Lane::U64),
+            Scalar(Lane::U64),
+            Reference {
+                mutable: true,
+                pointee: &Scalar(Lane::U64),
+            },
+        ],
+        ret: Scalar(Lane::U8),
         immediates: &[],
         gate: None,
     },

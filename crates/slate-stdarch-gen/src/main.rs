@@ -31,7 +31,10 @@ const FEATURES: &[(&str, &str)] = &[
         "stdarch_x86_avx512_vl_u32_to_f32_conversions",
         "StdarchX86Avx512VlU32ToF32Conversions",
     ),
-    ("stdarch_x86_avx512vp2intersect", "StdarchX86Avx512vp2intersect"),
+    (
+        "stdarch_x86_avx512vp2intersect",
+        "StdarchX86Avx512vp2intersect",
+    ),
     ("stdarch_x86_rtm", "StdarchX86Rtm"),
 ];
 
@@ -295,7 +298,9 @@ fn alias(name: &str) -> &str {
         "__mmask16" => "u16",
         "__mmask32" => "u32",
         "__mmask64" => "u64",
-        "_MM_MANTISSA_NORM_ENUM" | "_MM_MANTISSA_SIGN_ENUM" | "_MM_PERM_ENUM"
+        "_MM_MANTISSA_NORM_ENUM"
+        | "_MM_MANTISSA_SIGN_ENUM"
+        | "_MM_PERM_ENUM"
         | "_MM_CMPINT_ENUM" => "i32",
         other => other,
     }
@@ -386,12 +391,16 @@ fn rust_type(ty: &Type) -> Option<String> {
         Type::Ptr(pointer) => {
             let mutable = matches!(pointer.mutability, PointerMutability::Mut(_));
             let pointee = value_type(&pointer.elem)?;
-            Some(format!("Pointer {{ mutable: {mutable}, pointee: &{pointee} }}"))
+            Some(format!(
+                "Pointer {{ mutable: {mutable}, pointee: &{pointee} }}"
+            ))
         }
         Type::Reference(reference) => {
             let mutable = reference.mutability.is_some();
             let pointee = value_type(&reference.elem)?;
-            Some(format!("Reference {{ mutable: {mutable}, pointee: &{pointee} }}"))
+            Some(format!(
+                "Reference {{ mutable: {mutable}, pointee: &{pointee} }}"
+            ))
         }
         Type::Tuple(tuple) if tuple.elems.is_empty() => Some("Void".to_owned()),
         _ => value_type(ty),
@@ -453,7 +462,11 @@ fn aliases(rows: &BTreeMap<String, Row>) -> BTreeMap<String, Row> {
             continue;
         };
         let (alias, native, replacement) = alias_lanes(element);
-        let renamed = format!("{}{alias}{}", &name[..start], &name[start + element.len()..]);
+        let renamed = format!(
+            "{}{alias}{}",
+            &name[..start],
+            &name[start + element.len()..]
+        );
         found.insert(
             renamed,
             Row {

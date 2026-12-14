@@ -50,6 +50,7 @@ int main(void) {
 // CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![feature(clflushopt_target_feature)]
 // CHECK-NEXT: #![feature(stdarch_x86_avx512_f16)]
+// CHECK-NEXT: #![feature(simd_x86_clflushopt)]
 // CHECK-NEXT: #![feature(xop_target_feature)]
 // CHECK-NEXT: #![feature(portable_simd)]
 // CHECK-NEXT: #![feature(simd_ffi)]
@@ -64,8 +65,6 @@ int main(void) {
 // CHECK-NEXT:     fn __slate_intrinsic_17a2c86fb5bb4b47(
 // CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i16, 8>,
 // CHECK-NEXT:     ) -> core::simd::Simd<i32, 4>;
-// CHECK-NEXT:     #[link_name = "llvm.x86.clflushopt"]
-// CHECK-NEXT:     fn __slate_intrinsic_361ceedecae35ce9([[ARG_0]]: *const ());
 // CHECK-NEXT:     #[link_name = "llvm.x86.sse.sfence"]
 // CHECK-NEXT:     fn __slate_intrinsic_b2ae1adafd1df521();
 // CHECK-NEXT: }
@@ -74,12 +73,6 @@ int main(void) {
 // CHECK-NEXT: struct __SlateAlign64<T>(T);
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign64<T> {}
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "clflushopt")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_clflushopt(__m: *const ()) {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_361ceedecae35ce9(__m) };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "xop")]
 // CHECK-NEXT: #[inline(always)]
@@ -105,7 +98,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         *line__0.add(0) = 7;
 // CHECK-NEXT:     }
-// CHECK-NEXT:     unsafe { _mm_clflushopt(line__0 as *const ()) };
+// CHECK-NEXT:     unsafe { core::arch::x86_64::_mm_clflushopt(line__0 as *const u8) };
 // CHECK-NEXT:     unsafe { __slate_intrinsic_b2ae1adafd1df521() };
 // CHECK-NEXT:     unsafe { *line__0.add(0) as i32 }
 // CHECK-NEXT: }

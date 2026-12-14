@@ -106,16 +106,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: use slate_support::__builtin_ia32_tzcnt_u32;
 // CHECK-NEXT: use slate_support::__builtin_ia32_tzcnt_u64;
 // CHECK-NEXT: use slate_support::__builtin_ia32_lzcnt_u32;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdrand16_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdrand32_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdrand64_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_subborrow_u32;
-// CHECK-NEXT: use slate_support::__builtin_ia32_subborrow_u64;
-// CHECK-NEXT: use slate_support::__builtin_ia32_addcarryx_u32;
-// CHECK-NEXT: use slate_support::__builtin_ia32_addcarryx_u64;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdseed16_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdseed32_step;
-// CHECK-NEXT: use slate_support::__builtin_ia32_rdseed64_step;
 // CHECK-NEXT: use slate_support::__builtin_ia32_lzcnt_u16;
 // CHECK-NEXT: use slate_support::__builtin_ia32_lzcnt_u64;
 // CHECK-EMPTY:
@@ -132,64 +122,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: fn __lzcnt32(__X: u32) -> u32 {
 // CHECK-NEXT:     unsafe { __builtin_ia32_lzcnt_u32(__X) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdrand")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _rdrand16_step(__p: *mut u16) -> i32 {
-// CHECK-NEXT:     unsafe { (__builtin_ia32_rdrand16_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdrand")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _rdrand32_step(__p: *mut u32) -> i32 {
-// CHECK-NEXT:     unsafe { (__builtin_ia32_rdrand32_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdrand")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _rdrand64_step(__p: *mut u64) -> i32 {
-// CHECK-NEXT:     unsafe { (__builtin_ia32_rdrand64_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn _subborrow_u32(__cf: u8, __x: u32, __y: u32, __p: *mut u32) -> u8 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_subborrow_u32(__cf, __x, __y, __p) as u8 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: fn _subborrow_u64(__cf: u8, __x: u64, __y: u64, __p: *mut u64) -> u8 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_subborrow_u64(__cf, __x, __y, __p) as u8 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "adx")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _addcarryx_u32(__cf: u8, __x: u32, __y: u32, __p: *mut u32) -> u8 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_addcarryx_u32(__cf, __x, __y, __p) as u8 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "adx")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _addcarryx_u64(__cf: u8, __x: u64, __y: u64, __p: *mut u64) -> u8 {
-// CHECK-NEXT:     unsafe { __builtin_ia32_addcarryx_u64(__cf, __x, __y, __p) as u8 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdseed")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _rdseed16_step(__p: *mut u16) -> i32 {
-// CHECK-NEXT:     unsafe { (__builtin_ia32_rdseed16_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdseed")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _rdseed32_step(__p: *mut u32) -> i32 {
-// CHECK-NEXT:     unsafe { (__builtin_ia32_rdseed32_step(__p) as u32) as i32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "rdseed")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _rdseed64_step(__p: *mut u64) -> i32 {
-// CHECK-NEXT:     unsafe { (__builtin_ia32_rdseed64_step(__p) as u32) as i32 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[inline(never)]
@@ -255,9 +187,21 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut lo32: u32 = 0;
 // CHECK-NEXT:     let mut lo64: u64 = 0;
 // CHECK-NEXT:     let c1: u8 = unsafe {
-// CHECK-NEXT:         _addcarryx_u32(1u8, a, 0xffffffffu32, core::ptr::addr_of_mut!(lo32))
+// CHECK-NEXT:         core::arch::x86_64::_addcarryx_u32(
+// CHECK-NEXT:             1u8,
+// CHECK-NEXT:             a,
+// CHECK-NEXT:             0xffffffffu32,
+// CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(lo32) as *mut u32)),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let c2: u8 = unsafe { _addcarryx_u64(c1, b, 1u64, core::ptr::addr_of_mut!(lo64)) };
+// CHECK-NEXT:     let c2: u8 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_addcarryx_u64(
+// CHECK-NEXT:             c1,
+// CHECK-NEXT:             b,
+// CHECK-NEXT:             1u64,
+// CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(lo64) as *mut u64)),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -269,8 +213,22 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let b1: u8 = _subborrow_u32(0u8, 0u32, a, core::ptr::addr_of_mut!(lo32));
-// CHECK-NEXT:     let b2: u8 = _subborrow_u64(b1, b, b, core::ptr::addr_of_mut!(lo64));
+// CHECK-NEXT:     let b1: u8 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_subborrow_u32(
+// CHECK-NEXT:             0u8,
+// CHECK-NEXT:             0u32,
+// CHECK-NEXT:             a,
+// CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(lo32) as *mut u32)),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let b2: u8 = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_subborrow_u64(
+// CHECK-NEXT:             b1,
+// CHECK-NEXT:             b,
+// CHECK-NEXT:             b,
+// CHECK-NEXT:             &mut (*(core::ptr::addr_of_mut!(lo64) as *mut u64)),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
@@ -294,9 +252,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < 100 && ok == 0 {
 // CHECK-NEXT:         ok = unsafe {
-// CHECK-NEXT:             _rdrand16_step(core::ptr::addr_of_mut!(h))
-// CHECK-NEXT:                 & _rdrand32_step(core::ptr::addr_of_mut!(w))
-// CHECK-NEXT:                 & _rdrand64_step(core::ptr::addr_of_mut!(q))
+// CHECK-NEXT:             core::arch::x86_64::_rdrand16_step(
+// CHECK-NEXT:                 &mut (*(core::ptr::addr_of_mut!(h) as *mut u16)),
+// CHECK-NEXT:             )
+// CHECK-NEXT:                 & core::arch::x86_64::_rdrand32_step(
+// CHECK-NEXT:                     &mut (*(core::ptr::addr_of_mut!(w) as *mut u32)),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 & core::arch::x86_64::_rdrand64_step(
+// CHECK-NEXT:                     &mut (*(core::ptr::addr_of_mut!(q) as *mut u64)),
+// CHECK-NEXT:                 )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
@@ -305,9 +269,15 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut i: i32 = 0;
 // CHECK-NEXT:     while i < 1000 && ok == 0 {
 // CHECK-NEXT:         ok = unsafe {
-// CHECK-NEXT:             _rdseed16_step(core::ptr::addr_of_mut!(h))
-// CHECK-NEXT:                 & _rdseed32_step(core::ptr::addr_of_mut!(w))
-// CHECK-NEXT:                 & _rdseed64_step(core::ptr::addr_of_mut!(q))
+// CHECK-NEXT:             core::arch::x86_64::_rdseed16_step(
+// CHECK-NEXT:                 &mut (*(core::ptr::addr_of_mut!(h) as *mut u16)),
+// CHECK-NEXT:             )
+// CHECK-NEXT:                 & core::arch::x86_64::_rdseed32_step(
+// CHECK-NEXT:                     &mut (*(core::ptr::addr_of_mut!(w) as *mut u32)),
+// CHECK-NEXT:                 )
+// CHECK-NEXT:                 & core::arch::x86_64::_rdseed64_step(
+// CHECK-NEXT:                     &mut (*(core::ptr::addr_of_mut!(q) as *mut u64)),
+// CHECK-NEXT:                 )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:     }
