@@ -15,8 +15,11 @@ const FEATURES: &[(&str, &str)] = &[
     ("faminmax", "Faminmax"),
     ("movrs_target_feature", "MovrsTargetFeature"),
     ("simd_x86_clflushopt", "SimdX86Clflushopt"),
+    ("stdarch_aarch32_crc32", "StdarchAarch32Crc32"),
     ("stdarch_aarch64_rand", "StdarchAarch64Rand"),
+    ("stdarch_arm_dsp", "StdarchArmDsp"),
     ("stdarch_arm_hints", "StdarchArmHints"),
+    ("stdarch_arm_sat", "StdarchArmSat"),
     ("stdarch_neon_f16", "StdarchNeonF16"),
     ("stdarch_neon_fcma", "StdarchNeonFcma"),
     ("stdarch_neon_feat_lrcpc3", "StdarchNeonFeatLrcpc3"),
@@ -58,8 +61,8 @@ const TABLES: &[Table] = &[
     },
     Table {
         name: "ARM_STDARCH",
-        sources: &["arm", "arm_shared/neon"],
-        prefixes: &["v"],
+        sources: &["arm", "arm_shared/neon", "arm_shared"],
+        prefixes: &["v", "__"],
         arm: true,
     },
     Table {

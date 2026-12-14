@@ -383,6 +383,8 @@ def neon_scalar(code, signed, unsigned, width):
     if code in ("s", "i"):
         if width == "W":
             return "uint64_t" if unsigned else "int64_t"
+        if width == "Z":
+            return "uint32_t" if unsigned else "int32_t"
         if width == 3:
             return "__uint128_t" if unsigned else "__int128_t"
         base = {"s": "short", "i": "int"}[code] if not width else f"{'long ' * width}int"
@@ -395,7 +397,7 @@ def neon_scalar(code, signed, unsigned, width):
 def neon_type(text, position):
     constant = signed = unsigned = False
     width = 0
-    while text[position] in "ISUWL":
+    while text[position] in "ISUWZLN":
         flag = text[position]
         position += 1
         if flag == "I":
@@ -404,8 +406,8 @@ def neon_type(text, position):
             signed = True
         elif flag == "U":
             unsigned = True
-        elif flag == "W":
-            width = "W"
+        elif flag in "WZ":
+            width = flag
         else:
             width += 1
     if text[position] == "V":
@@ -419,8 +421,9 @@ def neon_type(text, position):
             raise PrototypeError(f"type code `{text[position]}` in `{text}`")
         spelling = neon_scalar(text[position], signed, unsigned, width)
         position += 1
-    while position < len(text) and text[position] in "*C":
-        spelling += " *" if text[position] == "*" else " const"
+    suffixes = {"*": " *", "C": " const", "D": " volatile"}
+    while position < len(text) and text[position] in suffixes:
+        spelling += suffixes[text[position]]
         position += 1
     return ("_Constant " if constant else "") + spelling, position
 
@@ -467,6 +470,79 @@ def neon_records(clang_tblgen, clang, sources):
     return records
 
 
+DEF_ENTRY = re.compile(
+    r"^(BUILTIN|LANGBUILTIN|TARGET_BUILTIN|TARGET_HEADER_BUILTIN)\((.*?)\)\s*$",
+    re.MULTILINE | re.DOTALL,
+)
+DEF_ATTRIBUTES = {
+    "n": "NoThrow",
+    "r": "NoReturn",
+    "U": "Pure",
+    "c": "Const",
+    "t": "CustomTypeChecking",
+    "T": "IgnoreSignature",
+    "h": "RequireDeclaration",
+    "i": "RuntimeLibraryFunction",
+}
+DEF_HEADERS = {"ARM_ACLE_H": "arm_acle.h", "INTRIN_H": "intrin.h"}
+
+
+def def_arguments(text):
+    arguments, current, quoted = [], "", False
+    for character in text:
+        if character == '"':
+            quoted = not quoted
+        if character == "," and not quoted:
+            arguments.append(current.strip())
+            current = ""
+        else:
+            current += character
+    arguments.append(current.strip())
+    return [argument.strip('"') for argument in arguments]
+
+
+def def_prototype(encoding, name):
+    variadic = encoding.endswith(".")
+    types = []
+    position = 0
+    text = encoding.removesuffix(".")
+    while position < len(text):
+        spelling, position = neon_type(text, position)
+        types.append(spelling)
+    if not types:
+        raise PrototypeError(f"empty type string for {name}")
+    ret, *params = types
+    return f"{ret} ({', '.join(params + ['...'] if variadic else params)})"
+
+
+def def_records(clang, source):
+    text = (clang / "include/clang/Basic" / source).read_text()
+    records = []
+    for macro, body in DEF_ENTRY.findall(text):
+        name, encoding, attributes, *rest = def_arguments(body)
+        kind, languages, header, features = "Builtin", None, None, None
+        if macro == "LANGBUILTIN":
+            kind, languages = "Language", rest[0]
+        elif macro == "TARGET_BUILTIN":
+            features = rest[0]
+        elif macro == "TARGET_HEADER_BUILTIN":
+            kind, header, languages, features = "Library", DEF_HEADERS[rest[0]], rest[1], rest[2]
+        records.append(
+            (
+                name,
+                name,
+                def_prototype(encoding, name),
+                kind,
+                [DEF_ATTRIBUTES[flag] for flag in attributes],
+                languages,
+                header,
+                features or None,
+            )
+        )
+    records.sort(key=lambda item: item[0])
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--clang-tblgen", type=Path, required=True)
@@ -474,17 +550,22 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--table", action="append", metavar="NAME=SOURCE.td")
     parser.add_argument("--neon-table", action="append", metavar="NAME=SOURCE.td,...")
+    parser.add_argument("--def-table", action="append", metavar="NAME=SOURCE.def")
     parser.add_argument("--prototype-prefix", default="PROTOTYPE")
     args = parser.parse_args()
     clang = args.llvm_project / "clang"
     selected = (
-        [tuple(table.split("=", 1)) for table in args.table] if args.table else TABLES
+        [tuple(table.split("=", 1)) for table in args.table]
+        if args.table
+        else [] if args.def_table else TABLES
     )
     tables = [
         (table, table_records(args.clang_tblgen, clang, source)) for table, source in selected
     ]
     for table, sources in (item.split("=", 1) for item in args.neon_table or []):
         tables.append((table, neon_records(args.clang_tblgen, clang, sources.split(","))))
+    for table, source in (item.split("=", 1) for item in args.def_table or []):
+        tables.append((table, def_records(clang, source)))
     prototypes = {}
     spellings = {item[2] for _, records in tables for item in records if item[2]}
     for spelling in sorted(spellings):

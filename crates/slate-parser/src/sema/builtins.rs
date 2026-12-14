@@ -1047,7 +1047,8 @@ fn target_builtin(name: &str, family: TargetFamily) -> Option<&'static ClangBuil
             .or_else(|| registered_builtin(CLANG_X86_64_BUILTINS, name)),
         TargetFamily::AArch64 => registered_builtin(CLANG_AARCH64_BUILTINS, name)
             .or_else(|| registered_builtin(CLANG_NEON_BUILTINS, name)),
-        TargetFamily::Arm32 => registered_builtin(CLANG_NEON_BUILTINS, name),
+        TargetFamily::Arm32 => registered_builtin(CLANG_ARM_BUILTINS, name)
+            .or_else(|| registered_builtin(CLANG_NEON_BUILTINS, name)),
     }
 }
 
@@ -1527,6 +1528,7 @@ fn fixed_rank(bits: u32, target: &TargetInfo) -> Option<IntRank> {
 
 include!("clang_builtins.rs");
 include!("clang_aarch64_builtins.rs");
+include!("clang_arm_builtins.rs");
 include!("msvc_builtins.rs");
 include!("gcc_builtins.rs");
 include!("gcc_x86_builtins.rs");

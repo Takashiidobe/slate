@@ -2948,16 +2948,17 @@ impl FunctionLowerer<'_, '_> {
                         | "__builtin_expect_with_probability"
                         | "__builtin_unpredictable"
                         | "__builtin_prefetch"
+                        | "__builtin_arm_prefetch"
                 )
             ) =>
             {
                 match (self.tables.builtin_name(*id), arguments.first()) {
-                    (Some("__builtin_prefetch"), address)
+                    (Some("__builtin_prefetch" | "__builtin_arm_prefetch"), address)
                         if address.is_none_or(effect_free_value) =>
                     {
                         Expr::Block(Box::default())
                     }
-                    (Some("__builtin_prefetch"), Some(address)) => {
+                    (Some("__builtin_prefetch" | "__builtin_arm_prefetch"), Some(address)) => {
                         Expr::Block(Box::new(rust::Block {
                             stmts: vec![Stmt::local(
                                 rust::LocalOrigin::Synthetic,

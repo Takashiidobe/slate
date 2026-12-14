@@ -27,6 +27,10 @@ pub(super) fn builtin_intrinsic(
         }
         "__builtin_frame_address" => Some("llvm.frameaddress"),
         "__builtin_return_address" => Some("llvm.returnaddress"),
+        "__builtin_arm_cls" if module.target.family == TargetFamily::Arm32 => Some("llvm.arm.cls"),
+        "__builtin_arm_cls64" if module.target.family == TargetFamily::Arm32 => {
+            Some("llvm.arm.cls64")
+        }
         "__builtin_arm_cls" => Some("llvm.aarch64.cls"),
         "__builtin_arm_cls64" => Some("llvm.aarch64.cls64"),
         "__builtin_arm_rint32x" | "__builtin_arm_rint32xf" => Some("llvm.aarch64.frint32x"),

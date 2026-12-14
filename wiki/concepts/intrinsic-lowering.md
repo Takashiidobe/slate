@@ -100,9 +100,15 @@
   (NEON `v*` only, from the `cfg(target_arch = "arm")` side of stdarch; every
   call adds `#![feature(stdarch_arm_neon_intrinsics)]`, since `core::arch::arm`
   re-exports NEON under that gate, on top of any per-function gate). The aarch64 table holds NEON
-  `v*` and ACLE `__*` names (`__crc32*`, `__jcvt`, `__nop`, `__rndr`); ACLE
-  builtins stdarch lacks use integer methods (`__builtin_arm_clz`/`rbit`) or
-  explicit LLVM names (`cls`, `rint32z`…). ACLE functions stdarch lacks whose
+  `v*` and ACLE `__*` names (`__crc32*`, `__jcvt`, `__nop`, `__rndr`); the
+  Arm32 table likewise holds `__crc32*`, DSP (`__qadd`, `__smulbb`, `__smlad`),
+  `__ssat`/`__usat` and hints. ACLE SIMD32 functions (`__sadd16`, `__sel`)
+  do not match, since stdarch types them as `int16x2_t` vectors and C as
+  `int32_t`; their bodies lower to `llvm.arm.*` through the clang builtin
+  catalog. ACLE builtins stdarch lacks use integer methods
+  (`__builtin_arm_clz`/`rbit`), explicit LLVM names (`cls`, `rint32z`…;
+  `llvm.arm.cls`/`cls64` on Arm32), or are dropped like `__builtin_prefetch`
+  (`__builtin_arm_prefetch`, `__pld`). ACLE functions stdarch lacks whose
   clang body needs a builtin (bf16 conversions, `vcvtd_u32_f64`) are
   hand-written `AARCH64_SUPPORT` entries in `stdarch/mod.rs`: same matching and
   representation, but the call goes to `slate_support::<name>`

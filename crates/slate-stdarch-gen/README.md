@@ -15,7 +15,9 @@ cargo run -p slate-stdarch-gen
 - A function is kept only when every parameter, return type and const-generic
   immediate (`i32`, `u32` or `u64`, through the `_MM_*_ENUM` and `__mmask*`
   aliases) has a table type, and its unstable gate is in `FEATURES`.
-- `ARM_STDARCH` reads the `target_arch = "arm"` side of the `cfg`s, and omits
+- `ARM_STDARCH` holds NEON `v*` and ACLE `__*` names (`__crc32*`, `__qadd`,
+  `__smulbb`, `__ssat`, hints) from `arm`, `arm_shared/neon` and `arm_shared`.
+  It reads the `target_arch = "arm"` side of the `cfg`s, and omits
   `stdarch_arm_neon_intrinsics` from each gate (lowering adds it to every armv7
   call).
 - `AARCH64_ALIASES` re-expose the u16/u8 load, store, lane and `vcreate` forms
