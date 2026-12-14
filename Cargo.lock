@@ -1899,6 +1899,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "slate-stdarch-gen"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "syn 3.0.6",
+]
+
+[[package]]
 name = "slate-sysroots"
 version = "0.12.0"
 dependencies = [

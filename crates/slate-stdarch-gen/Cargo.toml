@@ -1,0 +1,9 @@
+[package]
+name = "slate-stdarch-gen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+proc-macro2.workspace = true
+syn = { workspace = true, features = ["full", "parsing", "printing", "clone-impls"] }

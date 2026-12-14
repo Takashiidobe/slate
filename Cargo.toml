@@ -6,6 +6,7 @@ members = [
   "crates/slate-mutate",
   "crates/slate-sysroots",
   "crates/slate-intrinsic-gen",
+  "crates/slate-stdarch-gen",
   "crates/slate-libc-gen",
   "crates/slate-cargo-toml",
 ]
