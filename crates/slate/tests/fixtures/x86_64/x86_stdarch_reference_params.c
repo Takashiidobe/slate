@@ -68,10 +68,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: const _MM_MANT_NORM_1_2: u32 = 0;
 // CHECK-EMPTY:
 // CHECK-NEXT: const _MM_MANT_NORM_p5_1: u32 = 2;

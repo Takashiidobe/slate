@@ -259,6 +259,14 @@ impl Tables<'_> {
         self.names.get(&id)?.builtin.as_deref()
     }
 
+    pub(super) fn is_unlowered_builtin(&self, id: BindingId) -> bool {
+        self.names.get(&id).is_some_and(|name| {
+            name.is_extern
+                && (name.codegen_builtin || name.rust.starts_with("__builtin_"))
+                && name.library.is_none()
+        }) && !self.support_functions.contains_key(&id)
+    }
+
     pub(super) fn needs_noreturn_unreachable(&self, id: BindingId) -> bool {
         self.names
             .get(&id)

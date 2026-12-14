@@ -96,17 +96,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_rotateleft8([[ARG_0:arg[0-9]+]]: u8, [[ARG_1:arg[0-9]+]]: u8) -> u8;
-// CHECK-NEXT:     fn __builtin_rotateright8([[ARG_0]]: u8, [[ARG_1]]: u8) -> u8;
-// CHECK-NEXT:     fn __builtin_rotateleft16([[ARG_0]]: u16, [[ARG_1]]: u16) -> u16;
-// CHECK-NEXT:     fn __builtin_rotateright16([[ARG_0]]: u16, [[ARG_1]]: u16) -> u16;
-// CHECK-NEXT:     fn __builtin_rotateleft32([[ARG_0]]: u32, [[ARG_1]]: u32) -> u32;
-// CHECK-NEXT:     fn __builtin_rotateright32([[ARG_0]]: u32, [[ARG_1]]: u32) -> u32;
-// CHECK-NEXT:     fn __builtin_rotateleft64([[ARG_0]]: u64, [[ARG_1]]: u64) -> u64;
-// CHECK-NEXT:     fn __builtin_rotateright64([[ARG_0]]: u64, [[ARG_1]]: u64) -> u64;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:

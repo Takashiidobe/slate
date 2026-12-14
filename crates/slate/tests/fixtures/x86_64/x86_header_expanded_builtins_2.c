@@ -181,10 +181,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: const _MM_CMPINT_LT: u32 = 1;
 // CHECK-EMPTY:
 // CHECK-NEXT: const _MM_CMPINT_LE: u32 = 2;

@@ -111,10 +111,8 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_rotateleft32([[ARG_0:arg[0-9]+]]: u32, [[ARG_1:arg[0-9]+]]: u32) -> u32;
-// CHECK-NEXT:     fn __builtin_rotateright32([[ARG_0]]: u32, [[ARG_1]]: u32) -> u32;
 // CHECK-NEXT:     #[link_name = "conj"]
-// CHECK-NEXT:     fn __builtin_conj([[ARG_0]]: num_complex::Complex<f64>) -> num_complex::Complex<f64>;
+// CHECK-NEXT:     fn __builtin_conj([[ARG_0:arg[0-9]+]]: num_complex::Complex<f64>) -> num_complex::Complex<f64>;
 // CHECK-NEXT:     #[link_name = "abs"]
 // CHECK-NEXT:     fn __builtin_abs([[ARG_0]]: i32) -> i32;
 // CHECK-NEXT:     #[link_name = "labs"]

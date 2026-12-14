@@ -99,24 +99,13 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_extract_return_addr([[ARG_0:arg[0-9]+]]: *mut ()) -> *mut ();
-// CHECK-NEXT:     fn __builtin_frob_return_addr([[ARG_0]]: *mut ()) -> *mut ();
-// CHECK-NEXT:     fn __builtin_assume_aligned([[ARG_0]]: *const (), [[ARG_1:arg[0-9]+]]: u64, ...) -> *mut ();
-// CHECK-NEXT:     fn __builtin_expect([[ARG_0]]: i64, [[ARG_1]]: i64) -> i64;
-// CHECK-NEXT:     fn __builtin_expect_with_probability([[ARG_0]]: i64, [[ARG_1]]: i64, [[ARG_2:arg[0-9]+]]: f64) -> i64;
-// CHECK-NEXT:     fn __builtin_assume([[ARG_0]]: bool);
-// CHECK-NEXT:     fn __builtin_prefetch([[ARG_0]]: *const (), ...);
-// CHECK-NEXT:     fn __builtin_unreachable();
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.frameaddress.p0"]
-// CHECK-NEXT:     fn __slate_intrinsic_2d7c29df8fdf6378([[ARG_0]]: i32) -> *mut ();
+// CHECK-NEXT:     fn __slate_intrinsic_2d7c29df8fdf6378([[ARG_0:arg[0-9]+]]: i32) -> *mut ();
 // CHECK-NEXT:     #[link_name = "llvm.trap"]
 // CHECK-NEXT:     fn __slate_intrinsic_46d8fd79c9d1f86c();
 // CHECK-NEXT:     #[link_name = "llvm.clear_cache"]
-// CHECK-NEXT:     fn __slate_intrinsic_7eb885185d29c159([[ARG_0]]: *mut (), [[ARG_1]]: *mut ());
+// CHECK-NEXT:     fn __slate_intrinsic_7eb885185d29c159([[ARG_0]]: *mut (), [[ARG_1:arg[0-9]+]]: *mut ());
 // CHECK-NEXT:     #[link_name = "llvm.debugtrap"]
 // CHECK-NEXT:     fn __slate_intrinsic_b996fac1ccf0610c();
 // CHECK-NEXT:     #[link_name = "llvm.returnaddress.p0"]

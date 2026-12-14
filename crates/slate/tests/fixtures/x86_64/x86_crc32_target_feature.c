@@ -18,13 +18,9 @@ int main(void) {
 // CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.x86.sse42.crc32.32.16"]
-// CHECK-NEXT:     fn __slate_intrinsic_8e2938ce4924fdd1([[ARG_0]]: u32, [[ARG_1:arg[0-9]+]]: u16) -> u32;
+// CHECK-NEXT:     fn __slate_intrinsic_8e2938ce4924fdd1([[ARG_0:arg[0-9]+]]: u32, [[ARG_1:arg[0-9]+]]: u16) -> u32;
 // CHECK-NEXT:     #[link_name = "llvm.x86.sse42.crc32.32.8"]
 // CHECK-NEXT:     fn __slate_intrinsic_a598793e9fb58b80([[ARG_0]]: u32, [[ARG_1]]: u8) -> u32;
 // CHECK-NEXT:     #[link_name = "llvm.x86.sse42.crc32.32.32"]

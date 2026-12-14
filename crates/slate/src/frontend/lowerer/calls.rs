@@ -127,11 +127,7 @@ impl FunctionLowerer<'_, '_> {
             }
             ir::Callee::Direct(id) => {
                 let name = names.get(id).ok_or(Invariant::UnknownCallee(*id))?;
-                if name.is_extern
-                    && (name.codegen_builtin || name.rust.starts_with("__builtin_"))
-                    && name.library.is_none()
-                    && !self.tables.support_functions.contains_key(id)
-                {
+                if self.tables.is_unlowered_builtin(*id) {
                     return Err(Construct::Function {
                         name: name.rust.clone(),
                         detail: "builtin without a lowering".into(),

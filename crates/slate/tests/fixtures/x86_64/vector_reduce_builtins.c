@@ -126,14 +126,9 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_cpu_init();
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.vector.reduce.mul.v4i32"]
-// CHECK-NEXT:     fn __slate_intrinsic_272366d7b5a63fe7([[ARG_0]]: core::simd::Simd<i32, 4>) -> i32;
+// CHECK-NEXT:     fn __slate_intrinsic_272366d7b5a63fe7([[ARG_0:arg[0-9]+]]: core::simd::Simd<i32, 4>) -> i32;
 // CHECK-NEXT:     #[link_name = "llvm.vector.reduce.umax.v4i32"]
 // CHECK-NEXT:     fn __slate_intrinsic_29954df4ca6da281([[ARG_0]]: core::simd::Simd<u32, 4>) -> u32;
 // CHECK-NEXT:     #[link_name = "llvm.vector.reduce.or.v4i32"]

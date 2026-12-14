@@ -169,12 +169,10 @@ int main(void) {
 // CHECK-NEXT: unsafe extern "C" {
 // CHECK-NEXT:     #[link_name = "alloca"]
 // CHECK-NEXT:     fn __builtin_alloca([[ARG_0:arg[0-9]+]]: u64) -> *mut ();
-// CHECK-NEXT:     fn __builtin_alloca_with_align([[ARG_0]]: u64, [[ARG_1:arg[0-9]+]]: u64) -> *mut ();
 // CHECK-NEXT:     #[link_name = "memset"]
-// CHECK-NEXT:     fn __builtin_memset([[ARG_0]]: *mut (), [[ARG_1]]: i32, [[ARG_2:arg[0-9]+]]: u64) -> *mut ();
+// CHECK-NEXT:     fn __builtin_memset([[ARG_0]]: *mut (), [[ARG_1:arg[0-9]+]]: i32, [[ARG_2:arg[0-9]+]]: u64) -> *mut ();
 // CHECK-NEXT:     #[link_name = "mempcpy"]
 // CHECK-NEXT:     fn __builtin_mempcpy([[ARG_0]]: *mut (), [[ARG_1]]: *const (), [[ARG_2]]: u64) -> *mut ();
-// CHECK-NEXT:     fn __builtin_memcpy_inline([[ARG_0]]: *mut (), [[ARG_1]]: *const (), [[ARG_2]]: u64);
 // CHECK-NEXT:     #[link_name = "memcpy"]
 // CHECK-NEXT:     fn __builtin_memcpy([[ARG_0]]: *mut (), [[ARG_1]]: *const (), [[ARG_2]]: u64) -> *mut ();
 // CHECK-NEXT:     #[link_name = "memmove"]

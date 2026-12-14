@@ -42,12 +42,6 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-additional-options "-O1" }
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_expect([[ARG_0:arg[0-9]+]]: i64, [[ARG_1:arg[0-9]+]]: i64) -> i64;
-// CHECK-NEXT:     fn __builtin_expect_with_probability([[ARG_0]]: i64, [[ARG_1]]: i64, [[ARG_2:arg[0-9]+]]: f64) -> i64;
-// CHECK-NEXT:     fn __builtin_unpredictable([[ARG_0]]: i64) -> i64;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: static mut side_effect_calls: i32 = 0;
 // CHECK-EMPTY:
 // CHECK-NEXT: fn bump(v: i32) -> i32 {

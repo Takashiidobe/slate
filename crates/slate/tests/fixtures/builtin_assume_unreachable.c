@@ -45,11 +45,6 @@ int main(void) {
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_unreachable();
-// CHECK-NEXT:     fn __builtin_assume([[ARG_0:arg[0-9]+]]: bool);
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn classify(x: i32) -> i32 {
 // CHECK-NEXT:     match x & 3 {
 // CHECK-NEXT:         0 => {

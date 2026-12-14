@@ -31,13 +31,9 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.x86.bmi.bextr.32"]
-// CHECK-NEXT:     fn __slate_intrinsic_3dba00505693e9de([[ARG_0]]: u32, [[ARG_1:arg[0-9]+]]: u32) -> u32;
+// CHECK-NEXT:     fn __slate_intrinsic_3dba00505693e9de([[ARG_0:arg[0-9]+]]: u32, [[ARG_1:arg[0-9]+]]: u32) -> u32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "popcnt")]

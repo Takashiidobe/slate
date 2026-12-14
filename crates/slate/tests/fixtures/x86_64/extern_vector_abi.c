@@ -87,7 +87,6 @@ int main(void) {
 // CHECK-NEXT:     ) -> core::simd::Simd<f32, 16>;
 // CHECK-NEXT:     #[link_name = "__vabi_sum8"]
 // CHECK-NEXT:     fn __vector_abi___vabi_sum8([[ARG_0]]: core::simd::Simd<f64, 8>) -> f64;
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0]]: *const i8) -> bool;
 // CHECK-NEXT:     safe fn __slate_f80_add(__a: LongDouble, __b: LongDouble) -> LongDouble;
 // CHECK-NEXT:     safe fn __slate_f80_sub(__a: LongDouble, __b: LongDouble) -> LongDouble;
 // CHECK-NEXT:     safe fn __slate_f80_mul(__a: LongDouble, __b: LongDouble) -> LongDouble;

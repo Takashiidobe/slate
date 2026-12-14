@@ -72,14 +72,10 @@ int main(void) {
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_cpu_supports([[ARG_0:arg[0-9]+]]: *const i8) -> bool;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.fshl.v4i32"]
 // CHECK-NEXT:     fn __slate_intrinsic_1bc8d9aa837844dc(
-// CHECK-NEXT:         [[ARG_0]]: core::simd::Simd<i32, 4>,
+// CHECK-NEXT:         [[ARG_0:arg[0-9]+]]: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:         [[ARG_1:arg[0-9]+]]: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:         [[ARG_2:arg[0-9]+]]: core::simd::Simd<i32, 4>,
 // CHECK-NEXT:     ) -> core::simd::Simd<i32, 4>;

@@ -42,12 +42,6 @@ int main(void) {
 // CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "C" {
-// CHECK-NEXT:     fn __builtin_expect([[ARG_0:arg[0-9]+]]: i64, [[ARG_1:arg[0-9]+]]: i64) -> i64;
-// CHECK-NEXT:     fn __builtin_assume([[ARG_0]]: bool);
-// CHECK-NEXT:     fn __builtin_unreachable();
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: unsafe extern "llvm-intrinsic" {
 // CHECK-NEXT:     #[link_name = "llvm.trap"]
 // CHECK-NEXT:     fn __slate_intrinsic_46d8fd79c9d1f86c();

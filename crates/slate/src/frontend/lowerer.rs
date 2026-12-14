@@ -1514,6 +1514,8 @@ impl<'m> ModuleLowerer<'m> {
                 || self.tables.intrinsics.contains_key(&function.value.id)
                 || self.tables.sve_intrinsics.contains_key(&function.value.id)
                 || self.tables.stdarch.contains_key(&function.value.id)
+                || function.name.starts_with("__builtin_")
+                    && self.tables.is_unlowered_builtin(function.value.id)
                 || self.tables.extern_bridges_long_double(function)
                     && !function.symbol.weak
                     && function
