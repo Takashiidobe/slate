@@ -38,12 +38,15 @@ const FEATURES: &[(&str, &str)] = &[
     ("stdarch_x86_rtm", "StdarchX86Rtm"),
 ];
 
+const ARM_NEON_FEATURE: &str = "stdarch_arm_neon_intrinsics";
+
 const LVALUE_MACROS: &[&str] = &["_MM_TRANSPOSE4_PS"];
 
 struct Table {
     name: &'static str,
     sources: &'static [&'static str],
     prefixes: &'static [&'static str],
+    arm: bool,
 }
 
 const TABLES: &[Table] = &[
@@ -51,16 +54,25 @@ const TABLES: &[Table] = &[
         name: "AARCH64_STDARCH",
         sources: &["aarch64/neon", "arm_shared/neon", "aarch64", "arm_shared"],
         prefixes: &["v", "__"],
+        arm: false,
+    },
+    Table {
+        name: "ARM_STDARCH",
+        sources: &["arm", "arm_shared/neon"],
+        prefixes: &["v"],
+        arm: true,
     },
     Table {
         name: "X86_STDARCH",
         sources: &["x86"],
         prefixes: &["_"],
+        arm: false,
     },
     Table {
         name: "X86_64_STDARCH",
         sources: &["x86_64"],
         prefixes: &["_"],
+        arm: false,
     },
 ];
 
@@ -135,7 +147,7 @@ fn functions(core_arch: &Path, table: &Table) -> BTreeMap<String, Row> {
                 {
                     continue;
                 }
-                if let Some(row) = row(&function) {
+                if let Some(row) = row(&function, table.arm) {
                     found.insert(name, row);
                 }
             }
@@ -144,14 +156,16 @@ fn functions(core_arch: &Path, table: &Table) -> BTreeMap<String, Row> {
     found
 }
 
-fn row(function: &ItemFn) -> Option<Row> {
-    if !matches!(function.vis, Visibility::Public(_)) || excluded(&function.attrs) {
+fn row(function: &ItemFn, arm: bool) -> Option<Row> {
+    if !matches!(function.vis, Visibility::Public(_)) || excluded(&function.attrs, arm) {
         return None;
     }
     let mut gate = None;
     let mut legacy = Vec::new();
     for attr in &function.attrs {
-        if let Some(feature) = unstable_feature(attr) {
+        if let Some(feature) = unstable_feature(attr, arm)
+            && !(arm && feature == ARM_NEON_FEATURE)
+        {
             gate = Some(feature);
         }
         if attr.path().is_ident("rustc_legacy_const_generics") {
@@ -208,7 +222,7 @@ fn row(function: &ItemFn) -> Option<Row> {
     })
 }
 
-fn excluded(attrs: &[Attribute]) -> bool {
+fn excluded(attrs: &[Attribute], arm: bool) -> bool {
     attrs.iter().any(|attr| {
         if !attr.path().is_ident("cfg") {
             return false;
@@ -216,7 +230,7 @@ fn excluded(attrs: &[Attribute]) -> bool {
         let Ok(meta) = attr.parse_args::<Meta>() else {
             return false;
         };
-        meta.path().is_ident("test") || (mentions_arm(&meta) && !mentions_not(&meta))
+        mentions_test(&meta) || (mentions_arm(&meta) && mentions_not(&meta) == arm)
     })
 }
 
@@ -242,11 +256,19 @@ fn mentions_arm(meta: &Meta) -> bool {
     is_target_arch_arm(meta) || nested(meta).iter().any(mentions_arm)
 }
 
+fn mentions_test(meta: &Meta) -> bool {
+    meta.path().is_ident("test") || nested(meta).iter().any(mentions_test)
+}
+
+fn applies_to(condition: &Meta, arm: bool) -> bool {
+    !mentions_arm(condition) || mentions_not(condition) != arm
+}
+
 fn mentions_not(meta: &Meta) -> bool {
     meta.path().is_ident("not") || nested(meta).iter().any(mentions_not)
 }
 
-fn unstable_feature(attr: &Attribute) -> Option<String> {
+fn unstable_feature(attr: &Attribute, arm: bool) -> Option<String> {
     let metas = match attr.path() {
         path if path.is_ident("unstable") => vec![attr.meta.clone()],
         path if path.is_ident("cfg_attr") => {
@@ -256,7 +278,7 @@ fn unstable_feature(attr: &Attribute) -> Option<String> {
                 .into_iter()
                 .collect();
             let (condition, rest) = metas.split_first()?;
-            if is_target_arch_arm(condition) {
+            if !applies_to(condition, arm) {
                 return None;
             }
             rest.to_vec()

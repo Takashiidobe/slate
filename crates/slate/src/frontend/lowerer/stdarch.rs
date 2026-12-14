@@ -11,20 +11,22 @@ struct Arch {
     tables: &'static [&'static [StdarchFn]],
     vectors_by_name: bool,
     bf16_struct: bool,
+    gate: Option<rust::Feature>,
 }
 
-fn arch(family: TargetFamily) -> Option<Arch> {
-    Some(Arch {
+fn arch(family: TargetFamily) -> Arch {
+    Arch {
         path: match family {
             TargetFamily::AArch64 => "core::arch::aarch64",
+            TargetFamily::Arm32 => "core::arch::arm",
             TargetFamily::X86_64 => "core::arch::x86_64",
             TargetFamily::X86 => "core::arch::x86",
-            _ => return None,
         },
-        tables: table::tables(family)?,
+        tables: table::tables(family),
         vectors_by_name: table::vectors_by_name(family),
         bf16_struct: family.is_x86(),
-    })
+        gate: (family == TargetFamily::Arm32).then_some(rust::Feature::StdarchArmNeonIntrinsics),
+    }
 }
 
 fn prim(lane: Lane) -> Prim {
@@ -183,10 +185,12 @@ pub(crate) fn macro_declarations(
         )
     }
     fn of(family: TargetFamily) -> MacroDeclarations {
-        arch(family).map(declarations).unwrap_or_default()
+        declarations(arch(family))
     }
     static AARCH64_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
         std::sync::LazyLock::new(|| of(TargetFamily::AArch64));
+    static ARM32_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
+        std::sync::LazyLock::new(|| of(TargetFamily::Arm32));
     static X86_64_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
         std::sync::LazyLock::new(|| of(TargetFamily::X86_64));
     static X86_DECLARATIONS: std::sync::LazyLock<MacroDeclarations> =
@@ -196,9 +200,9 @@ pub(crate) fn macro_declarations(
     }
     Some(match target.family {
         TargetFamily::AArch64 => AARCH64_DECLARATIONS.clone(),
+        TargetFamily::Arm32 => ARM32_DECLARATIONS.clone(),
         TargetFamily::X86_64 => X86_64_DECLARATIONS.clone(),
         TargetFamily::X86 => X86_DECLARATIONS.clone(),
-        _ => return None,
     })
 }
 
@@ -230,8 +234,7 @@ impl FunctionLowerer<'_, '_> {
         result: &ir::Type,
         raw: bool,
     ) -> Result<Expr> {
-        let arch = arch(self.tables.target.family)
-            .ok_or_else(|| stdarch_unsupported(label, intrinsic, "target architecture"))?;
+        let arch = arch(self.tables.target.family);
         let mut generics = Vec::new();
         let mut args = Vec::new();
         let mut params = intrinsic.params.iter();
@@ -310,8 +313,8 @@ impl FunctionLowerer<'_, '_> {
                 },
             });
         }
-        if let Some(gate) = intrinsic.gate {
-            self.dependencies.feature_gates.insert(feature(gate));
+        for gate in intrinsic.gate.map(feature).into_iter().chain(arch.gate) {
+            self.dependencies.feature_gates.insert(gate);
         }
         if arch.bf16_struct
             && intrinsic
@@ -449,9 +452,7 @@ impl FunctionLowerer<'_, '_> {
         if from == to {
             return Ok(expr);
         }
-        let Some(arch) = arch(self.tables.target.family) else {
-            return Ok(expr);
-        };
+        let arch = arch(self.tables.target.family);
         let simd = self.lower_type(ty)?;
         let shape = self.simd_shape(ty, &simd)?;
         let expr = match from {
@@ -482,7 +483,7 @@ impl FunctionLowerer<'_, '_> {
 
     pub(super) fn arch_binding_type(&self, binding: BindingId) -> Option<rust::Type> {
         Some(rust_type(
-            arch(self.tables.target.family)?,
+            arch(self.tables.target.family),
             self.tables.representation(binding)?,
         ))
     }

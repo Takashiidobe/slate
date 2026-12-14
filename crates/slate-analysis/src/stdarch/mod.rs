@@ -185,22 +185,23 @@ pub fn in_slate_support(intrinsic: &StdarchFn) -> bool {
 }
 static X86_64: [&[StdarchFn]; 2] = [table::X86_STDARCH, table::X86_64_STDARCH];
 static X86: [&[StdarchFn]; 1] = [table::X86_STDARCH];
+static ARM32: [&[StdarchFn]; 1] = [table::ARM_STDARCH];
 
-pub fn tables(family: TargetFamily) -> Option<&'static [&'static [StdarchFn]]> {
+pub fn tables(family: TargetFamily) -> &'static [&'static [StdarchFn]] {
     match family {
-        TargetFamily::AArch64 => Some(&AARCH64),
-        TargetFamily::X86_64 => Some(&X86_64),
-        TargetFamily::X86 => Some(&X86),
-        _ => None,
+        TargetFamily::AArch64 => &AARCH64,
+        TargetFamily::Arm32 => &ARM32,
+        TargetFamily::X86_64 => &X86_64,
+        TargetFamily::X86 => &X86,
     }
 }
 
 pub fn vectors_by_name(family: TargetFamily) -> bool {
-    family == TargetFamily::AArch64
+    matches!(family, TargetFamily::AArch64 | TargetFamily::Arm32)
 }
 
 fn lookup(family: TargetFamily, name: &str) -> Option<&'static StdarchFn> {
-    tables(family)?.iter().find_map(|table| {
+    tables(family).iter().find_map(|table| {
         table
             .binary_search_by(|entry| entry.name.cmp(name))
             .ok()
