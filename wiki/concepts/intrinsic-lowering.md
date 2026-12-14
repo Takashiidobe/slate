@@ -4,6 +4,7 @@
 - [Catalog](#catalog)
 - [Frontend](#frontend)
 - [Limits](#limits)
+- [Coverage sweep](#coverage-sweep)
 <!-- /toc -->
 
 ## Catalog
@@ -237,3 +238,26 @@
   lane splat; see [builtins](ir/builtins.md#vector-builtin-expansion)); the
   header function maps to stdarch instead. Others stay `builtin without a
   lowering` barriers.
+
+## Coverage sweep
+
+`crates/slate/tools/intrinsic_sweep.py` measures intrinsic coverage. It
+translates one probe per commonly used intrinsic (SSE through AVX-512, BMI,
+CRC32, AES, SHA, cpuid, MSVC `intrin.h`, ACLE, and the main NEON families) on
+x86_64, i686, aarch64 and armv7 (`armv7-a` and `armv8-a` crypto), for the
+clang, gcc and MSVC flavors. A probe counts only when the real compiler accepts
+it for that configuration (`clang`/`gcc` `-fsyntax-only`, `cl.exe /Zs`).
+Otherwise it is `n/a`, so a target or flavor that lacks an intrinsic is not a
+failure. It runs `translate`, not `lowering-barriers`, because
+`lowering-barriers` misses translate-time errors such as vector C ABI calls to
+builtins. Failures print the `help:` line, which names the blocking builtin.
+A full run takes about 80 seconds.
+
+```bash
+python3 crates/slate/tools/intrinsic_sweep.py
+python3 crates/slate/tools/intrinsic_sweep.py --only armv7 --json sweep.json --keep /tmp/probes
+```
+
+Add an intrinsic by adding one expression to the tool's probe tables. The
+probe has `a` (`uint64_t`), `b` (`uint32_t`), `p` (`const void *`) and `q`
+(`void *`) in scope.
