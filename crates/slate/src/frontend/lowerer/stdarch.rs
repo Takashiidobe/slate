@@ -276,8 +276,12 @@ impl FunctionLowerer<'_, '_> {
         if let Some(gate) = intrinsic.gate {
             self.dependencies.feature_gates.insert(feature(gate));
         }
+        let provider = match table::in_slate_support(intrinsic) {
+            true => "slate_support",
+            false => arch.path,
+        };
         let path = rust::Path::new(
-            arch.path
+            provider
                 .split("::")
                 .chain([intrinsic.symbol])
                 .map(rust::Ident::from),

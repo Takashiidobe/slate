@@ -100,6 +100,11 @@ mod string_intrinsics {
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 pub use string_intrinsics::*;
 
+#[cfg(target_arch = "aarch64")]
+mod neon;
+#[cfg(target_arch = "aarch64")]
+pub use neon::*;
+
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 mod mmx;
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]

@@ -91,7 +91,11 @@
   `core::arch::x86` (no x86_64-only functions). The aarch64 table holds NEON
   `v*` and ACLE `__*` names (`__crc32*`, `__jcvt`, `__nop`, `__rndr`); ACLE
   builtins stdarch lacks use integer methods (`__builtin_arm_clz`/`rbit`) or
-  explicit LLVM names (`cls`, `rint32z`…). Each immediate keeps its stdarch
+  explicit LLVM names (`cls`, `rint32z`…). ACLE functions stdarch lacks whose
+  clang body needs a builtin (bf16 conversions, `vcvtd_u32_f64`) are
+  hand-written `AARCH64_SUPPORT` entries in `stdarch/mod.rs`: same matching and
+  representation, but the call goes to `slate_support::<name>`
+  (`slate-support/src/neon.rs`, `core::arch` types). Each immediate keeps its stdarch
   const type (`i32`, or `u32` for kshift and mask shifts). A system-header function, with
   or without a body, whose name and signature match a table entry (vector lane
   type and count, scalar width and kind, any pointer, tuple record) is not

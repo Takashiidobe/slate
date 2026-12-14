@@ -98,7 +98,83 @@ pub enum Gate {
     StdarchX86Rtm,
 }
 
-static AARCH64: [&[StdarchFn]; 2] = [table::AARCH64_STDARCH, table::AARCH64_ALIASES];
+static AARCH64: [&[StdarchFn]; 3] = [
+    table::AARCH64_STDARCH,
+    table::AARCH64_ALIASES,
+    AARCH64_SUPPORT,
+];
+
+const F32X4: StdarchType = StdarchType::Vector {
+    name: "float32x4_t",
+    element: Lane::F32,
+    lanes: 4,
+    count: 1,
+};
+const BF16X4: StdarchType = StdarchType::Vector {
+    name: "uint16x4_t",
+    element: Lane::BF16,
+    lanes: 4,
+    count: 1,
+};
+const BF16X8: StdarchType = StdarchType::Vector {
+    name: "uint16x8_t",
+    element: Lane::BF16,
+    lanes: 8,
+    count: 1,
+};
+
+const fn support(
+    name: &'static str,
+    params: &'static [StdarchType],
+    ret: StdarchType,
+) -> StdarchFn {
+    StdarchFn {
+        name,
+        symbol: name,
+        params,
+        ret,
+        immediates: &[],
+        gate: None,
+    }
+}
+
+static AARCH64_SUPPORT: &[StdarchFn] = &[
+    support("vcvt_bf16_f32", &[F32X4], BF16X4),
+    support("vcvt_f32_bf16", &[BF16X4], F32X4),
+    support(
+        "vcvtd_s32_f64",
+        &[StdarchType::Scalar(Lane::F64)],
+        StdarchType::Scalar(Lane::I32),
+    ),
+    support(
+        "vcvtd_u32_f64",
+        &[StdarchType::Scalar(Lane::F64)],
+        StdarchType::Scalar(Lane::U32),
+    ),
+    support(
+        "vcvth_bf16_f32",
+        &[StdarchType::Scalar(Lane::F32)],
+        StdarchType::Scalar(Lane::BF16),
+    ),
+    support("vcvtq_high_bf16_f32", &[BF16X8, F32X4], BF16X8),
+    support("vcvtq_low_bf16_f32", &[F32X4], BF16X8),
+    support(
+        "vcvts_s64_f32",
+        &[StdarchType::Scalar(Lane::F32)],
+        StdarchType::Scalar(Lane::I64),
+    ),
+    support(
+        "vcvts_u64_f32",
+        &[StdarchType::Scalar(Lane::F32)],
+        StdarchType::Scalar(Lane::U64),
+    ),
+];
+
+pub fn in_slate_support(intrinsic: &StdarchFn) -> bool {
+    AARCH64_SUPPORT
+        .iter()
+        .any(|entry| std::ptr::eq(entry, intrinsic))
+}
 static X86_64: [&[StdarchFn]; 2] = [table::X86_STDARCH, table::X86_64_STDARCH];
 static X86: [&[StdarchFn]; 1] = [table::X86_STDARCH];
 

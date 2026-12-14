@@ -93,6 +93,9 @@ static void scalars(int seed) {
   printf("vcvtad_s64_f64 %lld\n", (long long)vcvtad_s64_f64(x));
   printf("vcvtms_s32_f32 %d\n", vcvtms_s32_f32(y));
   printf("vcvtd_u32_f64 %u %u\n", vcvtd_u32_f64(-x), vcvtd_u32_f64(1e20 * seed));
+  printf("vcvtd_s32_f64 %d %d %d\n", vcvtd_s32_f64(-1e20 * seed), vcvtd_s32_f64(x), vcvtd_s32_f64(nan("") * seed));
+  printf("vcvts_s64_f32 %lld %lld\n", (long long)vcvts_s64_f32(1e30f * (float)seed), (long long)vcvts_s64_f32(-y));
+  printf("vcvts_u64_f32 %llu %llu\n", (unsigned long long)vcvts_u64_f32(-y), (unsigned long long)vcvts_u64_f32(1e30f * (float)seed));
   printf("vcvts_s32_f32 %d\n", vcvts_s32_f32(nanf("") * (float)seed));
   printf("vcvtns_s32_f32 %d\n", vcvtns_s32_f32(y));
   printf("vcvtxd_f32_f64 %a\n", (double)vcvtxd_f32_f64(1.0 + 0x1p-30 * seed));
@@ -136,7 +139,6 @@ int main(int argc, char **argv) {
 // SLATE-FILECHECK-BEGIN aarch64-unknown-linux-gnu
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![feature(f16)]
-// CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![feature(stdarch_neon_f16)]
 // CHECK-NEXT: #![feature(stdarch_neon_fcma)]
 // CHECK-NEXT: #![feature(portable_simd)]
@@ -284,18 +286,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             16u64 as i32,
 // CHECK-NEXT:         );
 // CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: unsafe extern "llvm-intrinsic" {
-// CHECK-NEXT:     #[link_name = "llvm.fptoui.sat.i32.f64"]
-// CHECK-NEXT:     fn __slate_intrinsic_13f7d82c2bcd14f1([[ARG_0:arg[0-9]+]]: f64) -> u32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "neon")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vcvtd_u32_f64(__p0: f64) -> u32 {
-// CHECK-NEXT:     let __ret: u32 = unsafe { __slate_intrinsic_13f7d82c2bcd14f1(__p0) as u32 };
-// CHECK-NEXT:     __ret
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn show(name: *const u8, v: *const (), bytes: i32) {
@@ -647,8 +637,35 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"vcvtd_u32_f64 %u %u\n".as_ptr(),
-// CHECK-NEXT:             vcvtd_u32_f64(-x),
-// CHECK-NEXT:             vcvtd_u32_f64(1e20f64 * (seed as f64)),
+// CHECK-NEXT:             slate_support::vcvtd_u32_f64(-x),
+// CHECK-NEXT:             slate_support::vcvtd_u32_f64(1e20f64 * (seed as f64)),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "vcvtd_s32_f64 {} {} {}",
+// CHECK-NEXT:         unsafe { slate_support::vcvtd_s32_f64(-1e20f64 * (seed as f64)) },
+// CHECK-NEXT:         unsafe { slate_support::vcvtd_s32_f64(x) },
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::vcvtd_s32_f64(
+// CHECK-NEXT:                 f64::from_bits(0x7ff8000000000000) * (seed as f64),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         }
+// CHECK-NEXT:     );
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"vcvts_s64_f32 %lld %lld\n".as_ptr(),
+// CHECK-NEXT:             slate_support::vcvts_s64_f32(1e30f32 * (seed as f32)) as i64,
+// CHECK-NEXT:             slate_support::vcvts_s64_f32(-y) as i64,
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"vcvts_u64_f32 %llu %llu\n".as_ptr(),
+// CHECK-NEXT:             slate_support::vcvts_u64_f32(-y) as u64,
+// CHECK-NEXT:             slate_support::vcvts_u64_f32(1e30f32 * (seed as f32)) as u64,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
