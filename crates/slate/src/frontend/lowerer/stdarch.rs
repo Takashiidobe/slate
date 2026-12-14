@@ -46,6 +46,8 @@ fn feature(gate: Gate) -> rust::Feature {
     match gate {
         Gate::Faminmax => rust::Feature::Faminmax,
         Gate::MovrsTargetFeature => rust::Feature::MovrsTargetFeature,
+        Gate::StdarchAarch64Rand => rust::Feature::StdarchAarch64Rand,
+        Gate::StdarchArmHints => rust::Feature::StdarchArmHints,
         Gate::StdarchNeonF16 => rust::Feature::StdarchNeonF16,
         Gate::StdarchNeonFcma => rust::Feature::StdarchNeonFcma,
         Gate::StdarchNeonFeatLrcpc3 => rust::Feature::StdarchNeonFeatLrcpc3,

@@ -84,6 +84,8 @@ impl Lane {
 pub enum Gate {
     Faminmax,
     MovrsTargetFeature,
+    StdarchAarch64Rand,
+    StdarchArmHints,
     StdarchNeonF16,
     StdarchNeonFcma,
     StdarchNeonFeatLrcpc3,

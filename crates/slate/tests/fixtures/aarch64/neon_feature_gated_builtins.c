@@ -62,7 +62,6 @@ int main(void) {
 
 // SLATE-FILECHECK-BEGIN aarch64-unknown-linux-gnu
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
-// CHECK-NEXT: #![feature(link_llvm_intrinsics)]
 // CHECK-NEXT: #![feature(stdarch_neon_fcma)]
 // CHECK-NEXT: #![feature(stdarch_neon_ftts)]
 // CHECK-NEXT: #![feature(stdarch_neon_sm4)]
@@ -71,73 +70,6 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8.5-a+crypto+dotprod" }
-// CHECK-NEXT: unsafe extern "llvm-intrinsic" {
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32x"]
-// CHECK-NEXT:     fn __slate_intrinsic_17cb5fa68264df63([[ARG_0:arg[0-9]+]]: i32, [[ARG_1:arg[0-9]+]]: i64) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32h"]
-// CHECK-NEXT:     fn __slate_intrinsic_272725c78f4b77d8([[ARG_0]]: i32, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32b"]
-// CHECK-NEXT:     fn __slate_intrinsic_462155345eff895([[ARG_0]]: i32, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32cb"]
-// CHECK-NEXT:     fn __slate_intrinsic_4abbdc21752fc676([[ARG_0]]: i32, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32cx"]
-// CHECK-NEXT:     fn __slate_intrinsic_9cea499d891e45a3([[ARG_0]]: i32, [[ARG_1]]: i64) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32ch"]
-// CHECK-NEXT:     fn __slate_intrinsic_a24e9017c6d6c1f5([[ARG_0]]: i32, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32cw"]
-// CHECK-NEXT:     fn __slate_intrinsic_cf85b123f0c23c23([[ARG_0]]: i32, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT:     #[link_name = "llvm.aarch64.crc32w"]
-// CHECK-NEXT:     fn __slate_intrinsic_e2d7c1a8b1fbce0c([[ARG_0]]: i32, [[ARG_1]]: i32) -> i32;
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32b(__a: u32, __b: u8) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_462155345eff895(__a as i32, (__b as u32) as i32) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32h(__a: u32, __b: u16) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_272725c78f4b77d8(__a as i32, (__b as u32) as i32) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32w(__a: u32, __b: u32) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_e2d7c1a8b1fbce0c(__a as i32, __b as i32) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32d(__a: u32, __b: u64) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_17cb5fa68264df63(__a as i32, __b as i64) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32cb(__a: u32, __b: u8) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_4abbdc21752fc676(__a as i32, (__b as u32) as i32) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32ch(__a: u32, __b: u16) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_a24e9017c6d6c1f5(__a as i32, (__b as u32) as i32) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32cw(__a: u32, __b: u32) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_cf85b123f0c23c23(__a as i32, __b as i32) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn __crc32cd(__a: u32, __b: u64) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_9cea499d891e45a3(__a as i32, __b as i64) as u32 }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn dot(
 // CHECK-NEXT:     a: core::arch::aarch64::int32x4_t,
@@ -265,7 +197,10 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn crc(a: u32, b: u8) -> u32 {
-// CHECK-NEXT:     unsafe { __crc32b(a, b) ^ __crc32cd(a, 0x1234567890u64) }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         core::arch::aarch64::__crc32b(a, b)
+// CHECK-NEXT:             ^ core::arch::aarch64::__crc32cd(a, 0x1234567890u64)
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
@@ -372,8 +307,10 @@ int main(void) {
 // CHECK-NEXT: #[target_feature(enable = "aes,bti,crc,dotprod,fcma,frintts,jsconv,lse,rcpc,rdm,sha2,sha3,sm4")]
 // CHECK-NEXT: unsafe fn crcs(a: u32, h: u16, w: u32, d: u64) -> u32 {
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         __crc32h(a, h) ^ __crc32w(a, w) ^ __crc32d(a, d) ^ __crc32cb(a, w as u8)
-// CHECK-NEXT:             ^ __crc32ch(a, h) ^ __crc32cw(a, w)
+// CHECK-NEXT:         core::arch::aarch64::__crc32h(a, h) ^ core::arch::aarch64::__crc32w(a, w)
+// CHECK-NEXT:             ^ core::arch::aarch64::__crc32d(a, d)
+// CHECK-NEXT:             ^ core::arch::aarch64::__crc32cb(a, w as u8)
+// CHECK-NEXT:             ^ core::arch::aarch64::__crc32ch(a, h) ^ core::arch::aarch64::__crc32cw(a, w)
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:

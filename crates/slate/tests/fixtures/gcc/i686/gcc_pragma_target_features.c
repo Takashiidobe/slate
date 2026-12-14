@@ -40,12 +40,6 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     fn __slate_intrinsic_3dba00505693e9de([[ARG_0]]: u32, [[ARG_1:arg[0-9]+]]: u32) -> u32;
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "bmi1")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _bextr_u32(__X: u32, __Y: u32, __Z: u32) -> u32 {
-// CHECK-NEXT:     unsafe { __slate_intrinsic_3dba00505693e9de(__X, __Y & 0xff | (__Z & 0xff) << 8i32) }
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "popcnt")]
 // CHECK-NEXT: #[inline(always)]
 // CHECK-NEXT: unsafe fn _mm_popcnt_u32(__X: u32) -> i32 {
@@ -56,7 +50,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn field(x: u32, start: u32, len: u32) -> u32 {
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         _bextr_u32(x, start, len)
+// CHECK-NEXT:         core::arch::x86::_bextr_u32(x, start, len)
 // CHECK-NEXT:             .wrapping_add(
 // CHECK-NEXT:                 __slate_intrinsic_3dba00505693e9de(
 // CHECK-NEXT:                     x,

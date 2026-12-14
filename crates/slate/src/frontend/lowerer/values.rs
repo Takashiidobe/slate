@@ -86,7 +86,9 @@ pub(super) fn bit_count_method(builtin: &str) -> Option<&'static str> {
         | "__builtin_clzl"
         | "__builtin_clzll"
         | "__builtin_clzg"
-        | "__builtin_elementwise_clzg" => Some("leading_zeros"),
+        | "__builtin_elementwise_clzg"
+        | "__builtin_arm_clz"
+        | "__builtin_arm_clz64" => Some("leading_zeros"),
         "__builtin_ctz"
         | "__builtin_ctzl"
         | "__builtin_ctzll"
@@ -206,8 +208,8 @@ fn bitreverse_function(builtin: &str) -> Option<&'static str> {
     match builtin {
         "__builtin_bitreverse8" => Some("u8::reverse_bits"),
         "__builtin_bitreverse16" => Some("u16::reverse_bits"),
-        "__builtin_bitreverse32" => Some("u32::reverse_bits"),
-        "__builtin_bitreverse64" => Some("u64::reverse_bits"),
+        "__builtin_bitreverse32" | "__builtin_arm_rbit" => Some("u32::reverse_bits"),
+        "__builtin_bitreverse64" | "__builtin_arm_rbit64" => Some("u64::reverse_bits"),
         _ => None,
     }
 }

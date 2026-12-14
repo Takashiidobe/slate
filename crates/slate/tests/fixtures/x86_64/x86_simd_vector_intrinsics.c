@@ -51,24 +51,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "ssse3")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn _mm_abs_epi8(__a: core::arch::x86_64::__m128i) -> core::arch::x86_64::__m128i {
-// CHECK-NEXT:     return core::arch::x86_64::__m128i::from(
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::mem::transmute::<core::simd::Simd<i8, 16>, core::simd::Simd<i64, 2>>(
-// CHECK-NEXT:                 core::simd::Simd::from_array(
-// CHECK-NEXT:                     core::mem::transmute::<core::simd::Simd<i64, 2>, core::simd::Simd<i8, 16>>(
-// CHECK-NEXT:                             <core::simd::Simd<i64, 2>>::from(__a),
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_array()
-// CHECK-NEXT:                         .map(|__lane| __lane.wrapping_abs()),
-// CHECK-NEXT:                 ),
-// CHECK-NEXT:             )
-// CHECK-NEXT:         },
-// CHECK-NEXT:     );
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: fn sse2_probe(out: &mut [i32]) {
 // CHECK-NEXT:     let a: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_set1_epi32(5i32)
@@ -96,7 +78,9 @@ int main(void) {
 // CHECK-NEXT:     let idx: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_setzero_si128()
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let abs_a: core::arch::x86_64::__m128i = unsafe { _mm_abs_epi8(a) };
+// CHECK-NEXT:     let abs_a: core::arch::x86_64::__m128i = unsafe {
+// CHECK-NEXT:         core::arch::x86_64::_mm_abs_epi8(a)
+// CHECK-NEXT:     };
 // CHECK-NEXT:     let shuf: core::arch::x86_64::__m128i = unsafe {
 // CHECK-NEXT:         core::arch::x86_64::_mm_shuffle_epi8(abs_a, idx)
 // CHECK-NEXT:     };

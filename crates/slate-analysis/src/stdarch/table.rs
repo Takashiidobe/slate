@@ -2,6 +2,148 @@ use super::{Gate, Immediate, Lane, StdarchFn, StdarchType::*};
 
 pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
     StdarchFn {
+        name: "__crc32b",
+        symbol: "__crc32b",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U8)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32cb",
+        symbol: "__crc32cb",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U8)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32cd",
+        symbol: "__crc32cd",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U64)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32ch",
+        symbol: "__crc32ch",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U16)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32cw",
+        symbol: "__crc32cw",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32d",
+        symbol: "__crc32d",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U64)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32h",
+        symbol: "__crc32h",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U16)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__crc32w",
+        symbol: "__crc32w",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__jcvt",
+        symbol: "__jcvt",
+        params: &[Scalar(Lane::F64)],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "__nop",
+        symbol: "__nop",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchArmHints),
+    },
+    StdarchFn {
+        name: "__rndr",
+        symbol: "__rndr",
+        params: &[Pointer {
+            mutable: true,
+            pointee: &Scalar(Lane::U64),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: Some(Gate::StdarchAarch64Rand),
+    },
+    StdarchFn {
+        name: "__rndrrs",
+        symbol: "__rndrrs",
+        params: &[Pointer {
+            mutable: true,
+            pointee: &Scalar(Lane::U64),
+        }],
+        ret: Scalar(Lane::I32),
+        immediates: &[],
+        gate: Some(Gate::StdarchAarch64Rand),
+    },
+    StdarchFn {
+        name: "__sev",
+        symbol: "__sev",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchArmHints),
+    },
+    StdarchFn {
+        name: "__sevl",
+        symbol: "__sevl",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchArmHints),
+    },
+    StdarchFn {
+        name: "__wfe",
+        symbol: "__wfe",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchArmHints),
+    },
+    StdarchFn {
+        name: "__wfi",
+        symbol: "__wfi",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchArmHints),
+    },
+    StdarchFn {
+        name: "__yield",
+        symbol: "__yield",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: Some(Gate::StdarchArmHints),
+    },
+    StdarchFn {
         name: "vaba_s16",
         symbol: "vaba_s16",
         params: &[
@@ -97451,6 +97593,14 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_bextr_u32",
+        symbol: "_bextr_u32",
+        params: &[Scalar(Lane::U32), Scalar(Lane::U32), Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_bextri_u32",
         symbol: "_bextri_u32",
         params: &[Scalar(Lane::U32)],
@@ -97594,6 +97744,14 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         symbol: "_blsr_u32",
         params: &[Scalar(Lane::U32)],
         ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_bswap",
+        symbol: "_bswap",
+        params: &[Scalar(Lane::I32)],
+        ret: Scalar(Lane::I32),
         immediates: &[],
         gate: None,
     },
@@ -98280,6 +98438,14 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_lzcnt_u32",
+        symbol: "_lzcnt_u32",
+        params: &[Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_m_prefetchrs",
         symbol: "_m_prefetchrs",
         params: &[Pointer {
@@ -98293,6 +98459,24 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
     StdarchFn {
         name: "_mm256_abs_epi16",
         symbol: "_mm256_abs_epi16",
+        params: &[Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_abs_epi32",
+        symbol: "_mm256_abs_epi32",
         params: &[Vector {
             name: "__m256i",
             element: Lane::I64,
@@ -98460,6 +98644,32 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         ret: Vector {
             name: "__m256i",
             element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_add_pd",
+        symbol: "_mm256_add_pd",
+        params: &[
+            Vector {
+                name: "__m256d",
+                element: Lane::F64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256d",
+                element: Lane::F64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256d",
+            element: Lane::F64,
             lanes: 4,
             count: 1,
         },
@@ -139964,6 +140174,42 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_abs_epi16",
+        symbol: "_mm512_abs_epi16",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_abs_epi32",
+        symbol: "_mm512_abs_epi32",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_abs_epi64",
         symbol: "_mm512_abs_epi64",
         params: &[Vector {
@@ -141170,6 +141416,19 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         name: "_mm512_broadcastmb_epi64",
         symbol: "_mm512_broadcastmb_epi64",
         params: &[Scalar(Lane::U8)],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_broadcastmw_epi32",
+        symbol: "_mm512_broadcastmw_epi32",
+        params: &[Scalar(Lane::U16)],
         ret: Vector {
             name: "__m512i",
             element: Lane::I64,
@@ -146467,6 +146726,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_dpwssd_epi32",
+        symbol: "_mm512_dpwssd_epi32",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_dpwssds_epi32",
         symbol: "_mm512_dpwssds_epi32",
         params: &[
@@ -149745,6 +150036,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_madd52hi_epu64",
+        symbol: "_mm512_madd52hi_epu64",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
         ret: Vector {
             name: "__m512i",
             element: Lane::I64,
@@ -159949,6 +160272,31 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m512",
             element: Lane::F32,
             lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_expandloadu_epi16",
+        symbol: "_mm512_mask_expandloadu_epi16",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::I16),
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
             count: 1,
         },
         immediates: &[],
@@ -186288,6 +186636,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_permutex2var_epi8",
+        symbol: "_mm512_permutex2var_epi8",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_permutex2var_pd",
         symbol: "_mm512_permutex2var_pd",
         params: &[
@@ -186610,6 +186990,24 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
     StdarchFn {
         name: "_mm512_popcnt_epi16",
         symbol: "_mm512_popcnt_epi16",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_popcnt_epi32",
+        symbol: "_mm512_popcnt_epi32",
         params: &[Vector {
             name: "__m512i",
             element: Lane::I64,
@@ -191744,6 +192142,24 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_abs_epi8",
+        symbol: "_mm_abs_epi8",
+        params: &[Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_abs_ph",
         symbol: "_mm_abs_ph",
         params: &[Vector {
@@ -192083,6 +192499,32 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_add_ss",
+        symbol: "_mm_add_ss",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_adds_epi16",
         symbol: "_mm_adds_epi16",
         params: &[
@@ -192207,6 +192649,32 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m128d",
             element: Lane::F64,
             lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_addsub_ps",
+        symbol: "_mm_addsub_ps",
+        params: &[
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m128",
+                element: Lane::F32,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128",
+            element: Lane::F32,
+            lanes: 4,
             count: 1,
         },
         immediates: &[],
@@ -193037,6 +193505,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             position: 2,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_blendv_epi8",
+        symbol: "_mm_blendv_epi8",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -195478,6 +195978,35 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cmpistrm",
+        symbol: "_mm_cmpistrm",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
         immediates: &[Immediate {
             position: 2,
             lane: Lane::I32,
@@ -202062,6 +202591,38 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             name: "__m128h",
             element: Lane::F16,
             lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_fmadd_pd",
+        symbol: "_mm_fmadd_pd",
+        params: &[
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128d",
+                element: Lane::F64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
             count: 1,
         },
         immediates: &[],
@@ -242576,6 +243137,14 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_pause",
+        symbol: "_mm_pause",
+        params: &[],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_permute_pd",
         symbol: "_mm_permute_pd",
         params: &[Vector {
@@ -245328,6 +245897,32 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         symbol: "_mm_sfence",
         params: &[],
         ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_sha1msg1_epu32",
+        symbol: "_mm_sha1msg1_epu32",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
         immediates: &[],
         gate: None,
     },
@@ -249687,6 +250282,14 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_rdtsc",
+        symbol: "_rdtsc",
+        params: &[],
+        ret: Scalar(Lane::U64),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_store_mask16",
         symbol: "_store_mask16",
         params: &[
@@ -249937,6 +250540,14 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_bextr_u64",
+        symbol: "_bextr_u64",
+        params: &[Scalar(Lane::U64), Scalar(Lane::U32), Scalar(Lane::U32)],
+        ret: Scalar(Lane::U64),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_bittest64",
         symbol: "_bittest64",
         params: &[
@@ -250073,6 +250684,14 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_bswap64",
+        symbol: "_bswap64",
+        params: &[Scalar(Lane::I64)],
+        ret: Scalar(Lane::I64),
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_bzhi_u64",
         symbol: "_bzhi_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U32)],
@@ -250115,6 +250734,14 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             pointee: &Scalar(Lane::U8),
         }],
         ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_lzcnt_u64",
+        symbol: "_lzcnt_u64",
+        params: &[Scalar(Lane::U64)],
+        ret: Scalar(Lane::U64),
         immediates: &[],
         gate: None,
     },
@@ -250508,6 +251135,27 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_cvti64_sh",
+        symbol: "_mm_cvti64_sh",
+        params: &[
+            Vector {
+                name: "__m128h",
+                element: Lane::F16,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::I64),
+        ],
+        ret: Vector {
+            name: "__m128h",
+            element: Lane::F16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_cvti64_ss",
         symbol: "_mm_cvti64_ss",
         params: &[
@@ -250525,6 +251173,19 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cvtsd_i64",
+        symbol: "_mm_cvtsd_i64",
+        params: &[Vector {
+            name: "__m128d",
+            element: Lane::F64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Scalar(Lane::I64),
         immediates: &[],
         gate: None,
     },
@@ -251053,6 +251714,22 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_extract_epi64",
+        symbol: "_mm_extract_epi64",
+        params: &[Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Scalar(Lane::I64),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {

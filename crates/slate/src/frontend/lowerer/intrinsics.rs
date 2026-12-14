@@ -27,6 +27,12 @@ pub(super) fn builtin_intrinsic(
         }
         "__builtin_frame_address" => Some("llvm.frameaddress"),
         "__builtin_return_address" => Some("llvm.returnaddress"),
+        "__builtin_arm_cls" => Some("llvm.aarch64.cls"),
+        "__builtin_arm_cls64" => Some("llvm.aarch64.cls64"),
+        "__builtin_arm_rint32x" | "__builtin_arm_rint32xf" => Some("llvm.aarch64.frint32x"),
+        "__builtin_arm_rint32z" | "__builtin_arm_rint32zf" => Some("llvm.aarch64.frint32z"),
+        "__builtin_arm_rint64x" | "__builtin_arm_rint64xf" => Some("llvm.aarch64.frint64x"),
+        "__builtin_arm_rint64z" | "__builtin_arm_rint64zf" => Some("llvm.aarch64.frint64z"),
         "_mm_pause" => Some("llvm.x86.sse2.pause"),
         "_mm_lfence" => Some("llvm.x86.sse2.lfence"),
         "_mm_mfence" => Some("llvm.x86.sse2.mfence"),

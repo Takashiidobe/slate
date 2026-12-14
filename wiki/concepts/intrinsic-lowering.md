@@ -88,7 +88,11 @@
   (`frontend/lowerer/stdarch.rs`) maps `Lane` to `Prim`, `Gate` to
   `rust::Feature`, and vector names to `core::arch` paths. aarch64 uses
   `core::arch::aarch64`, x86_64 `core::arch::x86_64` (both x86 tables), i686
-  `core::arch::x86` (no x86_64-only functions). A system-header function, with
+  `core::arch::x86` (no x86_64-only functions). The aarch64 table holds NEON
+  `v*` and ACLE `__*` names (`__crc32*`, `__jcvt`, `__nop`, `__rndr`); ACLE
+  builtins stdarch lacks use integer methods (`__builtin_arm_clz`/`rbit`) or
+  explicit LLVM names (`cls`, `rint32z`…). Each immediate keeps its stdarch
+  const type (`i32`, or `u32` for kshift and mask shifts). A system-header function, with
   or without a body, whose name and signature match a table entry (vector lane
   type and count, scalar width and kind, any pointer, tuple record) is not
   emitted; calls become

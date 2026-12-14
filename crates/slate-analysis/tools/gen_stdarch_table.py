@@ -36,6 +36,8 @@ FEATURES = {
     "stdarch_x86_avx512_f16": "StdarchX86Avx512F16",
     "stdarch_x86_rtm": "StdarchX86Rtm",
     "movrs_target_feature": "MovrsTargetFeature",
+    "stdarch_arm_hints": "StdarchArmHints",
+    "stdarch_aarch64_rand": "StdarchAarch64Rand",
 }
 ALIASES = re.compile(
     r"v(ld[1-4]q?(_dup|_lane)?|st[1-4]q?(_lane)?|dup[bhq]?_laneq?|extq?|copyq?_laneq?|getq?_lane|setq?_lane|create)"
@@ -43,9 +45,9 @@ ALIASES = re.compile(
 )
 ALIAS_LANES = {"u16": ("bf16", "Lane::U16", "Lane::BF16"), "u8": ("mf8", "Lane::U8", "Lane::MF8")}
 TABLES = [
-    ("AARCH64_STDARCH", ["aarch64/neon", "arm_shared/neon"], "v"),
-    ("X86_STDARCH", ["x86"], "_"),
-    ("X86_64_STDARCH", ["x86_64"], "_"),
+    ("AARCH64_STDARCH", ["aarch64/neon", "arm_shared/neon", "aarch64", "arm_shared"], ("v", "__")),
+    ("X86_STDARCH", ["x86"], ("_",)),
+    ("X86_64_STDARCH", ["x86_64"], ("_",)),
 ]
 
 
@@ -115,7 +117,8 @@ def functions(sources: list[str], prefix: str):
                 name, generics, params, ret = m.groups()
                 if name in found or not name.startswith(prefix):
                     continue
-                block = text[text.rfind("\n}\n", 0, m.start()) + 3 : m.start()]
+                start = max(text.rfind("\n}\n", 0, m.start()) + 3, text.rfind(";\n", 0, m.start()) + 2)
+                block = text[start : m.start()]
                 attrs = attributes(block)
                 if any(
                     attr.startswith("cfg(") and 'target_arch = "arm"' in attr and "not(" not in attr
