@@ -129,7 +129,11 @@
   so a prototype never names a typedef that may be missing) as the
   preprocessor's [`macro_declarations`](preprocessor.md#includes). Taking such a
   function's address is a barrier. Regenerate the table after bumping the
-  toolchain.
+  toolchain. Stdarch has no bf16 or mf8 NEON types, so the generator also
+  emits `AARCH64_ALIASES`: bit-move intrinsics only (loads, stores, dup, lane
+  get/set/copy, ext, create) named `_bf16`/`_mf8` call their `_u16`/`_u8`
+  twin (`StdarchFn::symbol`), with `Lane::BF16`/`Lane::MF8` giving the C
+  prototype and type match. Never alias an intrinsic that does arithmetic.
 - Parser `intrinsic<T, llvm.name>(..)` values, produced by sema's
   [vector builtin expansion](ir/builtins.md#vector-builtin-expansion), find
   their entry by LLVM name and take the same path.

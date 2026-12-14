@@ -22,6 +22,10 @@ pub(super) fn bf16_from_bits(bits: u16) -> Expr {
     )
 }
 
+pub(super) fn bf16_from_bits_expr(bits: Expr) -> Expr {
+    support_call("from_bits", vec![bits])
+}
+
 pub(super) fn bf16_to_bits(value: Expr) -> Expr {
     support_call("to_bits", vec![value])
 }

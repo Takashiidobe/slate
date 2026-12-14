@@ -37,6 +37,11 @@ FEATURES = {
     "stdarch_x86_rtm": "StdarchX86Rtm",
     "movrs_target_feature": "MovrsTargetFeature",
 }
+ALIASES = re.compile(
+    r"v(ld[1-4]q?(_dup|_lane)?|st[1-4]q?(_lane)?|dup[bhq]?_laneq?|extq?|copyq?_laneq?|getq?_lane|setq?_lane|create)"
+    r"_(?P<element>u8|u16)(_x[234])?"
+)
+ALIAS_LANES = {"u16": ("bf16", "Lane::U16", "Lane::BF16"), "u8": ("mf8", "Lane::U8", "Lane::MF8")}
 TABLES = [
     ("AARCH64_STDARCH", ["aarch64/neon", "arm_shared/neon"], "v"),
     ("X86_STDARCH", ["x86"], "_"),
@@ -143,6 +148,36 @@ def functions(sources: list[str], prefix: str):
     return found
 
 
+def aliases(rows):
+    found = {}
+    for name, (params, ret, legacy, gate) in rows.items():
+        m = ALIASES.fullmatch(name)
+        if not m:
+            continue
+        element, native, alias = ALIAS_LANES[m["element"]]
+        found[name[: m.start("element")] + element + name[m.end("element") :]] = (
+            [param.replace(native, alias) for param in params],
+            ret.replace(native, alias),
+            legacy,
+            gate,
+            name,
+        )
+    return found
+
+
+def emit(out, table, rows):
+    out += ["", f"pub(super) static {table}: &[StdarchFn] = &["]
+    for name in sorted(rows):
+        params, ret, legacy, gate, *symbol = rows[name]
+        feature = f"Some(Gate::{FEATURES[gate]})" if gate else "None"
+        out.append(
+            f'    StdarchFn {{ name: "{name}", symbol: "{symbol[0] if symbol else name}", '
+            f'params: &[{", ".join(params)}], ret: {ret}, '
+            f"immediates: &[{', '.join(map(str, legacy))}], gate: {feature} }},"
+        )
+    out.append("];")
+
+
 def main() -> None:
     out = [
         "use super::{Gate, Lane, StdarchFn, StdarchType::*};",
@@ -151,15 +186,11 @@ def main() -> None:
     for table, sources, prefix in TABLES:
         rows = functions(sources, prefix)
         counts.append(f"{table} {len(rows)}")
-        out += ["", f"pub(super) static {table}: &[StdarchFn] = &["]
-        for name in sorted(rows):
-            params, ret, legacy, gate = rows[name]
-            feature = f"Some(Gate::{FEATURES[gate]})" if gate else "None"
-            out.append(
-                f'    StdarchFn {{ name: "{name}", params: &[{", ".join(params)}], ret: {ret}, '
-                f"immediates: &[{', '.join(map(str, legacy))}], gate: {feature} }},"
-            )
-        out.append("];")
+        emit(out, table, rows)
+        if table == "AARCH64_STDARCH":
+            alias_rows = aliases(rows)
+            counts.append(f"AARCH64_ALIASES {len(alias_rows)}")
+            emit(out, "AARCH64_ALIASES", alias_rows)
     OUT.write_text("\n".join(out) + "\n")
     print(", ".join(counts))
 

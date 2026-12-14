@@ -8,6 +8,7 @@ use slate_parser::target_info::TargetFamily;
 #[derive(Debug)]
 pub struct StdarchFn {
     pub name: &'static str,
+    pub symbol: &'static str,
     pub params: &'static [StdarchType],
     pub ret: StdarchType,
     pub immediates: &'static [usize],
@@ -44,13 +45,15 @@ pub enum Lane {
     F16,
     F32,
     F64,
+    BF16,
+    MF8,
 }
 
 impl Lane {
     pub fn bits(self) -> u32 {
         match self {
-            Lane::I8 | Lane::U8 => 8,
-            Lane::I16 | Lane::U16 | Lane::F16 => 16,
+            Lane::I8 | Lane::U8 | Lane::MF8 => 8,
+            Lane::I16 | Lane::U16 | Lane::F16 | Lane::BF16 => 16,
             Lane::I32 | Lane::U32 | Lane::F32 => 32,
             Lane::I64 | Lane::U64 | Lane::F64 => 64,
             Lane::U128 => 128,
@@ -78,7 +81,7 @@ pub enum Gate {
     StdarchX86Rtm,
 }
 
-static AARCH64: [&[StdarchFn]; 1] = [table::AARCH64_STDARCH];
+static AARCH64: [&[StdarchFn]; 2] = [table::AARCH64_STDARCH, table::AARCH64_ALIASES];
 static X86_64: [&[StdarchFn]; 2] = [table::X86_STDARCH, table::X86_64_STDARCH];
 static X86: [&[StdarchFn]; 1] = [table::X86_STDARCH];
 
@@ -115,7 +118,18 @@ fn numeric_shape(numeric: &ir::NumericType) -> (u32, bool) {
 }
 
 fn lane_matches(lane: Lane, numeric: &ir::NumericType) -> bool {
-    (lane.bits(), lane.is_float()) == numeric_shape(numeric)
+    match lane {
+        Lane::BF16 => *numeric == ir::NumericType::Float(ir::FloatType::BF16),
+        Lane::MF8 => matches!(
+            numeric,
+            ir::NumericType::Integer {
+                signed: false,
+                width: 8,
+                ..
+            }
+        ),
+        _ => (lane.bits(), lane.is_float()) == numeric_shape(numeric),
+    }
 }
 
 fn compatible(module: &ir::Module, c: &ir::Type, rust: StdarchType) -> bool {

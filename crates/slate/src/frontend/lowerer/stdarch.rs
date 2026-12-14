@@ -31,8 +31,8 @@ fn prim(lane: Lane) -> Prim {
         Lane::I16 => Prim::I16,
         Lane::I32 => Prim::I32,
         Lane::I64 => Prim::I64,
-        Lane::U8 => Prim::U8,
-        Lane::U16 => Prim::U16,
+        Lane::U8 | Lane::MF8 => Prim::U8,
+        Lane::U16 | Lane::BF16 => Prim::U16,
         Lane::U32 => Prim::U32,
         Lane::U64 => Prim::U64,
         Lane::U128 => Prim::U128,
@@ -71,6 +71,7 @@ fn integer_bits(prim: Prim) -> Option<u32> {
 
 fn c_builtin_scalar(lane: Lane) -> &'static str {
     match prim(lane) {
+        _ if matches!(lane, Lane::BF16 | Lane::MF8) => c_scalar(lane),
         Prim::I8 => "signed char",
         Prim::U8 => "unsigned char",
         Prim::I16 => "short",
@@ -86,6 +87,8 @@ fn c_builtin_scalar(lane: Lane) -> &'static str {
 
 fn c_scalar(lane: Lane) -> &'static str {
     match prim(lane) {
+        _ if lane == Lane::BF16 => "bfloat16_t",
+        _ if lane == Lane::MF8 => "mfloat8_t",
         Prim::I8 => "int8_t",
         Prim::U8 => "uint8_t",
         Prim::I16 => "int16_t",
@@ -110,6 +113,18 @@ fn c_type(arch: Arch, ty: StdarchType) -> String {
         StdarchType::Scalar(lane) => c_builtin_scalar(lane).to_owned(),
         StdarchType::Pointer { mutable: true, .. } => "void *".to_owned(),
         StdarchType::Pointer { mutable: false, .. } => "const void *".to_owned(),
+        StdarchType::Vector {
+            element: element @ (Lane::BF16 | Lane::MF8),
+            lanes,
+            count,
+            ..
+        } if arch.vectors_by_name => {
+            let scalar = c_scalar(element).trim_end_matches("_t");
+            match count {
+                1 => format!("{scalar}x{lanes}_t"),
+                _ => format!("{scalar}x{lanes}x{count}_t"),
+            }
+        }
         StdarchType::Vector { name, .. } if arch.vectors_by_name => name.to_owned(),
         StdarchType::Vector { element, lanes, .. } => {
             let bytes = lanes * element.bits() / 8;
@@ -246,6 +261,7 @@ impl FunctionLowerer<'_, '_> {
             let from = self.lower_type(&argument.ty)?;
             args.push(match expected {
                 _ if from == to => lowered,
+                StdarchType::Scalar(Lane::BF16) => bfloat16::bf16_to_bits(lowered),
                 StdarchType::Pointer { .. } => Expr::cast(lowered, to),
                 _ => Expr::Transmute {
                     from,
@@ -260,7 +276,7 @@ impl FunctionLowerer<'_, '_> {
         let path = rust::Path::new(
             arch.path
                 .split("::")
-                .chain([intrinsic.name])
+                .chain([intrinsic.symbol])
                 .map(rust::Ident::from),
         );
         let func = if generics.is_empty() {
@@ -285,6 +301,7 @@ impl FunctionLowerer<'_, '_> {
             StdarchType::Vector { .. } => {
                 self.convert_arch(call, result, Some(intrinsic.ret), None)
             }
+            StdarchType::Scalar(Lane::BF16) => Ok(bfloat16::bf16_from_bits_expr(call)),
             _ => Ok(Expr::Transmute {
                 from: returned,
                 to: wanted,
@@ -416,7 +433,11 @@ impl FunctionLowerer<'_, '_> {
         else {
             return Ok(None);
         };
-        let rust::Type::Prim(lane) = self.lower_type(&ir::Type::Numeric(element))? else {
+        let lane = match element {
+            ir::NumericType::Float(ir::FloatType::BF16) => rust::Type::Prim(Prim::U16),
+            _ => self.lower_type(&ir::Type::Numeric(element))?,
+        };
+        let rust::Type::Prim(lane) = lane else {
             return Ok(None);
         };
         let simd = intrinsics::simd_type(rust::Type::Prim(lane), lanes.into());
