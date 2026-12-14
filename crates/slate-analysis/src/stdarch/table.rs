@@ -1,4 +1,4 @@
-use super::{Gate, Lane, StdarchFn, StdarchType::*};
+use super::{Gate, Immediate, Lane, StdarchFn, StdarchType::*};
 
 pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
     StdarchFn {
@@ -12595,7 +12595,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12627,7 +12630,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12659,7 +12665,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12691,7 +12700,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12787,7 +12799,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12819,7 +12834,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12851,7 +12869,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12883,7 +12904,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -12979,7 +13003,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13011,7 +13038,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13043,7 +13073,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13075,7 +13108,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13171,7 +13207,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13203,7 +13242,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13235,7 +13277,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13267,7 +13312,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13395,7 +13443,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13427,7 +13478,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13459,7 +13513,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13491,7 +13548,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13619,7 +13679,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13651,7 +13714,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13683,7 +13749,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13715,7 +13784,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13843,7 +13915,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13875,7 +13950,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13907,7 +13985,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -13939,7 +14020,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -14067,7 +14151,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -14099,7 +14186,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -14131,7 +14221,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -14163,7 +14256,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFcma),
     },
     StdarchFn {
@@ -14661,7 +14757,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14687,7 +14792,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14713,7 +14827,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14739,7 +14862,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14765,7 +14897,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14791,7 +14932,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14817,7 +14967,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14843,7 +15002,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14869,7 +15037,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14895,7 +15072,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14921,7 +15107,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14947,7 +15142,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14973,7 +15177,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -14999,7 +15212,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15025,7 +15247,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15051,7 +15282,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15077,7 +15317,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15103,7 +15352,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15129,7 +15387,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15155,7 +15422,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15181,7 +15457,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15207,7 +15492,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15233,7 +15527,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15259,7 +15562,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15285,7 +15597,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15311,7 +15632,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15337,7 +15667,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15363,7 +15702,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15389,7 +15737,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15415,7 +15772,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15441,7 +15807,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15467,7 +15842,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15493,7 +15877,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15519,7 +15912,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15545,7 +15947,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15571,7 +15982,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15597,7 +16017,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15623,7 +16052,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15649,7 +16087,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15675,7 +16122,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15701,7 +16157,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15727,7 +16192,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15753,7 +16227,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15779,7 +16262,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15805,7 +16297,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15831,7 +16332,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15857,7 +16367,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15883,7 +16402,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15909,7 +16437,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15935,7 +16472,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15961,7 +16507,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -15987,7 +16542,16 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -16455,7 +17019,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16473,7 +17040,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16491,7 +17061,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16509,7 +17082,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16527,7 +17103,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16545,7 +17124,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16563,7 +17145,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16581,7 +17166,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16599,7 +17187,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16617,7 +17208,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16635,7 +17229,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -16653,7 +17250,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -17081,7 +17681,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvtd_n_f64_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::F64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -17089,7 +17692,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvtd_n_f64_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::F64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -17097,7 +17703,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvtd_n_s64_f64",
         params: &[Scalar(Lane::F64)],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -17105,7 +17714,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvtd_n_u64_f64",
         params: &[Scalar(Lane::F64)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -17177,7 +17789,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_f16_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17185,7 +17800,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_f16_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17193,7 +17811,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_f16_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17201,7 +17822,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_f16_u16",
         params: &[Scalar(Lane::U16)],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17209,7 +17833,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_f16_u32",
         params: &[Scalar(Lane::U32)],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17217,7 +17844,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_f16_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17225,7 +17855,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_s16_f16",
         params: &[Scalar(Lane::F16)],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17233,7 +17866,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_s32_f16",
         params: &[Scalar(Lane::F16)],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17241,7 +17877,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_s64_f16",
         params: &[Scalar(Lane::F16)],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17249,7 +17888,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_u16_f16",
         params: &[Scalar(Lane::F16)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17257,7 +17899,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_u32_f16",
         params: &[Scalar(Lane::F16)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -17265,7 +17910,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvth_n_u64_f16",
         params: &[Scalar(Lane::F16)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -18327,7 +18975,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18345,7 +18996,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18363,7 +19017,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18381,7 +19038,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18399,7 +19059,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18417,7 +19080,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18435,7 +19101,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18453,7 +19122,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18471,7 +19143,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18489,7 +19164,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18507,7 +19185,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18525,7 +19206,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18657,7 +19341,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvts_n_f32_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::F32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18665,7 +19352,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvts_n_f32_u32",
         params: &[Scalar(Lane::U32)],
         ret: Scalar(Lane::F32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18673,7 +19363,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvts_n_s32_f32",
         params: &[Scalar(Lane::F32)],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18681,7 +19374,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vcvts_n_u32_f32",
         params: &[Scalar(Lane::F32)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18945,7 +19641,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -18977,7 +19676,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19009,7 +19711,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19041,7 +19746,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19137,7 +19845,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19169,7 +19880,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19201,7 +19915,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19233,7 +19950,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19315,7 +20035,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19333,7 +20056,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19351,7 +20077,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19369,7 +20098,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19387,7 +20119,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19405,7 +20140,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19423,7 +20161,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19441,7 +20182,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19459,7 +20203,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19477,7 +20224,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19495,7 +20245,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19513,7 +20266,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19531,7 +20287,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19549,7 +20308,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19567,7 +20329,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19585,7 +20350,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19603,7 +20371,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19621,7 +20392,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19639,7 +20413,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19657,7 +20434,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19675,7 +20455,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19693,7 +20476,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19711,7 +20497,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19729,7 +20518,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19747,7 +20539,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19765,7 +20560,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19783,7 +20581,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19801,7 +20602,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -19996,7 +20800,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20009,7 +20816,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20022,7 +20832,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20035,7 +20848,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20048,7 +20864,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20061,7 +20880,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20074,7 +20896,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20087,7 +20912,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20100,7 +20928,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20113,7 +20944,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20126,7 +20960,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20139,7 +20976,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20152,7 +20992,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -20165,7 +21008,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20178,7 +21024,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20191,7 +21040,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20204,7 +21056,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -20217,7 +21072,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20230,7 +21088,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20243,7 +21104,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20261,7 +21125,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20279,7 +21146,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20297,7 +21167,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20315,7 +21188,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20333,7 +21209,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20351,7 +21230,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20369,7 +21251,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20387,7 +21272,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20405,7 +21293,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20423,7 +21314,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20441,7 +21335,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20459,7 +21356,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20477,7 +21377,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20495,7 +21398,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20513,7 +21419,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20531,7 +21440,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20549,7 +21461,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20567,7 +21482,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20585,7 +21503,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20603,7 +21524,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20621,7 +21545,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20639,7 +21566,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20657,7 +21587,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20675,7 +21608,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20693,7 +21629,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20711,7 +21650,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20729,7 +21671,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20747,7 +21692,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20942,7 +21890,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20955,7 +21906,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20968,7 +21922,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20981,7 +21938,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -20994,7 +21954,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21007,7 +21970,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21705,7 +22671,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21731,7 +22700,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21757,7 +22729,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21783,7 +22758,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21809,7 +22787,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21835,7 +22816,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21861,7 +22845,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21887,7 +22874,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21913,7 +22903,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21939,7 +22932,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21965,7 +22961,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -21991,7 +22990,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22017,7 +23019,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22043,7 +23048,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22069,7 +23077,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22095,7 +23106,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22121,7 +23135,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22147,7 +23164,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22173,7 +23193,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22199,7 +23222,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22225,7 +23251,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22251,7 +23280,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22277,7 +23309,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22303,7 +23338,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22329,7 +23367,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22355,7 +23396,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22381,7 +23425,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22407,7 +23454,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22535,7 +23585,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22567,7 +23620,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22599,7 +23655,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22631,7 +23690,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22663,7 +23725,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22695,7 +23760,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22793,7 +23861,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22810,7 +23881,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -22835,7 +23909,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -22852,7 +23929,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -22980,7 +24060,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23012,7 +24095,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23044,7 +24130,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23076,7 +24165,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23108,7 +24200,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23140,7 +24235,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23238,7 +24336,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23255,7 +24356,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23319,7 +24423,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23351,7 +24458,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23383,7 +24493,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23415,7 +24528,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23511,7 +24627,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23543,7 +24662,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23575,7 +24697,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23607,7 +24732,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23703,7 +24831,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23735,7 +24866,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23767,7 +24901,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23799,7 +24936,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23895,7 +25035,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23927,7 +25070,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23959,7 +25105,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -23991,7 +25140,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24151,7 +25303,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24183,7 +25338,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24215,7 +25373,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24247,7 +25408,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24279,7 +25443,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24311,7 +25478,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24409,7 +25579,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24426,7 +25599,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24451,7 +25627,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -24468,7 +25647,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -24596,7 +25778,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24628,7 +25813,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24660,7 +25848,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24692,7 +25883,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24724,7 +25918,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24756,7 +25953,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24854,7 +26054,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -24871,7 +26074,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25136,7 +26342,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -25149,7 +26358,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25162,7 +26374,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25175,7 +26390,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25188,7 +26406,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25201,7 +26422,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25214,7 +26438,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25227,7 +26454,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25240,7 +26470,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25253,7 +26486,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25266,7 +26502,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25279,7 +26518,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25292,7 +26534,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25305,7 +26550,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25570,7 +26818,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -25583,7 +26834,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25596,7 +26850,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::F64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25609,7 +26866,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25622,7 +26882,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25635,7 +26898,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25648,7 +26914,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25661,7 +26930,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25674,7 +26946,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25687,7 +26962,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25700,7 +26978,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25713,7 +26994,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25726,7 +27010,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -25739,7 +27026,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26803,7 +28093,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -26827,7 +28120,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26851,7 +28147,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26875,7 +28174,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26899,7 +28201,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26923,7 +28228,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26947,7 +28255,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26971,7 +28282,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -26995,7 +28309,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -27019,7 +28336,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -27043,7 +28363,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -27067,7 +28390,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -27091,7 +28417,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -27115,7 +28444,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28259,7 +29591,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -28283,7 +29618,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28307,7 +29645,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28331,7 +29672,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28355,7 +29699,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28379,7 +29726,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28403,7 +29753,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28427,7 +29780,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28451,7 +29807,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28475,7 +29834,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28499,7 +29861,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28523,7 +29888,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28547,7 +29915,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -28571,7 +29942,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29571,7 +30945,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -29595,7 +30972,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29619,7 +30999,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29643,7 +31026,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29667,7 +31053,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29691,7 +31080,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29715,7 +31107,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29739,7 +31134,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29763,7 +31161,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29787,7 +31188,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29811,7 +31215,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29835,7 +31242,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29859,7 +31269,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -29883,7 +31296,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30355,7 +31771,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -30379,7 +31798,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30403,7 +31825,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30427,7 +31852,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30451,7 +31879,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30475,7 +31906,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30499,7 +31933,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30523,7 +31960,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30547,7 +31987,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30571,7 +32014,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30595,7 +32041,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30619,7 +32068,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30643,7 +32095,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -30667,7 +32122,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31139,7 +32597,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -31163,7 +32624,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31187,7 +32651,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31211,7 +32678,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31235,7 +32705,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31259,7 +32732,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31283,7 +32759,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31307,7 +32786,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31331,7 +32813,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31355,7 +32840,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31379,7 +32867,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31403,7 +32894,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31427,7 +32921,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31451,7 +32948,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31923,7 +33423,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -31947,7 +33450,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31971,7 +33477,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -31995,7 +33504,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32019,7 +33531,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32043,7 +33558,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32067,7 +33585,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32091,7 +33612,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32115,7 +33639,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32139,7 +33666,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32163,7 +33693,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32187,7 +33720,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32211,7 +33747,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32235,7 +33774,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32707,7 +34249,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -32731,7 +34276,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32755,7 +34303,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32779,7 +34330,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32803,7 +34357,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32827,7 +34384,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32851,7 +34411,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32875,7 +34438,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32899,7 +34465,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32923,7 +34492,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32947,7 +34519,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32971,7 +34546,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -32995,7 +34573,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33019,7 +34600,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33491,7 +35075,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -33515,7 +35102,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33539,7 +35129,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33563,7 +35156,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33587,7 +35183,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33611,7 +35210,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33635,7 +35237,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33659,7 +35264,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33683,7 +35291,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33707,7 +35318,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33731,7 +35345,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33755,7 +35372,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33779,7 +35399,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -33803,7 +35426,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -34003,7 +35629,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34027,7 +35656,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34051,7 +35683,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34075,7 +35710,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34099,7 +35737,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34123,7 +35764,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34147,7 +35791,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -34184,7 +35831,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34210,7 +35860,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34236,7 +35889,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34262,7 +35918,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34288,7 +35947,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34314,7 +35976,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34340,7 +36005,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34366,7 +36034,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34392,7 +36063,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34418,7 +36092,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34444,7 +36121,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34470,7 +36150,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34496,7 +36179,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34522,7 +36208,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34548,7 +36237,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34574,7 +36266,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34600,7 +36295,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34626,7 +36324,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34652,7 +36353,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34678,7 +36382,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34704,7 +36411,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34730,7 +36440,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34756,7 +36469,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34782,7 +36498,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34808,7 +36527,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34834,7 +36556,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34860,7 +36585,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34886,7 +36614,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34912,7 +36643,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34938,7 +36672,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34964,7 +36701,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -34990,7 +36730,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35016,7 +36759,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35042,7 +36788,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35068,7 +36817,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35094,7 +36846,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35120,7 +36875,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35146,7 +36904,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35172,7 +36933,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35198,7 +36962,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35224,7 +36991,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -35250,7 +37020,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLut),
     },
     StdarchFn {
@@ -37198,7 +38971,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37230,7 +39006,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37262,7 +39041,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37294,7 +39076,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37326,7 +39111,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37358,7 +39146,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37390,7 +39181,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37422,7 +39216,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37454,7 +39251,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37486,7 +39286,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37845,7 +39648,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37877,7 +39683,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37909,7 +39718,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37941,7 +39753,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -37973,7 +39788,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38005,7 +39823,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38037,7 +39858,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38069,7 +39893,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38401,7 +40228,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38433,7 +40263,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38465,7 +40298,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38497,7 +40333,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38529,7 +40368,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38561,7 +40403,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38593,7 +40438,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -38625,7 +40473,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39021,7 +40872,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39053,7 +40907,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39085,7 +40942,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39117,7 +40977,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39149,7 +41012,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39181,7 +41047,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39213,7 +41082,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39245,7 +41117,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39277,7 +41152,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39309,7 +41187,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39732,7 +41613,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39764,7 +41648,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39796,7 +41683,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39828,7 +41718,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39860,7 +41753,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39892,7 +41788,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39924,7 +41823,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39956,7 +41858,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -39988,7 +41893,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40020,7 +41928,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40379,7 +42290,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40411,7 +42325,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40443,7 +42360,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40475,7 +42395,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40507,7 +42430,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40539,7 +42465,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40571,7 +42500,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40603,7 +42535,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40935,7 +42870,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40967,7 +42905,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -40999,7 +42940,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41031,7 +42975,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41063,7 +43010,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41095,7 +43045,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41127,7 +43080,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41159,7 +43115,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41555,7 +43514,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41587,7 +43549,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41619,7 +43584,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41651,7 +43619,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41683,7 +43654,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41715,7 +43689,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41747,7 +43724,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41779,7 +43759,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41811,7 +43794,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -41843,7 +43829,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43182,7 +45171,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43208,7 +45200,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43234,7 +45229,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43260,7 +45258,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43286,7 +45287,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43312,7 +45316,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43338,7 +45345,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43364,7 +45374,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43390,7 +45403,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43416,7 +45432,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43442,7 +45461,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43468,7 +45490,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43494,7 +45519,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43520,7 +45548,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43865,7 +45896,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43881,7 +45915,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43905,7 +45942,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -43921,7 +45961,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -43947,7 +45990,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43973,7 +46019,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -43999,7 +46048,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44025,7 +46077,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44051,7 +46106,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44077,7 +46135,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44103,7 +46164,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44129,7 +46193,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44442,7 +46509,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44468,7 +46538,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44494,7 +46567,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44520,7 +46596,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44546,7 +46625,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44572,7 +46654,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44598,7 +46683,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -44624,7 +46712,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45002,7 +47093,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45028,7 +47122,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45054,7 +47151,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45080,7 +47180,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45106,7 +47209,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45132,7 +47238,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45158,7 +47267,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45184,7 +47296,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45210,7 +47325,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45236,7 +47354,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45262,7 +47383,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45288,7 +47412,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45314,7 +47441,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45340,7 +47470,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45685,7 +47818,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45701,7 +47837,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45805,7 +47944,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45831,7 +47973,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45857,7 +48002,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45883,7 +48031,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45909,7 +48060,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45935,7 +48089,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45980,7 +48137,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -45996,7 +48156,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46020,7 +48183,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -46036,7 +48202,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -46140,7 +48309,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46166,7 +48338,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46192,7 +48367,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46218,7 +48396,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46244,7 +48425,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46270,7 +48454,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46315,7 +48502,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -46331,7 +48521,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::F32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -50693,7 +52886,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -50725,7 +52921,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -50757,7 +52956,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -50789,7 +52991,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -50939,7 +53144,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -50971,7 +53179,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51003,7 +53214,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51035,7 +53249,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51170,7 +53387,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51187,7 +53407,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51212,7 +53435,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51229,7 +53455,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51269,7 +53498,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51301,7 +53533,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51333,7 +53568,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51365,7 +53603,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51515,7 +53756,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51547,7 +53791,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51579,7 +53826,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51611,7 +53861,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51746,7 +53999,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51763,7 +54019,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51788,7 +54047,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51805,7 +54067,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51839,7 +54104,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51865,7 +54133,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51891,7 +54162,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -51917,7 +54191,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52027,7 +54304,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52043,7 +54323,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52077,7 +54360,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52103,7 +54389,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52129,7 +54418,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52155,7 +54447,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52265,7 +54560,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52281,7 +54579,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52315,7 +54616,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52341,7 +54645,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52367,7 +54674,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52393,7 +54703,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52513,7 +54826,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52539,7 +54855,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52565,7 +54884,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52591,7 +54913,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52701,7 +55026,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52717,7 +55045,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52741,7 +55072,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -52757,7 +55091,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53441,7 +55778,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53473,7 +55813,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53505,7 +55848,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53537,7 +55883,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53618,7 +55967,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53635,7 +55987,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53675,7 +56030,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53707,7 +56065,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53739,7 +56100,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53771,7 +56135,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53852,7 +56219,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53869,7 +56239,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53909,7 +56282,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53941,7 +56317,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -53973,7 +56352,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54005,7 +56387,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54086,7 +56471,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54103,7 +56491,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54143,7 +56534,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54175,7 +56569,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54207,7 +56604,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54239,7 +56639,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54320,7 +56723,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54337,7 +56743,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54371,7 +56780,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54397,7 +56809,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54423,7 +56838,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54449,7 +56867,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54559,7 +56980,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54575,7 +56999,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54609,7 +57036,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54635,7 +57065,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54661,7 +57094,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54687,7 +57123,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54797,7 +57236,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -54813,7 +57255,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55327,7 +57772,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55353,7 +57801,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55379,7 +57830,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55405,7 +57859,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55431,7 +57888,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55457,7 +57917,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55475,7 +57938,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55493,7 +57959,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55511,7 +57980,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55529,7 +58001,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55547,7 +58022,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55565,7 +58043,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55573,7 +58054,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrnd_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55581,7 +58065,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrnd_n_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55589,7 +58076,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrnh_n_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55597,7 +58087,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrnh_n_u16",
         params: &[Scalar(Lane::U16)],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55605,7 +58098,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrns_n_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55613,7 +58109,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrns_n_u32",
         params: &[Scalar(Lane::U32)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55639,7 +58138,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55665,7 +58167,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55691,7 +58196,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55709,7 +58217,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55727,7 +58238,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55745,7 +58259,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55753,7 +58270,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrund_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55761,7 +58281,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshrunh_n_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55769,7 +58292,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqrshruns_n_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55787,7 +58313,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55805,7 +58334,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55823,7 +58355,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55841,7 +58376,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55859,7 +58397,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55877,7 +58418,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55895,7 +58439,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -55913,7 +58460,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56129,7 +58679,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlb_n_s8",
         params: &[Scalar(Lane::I8)],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56137,7 +58690,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlb_n_u8",
         params: &[Scalar(Lane::U8)],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56161,7 +58717,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshld_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56169,7 +58728,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshld_n_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56193,7 +58755,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlh_n_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56201,7 +58766,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlh_n_u16",
         params: &[Scalar(Lane::U16)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56235,7 +58803,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56253,7 +58824,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56271,7 +58845,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56289,7 +58866,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56307,7 +58887,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56325,7 +58908,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56343,7 +58929,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56361,7 +58950,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56577,7 +59169,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshls_n_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56585,7 +59180,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshls_n_u32",
         params: &[Scalar(Lane::U32)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56619,7 +59217,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56637,7 +59238,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56655,7 +59259,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56673,7 +59280,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56681,7 +59291,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlub_n_s8",
         params: &[Scalar(Lane::I8)],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56689,7 +59302,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlud_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56697,7 +59313,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshluh_n_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56715,7 +59334,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56733,7 +59355,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56751,7 +59376,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56769,7 +59397,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56777,7 +59408,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshlus_n_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56803,7 +59437,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56829,7 +59466,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56855,7 +59495,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56881,7 +59524,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56907,7 +59553,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56933,7 +59582,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56951,7 +59603,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56969,7 +59624,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -56987,7 +59645,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57005,7 +59666,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57023,7 +59687,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57041,7 +59708,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57049,7 +59719,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrnd_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57057,7 +59730,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrnd_n_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57065,7 +59741,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrnh_n_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::I8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57073,7 +59752,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrnh_n_u16",
         params: &[Scalar(Lane::U16)],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57081,7 +59763,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrns_n_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::I16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57089,7 +59774,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrns_n_u32",
         params: &[Scalar(Lane::U32)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57115,7 +59803,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57141,7 +59832,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57167,7 +59861,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57185,7 +59882,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57203,7 +59903,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57221,7 +59924,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57229,7 +59935,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrund_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57237,7 +59946,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshrunh_n_s16",
         params: &[Scalar(Lane::I16)],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -57245,7 +59957,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vqshruns_n_s32",
         params: &[Scalar(Lane::I32)],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69441,7 +72156,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69459,7 +72177,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69477,7 +72198,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69495,7 +72219,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69513,7 +72240,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69531,7 +72261,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69549,7 +72282,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69567,7 +72303,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69575,7 +72314,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vrshrd_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69583,7 +72325,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vrshrd_n_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69609,7 +72354,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69635,7 +72383,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69661,7 +72412,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69687,7 +72441,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69713,7 +72470,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69739,7 +72499,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69757,7 +72520,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69775,7 +72541,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69793,7 +72562,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69811,7 +72583,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69829,7 +72604,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69847,7 +72625,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69865,7 +72646,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69883,7 +72667,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69901,7 +72688,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69919,7 +72709,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69937,7 +72730,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69955,7 +72751,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69973,7 +72772,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -69991,7 +72793,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70365,7 +73170,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70391,7 +73199,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70417,7 +73228,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70443,7 +73257,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70469,7 +73286,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70495,7 +73315,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70521,7 +73344,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70547,7 +73373,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70555,7 +73384,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vrsrad_n_s64",
         params: &[Scalar(Lane::I64), Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70563,7 +73395,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vrsrad_n_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70589,7 +73424,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70615,7 +73453,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70641,7 +73482,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70667,7 +73511,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70693,7 +73540,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70719,7 +73569,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70745,7 +73598,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -70771,7 +73627,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71270,7 +74129,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -71291,7 +74153,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71312,7 +74177,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71333,7 +74201,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71354,7 +74225,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71375,7 +74249,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71396,7 +74273,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71417,7 +74297,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71438,7 +74321,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71459,7 +74345,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71480,7 +74369,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71501,7 +74393,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71522,7 +74417,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71543,7 +74441,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71564,7 +74465,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -71585,7 +74489,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71606,7 +74513,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71627,7 +74537,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71648,7 +74561,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71669,7 +74585,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71690,7 +74609,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71711,7 +74633,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71732,7 +74657,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71753,7 +74681,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71774,7 +74705,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71795,7 +74729,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71816,7 +74753,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -71837,7 +74777,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72246,7 +75189,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72264,7 +75210,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72282,7 +75231,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72300,7 +75252,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72318,7 +75273,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72336,7 +75294,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72354,7 +75315,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72372,7 +75336,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72588,7 +75555,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vshld_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72596,7 +75566,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vshld_n_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72630,7 +75603,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72648,7 +75624,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72666,7 +75645,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72684,7 +75666,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72702,7 +75687,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72720,7 +75708,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72738,7 +75729,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72756,7 +75750,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72774,7 +75771,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72792,7 +75792,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72810,7 +75813,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72828,7 +75834,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72846,7 +75855,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72864,7 +75876,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72882,7 +75897,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72900,7 +75918,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72918,7 +75939,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72936,7 +75960,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72954,7 +75981,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -72972,7 +76002,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73198,7 +76231,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73216,7 +76252,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73234,7 +76273,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73252,7 +76294,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73270,7 +76315,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73288,7 +76336,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73306,7 +76357,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73324,7 +76378,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73332,7 +76389,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vshrd_n_s64",
         params: &[Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73340,7 +76400,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vshrd_n_u64",
         params: &[Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73366,7 +76429,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73392,7 +76458,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73418,7 +76487,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73444,7 +76516,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73470,7 +76545,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73496,7 +76574,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73514,7 +76595,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73532,7 +76616,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73550,7 +76637,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73568,7 +76658,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73586,7 +76679,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73604,7 +76700,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73622,7 +76721,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73640,7 +76742,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73658,7 +76763,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73676,7 +76784,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73694,7 +76805,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73712,7 +76826,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73730,7 +76847,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73748,7 +76868,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73774,7 +76897,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73800,7 +76926,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73826,7 +76955,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73852,7 +76984,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73878,7 +77013,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73904,7 +77042,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73930,7 +77071,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73956,7 +77100,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -73982,7 +77129,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74008,7 +77158,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74034,7 +77187,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74042,7 +77198,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vslid_n_s64",
         params: &[Scalar(Lane::I64), Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74050,7 +77209,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vslid_n_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74076,7 +77238,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74102,7 +77267,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74128,7 +77296,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74154,7 +77325,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74180,7 +77354,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74206,7 +77383,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74232,7 +77412,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74258,7 +77441,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74284,7 +77470,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74310,7 +77499,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74336,7 +77528,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -74464,7 +77659,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonSm4),
     },
     StdarchFn {
@@ -74496,7 +77694,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonSm4),
     },
     StdarchFn {
@@ -74528,7 +77729,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonSm4),
     },
     StdarchFn {
@@ -74560,7 +77764,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonSm4),
     },
     StdarchFn {
@@ -74994,7 +78201,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75020,7 +78230,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75046,7 +78259,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75072,7 +78288,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75098,7 +78317,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75124,7 +78346,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75150,7 +78375,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75176,7 +78404,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75184,7 +78415,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vsrad_n_s64",
         params: &[Scalar(Lane::I64), Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75192,7 +78426,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vsrad_n_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75218,7 +78455,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75244,7 +78484,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75270,7 +78513,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75296,7 +78542,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75322,7 +78571,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75348,7 +78600,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75374,7 +78629,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75400,7 +78658,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75426,7 +78687,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75452,7 +78716,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75478,7 +78745,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75504,7 +78774,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75530,7 +78803,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75556,7 +78832,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75582,7 +78861,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75608,7 +78890,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75634,7 +78919,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75660,7 +78948,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 1,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75686,7 +78977,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75694,7 +78988,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vsrid_n_s64",
         params: &[Scalar(Lane::I64), Scalar(Lane::I64)],
         ret: Scalar(Lane::I64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75702,7 +78999,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
         symbol: "vsrid_n_u64",
         params: &[Scalar(Lane::U64), Scalar(Lane::U64)],
         ret: Scalar(Lane::U64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75728,7 +79028,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75754,7 +79057,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75780,7 +79086,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75806,7 +79115,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75832,7 +79144,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75858,7 +79173,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75884,7 +79202,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75910,7 +79231,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75936,7 +79260,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75962,7 +79289,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -75988,7 +79318,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76235,7 +79568,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -76254,7 +79590,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76273,7 +79612,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76292,7 +79634,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76311,7 +79656,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76330,7 +79678,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76349,7 +79700,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76368,7 +79722,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76387,7 +79744,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76406,7 +79766,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76425,7 +79788,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76444,7 +79810,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76463,7 +79832,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -76482,7 +79854,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77565,7 +80940,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -77584,7 +80962,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77603,7 +80984,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77622,7 +81006,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77641,7 +81028,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77660,7 +81050,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77679,7 +81072,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77698,7 +81094,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77717,7 +81116,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77736,7 +81138,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77755,7 +81160,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77774,7 +81182,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77793,7 +81204,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -77812,7 +81226,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78724,7 +82141,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -78743,7 +82163,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78762,7 +82185,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78781,7 +82207,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78800,7 +82229,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78819,7 +82251,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78838,7 +82273,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78857,7 +82295,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78876,7 +82317,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78895,7 +82339,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78914,7 +82361,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78933,7 +82383,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78952,7 +82405,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -78971,7 +82427,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79256,7 +82715,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -79275,7 +82737,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79294,7 +82759,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79313,7 +82781,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79332,7 +82803,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79351,7 +82825,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79370,7 +82847,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79389,7 +82869,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79408,7 +82891,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79427,7 +82913,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79446,7 +82935,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79465,7 +82957,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79484,7 +82979,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79503,7 +83001,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79788,7 +83289,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -79807,7 +83311,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79826,7 +83333,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79845,7 +83355,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79864,7 +83377,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79883,7 +83399,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79902,7 +83421,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79921,7 +83443,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79940,7 +83465,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79959,7 +83487,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79978,7 +83509,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -79997,7 +83531,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80016,7 +83553,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80035,7 +83575,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80320,7 +83863,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -80339,7 +83885,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80358,7 +83907,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80377,7 +83929,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80396,7 +83951,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80415,7 +83973,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80434,7 +83995,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80453,7 +84017,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80472,7 +84039,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80491,7 +84061,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80510,7 +84083,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80529,7 +84105,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80548,7 +84127,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80567,7 +84149,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80852,7 +84437,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -80871,7 +84459,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80890,7 +84481,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80909,7 +84503,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80928,7 +84525,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80947,7 +84547,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80966,7 +84569,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -80985,7 +84591,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81004,7 +84613,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81023,7 +84635,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81042,7 +84657,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81061,7 +84679,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81080,7 +84701,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81099,7 +84723,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81384,7 +85011,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonF16),
     },
     StdarchFn {
@@ -81403,7 +85033,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81422,7 +85055,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81441,7 +85077,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81460,7 +85099,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81479,7 +85121,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81498,7 +85143,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81517,7 +85165,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81536,7 +85187,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81555,7 +85209,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81574,7 +85231,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81593,7 +85253,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81612,7 +85275,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81631,7 +85297,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -81859,7 +85528,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81878,7 +85550,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81897,7 +85572,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81916,7 +85594,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81935,7 +85616,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81954,7 +85638,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81973,7 +85660,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -81992,7 +85682,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonFeatLrcpc3),
     },
     StdarchFn {
@@ -83606,7 +87299,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -83638,7 +87334,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -83670,7 +87369,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -83702,7 +87404,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -87026,7 +90731,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -87058,7 +90766,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -87122,7 +90833,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -87154,7 +90868,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: Some(Gate::StdarchNeonI8mm),
     },
     StdarchFn {
@@ -89012,7 +92729,10 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -90809,7 +94529,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90835,7 +94564,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90861,7 +94599,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90887,7 +94634,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90913,7 +94669,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90939,7 +94704,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90965,7 +94739,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -90991,7 +94774,16 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 3],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -91035,7 +94827,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91053,7 +94848,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91071,7 +94869,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91089,7 +94890,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91102,7 +94906,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::MF8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91115,7 +94922,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::MF8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91128,7 +94938,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::BF16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91141,7 +94954,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::BF16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91159,7 +94975,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91177,7 +94996,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91195,7 +95017,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91213,7 +95038,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91239,7 +95067,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91265,7 +95096,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91291,7 +95125,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91317,7 +95154,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91330,7 +95170,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::BF16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91343,7 +95186,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::MF8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91356,7 +95202,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::BF16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91369,7 +95218,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::MF8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91489,7 +95341,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91513,7 +95368,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91697,7 +95555,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91721,7 +95582,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91857,7 +95721,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91881,7 +95748,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91969,7 +95839,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -91993,7 +95866,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 2,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92081,7 +95957,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92105,7 +95984,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92193,7 +96075,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92217,7 +96102,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 3,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92305,7 +96193,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92329,7 +96220,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92417,7 +96311,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92441,7 +96338,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 4,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92478,7 +96378,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92499,7 +96402,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92520,7 +96426,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92541,7 +96450,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92636,7 +96548,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92655,7 +96570,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92826,7 +96744,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92845,7 +96766,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92959,7 +96883,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -92978,7 +96905,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93035,7 +96965,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93054,7 +96987,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93111,7 +97047,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93130,7 +97069,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93187,7 +97129,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93206,7 +97151,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93263,7 +97211,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93282,7 +97233,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93339,7 +97293,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93358,7 +97315,10 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93488,6 +97448,17 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         params: &[Scalar(Lane::U32), Scalar(Lane::U32)],
         ret: Scalar(Lane::U32),
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_bextri_u32",
+        symbol: "_bextri_u32",
+        params: &[Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -93986,6 +97957,94 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         params: &[Scalar(Lane::U8), Scalar(Lane::U8)],
         ret: Scalar(Lane::U8),
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftli_mask16",
+        symbol: "_kshiftli_mask16",
+        params: &[Scalar(Lane::U16)],
+        ret: Scalar(Lane::U16),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftli_mask32",
+        symbol: "_kshiftli_mask32",
+        params: &[Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftli_mask64",
+        symbol: "_kshiftli_mask64",
+        params: &[Scalar(Lane::U64)],
+        ret: Scalar(Lane::U64),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftli_mask8",
+        symbol: "_kshiftli_mask8",
+        params: &[Scalar(Lane::U8)],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftri_mask16",
+        symbol: "_kshiftri_mask16",
+        params: &[Scalar(Lane::U16)],
+        ret: Scalar(Lane::U16),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftri_mask32",
+        symbol: "_kshiftri_mask32",
+        params: &[Scalar(Lane::U32)],
+        ret: Scalar(Lane::U32),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftri_mask64",
+        symbol: "_kshiftri_mask64",
+        params: &[Scalar(Lane::U64)],
+        ret: Scalar(Lane::U64),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_kshiftri_mask8",
+        symbol: "_kshiftri_mask8",
+        params: &[Scalar(Lane::U8)],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -94742,7 +98801,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -94768,7 +98830,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -94794,7 +98859,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95065,7 +99133,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95091,7 +99162,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95117,7 +99191,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95143,7 +99220,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95517,7 +99597,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95535,7 +99618,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95957,7 +100043,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95978,7 +100067,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cmp_epi32_mask",
+        symbol: "_mm256_cmp_epi32_mask",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cmp_epi64_mask",
+        symbol: "_mm256_cmp_epi64_mask",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -95999,7 +100139,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96020,7 +100163,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cmp_epu32_mask",
+        symbol: "_mm256_cmp_epu32_mask",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_cmp_epu64_mask",
+        symbol: "_mm256_cmp_epu64_mask",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96041,7 +100235,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96067,7 +100264,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96088,7 +100288,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96109,7 +100312,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96135,7 +100341,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -96156,7 +100365,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -98412,7 +102624,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -98994,7 +103209,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99098,7 +103316,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99751,7 +103972,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99764,7 +103988,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99777,7 +104004,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99795,7 +104025,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99813,7 +104046,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99831,7 +104067,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99849,7 +104088,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99867,7 +104109,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99885,7 +104130,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99903,7 +104151,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -99921,7 +104172,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100011,7 +104265,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100043,7 +104300,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100726,7 +104986,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100739,7 +105002,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100752,7 +105018,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100824,7 +105093,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -100842,7 +105120,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -100860,7 +105147,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -100886,7 +105182,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -100912,7 +105211,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101222,7 +105524,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101246,7 +105551,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101270,7 +105578,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101294,7 +105605,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101319,7 +105633,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101344,7 +105661,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101369,7 +105689,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101394,7 +105717,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101418,7 +105744,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101442,7 +105771,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101466,7 +105798,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101490,7 +105825,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101515,7 +105853,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101540,7 +105881,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101565,7 +105909,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101590,7 +105937,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101611,7 +105961,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101632,7 +105985,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101653,7 +106009,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101679,7 +106038,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101705,7 +106067,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101731,7 +106096,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101757,7 +106125,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101783,7 +106154,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101809,7 +106183,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101835,7 +106212,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -101861,7 +106241,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -103770,7 +108153,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -103803,7 +108189,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -103836,7 +108225,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104723,7 +109115,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cmp_epi32_mask",
+        symbol: "_mm256_mask_cmp_epi32_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cmp_epi64_mask",
+        symbol: "_mm256_mask_cmp_epi64_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104745,7 +109190,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104767,7 +109215,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cmp_epu32_mask",
+        symbol: "_mm256_mask_cmp_epu32_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_cmp_epu64_mask",
+        symbol: "_mm256_mask_cmp_epu64_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104789,7 +109290,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104811,7 +109315,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104833,7 +109340,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -104855,7 +109365,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -106334,7 +110847,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -107804,7 +112320,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -108833,7 +113352,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -109403,7 +113925,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -109430,7 +113955,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -109457,7 +113985,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -109484,7 +114015,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -109583,7 +114117,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -109616,7 +114153,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110292,7 +114832,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110308,7 +114851,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110324,7 +114870,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110438,7 +114987,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110471,7 +115023,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110540,7 +115095,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110576,7 +115134,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110612,7 +115173,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110648,7 +115212,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110674,7 +115241,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110700,7 +115270,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110726,7 +115299,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110752,7 +115328,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110788,7 +115367,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110824,7 +115406,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110860,7 +115445,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110896,7 +115484,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110922,7 +115513,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110948,7 +115542,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -110974,7 +115571,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -111000,7 +115600,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -111033,7 +115636,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -111066,7 +115672,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -111099,7 +115708,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -111132,7 +115744,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -113257,7 +117872,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -113284,7 +117902,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -113575,7 +118196,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -113602,7 +118226,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -113941,7 +118568,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -113974,7 +118604,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114338,7 +118971,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114365,7 +119001,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114392,7 +119031,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114419,7 +119061,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114446,7 +119091,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114539,7 +119187,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114566,7 +119217,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114659,7 +119313,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114686,7 +119343,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -114713,7 +119373,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115014,7 +119677,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115047,7 +119713,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115080,7 +119749,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115212,7 +119884,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115245,7 +119920,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115278,7 +119956,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115381,6 +120062,36 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_mask_shuffle_epi32",
+        symbol: "_mm256_mask_shuffle_epi32",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm256_mask_shuffle_epi8",
         symbol: "_mm256_mask_shuffle_epi8",
         params: &[
@@ -115443,7 +120154,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115476,7 +120190,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115509,7 +120226,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115542,7 +120262,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115575,7 +120298,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115608,7 +120334,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115635,7 +120364,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115662,7 +120394,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -115762,6 +120497,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_slli_epi16",
+        symbol: "_mm256_mask_slli_epi16",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_slli_epi32",
+        symbol: "_mm256_mask_slli_epi32",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_slli_epi64",
+        symbol: "_mm256_mask_slli_epi64",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -116044,6 +120869,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_mask_srai_epi16",
+        symbol: "_mm256_mask_srai_epi16",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_srai_epi32",
+        symbol: "_mm256_mask_srai_epi32",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_srai_epi64",
+        symbol: "_mm256_mask_srai_epi64",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm256_mask_srav_epi16",
         symbol: "_mm256_mask_srav_epi16",
         params: &[
@@ -116265,7 +121180,70 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_srli_epi32",
+        symbol: "_mm256_mask_srli_epi32",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_mask_srli_epi64",
+        symbol: "_mm256_mask_srli_epi64",
+        params: &[
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -116960,7 +121938,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -116993,7 +121974,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -118301,7 +123285,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -118328,7 +123315,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -118355,7 +123345,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -119114,7 +124107,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -120164,7 +125160,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -120779,7 +125778,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -121253,7 +126255,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -121274,7 +126279,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -121295,7 +126303,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -121316,7 +126327,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -121409,7 +126423,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -121442,7 +126459,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -122186,7 +127206,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -122213,7 +127236,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -122267,7 +127293,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -122294,7 +127323,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -122321,7 +127353,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -122348,7 +127383,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124071,7 +129109,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124092,7 +129133,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124365,7 +129409,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124386,7 +129433,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124659,7 +129709,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124686,7 +129739,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124770,7 +129826,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124791,7 +129850,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124812,7 +129874,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124833,7 +129898,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124854,7 +129922,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124929,7 +130000,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -124950,7 +130024,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125025,7 +130102,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125046,7 +130126,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125067,7 +130150,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125290,7 +130376,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125317,7 +130406,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125344,7 +130436,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125470,7 +130565,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125497,7 +130595,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125524,7 +130625,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125627,6 +130731,30 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_maskz_shuffle_epi32",
+        symbol: "_mm256_maskz_shuffle_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm256_maskz_shuffle_epi8",
         symbol: "_mm256_maskz_shuffle_epi8",
         params: &[
@@ -125677,7 +130805,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125704,7 +130835,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125731,7 +130865,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125758,7 +130895,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125785,7 +130925,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125812,7 +130955,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125833,7 +130979,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125854,7 +131003,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -125936,6 +131088,78 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_slli_epi16",
+        symbol: "_mm256_maskz_slli_epi16",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_slli_epi32",
+        symbol: "_mm256_maskz_slli_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_slli_epi64",
+        symbol: "_mm256_maskz_slli_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -126164,6 +131388,78 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm256_maskz_srai_epi16",
+        symbol: "_mm256_maskz_srai_epi16",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_srai_epi32",
+        symbol: "_mm256_maskz_srai_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_srai_epi64",
+        symbol: "_mm256_maskz_srai_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm256_maskz_srav_epi16",
         symbol: "_mm256_maskz_srav_epi16",
         params: &[
@@ -126343,7 +131639,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_srli_epi32",
+        symbol: "_mm256_maskz_srli_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_maskz_srli_epi64",
+        symbol: "_mm256_maskz_srli_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m256i",
+                element: Lane::I64,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -126754,7 +132101,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -126787,7 +132137,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -127822,7 +133175,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -127853,7 +133209,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -127884,7 +133243,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -127915,7 +133277,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -127946,7 +133311,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -127977,7 +133345,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128008,7 +133379,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128039,7 +133413,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128262,7 +133639,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128860,7 +134240,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128886,7 +134269,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128912,7 +134298,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128938,7 +134327,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128956,7 +134348,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128974,7 +134369,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -128992,7 +134390,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -129010,7 +134411,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -129356,7 +134760,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -129374,7 +134781,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -129654,7 +135064,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -129680,7 +135093,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130030,7 +135446,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130048,7 +135467,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130066,7 +135488,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130084,7 +135509,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130102,7 +135530,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130172,7 +135603,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130190,7 +135624,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130260,7 +135697,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130278,7 +135718,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130296,7 +135739,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130314,7 +135760,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -130332,7 +135781,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131289,7 +136741,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131315,7 +136770,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131341,7 +136799,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131463,7 +136924,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131489,7 +136953,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131515,7 +136982,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131629,7 +137099,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131681,7 +137154,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131707,7 +137183,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131733,7 +137212,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131759,7 +137241,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131785,7 +137270,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131811,7 +137299,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131829,7 +137320,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -131847,7 +137341,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132021,7 +137518,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132039,7 +137539,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132057,7 +137560,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132075,7 +137581,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132355,7 +137864,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132373,7 +137885,31 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm256_srai_epi64",
+        symbol: "_mm256_srai_epi64",
+        params: &[Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m256i",
+            element: Lane::I64,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132547,7 +138083,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132565,7 +138104,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132583,7 +138125,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -132601,7 +138146,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -133435,7 +138983,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -133467,7 +139018,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -134704,7 +140258,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -134730,7 +140287,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -134756,7 +140316,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -134990,7 +140553,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -135016,7 +140582,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -135042,7 +140611,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -135694,7 +141266,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -135712,7 +141287,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136242,7 +141820,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136263,7 +141844,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_cmp_epi32_mask",
+        symbol: "_mm512_cmp_epi32_mask",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U16),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_cmp_epi64_mask",
+        symbol: "_mm512_cmp_epi64_mask",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136284,7 +141916,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136305,7 +141940,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_cmp_epu32_mask",
+        symbol: "_mm512_cmp_epu32_mask",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U16),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_cmp_epu64_mask",
+        symbol: "_mm512_cmp_epu64_mask",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136326,7 +142012,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U64),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136347,7 +142036,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136368,7 +142060,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136389,7 +142084,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -136410,7 +142108,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -136431,7 +142138,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -136452,7 +142168,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -137848,7 +143573,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -137920,7 +143648,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -137938,7 +143669,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -137956,7 +143690,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -137974,7 +143711,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -137992,7 +143732,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138010,7 +143753,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138028,7 +143774,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138046,7 +143795,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138064,7 +143816,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138082,7 +143837,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138100,7 +143858,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138118,7 +143879,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138136,7 +143900,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138154,7 +143921,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138172,7 +143942,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138190,7 +143963,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138208,7 +143984,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138226,7 +144005,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138244,7 +144026,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138262,7 +144047,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138280,7 +144068,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138298,7 +144089,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138316,7 +144110,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138334,7 +144131,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138352,7 +144152,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138370,7 +144173,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138388,7 +144194,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138406,7 +144215,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138424,7 +144236,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138442,7 +144257,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138460,7 +144278,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -138478,7 +144299,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139468,7 +145292,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139664,7 +145491,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139682,7 +145512,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139700,7 +145533,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139718,7 +145554,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139736,7 +145575,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139754,7 +145596,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139772,7 +145617,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139790,7 +145638,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139808,7 +145659,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139826,7 +145680,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139844,7 +145701,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139862,7 +145722,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139880,7 +145743,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -139898,7 +145764,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140276,7 +146145,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140294,7 +146166,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140356,7 +146231,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140460,7 +146338,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140486,7 +146367,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140512,7 +146396,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140626,7 +146513,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140644,7 +146534,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140662,7 +146555,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140680,7 +146576,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140698,7 +146597,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140716,7 +146618,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140734,7 +146639,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140752,7 +146660,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140816,7 +146727,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140868,7 +146782,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140900,7 +146817,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140932,7 +146852,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -140964,7 +146887,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -140996,7 +146928,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -141156,7 +147097,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141188,7 +147132,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141220,7 +147167,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141252,7 +147202,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141380,7 +147333,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141412,7 +147368,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141444,7 +147403,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141572,7 +147534,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141604,7 +147569,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141636,7 +147604,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141764,7 +147735,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141796,7 +147770,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141828,7 +147805,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -141880,7 +147860,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142008,7 +147991,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142040,7 +148026,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142072,7 +148061,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142200,7 +148192,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142232,7 +148227,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142264,7 +148262,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142277,7 +148278,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142290,7 +148294,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142303,7 +148310,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U16),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142375,7 +148385,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142393,7 +148406,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142411,7 +148427,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142429,7 +148448,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -142447,7 +148475,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -142465,7 +148502,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -142491,7 +148537,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142517,7 +148566,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142567,7 +148619,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142591,7 +148646,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142615,7 +148673,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142639,7 +148700,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142663,7 +148727,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142687,7 +148754,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142712,7 +148782,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142737,7 +148810,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142762,7 +148838,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142787,7 +148866,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142812,7 +148894,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142837,7 +148922,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142861,7 +148949,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142885,7 +148976,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142909,7 +149003,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142933,7 +149030,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142958,7 +149058,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -142983,7 +149086,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143008,7 +149114,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143033,7 +149142,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143059,7 +149171,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143085,7 +149200,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143111,7 +149229,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143137,7 +149258,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143163,7 +149287,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143189,7 +149316,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143215,7 +149345,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143241,7 +149374,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -143971,7 +150107,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144136,7 +150275,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144169,7 +150311,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144202,7 +150347,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144235,7 +150383,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144367,7 +150518,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144400,7 +150554,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144433,7 +150590,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144565,7 +150725,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144598,7 +150761,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144631,7 +150797,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144763,7 +150932,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144796,7 +150968,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144829,7 +151004,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144961,7 +151139,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -144994,7 +151175,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145027,7 +151211,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145159,7 +151346,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145192,7 +151382,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145225,7 +151418,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145651,7 +151847,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145684,7 +151883,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145717,7 +151919,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145882,7 +152087,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145915,7 +152123,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -145948,7 +152159,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -146943,7 +153157,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_cmp_epi32_mask",
+        symbol: "_mm512_mask_cmp_epi32_mask",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U16),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_cmp_epi64_mask",
+        symbol: "_mm512_mask_cmp_epi64_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -146965,7 +153232,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -146987,7 +153257,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_cmp_epu32_mask",
+        symbol: "_mm512_mask_cmp_epu32_mask",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U16),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_cmp_epu64_mask",
+        symbol: "_mm512_mask_cmp_epu64_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -147009,7 +153332,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U64),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -147031,7 +153357,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -147053,7 +153382,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -147075,7 +153407,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -147097,7 +153432,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -147119,7 +153463,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -147141,7 +153494,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -148615,7 +154977,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149005,7 +155370,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149032,7 +155400,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149059,7 +155430,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149086,7 +155460,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149113,7 +155490,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149140,7 +155520,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149167,7 +155550,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149194,7 +155580,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149221,7 +155610,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149248,7 +155640,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149275,7 +155670,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149302,7 +155700,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149329,7 +155730,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149356,7 +155760,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149383,7 +155790,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149410,7 +155820,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149437,7 +155850,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149464,7 +155880,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149491,7 +155910,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149518,7 +155940,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149545,7 +155970,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149572,7 +156000,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149599,7 +156030,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149626,7 +156060,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149653,7 +156090,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149680,7 +156120,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149707,7 +156150,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149734,7 +156180,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149761,7 +156210,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149788,7 +156240,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149815,7 +156270,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -149842,7 +156300,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151447,7 +157908,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151783,7 +158247,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151810,7 +158277,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151837,7 +158307,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151864,7 +158337,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151891,7 +158367,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151918,7 +158397,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151945,7 +158427,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151972,7 +158457,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -151999,7 +158487,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152026,7 +158517,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152053,7 +158547,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152080,7 +158577,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152107,7 +158607,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152134,7 +158637,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152821,7 +159327,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152848,7 +159357,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -152935,7 +159447,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153067,7 +159582,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153100,7 +159618,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153133,7 +159654,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153579,7 +160103,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153606,7 +160133,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153633,7 +160163,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153660,7 +160193,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153687,7 +160223,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153714,7 +160253,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153741,7 +160283,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153768,7 +160313,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153834,7 +160382,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153900,7 +160451,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153933,7 +160487,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153966,7 +160523,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -153999,7 +160559,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -154032,7 +160601,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -154197,7 +160775,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154230,7 +160811,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154263,7 +160847,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154296,7 +160883,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154428,7 +161018,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154461,7 +161054,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154494,7 +161090,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154626,7 +161225,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154659,7 +161261,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154692,7 +161297,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154824,7 +161432,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154857,7 +161468,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154890,7 +161504,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -154956,7 +161573,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155088,7 +161708,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155121,7 +161744,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155154,7 +161780,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155286,7 +161915,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155319,7 +161951,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155352,7 +161987,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155368,7 +162006,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155384,7 +162025,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155400,7 +162044,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155508,7 +162155,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155535,7 +162185,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155562,7 +162215,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155595,7 +162251,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155628,7 +162287,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155692,7 +162354,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155723,7 +162388,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155754,7 +162422,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155785,7 +162456,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155816,7 +162490,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155847,7 +162524,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155873,7 +162553,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155899,7 +162582,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155925,7 +162611,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155951,7 +162640,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -155977,7 +162669,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156003,7 +162698,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156034,7 +162732,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156065,7 +162766,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156096,7 +162800,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156127,7 +162834,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156153,7 +162863,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156179,7 +162892,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156205,7 +162921,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156231,7 +162950,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156264,7 +162986,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156297,7 +163022,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156330,7 +163058,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156363,7 +163094,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156396,7 +163130,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156429,7 +163166,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156462,7 +163202,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -156495,7 +163238,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -157327,7 +164073,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -157360,7 +164109,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -157393,7 +164145,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -157789,7 +164544,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -157822,7 +164580,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -157855,7 +164616,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -158329,7 +165093,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -158362,7 +165129,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -158395,7 +165165,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -158428,7 +165201,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -158983,7 +165759,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -159010,7 +165789,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -159334,7 +166116,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -159361,7 +166146,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -159700,7 +166488,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -159733,7 +166524,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -159766,7 +166560,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -159799,7 +166602,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -160291,7 +167103,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160318,7 +167133,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160345,7 +167163,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160372,7 +167193,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -160399,7 +167229,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -160426,7 +167265,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -160453,7 +167301,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160480,7 +167331,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160573,7 +167427,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160600,7 +167457,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160693,7 +167553,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160720,7 +167583,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160747,7 +167613,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -160774,7 +167643,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -160801,7 +167679,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -160828,7 +167715,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -161041,7 +167937,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161074,7 +167973,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161107,7 +168009,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161228,7 +168133,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161261,7 +168169,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161294,7 +168205,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161426,7 +168340,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161459,7 +168376,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161492,7 +168412,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161595,6 +168518,36 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_mask_shuffle_epi32",
+        symbol: "_mm512_mask_shuffle_epi32",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_mask_shuffle_epi8",
         symbol: "_mm512_mask_shuffle_epi8",
         params: &[
@@ -161657,7 +168610,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161690,7 +168646,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161723,7 +168682,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161756,7 +168718,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161789,7 +168754,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161822,7 +168790,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161849,7 +168820,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161876,7 +168850,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -161976,6 +168953,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_slli_epi16",
+        symbol: "_mm512_mask_slli_epi16",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_slli_epi32",
+        symbol: "_mm512_mask_slli_epi32",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_slli_epi64",
+        symbol: "_mm512_mask_slli_epi64",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -162182,7 +169249,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -162209,7 +169279,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -162236,7 +169309,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -162336,6 +169412,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_srai_epi16",
+        symbol: "_mm512_mask_srai_epi16",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_srai_epi32",
+        symbol: "_mm512_mask_srai_epi32",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_srai_epi64",
+        symbol: "_mm512_mask_srai_epi64",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -162534,6 +169700,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_srli_epi16",
+        symbol: "_mm512_mask_srli_epi16",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_srli_epi32",
+        symbol: "_mm512_mask_srli_epi32",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_mask_srli_epi64",
+        symbol: "_mm512_mask_srli_epi64",
+        params: &[
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -163096,7 +170352,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -163129,7 +170388,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -163162,7 +170424,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -163327,7 +170592,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -163360,7 +170628,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -164364,7 +171635,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -164391,7 +171665,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -164418,7 +171695,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -164553,7 +171833,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -164580,7 +171863,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -164607,7 +171893,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165267,7 +172556,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165477,7 +172769,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165498,7 +172793,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165519,7 +172817,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165540,7 +172841,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165561,7 +172865,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165582,7 +172889,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165603,7 +172913,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165624,7 +172937,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165645,7 +172961,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165666,7 +172985,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165687,7 +173009,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165708,7 +173033,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165729,7 +173057,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165750,7 +173081,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165771,7 +173105,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165792,7 +173129,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165813,7 +173153,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165834,7 +173177,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165855,7 +173201,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165876,7 +173225,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165897,7 +173249,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165918,7 +173273,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165939,7 +173297,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165960,7 +173321,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -165981,7 +173345,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166002,7 +173369,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166023,7 +173393,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166044,7 +173417,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166065,7 +173441,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166086,7 +173465,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166107,7 +173489,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -166128,7 +173513,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167220,7 +174608,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167367,7 +174758,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167388,7 +174782,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167409,7 +174806,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167430,7 +174830,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167451,7 +174854,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167472,7 +174878,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167493,7 +174902,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167514,7 +174926,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167535,7 +174950,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167556,7 +174974,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167577,7 +174998,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167598,7 +175022,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167619,7 +175046,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -167640,7 +175070,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168081,7 +175514,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168102,7 +175538,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168171,7 +175610,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168279,7 +175721,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168306,7 +175751,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168333,7 +175781,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168726,7 +176177,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168747,7 +176201,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168768,7 +176225,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168789,7 +176249,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168810,7 +176273,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168831,7 +176297,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168852,7 +176321,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168873,7 +176345,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168939,7 +176414,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -168993,7 +176471,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169026,7 +176507,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169059,7 +176543,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169092,7 +176579,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -169125,7 +176621,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -169290,7 +176795,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169323,7 +176831,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169356,7 +176867,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169389,7 +176903,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169521,7 +177038,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169554,7 +177074,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169587,7 +177110,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169719,7 +177245,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169752,7 +177281,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169785,7 +177317,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169917,7 +177452,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169950,7 +177488,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -169983,7 +177524,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170037,7 +177581,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170169,7 +177716,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170202,7 +177752,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170235,7 +177788,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170367,7 +177923,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170400,7 +177959,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170433,7 +177995,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170517,7 +178082,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170538,7 +178106,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170559,7 +178130,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170586,7 +178160,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170613,7 +178190,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170667,7 +178247,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170694,7 +178277,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170721,7 +178307,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170748,7 +178337,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170775,7 +178367,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170802,7 +178397,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170829,7 +178427,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -170856,7 +178457,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -171532,7 +179136,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -171559,7 +179166,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -171586,7 +179196,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -171910,7 +179523,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -171937,7 +179553,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -171964,7 +179583,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -172342,7 +179964,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -172369,7 +179994,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -172396,7 +180024,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -172423,7 +180054,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -172849,7 +180483,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -172870,7 +180507,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173143,7 +180783,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173164,7 +180807,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173437,7 +181083,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173464,7 +181113,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173491,7 +181143,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -173518,7 +181179,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -173602,7 +181272,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173623,7 +181296,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173644,7 +181320,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173665,7 +181344,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -173686,7 +181374,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -173707,7 +181404,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -173728,7 +181434,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173749,7 +181458,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173824,7 +181536,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173845,7 +181560,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173920,7 +181638,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173941,7 +181662,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173962,7 +181686,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -173983,7 +181710,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -174004,7 +181740,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -174025,7 +181770,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -174196,7 +181950,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174223,7 +181980,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174250,7 +182010,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174329,7 +182092,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174356,7 +182122,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174383,7 +182152,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174509,7 +182281,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174536,7 +182311,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174563,7 +182341,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174666,6 +182447,30 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_maskz_shuffle_epi32",
+        symbol: "_mm512_maskz_shuffle_epi32",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_maskz_shuffle_epi8",
         symbol: "_mm512_maskz_shuffle_epi8",
         params: &[
@@ -174716,7 +182521,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174743,7 +182551,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174770,7 +182581,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174797,7 +182611,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174824,7 +182641,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174851,7 +182671,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174872,7 +182695,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174893,7 +182719,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -174975,6 +182804,78 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_slli_epi16",
+        symbol: "_mm512_maskz_slli_epi16",
+        params: &[
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_slli_epi32",
+        symbol: "_mm512_maskz_slli_epi32",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_slli_epi64",
+        symbol: "_mm512_maskz_slli_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175139,7 +183040,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175160,7 +183064,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175181,7 +183088,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175263,6 +183173,78 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_srai_epi16",
+        symbol: "_mm512_maskz_srai_epi16",
+        params: &[
+            Scalar(Lane::U32),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_srai_epi32",
+        symbol: "_mm512_maskz_srai_epi32",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_srai_epi64",
+        symbol: "_mm512_maskz_srai_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175445,7 +183427,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_srli_epi32",
+        symbol: "_mm512_maskz_srli_epi32",
+        params: &[
+            Scalar(Lane::U16),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_maskz_srli_epi64",
+        symbol: "_mm512_maskz_srli_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m512i",
+                element: Lane::I64,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175742,7 +183775,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175769,7 +183805,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175796,7 +183835,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175937,7 +183979,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -175970,7 +184015,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -176714,7 +184762,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -176740,7 +184791,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -176766,7 +184820,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177078,7 +185135,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177104,7 +185164,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177130,7 +185193,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177470,7 +185536,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177496,7 +185565,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177522,7 +185594,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -177548,7 +185623,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178008,7 +186086,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178026,7 +186107,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178314,7 +186398,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178332,7 +186419,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178594,7 +186684,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178620,7 +186713,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -178646,7 +186742,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -178672,7 +186777,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179108,7 +187222,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179126,7 +187243,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179144,7 +187264,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179162,7 +187285,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179180,7 +187312,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179198,7 +187339,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179216,7 +187366,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179234,7 +187387,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179304,7 +187460,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179322,7 +187481,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179392,7 +187554,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179410,7 +187575,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179428,7 +187596,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179446,7 +187617,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179464,7 +187644,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179482,7 +187671,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -179666,7 +187864,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179692,7 +187893,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -179718,7 +187922,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180481,7 +188688,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180507,7 +188717,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180533,7 +188746,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180655,7 +188871,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180681,7 +188900,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180707,7 +188929,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180807,6 +189032,27 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm512_shuffle_epi32",
+        symbol: "_mm512_shuffle_epi32",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm512_shuffle_epi8",
         symbol: "_mm512_shuffle_epi8",
         params: &[
@@ -180855,7 +189101,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180881,7 +189130,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180907,7 +189159,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180933,7 +189188,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180959,7 +189217,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -180985,7 +189246,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181003,7 +189267,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181021,7 +189288,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181100,6 +189370,69 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_slli_epi16",
+        symbol: "_mm512_slli_epi16",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_slli_epi32",
+        symbol: "_mm512_slli_epi32",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_slli_epi64",
+        symbol: "_mm512_slli_epi64",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181249,7 +189582,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181267,7 +189603,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181285,7 +189624,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181364,6 +189706,69 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_srai_epi16",
+        symbol: "_mm512_srai_epi16",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_srai_epi32",
+        symbol: "_mm512_srai_epi32",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_srai_epi64",
+        symbol: "_mm512_srai_epi64",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -181520,6 +189925,69 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_srli_epi16",
+        symbol: "_mm512_srli_epi16",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_srli_epi32",
+        symbol: "_mm512_srli_epi32",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm512_srli_epi64",
+        symbol: "_mm512_srli_epi64",
+        params: &[Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m512i",
+            element: Lane::I64,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -182164,7 +190632,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -182190,7 +190661,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 32,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -182216,7 +190690,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 16,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -182352,7 +190829,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -182384,7 +190864,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -183483,7 +191966,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -183509,7 +191995,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -183535,7 +192024,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184093,7 +192585,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184119,7 +192614,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184145,7 +192643,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184171,7 +192672,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184442,7 +192946,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184468,7 +192975,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184494,7 +193004,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184520,7 +193033,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184772,7 +193288,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -184790,7 +193309,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185131,7 +193653,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185152,7 +193677,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cmp_epi32_mask",
+        symbol: "_mm_cmp_epi32_mask",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cmp_epi64_mask",
+        symbol: "_mm_cmp_epi64_mask",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185173,7 +193749,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185194,7 +193773,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cmp_epu32_mask",
+        symbol: "_mm_cmp_epu32_mask",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_cmp_epu64_mask",
+        symbol: "_mm_cmp_epu64_mask",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185215,7 +193845,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185241,7 +193874,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185262,7 +193898,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185283,7 +193922,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185309,7 +193951,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185330,7 +193975,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185351,7 +193999,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -185372,7 +194029,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -185393,7 +194059,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -185419,7 +194094,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185440,7 +194118,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185461,7 +194142,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185487,7 +194171,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185508,7 +194195,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185907,7 +194597,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::I32),
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185930,7 +194623,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::I32),
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185953,7 +194649,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::I32),
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -185981,7 +194680,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186004,7 +194706,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::I32),
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186027,7 +194732,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::I32),
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186050,7 +194758,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             Scalar(Lane::I32),
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186719,7 +195430,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186740,7 +195454,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186761,7 +195478,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186782,7 +195502,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186803,7 +195526,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -186824,7 +195550,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -188394,7 +197123,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -188441,7 +197173,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -188462,7 +197203,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -188483,7 +197233,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -188504,7 +197263,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::I32),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -188981,7 +197743,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189002,7 +197767,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189015,7 +197783,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189041,7 +197812,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189054,7 +197828,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189080,7 +197857,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189093,7 +197873,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189106,7 +197889,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189132,7 +197918,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189158,7 +197947,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189171,7 +197963,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189192,7 +197987,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189205,7 +198003,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189231,7 +198032,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189257,7 +198061,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189270,7 +198077,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189283,7 +198093,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189304,7 +198117,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -189325,7 +198141,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190382,7 +199201,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190896,7 +199718,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190909,7 +199734,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190922,7 +199750,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190935,7 +199766,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190948,7 +199782,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190961,7 +199798,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190974,7 +199814,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -190987,7 +199830,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -191589,7 +200435,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -191693,7 +200542,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -191719,7 +200571,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -191745,7 +200600,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -191849,7 +200707,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -191875,7 +200736,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192574,7 +201438,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192587,7 +201454,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192600,7 +201470,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192613,7 +201486,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I32),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192657,7 +201533,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -192721,7 +201606,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192805,7 +201693,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192863,7 +201754,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192895,7 +201789,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -192927,7 +201824,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -192959,7 +201865,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -192991,7 +201906,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193023,7 +201941,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193239,7 +202160,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193271,7 +202195,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193303,7 +202230,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193335,7 +202265,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193687,7 +202620,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193719,7 +202655,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193751,7 +202690,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -193995,7 +202937,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194149,7 +203094,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194181,7 +203129,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194213,7 +203164,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194437,7 +203391,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194469,7 +203426,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194501,7 +203461,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194610,7 +203573,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194623,7 +203589,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194636,7 +203605,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194649,7 +203621,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194662,7 +203637,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194675,7 +203653,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U8),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194763,7 +203744,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194789,7 +203773,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194815,7 +203802,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -194911,7 +203901,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -194929,7 +203928,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -194947,7 +203955,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1, 2],
+        immediates: &[
+            Immediate {
+                position: 1,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -194973,7 +203990,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -194999,7 +204025,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -195025,7 +204060,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -195051,7 +204095,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195077,7 +204124,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195387,7 +204437,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195411,7 +204464,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195435,7 +204491,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195459,7 +204518,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195484,7 +204546,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195509,7 +204574,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195534,7 +204602,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195559,7 +204630,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195583,7 +204657,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195607,7 +204684,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195631,7 +204711,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195655,7 +204738,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195680,7 +204766,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195705,7 +204794,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195730,7 +204822,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195755,7 +204850,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195776,7 +204874,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195797,7 +204898,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195818,7 +204922,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195844,7 +204951,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -195896,7 +205006,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -196944,7 +206063,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197142,7 +206264,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197175,7 +206300,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197208,7 +206336,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197241,7 +206372,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197604,7 +206738,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197637,7 +206774,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -197670,7 +206810,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198000,7 +207143,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198033,7 +207179,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198066,7 +207215,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198297,7 +207449,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198330,7 +207485,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198363,7 +207521,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198834,7 +207995,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198867,7 +208031,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -198900,7 +208067,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -199164,7 +208334,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -199197,7 +208370,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -199230,7 +208406,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -199955,7 +209134,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cmp_epi32_mask",
+        symbol: "_mm_mask_cmp_epi32_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cmp_epi64_mask",
+        symbol: "_mm_mask_cmp_epi64_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -199977,7 +209209,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -199999,7 +209234,60 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cmp_epu32_mask",
+        symbol: "_mm_mask_cmp_epu32_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_cmp_epu64_mask",
+        symbol: "_mm_mask_cmp_epu64_mask",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Scalar(Lane::U8),
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200021,7 +209309,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U16),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200043,7 +209334,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200065,7 +209359,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200087,7 +209384,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200109,7 +209409,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -200131,7 +209440,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -200153,7 +209471,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -200175,7 +209502,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200197,7 +209527,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -200219,7 +209552,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201341,7 +210677,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201764,7 +211103,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201797,7 +211139,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201830,7 +211175,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201863,7 +211211,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201896,7 +211247,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201929,7 +211283,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -201962,7 +211319,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -203432,7 +212792,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -204659,7 +214022,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -204791,7 +214157,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -204824,7 +214193,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -204857,7 +214229,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205466,7 +214841,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205565,7 +214943,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205631,7 +215012,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205664,7 +215048,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205697,7 +215084,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -205730,7 +215126,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -205763,7 +215168,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205796,7 +215204,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205961,7 +215372,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -205994,7 +215408,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206027,7 +215444,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206060,7 +215480,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206423,7 +215846,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206456,7 +215882,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206489,7 +215918,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206753,7 +216185,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206918,7 +216353,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206951,7 +216389,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -206984,7 +216425,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207215,7 +216659,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207248,7 +216695,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207281,7 +216731,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207396,7 +216849,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207412,7 +216868,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207428,7 +216887,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207444,7 +216906,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207460,7 +216925,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207476,7 +216944,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Scalar(Lane::U8),
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207590,7 +217061,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207623,7 +217097,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207656,7 +217133,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207788,7 +217268,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207821,7 +217304,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207890,7 +217376,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207926,7 +217415,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207962,7 +217454,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -207998,7 +217493,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208024,7 +217522,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208050,7 +217551,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208076,7 +217580,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208102,7 +217609,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208138,7 +217648,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208174,7 +217687,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208210,7 +217726,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208246,7 +217765,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208272,7 +217794,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208298,7 +217823,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208324,7 +217852,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -208350,7 +217881,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             },
         ],
         ret: Void,
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -209257,7 +218791,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -209290,7 +218827,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -209323,7 +218863,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -209818,7 +219361,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -209851,7 +219397,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -209884,7 +219433,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -210556,7 +220108,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -210589,7 +220144,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -210622,7 +220180,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -210655,7 +220216,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -211309,7 +220873,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -211336,7 +220903,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -211807,7 +221377,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -211840,7 +221413,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -211873,7 +221449,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -211906,7 +221491,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -211939,7 +221533,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -211972,7 +221569,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212435,7 +222035,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212462,7 +222065,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212489,7 +222095,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212522,7 +222131,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -212555,7 +222173,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -212588,7 +222215,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -212621,7 +222257,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212654,7 +222293,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212687,7 +222329,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212714,7 +222359,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212741,7 +222389,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212834,7 +222485,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212861,7 +222515,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212954,7 +222611,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -212981,7 +222641,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213008,7 +222671,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213041,7 +222707,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -213074,7 +222749,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -213107,7 +222791,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -213140,7 +222833,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213173,7 +222869,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213206,7 +222905,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213518,7 +223220,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213551,7 +223256,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213584,7 +223292,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213804,7 +223515,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213837,7 +223551,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -213870,7 +223587,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214002,7 +223722,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214035,7 +223758,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214068,7 +223794,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214171,6 +223900,36 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_mask_shuffle_epi32",
+        symbol: "_mm_mask_shuffle_epi32",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_mask_shuffle_epi8",
         symbol: "_mm_mask_shuffle_epi8",
         params: &[
@@ -214233,7 +223992,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214266,7 +224028,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214293,7 +224058,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214320,7 +224088,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214420,6 +224191,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_slli_epi16",
+        symbol: "_mm_mask_slli_epi16",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_slli_epi32",
+        symbol: "_mm_mask_slli_epi32",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_slli_epi64",
+        symbol: "_mm_mask_slli_epi64",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214632,7 +224493,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214665,7 +224529,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214698,7 +224565,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -214897,6 +224767,96 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_srai_epi16",
+        symbol: "_mm_mask_srai_epi16",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_srai_epi32",
+        symbol: "_mm_mask_srai_epi32",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_srai_epi64",
+        symbol: "_mm_mask_srai_epi64",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -215121,7 +225081,70 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_srli_epi32",
+        symbol: "_mm_mask_srli_epi32",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_mask_srli_epi64",
+        symbol: "_mm_mask_srli_epi64",
+        params: &[
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -215744,7 +225767,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -215777,7 +225803,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -215810,7 +225839,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -216074,7 +226106,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -216107,7 +226142,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -217332,7 +227370,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -217359,7 +227400,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -217386,7 +227430,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -217602,7 +227649,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -217629,7 +227679,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -217656,7 +227709,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218106,7 +228162,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218343,7 +228402,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218370,7 +228432,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218397,7 +228462,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218424,7 +228492,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218451,7 +228522,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218478,7 +228552,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -218505,7 +228582,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -219555,7 +229635,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -220332,7 +230415,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -220440,7 +230526,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -220467,7 +230556,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -220494,7 +230586,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221013,7 +231108,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221100,7 +231198,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221160,7 +231261,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221193,7 +231297,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221226,7 +231333,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -221259,7 +231375,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4, 5],
+        immediates: &[
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 5,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -221292,7 +231417,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221325,7 +231453,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221490,7 +231621,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221523,7 +231657,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221556,7 +231693,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221589,7 +231729,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221952,7 +232095,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -221985,7 +232131,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222018,7 +232167,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222270,7 +232422,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222429,7 +232584,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222462,7 +232620,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222495,7 +232656,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222726,7 +232890,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222759,7 +232926,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222792,7 +232962,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -222981,7 +233154,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223008,7 +233184,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223035,7 +233214,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223143,7 +233325,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223170,7 +233355,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223930,7 +234118,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223957,7 +234148,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -223984,7 +234178,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -224389,7 +234586,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -224416,7 +234616,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -224443,7 +234646,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -224983,7 +235189,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -225010,7 +235219,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -225037,7 +235249,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -225064,7 +235279,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -225598,7 +235816,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -225619,7 +235840,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226036,7 +236260,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226063,7 +236290,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226090,7 +236320,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226117,7 +236356,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226144,7 +236392,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226171,7 +236422,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226336,7 +236590,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226357,7 +236614,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226378,7 +236638,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226405,7 +236668,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226432,7 +236704,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226459,7 +236740,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226486,7 +236776,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226513,7 +236806,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226540,7 +236836,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226561,7 +236860,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226582,7 +236884,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226657,7 +236962,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226678,7 +236986,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226753,7 +237064,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226774,7 +237088,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226795,7 +237112,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226822,7 +237142,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226849,7 +237178,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226876,7 +237214,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3, 4],
+        immediates: &[
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 4,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -226903,7 +237250,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226930,7 +237280,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -226957,7 +237310,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227209,7 +237565,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227236,7 +237595,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227263,7 +237625,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227423,7 +237788,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227450,7 +237818,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227477,7 +237848,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227603,7 +237977,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227630,7 +238007,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227657,7 +238037,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227760,6 +238143,30 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_mm_maskz_shuffle_epi32",
+        symbol: "_mm_maskz_shuffle_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
         name: "_mm_maskz_shuffle_epi8",
         symbol: "_mm_maskz_shuffle_epi8",
         params: &[
@@ -227810,7 +238217,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227837,7 +238247,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227858,7 +238271,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227879,7 +238295,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -227961,6 +238380,78 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_slli_epi16",
+        symbol: "_mm_maskz_slli_epi16",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_slli_epi32",
+        symbol: "_mm_maskz_slli_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_slli_epi64",
+        symbol: "_mm_maskz_slli_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228131,7 +238622,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228158,7 +238652,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228185,7 +238682,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228348,6 +238848,78 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             count: 1,
         },
         immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_srai_epi16",
+        symbol: "_mm_maskz_srai_epi16",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_srai_epi32",
+        symbol: "_mm_maskz_srai_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_srai_epi64",
+        symbol: "_mm_maskz_srai_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228530,7 +239102,58 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_srli_epi32",
+        symbol: "_mm_maskz_srli_epi32",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_maskz_srli_epi64",
+        symbol: "_mm_maskz_srli_epi64",
+        params: &[
+            Scalar(Lane::U8),
+            Vector {
+                name: "__m128i",
+                element: Lane::I64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228827,7 +239450,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228854,7 +239480,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -228881,7 +239510,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -229103,7 +239735,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -229136,7 +239771,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -229880,7 +240518,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -229906,7 +240547,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -229932,7 +240576,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230330,7 +240977,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230356,7 +241006,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230382,7 +241035,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230509,7 +241165,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230540,7 +241199,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230571,7 +241233,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230602,7 +241267,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230633,7 +241301,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230664,7 +241335,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230695,7 +241369,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -230726,7 +241403,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[4],
+        immediates: &[Immediate {
+            position: 4,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231097,7 +241777,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231279,7 +241962,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231305,7 +241991,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231331,7 +242020,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231357,7 +242049,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231895,7 +242590,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -231913,7 +242611,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232350,7 +243051,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             pointee: &Scalar(Lane::I8),
         }],
         ret: Void,
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232376,7 +243080,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232402,7 +243109,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232428,7 +243138,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -232454,7 +243173,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -232900,7 +243628,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232918,7 +243649,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232936,7 +243670,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -232962,7 +243699,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -232988,7 +243734,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -233014,7 +243769,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -233040,7 +243804,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233066,7 +243833,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233092,7 +243862,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233110,7 +243883,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233128,7 +243904,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233198,7 +243977,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233216,7 +243998,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233286,7 +244071,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233304,7 +244092,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233330,7 +244121,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233356,7 +244150,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233374,7 +244171,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233392,7 +244192,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233410,7 +244213,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233436,7 +244242,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -233462,7 +244277,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -233488,7 +244312,16 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2, 3],
+        immediates: &[
+            Immediate {
+                position: 2,
+                lane: Lane::I32,
+            },
+            Immediate {
+                position: 3,
+                lane: Lane::I32,
+            },
+        ],
         gate: None,
     },
     StdarchFn {
@@ -233514,7 +244347,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233540,7 +244376,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233566,7 +244405,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233864,7 +244706,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233890,7 +244735,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -233916,7 +244764,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234555,7 +245406,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234665,7 +245519,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234691,7 +245548,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234717,7 +245577,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234839,7 +245702,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234865,7 +245731,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -234891,7 +245760,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235005,7 +245877,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235057,7 +245932,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235083,7 +245961,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235101,7 +245982,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235119,7 +246003,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235293,7 +246180,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235311,7 +246201,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235329,7 +246222,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235347,7 +246243,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235521,7 +246420,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235653,7 +246555,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235679,7 +246584,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235705,7 +246613,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235871,7 +246782,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -235889,7 +246803,31 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "_mm_srai_epi64",
+        symbol: "_mm_srai_epi64",
+        params: &[Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "__m128i",
+            element: Lane::I64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::U32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -236063,7 +247001,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -236081,7 +247022,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -236099,7 +247043,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -236117,7 +247064,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -237104,7 +248054,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -237130,7 +248083,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -237156,7 +248112,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -237370,7 +248329,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -237402,7 +248364,10 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[3],
+        immediates: &[Immediate {
+            position: 3,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -238810,6 +249775,17 @@ pub(super) static X86_STDARCH: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "_xabort",
+        symbol: "_xabort",
+        params: &[],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 0,
+            lane: Lane::U32,
+        }],
+        gate: Some(Gate::StdarchX86Rtm),
+    },
+    StdarchFn {
         name: "_xabort_code",
         symbol: "_xabort_code",
         params: &[Scalar(Lane::U32)],
@@ -239152,7 +250128,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239173,7 +250152,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239202,7 +250184,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239223,7 +250208,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239244,7 +250232,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239257,7 +250248,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239270,7 +250264,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239283,7 +250280,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239296,7 +250296,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239309,7 +250312,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239330,7 +250336,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239351,7 +250360,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239364,7 +250376,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239377,7 +250392,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239390,7 +250408,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239411,7 +250432,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239432,7 +250456,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 8,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239453,7 +250480,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 4,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239727,7 +250757,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239740,7 +250773,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239753,7 +250789,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239766,7 +250805,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239779,7 +250821,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239792,7 +250837,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239805,7 +250853,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::I64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -239818,7 +250869,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             count: 1,
         }],
         ret: Scalar(Lane::U64),
-        immediates: &[1],
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {
@@ -240019,7 +251073,10 @@ pub(super) static X86_64_STDARCH: &[StdarchFn] = &[
             lanes: 2,
             count: 1,
         },
-        immediates: &[2],
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
     StdarchFn {

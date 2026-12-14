@@ -11,8 +11,23 @@ pub struct StdarchFn {
     pub symbol: &'static str,
     pub params: &'static [StdarchType],
     pub ret: StdarchType,
-    pub immediates: &'static [usize],
+    pub immediates: &'static [Immediate],
     pub gate: Option<Gate>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Immediate {
+    pub position: usize,
+    pub lane: Lane,
+}
+
+impl StdarchFn {
+    pub fn immediate(&self, index: usize) -> Option<Lane> {
+        self.immediates
+            .iter()
+            .find(|immediate| immediate.position == index)
+            .map(|immediate| immediate.lane)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -214,7 +229,7 @@ pub(crate) fn header_intrinsic(
         .iter()
         .enumerate()
         .all(|(index, parameter)| {
-            if intrinsic.immediates.contains(&index) {
+            if intrinsic.immediate(index).is_some() {
                 matches!(
                     parameter,
                     ir::Type::Numeric(ir::NumericType::Integer { .. })

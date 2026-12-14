@@ -193,6 +193,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: const _MM_CMPINT_NLT: u32 = 5;
 // CHECK-EMPTY:
+// CHECK-NEXT: const _MM_CMPINT_NLE: u32 = 6;
+// CHECK-EMPTY:
 // CHECK-NEXT: #[repr(C, align(16))]
 // CHECK-NEXT: struct __SlateAlign16<T>(T);
 // CHECK-EMPTY:
@@ -426,30 +428,15 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     let [[V_0:__v[0-9]+]]: core::simd::Simd<i32, 8> = unsafe {
-// CHECK-NEXT:         core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i32, 8>>(
-// CHECK-NEXT:             <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi512_si256(x),
-// CHECK-NEXT:             ),
-// CHECK-NEXT:         )
-// CHECK-NEXT:     };
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cmp_epi32_gt %02x\n".as_ptr(),
-// CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     <core::simd::Simd<i32, 8> as core::simd::cmp::SimdPartialOrd>::simd_gt(
-// CHECK-NEXT:                             [[V_0]],
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<i64, 4>, core::simd::Simd<i32, 8>>(
-// CHECK-NEXT:                                 <core::simd::Simd<i64, 4>>::from(
-// CHECK-NEXT:                                     core::arch::x86_64::_mm512_castsi512_si256(y),
-// CHECK-NEXT:                                 ),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd(),
-// CHECK-NEXT:                     core::simd::Simd::<i32, 8>::default(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u8) as u8) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_mm256_cmp_epi32_mask::<{ (_MM_CMPINT_NLE as i32)
+// CHECK-NEXT:                 as i32 }>(
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi512_si256(x),
+// CHECK-NEXT:                 core::arch::x86_64::_mm512_castsi512_si256(y),
+// CHECK-NEXT:             ) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -465,11 +452,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cmp_epi64_true %02x\n".as_ptr(),
-// CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     !core::simd::Simd::splat(0i64),
-// CHECK-NEXT:                     core::simd::Simd::<i64, 8>::default(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u8) as u8) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_epi64_mask::<{ 7i32 }>(x, y) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

@@ -134,17 +134,20 @@ def functions(sources: list[str], prefix: str):
                 if gate is not None and gate not in FEATURES:
                     continue
                 consts = [g.strip() for g in generics.split(",")] if generics else []
-                if any(
-                    not re.fullmatch(r"const \w+: (i32|_MM_MANTISSA_(NORM|SIGN)_ENUM)", g)
-                    for g in consts
-                ) or len(consts) != len(legacy):
+                kinds = [re.fullmatch(r"const \w+: (\w+)", g) for g in consts]
+                lanes = [X86_ALIASES.get(k.group(1), k.group(1)) if k else None for k in kinds]
+                if any(lane not in ("i32", "u32") for lane in lanes) or len(consts) != len(legacy):
                     continue
+                immediates = [
+                    f"Immediate {{ position: {position}, lane: Lane::{PRIMS[lane]} }}"
+                    for position, lane in zip(legacy, lanes)
+                ]
                 types = [p.split(":", 1)[1] for p in params.split(",") if ":" in p]
                 lowered = [rust_type(t) for t in types]
                 returned = rust_type(ret) if ret else "Void"
                 if None in lowered or returned is None:
                     continue
-                found[name] = (lowered, returned, legacy, gate)
+                found[name] = (lowered, returned, immediates, gate)
     return found
 
 
@@ -173,14 +176,14 @@ def emit(out, table, rows):
         out.append(
             f'    StdarchFn {{ name: "{name}", symbol: "{symbol[0] if symbol else name}", '
             f'params: &[{", ".join(params)}], ret: {ret}, '
-            f"immediates: &[{', '.join(map(str, legacy))}], gate: {feature} }},"
+            f"immediates: &[{', '.join(legacy)}], gate: {feature} }},"
         )
     out.append("];")
 
 
 def main() -> None:
     out = [
-        "use super::{Gate, Lane, StdarchFn, StdarchType::*};",
+        "use super::{Gate, Immediate, Lane, StdarchFn, StdarchType::*};",
     ]
     counts = []
     for table, sources, prefix in TABLES:

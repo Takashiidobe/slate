@@ -140,9 +140,10 @@ fn c_prototype(arch: Arch, intrinsic: &StdarchFn) -> String {
     let mut params = intrinsic.params.iter();
     let arity = intrinsic.params.len() + intrinsic.immediates.len();
     let parameters: Vec<String> = (0..arity)
-        .map(|index| match intrinsic.immediates.contains(&index) {
-            true => "int".to_owned(),
-            false => params
+        .map(|index| match intrinsic.immediate(index) {
+            Some(Lane::U32) => "unsigned int".to_owned(),
+            Some(_) => "int".to_owned(),
+            None => params
                 .next()
                 .map_or_else(|| "int".to_owned(), |&param| c_type(arch, param)),
         })
@@ -215,7 +216,7 @@ impl FunctionLowerer<'_, '_> {
         let mut args = Vec::new();
         let mut params = intrinsic.params.iter();
         for (index, argument) in arguments.iter().enumerate() {
-            if !intrinsic.immediates.contains(&index)
+            if intrinsic.immediate(index).is_none()
                 && let Some(&expected @ StdarchType::Vector { .. }) = params.clone().next()
             {
                 params.next();
@@ -231,7 +232,7 @@ impl FunctionLowerer<'_, '_> {
                         },
                     ),
                     Some(StdarchType::Pointer { mutable: false, .. }),
-                ) if !intrinsic.immediates.contains(&index)
+                ) if intrinsic.immediate(index).is_none()
                     && !self.tables.names.contains_key(id)
                     && !self.place_is_unsafe(place) =>
                 {
@@ -242,7 +243,7 @@ impl FunctionLowerer<'_, '_> {
                 }
                 _ => self.lower_value(argument)?,
             };
-            if intrinsic.immediates.contains(&index) {
+            if let Some(lane) = intrinsic.immediate(index) {
                 if !intrinsics::constant_argument(argument) {
                     return Err(
                         stdarch_unsupported(label, intrinsic, "non-constant immediate").into(),
@@ -250,7 +251,7 @@ impl FunctionLowerer<'_, '_> {
                 }
                 generics.push(rust::Type::ConstArg(Box::new(Expr::cast(
                     lowered,
-                    rust::Type::Prim(Prim::I32),
+                    rust::Type::Prim(prim(lane)),
                 ))));
                 continue;
             }

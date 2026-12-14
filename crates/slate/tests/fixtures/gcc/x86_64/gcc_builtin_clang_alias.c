@@ -277,19 +277,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"cmp_mask %04x\n".as_ptr(),
-// CHECK-NEXT:             ((core::simd::cmp::SimdPartialOrd::simd_lt(
-// CHECK-NEXT:                     <core::simd::Simd<i32, 16> as core::simd::cmp::SimdPartialOrd>::simd_lt(
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(
-// CHECK-NEXT:                                 <core::simd::Simd<i64, 8>>::from(a),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                             core::mem::transmute::<core::simd::Simd<i64, 8>, core::simd::Simd<i32, 16>>(
-// CHECK-NEXT:                                 <core::simd::Simd<i64, 8>>::from(b),
-// CHECK-NEXT:                             ),
-// CHECK-NEXT:                         )
-// CHECK-NEXT:                         .to_simd(),
-// CHECK-NEXT:                     core::simd::Simd::<i32, 16>::default(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:                 .to_bitmask() as u16) as u16) as i32,
+// CHECK-NEXT:             core::arch::x86_64::_mm512_cmp_epi32_mask::<{ 0x1i32 }>(a, b) as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();

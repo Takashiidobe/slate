@@ -274,7 +274,7 @@ impl Walker<'_, '_, '_> {
         if let Some(intrinsic) = self.context.stdarch(self.unit, callee) {
             let mut params = intrinsic.params.iter();
             for (index, argument) in arguments.iter().enumerate() {
-                if intrinsic.immediates.contains(&index) {
+                if intrinsic.immediate(index).is_some() {
                     continue;
                 }
                 if let Some(&param @ StdarchType::Vector { count: 1, .. }) = params.next() {

@@ -364,22 +364,33 @@ int main(void) {
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"kshiftli16 %04x\n".as_ptr(), ((a << 3u16) as u16) as u32)
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"kshiftli16 %04x\n".as_ptr(),
+// CHECK-NEXT:             core::arch::x86_64::_kshiftli_mask16::<{ 3u32 }>(a) as u32,
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         slate_support::printf(c"kshiftri32 %08x\n".as_ptr(), ((c >> 7u32) as u32) as u32)
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"kshiftri32 %08x\n".as_ptr(),
+// CHECK-NEXT:             core::arch::x86_64::_kshiftri_mask32::<{ 7u32 }>(c),
+// CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"kshiftri32_wide %08x\n".as_ptr(), 0u32) };
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         slate_support::printf(
+// CHECK-NEXT:             c"kshiftri32_wide %08x\n".as_ptr(),
+// CHECK-NEXT:             core::arch::x86_64::_kshiftri_mask32::<{ 40u32 }>(c),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"kshiftli8 %02x\n".as_ptr(),
-// CHECK-NEXT:             (((seed as u8) << 5u8) as u8) as u32,
+// CHECK-NEXT:             core::arch::x86_64::_kshiftli_mask8::<{ 5u32 }>(seed as u8) as u32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -387,7 +398,7 @@ int main(void) {
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(
 // CHECK-NEXT:             c"kshiftri64 %016llx\n".as_ptr(),
-// CHECK-NEXT:             ((d >> 61u64) as u64) as u64,
+// CHECK-NEXT:             core::arch::x86_64::_kshiftri_mask64::<{ 61u32 }>(d),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
