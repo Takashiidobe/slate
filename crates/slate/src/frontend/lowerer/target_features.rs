@@ -173,17 +173,53 @@ const AARCH64_FEATURES: &[(&str, &[&str])] = &[
     ("v8.5a", &["frintts"]),
 ];
 
-const ARM32_FEATURES: &[(&str, &str)] = &[
-    ("aes", "aes"),
-    ("bf16", "bf16"),
-    ("crc", "crc"),
-    ("dotprod", "dotprod"),
-    ("dsp", "dsp"),
-    ("fullfp16", "fp16"),
-    ("i8mm", "i8mm"),
-    ("neon", "neon"),
-    ("sha2", "sha2"),
+const ARM32_FEATURES: &[(&str, &[&str])] = &[
+    ("aes", &["aes"]),
+    ("bf16", &["bf16"]),
+    ("crc", &["crc"]),
+    ("dotprod", &["dotprod"]),
+    ("dsp", &["dsp"]),
+    (
+        "fpu=crypto-neon-fp-armv8",
+        &["neon", "fp-armv8", "aes", "sha2"],
+    ),
+    ("fpu=fp-armv8", &["fp-armv8"]),
+    ("fpu=neon", &["neon"]),
+    ("fpu=neon-fp-armv8", &["neon", "fp-armv8"]),
+    ("fpu=neon-vfpv3", &["neon"]),
+    ("fpu=neon-vfpv4", &["neon", "vfp4"]),
+    ("fpu=vfp", &["vfp2"]),
+    ("fpu=vfpv3", &["vfp3"]),
+    ("fpu=vfpv4", &["vfp4"]),
+    ("fullfp16", &["fp16"]),
+    ("i8mm", &["i8mm"]),
+    ("neon", &["neon"]),
+    ("sha2", &["sha2"]),
 ];
+
+fn arm32_arch_features(arch: &str) -> Option<Vec<&'static str>> {
+    let mut parts = arch.split('+');
+    let base = parts.next()?.strip_prefix("armv")?.strip_suffix("-a")?;
+    let mut features = vec![match base.split('.').next()? {
+        "7" => "v7",
+        "8" => "v8",
+        _ => return None,
+    }];
+    for extension in parts {
+        let extension = match extension {
+            "simd" => "neon",
+            "crypto" => "fpu=crypto-neon-fp-armv8",
+            extension => extension,
+        };
+        let (_, rustc) = ARM32_FEATURES.iter().find(|(name, _)| *name == extension)?;
+        for feature in *rustc {
+            if !features.contains(feature) {
+                features.push(feature);
+            }
+        }
+    }
+    Some(features)
+}
 
 fn arm32_llvm_only(name: &str) -> bool {
     name.strip_prefix('v')
@@ -280,8 +316,7 @@ fn rustc_features(family: TargetFamily, name: &str) -> Option<&'static [&'static
         TargetFamily::AArch64 => rustc_aarch64_feature(name.strip_prefix('+').unwrap_or(name)),
         TargetFamily::Arm32 => ARM32_FEATURES
             .iter()
-            .find(|(clang, _)| *clang == name)
-            .map(|(_, rustc)| std::slice::from_ref(rustc)),
+            .find_map(|(name_, rustc)| (*name_ == name).then_some(*rustc)),
         family if family.is_x86() && name == "general-regs-only" => Some(&[]),
         family if family.is_x86() => X86_FEATURES
             .iter()
@@ -414,6 +449,15 @@ impl Tables<'_> {
                     })?;
                     for feature in rustc {
                         if !enabled.contains(feature) {
+                            enabled.push(feature);
+                        }
+                    }
+                }
+                ir::TargetFeature::Arch(arch) if self.target.family == TargetFamily::Arm32 => {
+                    let rustc = arm32_arch_features(arch)
+                        .ok_or_else(|| unsupported(format!("target arch `{arch}`")))?;
+                    for feature in rustc {
+                        if !enabled.contains(&feature) {
                             enabled.push(feature);
                         }
                     }

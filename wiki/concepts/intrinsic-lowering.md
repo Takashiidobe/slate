@@ -65,7 +65,18 @@
   `fullfp16`, and which stdarch's f16 intrinsics require); `aes`, `bf16`,
   `crc`, `dotprod`, `dsp`, `i8mm`, `neon` and `sha2` keep their names.
   Architecture versions (`v8.1a`, `v8.3a`, `v8.5a`) have no rustc arm spelling
-  and are "has no rustc spelling" barriers.
+  and are "has no rustc spelling" barriers. gcc's `fpu=` targets (its
+  arm_neon.h `#pragma GCC target` sections) map to their parts:
+  `fpu=neon-vfpv4` is `neon,vfp4`, `fpu=crypto-neon-fp-armv8` is
+  `neon,fp-armv8,aes,sha2`. A gcc `arch=armv<N>[.<M>]-a+ext…` target is the
+  base as a floor (`v7` or `v8`; rustc cannot name `v8.2a`) plus each `+ext`
+  through the same table (`simd` is `neon`); a body that needs a later
+  architecture's instruction fails in rustc, not silently. An unknown
+  extension (`+fp16fml`) is still a barrier.
+- gcc's armv7 `int64x1_t`/`uint64x1_t` are scalar `long long`
+  (`__builtin_neon_di`), not vectors, so a C 64-bit integer matches a stdarch
+  1-lane 64-bit vector (`compatible` in slate-analysis `stdarch`); the value is
+  transmuted at the boundary.
   Fixture: `tests/fixtures/arm/arm32_function_target_features.c`.
 - Uniquely matching stdarch signatures take precedence over LLVM signatures.
   A stdarch signature also stands in for an LLVM one the generator cannot

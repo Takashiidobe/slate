@@ -385,6 +385,15 @@ fn compatible(module: &ir::Module, c: &ir::Type, rust: StdarchType) -> bool {
     match (c, rust) {
         (ir::Type::Void, StdarchType::Void) => true,
         (ir::Type::Numeric(numeric), StdarchType::Scalar(lane)) => lane_matches(lane, numeric),
+        (
+            ir::Type::Numeric(numeric),
+            StdarchType::Vector {
+                element,
+                lanes: 1,
+                count: 1,
+                ..
+            },
+        ) if element.bits() == 64 => lane_matches(element, numeric),
         (ir::Type::Pointer { .. }, StdarchType::Pointer { .. } | StdarchType::Reference { .. }) => {
             true
         }
