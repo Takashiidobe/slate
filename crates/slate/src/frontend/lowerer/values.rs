@@ -2941,6 +2941,15 @@ impl FunctionLowerer<'_, '_> {
                 callee: ir::Callee::Direct(id),
                 arguments,
                 ..
+            } if self.tables.builtin_name(*id) == Some("__builtin_arm_lane_check")
+                && arguments.iter().all(effect_free_value) =>
+            {
+                Expr::Block(Box::default())
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
             } if matches!(
                 self.tables.builtin_name(*id),
                 Some(
