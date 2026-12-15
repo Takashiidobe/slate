@@ -153,6 +153,7 @@ const AARCH64_FEATURES: &[(&str, &[&str])] = &[
     ("neon", &["neon"]),
     ("rand", &["rand"]),
     ("rcpc", &["rcpc"]),
+    ("rcpc3", &["rcpc3"]),
     ("rdm", &["rdm"]),
     ("rdma", &["rdm"]),
     ("sha2", &["sha2"]),
@@ -227,8 +228,8 @@ fn arm32_llvm_only(name: &str) -> bool {
 }
 
 const AARCH64_UNSTABLE_FEATURES: &[&str] = &[
-    "cssc", "faminmax", "fp8", "fp8dot2", "fp8dot4", "fp8fma", "lut", "mops", "sme", "sme2",
-    "sve2p1",
+    "cssc", "faminmax", "fp8", "fp8dot2", "fp8dot4", "fp8fma", "lut", "mops", "rcpc3", "sme",
+    "sme2", "sve2p1",
 ];
 
 const X86_UNDETECTABLE_FEATURES: &[&str] = &["fma4", "crc32"];
