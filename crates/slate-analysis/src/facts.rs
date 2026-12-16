@@ -16,6 +16,7 @@ use crate::stdout;
 use crate::sunk_declarations;
 use crate::vla_elements;
 use foldhash::{HashMap, HashMapExt, HashSet};
+use rayon::prelude::*;
 use slate_parser::ast::NodeId;
 use slate_parser::ir::{BindingId, for_each_function_ref};
 
@@ -110,7 +111,9 @@ impl<'f> UnitFacts<'f> {
     }
 
     pub fn guarded_heap_statement(&self, statement: NodeId) -> Option<GuardedHeapStatement> {
-        self.facts.guarded_heap[self.unit.0 as usize]
+        self.facts
+            .guarded_heap
+            .get(self.unit.0 as usize)?
             .statements
             .get(&statement)
             .copied()
@@ -124,24 +127,33 @@ impl<'f> UnitFacts<'f> {
     }
 
     pub fn heap_element(&self, pointer: NodeId) -> Option<HeapElement> {
-        self.facts.guarded_heap[self.unit.0 as usize]
+        self.facts
+            .guarded_heap
+            .get(self.unit.0 as usize)?
             .elements
             .get(&pointer)
             .copied()
     }
 
     pub fn heap_has_uninitialized_slots(&self, binding: BindingId) -> bool {
-        self.facts.guarded_heap[self.unit.0 as usize]
-            .uninitialized
-            .contains(&binding)
+        self.facts
+            .guarded_heap
+            .get(self.unit.0 as usize)
+            .is_some_and(|heap| heap.uninitialized.contains(&binding))
     }
 
     pub fn printf_format(&self, call: NodeId) -> Option<&'f PrintfFormat> {
-        self.facts.printf_formats[self.unit.0 as usize].get(&call)
+        self.facts
+            .printf_formats
+            .get(self.unit.0 as usize)?
+            .get(&call)
     }
 
     pub fn flushes_stdout(&self, statement_value: NodeId) -> bool {
-        self.facts.stdout_flushes[self.unit.0 as usize].contains(&statement_value)
+        self.facts
+            .stdout_flushes
+            .get(self.unit.0 as usize)
+            .is_some_and(|flushes| flushes.contains(&statement_value))
     }
 
     pub fn identity(&self, function: BindingId) -> FunctionIdentity {
@@ -187,9 +199,10 @@ pub fn analyze(program: &Program<'_>) -> Facts {
             }
         }
     }
-    let (counted_loops, range_indices): (Vec<_>, Vec<_>) = program
-        .units()
-        .map(|(_, program_unit)| {
+    let units: Vec<_> = program.units().collect();
+    let (counted_loops, range_indices): (Vec<_>, Vec<_>) = units
+        .par_iter()
+        .map(|&(_, program_unit)| {
             let mut loops = HashMap::new();
             let mut indices = HashSet::default();
             for_each_function_ref(program_unit.module, |function, _| {
@@ -224,212 +237,58 @@ pub fn analyze(program: &Program<'_>) -> Facts {
     for binding in unobserved {
         bindings.entry(binding).or_default().padding_unobserved = true;
     }
-    let mut block_captures = HashMap::default();
-    let mut guarded_heap = Vec::new();
-    let mut printf_formats = Vec::new();
-    let mut stdout_flushes = Vec::new();
-    for (unit, program_unit) in program.units() {
-        let module = program_unit.module;
-        let literals = constant_strings::literals(module);
-        let identity = |binding| match identities.get(&ProgramBinding { unit, binding }) {
-            Some(FunctionIdentity::Known(known)) => Some(*known),
-            _ => None,
-        };
-        let callees = constant_strings::known_callees(module, identity, |known| {
-            known.string_arguments().is_some()
-        });
-        let buffer_callees = constant_strings::known_callees(module, identity, |known| {
-            known.buffer_arguments().is_some()
-        });
-        let known = constant_strings::known_callees(module, identity, |_| true);
-        let flushed = stdout::flushed_statements(module, |binding| {
-            identities
-                .get(&ProgramBinding { unit, binding })
-                .copied()
-                .unwrap_or_default()
-        });
-        printf_formats.push(match flushed {
-            Some(_) => printf::analyze(program, unit, module, &known, &literals),
-            None => HashMap::default(),
-        });
-        stdout_flushes.push(flushed.unwrap_or_default());
-        let mut c_arrays = HashSet::default();
-        for function in &module.functions {
-            c_string_arrays::analyze(&function.value, &known, &module.macro_values, &mut c_arrays);
-        }
-        for &binding in &c_arrays {
-            bindings
-                .entry(ProgramBinding { unit, binding })
-                .or_default()
-                .c_string_array = true;
-        }
-        let mut aliases = HashMap::new();
-        for function in &module.functions {
-            byte_buffers::analyze(
-                &function.value,
-                &buffer_callees,
-                &module.macro_values,
-                &mut aliases,
-            );
-        }
-        for (binding, alias) in aliases {
-            bindings
-                .entry(ProgramBinding { unit, binding })
-                .or_default()
-                .array_alias = Some(alias);
-        }
-        let c_strings: HashSet<BindingId> = bindings
-            .iter()
-            .filter(|(key, facts)| {
-                key.unit == unit && facts.pointer.is_some_and(|pointer| pointer.c_string)
-            })
-            .map(|(key, _)| key.binding)
-            .collect();
-        let borrowed_parameters: HashSet<(BindingId, usize)> = module
-            .functions
-            .iter()
-            .filter_map(|function| match &function.value.parameters {
-                slate_parser::ir::Parameters::Prototype { fixed, .. } => {
-                    Some((function.value.id, fixed))
-                }
-                slate_parser::ir::Parameters::Unprototyped => None,
-            })
-            .flat_map(|(function, fixed)| {
-                let bindings = &bindings;
-                fixed
-                    .iter()
-                    .enumerate()
-                    .filter_map(move |(index, parameter)| {
-                        bindings
-                            .get(&ProgramBinding {
-                                unit,
-                                binding: parameter.value.id,
-                            })
-                            .and_then(|facts| facts.pointer)
-                            .is_some_and(|fact| fact.borrow.is_some())
-                            .then_some((function, index))
-                    })
-            })
-            .collect();
-        let mut strings = constant_strings::analyze_globals(
-            module,
-            &constant_strings::Context {
-                literals: &literals,
-                callees: &callees,
-                c_strings: &c_strings,
-                c_arrays: &c_arrays,
-                string_globals: &HashSet::default(),
-                borrowed_parameters: &borrowed_parameters,
-                macro_values: &module.macro_values,
-            },
-        );
-        let string_globals: HashSet<BindingId> = strings.keys().copied().collect();
-        let context = constant_strings::Context {
-            literals: &literals,
-            callees: &callees,
-            c_strings: &c_strings,
-            c_arrays: &c_arrays,
-            string_globals: &string_globals,
-            borrowed_parameters: &borrowed_parameters,
-            macro_values: &module.macro_values,
-        };
-        for function in &module.functions {
-            constant_strings::analyze(&function.value, &context, &mut strings);
-        }
-        let hidden: HashSet<_> = module
-            .macro_hidden_arguments
-            .values()
-            .flatten()
-            .copied()
-            .collect();
-        let mut vlas = HashSet::default();
-        let mut heap = GuardedHeap::default();
-        let types = module
-            .types
-            .iter()
-            .map(|ty| (ty.value.id, &ty.kind))
-            .collect();
-        for_each_function_ref(module, |function, captures| {
-            vla_elements::analyze(function, &module.macro_values, &mut vlas);
-            if let Some(captures) = implicit_return::unread_captures(function) {
-                let key = |binding| ProgramBinding { unit, binding };
-                bindings
-                    .entry(key(function.id))
-                    .or_default()
-                    .unreachable_end = true;
-                for capture in captures {
-                    bindings.entry(key(capture)).or_default().unread_capture = true;
-                }
-            }
-            let Some(uses) = DefUse::for_mutability(function, &types, &module.macro_values) else {
-                return;
-            };
-            guarded_heap::analyze(
-                program,
-                unit,
-                function,
-                &identities,
-                &guarded_heap::HeapInputs {
-                    hidden: &hidden,
-                    uses: &uses,
-                    loops: &counted_loops[unit.0 as usize],
-                },
-                &mut heap,
-            );
-            for (binding, mutability) in uses.binding_mutability() {
-                let facts = bindings
-                    .entry(ProgramBinding { unit, binding })
-                    .or_default();
-                facts.mutability = Some(mutability);
-                facts.assigned_once = uses.assigned_once(binding);
-            }
-            let mut sunk = HashSet::default();
-            sunk_declarations::analyze(function, &uses, &mut sunk);
-            for binding in sunk {
-                bindings
-                    .entry(ProgramBinding { unit, binding })
-                    .or_default()
-                    .sunk = true;
-            }
-            let mut branch_inits = HashSet::default();
-            branch_init::analyze(function, &mut branch_inits);
-            for binding in branch_inits {
-                bindings
-                    .entry(ProgramBinding { unit, binding })
-                    .or_default()
-                    .branch_init = Some(uses.mutability_besides_writes(binding, 2));
-            }
-            let owner = ProgramBinding {
-                unit,
-                binding: function.id,
-            };
-            for capture in captures {
-                if !capture.by_reference && !hidden.contains(&capture.id) {
-                    block_captures.insert((owner, capture.id), uses.mutability(capture.id));
-                }
-            }
-        });
-        guarded_heap.push(heap);
-        for binding in vlas.difference(&hidden) {
-            bindings
-                .entry(ProgramBinding {
-                    unit,
-                    binding: *binding,
+    let (representations, unit_results) = rayon::join(
+        || stdarch::representation::analyze(program, &stdarch),
+        || {
+            units
+                .par_iter()
+                .map(|&(unit, program_unit)| {
+                    analyze_unit(
+                        program,
+                        unit,
+                        program_unit,
+                        &identities,
+                        &counted_loops[unit.0 as usize],
+                        &bindings,
+                    )
                 })
-                .or_default()
-                .element_accesses_only = true;
-        }
-        for binding in hidden {
-            bindings
-                .entry(ProgramBinding { unit, binding })
-                .or_default()
-                .mutability = None;
-        }
-        for (binding, bytes) in strings {
-            bindings
-                .entry(ProgramBinding { unit, binding })
-                .or_default()
-                .constant_string = Some(bytes);
+                .collect::<Vec<_>>()
+        },
+    );
+    let mut block_captures = HashMap::default();
+    let mut guarded_heap = Vec::with_capacity(unit_results.len());
+    let mut printf_formats = Vec::with_capacity(unit_results.len());
+    let mut stdout_flushes = Vec::with_capacity(unit_results.len());
+    for result in unit_results {
+        guarded_heap.push(result.guarded_heap);
+        printf_formats.push(result.printf_formats);
+        stdout_flushes.push(result.stdout_flushes);
+        block_captures.extend(result.block_captures);
+        for (binding, local) in result.bindings {
+            let entry = bindings
+                .entry(ProgramBinding {
+                    unit: result.unit,
+                    binding,
+                })
+                .or_default();
+            entry.c_string_array |= local.c_string_array;
+            if let Some(alias) = local.array_alias {
+                entry.array_alias = Some(alias);
+            }
+            entry.unreachable_end |= local.unreachable_end;
+            entry.unread_capture |= local.unread_capture;
+            if let Some(mutability) = local.mutability {
+                entry.mutability = Some(mutability);
+            }
+            entry.assigned_once |= local.assigned_once;
+            entry.sunk |= local.sunk;
+            if let Some(branch_init) = local.branch_init {
+                entry.branch_init = Some(branch_init);
+            }
+            entry.element_accesses_only |= local.element_accesses_only;
+            if let Some(constant_string) = local.constant_string {
+                entry.constant_string = Some(constant_string);
+            }
         }
     }
     let values = pointers
@@ -449,7 +308,7 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         block_captures,
         values,
         identities,
-        representations: stdarch::representation::analyze(program, &stdarch),
+        representations,
         stdarch,
         counted_loops,
         range_indices,
@@ -457,5 +316,205 @@ pub fn analyze(program: &Program<'_>) -> Facts {
         printf_formats,
         stdout_flushes,
         heap_statements: pointers.heap_statements,
+    }
+}
+
+struct UnitResult {
+    unit: UnitId,
+    bindings: HashMap<BindingId, BindingFacts>,
+    block_captures: Vec<((ProgramBinding, BindingId), BindingMutability)>,
+    guarded_heap: GuardedHeap,
+    printf_formats: HashMap<NodeId, PrintfFormat>,
+    stdout_flushes: HashSet<NodeId>,
+}
+
+fn analyze_unit(
+    program: &Program<'_>,
+    unit: UnitId,
+    program_unit: crate::program::ProgramUnit<'_>,
+    identities: &HashMap<ProgramBinding, FunctionIdentity>,
+    loops: &HashMap<BindingId, CountedLoop>,
+    global_bindings: &HashMap<ProgramBinding, BindingFacts>,
+) -> UnitResult {
+    let module = program_unit.module;
+    let literals = constant_strings::literals(module);
+    let identity = |binding| match identities.get(&ProgramBinding { unit, binding }) {
+        Some(FunctionIdentity::Known(known)) => Some(*known),
+        _ => None,
+    };
+    let callees = constant_strings::known_callees(module, identity, |known| {
+        known.string_arguments().is_some()
+    });
+    let buffer_callees = constant_strings::known_callees(module, identity, |known| {
+        known.buffer_arguments().is_some()
+    });
+    let known = constant_strings::known_callees(module, identity, |_| true);
+    let flushed = stdout::flushed_statements(module, |binding| {
+        identities
+            .get(&ProgramBinding { unit, binding })
+            .copied()
+            .unwrap_or_default()
+    });
+    let printf_formats = match flushed {
+        Some(_) => printf::analyze(program, unit, module, &known, &literals),
+        None => HashMap::default(),
+    };
+    let stdout_flushes = flushed.unwrap_or_default();
+    let mut bindings: HashMap<BindingId, BindingFacts> = HashMap::new();
+    let mut c_arrays = HashSet::default();
+    for function in &module.functions {
+        c_string_arrays::analyze(&function.value, &known, &module.macro_values, &mut c_arrays);
+    }
+    for &binding in &c_arrays {
+        bindings.entry(binding).or_default().c_string_array = true;
+    }
+    let mut aliases = HashMap::new();
+    for function in &module.functions {
+        byte_buffers::analyze(
+            &function.value,
+            &buffer_callees,
+            &module.macro_values,
+            &mut aliases,
+        );
+    }
+    for (binding, alias) in aliases {
+        bindings.entry(binding).or_default().array_alias = Some(alias);
+    }
+    let c_strings: HashSet<BindingId> = global_bindings
+        .iter()
+        .filter(|(key, facts)| {
+            key.unit == unit && facts.pointer.is_some_and(|pointer| pointer.c_string)
+        })
+        .map(|(key, _)| key.binding)
+        .collect();
+    let borrowed_parameters: HashSet<(BindingId, usize)> = module
+        .functions
+        .iter()
+        .filter_map(|function| match &function.value.parameters {
+            slate_parser::ir::Parameters::Prototype { fixed, .. } => {
+                Some((function.value.id, fixed))
+            }
+            slate_parser::ir::Parameters::Unprototyped => None,
+        })
+        .flat_map(|(function, fixed)| {
+            fixed
+                .iter()
+                .enumerate()
+                .filter_map(move |(index, parameter)| {
+                    global_bindings
+                        .get(&ProgramBinding {
+                            unit,
+                            binding: parameter.value.id,
+                        })
+                        .and_then(|facts| facts.pointer)
+                        .is_some_and(|fact| fact.borrow.is_some())
+                        .then_some((function, index))
+                })
+        })
+        .collect();
+    let mut strings = constant_strings::analyze_globals(
+        module,
+        &constant_strings::Context {
+            literals: &literals,
+            callees: &callees,
+            c_strings: &c_strings,
+            c_arrays: &c_arrays,
+            string_globals: &HashSet::default(),
+            borrowed_parameters: &borrowed_parameters,
+            macro_values: &module.macro_values,
+        },
+    );
+    let string_globals: HashSet<BindingId> = strings.keys().copied().collect();
+    let context = constant_strings::Context {
+        literals: &literals,
+        callees: &callees,
+        c_strings: &c_strings,
+        c_arrays: &c_arrays,
+        string_globals: &string_globals,
+        borrowed_parameters: &borrowed_parameters,
+        macro_values: &module.macro_values,
+    };
+    for function in &module.functions {
+        constant_strings::analyze(&function.value, &context, &mut strings);
+    }
+    let hidden: HashSet<_> = module
+        .macro_hidden_arguments
+        .values()
+        .flatten()
+        .copied()
+        .collect();
+    let mut vlas = HashSet::default();
+    let mut guarded_heap = GuardedHeap::default();
+    let mut block_captures = Vec::new();
+    let types = module
+        .types
+        .iter()
+        .map(|ty| (ty.value.id, &ty.kind))
+        .collect();
+    for_each_function_ref(module, |function, captures| {
+        vla_elements::analyze(function, &module.macro_values, &mut vlas);
+        if let Some(captures) = implicit_return::unread_captures(function) {
+            bindings.entry(function.id).or_default().unreachable_end = true;
+            for capture in captures {
+                bindings.entry(capture).or_default().unread_capture = true;
+            }
+        }
+        let Some(uses) = DefUse::for_mutability(function, &types, &module.macro_values) else {
+            return;
+        };
+        guarded_heap::analyze(
+            program,
+            unit,
+            function,
+            identities,
+            &guarded_heap::HeapInputs {
+                hidden: &hidden,
+                uses: &uses,
+                loops,
+            },
+            &mut guarded_heap,
+        );
+        for (binding, mutability) in uses.binding_mutability() {
+            let facts = bindings.entry(binding).or_default();
+            facts.mutability = Some(mutability);
+            facts.assigned_once = uses.assigned_once(binding);
+        }
+        let mut sunk = HashSet::default();
+        sunk_declarations::analyze(function, &uses, &mut sunk);
+        for binding in sunk {
+            bindings.entry(binding).or_default().sunk = true;
+        }
+        let mut branch_inits = HashSet::default();
+        branch_init::analyze(function, &mut branch_inits);
+        for binding in branch_inits {
+            bindings.entry(binding).or_default().branch_init =
+                Some(uses.mutability_besides_writes(binding, 2));
+        }
+        let owner = ProgramBinding {
+            unit,
+            binding: function.id,
+        };
+        for capture in captures {
+            if !capture.by_reference && !hidden.contains(&capture.id) {
+                block_captures.push(((owner, capture.id), uses.mutability(capture.id)));
+            }
+        }
+    });
+    for binding in vlas.difference(&hidden) {
+        bindings.entry(*binding).or_default().element_accesses_only = true;
+    }
+    for binding in hidden {
+        bindings.entry(binding).or_default().mutability = None;
+    }
+    for (binding, bytes) in strings {
+        bindings.entry(binding).or_default().constant_string = Some(bytes);
+    }
+    UnitResult {
+        unit,
+        bindings,
+        block_captures,
+        guarded_heap,
+        printf_formats,
+        stdout_flushes,
     }
 }
