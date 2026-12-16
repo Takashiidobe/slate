@@ -373,7 +373,7 @@ pub(crate) fn analyze(
         reads: HashMap::new(),
         calls: Vec::new(),
     };
-    walk_function_body_with_macros(&mut body.clone(), context.macro_values, &mut uses);
+    walk_function_body_with_macros_ref(body, context.macro_values, &mut uses);
     let Uses { reads, calls, .. } = uses;
     let mut viewable: HashSet<BindingId> = candidates.keys().copied().collect();
     loop {
@@ -512,7 +512,7 @@ impl Uses<'_> {
     }
 }
 
-impl Visitor for Uses<'_> {
+impl ReadVisitor for Uses<'_> {
     fn enter_expansion(&mut self, _expansion: MacroExpansionId) {
         self.depth += 1;
     }
@@ -521,8 +521,8 @@ impl Visitor for Uses<'_> {
         self.depth -= 1;
     }
 
-    fn value_kind(&mut self, kind: &ValueKind) {
-        match kind {
+    fn value(&mut self, value: &Value) {
+        match &value.node.value {
             ValueKind::Read {
                 place:
                     Place {

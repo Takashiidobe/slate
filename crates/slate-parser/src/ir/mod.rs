@@ -9,8 +9,9 @@ pub use macro_strip::{strip_all_macro_structure, strip_all_macro_structure_in_va
 mod visit;
 pub use visit::{
     CaptureKind, ReadVisitor, Visitor, for_each_function_ref, for_each_inner_function, walk_body,
-    walk_body_with_macros, walk_function_body, walk_function_body_with_macros, walk_function_value,
-    walk_function_value_with_macros, walk_module_ref, walk_place_ref, walk_statements_ref,
+    walk_body_with_macros, walk_function_body, walk_function_body_with_macros,
+    walk_function_body_with_macros_ref, walk_function_value, walk_function_value_with_macros,
+    walk_function_value_with_macros_ref, walk_module_ref, walk_place_ref, walk_statements_ref,
     walk_value, walk_value_ref, walk_value_with_macros,
 };
 mod module;

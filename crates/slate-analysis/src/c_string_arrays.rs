@@ -77,7 +77,7 @@ pub(crate) fn analyze(
         places: HashMap::new(),
         modeled: HashMap::new(),
     };
-    walk_function_body_with_macros(&mut body.clone(), macro_values, &mut uses);
+    walk_function_body_with_macros_ref(body, macro_values, &mut uses);
     let Uses {
         places, modeled, ..
     } = uses;
@@ -145,7 +145,7 @@ impl Uses<'_> {
     }
 }
 
-impl Visitor for Uses<'_> {
+impl ReadVisitor for Uses<'_> {
     fn enter_expansion(&mut self, _expansion: MacroExpansionId) {
         self.depth += 1;
     }
@@ -164,19 +164,19 @@ impl Visitor for Uses<'_> {
         }
     }
 
-    fn place_kind(&mut self, kind: &PlaceKind) {
-        if let PlaceKind::Binding(id) = kind
+    fn place(&mut self, place: &Place) {
+        if let PlaceKind::Binding(id) = &place.kind
             && self.candidates.contains(id)
         {
             *self.places.entry(*id).or_default() += 1;
         }
     }
 
-    fn value_kind(&mut self, kind: &ValueKind) {
+    fn value(&mut self, value: &Value) {
         if self.depth > 0 {
             return;
         }
-        match kind {
+        match &value.node.value {
             ValueKind::Read { place, .. } => {
                 if let Some(binding) = self.element(place) {
                     self.model(binding);

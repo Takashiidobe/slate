@@ -2,8 +2,9 @@ use crate::def_use::{DefUse, captured};
 use foldhash::{HashMap, HashSet};
 use slate_parser::ast::{MacroExpansionId, NodeId, Span};
 use slate_parser::ir::{
-    BindingId, Evaluation, Function, PlaceKind, Statement, StorageDuration, Type, Value, ValueKind,
-    Variable, Visitor, walk_function_body_with_macros,
+    BindingId, CaptureKind, Evaluation, Function, PlaceKind, ReadVisitor, Statement,
+    StorageDuration, Type, Value, ValueKind, Variable, Visitor, walk_function_body_with_macros,
+    walk_statements_ref, walk_value_ref,
 };
 
 use super::PassContext;
@@ -54,13 +55,13 @@ fn first_write(body: &[Span<Statement>], variable: &Variable) -> Option<usize> {
                 ordering,
                 unsequenced,
             } if matches!(place.kind, PlaceKind::Binding(id) if id == variable.id) => {
-                let range = &body[..=index];
                 if ordering.is_none()
                     && !unsequenced
                     && place.access.is_plain()
                     && place.ty == variable.ty
                     && value.ty == variable.ty
-                    && DefUse::of(range).only_writes(variable.id, 1)
+                    && !mentions(&body[..index], variable.id)
+                    && !value_mentions(value, variable.id)
                 {
                     return Some(index);
                 }
@@ -78,6 +79,48 @@ fn first_write(body: &[Span<Statement>], variable: &Variable) -> Option<usize> {
         }
     }
     None
+}
+
+struct Mentions {
+    target: BindingId,
+    found: bool,
+}
+
+impl ReadVisitor for Mentions {
+    fn statement(&mut self, statement: &Statement) {
+        if let Statement::OmpParallel(parallel) = statement {
+            self.found |= parallel
+                .shared
+                .iter()
+                .any(|shared| shared.binding == self.target);
+        }
+    }
+
+    fn binding(&mut self, binding: BindingId) {
+        self.found |= binding == self.target;
+    }
+
+    fn capture(&mut self, binding: BindingId, _: CaptureKind) {
+        self.found |= binding == self.target;
+    }
+}
+
+fn mentions(body: &[Span<Statement>], target: BindingId) -> bool {
+    let mut scan = Mentions {
+        target,
+        found: false,
+    };
+    walk_statements_ref(body, &mut scan);
+    scan.found
+}
+
+fn value_mentions(value: &Value, target: BindingId) -> bool {
+    let mut scan = Mentions {
+        target,
+        found: false,
+    };
+    walk_value_ref(value, &mut scan);
+    scan.found
 }
 
 fn leading_asserts(body: &[Span<Statement>]) -> usize {
@@ -227,7 +270,7 @@ impl Visitor for DeclInit<'_> {
             if body
                 .get(branch)
                 .is_some_and(|next| branch_writes(next, variable))
-                && !DefUse::of(&body[index + 1..branch]).mentions(variable.id)
+                && !mentions(&body[index + 1..branch], variable.id)
             {
                 targets.insert(index, branch);
             } else if let Some(offset) = first_write(&body[index + 1..], variable) {

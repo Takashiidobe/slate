@@ -91,7 +91,7 @@ pub(crate) fn analyze(
         reads: HashMap::new(),
         buffer_reads: HashMap::new(),
     };
-    walk_function_body_with_macros(&mut body.clone(), macro_values, &mut uses);
+    walk_function_body_with_macros_ref(body, macro_values, &mut uses);
     let Uses {
         reads,
         buffer_reads,
@@ -195,7 +195,7 @@ impl Uses<'_> {
     }
 }
 
-impl Visitor for Uses<'_> {
+impl ReadVisitor for Uses<'_> {
     fn enter_expansion(&mut self, _expansion: MacroExpansionId) {
         self.depth += 1;
     }
@@ -204,8 +204,8 @@ impl Visitor for Uses<'_> {
         self.depth -= 1;
     }
 
-    fn value_kind(&mut self, kind: &ValueKind) {
-        match kind {
+    fn value(&mut self, value: &Value) {
+        match &value.node.value {
             ValueKind::Read {
                 place:
                     Place {

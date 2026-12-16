@@ -10,7 +10,7 @@ use crate::heap_ir::{
 use crate::identity::Known;
 use foldhash::{HashMap, HashMapExt, HashSet};
 use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::{self, BindingId, Callee, PlaceKind, Statement, Value, ValueKind, Visitor};
+use slate_parser::ir::{self, BindingId, Callee, PlaceKind, Statement, Value, ValueKind};
 
 pub(super) struct Release {
     pub(super) binding: BindingId,
@@ -320,7 +320,7 @@ impl Walker<'_, '_> {
             errno,
             observed: false,
         };
-        ir::walk_function_body_with_macros(&mut body.to_vec(), self.macro_values, &mut effects);
+        ir::walk_function_body_with_macros_ref(body, self.macro_values, &mut effects);
         !effects.observed
     }
 
@@ -389,13 +389,13 @@ struct FailureEffects<'w, 'a, 'm> {
     observed: bool,
 }
 
-impl Visitor for FailureEffects<'_, '_, '_> {
+impl ir::ReadVisitor for FailureEffects<'_, '_, '_> {
     fn binding(&mut self, binding: BindingId) {
         self.observed |= self.errno == Some(binding);
     }
 
-    fn value_kind(&mut self, kind: &ValueKind) {
-        self.observed |= match kind {
+    fn value(&mut self, value: &Value) {
+        self.observed |= match &value.node.value {
             ValueKind::Call { callee, .. } => !self.walker.library_call(callee, Known::Free),
             ValueKind::Intrinsic { .. } => true,
             _ => false,

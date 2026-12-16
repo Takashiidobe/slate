@@ -118,16 +118,45 @@ impl ReadVisitor for Mentions {
     }
 }
 
-fn mentions_in(statements: &[Span<Statement>]) -> Mentions {
-    let mut mentions = Mentions::default();
-    walk_statements_ref(statements, &mut mentions);
-    mentions
+struct BindingScan {
+    target: BindingId,
+    count: usize,
+    labels: bool,
 }
 
-fn value_mentions(value: &Value) -> Mentions {
-    let mut mentions = Mentions::default();
-    walk_value_ref(value, &mut mentions);
-    mentions
+impl ReadVisitor for BindingScan {
+    fn statement(&mut self, statement: &Statement) {
+        self.labels |= matches!(
+            statement,
+            Statement::Label { .. } | Statement::Case { .. } | Statement::Default { .. }
+        );
+    }
+
+    fn binding(&mut self, binding: BindingId) {
+        if binding == self.target {
+            self.count += 1;
+        }
+    }
+}
+
+fn scan_binding(statements: &[Span<Statement>], target: BindingId) -> BindingScan {
+    let mut scan = BindingScan {
+        target,
+        count: 0,
+        labels: false,
+    };
+    walk_statements_ref(statements, &mut scan);
+    scan
+}
+
+fn value_mentions_binding(value: &Value, target: BindingId) -> bool {
+    let mut scan = BindingScan {
+        target,
+        count: 0,
+        labels: false,
+    };
+    walk_value_ref(value, &mut scan);
+    scan.count > 0
 }
 
 struct Lists<'a> {
@@ -155,23 +184,19 @@ impl Lists<'_> {
             };
             if !self.candidates.contains(binding)
                 || !plain_access(access)
-                || value_mentions(value).counts.contains_key(binding)
+                || value_mentions_binding(value, *binding)
             {
                 continue;
             }
             let rest = &list[index + 1..];
             let last_read = rest
                 .iter()
-                .rposition(|later| {
-                    mentions_in(std::slice::from_ref(later))
-                        .counts
-                        .contains_key(binding)
-                })
+                .rposition(|later| scan_binding(std::slice::from_ref(later), *binding).count > 0)
                 .map_or(0, |position| position + 1);
-            let readers = mentions_in(&rest[..last_read]);
+            let readers = scan_binding(&rest[..last_read], *binding);
             let elsewhere = self.totals[binding]
-                - readers.counts.get(binding).copied().unwrap_or(0)
-                - mentions_in(std::slice::from_ref(statement)).counts[binding];
+                - readers.count
+                - scan_binding(std::slice::from_ref(statement), *binding).count;
             if !readers.labels && elsewhere == 0 {
                 self.sunk.insert(*binding);
             }

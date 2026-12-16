@@ -621,12 +621,21 @@ pub trait ReadVisitor {
     fn value(&mut self, _value: &Value) {}
     fn place(&mut self, _place: &Place) {}
     fn binding(&mut self, _binding: BindingId) {}
+    fn capture(&mut self, _binding: BindingId, _kind: CaptureKind) {}
     fn enter_expansion(&mut self, _expansion: MacroExpansionId) {}
     fn leave_expansion(&mut self, _expansion: MacroExpansionId) {}
+    fn enter_value_hole(&mut self, _expansion: MacroExpansionId) {}
+    fn leave_value_hole(&mut self, _expansion: MacroExpansionId) {}
+    fn enter_place_hole(&mut self, _expansion: MacroExpansionId, _place: &Place) {}
+    fn leave_place_hole(&mut self, _expansion: MacroExpansionId) {}
 }
 
 pub fn walk_module_ref(module: &Module, visitor: &mut impl ReadVisitor) {
-    let mut walker = ReadWalker { visitor };
+    let mut walker = ReadWalker {
+        visitor,
+        macro_values: None,
+        inner_functions: InnerFunctions::Descend,
+    };
     for function in &module.functions {
         walker.function(function, &[]);
     }
@@ -636,15 +645,56 @@ pub fn walk_module_ref(module: &Module, visitor: &mut impl ReadVisitor) {
 }
 
 pub fn walk_statements_ref(body: &[Span<Statement>], visitor: &mut impl ReadVisitor) {
-    ReadWalker { visitor }.statements(body);
+    ReadWalker {
+        visitor,
+        macro_values: None,
+        inner_functions: InnerFunctions::Descend,
+    }
+    .statements(body);
+}
+
+pub fn walk_function_body_with_macros_ref(
+    body: &[Span<Statement>],
+    macro_values: &MacroValues,
+    visitor: &mut impl ReadVisitor,
+) {
+    ReadWalker {
+        visitor,
+        macro_values: Some(macro_values),
+        inner_functions: InnerFunctions::Capture,
+    }
+    .statements(body);
 }
 
 pub fn walk_place_ref(place: &Place, visitor: &mut impl ReadVisitor) {
-    ReadWalker { visitor }.place(place);
+    ReadWalker {
+        visitor,
+        macro_values: None,
+        inner_functions: InnerFunctions::Descend,
+    }
+    .place(place);
 }
 
 pub fn walk_value_ref(value: &Value, visitor: &mut impl ReadVisitor) {
-    ReadWalker { visitor }.value(value);
+    ReadWalker {
+        visitor,
+        macro_values: None,
+        inner_functions: InnerFunctions::Descend,
+    }
+    .value(value);
+}
+
+pub fn walk_function_value_with_macros_ref(
+    value: &Value,
+    macro_values: &MacroValues,
+    visitor: &mut impl ReadVisitor,
+) {
+    ReadWalker {
+        visitor,
+        macro_values: Some(macro_values),
+        inner_functions: InnerFunctions::Capture,
+    }
+    .value(value);
 }
 
 pub fn for_each_function_ref(module: &Module, mut each: impl FnMut(&Function, &[BlockCapture])) {
@@ -661,6 +711,8 @@ pub fn for_each_function_ref(module: &Module, mut each: impl FnMut(&Function, &[
 
 struct ReadWalker<'a, V> {
     visitor: &'a mut V,
+    macro_values: Option<&'a MacroValues>,
+    inner_functions: InnerFunctions,
 }
 
 impl<V: ReadVisitor> ReadWalker<'_, V> {
@@ -678,11 +730,45 @@ impl<V: ReadVisitor> ReadWalker<'_, V> {
     }
 
     fn place(&mut self, place: &Place) {
+        let wraps = self
+            .macro_values
+            .and_then(|table| table.get(&place.id))
+            .map_or(&[][..], Vec::as_slice);
+        for wrap in wraps.iter().rev() {
+            match *wrap {
+                MacroWrap::Value(expansion) => self.visitor.enter_expansion(expansion),
+                MacroWrap::Argument { expansion, .. } => {
+                    self.visitor.enter_place_hole(expansion, place);
+                }
+            }
+        }
         crate::sema::deep(|| self.place_kind(place));
+        for wrap in wraps {
+            match *wrap {
+                MacroWrap::Value(expansion) => self.visitor.leave_expansion(expansion),
+                MacroWrap::Argument { expansion, .. } => self.visitor.leave_place_hole(expansion),
+            }
+        }
     }
 
     fn value(&mut self, value: &Value) {
+        let wraps = self
+            .macro_values
+            .and_then(|table| table.get(&value.node.id))
+            .map_or(&[][..], Vec::as_slice);
+        for wrap in wraps.iter().rev() {
+            match *wrap {
+                MacroWrap::Value(expansion) => self.visitor.enter_expansion(expansion),
+                MacroWrap::Argument { expansion, .. } => self.visitor.enter_value_hole(expansion),
+            }
+        }
         crate::sema::deep(|| self.value_kind(value));
+        for wrap in wraps {
+            match *wrap {
+                MacroWrap::Value(expansion) => self.visitor.leave_expansion(expansion),
+                MacroWrap::Argument { expansion, .. } => self.visitor.leave_value_hole(expansion),
+            }
+        }
     }
 
     fn enter_statement(&mut self, statement: &Statement) {
@@ -702,11 +788,25 @@ impl<V: ReadVisitor> ReadWalker<'_, V> {
     fn leave_value(&mut self, _: &Value) {}
 
     fn nested_function(&mut self, nested: &NestedFunction) {
-        self.function(&nested.function, &[]);
+        match self.inner_functions {
+            InnerFunctions::Descend => self.function(&nested.function, &[]),
+            InnerFunctions::Capture => {
+                for capture in &nested.captures {
+                    self.visitor.capture(capture.id, CaptureKind::Escape);
+                }
+            }
+        }
     }
 
     fn block_function(&mut self, block: &BlockLiteral) {
-        self.function(&block.function, &block.captures);
+        match self.inner_functions {
+            InnerFunctions::Descend => self.function(&block.function, &block.captures),
+            InnerFunctions::Capture => {
+                for capture in &block.captures {
+                    self.visitor.capture(capture.id, capture.kind());
+                }
+            }
+        }
     }
 
     walk_nodes!();
