@@ -194,30 +194,66 @@ pub(super) enum ClangBuiltinKind {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
 pub(super) enum BuiltinAttribute {
-    Callback,
-    Const,
-    ConstIgnoringErrnoAndExceptions,
-    ConstIgnoringExceptions,
-    Consteval,
-    Constexpr,
-    CustomTypeChecking,
-    FunctionWithBuiltinPrefix,
-    FunctionWithoutBuiltinPrefix,
-    IgnoreSignature,
-    NoReturn,
-    NoThrow,
-    NonNull,
-    PrintfFormat,
-    Pure,
-    RequireDeclaration,
-    RequiredVectorWidth,
-    ReturnsTwice,
-    RuntimeLibraryFunction,
-    ScanfFormat,
-    UnevaluatedArguments,
-    VPrintfFormat,
-    VScanfFormat,
+    Callback = 0,
+    Const = 1,
+    ConstIgnoringErrnoAndExceptions = 2,
+    ConstIgnoringExceptions = 3,
+    Consteval = 4,
+    Constexpr = 5,
+    CustomTypeChecking = 6,
+    FunctionWithBuiltinPrefix = 7,
+    FunctionWithoutBuiltinPrefix = 8,
+    IgnoreSignature = 9,
+    NoReturn = 10,
+    NoThrow = 11,
+    NonNull = 12,
+    PrintfFormat = 13,
+    Pure = 14,
+    RequireDeclaration = 15,
+    RequiredVectorWidth = 16,
+    ReturnsTwice = 17,
+    RuntimeLibraryFunction = 18,
+    ScanfFormat = 19,
+    UnevaluatedArguments = 20,
+    VPrintfFormat = 21,
+    VScanfFormat = 22,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct BuiltinAttributes(pub u32);
+
+impl BuiltinAttributes {
+    pub const NONE: Self = Self(0);
+
+    pub const fn has(self, attr: BuiltinAttribute) -> bool {
+        (self.0 & (1 << (attr as u32))) != 0
+    }
+}
+
+macro_rules! attrs {
+    () => {
+        BuiltinAttributes::NONE
+    };
+    ($($attr:ident),+ $(,)?) => {
+        BuiltinAttributes(0 $(| (1 << (BuiltinAttribute::$attr as u32)))+)
+    };
+}
+
+macro_rules! builtin {
+    ($name:literal, $record:literal, $proto:expr, $kind:ident, $attrs:expr, $lang:expr, $header:expr, $features:expr) => {
+        ClangBuiltin {
+            name: $name,
+            record: $record,
+            prototype: $proto,
+            kind: ClangBuiltinKind::$kind,
+            attributes: $attrs,
+            languages: $lang,
+            header: $header,
+            features: $features,
+        }
+    };
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -244,78 +280,13 @@ pub(super) enum BuiltinLanguage {
     OclPipe,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum BuiltinType {
-    Void,
-    Bool,
-    Char,
-    SChar,
-    UChar,
-    Int {
-        rank: IntRank,
-        signed: bool,
-    },
-    FixedInt {
-        bits: u32,
-        signed: bool,
-    },
-    Float(FloatKind),
-    Complex(&'static BuiltinType),
-    Pointer(&'static BuiltinParam),
-    Reference(&'static BuiltinParam),
-    ExtVector {
-        lanes: u32,
-        element: &'static BuiltinParam,
-    },
-    Vector {
-        lanes: u32,
-        element: &'static BuiltinParam,
-    },
-    SizeT,
-    PtrdiffT,
-    WcharT,
-    VaList,
-    VaListRef,
-    Sizeless(&'static str),
-    Opaque(&'static str),
-}
-
-impl BuiltinType {
-    fn names_header_type(&self) -> bool {
-        match self {
-            Self::Opaque(_) => true,
-            Self::Complex(inner) => inner.names_header_type(),
-            Self::Pointer(inner)
-            | Self::Reference(inner)
-            | Self::ExtVector { element: inner, .. }
-            | Self::Vector { element: inner, .. } => inner.ty.names_header_type(),
-            _ => false,
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct BuiltinParam {
-    pub ty: &'static BuiltinType,
-    pub quals: Qualifiers,
-    pub constant: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct BuiltinPrototype {
-    pub spelling: &'static str,
-    pub ret: BuiltinParam,
-    pub params: &'static [BuiltinParam],
-    pub variadic: bool,
-}
-
 #[derive(Clone, Copy, Debug)]
 pub(super) struct ClangBuiltin {
     pub name: &'static str,
     pub record: &'static str,
-    pub prototype: Option<&'static BuiltinPrototype>,
+    pub prototype: Option<&'static str>,
     pub kind: ClangBuiltinKind,
-    pub attributes: &'static [BuiltinAttribute],
+    pub attributes: BuiltinAttributes,
     pub languages: Option<BuiltinLanguage>,
     pub header: Option<&'static str>,
     pub features: Option<&'static str>,
@@ -324,15 +295,15 @@ pub(super) struct ClangBuiltin {
 impl ClangBuiltin {
     pub(super) fn library_arity_mismatch(&self, argument_count: usize) -> Option<usize> {
         let prototype = self.prototype?;
-        let expected = prototype.params.len();
+        let (expected, variadic) = prototype_arity(prototype)?;
         (self.kind == ClangBuiltinKind::Library
             && !self.has(BuiltinAttribute::CustomTypeChecking)
-            && (argument_count < expected || (!prototype.variadic && argument_count > expected)))
+            && (argument_count < expected || (!variadic && argument_count > expected)))
             .then_some(expected)
     }
 
     pub fn has(&self, attribute: BuiltinAttribute) -> bool {
-        self.attributes.contains(&attribute)
+        self.attributes.has(attribute)
     }
 
     fn is_microsoft_only(&self) -> bool {
@@ -340,11 +311,7 @@ impl ClangBuiltin {
     }
 
     fn names_header_type(&self) -> bool {
-        self.prototype.is_some_and(|prototype| {
-            std::iter::once(&prototype.ret)
-                .chain(prototype.params)
-                .any(|param| param.ty.names_header_type())
-        })
+        self.prototype.is_some_and(prototype_names_header_type)
     }
 
     pub fn declaration_metadata(&self) -> Vec<(String, String)> {
@@ -953,13 +920,9 @@ fn gcc_builtin(name: &str, dialect: &Dialect) -> Option<&'static ClangBuiltin> {
 static GCC_KEYWORD_BUILTINS: &[ClangBuiltin] = &[ClangBuiltin {
     name: "__builtin_shuffle",
     record: "RID_BUILTIN_SHUFFLE",
-    prototype: Some(&PROTOTYPE_1067),
+    prototype: Some("v(*)"),
     kind: ClangBuiltinKind::Builtin,
-    attributes: &[
-        BuiltinAttribute::NoThrow,
-        BuiltinAttribute::Const,
-        BuiltinAttribute::CustomTypeChecking,
-    ],
+    attributes: attrs!(NoThrow, Const, CustomTypeChecking),
     languages: None,
     header: None,
     features: None,
@@ -991,7 +954,7 @@ fn gcc_target_builtin(name: &str, family: TargetFamily) -> Option<&'static Clang
     }
 }
 
-fn gcc_target_types(family: TargetFamily) -> &'static [(&'static str, BuiltinParam)] {
+fn gcc_target_types(family: TargetFamily) -> &'static [(&'static str, &'static str)] {
     match family {
         TargetFamily::AArch64 => GCC_AARCH64_TYPES,
         TargetFamily::Arm32 => GCC_ARM_TYPES,
@@ -1052,58 +1015,10 @@ fn target_builtin(name: &str, family: TargetFamily) -> Option<&'static ClangBuil
     }
 }
 
-const VOID_POINTER: BuiltinParam = BuiltinParam {
-    ty: &BuiltinType::Pointer(&BuiltinParam {
-        ty: &BuiltinType::Void,
-        quals: Qualifiers::NONE,
-        constant: false,
-    }),
-    quals: Qualifiers::NONE,
-    constant: false,
-};
-
-static GCC_SETJMP: BuiltinPrototype = BuiltinPrototype {
-    spelling: "int(void*)",
-    ret: BuiltinParam {
-        ty: &BuiltinType::Int {
-            rank: IntRank::Int,
-            signed: true,
-        },
-        quals: Qualifiers::NONE,
-        constant: false,
-    },
-    params: &[VOID_POINTER],
-    variadic: false,
-};
-
-static GCC_LONGJMP: BuiltinPrototype = BuiltinPrototype {
-    spelling: "void(void*, int)",
-    ret: BuiltinParam {
-        ty: &BuiltinType::Void,
-        quals: Qualifiers::NONE,
-        constant: false,
-    },
-    params: &[
-        VOID_POINTER,
-        BuiltinParam {
-            ty: &BuiltinType::Int {
-                rank: IntRank::Int,
-                signed: true,
-            },
-            quals: Qualifiers::NONE,
-            constant: false,
-        },
-    ],
-    variadic: false,
-};
-
-fn gcc_prototype(
-    builtin: &ClangBuiltin,
-    flavor: CompilerFlavor,
-) -> Option<&'static BuiltinPrototype> {
+fn gcc_prototype(builtin: &ClangBuiltin, flavor: CompilerFlavor) -> Option<&'static str> {
     match (flavor, builtin.name) {
-        (CompilerFlavor::Gcc, "__builtin_setjmp") => Some(&GCC_SETJMP),
-        (CompilerFlavor::Gcc, "__builtin_longjmp") => Some(&GCC_LONGJMP),
+        (CompilerFlavor::Gcc, "__builtin_setjmp") => Some("ii(Pv)"),
+        (CompilerFlavor::Gcc, "__builtin_longjmp") => Some("v(Pvii)"),
         _ => None,
     }
 }
@@ -1395,26 +1310,31 @@ impl TypeResolver {
 
     pub(super) fn builtin_signature(&mut self, builtin: &ClangBuiltin) -> Option<QualType> {
         let prototype = gcc_prototype(builtin, self.flavor()).or(builtin.prototype)?;
-        if builtin.has(BuiltinAttribute::CustomTypeChecking)
-            || (prototype.params.is_empty() && prototype.variadic)
-        {
+        if builtin.has(BuiltinAttribute::CustomTypeChecking) || prototype.ends_with("(*)") {
             return None;
         }
         self.declared_signature(prototype)
     }
 
-    pub(super) fn declared_signature(&mut self, prototype: &BuiltinPrototype) -> Option<QualType> {
+    pub(super) fn declared_signature(&mut self, prototype: &'static str) -> Option<QualType> {
         let target = self.target_info().clone();
-        let ret = self.builtin_param(&prototype.ret, &target)?;
-        let mut params = Vec::with_capacity(prototype.params.len());
-        for param in prototype.params {
-            let param = self.builtin_param(param, &target)?;
+        let (ret, rest) = self.decode_param(prototype, &target)?;
+        let rest = rest.strip_prefix('(')?;
+        let (mut rest, variadic) = if let Some(prefix) = rest.strip_suffix("*)") {
+            (prefix, true)
+        } else {
+            (rest.strip_suffix(')')?, false)
+        };
+        let mut params = Vec::new();
+        while !rest.is_empty() {
+            let (param, next) = self.decode_param(rest, &target)?;
             params.push(self.ctypes.adjust_parameter(param));
+            rest = next;
         }
         Some(self.ctypes.qual(CTypeKind::Function {
             ret,
             params,
-            variadic: prototype.variadic,
+            variadic,
             prototyped: true,
             convention: crate::ir::CallConv::C,
         }))
@@ -1434,85 +1354,297 @@ impl TypeResolver {
         }
         let types = gcc_target_types(target.family);
         let index = types.binary_search_by_key(&name, |(known, _)| known).ok()?;
-        self.builtin_param(&types[index].1, &target)
+        let (ty, rest) = self.decode_param(types[index].1, &target)?;
+        rest.is_empty().then_some(ty)
     }
 
     pub(super) fn builtin_return_type(&mut self, builtin: &ClangBuiltin) -> Option<QualType> {
         let target = self.target_info().clone();
-        self.builtin_param(&builtin.prototype?.ret, &target)
+        let prototype = builtin.prototype?;
+        let (ret, _) = self.decode_param(prototype, &target)?;
+        Some(ret)
     }
 
-    fn builtin_param(&mut self, param: &BuiltinParam, target: &TargetInfo) -> Option<QualType> {
-        Some(self.builtin_type(param.ty, target)?.with(param.quals))
+    fn decode_param(
+        &mut self,
+        mut input: &'static str,
+        target: &TargetInfo,
+    ) -> Option<(QualType, &'static str)> {
+        let mut quals = Qualifiers::NONE;
+        loop {
+            match input.as_bytes().first()? {
+                b'C' => quals.is_const = true,
+                b'V' => quals.is_volatile = true,
+                b'R' => quals.is_restrict = true,
+                b'A' => quals.is_atomic = true,
+                b'U' => quals.is_unaligned = true,
+                _ => break,
+            }
+            input = &input[1..];
+        }
+        let (ty, rest) = self.decode_type(input, target)?;
+        Some((ty.with(quals), rest))
     }
 
-    fn builtin_type(&mut self, ty: &BuiltinType, target: &TargetInfo) -> Option<QualType> {
-        let kind = match ty {
-            BuiltinType::Void => CTypeKind::Void,
-            BuiltinType::Bool => CTypeKind::Bool,
-            BuiltinType::Char => CTypeKind::Char,
-            BuiltinType::SChar => CTypeKind::SChar,
-            BuiltinType::UChar => CTypeKind::UChar,
-            BuiltinType::Int { rank, signed } => CTypeKind::Int {
-                rank: *rank,
-                signed: *signed,
-            },
-            BuiltinType::FixedInt { bits, signed } => CTypeKind::Int {
-                rank: fixed_rank(*bits, target)?,
-                signed: *signed,
-            },
-            BuiltinType::Float(kind) => CTypeKind::Float(*kind),
-            BuiltinType::Complex(element) => {
-                let element = self.builtin_type(element, target)?;
-                CTypeKind::Complex(element.ty)
+    fn decode_type(
+        &mut self,
+        input: &'static str,
+        target: &TargetInfo,
+    ) -> Option<(QualType, &'static str)> {
+        let (&first, tail) = input.as_bytes().split_first()?;
+        let (kind, rest) = match first {
+            b'P' => {
+                let (pointee, rest) = self.decode_param(tail_str(input, 1), target)?;
+                (CTypeKind::Pointer(pointee, PointerSpace::Default), rest)
             }
-            BuiltinType::Pointer(pointee) => {
-                let pointee = self.builtin_param(pointee, target)?;
-                CTypeKind::Pointer(pointee, PointerSpace::Default)
+            b'X' => {
+                let (element, rest) = self.decode_type(tail_str(input, 1), target)?;
+                (CTypeKind::Complex(element.ty), rest)
             }
-            BuiltinType::Vector { lanes, element } => {
-                let element = self.builtin_param(element, target)?;
+            b'W' => {
+                let (lanes_str, after) = tail_str(input, 1).split_once(':')?;
+                let lanes: u32 = lanes_str.parse().ok()?;
+                let (element, rest) = self.decode_param(after, target)?;
                 let element = self.ctypes.canonical(element).local_unqualified();
                 let element_bytes = self.storage(self.ir_type(element)).ok()?.size_bytes;
-                CTypeKind::Vector {
-                    element,
-                    lanes: *lanes,
-                    bytes: u64::from(*lanes) * element_bytes,
-                    scalable: None,
+                (
+                    CTypeKind::Vector {
+                        element,
+                        lanes,
+                        bytes: u64::from(lanes) * element_bytes,
+                        scalable: None,
+                    },
+                    rest,
+                )
+            }
+            b'S' => {
+                let (name, rest) = tail_str(input, 1).split_once(';')?;
+                (CTypeKind::Sizeless(name), rest)
+            }
+            b'O' => {
+                let (name, rest) = tail_str(input, 1).split_once(';')?;
+                match name {
+                    "msuint32_t" | "msint32_t" => (
+                        CTypeKind::Int {
+                            rank: if super::ctype::rank_width(IntRank::Long, target) == 32 {
+                                IntRank::Long
+                            } else {
+                                IntRank::Int
+                            },
+                            signed: name == "msint32_t",
+                        },
+                        rest,
+                    ),
+                    "constant_CFString" => {
+                        return Some((
+                            self.alias(*self.builtin_typedefs.get("__NSConstantString")?)?,
+                            rest,
+                        ));
+                    }
+                    _ => {
+                        return Some((self.alias(*self.builtin_typedefs.get(name)?)?, rest));
+                    }
                 }
             }
-            BuiltinType::SizeT => return Some(self.ctypes.size_type(target)),
-            BuiltinType::PtrdiffT => return Some(self.ctypes.ptrdiff_type(target)),
-            BuiltinType::WcharT => CTypeKind::Int {
-                rank: if target.wchar_width == target.short_width {
-                    IntRank::Short
-                } else {
-                    IntRank::Int
+            b'v' => (CTypeKind::Void, tail_str(input, 1)),
+            b'b' => (CTypeKind::Bool, tail_str(input, 1)),
+            b'c' => (CTypeKind::Char, tail_str(input, 1)),
+            b'z' => return Some((self.ctypes.size_type(target), tail_str(input, 1))),
+            b'p' => return Some((self.ctypes.ptrdiff_type(target), tail_str(input, 1))),
+            b'w' => (
+                CTypeKind::Int {
+                    rank: if target.wchar_width == target.short_width {
+                        IntRank::Short
+                    } else {
+                        IntRank::Int
+                    },
+                    signed: target.wchar_signed,
                 },
-                signed: target.wchar_signed,
-            },
-            BuiltinType::VaList => return Some(self.ctypes.va_list_type(target)),
-            BuiltinType::Sizeless(name) => CTypeKind::Sizeless(name),
-            BuiltinType::Opaque(name @ ("msuint32_t" | "msint32_t")) => CTypeKind::Int {
-                rank: if super::ctype::rank_width(IntRank::Long, target) == 32 {
-                    IntRank::Long
-                } else {
-                    IntRank::Int
-                },
-                signed: *name == "msint32_t",
-            },
-            BuiltinType::Opaque("constant_CFString") => {
-                return self.alias(*self.builtin_typedefs.get("__NSConstantString")?);
+                tail_str(input, 1),
+            ),
+            b'f' if matches!(tail.first(), Some(b's' | b'u')) => {
+                let signed = tail[0] == b's';
+                let (bits_str, rest) = tail_str(input, 2).split_once(';')?;
+                let bits: u32 = bits_str.parse().ok()?;
+                (
+                    CTypeKind::Int {
+                        rank: fixed_rank(bits, target)?,
+                        signed,
+                    },
+                    rest,
+                )
             }
-            BuiltinType::Opaque(name) => {
-                return self.alias(*self.builtin_typedefs.get(*name)?);
-            }
-            BuiltinType::Reference(_) | BuiltinType::ExtVector { .. } | BuiltinType::VaListRef => {
-                return None;
+            _ => {
+                let code = input.get(..2)?;
+                let rest = tail_str(input, 2);
+                let kind = match code {
+                    "sc" => CTypeKind::SChar,
+                    "uc" => CTypeKind::UChar,
+                    "is" => CTypeKind::Int {
+                        rank: IntRank::Short,
+                        signed: true,
+                    },
+                    "ii" => CTypeKind::Int {
+                        rank: IntRank::Int,
+                        signed: true,
+                    },
+                    "il" => CTypeKind::Int {
+                        rank: IntRank::Long,
+                        signed: true,
+                    },
+                    "iq" => CTypeKind::Int {
+                        rank: IntRank::LongLong,
+                        signed: true,
+                    },
+                    "ix" => CTypeKind::Int {
+                        rank: IntRank::Int128,
+                        signed: true,
+                    },
+                    "us" => CTypeKind::Int {
+                        rank: IntRank::Short,
+                        signed: false,
+                    },
+                    "ui" => CTypeKind::Int {
+                        rank: IntRank::Int,
+                        signed: false,
+                    },
+                    "ul" => CTypeKind::Int {
+                        rank: IntRank::Long,
+                        signed: false,
+                    },
+                    "uq" => CTypeKind::Int {
+                        rank: IntRank::LongLong,
+                        signed: false,
+                    },
+                    "ux" => CTypeKind::Int {
+                        rank: IntRank::Int128,
+                        signed: false,
+                    },
+                    "fh" => CTypeKind::Float(FloatKind::Fp16),
+                    "f1" => CTypeKind::Float(FloatKind::Float16),
+                    "fb" => CTypeKind::Float(FloatKind::BFloat16),
+                    "ff" => CTypeKind::Float(FloatKind::Float),
+                    "fd" => CTypeKind::Float(FloatKind::Double),
+                    "fl" => CTypeKind::Float(FloatKind::LongDouble),
+                    "f3" => CTypeKind::Float(FloatKind::Float32),
+                    "f6" => CTypeKind::Float(FloatKind::Float64),
+                    "fx" => CTypeKind::Float(FloatKind::Float32x),
+                    "fy" => CTypeKind::Float(FloatKind::Float64x),
+                    "fq" => CTypeKind::Float(FloatKind::Float128),
+                    "d3" => CTypeKind::Float(FloatKind::Decimal32),
+                    "d6" => CTypeKind::Float(FloatKind::Decimal64),
+                    "dx" => CTypeKind::Float(FloatKind::Decimal64x),
+                    "dq" => CTypeKind::Float(FloatKind::Decimal128),
+                    "al" => return Some((self.ctypes.va_list_type(target), rest)),
+                    _ => return None,
+                };
+                (kind, rest)
             }
         };
-        Some(self.ctypes.qual(kind))
+        Some((self.ctypes.qual(kind), rest))
     }
+}
+
+fn tail_str(input: &'static str, offset: usize) -> &'static str {
+    input.get(offset..).unwrap_or("")
+}
+
+fn skip_param(mut input: &str) -> Option<&str> {
+    while matches!(
+        input.as_bytes().first(),
+        Some(b'C' | b'V' | b'R' | b'A' | b'U')
+    ) {
+        input = &input[1..];
+    }
+    let (&first, tail) = input.as_bytes().split_first()?;
+    match first {
+        b'P' | b'&' => skip_param(&input[1..]),
+        b'X' => {
+            let mut inner = &input[1..];
+            while matches!(
+                inner.as_bytes().first(),
+                Some(b'C' | b'V' | b'R' | b'A' | b'U')
+            ) {
+                inner = &inner[1..];
+            }
+            skip_param(inner)
+        }
+        b'W' | b'E' => {
+            let (_, after) = input[1..].split_once(':')?;
+            skip_param(after)
+        }
+        b'S' | b'O' => input[1..].split_once(';').map(|(_, rest)| rest),
+        b'v' | b'b' | b'c' | b'z' | b'p' | b'w' => Some(&input[1..]),
+        b'f' if matches!(tail.first(), Some(b's' | b'u')) => {
+            input[2..].split_once(';').map(|(_, rest)| rest)
+        }
+        _ => input.get(2..),
+    }
+}
+
+fn param_names_header_type(mut input: &str) -> Option<(bool, &str)> {
+    while matches!(
+        input.as_bytes().first(),
+        Some(b'C' | b'V' | b'R' | b'A' | b'U')
+    ) {
+        input = &input[1..];
+    }
+    let (&first, tail) = input.as_bytes().split_first()?;
+    match first {
+        b'P' | b'&' | b'X' => param_names_header_type(&input[1..]),
+        b'W' | b'E' => {
+            let (_, after) = input[1..].split_once(':')?;
+            param_names_header_type(after)
+        }
+        b'O' => input[1..].split_once(';').map(|(_, rest)| (true, rest)),
+        b'S' => input[1..].split_once(';').map(|(_, rest)| (false, rest)),
+        b'v' | b'b' | b'c' | b'z' | b'p' | b'w' => Some((false, &input[1..])),
+        b'f' if matches!(tail.first(), Some(b's' | b'u')) => {
+            input[2..].split_once(';').map(|(_, rest)| (false, rest))
+        }
+        _ => input.get(2..).map(|rest| (false, rest)),
+    }
+}
+
+fn prototype_arity(prototype: &str) -> Option<(usize, bool)> {
+    let rest = skip_param(prototype)?.strip_prefix('(')?;
+    let (mut rest, variadic) = if let Some(prefix) = rest.strip_suffix("*)") {
+        (prefix, true)
+    } else {
+        (rest.strip_suffix(')')?, false)
+    };
+    let mut count = 0;
+    while !rest.is_empty() {
+        rest = skip_param(rest)?;
+        count += 1;
+    }
+    Some((count, variadic))
+}
+
+fn prototype_names_header_type(prototype: &str) -> bool {
+    let Some((ret_opaque, rest)) = param_names_header_type(prototype) else {
+        return false;
+    };
+    if ret_opaque {
+        return true;
+    }
+    let Some(rest) = rest.strip_prefix('(') else {
+        return false;
+    };
+    let mut rest = rest
+        .strip_suffix("*)")
+        .or_else(|| rest.strip_suffix(')'))
+        .unwrap_or("");
+    while !rest.is_empty() {
+        let Some((opaque, next)) = param_names_header_type(rest) else {
+            return false;
+        };
+        if opaque {
+            return true;
+        }
+        rest = next;
+    }
+    false
 }
 
 fn fixed_rank(bits: u32, target: &TargetInfo) -> Option<IntRank> {
