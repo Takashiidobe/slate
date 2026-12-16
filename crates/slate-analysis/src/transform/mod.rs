@@ -13,8 +13,8 @@ mod truth_locals;
 mod unused_extents;
 
 use crate::def_use::captured;
-use foldhash::{HashMap, HashSet};
-use slate_parser::ast::NodeId;
+use foldhash::{HashMap, HashSet, HashSetExt};
+use slate_parser::ast::{NodeId, Span};
 use slate_parser::ir::*;
 pub use truth_canonicalize::negation;
 
@@ -35,16 +35,6 @@ pub(crate) struct PassContext<'a> {
     pub module: &'a mut Module,
     pub captured: &'a HashSet<BindingId>,
     pub visible: &'a HashMap<BindingId, String>,
-}
-
-impl PassContext<'_> {
-    pub fn retire(&mut self, nodes: impl IntoIterator<Item = NodeId>) {
-        for id in nodes {
-            self.module.c_types.nodes.remove(&id);
-            self.module.metadata.remove(&id);
-            self.module.literal_spellings.remove(&id);
-        }
-    }
 }
 
 pub static PASSES: &[Pass] = &[
@@ -279,6 +269,7 @@ impl Passes {
         slot: Slot,
         mut after: impl FnMut(&'static str, &Module),
     ) {
+        let mut ran = false;
         for pass in PASSES {
             if pass.slots.contains(&slot)
                 && self.0.iter().any(|selected| std::ptr::eq(*selected, pass))
@@ -289,8 +280,141 @@ impl Passes {
                 if let Some(function) = pass.function {
                     run_functions(module, function);
                 }
+                ran = true;
                 after(pass.name, module);
             }
         }
+        if ran {
+            sweep_retired_nodes(module);
+        }
+    }
+}
+
+fn sweep_retired_nodes(module: &mut Module) {
+    let mut live = HashSet::new();
+    for definition in &module.types {
+        live.insert(definition.id);
+        if let TypeDefinitionKind::Record {
+            fields: Some(fields),
+            ..
+        } = &definition.value.kind
+        {
+            live.extend(fields.iter().map(|field| field.id));
+        }
+    }
+    live.extend(module.asm.iter().map(|asm| asm.id));
+    live.extend(module.globals.iter().map(|global| global.id));
+    live.extend(module.functions.iter().map(|function| function.id));
+    live.extend(module.macro_hoisted_runs.values().map(|run| run.value));
+    walk_module_ref(module, &mut LiveNodes { live: &mut live });
+    module.c_types.nodes.retain(|id, _| live.contains(id));
+    module.metadata.retain(|id, _| live.contains(id));
+    module.literal_spellings.retain(|id, _| live.contains(id));
+}
+
+struct LiveNodes<'a> {
+    live: &'a mut HashSet<NodeId>,
+}
+
+impl LiveNodes<'_> {
+    fn spans(&mut self, body: &[Span<Statement>]) {
+        self.live.extend(body.iter().map(|statement| statement.id));
+    }
+}
+
+impl ReadVisitor for LiveNodes<'_> {
+    fn function(&mut self, function: &Function, _captures: &[BlockCapture]) {
+        if let Parameters::Prototype { fixed, .. } = &function.parameters {
+            self.live.extend(fixed.iter().map(|parameter| parameter.id));
+        }
+        if let Some(body) = &function.body {
+            self.spans(body);
+        }
+    }
+
+    fn statement(&mut self, statement: &Statement) {
+        match statement {
+            Statement::MacroExpansion { body, .. }
+            | Statement::Block(body)
+            | Statement::LabeledBlock { body, .. }
+            | Statement::Switch { body, .. }
+            | Statement::Case { body, .. }
+            | Statement::Default { body, .. }
+            | Statement::Label { body, .. } => self.spans(body),
+            Statement::If {
+                then_body,
+                else_body,
+                ..
+            } => {
+                self.spans(then_body);
+                if let Some(else_body) = else_body {
+                    self.spans(else_body);
+                }
+            }
+            Statement::While {
+                condition, body, ..
+            }
+            | Statement::DoWhile {
+                condition, body, ..
+            } => {
+                self.spans(&condition.statements);
+                self.spans(body);
+            }
+            Statement::For {
+                init,
+                condition,
+                increment,
+                body,
+                ..
+            } => {
+                self.spans(init);
+                if let Some(condition) = condition {
+                    self.spans(&condition.statements);
+                }
+                if let Some(increment) = increment {
+                    self.spans(&increment.statements);
+                }
+                self.spans(body);
+            }
+            Statement::SehTry { body, handler, .. } => {
+                self.spans(body);
+                match handler {
+                    SehHandler::Except { filter, body } => {
+                        self.spans(&filter.statements);
+                        self.spans(body);
+                    }
+                    SehHandler::Finally(body) => self.spans(body),
+                }
+            }
+            Statement::OmpParallel(parallel) => self.spans(&parallel.body),
+            Statement::OmpFor(omp) => self.spans(&omp.body),
+            Statement::Comment(_)
+            | Statement::Null
+            | Statement::Fence { .. }
+            | Statement::Assert { .. }
+            | Statement::NestedFunction(_)
+            | Statement::Temporary { .. }
+            | Statement::Let(_)
+            | Statement::Write { .. }
+            | Statement::Expression(_)
+            | Statement::Return(_)
+            | Statement::Break(_)
+            | Statement::Continue(_)
+            | Statement::Goto(_)
+            | Statement::ComputedGoto(_)
+            | Statement::Asm(_)
+            | Statement::SehLeave(_) => {}
+        }
+    }
+
+    fn value(&mut self, value: &Value) {
+        self.live.insert(value.node.id);
+        if let ValueKind::StatementExpression(evaluation) = &value.node.value {
+            self.spans(&evaluation.statements);
+        }
+    }
+
+    fn place(&mut self, place: &Place) {
+        self.live.insert(place.id);
     }
 }

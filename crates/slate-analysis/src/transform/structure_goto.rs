@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{NodeId, Span};
+use slate_parser::ast::Span;
 use slate_parser::ir::{
     AsmPiece, BindingId, CaptureKind, Evaluation, Function, Module, Place, PlaceKind, Statement,
     StorageDuration, Type, Value, ValueKind, Variable, Visitor, walk_function_body,
@@ -34,14 +34,11 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     if !threads.is_empty() {
         thread(body, &mut Vec::new(), &threads, &mut survey.gotos);
     }
-    let mut retired = Vec::new();
     let mut pass = StructureGoto {
         module: &mut *cx.module,
         gotos: survey.gotos,
-        retired: &mut retired,
     };
     pass.list(body);
-    cx.retire(retired);
 }
 
 #[derive(Default)]
@@ -139,7 +136,6 @@ fn forward(
 struct StructureGoto<'a> {
     module: &'a mut Module,
     gotos: HashMap<BindingId, usize>,
-    retired: &'a mut Vec<NodeId>,
 }
 
 impl StructureGoto<'_> {
@@ -206,7 +202,6 @@ impl StructureGoto<'_> {
                 let mut declarations = Vec::new();
                 *inner = extract(std::mem::take(inner), &hoisted, &mut declarations);
                 if inner.is_empty() {
-                    self.retired.push(body[index].id);
                     body.splice(index..=index, tail);
                 } else {
                     body.splice(index + 1..index + 1, tail);
@@ -419,11 +414,9 @@ impl StructureGoto<'_> {
             return;
         };
         range.extend(drained);
-        self.retired.push(head.id);
         let (spelling, expansion) = (head.spelling, head.expansion);
         let condition = match range.pop() {
             Some(Span {
-                id: node,
                 value:
                     Statement::If {
                         condition,
@@ -432,11 +425,7 @@ impl StructureGoto<'_> {
                         folded: None,
                     },
                 ..
-            }) if gotos == 1 && only_goto(&then_body, id) => {
-                self.retired.push(node);
-                self.retired.extend(then_body.iter().map(|goto| goto.id));
-                Some(condition)
-            }
+            }) if gotos == 1 && only_goto(&then_body, id) => Some(condition),
             Some(last) => {
                 range.push(last);
                 None
@@ -458,10 +447,9 @@ impl StructureGoto<'_> {
                     retarget(statement, id, &Statement::Continue(looped));
                 }
                 match range.last() {
-                    Some(last) if matches!(last.value, Statement::Continue(target) if target == looped) => {
-                        if let Some(last) = range.pop() {
-                            self.retired.push(last.id);
-                        }
+                    Some(last) if matches!(last.value, Statement::Continue(target) if target == looped) =>
+                    {
+                        range.pop();
                     }
                     Some(last) if ends_in_jump(&last.value) => {}
                     last => {
@@ -486,7 +474,6 @@ impl StructureGoto<'_> {
     fn dissolve(&mut self, body: &mut Body, index: usize) {
         if let Statement::Label { body: inner, .. } = &mut body[index].value {
             let inner = std::mem::take(inner);
-            self.retired.push(body[index].id);
             body.splice(index..=index, inner);
         }
     }

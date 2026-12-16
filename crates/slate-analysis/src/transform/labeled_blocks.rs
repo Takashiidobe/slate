@@ -1,5 +1,5 @@
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{NodeId, Span};
+use slate_parser::ast::Span;
 use slate_parser::ir::{
     BindingId, Callee, CaptureKind, Function, MacroValues, Parameters, Statement, ValueKind,
     Visitor, walk_function_body,
@@ -27,24 +27,20 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
         }));
     }
     bindings.extend(names(body).0);
-    let mut retired = Vec::new();
     let mut pass = Pass {
         macro_values: &cx.module.macro_values,
         bindings,
         cases: false,
-        retired: &mut retired,
     };
     while pass.list(body, None) {}
     pass.cases = true;
     while pass.list(body, None) {}
-    cx.retire(retired);
 }
 
 struct Pass<'a> {
     macro_values: &'a MacroValues,
     bindings: HashMap<BindingId, String>,
     cases: bool,
-    retired: &'a mut Vec<NodeId>,
 }
 
 impl Pass<'_> {
@@ -68,9 +64,8 @@ impl Pass<'_> {
         }
         if let (Some(exit @ Exit::Break(_)), Some(last)) = (exit, body.last())
             && exit.is(&last.value)
-            && let Some(last) = body.pop()
+            && body.pop().is_some()
         {
-            self.retired.push(last.id);
             changed = true;
         }
         changed
@@ -162,14 +157,13 @@ impl Pass<'_> {
             tail.push(Span::new(exit.jump(), spelling, expansion));
         }
         let block = body.remove(index);
-        self.retired.push(block.id);
         let Statement::LabeledBlock {
             body: mut inner, ..
         } = block.value
         else {
             return false;
         };
-        replace(&mut inner, id, &mut Some(tail), self.retired);
+        replace(&mut inner, id, &mut Some(tail));
         body.splice(index..index, inner);
         true
     }
@@ -258,7 +252,6 @@ impl Pass<'_> {
             body[index].value = Statement::Block(inner);
             return true;
         }
-        self.retired.push(body[index].id);
         body.splice(index..=index, inner);
         true
     }
@@ -286,7 +279,6 @@ impl Pass<'_> {
         }
         retarget(inner, id, target);
         let block = body.remove(index);
-        self.retired.push(block.id);
         if let Statement::LabeledBlock { body: inner, .. } = block.value {
             body.splice(index..index, inner);
         }
@@ -645,7 +637,7 @@ impl Visitor for Reads {
     }
 }
 
-fn replace(body: &mut Body, id: BindingId, tail: &mut Option<Body>, retired: &mut Vec<NodeId>) {
+fn replace(body: &mut Body, id: BindingId, tail: &mut Option<Body>) {
     let mut index = 0;
     while index < body.len() {
         if tail.is_none() {
@@ -654,12 +646,11 @@ fn replace(body: &mut Body, id: BindingId, tail: &mut Option<Body>, retired: &mu
         if matches!(body[index].value, Statement::Break(target) if target == id)
             && let Some(tail) = tail.take()
         {
-            retired.push(body[index].id);
             body.splice(index..=index, tail);
             return;
         }
         for child in children(&mut body[index].value) {
-            replace(child, id, tail, retired);
+            replace(child, id, tail);
         }
         index += 1;
     }

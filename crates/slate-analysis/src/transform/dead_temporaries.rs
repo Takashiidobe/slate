@@ -1,6 +1,6 @@
 use crate::def_use::DefUse;
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{MacroExpansionId, NodeId, Span};
+use slate_parser::ast::{MacroExpansionId, Span};
 use slate_parser::ir::{
     BindingId, Function, MacroValues, PlaceKind, Statement, Type, Value, ValueKind, Visitor,
     walk_function_body_with_macros,
@@ -34,17 +34,12 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
         macro_values: &cx.module.macro_values,
         empty_then: Vec::new(),
         bindings: Vec::new(),
-        nodes: Vec::new(),
         depth: 0,
     };
     walk_function_body_with_macros(body, &cx.module.macro_values, &mut discard);
-    let Discard {
-        bindings, nodes, ..
-    } = discard;
-    for binding in bindings {
+    for binding in discard.bindings {
         cx.module.c_types.bindings.remove(&binding);
     }
-    cx.retire(nodes);
 }
 
 fn direct_write(statement: &Statement) -> Option<BindingId> {
@@ -111,7 +106,6 @@ struct Discard<'a> {
     macro_values: &'a MacroValues,
     empty_then: Vec<bool>,
     bindings: Vec<BindingId>,
-    nodes: Vec<NodeId>,
     depth: usize,
 }
 
@@ -195,7 +189,6 @@ impl Visitor for Discard<'_> {
                 && self.dead.contains(id)
             {
                 self.bindings.push(*id);
-                self.nodes.push(statement.id);
                 match initializer.take() {
                     Some(value) if !self.generated(&value) => {
                         statement.value = Statement::Expression(value);
@@ -207,7 +200,6 @@ impl Visitor for Discard<'_> {
                     std::mem::replace(&mut statement.value, Statement::Null)
             {
                 if self.generated(&value) {
-                    self.nodes.push(statement.id);
                     return false;
                 }
                 statement.value = Statement::Expression(value);

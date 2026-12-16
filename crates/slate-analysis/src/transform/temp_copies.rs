@@ -1,7 +1,7 @@
 use super::PassContext;
 use crate::def_use::DefUse;
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{MacroExpansionId, NodeId, Span};
+use slate_parser::ast::{MacroExpansionId, Span};
 use slate_parser::ir::*;
 
 const MAX_DISTANCE: usize = 32;
@@ -63,16 +63,11 @@ fn forward(
     if copies.is_empty() {
         return false;
     }
-    let mut replace = Replace {
-        copies: &copies,
-        retired: Vec::new(),
-    };
+    let mut replace = Replace { copies: &copies };
     walk_function_body(body, &mut replace);
-    let retired = replace.retired;
     for copy in copies.keys() {
         cx.module.c_types.bindings.remove(copy);
     }
-    cx.retire(retired);
     true
 }
 
@@ -215,7 +210,6 @@ impl Visitor for Scan<'_> {
 
 struct Replace<'a> {
     copies: &'a HashMap<BindingId, BindingId>,
-    retired: Vec<NodeId>,
 }
 
 impl Visitor for Replace<'_> {
@@ -229,14 +223,10 @@ impl Visitor for Replace<'_> {
 
     fn rewrite_statement_list(&mut self, body: &mut Vec<Span<Statement>>) {
         body.retain(|statement| {
-            let Some((copy, value, place, _)) = copied_place(&statement.value) else {
+            let Some((copy, _, _, _)) = copied_place(&statement.value) else {
                 return true;
             };
-            if !self.copies.contains_key(&copy) {
-                return true;
-            }
-            self.retired.extend([statement.id, value.node.id, place.id]);
-            false
+            !self.copies.contains_key(&copy)
         });
     }
 }

@@ -1,6 +1,6 @@
 use crate::def_use::{DefUse, captured, mentions_in_statements, mentions_in_value};
 use foldhash::{HashMap, HashSet};
-use slate_parser::ast::{MacroExpansionId, NodeId, Span};
+use slate_parser::ast::{MacroExpansionId, Span};
 use slate_parser::ir::{
     BindingId, Evaluation, Function, PlaceKind, Statement, StorageDuration, Type, Value, ValueKind,
     Variable, Visitor, walk_function_body_with_macros,
@@ -17,10 +17,8 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     let mut pass = DeclInit {
         captured: cx.captured,
         depth: 0,
-        retired: Vec::new(),
     };
     walk_function_body_with_macros(body, &cx.module.macro_values, &mut pass);
-    cx.retire(pass.retired);
 }
 
 fn scalar_local(variable: &Variable) -> bool {
@@ -148,7 +146,7 @@ fn branch_writes(statement: &Span<Statement>, variable: &Variable) -> bool {
     )
 }
 
-fn arm_value(mut body: Vec<Span<Statement>>, retired: &mut Vec<NodeId>) -> Option<Value> {
+fn arm_value(mut body: Vec<Span<Statement>>) -> Option<Value> {
     if matches!(
         body.as_slice(),
         [Span {
@@ -158,7 +156,6 @@ fn arm_value(mut body: Vec<Span<Statement>>, retired: &mut Vec<NodeId>) -> Optio
     ) {
         let block = body.pop()?;
         if let Statement::Block(statements) = block.value {
-            retired.push(block.id);
             body = statements;
         }
     }
@@ -167,7 +164,6 @@ fn arm_value(mut body: Vec<Span<Statement>>, retired: &mut Vec<NodeId>) -> Optio
     let Statement::Write { value, .. } = write.value else {
         return None;
     };
-    retired.push(write.id);
     let ty = value.ty.clone();
     Some(Value {
         ty,
@@ -181,7 +177,6 @@ fn arm_value(mut body: Vec<Span<Statement>>, retired: &mut Vec<NodeId>) -> Optio
 struct DeclInit<'a> {
     captured: &'a HashSet<BindingId>,
     depth: usize,
-    retired: Vec<NodeId>,
 }
 
 impl Visitor for DeclInit<'_> {
@@ -249,23 +244,18 @@ impl Visitor for DeclInit<'_> {
                 };
                 let site = statement.erased();
                 variable.initializer = Some(match statement.value {
-                    Statement::Write { value, .. } => {
-                        self.retired.push(statement.id);
-                        value
-                    }
+                    Statement::Write { value, .. } => value,
                     Statement::If {
                         condition,
                         then_body,
                         else_body: Some(else_body),
                         ..
                     } => {
-                        let (Some(then_value), Some(else_value)) = (
-                            arm_value(then_body, &mut self.retired),
-                            arm_value(else_body, &mut self.retired),
-                        ) else {
+                        let (Some(then_value), Some(else_value)) =
+                            (arm_value(then_body), arm_value(else_body))
+                        else {
                             unreachable!("decl-init plans only branches ending in writes");
                         };
-                        self.retired.push(statement.id);
                         Value {
                             ty: variable.ty.clone(),
                             node: site.derive(ValueKind::Conditional {

@@ -1,6 +1,6 @@
 use crate::def_use::captured;
 use foldhash::HashSet;
-use slate_parser::ast::{MacroExpansionId, NodeId, Span};
+use slate_parser::ast::{MacroExpansionId, Span};
 use slate_parser::ir::{
     ArrayExtent, BindingId, CaptureKind, Function, LayoutQuery, Parameters, Place, PlaceKind,
     Statement, Type, Value, ValueKind, VariableExtent, Visitor, walk_function_body_with_macros,
@@ -35,7 +35,7 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     }
     let mut rewrite = Unbind {
         unused: &unused,
-        retired: Vec::new(),
+        bindings: Vec::new(),
     };
     walk_function_body_with_macros(body, &cx.module.macro_values, &mut rewrite);
     if let Parameters::Prototype { fixed, .. } = &mut function.parameters {
@@ -48,9 +48,8 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
             unbind(&mut parameter.value.ty, &unused);
         }
     }
-    for (node, binding) in rewrite.retired {
+    for binding in rewrite.bindings {
         cx.module.c_types.bindings.remove(&binding);
-        cx.retire([node]);
     }
 }
 
@@ -258,7 +257,7 @@ fn unbind(ty: &mut Type, unused: &HashSet<BindingId>) {
 
 struct Unbind<'a> {
     unused: &'a HashSet<BindingId>,
-    retired: Vec<(NodeId, BindingId)>,
+    bindings: Vec<BindingId>,
 }
 
 impl Visitor for Unbind<'_> {
@@ -306,7 +305,7 @@ impl Visitor for Unbind<'_> {
             if !self.unused.contains(id) {
                 return true;
             }
-            self.retired.push((statement.id, *id));
+            self.bindings.push(*id);
             false
         });
     }

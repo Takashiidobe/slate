@@ -1,7 +1,5 @@
-use slate_parser::ast::{NodeId, Span};
-use slate_parser::ir::{
-    BindingId, Function, MacroValues, Number, Statement, Value, ValueKind, Visitor, walk_value,
-};
+use slate_parser::ast::Span;
+use slate_parser::ir::{BindingId, Function, MacroValues, Number, Statement, Value, ValueKind};
 
 use super::PassContext;
 use super::const_fold::constant_comparison;
@@ -11,18 +9,16 @@ pub(super) fn transform(function: &mut Function, cx: &mut PassContext) {
     let Some(body) = &mut function.body else {
         return;
     };
-    let mut retired = Vec::new();
-    list(body, &cx.module.macro_values, &mut retired);
-    cx.retire(retired);
+    list(body, &cx.module.macro_values);
 }
 
-fn list(body: &mut [Span<Statement>], macro_values: &MacroValues, retired: &mut Vec<NodeId>) {
+fn list(body: &mut [Span<Statement>], macro_values: &MacroValues) {
     for statement in body {
         for child in children_and_expansions(&mut statement.value) {
-            list(child, macro_values, retired);
+            list(child, macro_values);
         }
         for evaluation in evaluations(&mut statement.value) {
-            list(&mut evaluation.statements, macro_values, retired);
+            list(&mut evaluation.statements, macro_values);
         }
         let Statement::DoWhile {
             id,
@@ -37,9 +33,6 @@ fn list(body: &mut [Span<Statement>], macro_values: &MacroValues, retired: &mut 
         }
         let id = *id;
         let mut body = std::mem::take(body);
-        let mut values = Values::default();
-        walk_value(&mut condition.value, &mut values);
-        retired.extend(values.0);
         statement.value = if exits(&mut body, id) {
             Statement::LabeledBlock { id, body }
         } else {
@@ -72,13 +65,4 @@ fn exits(body: &mut [Span<Statement>], id: BindingId) -> bool {
         }
     }
     found
-}
-
-#[derive(Default)]
-struct Values(Vec<NodeId>);
-
-impl Visitor for Values {
-    fn rewrite_value(&mut self, value: &mut Value) {
-        self.0.push(value.node.id);
-    }
 }
