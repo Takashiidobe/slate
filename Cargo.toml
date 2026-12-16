@@ -61,8 +61,11 @@ opt-level = 3
 debug = false
 debug-assertions = false
 overflow-checks = false
-incremental = false
+incremental = true
 codegen-units = 16
+
+[profile.release]
+incremental = true
 
 [workspace.metadata.dylint]
 libraries = [{ path = "crates/slate-lints" }]
