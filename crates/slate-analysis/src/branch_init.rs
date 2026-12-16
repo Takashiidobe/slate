@@ -1,9 +1,10 @@
 use crate::counted_loops::{plain_access, plain_local};
+use crate::def_use::{mentions_in_statements, mentions_in_value};
 use foldhash::HashSet;
 use slate_parser::ast::Span;
 use slate_parser::ir::{
     BindingId, Function, Place, PlaceKind, ReadVisitor, Statement, Value, ValueKind,
-    walk_statements_ref, walk_value_ref,
+    walk_statements_ref,
 };
 
 pub(crate) fn analyze(function: &Function, inits: &mut HashSet<BindingId>) {
@@ -97,6 +98,7 @@ fn uninitialized(statement: &Statement) -> Option<BindingId> {
         Statement::Let(variable)
             if variable.initializer.is_none()
                 && plain_local(variable)
+                && variable.cleanup.is_none()
                 && !variable.byref
                 && variable.alignment.is_none() =>
         {
@@ -120,7 +122,7 @@ fn assigned_by_both_branches(binding: BindingId, statement: &Statement) -> bool 
     else {
         return false;
     };
-    !value_mentions(condition, binding)
+    !mentions_in_value(condition, binding)
         && closing_write(binding, then_body)
         && closing_write(binding, else_body)
 }
@@ -130,7 +132,7 @@ fn closing_write(binding: BindingId, body: &[Span<Statement>]) -> bool {
         return false;
     };
     if let Statement::Block(inner) = &last.value {
-        return closing_write(binding, inner) && !statements_mention(earlier, binding);
+        return closing_write(binding, inner) && !mentions_in_statements(earlier, binding);
     }
     let Statement::Write {
         place:
@@ -148,35 +150,6 @@ fn closing_write(binding: BindingId, body: &[Span<Statement>]) -> bool {
     };
     *target == binding
         && plain_access(access)
-        && !value_mentions(value, binding)
-        && !statements_mention(earlier, binding)
-}
-
-struct Mentions {
-    binding: BindingId,
-    found: bool,
-}
-
-impl ReadVisitor for Mentions {
-    fn binding(&mut self, binding: BindingId) {
-        self.found |= binding == self.binding;
-    }
-}
-
-fn value_mentions(value: &Value, binding: BindingId) -> bool {
-    let mut mentions = Mentions {
-        binding,
-        found: false,
-    };
-    walk_value_ref(value, &mut mentions);
-    mentions.found
-}
-
-fn statements_mention(body: &[Span<Statement>], binding: BindingId) -> bool {
-    let mut mentions = Mentions {
-        binding,
-        found: false,
-    };
-    walk_statements_ref(body, &mut mentions);
-    mentions.found
+        && !mentions_in_value(value, binding)
+        && !mentions_in_statements(earlier, binding)
 }

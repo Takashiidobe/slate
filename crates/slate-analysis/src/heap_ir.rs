@@ -1,8 +1,8 @@
 use crate::counted_loops::plain_access;
 use slate_parser::ast::Span;
 use slate_parser::ir::{
-    self, BindingId, Callee, ConversionKind, Place, PlaceKind, PointerSpace, Statement, Type,
-    Value, ValueKind, Visitor,
+    self, BindingId, Callee, ConversionKind, Place, PlaceKind, PointerSpace, ReadVisitor,
+    Statement, Type, Value, ValueKind,
 };
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -178,19 +178,19 @@ struct Touches {
     hit: bool,
 }
 
-impl Visitor for Touches {
+impl ReadVisitor for Touches {
     fn binding(&mut self, binding: BindingId) {
         self.hit |= binding == self.object;
     }
 
-    fn value_kind(&mut self, kind: &ValueKind) {
-        self.hit |= matches!(kind, ValueKind::Call { .. });
+    fn value(&mut self, value: &Value) {
+        self.hit |= matches!(value.node.value, ValueKind::Call { .. });
     }
 }
 
 pub(crate) fn touches(value: &Value, object: BindingId) -> bool {
     let mut touches = Touches { object, hit: false };
-    ir::walk_value(&mut value.clone(), &mut touches);
+    ir::walk_value_ref(value, &mut touches);
     touches.hit
 }
 

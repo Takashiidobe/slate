@@ -978,3 +978,45 @@ pub(crate) fn captured(ty: &Type) -> Vec<BindingId> {
     }
     bindings
 }
+
+struct BindingMention {
+    target: BindingId,
+    found: bool,
+}
+
+impl ReadVisitor for BindingMention {
+    fn statement(&mut self, statement: &Statement) {
+        if let Statement::OmpParallel(parallel) = statement {
+            self.found |= parallel
+                .shared
+                .iter()
+                .any(|shared| shared.binding == self.target);
+        }
+    }
+
+    fn binding(&mut self, binding: BindingId) {
+        self.found |= binding == self.target;
+    }
+
+    fn capture(&mut self, binding: BindingId, _: CaptureKind) {
+        self.found |= binding == self.target;
+    }
+}
+
+pub(crate) fn mentions_in_statements(body: &[Span<Statement>], target: BindingId) -> bool {
+    let mut scan = BindingMention {
+        target,
+        found: false,
+    };
+    walk_statements_ref(body, &mut scan);
+    scan.found
+}
+
+pub(crate) fn mentions_in_value(value: &Value, target: BindingId) -> bool {
+    let mut scan = BindingMention {
+        target,
+        found: false,
+    };
+    walk_value_ref(value, &mut scan);
+    scan.found
+}
