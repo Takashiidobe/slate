@@ -412,8 +412,6 @@ pub fn test_jobs() -> usize {
             thread::available_parallelism()
                 .map(usize::from)
                 .unwrap_or(1)
-                .div_ceil(4)
-                .clamp(1, 8)
         })
 }
 
@@ -1278,6 +1276,33 @@ fn build_project_release_inner(
     match build.artifacts.values().next() {
         Some(executable) if output.status.success() => Ok(executable.clone()),
         _ => Err(format!("Rust release build failed:\n{}", build.stderr)),
+    }
+}
+
+pub fn build_project_release_with_features(
+    crate_dir: &Path,
+    target_dir: &Path,
+    features: &[String],
+) -> Result<Option<PathBuf>, String> {
+    let mut command = Command::new(cargo());
+    command
+        .args([
+            "build",
+            "--release",
+            "--quiet",
+            "--message-format=json",
+            "--features",
+            &features.join(","),
+        ])
+        .current_dir(crate_dir)
+        .env("CARGO_TARGET_DIR", target_dir);
+    let output = cached_cargo_output(&mut command, &mut crate_inputs(crate_dir), target_dir)
+        .map_err(|e| format!("run cargo: {e}"))?;
+    let build = parse_batch_build(&output);
+    if output.status.success() {
+        Ok(build.artifacts.values().next().cloned())
+    } else {
+        Err(build.stderr)
     }
 }
 

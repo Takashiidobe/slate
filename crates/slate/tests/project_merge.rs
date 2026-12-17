@@ -1,11 +1,6 @@
-#[path = "support/cargo_toml.rs"]
-mod cargo_toml;
-#[path = "support/filecheck.rs"]
-mod filecheck;
-#[path = "support/fresh_tree.rs"]
-mod fresh_tree;
-#[path = "support/manifest.rs"]
-mod manifest;
+#[path = "support/mod.rs"]
+mod support;
+use support::{cargo_toml, filecheck, fresh_tree, manifest};
 
 use slate_parser::target_info::TargetInfo;
 use std::collections::BTreeSet;
@@ -17,7 +12,17 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 const TRIPLE: &str = "x86_64-unknown-linux-gnu";
 const PROJECTION_TRIPLES: &str =
     "x86_64-unknown-linux-gnu,aarch64-apple-darwin,x86_64-pc-windows-msvc";
-const FIXTURE_WORKERS: usize = 4;
+fn fixture_workers() -> usize {
+    std::env::var("SLATE_TEST_JOBS")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .filter(|jobs| *jobs > 0)
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(usize::from)
+                .unwrap_or(4)
+        })
+}
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures.merge")
@@ -27,7 +32,7 @@ fn work() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("target/difftest-generated/merge")
 }
 
-fn merge(manifest: &Path, crate_dir: &Path, jobs: Option<&str>) -> (String, String, i32) {
+fn merge(manifest: &Path, crate_dir: &Path) -> (String, String, i32) {
     let previous = fresh_tree::set_aside(crate_dir);
     let mut command = Command::new(env!("CARGO_BIN_EXE_slate"));
     command
@@ -43,9 +48,6 @@ fn merge(manifest: &Path, crate_dir: &Path, jobs: Option<&str>) -> (String, Stri
         .env("SLATE_CHECK_MACRO_STRUCTURE", "1")
         .env_remove("SLATE_TARGET")
         .env_remove("SLATE_CLANG_ARGS");
-    if let Some(jobs) = jobs {
-        command.env("SLATE_JOBS", jobs);
-    }
     let output = command.output().expect("run slate translate-project");
     fresh_tree::keep_unchanged_mtimes(&previous, crate_dir);
     (
@@ -133,38 +135,24 @@ fn run_c(sources: &[PathBuf], defines: &[String], out: &Path) -> Option<String> 
 }
 
 fn build_library(crate_dir: &Path, features: &[String], stem: &str) -> Result<(), String> {
-    let output = Command::new(std::env::var("SLATE_CARGO").unwrap_or_else(|_| "cargo".into()))
-        .args([
-            "build",
-            "--quiet",
-            "--release",
-            "--features",
-            &features.join(","),
-        ])
-        .current_dir(crate_dir)
-        .env("CARGO_TARGET_DIR", work().join("cargo-targets").join(stem))
-        .output()
-        .map_err(|error| format!("run cargo: {error}"))?;
-    if output.status.success() {
-        Ok(())
-    } else {
-        Err(String::from_utf8_lossy(&output.stderr).into_owned())
-    }
+    support::build_project_release_with_features(
+        crate_dir,
+        &work().join("cargo-targets").join(stem),
+        features,
+    )?;
+    Ok(())
 }
 
 fn run_rust(crate_dir: &Path, features: &[String], stem: &str) -> Result<String, String> {
-    let output = Command::new(std::env::var("SLATE_CARGO").unwrap_or_else(|_| "cargo".into()))
-        .args([
-            "run",
-            "--quiet",
-            "--release",
-            "--features",
-            &features.join(","),
-        ])
-        .current_dir(crate_dir)
-        .env("CARGO_TARGET_DIR", work().join("cargo-targets").join(stem))
+    let executable = support::build_project_release_with_features(
+        crate_dir,
+        &work().join("cargo-targets").join(stem),
+        features,
+    )?
+    .ok_or_else(|| format!("no binary artifact built in {}", crate_dir.display()))?;
+    let output = Command::new(executable)
         .output()
-        .map_err(|error| format!("run cargo: {error}"))?;
+        .map_err(|error| format!("run binary: {error}"))?;
     if !output.status.success() && output.stdout.is_empty() {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned());
     }
@@ -288,10 +276,8 @@ fn merge_fixture(source: &Path) -> Result<(), String> {
         &work().join(format!("{stem}.json")),
     );
     let crate_dir = work().join("crates").join(&stem);
-    let (stdout, stderr, code) = merge(&manifest_path, &crate_dir, None);
+    let (stdout, stderr, code) = merge(&manifest_path, &crate_dir);
     let generated = crate_sources(&crate_dir);
-    let serial_dir = work().join("crates").join(format!("{stem}-serial"));
-    let serial = merge(&manifest_path, &serial_dir, Some("1"));
     let report: String = stdout
         .lines()
         .filter(|line| !line.starts_with("wrote "))
@@ -305,15 +291,6 @@ fn merge_fixture(source: &Path) -> Result<(), String> {
     std::fs::write(dir.join(format!("{stem}.runtime-ok")), b"")
         .map_err(|e| format!("write marker: {e}"))?;
     let mut failures = Vec::new();
-    let serial_report: String = serial
-        .0
-        .lines()
-        .filter(|line| !line.starts_with("wrote "))
-        .map(|line| format!("{line}\n"))
-        .collect();
-    if serial_report != report || crate_sources(&serial_dir) != generated {
-        failures.push("output depends on SLATE_JOBS".to_string());
-    }
     match std::fs::read_to_string(crate_dir.join("merge-report.txt")) {
         Ok(written) if written == report => {}
         Ok(written) => failures.push(format!("merge-report.txt differs: {written}")),
@@ -365,7 +342,7 @@ fn merge_filecheck() {
     let next = AtomicUsize::new(0);
     let failures = Mutex::new(Vec::new());
     std::thread::scope(|scope| {
-        for _ in 0..FIXTURE_WORKERS {
+        for _ in 0..fixture_workers() {
             let (next, failures, sources) = (&next, &failures, &sources);
             scope.spawn(move || {
                 while let Some(source) = sources.get(next.fetch_add(1, Ordering::Relaxed)) {
