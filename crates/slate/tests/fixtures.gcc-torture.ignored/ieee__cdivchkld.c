@@ -1,3 +1,9 @@
+/* SLATE: long double counterpart of ieee__cdivchkd.c / ieee__cdivchkf.c.
+   On 64-bit long double targets (armv7, LDBL_MAX_EXP == 1024 < 2048), this
+   runs the same extreme/subnormal-adjacent double complex division vectors as
+   ieee__cdivchkd.c (skipped on x86_64/i686/aarch64 where LDBL_MAX_EXP >= 2048).
+   Ignored alongside ieee__cdivchkd.c and ieee__cdivchkf.c. */
+
 /* { dg-do run }
    { dg-require-effective-target c99_runtime } */
 
