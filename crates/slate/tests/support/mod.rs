@@ -105,6 +105,7 @@ impl CrossTarget {
             cc_extra_args: vec![
                 "--target=arm-none-linux-gnueabihf".into(),
                 "-march=armv7-a".into(),
+                "-funwind-tables".into(),
                 format!("--sysroot={}", sysroot.display()),
                 format!("--gcc-toolchain={}", toolchain.display()),
             ],

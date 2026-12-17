@@ -10,14 +10,10 @@ bitint_shift
 bitint_shift_widths
 bitint_va_wide
 builtin_generic_bit_counts
-c23_library
-c23_stdlib_memory_management
 flag_fp_model_strict
-flag_openmp_macros_gcc
 flag_rounding_math
 flag_trivial_auto_var_init_pattern_layout
 float128
-gnu_libc_platform
 goto_into_later_switch_case_bitint
 int128_arith
 int128_struct
