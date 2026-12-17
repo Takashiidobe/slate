@@ -33,81 +33,10 @@ int main(int argc, char **argv) {
 // SLATE-FILECHECK-BEGIN armv7-unknown-linux-gnueabihf
 // CHECK: {{^}}#![allow(non_camel_case_types, non_snake_case, non_upper_case_globals)]
 // CHECK-NEXT: #![feature(arm_target_feature)]
+// CHECK-NEXT: #![feature(stdarch_arm_neon_intrinsics)]
 // CHECK-NEXT: #![feature(portable_simd)]
 // CHECK-NEXT: #![feature(simd_ffi)]
 // CHECK-NEXT: #![no_main]
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "neon,v8,bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdup_n_bf16(__a: slate_support::bf16) -> core::simd::Simd<u16, 4> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0:__slate_compound_[0-9]+]]: core::simd::Simd<u16, 4> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                 [
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                 ],
-// CHECK-NEXT:             );
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "neon,v8,bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdupq_n_bf16(__a: slate_support::bf16) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     let mut [[SLATE_COMPOUND_0]]: core::simd::Simd<u16, 8> = unsafe {
-// CHECK-NEXT:         core::mem::zeroed()
-// CHECK-NEXT:     };
-// CHECK-NEXT:     return unsafe {
-// CHECK-NEXT:         *{
-// CHECK-NEXT:             [[SLATE_COMPOUND_0]] = core::simd::Simd::from_array(
-// CHECK-NEXT:                 [
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                     slate_support::bf16::to_bits(__a) as u16,
-// CHECK-NEXT:                 ],
-// CHECK-NEXT:             );
-// CHECK-NEXT:             core::ptr::addr_of_mut!([[SLATE_COMPOUND_0]])
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "neon,v8,bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdup_laneq_bf16(
-// CHECK-NEXT:     __a: core::simd::Simd<u16, 8>,
-// CHECK-NEXT:     __b: i32,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 4> {
-// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: slate_support::bf16;
-// CHECK-NEXT:     let __vec: core::simd::Simd<u16, 8> = __a;
-// CHECK-NEXT:     let __res: slate_support::bf16 = slate_support::bf16::from_bits(__vec[__b as usize]);
-// CHECK-NEXT:     [[V_0]] = __res;
-// CHECK-NEXT:     return unsafe { vdup_n_bf16([[V_0]]) };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "neon,v8,bf16")]
-// CHECK-NEXT: #[inline(always)]
-// CHECK-NEXT: unsafe fn vdupq_laneq_bf16(
-// CHECK-NEXT:     __a: core::simd::Simd<u16, 8>,
-// CHECK-NEXT:     __b: i32,
-// CHECK-NEXT: ) -> core::simd::Simd<u16, 8> {
-// CHECK-NEXT:     let mut [[V_0]]: slate_support::bf16;
-// CHECK-NEXT:     let __vec: core::simd::Simd<u16, 8> = __a;
-// CHECK-NEXT:     let __res: slate_support::bf16 = slate_support::bf16::from_bits(__vec[__b as usize]);
-// CHECK-NEXT:     [[V_0]] = __res;
-// CHECK-NEXT:     return unsafe { vdupq_n_bf16([[V_0]]) };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "neon,v8,bf16")]
 // CHECK-NEXT: #[inline(always)]
@@ -115,7 +44,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     __a: core::simd::Simd<u16, 4>,
 // CHECK-NEXT:     __b: i32,
 // CHECK-NEXT: ) -> slate_support::bf16 {
-// CHECK-NEXT:     let mut [[V_0]]: slate_support::bf16;
+// CHECK-NEXT:     let mut [[V_0:__v[0-9]+]]: slate_support::bf16;
 // CHECK-NEXT:     let __vec: core::simd::Simd<u16, 4> = __a;
 // CHECK-NEXT:     let __res: slate_support::bf16 = slate_support::bf16::from_bits(__vec[__b as usize]);
 // CHECK-NEXT:     [[V_0]] = __res;
@@ -167,8 +96,20 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             16 as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// CHECK-NEXT:     let dup: core::simd::Simd<u16, 4> = unsafe { vdup_laneq_bf16(q, 7i32) };
-// CHECK-NEXT:     let dupq: core::simd::Simd<u16, 8> = unsafe { vdupq_laneq_bf16(q, 5i32) };
+// CHECK-NEXT:     let dup: core::simd::Simd<u16, 4> = <core::simd::Simd<u16, 4>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::arm::vdup_laneq_u16::<{ 7i32 }>(
+// CHECK-NEXT:                 core::arch::arm::uint16x8_t::from(q),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
+// CHECK-NEXT:     let dupq: core::simd::Simd<u16, 8> = <core::simd::Simd<u16, 8>>::from(
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             core::arch::arm::vdupq_laneq_u16::<{ 5i32 }>(
+// CHECK-NEXT:                 core::arch::arm::uint16x8_t::from(q),
+// CHECK-NEXT:             )
+// CHECK-NEXT:         },
+// CHECK-NEXT:     );
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(

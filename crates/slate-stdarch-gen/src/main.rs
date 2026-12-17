@@ -98,9 +98,13 @@ fn main() {
         counts.push(format!("{} {}", table.name, rows.len()));
         emit(&mut out, table.name, &rows);
         if table.name == "AARCH64_STDARCH" {
-            let aliases = aliases(&rows);
+            let aliases = aliases(&rows, &["u16", "u8"]);
             counts.push(format!("AARCH64_ALIASES {}", aliases.len()));
             emit(&mut out, "AARCH64_ALIASES", &aliases);
+        } else if table.name == "ARM_STDARCH" {
+            let aliases = aliases(&rows, &["u16", "u64"]);
+            counts.push(format!("ARM_ALIASES {}", aliases.len()));
+            emit(&mut out, "ARM_ALIASES", &aliases);
         }
     }
     let path = root.join(OUT);
@@ -435,12 +439,20 @@ fn rust_type(ty: &Type) -> Option<String> {
 fn alias_lanes(element: &str) -> (&'static str, &'static str, &'static str) {
     match element {
         "u16" => ("bf16", "Lane::U16", "Lane::BF16"),
-        _ => ("mf8", "Lane::U8", "Lane::MF8"),
+        "u8" => ("mf8", "Lane::U8", "Lane::MF8"),
+        _ => ("p64", "Lane::U64", "Lane::U64"),
     }
 }
 
 fn alias_stems() -> Vec<String> {
-    let mut stems = vec!["create".to_owned()];
+    let mut stems = vec![
+        "bsl".to_owned(),
+        "bslq".to_owned(),
+        "combine".to_owned(),
+        "create".to_owned(),
+        "get_high".to_owned(),
+        "get_low".to_owned(),
+    ];
     for n in 1..=4 {
         for q in ["", "q"] {
             for suffix in ["", "_dup", "_lane"] {
@@ -467,11 +479,15 @@ fn alias_stems() -> Vec<String> {
     stems
 }
 
-fn alias_element(stems: &[String], name: &str) -> Option<(usize, &'static str)> {
+fn alias_element<'a>(
+    stems: &[String],
+    name: &str,
+    elements: &[&'a str],
+) -> Option<(usize, &'a str)> {
     let body = name.strip_prefix('v')?;
     stems.iter().find_map(|stem| {
         let rest = body.strip_prefix(stem.as_str())?.strip_prefix('_')?;
-        ["u16", "u8"].into_iter().find_map(|element| {
+        elements.iter().copied().find_map(|element| {
             let suffix = rest.strip_prefix(element)?;
             (suffix.is_empty() || matches!(suffix, "_x2" | "_x3" | "_x4"))
                 .then_some((1 + stem.len() + 1, element))
@@ -479,11 +495,11 @@ fn alias_element(stems: &[String], name: &str) -> Option<(usize, &'static str)> 
     })
 }
 
-fn aliases(rows: &BTreeMap<String, Row>) -> BTreeMap<String, Row> {
+fn aliases(rows: &BTreeMap<String, Row>, elements: &[&str]) -> BTreeMap<String, Row> {
     let stems = alias_stems();
     let mut found = BTreeMap::new();
     for (name, row) in rows {
-        let Some((start, element)) = alias_element(&stems, name) else {
+        let Some((start, element)) = alias_element(&stems, name, elements) else {
             continue;
         };
         let (alias, native, replacement) = alias_lanes(element);
@@ -492,6 +508,9 @@ fn aliases(rows: &BTreeMap<String, Row>) -> BTreeMap<String, Row> {
             &name[..start],
             &name[start + element.len()..]
         );
+        if rows.contains_key(&renamed) {
+            continue;
+        }
         found.insert(
             renamed,
             Row {

@@ -94649,6 +94649,186 @@ pub(super) static AARCH64_STDARCH: &[StdarchFn] = &[
 
 pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
     StdarchFn {
+        name: "vbsl_bf16",
+        symbol: "vbsl_u16",
+        params: &[
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vbsl_mf8",
+        symbol: "vbsl_u8",
+        params: &[
+            Vector {
+                name: "uint8x8_t",
+                element: Lane::MF8,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint8x8_t",
+                element: Lane::MF8,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint8x8_t",
+                element: Lane::MF8,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint8x8_t",
+            element: Lane::MF8,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vbslq_bf16",
+        symbol: "vbslq_u16",
+        params: &[
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vbslq_mf8",
+        symbol: "vbslq_u8",
+        params: &[
+            Vector {
+                name: "uint8x16_t",
+                element: Lane::MF8,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "uint8x16_t",
+                element: Lane::MF8,
+                lanes: 16,
+                count: 1,
+            },
+            Vector {
+                name: "uint8x16_t",
+                element: Lane::MF8,
+                lanes: 16,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint8x16_t",
+            element: Lane::MF8,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vcombine_bf16",
+        symbol: "vcombine_u16",
+        params: &[
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vcombine_mf8",
+        symbol: "vcombine_u8",
+        params: &[
+            Vector {
+                name: "uint8x8_t",
+                element: Lane::MF8,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint8x8_t",
+                element: Lane::MF8,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint8x16_t",
+            element: Lane::MF8,
+            lanes: 16,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "vcopy_lane_bf16",
         symbol: "vcopy_lane_u16",
         params: &[
@@ -95303,6 +95483,42 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
         gate: None,
     },
     StdarchFn {
+        name: "vget_high_bf16",
+        symbol: "vget_high_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vget_high_mf8",
+        symbol: "vget_high_u8",
+        params: &[Vector {
+            name: "uint8x16_t",
+            element: Lane::MF8,
+            lanes: 16,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint8x8_t",
+            element: Lane::MF8,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
         name: "vget_lane_bf16",
         symbol: "vget_lane_u16",
         params: &[Vector {
@@ -95332,6 +95548,42 @@ pub(super) static AARCH64_ALIASES: &[StdarchFn] = &[
             position: 1,
             lane: Lane::I32,
         }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vget_low_bf16",
+        symbol: "vget_low_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vget_low_mf8",
+        symbol: "vget_low_u8",
+        params: &[Vector {
+            name: "uint8x16_t",
+            element: Lane::MF8,
+            lanes: 16,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint8x8_t",
+            element: Lane::MF8,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
         gate: None,
     },
     StdarchFn {
@@ -154707,6 +154959,1586 @@ pub(super) static ARM_STDARCH: &[StdarchFn] = &[
             count: 2,
         },
         immediates: &[],
+        gate: None,
+    },
+];
+
+pub(super) static ARM_ALIASES: &[StdarchFn] = &[
+    StdarchFn {
+        name: "vbsl_bf16",
+        symbol: "vbsl_u16",
+        params: &[
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vbsl_p64",
+        symbol: "vbsl_u64",
+        params: &[
+            Vector {
+                name: "uint64x1_t",
+                element: Lane::U64,
+                lanes: 1,
+                count: 1,
+            },
+            Vector {
+                name: "uint64x1_t",
+                element: Lane::U64,
+                lanes: 1,
+                count: 1,
+            },
+            Vector {
+                name: "uint64x1_t",
+                element: Lane::U64,
+                lanes: 1,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint64x1_t",
+            element: Lane::U64,
+            lanes: 1,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vbslq_bf16",
+        symbol: "vbslq_u16",
+        params: &[
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vbslq_p64",
+        symbol: "vbslq_u64",
+        params: &[
+            Vector {
+                name: "uint64x2_t",
+                element: Lane::U64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "uint64x2_t",
+                element: Lane::U64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "uint64x2_t",
+                element: Lane::U64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint64x2_t",
+            element: Lane::U64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vcombine_bf16",
+        symbol: "vcombine_u16",
+        params: &[
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vcreate_bf16",
+        symbol: "vcreate_u16",
+        params: &[Scalar(Lane::U64)],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdup_lane_bf16",
+        symbol: "vdup_lane_u16",
+        params: &[Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdup_lane_p64",
+        symbol: "vdup_lane_u64",
+        params: &[Vector {
+            name: "uint64x1_t",
+            element: Lane::U64,
+            lanes: 1,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint64x1_t",
+            element: Lane::U64,
+            lanes: 1,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdup_laneq_bf16",
+        symbol: "vdup_laneq_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdup_laneq_p64",
+        symbol: "vdup_laneq_u64",
+        params: &[Vector {
+            name: "uint64x2_t",
+            element: Lane::U64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint64x1_t",
+            element: Lane::U64,
+            lanes: 1,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdupq_lane_bf16",
+        symbol: "vdupq_lane_u16",
+        params: &[Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdupq_lane_p64",
+        symbol: "vdupq_lane_u64",
+        params: &[Vector {
+            name: "uint64x1_t",
+            element: Lane::U64,
+            lanes: 1,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint64x2_t",
+            element: Lane::U64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdupq_laneq_bf16",
+        symbol: "vdupq_laneq_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vdupq_laneq_p64",
+        symbol: "vdupq_laneq_u64",
+        params: &[Vector {
+            name: "uint64x2_t",
+            element: Lane::U64,
+            lanes: 2,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint64x2_t",
+            element: Lane::U64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vext_bf16",
+        symbol: "vext_u16",
+        params: &[
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vext_p64",
+        symbol: "vext_u64",
+        params: &[
+            Vector {
+                name: "uint64x1_t",
+                element: Lane::U64,
+                lanes: 1,
+                count: 1,
+            },
+            Vector {
+                name: "uint64x1_t",
+                element: Lane::U64,
+                lanes: 1,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint64x1_t",
+            element: Lane::U64,
+            lanes: 1,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vextq_bf16",
+        symbol: "vextq_u16",
+        params: &[
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vextq_p64",
+        symbol: "vextq_u64",
+        params: &[
+            Vector {
+                name: "uint64x2_t",
+                element: Lane::U64,
+                lanes: 2,
+                count: 1,
+            },
+            Vector {
+                name: "uint64x2_t",
+                element: Lane::U64,
+                lanes: 2,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint64x2_t",
+            element: Lane::U64,
+            lanes: 2,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vget_high_bf16",
+        symbol: "vget_high_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vget_lane_bf16",
+        symbol: "vget_lane_u16",
+        params: &[Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        }],
+        ret: Scalar(Lane::BF16),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vget_low_bf16",
+        symbol: "vget_low_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vgetq_lane_bf16",
+        symbol: "vgetq_lane_u16",
+        params: &[Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        }],
+        ret: Scalar(Lane::BF16),
+        immediates: &[Immediate {
+            position: 1,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1_bf16",
+        symbol: "vld1_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1_bf16_x2",
+        symbol: "vld1_u16_x2",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x2_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 2,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1_bf16_x3",
+        symbol: "vld1_u16_x3",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x3_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 3,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1_bf16_x4",
+        symbol: "vld1_u16_x4",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 4,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1_dup_bf16",
+        symbol: "vld1_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1_lane_bf16",
+        symbol: "vld1_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1q_bf16",
+        symbol: "vld1q_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1q_bf16_x2",
+        symbol: "vld1q_u16_x2",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x2_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 2,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1q_bf16_x3",
+        symbol: "vld1q_u16_x3",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x3_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 3,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1q_bf16_x4",
+        symbol: "vld1q_u16_x4",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x4_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 4,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1q_dup_bf16",
+        symbol: "vld1q_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld1q_lane_bf16",
+        symbol: "vld1q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld2_bf16",
+        symbol: "vld2_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x2_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 2,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld2_dup_bf16",
+        symbol: "vld2_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x2_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 2,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld2_lane_bf16",
+        symbol: "vld2_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x2_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 2,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4x2_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 2,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld2q_bf16",
+        symbol: "vld2q_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x2_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 2,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld2q_dup_bf16",
+        symbol: "vld2q_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x2_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 2,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld2q_lane_bf16",
+        symbol: "vld2q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x2_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 2,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8x2_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 2,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld3_bf16",
+        symbol: "vld3_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x3_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 3,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld3_dup_bf16",
+        symbol: "vld3_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x3_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 3,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld3_lane_bf16",
+        symbol: "vld3_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x3_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 3,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4x3_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 3,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld3q_bf16",
+        symbol: "vld3q_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x3_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 3,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld3q_dup_bf16",
+        symbol: "vld3q_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x3_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 3,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld3q_lane_bf16",
+        symbol: "vld3q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x3_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 3,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8x3_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 3,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld4_bf16",
+        symbol: "vld4_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 4,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld4_dup_bf16",
+        symbol: "vld4_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x4x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 4,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld4_lane_bf16",
+        symbol: "vld4_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 4,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 4,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld4q_bf16",
+        symbol: "vld4q_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x4_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 4,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld4q_dup_bf16",
+        symbol: "vld4q_dup_u16",
+        params: &[Pointer {
+            mutable: false,
+            pointee: &Scalar(Lane::BF16),
+        }],
+        ret: Vector {
+            name: "uint16x8x4_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 4,
+        },
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vld4q_lane_bf16",
+        symbol: "vld4q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: false,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x4_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 4,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8x4_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 4,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vset_lane_bf16",
+        symbol: "vset_lane_u16",
+        params: &[
+            Scalar(Lane::BF16),
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x4_t",
+            element: Lane::BF16,
+            lanes: 4,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vsetq_lane_bf16",
+        symbol: "vsetq_lane_u16",
+        params: &[
+            Scalar(Lane::BF16),
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Vector {
+            name: "uint16x8_t",
+            element: Lane::BF16,
+            lanes: 8,
+            count: 1,
+        },
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1_bf16",
+        symbol: "vst1_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1_bf16_x2",
+        symbol: "vst1_u16_x2",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x2_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 2,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1_bf16_x3",
+        symbol: "vst1_u16_x3",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x3_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 3,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1_bf16_x4",
+        symbol: "vst1_u16_x4",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 4,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1_lane_bf16",
+        symbol: "vst1_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 1,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1q_bf16",
+        symbol: "vst1q_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1q_bf16_x2",
+        symbol: "vst1q_u16_x2",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x2_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 2,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1q_bf16_x3",
+        symbol: "vst1q_u16_x3",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x3_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 3,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1q_bf16_x4",
+        symbol: "vst1q_u16_x4",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x4_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 4,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst1q_lane_bf16",
+        symbol: "vst1q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 1,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst2_bf16",
+        symbol: "vst2_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x2_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 2,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst2_lane_bf16",
+        symbol: "vst2_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x2_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 2,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst2q_bf16",
+        symbol: "vst2q_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x2_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 2,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst2q_lane_bf16",
+        symbol: "vst2q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x2_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 2,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst3_bf16",
+        symbol: "vst3_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x3_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 3,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst3_lane_bf16",
+        symbol: "vst3_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x3_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 3,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst3q_bf16",
+        symbol: "vst3q_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x3_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 3,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst3q_lane_bf16",
+        symbol: "vst3q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x3_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 3,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst4_bf16",
+        symbol: "vst4_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 4,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst4_lane_bf16",
+        symbol: "vst4_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x4x4_t",
+                element: Lane::BF16,
+                lanes: 4,
+                count: 4,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst4q_bf16",
+        symbol: "vst4q_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x4_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 4,
+            },
+        ],
+        ret: Void,
+        immediates: &[],
+        gate: None,
+    },
+    StdarchFn {
+        name: "vst4q_lane_bf16",
+        symbol: "vst4q_lane_u16",
+        params: &[
+            Pointer {
+                mutable: true,
+                pointee: &Scalar(Lane::BF16),
+            },
+            Vector {
+                name: "uint16x8x4_t",
+                element: Lane::BF16,
+                lanes: 8,
+                count: 4,
+            },
+        ],
+        ret: Void,
+        immediates: &[Immediate {
+            position: 2,
+            lane: Lane::I32,
+        }],
         gate: None,
     },
 ];

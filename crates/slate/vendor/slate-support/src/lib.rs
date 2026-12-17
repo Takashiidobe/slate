@@ -1,5 +1,9 @@
 #![no_std]
 #![feature(core_intrinsics, f16, portable_simd)]
+#![cfg_attr(
+    target_arch = "arm",
+    feature(arm_target_feature, stdarch_arm_neon_intrinsics)
+)]
 #![allow(non_camel_case_types, non_upper_case_globals, internal_features)]
 
 mod strings;
@@ -100,9 +104,9 @@ mod string_intrinsics {
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 pub use string_intrinsics::*;
 
-#[cfg(target_arch = "aarch64")]
+#[cfg(any(target_arch = "aarch64", target_arch = "arm"))]
 mod neon;
-#[cfg(target_arch = "aarch64")]
+#[cfg(any(target_arch = "aarch64", target_arch = "arm"))]
 pub use neon::*;
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]

@@ -117,9 +117,39 @@ static AARCH64: [&[StdarchFn]; 3] = [
     AARCH64_SUPPORT,
 ];
 
+const F32X2: StdarchType = StdarchType::Vector {
+    name: "float32x2_t",
+    element: Lane::F32,
+    lanes: 2,
+    count: 1,
+};
 const F32X4: StdarchType = StdarchType::Vector {
     name: "float32x4_t",
     element: Lane::F32,
+    lanes: 4,
+    count: 1,
+};
+const I16X4: StdarchType = StdarchType::Vector {
+    name: "int16x4_t",
+    element: Lane::I16,
+    lanes: 4,
+    count: 1,
+};
+const I16X8: StdarchType = StdarchType::Vector {
+    name: "int16x8_t",
+    element: Lane::I16,
+    lanes: 8,
+    count: 1,
+};
+const I32X2: StdarchType = StdarchType::Vector {
+    name: "int32x2_t",
+    element: Lane::I32,
+    lanes: 2,
+    count: 1,
+};
+const I32X4: StdarchType = StdarchType::Vector {
+    name: "int32x4_t",
+    element: Lane::I32,
     lanes: 4,
     count: 1,
 };
@@ -183,14 +213,121 @@ static AARCH64_SUPPORT: &[StdarchFn] = &[
     ),
 ];
 
+const fn support_imm(
+    name: &'static str,
+    params: &'static [StdarchType],
+    ret: StdarchType,
+    immediates: &'static [Immediate],
+) -> StdarchFn {
+    StdarchFn {
+        name,
+        symbol: name,
+        params,
+        ret,
+        immediates,
+        gate: None,
+    }
+}
+
+const IMM2_I32: &[Immediate] = &[Immediate {
+    position: 2,
+    lane: Lane::I32,
+}];
+const IMM3_I32: &[Immediate] = &[Immediate {
+    position: 3,
+    lane: Lane::I32,
+}];
+
+static ARM_SUPPORT: &[StdarchFn] = &[
+    support("vbfdot_f32", &[F32X2, BF16X4, BF16X4], F32X2),
+    support_imm("vbfdot_lane_f32", &[F32X2, BF16X4, BF16X4], F32X2, IMM3_I32),
+    support_imm(
+        "vbfdot_laneq_f32",
+        &[F32X2, BF16X4, BF16X8],
+        F32X2,
+        IMM3_I32,
+    ),
+    support("vbfdotq_f32", &[F32X4, BF16X8, BF16X8], F32X4),
+    support_imm(
+        "vbfdotq_lane_f32",
+        &[F32X4, BF16X8, BF16X4],
+        F32X4,
+        IMM3_I32,
+    ),
+    support_imm(
+        "vbfdotq_laneq_f32",
+        &[F32X4, BF16X8, BF16X8],
+        F32X4,
+        IMM3_I32,
+    ),
+    support("vbfmlalbq_f32", &[F32X4, BF16X8, BF16X8], F32X4),
+    support_imm(
+        "vbfmlalbq_lane_f32",
+        &[F32X4, BF16X8, BF16X4],
+        F32X4,
+        IMM3_I32,
+    ),
+    support_imm(
+        "vbfmlalbq_laneq_f32",
+        &[F32X4, BF16X8, BF16X8],
+        F32X4,
+        IMM3_I32,
+    ),
+    support("vbfmlaltq_f32", &[F32X4, BF16X8, BF16X8], F32X4),
+    support_imm(
+        "vbfmlaltq_lane_f32",
+        &[F32X4, BF16X8, BF16X4],
+        F32X4,
+        IMM3_I32,
+    ),
+    support_imm(
+        "vbfmlaltq_laneq_f32",
+        &[F32X4, BF16X8, BF16X8],
+        F32X4,
+        IMM3_I32,
+    ),
+    support("vbfmmlaq_f32", &[F32X4, BF16X8, BF16X8], F32X4),
+    support("vcvt_bf16_f32", &[F32X4], BF16X4),
+    support("vcvt_f32_bf16", &[BF16X4], F32X4),
+    support(
+        "vcvtah_f32_bf16",
+        &[StdarchType::Scalar(Lane::BF16)],
+        StdarchType::Scalar(Lane::F32),
+    ),
+    support(
+        "vcvth_bf16_f32",
+        &[StdarchType::Scalar(Lane::F32)],
+        StdarchType::Scalar(Lane::BF16),
+    ),
+    support("vcvtq_high_bf16_f32", &[BF16X8, F32X4], BF16X8),
+    support("vcvtq_high_f32_bf16", &[BF16X8], F32X4),
+    support("vcvtq_low_bf16_f32", &[F32X4], BF16X8),
+    support("vcvtq_low_f32_bf16", &[BF16X8], F32X4),
+    support_imm("vqdmulh_lane_s16", &[I16X4, I16X4], I16X4, IMM2_I32),
+    support_imm("vqdmulh_lane_s32", &[I32X2, I32X2], I32X2, IMM2_I32),
+    support_imm("vqdmulhq_lane_s16", &[I16X8, I16X4], I16X8, IMM2_I32),
+    support_imm("vqdmulhq_lane_s32", &[I32X4, I32X2], I32X4, IMM2_I32),
+    support("vrnd_f32", &[F32X2], F32X2),
+    support("vrnda_f32", &[F32X2], F32X2),
+    support("vrndaq_f32", &[F32X4], F32X4),
+    support("vrndm_f32", &[F32X2], F32X2),
+    support("vrndmq_f32", &[F32X4], F32X4),
+    support("vrndp_f32", &[F32X2], F32X2),
+    support("vrndpq_f32", &[F32X4], F32X4),
+    support("vrndq_f32", &[F32X4], F32X4),
+    support("vrndx_f32", &[F32X2], F32X2),
+    support("vrndxq_f32", &[F32X4], F32X4),
+];
+
 pub fn in_slate_support(intrinsic: &StdarchFn) -> bool {
     AARCH64_SUPPORT
         .iter()
+        .chain(ARM_SUPPORT)
         .any(|entry| std::ptr::eq(entry, intrinsic))
 }
 static X86_64: [&[StdarchFn]; 2] = [table::X86_STDARCH, table::X86_64_STDARCH];
 static X86: [&[StdarchFn]; 1] = [table::X86_STDARCH];
-static ARM32: [&[StdarchFn]; 1] = [table::ARM_STDARCH];
+static ARM32: [&[StdarchFn]; 3] = [table::ARM_STDARCH, table::ARM_ALIASES, ARM_SUPPORT];
 
 pub fn tables(family: TargetFamily) -> &'static [&'static [StdarchFn]] {
     match family {
