@@ -201,7 +201,9 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn field(p: &[R]) -> i64 {
-// CHECK-NEXT:     unsafe { *((core::ptr::addr_of!(p[0usize].m) as *const i32) as *const i64) }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         ((core::ptr::addr_of!(p[0usize].m) as *const i32) as *const i64).read_unaligned()
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn write_wide(p: &mut [i32]) {

@@ -273,7 +273,10 @@ impl FunctionLowerer<'_, '_> {
     fn reduced_place(&mut self, place: &ir::Place) -> bool {
         place.access.align.is_some()
             || match &place.kind {
-                PlaceKind::Deref(pointer) => self.reduced_pointer(pointer),
+                PlaceKind::Deref(pointer) => {
+                    self.reduced_pointer(pointer)
+                        || self.pointer_underaligned_for(pointer, &place.ty)
+                }
                 PlaceKind::Field { base, .. }
                 | PlaceKind::Lane { base, .. }
                 | PlaceKind::ComplexPart { base, .. } => self.reduced_place(base),
@@ -284,10 +287,100 @@ impl FunctionLowerer<'_, '_> {
     fn reduced_pointer(&mut self, value: &ir::Value) -> bool {
         match &value.node.value {
             ValueKind::PointerOffset { pointer, .. } => self.reduced_pointer(pointer),
+            ValueKind::Convert { operand, .. }
+                if matches!(
+                    self.tables.resolve_type(&operand.ty),
+                    ir::Type::Pointer { .. }
+                ) =>
+            {
+                self.reduced_pointer(operand)
+            }
             ValueKind::ArrayDecay { place, .. } | ValueKind::AddressOf(place) => {
                 self.reduced_place(place) || self.place_in_packed(place)
             }
             _ => false,
+        }
+    }
+
+    fn pointer_underaligned_for(&self, pointer: &ir::Value, ty: &ir::Type) -> bool {
+        let Some((_, target_align)) = self.tables.storage_of(ty) else {
+            return false;
+        };
+        if target_align <= 1 {
+            return false;
+        }
+        self.pointer_known_align(pointer)
+            .is_some_and(|align| align < target_align)
+    }
+
+    fn offset_step_align(&self, base_align: u64, elem_size: u64, index: &ir::Value) -> u64 {
+        if elem_size == 0 {
+            return base_align;
+        }
+        let step_align = if let Some(n) = self.tables.fold_integer(index) {
+            let offset = n.unsigned_abs().saturating_mul(u128::from(elem_size));
+            if offset == 0 {
+                base_align
+            } else {
+                1u64.checked_shl(offset.trailing_zeros())
+                    .unwrap_or(u64::MAX)
+            }
+        } else {
+            1u64.checked_shl(elem_size.trailing_zeros())
+                .unwrap_or(u64::MAX)
+        };
+        base_align.min(step_align)
+    }
+
+    fn pointer_known_align(&self, value: &ir::Value) -> Option<u64> {
+        match &value.node.value {
+            ValueKind::Convert { operand, .. }
+                if matches!(
+                    self.tables.resolve_type(&operand.ty),
+                    ir::Type::Pointer { .. }
+                ) =>
+            {
+                self.pointer_known_align(operand)
+            }
+            ValueKind::PointerOffset {
+                pointer,
+                amount,
+                element,
+                ..
+            } => {
+                let base_align = self.pointer_known_align(pointer)?;
+                let (size, _) = self.tables.storage_of(element)?;
+                Some(self.offset_step_align(base_align, size, amount))
+            }
+            ValueKind::AddressOf(place) | ValueKind::ArrayDecay { place, .. } => {
+                self.place_known_align(place)
+            }
+            _ => None,
+        }
+    }
+
+    fn place_known_align(&self, place: &ir::Place) -> Option<u64> {
+        match &place.kind {
+            PlaceKind::Binding(id) => {
+                let (_, mut align) = self.tables.storage_of(&place.ty)?;
+                match self.tables.over_aligned.get(id) {
+                    Some(AlignWrapper::Exact(a)) => align = align.max(*a),
+                    Some(AlignWrapper::LargeArray) => {
+                        if let Some(a) = self.tables.target.large_array_alignment() {
+                            align = align.max(a);
+                        }
+                    }
+                    None => {}
+                }
+                Some(align)
+            }
+            PlaceKind::Index { base, index } => {
+                let base_align = self.pointer_known_align(base)?;
+                let (size, _) = self.tables.storage_of(&place.ty)?;
+                Some(self.offset_step_align(base_align, size, index))
+            }
+            PlaceKind::Deref(pointer) => self.pointer_known_align(pointer),
+            _ => self.tables.storage_of(&place.ty).map(|(_, align)| align),
         }
     }
 
