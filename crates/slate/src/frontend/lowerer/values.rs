@@ -181,6 +181,13 @@ pub(super) fn open_coded_builtin(builtin: &str) -> bool {
                 | "__builtin_elementwise_bitreverse"
                 | "__builtin_elementwise_sub_sat"
                 | "__builtin_arm_rev16si2"
+                | "__builtin_aarch64_rev16"
+                | "__builtin_aarch64_rev16l"
+                | "__builtin_aarch64_rev16ll"
+                | "__builtin_aarch64_rbitl"
+                | "__pld"
+                | "__pldir"
+                | "__pldx"
                 | "__builtin_setjmp"
                 | "__builtin_longjmp"
         )
@@ -209,8 +216,12 @@ fn bitreverse_function(builtin: &str) -> Option<&'static str> {
     match builtin {
         "__builtin_bitreverse8" => Some("u8::reverse_bits"),
         "__builtin_bitreverse16" => Some("u16::reverse_bits"),
-        "__builtin_bitreverse32" | "__builtin_arm_rbit" => Some("u32::reverse_bits"),
-        "__builtin_bitreverse64" | "__builtin_arm_rbit64" => Some("u64::reverse_bits"),
+        "__builtin_bitreverse32" | "__builtin_arm_rbit" | "__builtin_aarch64_rbit" => {
+            Some("u32::reverse_bits")
+        }
+        "__builtin_bitreverse64" | "__builtin_arm_rbit64" | "__builtin_aarch64_rbitll" => {
+            Some("u64::reverse_bits")
+        }
         _ => None,
     }
 }
@@ -2859,22 +2870,84 @@ impl FunctionLowerer<'_, '_> {
                 callee: ir::Callee::Direct(id),
                 arguments,
                 ..
-            } if self.tables.builtin_name(*id) == Some("__builtin_arm_rev16si2") => {
+            } if self.tables.builtin_name(*id) == Some("__builtin_aarch64_rbitl") => {
+                let [operand] = arguments.as_slice() else {
+                    return Err(unsupported_value(value));
+                };
+                Expr::MethodCall {
+                    recv: Box::new(self.lower_value(operand)?),
+                    method: "reverse_bits".into(),
+                    args: Vec::new(),
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if matches!(
+                self.tables.builtin_name(*id),
+                Some(
+                    "__builtin_arm_rev16si2"
+                        | "__builtin_aarch64_rev16"
+                        | "__builtin_aarch64_rev16l"
+                        | "__builtin_aarch64_rev16ll"
+                )
+            ) =>
+            {
                 let [operand] = arguments.as_slice() else {
                     return Err(unsupported_value(value));
                 };
                 let ty = self.lower_type(&value.ty)?;
-                let swapped = Expr::MethodCall {
-                    recv: Box::new(Expr::cast(self.lower_value(operand)?, ty)),
-                    method: "swap_bytes".into(),
-                    args: Vec::new(),
-                    unsafe_: rust::Unsafe(false),
-                };
-                Expr::MethodCall {
-                    recv: Box::new(swapped),
-                    method: "rotate_right".into(),
-                    args: vec![Expr::Value(rust::RustValue::TypedUInt(16, Prim::U32))],
-                    unsafe_: rust::Unsafe(false),
+                if matches!(ty, rust::Type::Prim(Prim::U64 | Prim::I64)) {
+                    let mask =
+                        Expr::Value(rust::RustValue::TypedUInt(0x00ff_00ff_00ff_00ff, Prim::U64));
+                    let shift = Expr::Value(rust::RustValue::TypedUInt(8, Prim::U32));
+                    let tmp_name = "__slate_rev16";
+                    let tmp = Expr::var(tmp_name.into());
+                    let bin = |op, lhs, rhs| Expr::Binary {
+                        op,
+                        lhs: Box::new(lhs),
+                        rhs: Box::new(rhs),
+                    };
+                    let low = bin(
+                        BinOp::Shl,
+                        bin(BinOp::BitAnd, tmp.clone(), mask.clone()),
+                        shift.clone(),
+                    );
+                    let high = bin(BinOp::BitAnd, bin(BinOp::Shr, tmp, shift), mask);
+                    let combined = bin(BinOp::BitOr, low, high);
+                    let tail = if ty == rust::Type::Prim(Prim::U64) {
+                        combined
+                    } else {
+                        Expr::cast(combined, ty)
+                    };
+                    Expr::Block(Box::new(rust::Block {
+                        stmts: vec![Stmt::local(
+                            rust::LocalOrigin::Synthetic,
+                            tmp_name,
+                            false,
+                            Some(rust::Type::Prim(Prim::U64)),
+                            Some(Expr::cast(
+                                self.lower_value(operand)?,
+                                rust::Type::Prim(Prim::U64),
+                            )),
+                        )],
+                        tail: Some(Box::new(tail)),
+                    }))
+                } else {
+                    let swapped = Expr::MethodCall {
+                        recv: Box::new(Expr::cast(self.lower_value(operand)?, ty)),
+                        method: "swap_bytes".into(),
+                        args: Vec::new(),
+                        unsafe_: rust::Unsafe(false),
+                    };
+                    Expr::MethodCall {
+                        recv: Box::new(swapped),
+                        method: "rotate_right".into(),
+                        args: vec![Expr::Value(rust::RustValue::TypedUInt(16, Prim::U32))],
+                        unsafe_: rust::Unsafe(false),
+                    }
                 }
             }
             ValueKind::Call {
@@ -2996,26 +3069,37 @@ impl FunctionLowerer<'_, '_> {
                         | "__builtin_unpredictable"
                         | "__builtin_prefetch"
                         | "__builtin_arm_prefetch"
+                        | "__pld"
+                        | "__pldir"
+                        | "__pldx"
                 )
             ) =>
             {
                 match (self.tables.builtin_name(*id), arguments.first()) {
-                    (Some("__builtin_prefetch" | "__builtin_arm_prefetch"), address)
-                        if address.is_none_or(effect_free_value) =>
-                    {
-                        Expr::Block(Box::default())
-                    }
-                    (Some("__builtin_prefetch" | "__builtin_arm_prefetch"), Some(address)) => {
-                        Expr::Block(Box::new(rust::Block {
-                            stmts: vec![Stmt::local(
-                                rust::LocalOrigin::Synthetic,
-                                "_",
-                                false,
-                                None,
-                                Some(self.lower_value(address)?),
-                            )],
-                            tail: None,
-                        }))
+                    (
+                        Some(
+                            "__builtin_prefetch"
+                            | "__builtin_arm_prefetch"
+                            | "__pld"
+                            | "__pldir"
+                            | "__pldx",
+                        ),
+                        _,
+                    ) => {
+                        let stmts: Vec<Stmt> = arguments
+                            .iter()
+                            .filter(|arg| !effect_free_value(arg))
+                            .map(|arg| {
+                                Ok(Stmt::local(
+                                    rust::LocalOrigin::Synthetic,
+                                    "_",
+                                    false,
+                                    None,
+                                    Some(self.lower_value(arg)?),
+                                ))
+                            })
+                            .collect::<Result<Vec<_>>>()?;
+                        Expr::Block(Box::new(rust::Block { stmts, tail: None }))
                     }
                     (_, Some(operand)) => {
                         let operand = self.lower_value(operand)?;
