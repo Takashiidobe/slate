@@ -1961,6 +1961,7 @@ impl CompilerArgParser {
         options.gnu_inline_asm = raw.gnu_inline_asm.unwrap_or(true);
         options.knr_functions = raw.knr_functions.unwrap_or(true);
         options.undef_predefines = raw.undef_predefines;
+        options.force_enable_int128 = raw.force_enable_int128;
         options.gnuc_version = raw.gnuc_version;
         options.msc_version = raw.msc_version.filter(|version| *version != [0; 3]);
         options.gnu_charsets = gnu_charsets(

@@ -207,6 +207,7 @@ _Static_assert(_Alignof(struct G8) == 4, "G8 align");
 // TARGET-NEXT:         storage i16, u16 [size=2, align=2];
 // TARGET-NEXT:         storage i32, u32 [size=4, align=4];
 // TARGET-NEXT:         storage i64, u64 [size=8, align=8];
+// TARGET-NEXT:         storage i128, u128 [size=16, align=8];
 // TARGET-NEXT:         storage bf16 [size=2, align=2];
 // TARGET-NEXT:         storage f16 [size=2, align=2];
 // TARGET-NEXT:         storage f32 [size=4, align=4];

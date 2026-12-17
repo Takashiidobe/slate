@@ -28,6 +28,7 @@ int format_number(char *buffer, size_t size, int value) {
 // IR-NEXT:         storage i16, u16 [size=2, align=2];
 // IR-NEXT:         storage i32, u32 [size=4, align=4];
 // IR-NEXT:         storage i64, u64 [size=8, align=8];
+// IR-NEXT:         storage i128, u128 [size=16, align=8];
 // IR-NEXT:         storage bf16 [size=2, align=2];
 // IR-NEXT:         storage f16 [size=2, align=2];
 // IR-NEXT:         storage f32 [size=4, align=4];

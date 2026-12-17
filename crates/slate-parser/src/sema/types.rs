@@ -3125,7 +3125,16 @@ impl TypeResolver {
                     IntegerRank::Int => IntRank::Int,
                     IntegerRank::Long => IntRank::Long,
                     IntegerRank::LongLong => IntRank::LongLong,
-                    IntegerRank::Int128 => IntRank::Int128,
+                    IntegerRank::Int128 => {
+                        if self.dialect.target().pointer_width <= 32
+                            && !self.dialect.options().force_enable_int128
+                        {
+                            return Err(ResolveError::Rejected(
+                                "__int128 is not supported on this target",
+                            ));
+                        }
+                        IntRank::Int128
+                    }
                 },
                 signed: *signed != Some(false),
             },

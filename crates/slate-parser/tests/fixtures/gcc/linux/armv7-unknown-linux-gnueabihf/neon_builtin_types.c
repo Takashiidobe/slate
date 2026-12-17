@@ -16,6 +16,7 @@ int8x8_t abs8(int8x8_t a) { return __builtin_neon_vabsv8qi(a); }
 // NEON-NEXT:         storage i16, u16 [size=2, align=2];
 // NEON-NEXT:         storage i32, u32 [size=4, align=4];
 // NEON-NEXT:         storage i64, u64 [size=8, align=8];
+// NEON-NEXT:         storage i128, u128 [size=16, align=8];
 // NEON-NEXT:         storage bf16 [size=2, align=2];
 // NEON-NEXT:         storage f16 [size=2, align=2];
 // NEON-NEXT:         storage f32 [size=4, align=4];

@@ -27,6 +27,7 @@ struct pair record(struct pair value) { return value; }
 // ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage i16, u16 [size=2, align=2];
 // ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage i32, u32 [size=4, align=4];
 // ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage i64, u64 [size=8, align=8];
+// ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage i128, u128 [size=16, align=8];
 // ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage bf16 [size=2, align=2];
 // ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage f16 [size=2, align=2];
 // ARMV7-LINUX-GNUEABI-MSVC-NEXT:         storage f32 [size=4, align=4];

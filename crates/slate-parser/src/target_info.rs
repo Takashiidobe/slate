@@ -256,9 +256,7 @@ impl ScalarLayouts {
             TargetFamily::Arm32 => {
                 layouts.entries.remove(&ScalarKey::Float(FloatType::F80));
                 for signed in [false, true] {
-                    layouts
-                        .entries
-                        .remove(&ScalarKey::Integer { width: 128, signed });
+                    layouts.set(ScalarKey::Integer { width: 128, signed }, 16, 8);
                 }
                 layouts.set(ScalarKey::Float(FloatType::F128), 16, 16);
             }
