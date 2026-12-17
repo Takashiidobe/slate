@@ -180,6 +180,7 @@ pub(super) fn open_coded_builtin(builtin: &str) -> bool {
                 | "__builtin_elementwise_add_sat"
                 | "__builtin_elementwise_bitreverse"
                 | "__builtin_elementwise_sub_sat"
+                | "__builtin_arm_rev16si2"
                 | "__builtin_setjmp"
                 | "__builtin_longjmp"
         )
@@ -2851,6 +2852,28 @@ impl FunctionLowerer<'_, '_> {
                     func: Box::new(Expr::var(function.into())),
                     args: vec![self.lower_value(operand)?],
                     binding: CallBinding::Generated,
+                    unsafe_: rust::Unsafe(false),
+                }
+            }
+            ValueKind::Call {
+                callee: ir::Callee::Direct(id),
+                arguments,
+                ..
+            } if self.tables.builtin_name(*id) == Some("__builtin_arm_rev16si2") => {
+                let [operand] = arguments.as_slice() else {
+                    return Err(unsupported_value(value));
+                };
+                let ty = self.lower_type(&value.ty)?;
+                let swapped = Expr::MethodCall {
+                    recv: Box::new(Expr::cast(self.lower_value(operand)?, ty)),
+                    method: "swap_bytes".into(),
+                    args: Vec::new(),
+                    unsafe_: rust::Unsafe(false),
+                };
+                Expr::MethodCall {
+                    recv: Box::new(swapped),
+                    method: "rotate_right".into(),
+                    args: vec![Expr::Value(rust::RustValue::TypedUInt(16, Prim::U32))],
                     unsafe_: rust::Unsafe(false),
                 }
             }
