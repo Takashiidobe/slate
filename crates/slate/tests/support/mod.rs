@@ -1937,12 +1937,20 @@ fn run_with_emulator(
 }
 
 pub fn gnu_dg_option_flags(path: &Path) -> Vec<String> {
+    gnu_dg_option_flags_for_target(path, DEFAULT_TEST_TARGET)
+}
+
+pub fn gnu_dg_option_flags_for_target(path: &Path, triple: &str) -> Vec<String> {
     std::iter::once("-std=gnu23".to_string())
-        .chain(dg_option_flags(path))
+        .chain(dg_option_flags_for_target(path, triple))
         .collect()
 }
 
 pub fn dg_option_flags(path: &Path) -> Vec<String> {
+    dg_option_flags_for_target(path, DEFAULT_TEST_TARGET)
+}
+
+pub fn dg_option_flags_for_target(path: &Path, triple: &str) -> Vec<String> {
     let Ok(text) = std::fs::read_to_string(path) else {
         return Vec::new();
     };
@@ -1960,7 +1968,7 @@ pub fn dg_option_flags(path: &Path) -> Vec<String> {
         };
         let quoted = &rest[..quote_len];
         let after = &rest[quote_len + 1..];
-        if after.contains("target") && !dg_target_clause_applies(after) {
+        if after.contains("target") && !dg_target_clause_applies_for_target(after, triple) {
             continue;
         }
         flags.extend(
@@ -1973,11 +1981,18 @@ pub fn dg_option_flags(path: &Path) -> Vec<String> {
     flags
 }
 
-fn dg_target_clause_applies(clause: &str) -> bool {
-    if clause.contains("ia32") {
-        return false;
+fn dg_target_clause_applies_for_target(clause: &str, triple: &str) -> bool {
+    let arch = triple.split('-').next().unwrap_or(triple);
+    match arch {
+        "x86_64" => {
+            !clause.contains("ia32")
+                && (clause.contains("x86_64") || clause.contains("i?86") || clause.contains("i386"))
+        }
+        "i686" => clause.contains("ia32") || clause.contains("i?86") || clause.contains("i386"),
+        "aarch64" => clause.contains("aarch64"),
+        "armv7" => clause.contains("arm"),
+        _ => false,
     }
-    clause.contains("x86_64") || clause.contains("i?86") || clause.contains("i386")
 }
 
 fn is_semantic_dg_flag(flag: &str) -> bool {

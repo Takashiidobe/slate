@@ -71,6 +71,27 @@ default-filter = 'package(slate-c2rust) & (test(=generated_differential) | test(
 filter = 'test(=generated_differential) | test(/^fixtures_unsupported_/)'
 setup = "target-all"
 
+[profile.torture-aarch64]
+default-filter = 'package(slate-c2rust) & binary(gcc_torture_suite)'
+
+[[profile.torture-aarch64.scripts]]
+filter = 'binary(gcc_torture_suite)'
+setup = "aarch64"
+
+[profile.torture-i686]
+default-filter = 'package(slate-c2rust) & binary(gcc_torture_suite)'
+
+[[profile.torture-i686.scripts]]
+filter = 'binary(gcc_torture_suite)'
+setup = "i686"
+
+[profile.torture-arm32]
+default-filter = 'package(slate-c2rust) & binary(gcc_torture_suite)'
+
+[[profile.torture-arm32.scripts]]
+filter = 'binary(gcc_torture_suite)'
+setup = "arm"
+
 [scripts.setup.clang]
 command = [
   "sh",
