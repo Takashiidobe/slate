@@ -81,7 +81,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: //! { dg-options "-march=armv8-a" }
-// CHECK-NEXT: fn dump(name: *const u8, v: *const (), n: i32) {
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2")]
+// CHECK-NEXT: unsafe fn dump(name: *const u8, v: *const (), n: i32) {
 // CHECK-NEXT:     let mut b: [u8; 16] = [0u8; 16];
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(v as *const u8, b.as_mut_ptr(), n as usize)
@@ -97,7 +98,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     println!("");
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "dotprod")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2,dotprod")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn dot(p: *const u8) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
@@ -109,10 +110,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vdotq_u32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         dump(c"vdotq_u32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "fp16")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2,fp16")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn half(f: &[f32]) {
 // CHECK-NEXT:     let a: core::arch::arm::float16x4_t = unsafe {
@@ -133,12 +136,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<f16, 4> = <core::simd::Simd<f16, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vadd_f16(a, b) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vadd_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8i32);
+// CHECK-NEXT:     unsafe { dump(c"vadd_f16".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 8i32) };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: static bits: [u16; 8] = [0x3c00, 0x4000, 48128, 0x3800, 0x4200, 0x3400, 49152, 0x4400];
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "crc")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn crc(p: *const u8) -> u32 {
 // CHECK-NEXT:     let mut c: u32 = 0xffffffff;
@@ -148,7 +151,7 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     c
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "aes")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn aes(p: *const u8) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<u8, 16> = <core::simd::Simd<u8, 16>>::from(
@@ -161,10 +164,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vaeseq_u8".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         dump(c"vaeseq_u8".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "sha2")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn sha(p: *const u8) {
 // CHECK-NEXT:     let a: core::arch::arm::uint32x4_t = unsafe {
@@ -176,10 +181,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<u32, 4> = <core::simd::Simd<u32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vsha256hq_u32(a, b, a) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vsha256hq_u32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         dump(c"vsha256hq_u32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "i8mm")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2,i8mm")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn mm(p: *const u8) {
 // CHECK-NEXT:     let a: core::arch::arm::int8x16_t = unsafe {
@@ -191,10 +198,12 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     let mut r: core::simd::Simd<i32, 4> = <core::simd::Simd<i32, 4>>::from(
 // CHECK-NEXT:         unsafe { core::arch::arm::vmmlaq_s32(core::arch::arm::vdupq_n_s32(7i32), a, b) },
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"vmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         dump(c"vmmlaq_s32".as_ptr(), core::ptr::addr_of_mut!(r) as *const (), 16i32)
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[target_feature(enable = "dsp")]
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2,dsp")]
 // CHECK-NEXT: #[inline(never)]
 // CHECK-NEXT: unsafe fn sat(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     let s: i64 = (a as i64) + (b as i64);
@@ -207,7 +216,8 @@ int main(int argc, char **argv) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {
+// CHECK-NEXT: #[target_feature(enable = "aes,crc,sha2")]
+// CHECK-NEXT: unsafe fn __slate_main(argc: i32, argv: *mut *mut u8) -> i32 {
 // CHECK-NEXT:     argv;
 // CHECK-NEXT:     let mut p: [u8; 32] = [0u8; 32];
 // CHECK-NEXT:     let mut f: [f32; 8] = [0 as f32; 8];

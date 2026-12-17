@@ -6,7 +6,7 @@ use crate::backend::rust_ast::Runtime;
 use slate_cargo_toml::{BuildConfig, CargoConfig, StdCrate, UnstableConfig};
 use slate_parser::compiler_options::CodeModel;
 use slate_parser::ir::{MachineCodegen, Module};
-use slate_parser::target::aarch64_isa::{AArch64Feature, AArch64Isa, ArmVersion};
+use slate_parser::target::aarch64_isa::{AArch64Isa, ArmFeature, ArmVersion};
 use slate_parser::target::arm_isa::ArmIsa;
 use slate_parser::target::isa::TargetIsa;
 use slate_parser::target::x86_isa::{X86Feature, X86Isa};
@@ -64,7 +64,7 @@ impl BuildTarget {
         };
         match target.isa {
             TargetIsa::AArch64(isa) => {
-                let triple = match isa.features.contains(AArch64Feature::Fp) {
+                let triple = match isa.features.contains(ArmFeature::Fp) {
                     true => "aarch64-unknown-none",
                     false => "aarch64-unknown-none-softfloat",
                 };

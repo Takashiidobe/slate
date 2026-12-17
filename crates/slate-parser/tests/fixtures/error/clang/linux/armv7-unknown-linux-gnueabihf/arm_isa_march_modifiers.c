@@ -5,5 +5,5 @@
 int value;
 
 // SLATE-FILECHECK-BEGIN ERROR
-// ERROR: Error:   × all rules failed: target ISA options: expected armv7-a or armv8-a with
+// ERROR: Error:   × all rules failed: target ISA options: expected armv7-a, armv7ve, or armv8-
 // SLATE-FILECHECK-END ERROR

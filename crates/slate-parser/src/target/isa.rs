@@ -144,32 +144,29 @@ impl TargetIsa {
                 {
                     return Err("Windows on Arm requires the hard float ABI".into());
                 }
-                let (version, fp_simd) = match request.march {
+                let (march, fp_simd) = match request.march {
                     None => (None, (None, None)),
-                    Some(March::Arm(march))
-                        if [ArmVersion::V7, ArmVersion::V8].contains(&march.version) =>
-                    {
-                        match march.arm32_fp_simd() {
-                            Some((Some(false), Some(true))) => {
-                                return Err("+nofp with +simd is unsupported for 32-bit Arm".into());
-                            }
-                            Some(fp_simd) => (Some(march.version), fp_simd),
-                            None => {
-                                return Err(
-                                    "expected armv7-a or armv8-a with only +fp and +simd extensions".into()
-                                );
-                            }
+                    Some(March::Arm(march)) => match march.arm32_fp_simd() {
+                        Some((Some(false), Some(true))) => {
+                            return Err("+nofp with +simd is unsupported for 32-bit Arm".into());
                         }
-                    }
+                        Some(fp_simd) => (Some(march), fp_simd),
+                        None => {
+                            return Err(
+                                "expected armv7-a, armv7ve, or armv8-a/armv8.2-a/armv8.4-a/armv8.6-a with Arm32 extensions"
+                                    .into(),
+                            );
+                        }
+                    },
                     Some(_) => {
-                        return Err("expected armv7-a or armv8-a".into());
+                        return Err("expected armv7-a, armv7ve, or armv8-a".into());
                     }
                 };
                 Ok(Self::Arm(ArmIsa {
                     strict_align: request.strict_align.unwrap_or(false),
                     ..ArmIsa::resolve(
                         environment,
-                        version,
+                        march,
                         fp_simd,
                         request.fpu,
                         request.float_abi.or(request.soft_float.map(|soft| {
@@ -181,6 +178,7 @@ impl TargetIsa {
                         })),
                         request.thumb,
                         !request.general_regs_only.is_empty(),
+                        flavor,
                     )
                 }))
             }

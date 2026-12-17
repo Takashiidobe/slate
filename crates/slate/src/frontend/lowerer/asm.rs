@@ -4,7 +4,7 @@ use crate::backend::asm::arm as arm_out;
 use crate::backend::asm::{
     Arch, AsmLine, Condition, Fragment, Modifier, Operand, Passthrough, x86,
 };
-use slate_parser::target::aarch64_isa::AArch64Feature;
+use slate_parser::target::aarch64_isa::ArmFeature;
 use slate_parser::target::arm;
 use slate_parser::target::isa::TargetIsa;
 use slate_parser::target_info::TargetFamily;
@@ -3196,9 +3196,9 @@ impl FunctionLowerer<'_, '_> {
                     let module_sve = matches!(
                         self.tables.target.isa,
                         TargetIsa::AArch64(isa) if [
-                            AArch64Feature::Sve,
-                            AArch64Feature::Sve2,
-                            AArch64Feature::Sve2p1,
+                            ArmFeature::Sve,
+                            ArmFeature::Sve2,
+                            ArmFeature::Sve2p1,
                         ]
                         .into_iter()
                         .any(|feature| isa.features.contains(feature))

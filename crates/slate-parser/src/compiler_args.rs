@@ -11,7 +11,7 @@ use crate::files::SearchPaths;
 use crate::ir::{AsmDialect, Contraction, Exceptions, Overflow, Rounding};
 use crate::pp::{MacroOption, PreprocessorInputs};
 use crate::rules::{Rule, Rules};
-use crate::target::aarch64_isa::{AArch64Feature, ArmMarch};
+use crate::target::aarch64_isa::{ArmFeature, ArmMarch};
 use crate::target::isa::{IsaRequest, March, TargetIsa};
 use crate::target::x86_isa::{ApxFlag, X86Feature, X86IsaRequest};
 use crate::target_info::{
@@ -3401,8 +3401,8 @@ fn msvc_arm64_feature<'a>(argument: &str, name: &'a str) -> Result<&'a str, Comp
 
 fn msvc_arm64_march(arch: MsvcArm64Arch) -> ArmMarch {
     let features = [
-        (arch.lse, AArch64Feature::Lse),
-        (arch.rcpc > 0, AArch64Feature::Rcpc),
+        (arch.lse, ArmFeature::Lse),
+        (arch.rcpc > 0, ArmFeature::Rcpc),
     ];
     ArmMarch::with_features(
         arch.major,

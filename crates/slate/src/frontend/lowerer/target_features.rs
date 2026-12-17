@@ -296,7 +296,9 @@ pub(super) fn unit_target_features(target: &TargetInfo) -> Vec<&'static str> {
         slate_parser::target::isa::TargetIsa::AArch64(isa) => {
             isa.enabled_beyond(slate_parser::target::aarch64_isa::AArch64Isa::baseline())
         }
-        _ => return Vec::new(),
+        slate_parser::target::isa::TargetIsa::Arm(isa) => isa.enabled_beyond(
+            slate_parser::target::arm_isa::ArmIsa::baseline(target.environment),
+        ),
     };
     let mut features = Vec::new();
     for rustc in spellings

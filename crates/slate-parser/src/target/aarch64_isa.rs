@@ -2,7 +2,7 @@ use crate::compiler_args::CompilerFlavor;
 use std::str::FromStr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AArch64Feature {
+pub enum ArmFeature {
     Fp,
     Simd,
     Fp16,
@@ -31,38 +31,38 @@ pub enum AArch64Feature {
     Frintts,
 }
 
-const ALL_FEATURES: &[AArch64Feature] = &[
-    AArch64Feature::Fp,
-    AArch64Feature::Simd,
-    AArch64Feature::Fp16,
-    AArch64Feature::Fp16fml,
-    AArch64Feature::Crc,
-    AArch64Feature::Lse,
-    AArch64Feature::Rcpc,
-    AArch64Feature::Pauth,
-    AArch64Feature::Dotprod,
-    AArch64Feature::Bti,
-    AArch64Feature::Bf16,
-    AArch64Feature::I8mm,
-    AArch64Feature::Mops,
-    AArch64Feature::Cssc,
-    AArch64Feature::Sve,
-    AArch64Feature::Sve2,
-    AArch64Feature::Sve2p1,
-    AArch64Feature::Aes,
-    AArch64Feature::Sha2,
-    AArch64Feature::Crypto,
-    AArch64Feature::CryptoPair,
-    AArch64Feature::Faminmax,
-    AArch64Feature::Lut,
-    AArch64Feature::Fcma,
-    AArch64Feature::Jscvt,
-    AArch64Feature::Frintts,
+const ALL_FEATURES: &[ArmFeature] = &[
+    ArmFeature::Fp,
+    ArmFeature::Simd,
+    ArmFeature::Fp16,
+    ArmFeature::Fp16fml,
+    ArmFeature::Crc,
+    ArmFeature::Lse,
+    ArmFeature::Rcpc,
+    ArmFeature::Pauth,
+    ArmFeature::Dotprod,
+    ArmFeature::Bti,
+    ArmFeature::Bf16,
+    ArmFeature::I8mm,
+    ArmFeature::Mops,
+    ArmFeature::Cssc,
+    ArmFeature::Sve,
+    ArmFeature::Sve2,
+    ArmFeature::Sve2p1,
+    ArmFeature::Aes,
+    ArmFeature::Sha2,
+    ArmFeature::Crypto,
+    ArmFeature::CryptoPair,
+    ArmFeature::Faminmax,
+    ArmFeature::Lut,
+    ArmFeature::Fcma,
+    ArmFeature::Jscvt,
+    ArmFeature::Frintts,
 ];
 
 /// clang and gcc resolve the same `-march` string to different feature sets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Rules {
+pub(super) enum Rules {
     Clang,
     Gcc,
 }
@@ -76,76 +76,76 @@ impl From<CompilerFlavor> for Rules {
     }
 }
 
-const MODIFIERS: &[(&str, AArch64Feature)] = &[
-    ("simd", AArch64Feature::Simd),
-    ("fp", AArch64Feature::Fp),
-    ("fp16", AArch64Feature::Fp16),
-    ("crc", AArch64Feature::Crc),
-    ("crypto", AArch64Feature::Crypto),
-    ("aes", AArch64Feature::Aes),
-    ("sha2", AArch64Feature::Sha2),
-    ("lse", AArch64Feature::Lse),
-    ("dotprod", AArch64Feature::Dotprod),
-    ("sve", AArch64Feature::Sve),
-    ("sve2", AArch64Feature::Sve2),
-    ("bf16", AArch64Feature::Bf16),
-    ("i8mm", AArch64Feature::I8mm),
+const MODIFIERS: &[(&str, ArmFeature)] = &[
+    ("simd", ArmFeature::Simd),
+    ("fp", ArmFeature::Fp),
+    ("fp16", ArmFeature::Fp16),
+    ("crc", ArmFeature::Crc),
+    ("crypto", ArmFeature::Crypto),
+    ("aes", ArmFeature::Aes),
+    ("sha2", ArmFeature::Sha2),
+    ("lse", ArmFeature::Lse),
+    ("dotprod", ArmFeature::Dotprod),
+    ("sve", ArmFeature::Sve),
+    ("sve2", ArmFeature::Sve2),
+    ("bf16", ArmFeature::Bf16),
+    ("i8mm", ArmFeature::I8mm),
 ];
 
-impl AArch64Feature {
+impl ArmFeature {
     fn bit(self) -> u32 {
         1 << self as u32
     }
 
-    fn enables(self, rules: Rules) -> AArch64Features {
-        use AArch64Feature::*;
+    fn enables(self, rules: Rules) -> ArmFeatures {
+        use ArmFeature::*;
         match self {
-            Simd | Fp16 => AArch64Features::of(&[Fp]),
-            Sve if rules == Rules::Gcc => AArch64Features::of(&[Fp16, Simd, Fcma]),
-            Fcma => AArch64Features::of(&[Simd]),
-            Jscvt | Frintts => AArch64Features::of(&[Fp]),
-            Sve => AArch64Features::of(&[Fp16]),
-            Sve2 => AArch64Features::of(&[Sve]),
-            Crypto | Bf16 | I8mm | Dotprod | Aes | Sha2 => AArch64Features::of(&[Simd]),
-            Fp16fml => AArch64Features::of(&[Simd, Fp16]),
-            _ => AArch64Features::default(),
+            Simd | Fp16 => ArmFeatures::of(&[Fp]),
+            Sve if rules == Rules::Gcc => ArmFeatures::of(&[Fp16, Simd, Fcma]),
+            Fcma => ArmFeatures::of(&[Simd]),
+            Jscvt | Frintts => ArmFeatures::of(&[Fp]),
+            Sve => ArmFeatures::of(&[Fp16]),
+            Sve2 => ArmFeatures::of(&[Sve]),
+            Crypto | Bf16 | I8mm | Dotprod | Aes | Sha2 => ArmFeatures::of(&[Simd]),
+            Fp16fml => ArmFeatures::of(&[Simd, Fp16]),
+            _ => ArmFeatures::default(),
         }
     }
 
-    fn disables(self, rules: Rules) -> AArch64Features {
-        use AArch64Feature::*;
+    fn disables(self, rules: Rules) -> ArmFeatures {
+        use ArmFeature::*;
         match (self, rules) {
-            (Fp, Rules::Clang) => AArch64Features::of(&[Simd, Fp16]),
-            (Fp, Rules::Gcc) => AArch64Features::of(&[Simd, Fp16, Bf16, Jscvt, Frintts]),
+            (Fp, Rules::Clang) => ArmFeatures::of(&[Simd, Fp16]),
+            (Fp, Rules::Gcc) => ArmFeatures::of(&[Simd, Fp16, Bf16, Jscvt, Frintts]),
             (Simd, Rules::Clang) => {
-                AArch64Features::of(&[Dotprod, Bf16, I8mm, Aes, Sha2, Crypto, CryptoPair, Fp16fml])
+                ArmFeatures::of(&[Dotprod, Bf16, I8mm, Aes, Sha2, Crypto, CryptoPair, Fp16fml])
             }
             // gcc keeps bf16 and fp16fml, and only their vector macros need simd
-            (Simd, Rules::Gcc) => AArch64Features::of(&[
+            (Simd, Rules::Gcc) => ArmFeatures::of(&[
                 Dotprod, I8mm, Aes, Sha2, Crypto, CryptoPair, Sve, Faminmax, Lut, Fcma,
             ]),
             (feature, _) => feature.disables_under_both(),
         }
     }
 
-    fn disables_under_both(self) -> AArch64Features {
-        use AArch64Feature::*;
+    fn disables_under_both(self) -> ArmFeatures {
+        use ArmFeature::*;
         match self {
-            Fp16 => AArch64Features::of(&[Sve, Fp16fml]),
-            Sve => AArch64Features::of(&[Sve2]),
-            Sve2 => AArch64Features::of(&[Sve2p1]),
-            Aes | Sha2 => AArch64Features::of(&[Crypto, CryptoPair]),
-            Crypto | CryptoPair => AArch64Features::of(&[Aes, Sha2, Crypto, CryptoPair]),
-            _ => AArch64Features::default(),
+            Fp16 => ArmFeatures::of(&[Sve, Fp16fml]),
+            Sve => ArmFeatures::of(&[Sve2]),
+            Sve2 => ArmFeatures::of(&[Sve2p1]),
+            Aes | Sha2 => ArmFeatures::of(&[Crypto, CryptoPair]),
+            Crypto | CryptoPair => ArmFeatures::of(&[Aes, Sha2, Crypto, CryptoPair]),
+            _ => ArmFeatures::default(),
         }
     }
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct AArch64Features(u32);
+pub struct ArmFeatures(u32);
 
-impl AArch64Features {
-    fn of(features: &[AArch64Feature]) -> Self {
+impl ArmFeatures {
+    pub(super) fn of(features: &[ArmFeature]) -> Self {
         Self(
             features
                 .iter()
@@ -153,19 +153,19 @@ impl AArch64Features {
         )
     }
 
-    pub fn contains(self, feature: AArch64Feature) -> bool {
+    pub fn contains(self, feature: ArmFeature) -> bool {
         self.0 & feature.bit() != 0
     }
 
-    fn union(self, other: Self) -> Self {
+    pub(super) fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
     }
 
-    fn without(self, other: Self) -> Self {
+    pub(super) fn without(self, other: Self) -> Self {
         Self(self.0 & !other.0)
     }
 
-    fn closure(feature: AArch64Feature, step: impl Fn(AArch64Feature) -> Self) -> Self {
+    fn closure(feature: ArmFeature, step: impl Fn(ArmFeature) -> Self) -> Self {
         let mut closed = Self::of(&[feature]);
         let mut pending = vec![feature];
         while let Some(next) = pending.pop() {
@@ -183,13 +183,27 @@ impl AArch64Features {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ArmVersion {
-    major: u8,
-    minor: u8,
+    pub(super) major: u8,
+    pub(super) minor: u8,
+    pub(super) ve: bool,
 }
 
 impl ArmVersion {
-    pub const V7: Self = Self { major: 7, minor: 0 };
-    pub const V8: Self = Self { major: 8, minor: 0 };
+    pub const V7: Self = Self {
+        major: 7,
+        minor: 0,
+        ve: false,
+    };
+    pub const V7VE: Self = Self {
+        major: 7,
+        minor: 0,
+        ve: true,
+    };
+    pub const V8: Self = Self {
+        major: 8,
+        minor: 0,
+        ve: false,
+    };
 
     fn v8_equivalent(self) -> u8 {
         match self.major {
@@ -206,10 +220,10 @@ impl ArmVersion {
         self.major == 8 && self.minor >= 4
     }
 
-    fn default_features(self, rules: Rules) -> AArch64Features {
-        use AArch64Feature::*;
+    fn default_features(self, rules: Rules) -> ArmFeatures {
+        use ArmFeature::*;
         let gcc = rules == Rules::Gcc;
-        let mut features = AArch64Features::of(&[Fp, Simd]);
+        let mut features = ArmFeatures::of(&[Fp, Simd]);
         for (minimum, added, present) in [
             (1, &[Crc, Lse][..], true),
             (3, &[Rcpc, Pauth, Fcma, Jscvt], true),
@@ -221,17 +235,37 @@ impl ArmVersion {
             (10, &[Faminmax, Lut], gcc),
         ] {
             if present && self.is_v8(minimum) {
-                features = features.union(AArch64Features::of(added));
+                features = features.union(ArmFeatures::of(added));
             }
         }
         if self.major == 9 {
-            features = features.union(AArch64Features::of(&[Fp16, Sve, Sve2]));
+            features = features.union(ArmFeatures::of(&[Fp16, Sve, Sve2]));
             if gcc {
-                features = features.union(AArch64Features::of(&[Fp16fml]));
+                features = features.union(ArmFeatures::of(&[Fp16fml]));
             }
         }
         if self.major == 9 && self.minor >= 4 {
-            features = features.union(AArch64Features::of(&[Sve2p1]));
+            features = features.union(ArmFeatures::of(&[Sve2p1]));
+        }
+        features
+    }
+
+    pub(super) fn arm32_default_features(self, rules: Rules) -> ArmFeatures {
+        use ArmFeature::*;
+        let mut features = ArmFeatures::of(&[Fp, Simd]);
+        if self.major < 8 {
+            return features;
+        }
+        if rules == Rules::Clang {
+            features = features.union(ArmFeatures::of(&[Crc, Aes, Sha2, Crypto, CryptoPair]));
+            if self.minor >= 4 {
+                features = features.union(ArmFeatures::of(&[Dotprod]));
+            }
+            if self.minor >= 6 {
+                features = features.union(ArmFeatures::of(&[Bf16, I8mm]));
+            }
+        } else if self.minor >= 1 {
+            features = features.union(ArmFeatures::of(&[Crc]));
         }
         features
     }
@@ -241,13 +275,20 @@ impl FromStr for ArmVersion {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
+        if name == "armv7ve" {
+            return Ok(Self::V7VE);
+        }
         let version = name
             .strip_prefix("armv")
             .and_then(|rest| rest.strip_suffix("-a"))
             .ok_or_else(|| format!("unsupported Arm architecture: {name}"))?;
         let (major, minor) = version.split_once('.').unwrap_or((version, "0"));
         let parsed = match (major.parse::<u8>(), minor.parse::<u8>()) {
-            (Ok(major), Ok(minor)) => Self { major, minor },
+            (Ok(major), Ok(minor)) => Self {
+                major,
+                minor,
+                ve: false,
+            },
             _ => return Err(format!("unsupported Arm architecture: {name}")),
         };
         let supported = match parsed.major {
@@ -265,42 +306,47 @@ impl FromStr for ArmVersion {
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-struct Selection {
-    enabled: AArch64Features,
-    disabled: AArch64Features,
+pub(super) struct Selection {
+    enabled: ArmFeatures,
+    disabled: ArmFeatures,
 }
 
 impl Selection {
-    fn set(&mut self, version: ArmVersion, feature: AArch64Feature, enabled: bool, rules: Rules) {
+    pub(super) fn set(
+        &mut self,
+        version: ArmVersion,
+        feature: ArmFeature,
+        enabled: bool,
+        rules: Rules,
+    ) {
         if enabled {
-            let mut added = AArch64Features::closure(feature, |next| next.enables(rules));
-            if added.contains(AArch64Feature::Fp16) && version.fp16_implies_fp16fml() {
-                added = added.union(AArch64Features::closure(AArch64Feature::Fp16fml, |next| {
+            let mut added = ArmFeatures::closure(feature, |next| next.enables(rules));
+            if added.contains(ArmFeature::Fp16) && version.fp16_implies_fp16fml() {
+                added = added.union(ArmFeatures::closure(ArmFeature::Fp16fml, |next| {
                     next.enables(rules)
                 }));
             }
-            if self.enabled.union(added).contains(AArch64Feature::Aes)
-                && self.enabled.union(added).contains(AArch64Feature::Sha2)
+            if self.enabled.union(added).contains(ArmFeature::Aes)
+                && self.enabled.union(added).contains(ArmFeature::Sha2)
             {
-                added = added.union(AArch64Features::of(&[AArch64Feature::CryptoPair]));
+                added = added.union(ArmFeatures::of(&[ArmFeature::CryptoPair]));
             }
             self.enabled = self.enabled.union(added);
             self.disabled = self.disabled.without(added);
         } else {
-            let paired = self.enabled.contains(AArch64Feature::Crypto)
-                || self.enabled.contains(AArch64Feature::CryptoPair);
-            let removed =
-                if !paired && matches!(feature, AArch64Feature::Aes | AArch64Feature::Sha2) {
-                    AArch64Features::of(&[feature]).union(feature.disables(rules))
-                } else {
-                    AArch64Features::closure(feature, |next| next.disables(rules))
-                };
+            let paired = self.enabled.contains(ArmFeature::Crypto)
+                || self.enabled.contains(ArmFeature::CryptoPair);
+            let removed = if !paired && matches!(feature, ArmFeature::Aes | ArmFeature::Sha2) {
+                ArmFeatures::of(&[feature]).union(feature.disables(rules))
+            } else {
+                ArmFeatures::closure(feature, |next| next.disables(rules))
+            };
             self.disabled = self.disabled.union(removed);
             self.enabled = self.enabled.without(removed);
         }
     }
 
-    fn apply(self, defaults: AArch64Features) -> AArch64Features {
+    pub(super) fn apply(self, defaults: ArmFeatures) -> ArmFeatures {
         defaults.union(self.enabled).without(self.disabled)
     }
 }
@@ -312,7 +358,7 @@ pub struct ArmMarch {
     gcc: Selection,
     fp: Option<bool>,
     simd: Option<bool>,
-    other_modifiers: bool,
+    arm32_unsupported_modifiers: bool,
 }
 
 impl ArmMarch {
@@ -323,30 +369,46 @@ impl ArmMarch {
             gcc: Selection::default(),
             fp: None,
             simd: None,
-            other_modifiers: false,
+            arm32_unsupported_modifiers: false,
         }
     }
 
-    pub fn with_features(major: u8, minor: u8, features: &[AArch64Feature]) -> Self {
-        let mut march = Self::plain(ArmVersion { major, minor });
+    pub fn with_features(major: u8, minor: u8, features: &[ArmFeature]) -> Self {
+        let mut march = Self::plain(ArmVersion {
+            major,
+            minor,
+            ve: false,
+        });
         for &feature in features {
             march.clang.set(march.version, feature, true, Rules::Clang);
             march.gcc.set(march.version, feature, true, Rules::Gcc);
-            march.other_modifiers = true;
+            if !is_arm32_feature(feature) {
+                march.arm32_unsupported_modifiers = true;
+            }
         }
         march
     }
 
     pub fn arm32_fp_simd(self) -> Option<(Option<bool>, Option<bool>)> {
-        (!self.other_modifiers).then_some((self.fp, self.simd))
+        let valid_version = matches!(self.version, ArmVersion::V7 | ArmVersion::V7VE)
+            || (self.version.major == 8 && matches!(self.version.minor, 0 | 2 | 4 | 6));
+        (valid_version && !self.arm32_unsupported_modifiers).then_some((self.fp, self.simd))
     }
 
-    fn selection(self, rules: Rules) -> Selection {
+    pub(super) fn selection(self, rules: Rules) -> Selection {
         match rules {
             Rules::Clang => self.clang,
             Rules::Gcc => self.gcc,
         }
     }
+}
+
+fn is_arm32_feature(feature: ArmFeature) -> bool {
+    use ArmFeature::*;
+    matches!(
+        feature,
+        Fp | Simd | Crc | Crypto | Aes | Sha2 | Fp16 | Dotprod | I8mm | Bf16
+    )
 }
 
 impl FromStr for ArmMarch {
@@ -370,9 +432,10 @@ impl FromStr for ArmMarch {
                 .set(march.version, feature, enabled, Rules::Clang);
             march.gcc.set(march.version, feature, enabled, Rules::Gcc);
             match feature {
-                AArch64Feature::Fp => march.fp = Some(enabled),
-                AArch64Feature::Simd => march.simd = Some(enabled),
-                _ => march.other_modifiers = true,
+                ArmFeature::Fp => march.fp = Some(enabled),
+                ArmFeature::Simd => march.simd = Some(enabled),
+                other if !is_arm32_feature(other) => march.arm32_unsupported_modifiers = true,
+                _ => {}
             }
         }
         Ok(march)
@@ -483,7 +546,7 @@ impl FromStr for SveVectorBits {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AArch64Isa {
     pub version: ArmVersion,
-    pub features: AArch64Features,
+    pub features: ArmFeatures,
     pub sve_vector_bits: Option<SveVectorBits>,
     pub branch_protection: BranchProtection,
     pub strict_align: bool,
@@ -511,11 +574,7 @@ impl AArch64Isa {
         let march = march.unwrap_or(ArmMarch::plain(ArmVersion::V8));
         let mut selection = march.selection(rules);
         if general_regs_only {
-            for feature in [
-                AArch64Feature::Fp,
-                AArch64Feature::Simd,
-                AArch64Feature::Crypto,
-            ] {
+            for feature in [ArmFeature::Fp, ArmFeature::Simd, ArmFeature::Crypto] {
                 selection.set(march.version, feature, false, rules);
             }
         }
@@ -529,7 +588,7 @@ impl AArch64Isa {
     }
 
     pub fn enabled_beyond(self, baseline: Self) -> Vec<&'static str> {
-        use AArch64Feature::*;
+        use ArmFeature::*;
         let has = |isa: Self, feature| isa.features.contains(feature);
         let crypto = |isa: Self| has(isa, Crypto);
         let crypto_v84 = |isa: Self| crypto(isa) && isa.version.is_v8(4);
@@ -585,7 +644,7 @@ impl AArch64Isa {
     }
 
     fn clang_predefines(self) -> Vec<String> {
-        use AArch64Feature::*;
+        use ArmFeature::*;
         let has = |feature| self.features.contains(feature);
         let version = self.version;
         let mut defines = vec![format!("__ARM_ARCH={}", version.major)];
@@ -663,7 +722,7 @@ impl AArch64Isa {
     }
 
     fn gcc_predefines(self, iso_flt_eval_method: bool) -> Vec<String> {
-        use AArch64Feature::*;
+        use ArmFeature::*;
         let has = |feature| self.features.contains(feature);
         let version = self.version;
         let (fp, simd) = (has(Fp), has(Simd));

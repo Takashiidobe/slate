@@ -1,5 +1,5 @@
 use crate::compiler_args::CompilerFlavor;
-use crate::target::aarch64_isa::ArmVersion;
+use crate::target::aarch64_isa::{ArmFeature, ArmFeatures, ArmMarch, ArmVersion, Rules};
 use crate::target_info::TargetEnvironment;
 use std::str::FromStr;
 
@@ -103,6 +103,7 @@ impl ArmFpu {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArmIsa {
     pub version: ArmVersion,
+    pub features: ArmFeatures,
     pub fpu: ArmFpu,
     pub float_abi: ArmFloatAbi,
     pub thumb: bool,
@@ -112,45 +113,125 @@ pub struct ArmIsa {
 
 impl ArmIsa {
     pub fn baseline(environment: TargetEnvironment) -> Self {
-        Self::resolve(environment, None, (None, None), None, None, None, false)
+        Self::resolve(
+            environment,
+            None,
+            (None, None),
+            None,
+            None,
+            None,
+            false,
+            CompilerFlavor::Clang,
+        )
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "mirrors TargetIsa::resolve arm options"
+    )]
     pub fn resolve(
         environment: TargetEnvironment,
-        version: Option<ArmVersion>,
+        march: Option<ArmMarch>,
         (fp, simd): (Option<bool>, Option<bool>),
         fpu: Option<ArmFpu>,
         float_abi: Option<ArmFloatAbi>,
         thumb: Option<bool>,
         general_regs_only: bool,
+        flavor: CompilerFlavor,
     ) -> Self {
-        let version = version.unwrap_or(ArmVersion::V7);
+        use ArmFeature::*;
+        let rules = Rules::from(flavor);
+        let version = march.map_or(ArmVersion::V7, |march| march.version);
         let windows = environment == TargetEnvironment::Msvc;
+        let mut features = if windows {
+            if version >= ArmVersion::V8 {
+                ArmFeatures::of(&[Fp, Simd, Crc])
+            } else {
+                ArmFeatures::of(&[Fp, Simd])
+            }
+        } else {
+            version.arm32_default_features(rules)
+        };
+        if let Some(march) = march {
+            features = march.selection(rules).apply(features);
+        }
+        let explicit_fpu = fpu.is_some();
+        let has_crypto =
+            features.contains(Crypto) || features.contains(Aes) || features.contains(Sha2);
         let default_fpu = match (version >= ArmVersion::V8, windows) {
-            (true, false) => ArmFpu::CryptoNeonFpArmv8,
+            (true, false) if has_crypto => ArmFpu::CryptoNeonFpArmv8,
+            (true, false) => ArmFpu::NeonFpArmv8,
             (false, false) | (true, true) => ArmFpu::Neon,
             (false, true) => ArmFpu::NeonFp16,
         };
-        let default_float_abi = if windows || environment == TargetEnvironment::GnuEabiHf {
-            ArmFloatAbi::Hard
-        } else {
-            ArmFloatAbi::SoftFp
-        };
-        let explicit_fpu = fpu.is_some();
         let fpu = fpu.unwrap_or(default_fpu);
         let fpu = match (fp, simd) {
             (Some(false), _) if !explicit_fpu => ArmFpu::None,
             (_, Some(false)) => fpu.without_neon(),
             _ => fpu,
         };
+        if explicit_fpu {
+            if fpu == ArmFpu::CryptoNeonFpArmv8 {
+                features = features.union(ArmFeatures::of(&[Aes, Sha2, Crypto, CryptoPair]));
+            } else if fpu == ArmFpu::None {
+                features = features.without(ArmFeatures::of(&[
+                    Fp, Simd, Fp16, Dotprod, Bf16, I8mm, Aes, Sha2, Crypto, CryptoPair,
+                ]));
+            } else if !fpu.neon() {
+                features = features.without(ArmFeatures::of(&[
+                    Simd, Dotprod, Bf16, I8mm, Aes, Sha2, Crypto, CryptoPair,
+                ]));
+            } else {
+                features = features.without(ArmFeatures::of(&[Aes, Sha2, Crypto, CryptoPair]));
+            }
+        }
         Self {
             version,
+            features,
             fpu,
-            float_abi: float_abi.unwrap_or(default_float_abi),
+            float_abi: float_abi.unwrap_or(
+                if windows || environment == TargetEnvironment::GnuEabiHf {
+                    ArmFloatAbi::Hard
+                } else {
+                    ArmFloatAbi::SoftFp
+                },
+            ),
             thumb: windows || thumb.unwrap_or(false),
             general_regs_only,
             strict_align: false,
         }
+    }
+
+    pub fn enabled_beyond(self, baseline: Self) -> Vec<&'static str> {
+        use ArmFeature::*;
+        let mut enabled = Vec::new();
+        let mut add = |spelling: &'static str, present: bool, in_baseline: bool| {
+            if present && !in_baseline && !enabled.contains(&spelling) {
+                enabled.push(spelling);
+            }
+        };
+        for (feature, spelling) in [
+            (Simd, "neon"),
+            (Fp16, "fullfp16"),
+            (Crc, "crc"),
+            (Dotprod, "dotprod"),
+            (Bf16, "bf16"),
+            (I8mm, "i8mm"),
+            (Aes, "aes"),
+            (Sha2, "sha2"),
+        ] {
+            add(
+                spelling,
+                self.features.contains(feature),
+                baseline.features.contains(feature),
+            );
+        }
+        if self.features.contains(Crypto) && !baseline.features.contains(Crypto) {
+            for spelling in ["aes", "sha2"] {
+                add(spelling, true, false);
+            }
+        }
+        enabled
     }
 
     pub fn hard_float(self) -> bool {
@@ -167,6 +248,7 @@ impl ArmIsa {
             }
         };
         let v8 = self.version >= ArmVersion::V8;
+        let idiv = self.version >= ArmVersion::V7VE;
         let fpu = if self.float_abi == ArmFloatAbi::Soft {
             ArmFpu::None
         } else {
@@ -186,24 +268,47 @@ impl ArmIsa {
                 defines.push(format!("{name}=1"));
             }
         };
-        define("__ARM_ARCH_7A__", !v8);
-        define("__ARM_ARCH_8A__", v8);
-        define("__ARM_ARCH_EXT_IDIV__", v8);
-        define("__ARM_FEATURE_IDIV", v8);
+        define("__ARM_ARCH_7A__", !v8 && (gcc || !self.version.ve));
+        define("__ARM_ARCH_7VE__", !v8 && self.version.ve && !gcc);
+        define("__ARM_ARCH_8A__", v8 && (gcc || self.version.minor == 0));
+        define("__ARM_ARCH_8_2A__", v8 && !gcc && self.version.minor == 2);
+        define("__ARM_ARCH_8_4A__", v8 && !gcc && self.version.minor == 4);
+        define("__ARM_ARCH_8_6A__", v8 && !gcc && self.version.minor == 6);
+        define("__ARM_ARCH_EXT_IDIV__", idiv);
+        define("__ARM_FEATURE_IDIV", idiv);
         define("__ARM_FEATURE_UNALIGNED", !self.strict_align);
-        define("__ARM_FEATURE_CRC32", v8 && !gcc);
+        define(
+            "__ARM_FEATURE_CRC32",
+            self.features.contains(ArmFeature::Crc),
+        );
         define("__ARM_FEATURE_DIRECTED_ROUNDING", v8 && !gcc);
         define(
             "__ARM_FEATURE_NUMERIC_MAXMIN",
             v8 && (!gcc || (neon && vfp >= 5)),
         );
-        for name in [
-            "__ARM_FEATURE_AES",
-            "__ARM_FEATURE_SHA2",
-            "__ARM_FEATURE_CRYPTO",
-        ] {
-            define(name, (v8 || gcc) && fpu == ArmFpu::CryptoNeonFpArmv8);
-        }
+        let aes = neon
+            && (self.features.contains(ArmFeature::Aes)
+                || self.features.contains(ArmFeature::Crypto));
+        let sha2 = neon
+            && (self.features.contains(ArmFeature::Sha2)
+                || self.features.contains(ArmFeature::Crypto));
+        define("__ARM_FEATURE_AES", aes);
+        define("__ARM_FEATURE_SHA2", sha2);
+        define("__ARM_FEATURE_CRYPTO", aes && sha2);
+        let fp16_arith = !gcc && self.features.contains(ArmFeature::Fp16) && vfp >= 3 && neon;
+        define("__ARM_FEATURE_FP16_SCALAR_ARITHMETIC", fp16_arith);
+        define("__ARM_FEATURE_FP16_VECTOR_ARITHMETIC", fp16_arith);
+        define(
+            "__ARM_FEATURE_DOTPROD",
+            !gcc && self.features.contains(ArmFeature::Dotprod) && neon,
+        );
+        define(
+            "__ARM_FEATURE_MATMUL_INT8",
+            self.features.contains(ArmFeature::I8mm) && neon,
+        );
+        let bf16 = !gcc && self.features.contains(ArmFeature::Bf16) && neon;
+        define("__ARM_FEATURE_BF16", bf16);
+        define("__ARM_FEATURE_BF16_VECTOR_ARITHMETIC", bf16);
         define("__ARM_FEATURE_FMA", vfp >= 4);
         define("__ARM_VFPV2__", vfp >= 2 && !gcc);
         define("__ARM_VFPV3__", vfp >= 3 && !gcc);
