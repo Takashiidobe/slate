@@ -38,6 +38,16 @@ int main(void) {
 // CHECK-NEXT:             value
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
+// CHECK-EMPTY:
+// CHECK-NEXT:     pub unsafe fn record<L, T>(list: *mut L) -> T {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             let cursor = &mut *(list as *mut *const u8);
+// CHECK-NEXT:             let size = core::mem::size_of::<T>();
+// CHECK-NEXT:             let value = core::ptr::read_unaligned(*cursor as *const T);
+// CHECK-NEXT:             *cursor = cursor.add((size + 3) & !3);
+// CHECK-NEXT:             value
+// CHECK-NEXT:         }
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: mod __slate_libgcc {

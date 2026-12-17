@@ -8,10 +8,10 @@ mod __slate_aapcs_va {
         vr_offs: i32,
     }
 
-    unsafe fn from_stack<T>(tag: &mut Tag) -> T {
+    unsafe fn from_stack<T>(tag: &mut Tag, align16: bool) -> T {
         unsafe {
             let mut slot = tag.stack;
-            if core::mem::align_of::<T>() > 8 {
+            if align16 {
                 slot = ((slot as usize + 15) & !15) as *const u8;
             }
             let value = core::ptr::read_unaligned(slot as *const T);
@@ -20,7 +20,7 @@ mod __slate_aapcs_va {
         }
     }
 
-    pub unsafe fn gp<L, T>(list: *mut L) -> T {
+    pub unsafe fn gp<L, T>(list: *mut L, align16: bool) -> T {
         unsafe {
             let tag = &mut *(list as *mut Tag);
             let size = core::mem::size_of::<T>();
@@ -29,7 +29,7 @@ mod __slate_aapcs_va {
             }
             let mut offset = tag.gr_offs;
             if offset < 0 {
-                if core::mem::align_of::<T>() > 8 {
+                if align16 {
                     offset = (offset + 15) & !15;
                 }
                 let next = offset + ((size as i32 + 7) & !7);
@@ -40,11 +40,11 @@ mod __slate_aapcs_va {
                     );
                 }
             }
-            from_stack(tag)
+            from_stack(tag, align16)
         }
     }
 
-    pub unsafe fn hfa<L, T>(list: *mut L, count: usize, width: usize) -> T {
+    pub unsafe fn hfa<L, T>(list: *mut L, count: usize, width: usize, align16: bool) -> T {
         unsafe {
             let tag = &mut *(list as *mut Tag);
             let offset = tag.vr_offs;
@@ -64,11 +64,11 @@ mod __slate_aapcs_va {
                     return out.assume_init();
                 }
             }
-            from_stack(tag)
+            from_stack(tag, align16)
         }
     }
 
     pub unsafe fn indirect<L, T>(list: *mut L) -> T {
-        unsafe { core::ptr::read_unaligned(gp::<L, *const T>(list)) }
+        unsafe { core::ptr::read_unaligned(gp::<L, *const T>(list, false)) }
     }
 }

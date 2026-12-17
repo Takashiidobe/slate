@@ -1131,7 +1131,7 @@ impl FunctionLowerer<'_, '_> {
                     }
                     (TargetFamily::X86, ir::VaPassing::Memory) => {
                         self.dependencies.i386_va = true;
-                        ("__slate_i386_va", "arg", Vec::new())
+                        ("__slate_i386_va", "record", Vec::new())
                     }
                     (TargetFamily::Arm32, ir::VaPassing::Memory) => {
                         self.dependencies.arm_va = true;
@@ -1139,14 +1139,24 @@ impl FunctionLowerer<'_, '_> {
                     }
                     (TargetFamily::AArch64, ir::VaPassing::Registers(_)) => {
                         self.dependencies.aapcs_va = true;
-                        ("__slate_aapcs_va", "gp", Vec::new())
+                        (
+                            "__slate_aapcs_va",
+                            "gp",
+                            vec![Expr::Value(rust::RustValue::Bool(
+                                self.aapcs_va_align16(&value.ty),
+                            ))],
+                        )
                     }
                     (TargetFamily::AArch64, ir::VaPassing::Homogeneous { count, width }) => {
                         self.dependencies.aapcs_va = true;
                         (
                             "__slate_aapcs_va",
                             "hfa",
-                            vec![usize_arg(*count), usize_arg(*width)],
+                            vec![
+                                usize_arg(*count),
+                                usize_arg(*width),
+                                Expr::Value(rust::RustValue::Bool(*width == 16)),
+                            ],
                         )
                     }
                     (TargetFamily::AArch64, ir::VaPassing::Indirect) => {
@@ -1192,7 +1202,11 @@ impl FunctionLowerer<'_, '_> {
                     }
                     TargetFamily::AArch64 => {
                         self.dependencies.aapcs_va = true;
-                        ("__slate_aapcs_va", "gp", Vec::new())
+                        (
+                            "__slate_aapcs_va",
+                            "gp",
+                            vec![Expr::Value(rust::RustValue::Bool(true))],
+                        )
                     }
                     _ => return Err(unsupported_value(value)),
                 };
@@ -1292,6 +1306,7 @@ impl FunctionLowerer<'_, '_> {
                         },
                         Expr::Value(rust::RustValue::Usize(1)),
                         Expr::Value(rust::RustValue::Usize(16)),
+                        Expr::Value(rust::RustValue::Bool(true)),
                     ],
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
@@ -4055,6 +4070,48 @@ impl FunctionLowerer<'_, '_> {
             }
             _ => None,
         }
+    }
+
+    fn aapcs_va_align16(&self, ty: &ir::Type) -> bool {
+        match self.tables.resolve_type(ty) {
+            ir::Type::Numeric(ir::NumericType::Integer { width, .. }) => *width > 64,
+            ir::Type::Numeric(ir::NumericType::Float(ir::FloatType::F128)) => true,
+            ir::Type::Vector { element, lanes, .. } => {
+                let elem_bits = match element {
+                    ir::NumericType::Integer { width, .. } => *width,
+                    ir::NumericType::Float(float) => match float {
+                        ir::FloatType::F16 | ir::FloatType::BF16 => 16,
+                        ir::FloatType::F32 | ir::FloatType::D32 => 32,
+                        ir::FloatType::F64 | ir::FloatType::D64 => 64,
+                        ir::FloatType::F80 => 80,
+                        ir::FloatType::F128 | ir::FloatType::D128 => 128,
+                    },
+                };
+                elem_bits * *lanes >= 128
+            }
+            ir::Type::Array { element, .. } => self.aapcs_va_align16(element),
+            ir::Type::Defined(id) => matches!(
+                self.tables.types.get(id).map(|def| &def.kind),
+                Some(ir::TypeDefinitionKind::Record {
+                    fields: Some(fields),
+                    ..
+                }) if fields.iter().any(|field| self.aapcs_field_align16(&field.value.ty))
+            ),
+            _ => false,
+        }
+    }
+
+    fn aapcs_field_align16(&self, ty: &ir::Type) -> bool {
+        if let ir::Type::Defined(id) = self.tables.resolve_type(ty)
+            && let Some(ir::TypeDefinitionKind::Record {
+                layout: Some(layout),
+                ..
+            }) = self.tables.types.get(id).map(|def| &def.kind)
+            && layout.align >= 16
+        {
+            return true;
+        }
+        self.aapcs_va_align16(ty)
     }
 }
 
