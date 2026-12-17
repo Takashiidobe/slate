@@ -724,6 +724,7 @@ enum Opt {
     FloatAbi,
     FpMath,
     Fpu,
+    Fp16Format,
     Thumb,
     GeneralRegsOnly,
     SveVectorBits,
@@ -915,6 +916,7 @@ impl std::fmt::Display for Opt {
             Self::FloatAbi => "mfloat-abi",
             Self::FpMath => "mfpmath",
             Self::Fpu => "mfpu",
+            Self::Fp16Format => "mfp16-format",
             Self::Thumb => "mthumb",
             Self::GeneralRegsOnly => "mgeneral-regs-only",
             Self::SveVectorBits => "msve-vector-bits",
@@ -1102,6 +1104,7 @@ impl Opt {
             | Self::X87LongDoubleBytes
             | Self::ZeroInitPaddingBits
             | Self::SinglePrecisionConstant
+            | Self::Fp16Format
             | Self::Permissive => &[Gcc],
             Self::StackAlignment
             | Self::ClangX87
@@ -2951,6 +2954,13 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
                 next_value(arguments, &mut index, argument, value)?,
                 argument,
                 "FPU",
+            )?);
+        } else if let Some(value) = option_value(argument, "mfp16-format") {
+            parsed.saw(Opt::Fp16Format, argument);
+            parsed.isa.fp16_format = Some(parse_value(
+                next_value(arguments, &mut index, argument, value)?,
+                argument,
+                "fp16 format",
             )?);
         } else if let Some(value) = option_value(argument, "msve-vector-bits") {
             parsed.saw(Opt::SveVectorBits, argument);

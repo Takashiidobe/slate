@@ -1,9 +1,9 @@
 use crate::compiler_args::CompilerFlavor;
 use crate::ir::TargetFeature;
 use crate::target::aarch64_isa::{
-    AArch64Isa, ArmMarch, ArmVersion, BranchProtection, SveVectorBits,
+    AArch64Isa, ArmFeature, ArmMarch, ArmVersion, BranchProtection, SveVectorBits,
 };
-use crate::target::arm_isa::{ArmFloatAbi, ArmFpu, ArmIsa};
+use crate::target::arm_isa::{ArmFloatAbi, ArmFp16Format, ArmFpu, ArmIsa};
 use crate::target::x86_isa::{X86Arch, X86Feature, X86Isa, X86IsaRequest};
 use crate::target_info::{TargetEnvironment, TargetFamily};
 use std::str::FromStr;
@@ -33,6 +33,7 @@ pub struct IsaRequest {
     pub float_abi: Option<ArmFloatAbi>,
     pub soft_float: Option<bool>,
     pub fpu: Option<ArmFpu>,
+    pub fp16_format: Option<ArmFp16Format>,
     pub thumb: Option<bool>,
     pub sve_vector_bits: Option<SveVectorBits>,
     pub general_regs_only: Vec<usize>,
@@ -66,6 +67,7 @@ impl TargetIsa {
             TargetFamily::X86_64 | TargetFamily::X86 => {
                 if request.float_abi.is_some()
                     || request.fpu.is_some()
+                    || request.fp16_format.is_some()
                     || request.strict_align.is_some()
                 {
                     return Err("float ABI, FPU and alignment options are Arm options".into());
@@ -97,7 +99,11 @@ impl TargetIsa {
                 if request.x86 != X86IsaRequest::default() {
                     return Err("x86 feature options are unsupported".into());
                 }
-                if request.float_abi.is_some() || request.fpu.is_some() || request.thumb.is_some() {
+                if request.float_abi.is_some()
+                    || request.fpu.is_some()
+                    || request.fp16_format.is_some()
+                    || request.thumb.is_some()
+                {
                     return Err("float ABI, FPU, and Thumb options are 32-bit Arm options".into());
                 }
                 if request.soft_float.is_some() && flavor.is_gcc() {
@@ -162,13 +168,14 @@ impl TargetIsa {
                         return Err("expected armv7-a, armv7ve, or armv8-a".into());
                     }
                 };
-                Ok(Self::Arm(ArmIsa {
+                let isa = ArmIsa {
                     strict_align: request.strict_align.unwrap_or(false),
                     ..ArmIsa::resolve(
                         environment,
                         march,
                         fp_simd,
                         request.fpu,
+                        request.fp16_format,
                         request.float_abi.or(request.soft_float.map(|soft| {
                             if soft {
                                 ArmFloatAbi::Soft
@@ -180,7 +187,13 @@ impl TargetIsa {
                         !request.general_regs_only.is_empty(),
                         flavor,
                     )
-                }))
+                };
+                if isa.features.contains(ArmFeature::Fp16)
+                    && request.fp16_format == Some(ArmFp16Format::Alternative)
+                {
+                    return Err("selected fp16 options are incompatible".into());
+                }
+                Ok(Self::Arm(isa))
             }
         }
     }

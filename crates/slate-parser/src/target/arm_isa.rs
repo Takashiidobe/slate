@@ -101,10 +101,31 @@ impl ArmFpu {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArmFp16Format {
+    None,
+    Ieee,
+    Alternative,
+}
+
+impl FromStr for ArmFp16Format {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "none" => Ok(Self::None),
+            "ieee" => Ok(Self::Ieee),
+            "alternative" => Ok(Self::Alternative),
+            _ => Err(format!("unsupported fp16 format: {value}")),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArmIsa {
     pub version: ArmVersion,
     pub features: ArmFeatures,
     pub fpu: ArmFpu,
+    pub fp16_format: ArmFp16Format,
     pub float_abi: ArmFloatAbi,
     pub thumb: bool,
     pub general_regs_only: bool,
@@ -117,6 +138,7 @@ impl ArmIsa {
             environment,
             None,
             (None, None),
+            None,
             None,
             None,
             None,
@@ -134,6 +156,7 @@ impl ArmIsa {
         march: Option<ArmMarch>,
         (fp, simd): (Option<bool>, Option<bool>),
         fpu: Option<ArmFpu>,
+        fp16_format: Option<ArmFp16Format>,
         float_abi: Option<ArmFloatAbi>,
         thumb: Option<bool>,
         general_regs_only: bool,
@@ -189,6 +212,11 @@ impl ArmIsa {
             version,
             features,
             fpu,
+            fp16_format: fp16_format.unwrap_or(if features.contains(Fp16) {
+                ArmFp16Format::Ieee
+            } else {
+                ArmFp16Format::None
+            }),
             float_abi: float_abi.unwrap_or(
                 if windows || environment == TargetEnvironment::GnuEabiHf {
                     ArmFloatAbi::Hard
@@ -345,6 +373,17 @@ impl ArmIsa {
             }
         }
         if gcc {
+            match self.fp16_format {
+                ArmFp16Format::Ieee => {
+                    defines.push("__ARM_FP16_FORMAT_IEEE=1".into());
+                    defines.push("__ARM_FP16_ARGS=1".into());
+                }
+                ArmFp16Format::Alternative => {
+                    defines.push("__ARM_FP16_FORMAT_ALTERNATIVE=1".into());
+                    defines.push("__ARM_FP16_ARGS=1".into());
+                }
+                ArmFp16Format::None => {}
+            }
             let iec = if self.float_abi == ArmFloatAbi::Soft || self.general_regs_only {
                 0
             } else {
