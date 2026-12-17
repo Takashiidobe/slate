@@ -373,6 +373,48 @@ impl Context {
         }
     }
 
+    fn x87_fold_int_to_float(&self, value: &Value, to: &Type) -> Option<Value> {
+        let x87 = self.x87.filter(|x87| x87.rounding == X87Rounding::Fast)?;
+        let Type::Numeric(NumericType::Float(format)) = *to else {
+            return None;
+        };
+        let integer = super::fold::integer(value)?;
+        let (bits, inexact) = match format {
+            FloatType::F32 if x87.formats.float => {
+                let result = if let Ok(u) = u128::try_from(&integer) {
+                    Single::from_u128(u)
+                } else {
+                    Single::from_i128(i128::try_from(&integer).ok()?)
+                };
+                (
+                    result.value.to_bits(),
+                    result.status.intersects(Status::INEXACT),
+                )
+            }
+            FloatType::F64 if x87.formats.double => {
+                let result = if let Ok(u) = u128::try_from(&integer) {
+                    Double::from_u128(u)
+                } else {
+                    Double::from_i128(i128::try_from(&integer).ok()?)
+                };
+                (
+                    result.value.to_bits(),
+                    result.status.intersects(Status::INEXACT),
+                )
+            }
+            _ => return None,
+        };
+        if x87.rounding_math && inexact {
+            return None;
+        }
+        Some(Value {
+            ty: to.clone(),
+            node: value
+                .node
+                .derive(ValueKind::Constant(Number::FloatBits(bits))),
+        })
+    }
+
     fn x87_fold(&self, ty: &Type, op: ArithOp, left: &Value, right: &Value) -> Option<ValueKind> {
         let x87 = self
             .x87
@@ -1438,6 +1480,9 @@ impl Context {
             && matches!(value.ty, Type::Numeric(NumericType::Integer { .. }))
             && let Some(wide) = self.excess_type(&to).filter(is_x87_wide)
         {
+            if let Some(folded) = self.x87_fold_int_to_float(&value, &to) {
+                return Ok(folded);
+            }
             let wide = self.emit_arithmetic_conversion(value, wide, reason)?;
             return self.narrow_x87_excess(wide, to);
         }
