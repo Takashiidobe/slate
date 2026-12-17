@@ -1,7 +1,6 @@
+use super::x86_isa_gcc_tables::{GCC_CPUS, GCC_X86_64};
 pub use super::x86_isa_tables::X86Feature;
-use super::x86_isa_tables::{
-    ALL_FEATURES, CPUS, PENTIUM4, X86_64, X86_64_V2, X86_64_V3, X86_64_V4, X86Cpu,
-};
+use super::x86_isa_tables::{ALL_FEATURES, CPUS, PENTIUM4, X86_64, X86Cpu};
 use crate::compiler_args::CompilerFlavor;
 use crate::ir::TargetFeature;
 use crate::target_info::TargetFamily;
@@ -107,16 +106,24 @@ impl X86Features {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct X86Arch(usize);
+pub enum X86Arch {
+    Both { clang: usize, gcc: usize },
+    Clang(usize),
+    Gcc(usize),
+}
 
 impl FromStr for X86Arch {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        CPUS.iter()
-            .position(|cpu| cpu.name == name)
-            .map(Self)
-            .ok_or_else(|| format!("unsupported x86 architecture: {name}"))
+        let clang = CPUS.iter().position(|cpu| cpu.name == name);
+        let gcc = GCC_CPUS.iter().position(|cpu| cpu.name == name);
+        match (clang, gcc) {
+            (Some(clang), Some(gcc)) => Ok(Self::Both { clang, gcc }),
+            (Some(clang), None) => Ok(Self::Clang(clang)),
+            (None, Some(gcc)) => Ok(Self::Gcc(gcc)),
+            (None, None) => Err(format!("unsupported x86 architecture: {name}")),
+        }
     }
 }
 
@@ -124,33 +131,42 @@ impl X86Arch {
     fn default_for(family: TargetFamily, rules: Rules) -> Self {
         match (family, rules) {
             // gcc follows the multilib x86_64 build our i686 snapshot comes from, whose -m32 defaults to x86-64
-            (TargetFamily::X86, Rules::Clang) => Self(PENTIUM4),
-            _ => Self(X86_64),
+            (TargetFamily::X86, Rules::Clang) => Self::Clang(PENTIUM4),
+            (_, Rules::Clang) => Self::Clang(X86_64),
+            (_, Rules::Gcc) => Self::Gcc(GCC_X86_64),
         }
     }
 
-    fn cpu(self) -> &'static X86Cpu {
-        &CPUS[self.0]
+    fn supports(self, rules: Rules) -> bool {
+        matches!(
+            (self, rules),
+            (Self::Both { .. } | Self::Clang(_), Rules::Clang)
+                | (Self::Both { .. } | Self::Gcc(_), Rules::Gcc)
+        )
+    }
+
+    fn cpu(self, rules: Rules) -> &'static X86Cpu {
+        match (self, rules) {
+            (Self::Both { clang, .. } | Self::Clang(clang), Rules::Clang) => &CPUS[clang],
+            (Self::Both { gcc, .. } | Self::Gcc(gcc), Rules::Gcc) => &GCC_CPUS[gcc],
+            (Self::Gcc(_), Rules::Clang) => &CPUS[X86_64],
+            (Self::Clang(_), Rules::Gcc) => &GCC_CPUS[GCC_X86_64],
+        }
     }
 
     fn features(self, rules: Rules) -> X86Features {
-        let features = X86Features(self.cpu().features);
-        match rules {
-            Rules::Clang => features,
-            Rules::Gcc => features.without(X86Features::of(&[X86Feature::Crc32])),
-        }
+        X86Features(self.cpu(rules).features)
     }
 
-    fn is_level(self) -> bool {
-        [X86_64, X86_64_V2, X86_64_V3, X86_64_V4].contains(&self.0)
-    }
-
-    pub fn long_mode(self) -> bool {
-        self.cpu().long_mode
+    fn long_mode(self, rules: Rules) -> bool {
+        self.cpu(rules).long_mode
     }
 
     pub fn name(self) -> &'static str {
-        self.cpu().name
+        match self {
+            Self::Both { clang, .. } | Self::Clang(clang) => CPUS[clang].name,
+            Self::Gcc(gcc) => GCC_CPUS[gcc].name,
+        }
     }
 }
 
@@ -285,13 +301,13 @@ pub struct Apx {
 }
 
 impl Apx {
-    fn resolve(cpu: &X86Cpu, flags: &[ApxFlag], rules: Rules) -> Self {
+    fn resolve(family: TargetFamily, cpu: &X86Cpu, flags: &[ApxFlag], rules: Rules) -> Self {
         let mut features = APX_FEATURES
             .iter()
             .filter(|(_, name)| cpu.macros.contains(name))
             .filter_map(|(spelling, _)| apx_bit(spelling))
             .fold(0, |bits, bit| bits | bit);
-        let mut apx_f = false;
+        let mut apx_f = family != TargetFamily::X86 && cpu.macros.contains(&APX_F_MACRO);
         let mut inline_asm_use_gpr32 = false;
         for flag in flags {
             let (bits, enabled) = match flag {
@@ -416,15 +432,17 @@ impl X86IsaRequest {
             flag.check(family, flavor)?;
         }
         if let Some(arch) = arch {
-            if family == TargetFamily::X86_64 && !arch.long_mode() {
+            let rules = Rules::from(flavor);
+            if !arch.supports(rules) {
+                let other = if flavor.is_gcc() { "clang" } else { "gcc" };
                 return Err(format!(
-                    "CPU `{}` does not support 64-bit mode",
+                    "x86 architecture `{}` is only emulated for the {other} flavor",
                     arch.name()
                 ));
             }
-            if flavor.is_gcc() && !arch.is_level() {
+            if family == TargetFamily::X86_64 && !arch.long_mode(rules) {
                 return Err(format!(
-                    "x86 architecture `{}` is only emulated for the clang flavor",
+                    "CPU `{}` does not support 64-bit mode",
                     arch.name()
                 ));
             }
@@ -544,7 +562,9 @@ impl X86Isa {
     ) -> Self {
         use X86Feature::*;
         let rules = Rules::from(flavor);
-        let arch = arch.unwrap_or(X86Arch::default_for(family, rules));
+        let arch = arch
+            .filter(|arch| arch.supports(rules))
+            .unwrap_or_else(|| X86Arch::default_for(family, rules));
         let (enabled, disabled) = request.fold(rules);
         let mut features = arch.features(rules).union(enabled).without(disabled);
         let late_mmx = (rules == Rules::Gcc).then_some((Sse, Mmx));
@@ -561,7 +581,7 @@ impl X86Isa {
             features,
             disabled: disabled.without(features),
             fpmath: request.fpmath,
-            apx: Apx::resolve(arch.cpu(), &request.apx, rules),
+            apx: Apx::resolve(family, arch.cpu(rules), &request.apx, rules),
         }
     }
 
@@ -680,15 +700,14 @@ impl X86Isa {
     }
 
     pub fn predefines(self, family: TargetFamily, flavor: CompilerFlavor) -> Vec<String> {
+        let rules = Rules::from(flavor);
         let gcc = flavor.is_gcc();
-        let cpu_macros = match self.arch {
-            arch if gcc && arch.is_level() => &["__k8", "__k8__"],
-            arch => arch.cpu().macros,
-        };
-        let mut defines: Vec<String> = cpu_macros
+        let mut defines: Vec<String> = self
+            .arch
+            .cpu(rules)
+            .macros
             .iter()
             .copied()
-            .filter(|name| !gcc || !name.starts_with("__tune_"))
             .filter(|name| !is_apx_macro(name))
             .chain(self.apx.macros())
             .map(|name| format!("{name}=1"))
@@ -697,6 +716,7 @@ impl X86Isa {
             let present = match feature {
                 X86Feature::Sahf if family == TargetFamily::X86 => true,
                 X86Feature::Cx16 if family == TargetFamily::X86 => false,
+                _ if family == TargetFamily::X86 && feature.long_mode_only() => false,
                 _ => self.features.contains(feature),
             };
             if present {
@@ -795,7 +815,7 @@ impl X86Isa {
             }
         }
         if flavor.is_clang() {
-            if self.arch.cpu().name == "i386" {
+            if self.arch.name() == "i386" {
                 names.extend([
                     "__GCC_HAVE_SYNC_COMPARE_AND_SWAP_1",
                     "__GCC_HAVE_SYNC_COMPARE_AND_SWAP_2",
@@ -810,6 +830,6 @@ impl X86Isa {
     }
 
     fn has_cmpxchg8b(self) -> bool {
-        !matches!(self.arch.cpu().name, "i386" | "i486")
+        !matches!(self.arch.name(), "i386" | "i486")
     }
 }

@@ -83,14 +83,25 @@ def clang_cases(args):
     return cases
 
 
+def gcc_cpus():
+    output = subprocess.run(
+        ["gcc", "-Q", "--help=target"], capture_output=True, text=True, check=True
+    ).stdout
+    marker = "Known valid arguments for -march= option:"
+    start = output.index(marker) + len(marker)
+    block = output[start:output.index("\n\n", start)]
+    return sorted(cpu for cpu in block.split() if cpu != "native")
+
+
 def gcc_cases():
     tables = (ROOT / "src/target/x86_isa_tables.rs").read_text()
     start = tables.index("fn spelling(self)")
     spellings = re.findall(r'=> "([^"]+)"', tables[start:tables.index("\n    }\n", start)])
     flags = [{"x87": "80387"}.get(flag, flag) for flag in spellings]
+    cpus = gcc_cpus()
     cases = []
     for triple in ("x86_64-unknown-linux-gnu", "i686-unknown-linux-gnu"):
-        cases += [(triple, [f"-march={level}"]) for level in ("x86-64", "x86-64-v2", "x86-64-v3", "x86-64-v4")]
+        cases += [(triple, [f"-march={cpu}"]) for cpu in cpus]
         cases += [(triple, [f"-m{flag}"]) for flag in flags]
         cases += [(triple, ordering.split()) for ordering in GCC_ORDERINGS]
     rich = ["-march=x86-64-v4", *(f"-m{flag}" for flag in flags if oracle_macros("gcc", "x86_64-unknown-linux-gnu", [f"-m{flag}"]) is not None)]
