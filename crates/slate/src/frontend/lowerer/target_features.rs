@@ -156,6 +156,7 @@ const AARCH64_FEATURES: &[(&str, &[&str])] = &[
     ("rcpc3", &["rcpc3"]),
     ("rdm", &["rdm"]),
     ("rdma", &["rdm"]),
+    ("rng", &["rand"]),
     ("sha2", &["sha2"]),
     ("sha3", &["sha3"]),
     ("simd", &["neon"]),

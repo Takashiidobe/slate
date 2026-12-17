@@ -29,6 +29,11 @@ pub enum ArmFeature {
     Fcma,
     Jscvt,
     Frintts,
+    Rng,
+    Fp8,
+    Fp8dot4,
+    Fp8dot2,
+    Fp8fma,
 }
 
 const ALL_FEATURES: &[ArmFeature] = &[
@@ -58,6 +63,11 @@ const ALL_FEATURES: &[ArmFeature] = &[
     ArmFeature::Fcma,
     ArmFeature::Jscvt,
     ArmFeature::Frintts,
+    ArmFeature::Rng,
+    ArmFeature::Fp8,
+    ArmFeature::Fp8dot4,
+    ArmFeature::Fp8dot2,
+    ArmFeature::Fp8fma,
 ];
 
 /// clang and gcc resolve the same `-march` string to different feature sets.
@@ -90,6 +100,14 @@ const MODIFIERS: &[(&str, ArmFeature)] = &[
     ("sve2", ArmFeature::Sve2),
     ("bf16", ArmFeature::Bf16),
     ("i8mm", ArmFeature::I8mm),
+    ("fp16fml", ArmFeature::Fp16fml),
+    ("rng", ArmFeature::Rng),
+    ("fp8", ArmFeature::Fp8),
+    ("fp8dot4", ArmFeature::Fp8dot4),
+    ("fp8dot2", ArmFeature::Fp8dot2),
+    ("fp8fma", ArmFeature::Fp8fma),
+    ("faminmax", ArmFeature::Faminmax),
+    ("lut", ArmFeature::Lut),
 ];
 
 impl ArmFeature {
@@ -106,7 +124,10 @@ impl ArmFeature {
             Jscvt | Frintts => ArmFeatures::of(&[Fp]),
             Sve => ArmFeatures::of(&[Fp16]),
             Sve2 => ArmFeatures::of(&[Sve]),
-            Crypto | Bf16 | I8mm | Dotprod | Aes | Sha2 => ArmFeatures::of(&[Simd]),
+            Crypto | Bf16 | I8mm | Dotprod | Aes | Sha2 | Fp8 | Faminmax | Lut => {
+                ArmFeatures::of(&[Simd])
+            }
+            Fp8dot2 | Fp8dot4 | Fp8fma => ArmFeatures::of(&[Fp8]),
             Fp16fml => ArmFeatures::of(&[Simd, Fp16]),
             _ => ArmFeatures::default(),
         }
@@ -117,12 +138,14 @@ impl ArmFeature {
         match (self, rules) {
             (Fp, Rules::Clang) => ArmFeatures::of(&[Simd, Fp16]),
             (Fp, Rules::Gcc) => ArmFeatures::of(&[Simd, Fp16, Bf16, Jscvt, Frintts]),
-            (Simd, Rules::Clang) => {
-                ArmFeatures::of(&[Dotprod, Bf16, I8mm, Aes, Sha2, Crypto, CryptoPair, Fp16fml])
-            }
+            (Simd, Rules::Clang) => ArmFeatures::of(&[
+                Dotprod, Bf16, I8mm, Aes, Sha2, Crypto, CryptoPair, Fp16fml, Fp8, Fp8dot2, Fp8dot4,
+                Fp8fma, Faminmax, Lut,
+            ]),
             // gcc keeps bf16 and fp16fml, and only their vector macros need simd
             (Simd, Rules::Gcc) => ArmFeatures::of(&[
-                Dotprod, I8mm, Aes, Sha2, Crypto, CryptoPair, Sve, Faminmax, Lut, Fcma,
+                Dotprod, I8mm, Aes, Sha2, Crypto, CryptoPair, Sve, Faminmax, Lut, Fcma, Fp8,
+                Fp8dot2, Fp8dot4, Fp8fma,
             ]),
             (feature, _) => feature.disables_under_both(),
         }
@@ -132,6 +155,7 @@ impl ArmFeature {
         use ArmFeature::*;
         match self {
             Fp16 => ArmFeatures::of(&[Sve, Fp16fml]),
+            Fp8 => ArmFeatures::of(&[Fp8dot2, Fp8dot4, Fp8fma]),
             Sve => ArmFeatures::of(&[Sve2]),
             Sve2 => ArmFeatures::of(&[Sve2p1]),
             Aes | Sha2 => ArmFeatures::of(&[Crypto, CryptoPair]),
@@ -622,6 +646,11 @@ impl AArch64Isa {
             (Fcma, "complxnum"),
             (Jscvt, "jsconv"),
             (Frintts, "fptoint"),
+            (Rng, "rand"),
+            (Fp8, "fp8"),
+            (Fp8dot4, "fp8dot4"),
+            (Fp8dot2, "fp8dot2"),
+            (Fp8fma, "fp8fma"),
         ] {
             add(spelling, has(self, feature), has(baseline, feature));
         }
@@ -671,6 +700,11 @@ impl AArch64Isa {
             (Sve2, "__ARM_FEATURE_SVE2"),
             (Sve2p1, "__ARM_FEATURE_SVE2p1"),
             (Fp16, "__ARM_FEATURE_FP16_SCALAR_ARITHMETIC"),
+            (Rng, "__ARM_FEATURE_RNG"),
+            (Fp8, "__ARM_FEATURE_FP8"),
+            (Fp8dot4, "__ARM_FEATURE_FP8DOT4"),
+            (Fp8dot2, "__ARM_FEATURE_FP8DOT2"),
+            (Fp8fma, "__ARM_FEATURE_FP8FMA"),
         ] {
             define(name, has(feature));
         }
@@ -754,6 +788,11 @@ impl AArch64Isa {
             (Bf16, "__ARM_FEATURE_BF16_SCALAR_ARITHMETIC"),
             (Faminmax, "__ARM_FEATURE_FAMINMAX"),
             (Lut, "__ARM_FEATURE_LUT"),
+            (Rng, "__ARM_FEATURE_RNG"),
+            (Fp8, "__ARM_FEATURE_FP8"),
+            (Fp8dot4, "__ARM_FEATURE_FP8DOT4"),
+            (Fp8dot2, "__ARM_FEATURE_FP8DOT2"),
+            (Fp8fma, "__ARM_FEATURE_FP8FMA"),
             (Fp, "__ARM_FEATURE_FMA"),
             (Fp, "__ARM_FP16_ARGS"),
             (Fp, "__ARM_FP16_FORMAT_IEEE"),
