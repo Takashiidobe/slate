@@ -14,7 +14,8 @@ static long double table[] = {
 
 static void dump(long double v) {
   unsigned char bytes[16] = {0};
-  memcpy(bytes, &v, 10);
+  size_t n = sizeof(v) < 10 ? sizeof(v) : 10;
+  memcpy(bytes, &v, n);
   for (int i = 9; i >= 0; i--)
     printf("%02x", bytes[i]);
   printf("\n");
@@ -224,11 +225,16 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn dump(mut v: LongDouble) {
 // CHECK-NEXT:     let mut bytes: __SlateAlign16<[u8; 16]> = __SlateAlign16([0u8; 16]);
+// CHECK-NEXT:     let n: u64 = if (core::mem::size_of::<LongDouble>() as u64) < 10 {
+// CHECK-NEXT:         core::mem::size_of::<LongDouble>() as u64
+// CHECK-NEXT:     } else {
+// CHECK-NEXT:         10
+// CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         core::ptr::copy_nonoverlapping(
 // CHECK-NEXT:             core::ptr::addr_of_mut!(v) as *const u8,
 // CHECK-NEXT:             bytes.0.as_mut_ptr(),
-// CHECK-NEXT:             10 as usize,
+// CHECK-NEXT:             n as usize,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let mut i: i32 = 9;

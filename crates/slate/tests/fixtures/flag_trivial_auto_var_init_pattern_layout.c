@@ -115,7 +115,7 @@ int main(void) {
   dump("int", &i, sizeof i);
   dump("float", &f, sizeof f);
   dump("double", &d, sizeof d);
-  dump("long double", &ld, 10);
+  dump("long double", &ld, sizeof ld < 10 ? sizeof ld : 10);
   dump("pointer", &p, sizeof p);
   dump("bool", &lone, sizeof lone);
   dump("complex", &cf, sizeof cf);
@@ -752,7 +752,15 @@ int main(void) {
 // CHECK-NEXT:         core::ptr::addr_of_mut!(d) as *const (),
 // CHECK-NEXT:         core::mem::size_of::<f64>() as u32,
 // CHECK-NEXT:     );
-// CHECK-NEXT:     dump(c"long double".as_ptr(), core::ptr::addr_of_mut!(ld) as *const (), 10u32);
+// CHECK-NEXT:     dump(
+// CHECK-NEXT:         c"long double".as_ptr(),
+// CHECK-NEXT:         core::ptr::addr_of_mut!(ld) as *const (),
+// CHECK-NEXT:         (if (core::mem::size_of::<LongDouble>() as u64) < 10 {
+// CHECK-NEXT:             core::mem::size_of::<LongDouble>() as u64
+// CHECK-NEXT:         } else {
+// CHECK-NEXT:             10u64
+// CHECK-NEXT:         }) as u32,
+// CHECK-NEXT:     );
 // CHECK-NEXT:     dump(
 // CHECK-NEXT:         c"pointer".as_ptr(),
 // CHECK-NEXT:         core::ptr::addr_of_mut!(p) as *const (),

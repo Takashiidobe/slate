@@ -30,9 +30,9 @@ int main(void) {
   unsigned long long amount = 5;
   int x                     = 1;
   x <<= amount;
-  long wide = 1;
+  long long wide = 1;
   wide <<= (char)33;
-  printf("%d %ld\n", x, wide);
+  printf("%d %lld\n", x, wide);
 
   int shifts[] = {0, 1, 15, 30};
   for (int i = 0; i < 4; i++)
@@ -112,7 +112,7 @@ int main(void) {
 // CHECK-NEXT:     let mut wide: i64 = 1;
 // CHECK-NEXT:     wide <<= (33i32 as i8) as i32;
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %ld\n".as_ptr(), x, wide) };
+// CHECK-NEXT:     unsafe { slate_support::printf(c"%d %lld\n".as_ptr(), x, wide) };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     let shifts: __SlateAlign16<[i32; 4]> = __SlateAlign16([0i32, 1i32, 15i32, 30i32]);
 // CHECK-NEXT:     for i in 0i32..4i32 {
