@@ -9,6 +9,7 @@ pub(super) struct SehScope {
     pub(super) handler: bool,
     pub(super) finally: bool,
     pub(super) openmp: bool,
+    pub(super) defer: bool,
 }
 
 impl SehScope {
@@ -18,6 +19,17 @@ impl SehScope {
             handler: false,
             finally: false,
             openmp: true,
+            defer: false,
+        }
+    }
+
+    pub(super) fn defer(node: NodeId) -> Self {
+        Self {
+            node,
+            handler: false,
+            finally: false,
+            openmp: false,
+            defer: true,
         }
     }
 }
@@ -59,6 +71,7 @@ impl Visitor for Collector {
                     handler,
                     finally,
                     openmp: false,
+                    defer: false,
                 };
                 self.within(scope(false, false), body)?;
                 match handler {
@@ -73,6 +86,7 @@ impl Visitor for Collector {
                 visit::walk_omp_clauses(self, &directive.value)?;
                 self.within(SehScope::openmp(stmt.id), body)
             }
+            StmtKind::Defer(body) => self.within(SehScope::defer(stmt.id), body),
             _ => visit::walk_stmt(self, stmt),
         }
     }

@@ -146,6 +146,7 @@ struct StatementContext {
     label_scopes: HashMap<String, Vec<SehScope>>,
     finally: Option<FinallyEntry>,
     omp_region: Option<FinallyEntry>,
+    defer: Option<FinallyEntry>,
     omp_loop: Option<std::ops::RangeInclusive<usize>>,
 }
 
@@ -156,6 +157,7 @@ struct FinallyEntry {
     loops: usize,
     breakables: usize,
     named_targets: usize,
+    switches: usize,
     seh_try_bodies: usize,
 }
 
@@ -1389,6 +1391,12 @@ impl Checker<'_> {
             StmtKind::SwitchLabel { label, body } => {
                 if self.context.switches.is_empty() {
                     self.reject(stmt, "case or default outside switch");
+                } else if self
+                    .context
+                    .defer
+                    .is_some_and(|entry| entry.switches == self.context.switches.len())
+                {
+                    self.reject(stmt, "cannot jump from switch statement to this case label");
                 }
                 match label {
                     SwitchLabel::Case(value) => self.case_value(stmt, Slot::CaseStart, value),
@@ -1418,12 +1426,22 @@ impl Checker<'_> {
                     self.reject(stmt, "break statement used with OpenMP for loop");
                 }
                 self.omp_exit(stmt, |entry| entry.breakables == breakables);
-                self.finally_exit(stmt, |entry| entry.breakables == breakables)
+                self.finally_exit(stmt, |entry| entry.breakables == breakables);
+                self.defer_exit(
+                    stmt,
+                    |entry| entry.breakables == breakables,
+                    "cannot break out of a defer statement",
+                )
             }
             StmtKind::Continue => {
                 let loops = self.context.loops;
                 self.omp_exit(stmt, |entry| entry.loops == loops);
-                self.finally_exit(stmt, |entry| entry.loops == loops)
+                self.finally_exit(stmt, |entry| entry.loops == loops);
+                self.defer_exit(
+                    stmt,
+                    |entry| entry.loops == loops,
+                    "cannot continue loop outside of enclosing defer statement",
+                )
             }
             StmtKind::Omp { directive, body } => self.omp_region(stmt, directive, body),
             StmtKind::Goto(label) => self.seh_goto(stmt, label),
@@ -1432,15 +1450,27 @@ impl Checker<'_> {
             }
             StmtKind::SehLeave => {
                 let try_bodies = self.context.seh_try_bodies;
-                self.finally_exit(stmt, |entry| entry.seh_try_bodies == try_bodies)
+                self.finally_exit(stmt, |entry| entry.seh_try_bodies == try_bodies);
+                self.defer_exit(
+                    stmt,
+                    |entry| entry.seh_try_bodies == try_bodies,
+                    "cannot jump out of a defer statement",
+                )
             }
-            StmtKind::Defer(body) => self.statement(body),
+            StmtKind::Defer(body) => {
+                let previous = self.context.defer.replace(self.exit_entry());
+                self.context.seh_scopes.push(SehScope::defer(stmt.id));
+                self.statement(body);
+                self.context.seh_scopes.pop();
+                self.context.defer = previous;
+            }
             StmtKind::SehTry { body, handler } => {
                 let scope = |handler, finally| SehScope {
                     node: stmt.id,
                     handler,
                     finally,
                     openmp: false,
+                    defer: false,
                 };
                 self.context.seh_try_bodies += 1;
                 self.context.seh_scopes.push(scope(false, false));
@@ -1511,6 +1541,7 @@ impl Checker<'_> {
             StmtKind::Return(expr) => {
                 self.omp_exit(stmt, |_| true);
                 self.finally_exit(stmt, |_| true);
+                self.defer_exit(stmt, |_| true, "cannot return from a defer statement");
                 self.expression(expr);
                 match self.context.returns {
                     Returns::Value(to) => self.convert(expr, to, ConversionContext::Return),
@@ -1535,6 +1566,7 @@ impl Checker<'_> {
             StmtKind::ReturnVoid => {
                 self.omp_exit(stmt, |_| true);
                 self.finally_exit(stmt, |_| true);
+                self.defer_exit(stmt, |_| true, "cannot return from a defer statement");
                 let accepted = match self.types.flavor() {
                     CompilerFlavor::Msvc => true,
                     CompilerFlavor::Gcc => self.types.features().valueless_return_in_nonvoid,
@@ -1590,7 +1622,19 @@ impl Checker<'_> {
             loops: self.context.loops,
             breakables: self.context.breakables,
             named_targets: self.context.named_targets.len(),
+            switches: self.context.switches.len(),
             seh_try_bodies: self.context.seh_try_bodies,
+        }
+    }
+
+    fn defer_exit(
+        &mut self,
+        stmt: &Stmt,
+        leaves: impl Fn(FinallyEntry) -> bool,
+        message: &'static str,
+    ) {
+        if self.context.defer.is_some_and(leaves) {
+            self.reject(stmt, message);
         }
     }
 
@@ -1857,6 +1901,10 @@ impl Checker<'_> {
             .count();
         let leaves_finally = current[common..].iter().any(|scope| scope.finally);
         let enters_scope = common < target.len();
+        let crosses_defer = current[common..]
+            .iter()
+            .chain(&target[common..])
+            .any(|scope| scope.defer);
         if current[common..]
             .iter()
             .chain(&target[common..])
@@ -1867,7 +1915,7 @@ impl Checker<'_> {
         if leaves_finally {
             self.jump_out_of_finally(stmt);
         }
-        if enters_scope {
+        if enters_scope || crosses_defer {
             self.reject(stmt, "cannot jump from this goto statement to its label");
         }
     }
@@ -1906,6 +1954,15 @@ impl Checker<'_> {
                 if let Some(position) = position {
                     self.omp_exit(stmt, |entry| position < entry.named_targets);
                     self.finally_exit(stmt, |entry| position < entry.named_targets);
+                    self.defer_exit(
+                        stmt,
+                        |entry| position < entry.named_targets,
+                        if is_continue {
+                            "cannot continue loop outside of enclosing defer statement"
+                        } else {
+                            "cannot break out of a defer statement"
+                        },
+                    );
                 }
                 return;
             }
