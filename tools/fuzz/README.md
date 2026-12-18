@@ -114,7 +114,8 @@ default flags and convention on x86_64/aarch64, P2 otherwise. A mismatch
 despite a warning is P3. A translate, build or run failure is P2. Rejections
 are not filed. Failures are grouped by target, flag, convention, first failing
 leg, layout or call, and shape class. The groups are printed and written to
-`triage.json`. `--file-beads` files each new group under `slate-yar4.100.29`
+`triage.json`. `--file-beads` files each new group under its target's ABI Cafe bead
+(`TARGET_BEADS`, falling back to `slate-yar4.100.29`)
 with its repro command. It skips groups that already have a bead whose
 description has the same `abi-cafe-key:`.
 

@@ -56,6 +56,14 @@ REPROS = {}
 PROBED = ("pressure", "fuzz")
 LIBS = "-lm -ldl -lpthread"
 EPIC = "slate-yar4.100.29"
+TARGET_BEADS = {
+    "x86_64-unknown-linux-gnu": "slate-yar4.100.20",
+    "i686-unknown-linux-gnu": "slate-yar4.100.11",
+    "aarch64-unknown-linux-gnu": "slate-yar4.100.5",
+    "armv7-unknown-linux-gnueabihf": "slate-yar4.100.9",
+    "x86_64-pc-windows-msvc": "slate-yar4.100.18",
+    "i686-pc-windows-msvc": "slate-yar4.100.10",
+}
 SLATE_LEGS = ("layout-slate", "native-slate", "slate-native", "slate-slate")
 
 ANY = "*"
@@ -1201,7 +1209,7 @@ def file_beads(groups, work):
             continue
         title, body = bead_text(group, work)
         created = subprocess.run(
-            ["bd", "create", "--parent", EPIC, "-t", "bug", "-p", str(group["priority"])]
+            ["bd", "create", "--parent", TARGET_BEADS.get(group["target"], EPIC), "-t", "bug", "-p", str(group["priority"])]
             + ["--title", title, "--body-file", "-", "--silent"],
             cwd=WORKSPACE,
             input=body,
