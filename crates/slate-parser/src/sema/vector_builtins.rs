@@ -48,6 +48,13 @@ impl Lowerer {
                 intrinsic(reduction_intrinsic(reduction, element), arguments)
             }
             Expansion::Intrinsic(name) => intrinsic(name, arguments),
+            Expansion::Identity => {
+                let value = arguments
+                    .into_iter()
+                    .next()
+                    .ok_or(ResolveError::Internal("identity builtin operand"))?;
+                return Ok(Ok(Operand { c: returned, value }));
+            }
             Expansion::Unhardened => {
                 self.warn(
                     Warning::SpeculationBarrier,

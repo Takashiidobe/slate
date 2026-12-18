@@ -158,7 +158,8 @@ operations.
   forms: fold to the positive-infinity `Number::FloatBits` constant of the
   return type, so they are valid in static initializers. Decimal forms stay
   calls.
-- `__builtin_nan`, `__builtin_nans` and their `f`, `l`, `f16`, `f128` forms: a
+- `__builtin_nan`, `__builtin_nans` and their `f`, `l`, `f16`, `f128` forms
+  (plus `q` on x86 gcc): a
   plain string literal argument (decimal, `0x` or leading-`0` octal payload, or
   empty) folds to a `Number::FloatBits` constant with that payload; `nans`
   leaves the quiet bit clear. Any other argument stays a call to the library
@@ -187,6 +188,8 @@ infinities in `lowerer/values.rs`. `flt_rounds` calls the C helper in
   [control-flow](control-flow.md#structured-exception-handling).
 - MS `__noop(...)`: `const<i32>(0)`; arguments are type-checked (`void` is
   rejected) and never evaluated.
+- gcc `__builtin_assoc_barrier`: lowers to its argument (`Expansion::Identity`),
+  dropping the reassociation barrier.
 - gcc `__builtin_speculation_safe_value` (and `_1` to `_16`): lowers to its
   first argument (`Expansion::Unhardened`). An effectful `failval` is
   sequenced before it. **The Spectre hardening is dropped on every target**,

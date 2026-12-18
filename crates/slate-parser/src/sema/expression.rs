@@ -316,8 +316,10 @@ impl Lowerer {
     ) -> Option<Operand> {
         let special = match (builtin.record, arguments) {
             ("Inf" | "InfF16" | "HugeVal" | "HugeValF16", []) => None,
-            ("Nan" | "NanF128" | "NanF16", [argument]) => Some((false, argument)),
-            ("Nans", [argument]) => Some((true, argument)),
+            ("Nan" | "NanF128" | "NanF16" | "IX86_BUILTIN_NANQ", [argument]) => {
+                Some((false, argument))
+            }
+            ("Nans" | "IX86_BUILTIN_NANSQ", [argument]) => Some((true, argument)),
             _ => return None,
         };
         let nan = match special {

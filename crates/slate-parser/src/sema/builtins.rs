@@ -473,6 +473,7 @@ pub(super) enum Expansion {
     Fma,
     Intrinsic(&'static str),
     Zero,
+    Identity,
     Unhardened,
     XopRotate,
     XopCompare {
@@ -594,6 +595,7 @@ fn record_expansion(record: &str) -> Option<Expansion> {
         "ElementwiseMinimumNum" => Expansion::Intrinsic("llvm.minimumnum"),
         "ElementwiseMaximumNum" => Expansion::Intrinsic("llvm.maximumnum"),
         "NondetermenisticValue" | "undef128" | "undef256" | "undef512" => Expansion::Zero,
+        "BUILT_IN_ASSOC_BARRIER" => Expansion::Identity,
         "BUILT_IN_SPECULATION_SAFE_VALUE_N"
         | "BUILT_IN_SPECULATION_SAFE_VALUE_1"
         | "BUILT_IN_SPECULATION_SAFE_VALUE_2"
@@ -796,6 +798,11 @@ pub(super) fn derived_signature(builtin: &ClangBuiltin) -> Option<DerivedSignatu
             most: 1,
             class: OperandClass::Any,
         },
+        "BUILT_IN_ASSOC_BARRIER" => DerivedSignature::Uniform {
+            least: 1,
+            most: 1,
+            class: OperandClass::Arithmetic,
+        },
         "BUILT_IN_SPECULATION_SAFE_VALUE_N" => DerivedSignature::Uniform {
             least: 1,
             most: 2,
@@ -917,16 +924,51 @@ fn gcc_builtin(name: &str, dialect: &Dialect) -> Option<&'static ClangBuiltin> {
         .or_else(|| registered_builtin(GCC_KEYWORD_BUILTINS, name))
 }
 
-static GCC_KEYWORD_BUILTINS: &[ClangBuiltin] = &[ClangBuiltin {
-    name: "__builtin_shuffle",
-    record: "RID_BUILTIN_SHUFFLE",
-    prototype: Some("v(*)"),
-    kind: ClangBuiltinKind::Builtin,
-    attributes: attrs!(NoThrow, Const, CustomTypeChecking),
-    languages: None,
-    header: None,
-    features: None,
-}];
+static GCC_KEYWORD_BUILTINS: &[ClangBuiltin] = &[
+    ClangBuiltin {
+        name: "__builtin_assoc_barrier",
+        record: "BUILT_IN_ASSOC_BARRIER",
+        prototype: Some("v(*)"),
+        kind: ClangBuiltinKind::Builtin,
+        attributes: attrs!(NoThrow, Const, CustomTypeChecking),
+        languages: None,
+        header: None,
+        features: None,
+    },
+    ClangBuiltin {
+        name: "__builtin_shuffle",
+        record: "RID_BUILTIN_SHUFFLE",
+        prototype: Some("v(*)"),
+        kind: ClangBuiltinKind::Builtin,
+        attributes: attrs!(NoThrow, Const, CustomTypeChecking),
+        languages: None,
+        header: None,
+        features: None,
+    },
+];
+
+static GCC_X86_EXTRA_BUILTINS: &[ClangBuiltin] = &[
+    ClangBuiltin {
+        name: "__builtin_nanq",
+        record: "IX86_BUILTIN_NANQ",
+        prototype: Some("fq(PCc)"),
+        kind: ClangBuiltinKind::Builtin,
+        attributes: attrs!(NoThrow, Const, NonNull),
+        languages: None,
+        header: None,
+        features: None,
+    },
+    ClangBuiltin {
+        name: "__builtin_nansq",
+        record: "IX86_BUILTIN_NANSQ",
+        prototype: Some("fq(PCc)"),
+        kind: ClangBuiltinKind::Builtin,
+        attributes: attrs!(NoThrow, Const, NonNull),
+        languages: None,
+        header: None,
+        features: None,
+    },
+];
 
 fn gcc_library_enabled(language: Option<BuiltinLanguage>, standard: LanguageStandard) -> bool {
     let since = match language {
@@ -946,9 +988,11 @@ fn gcc_library_enabled(language: Option<BuiltinLanguage>, standard: LanguageStan
 
 fn gcc_target_builtin(name: &str, family: TargetFamily) -> Option<&'static ClangBuiltin> {
     match family {
-        TargetFamily::X86 => registered_builtin(GCC_X86_BUILTINS, name),
+        TargetFamily::X86 => registered_builtin(GCC_X86_BUILTINS, name)
+            .or_else(|| registered_builtin(GCC_X86_EXTRA_BUILTINS, name)),
         TargetFamily::X86_64 => registered_builtin(GCC_X86_BUILTINS, name)
-            .or_else(|| registered_builtin(GCC_X86_64_BUILTINS, name)),
+            .or_else(|| registered_builtin(GCC_X86_64_BUILTINS, name))
+            .or_else(|| registered_builtin(GCC_X86_EXTRA_BUILTINS, name)),
         TargetFamily::AArch64 => registered_builtin(GCC_AARCH64_BUILTINS, name),
         TargetFamily::Arm32 => registered_builtin(GCC_ARM_BUILTINS, name),
     }
