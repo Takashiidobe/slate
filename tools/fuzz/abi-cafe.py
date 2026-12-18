@@ -19,6 +19,9 @@ WORKSPACE = Path(__file__).resolve().parents[2]
 ROOT = WORKSPACE / "target/abi-cafe"
 SLATE = Path(os.environ.get("SLATE_BIN", WORKSPACE / "target/test-cache/release/slate"))
 HARNESS = Path(__file__).with_suffix(".c")
+SHIM = Path(__file__).with_name("abi-cafe-shim.c")
+SHIM_HEADER = SHIM.with_suffix(".h")
+WHOLE_TU_ABI = re.compile(r"-mregparm=\d+|-mrtd")
 CUSTOM = Path(__file__).with_name("abi-cafe-tests")
 DEFAULTS = "i32,f64,SimpleStruct,SimplePaddedStruct,MultiVariantUnion,F32Array"
 BUILD_LOCKS = {}
@@ -477,9 +480,9 @@ def generated_layout(case, text, attrs):
 
 def write_layout(case, prefix, types, masks=False):
     lines = [
-        "#include <string.h>",
         prefix,
         "void layout_value(const char *, unsigned);",
+        "void layout_clear(void *, unsigned);",
         "void do_test(void) {",
     ]
     for name, fields in types:
@@ -500,7 +503,7 @@ def write_layout(case, prefix, types, masks=False):
             if masks:
                 # bit-fields and vector elements have no address
                 lines += [
-                    "        memset(&x, 0, sizeof x);",
+                    "        layout_clear(&x, sizeof x);",
                     f"        {member} = -1;",
                     "        for (unsigned i = 0; i < sizeof x; ++i)",
                     f'            layout_value("{member}", ((unsigned char *)&x)[i]);',
@@ -748,6 +751,8 @@ def case_key(case, args):
         VARIANTS[case],
         args.tests in PROBED,
         HARNESS.read_bytes(),
+        SHIM.read_bytes(),
+        SHIM_HEADER.read_bytes(),
         *(
             (case / f"{side}.c").read_bytes()
             for side in ("caller", "callee", "layout")
@@ -806,11 +811,15 @@ def compare(case, args, log):
                 break
         stage = "compile"
         try:
-            for item in ("harness.o", *pair):
+            for item in ("harness.o", "shim.o", *pair):
                 if item in objects:
                     continue
                 objects[item] = None
-                if item.endswith(".o"):
+                if item == "shim.o":
+                    unflagged = [flag for flag in cc if not WHOLE_TU_ABI.fullmatch(flag)]
+                    run(log, [*unflagged, "-O2", "-c", SHIM, "-o", case / item])
+                    objects[item] = case / item
+                elif item.endswith(".o"):
                     source = (
                         HARNESS
                         if item == "harness.o"
@@ -834,6 +843,7 @@ def compare(case, args, log):
                 [
                     *linker,
                     objects["harness.o"],
+                    objects["shim.o"],
                     *(objects[item] for item in pair),
                     *shlex.split(args.libs),
                     "-o",
@@ -884,7 +894,7 @@ def flag_sensitive(case, args, log, objects):
             exe = case / f"{leg}-unflagged"
             run(
                 log,
-                [*linker, objects["harness.o"], *linked, *shlex.split(args.libs), "-o", exe],
+                [*linker, objects["harness.o"], objects["shim.o"], *linked, *shlex.split(args.libs), "-o", exe],
             )
             trace = run(log, [*shlex.split(args.runner), exe], timeout=15)
             if trace != (case / f"{leg}.trace").read_bytes():
@@ -1055,9 +1065,10 @@ def triage(work, report, args):
         if not leg:
             continue
         warned = any("⚠" in path.read_text() for path in case.glob("*.slate.log"))
+        flags = " ".join(filter(None, [args.cflags, variant.cflags]))
         if results[leg] == "mismatch":
             default = (
-                not variant.cflags
+                not flags
                 and variant.convention == "c"
                 and args.target.startswith(("x86_64-", "aarch64-"))
             )
@@ -1067,7 +1078,7 @@ def triage(work, report, args):
             priority, symptom = 2, f"{results[leg]} failed"
         fields = dict(
             target=args.target,
-            flag=variant.cflags,
+            flag=flags,
             convention=variant.convention,
             leg=leg,
             kind="layout" if leg.startswith("layout") else "call",

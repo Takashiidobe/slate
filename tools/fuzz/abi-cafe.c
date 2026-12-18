@@ -1,5 +1,6 @@
 #include <stdint.h>
-#include <stdio.h>
+
+#include "abi-cafe-shim.h"
 
 static uint32_t caller, callee;
 void *CALLER_VALS = &caller;
@@ -10,11 +11,7 @@ static void select_function(void *side, uint32_t index) {
 }
 
 static void record(void *side, uint32_t index, char *data, uint32_t size) {
-    printf("%s %u %u ", side == CALLER_VALS ? "caller" : "callee",
-           *(uint32_t *)side, index);
-    for (uint32_t i = 0; i < size; ++i)
-        printf("%02x", (unsigned char)data[i]);
-    putchar('\n');
+    shim_record(side == CALLER_VALS, *(uint32_t *)side, index, data, size);
 }
 
 void (*WRITE_VAL)(void *, uint32_t, char *, uint32_t) = record;
@@ -28,9 +25,13 @@ int main(void) {
 }
 
 void probe(unsigned fn, unsigned field, unsigned value) {
-    printf("probe %u %u %u\n", fn, field, value);
+    shim_probe(fn, field, value);
 }
 
 void layout_value(const char *name, unsigned value) {
-    printf("%s %u\n", name, value);
+    shim_layout(name, value);
+}
+
+void layout_clear(void *data, unsigned size) {
+    shim_clear(data, size);
 }

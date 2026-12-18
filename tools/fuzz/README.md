@@ -167,6 +167,14 @@ description has the same `abi-cafe-key:`.
 
 Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
 an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the
-failed stage (`compile`, `translate/build`, `link`, `run`). Whole-TU ABI flags
-such as `-mregparm=N` and `-mrtd` also break the harness's libc calls, so they
-fail the native leg; use the attribute form instead.
+failed stage (`compile`, `translate/build`, `link`, `run`).
+
+Whole-TU ABI flags (`-mregparm=N`, `-mrtd`) also change libc's calling
+convention in every TU built with them. Only `abi-cafe-shim.c` calls libc. It
+is built without those flags, and the harness reaches it through
+`__attribute__((cdecl, regparm(0)))` declarations in `abi-cafe-shim.h`. Shape
+layouts clear records with `layout_clear`, not `memset`. Generated code calls
+only the harness. A large struct copy that LLVM turns into a `memcpy` libcall
+would still use the flagged convention. CallConv's `-mregparm=3` variants fail
+`native-slate` and `slate-native` until slate-3amj.36.3, because rustc's
+`-Zregparm` does not pass the sret pointer in `%eax`.
