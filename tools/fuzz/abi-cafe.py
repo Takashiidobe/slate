@@ -68,6 +68,8 @@ SCALARS = [
     ("__int128", "int128", "x86_64-* aarch64-*"),
     ("_Float16", "f16", "x86_64-* i686-* aarch64-*"),
 ]
+CLASS_OF = {c_type: cls for c_type, cls, _ in SCALARS}
+SIMPLEST = {"int": "int", "float": "float", "ldouble": "long double"}
 ATTRS = [
     ("", ANY),
     ("packed", ANY),
@@ -343,52 +345,74 @@ def pick(rng, pool, target):
     return rng.choice([item for item in pool if selects(item[-1], target)])
 
 
-def fuzz_field(rng, target, name, nested):
-    kind = rng.choice(["scalar"] * 4 + ["array", "bits", "enum"] + ["nested"] * nested)
-    if kind == "nested":
-        inner = [pick(rng, SCALARS, target) for _ in range(2)]
-        body = " ".join(f"{c_type} {name}{i};" for i, (c_type, _, _) in enumerate(inner))
-        pieces = {cls for _, cls, _ in inner}
-        return f"struct {{ {body} }} {name}", [f"{name}.{name}{i}" for i in range(2)], {
-            f"{{{','.join(sorted(pieces))}}}"
-        }
-    if kind == "bits":
-        return f"unsigned {name} : {rng.choice([7, 9, 15])}", [name], {"bits"}
-    if kind == "enum":
-        return f"enum {{ {name}_lo, {name}_hi = 255 }} {name}", [name], {"enum"}
-    c_type, cls, _ = pick(rng, SCALARS, target)
-    if kind == "array":
-        return f"{c_type} {name}[2]", [f"{name}[0]", f"{name}[1]"], {f"{cls}[]"}
-    return f"{c_type} {name}", [name], {cls}
+def fuzz_field(rng, target):
+    form = rng.choice(["scalar"] * 4 + ["array", "bits", "enum", "nested"])
+    if form == "nested":
+        return dict(form=form, types=[pick(rng, SCALARS, target)[0] for _ in range(2)])
+    if form == "bits":
+        return dict(form=form, width=rng.choice([7, 9, 15]))
+    if form == "enum":
+        return dict(form=form)
+    return dict(form=form, type=pick(rng, SCALARS, target)[0])
 
 
-def fuzz_case(seed, index, target):
+def fuzz_spec(seed, index, target):
     rng = random.Random(f"{seed}-{index}")
     kind = rng.choice(["struct", "struct", "union"])
-    decls, fields, pieces = [], [], set()
-    for i in range(rng.randint(1, 3)):
-        decl, accessors, classes = fuzz_field(rng, target, "abc"[i], nested=1)
-        decls.append(decl + ";")
-        if kind == "struct" or not i:
-            fields += accessors
-        pieces |= classes
+    fields = [fuzz_field(rng, target) for _ in range(rng.randint(1, 3))]
     attr = pick(rng, ATTRS, target)[0]
     flags = pick(rng, FLAGS, target)[0] if rng.random() < 0.5 else ""
     convention = pick(rng, CONVENTIONS, target)[0]
     scalars = rng.choice([(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)])
-    shape = f"{kind}({','.join(sorted(pieces))})"
-    if attr:
-        shape += f"+{attr.split('(')[0]}"
-    layout = f"{kind} {{ {' '.join(decls)} }}"
-    variant = Variant(convention, flags, "", (("T", attr),) if attr else ())
-    return layout, fields, shape, variant, [scalars]
+    return dict(
+        kind=kind,
+        fields=fields,
+        attr=attr,
+        flags=flags,
+        convention=convention,
+        scalars=list(scalars),
+    )
+
+
+def render_field(field, name):
+    form = field["form"]
+    if form == "nested":
+        body = " ".join(f"{c_type} {name}{i};" for i, c_type in enumerate(field["types"]))
+        members = [(f"{name}.{name}{i}", CLASS_OF[t]) for i, t in enumerate(field["types"])]
+        pieces = sorted({cls for _, cls in members})
+        return f"struct {{ {body} }} {name}", members, f"{{{','.join(pieces)}}}"
+    if form == "bits":
+        return f"unsigned {name} : {field['width']}", [(name, "bits")], "bits"
+    if form == "enum":
+        return f"enum {{ {name}_lo, {name}_hi = 255 }} {name}", [(name, "enum")], "enum"
+    c_type, cls = field["type"], CLASS_OF[field["type"]]
+    if form == "array":
+        return f"{c_type} {name}[2]", [(f"{name}[0]", cls), (f"{name}[1]", cls)], f"{cls}[]"
+    return f"{c_type} {name}", [(name, cls)], cls
+
+
+def render(spec):
+    decls, members, pieces = [], [], set()
+    for i, field in enumerate(spec["fields"]):
+        decl, accessors, piece = render_field(field, "abc"[i])
+        decls.append(decl + ";")
+        if spec["kind"] == "struct" or not i:
+            members += accessors
+        pieces.add(piece)
+    shape = f"{spec['kind']}({','.join(sorted(pieces))})"
+    if spec["attr"]:
+        shape += f"+{spec['attr'].split('(')[0]}"
+    layout = f"{spec['kind']} {{ {' '.join(decls)} }}"
+    attrs = (("T", spec["attr"]),) if spec["attr"] else ()
+    variant = Variant(spec["convention"], spec["flags"], "", attrs)
+    return layout, members, shape, variant, [tuple(spec["scalars"])]
 
 
 def write_shape(case, layout, fields, variant, counts):
     attrs = [attr for name, attr in variant.attrs if name == "T"]
     if attrs:
         if not re.match(r"^(struct|union|enum)\b", layout):
-            raise SystemExit(f"{path}: dg-slate-attr T requires a record or enum")
+            raise SystemExit("dg-slate-attr T requires a record or enum")
         kind, rest = layout.split(maxsplit=1)
         layout = f"{kind} __attribute__(({', '.join(attrs)})) {rest}"
     common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
@@ -515,20 +539,24 @@ def expand(work, test, path, args, write, repro):
         yield case
 
 
+def prepare(case, spec, repro):
+    case.mkdir(exist_ok=True)
+    layout, members, shape, variant, counts = render(spec)
+    VARIANTS[case] = variant
+    CLASSES[case] = shape
+    REPROS[case] = repro
+    write_if_changed(case / "spec.json", (json.dumps(spec) + "\n").encode())
+    write_shape(case, layout, [name for name, _ in members], variant, counts)
+    return case
+
+
 def generate(work, tests, args):
     if tests == ["fuzz"]:
         indices = [args.case] if args.case is not None else range(args.count)
         for index in indices:
-            case = work / f"fuzz-{args.seed}-{index}"
-            case.mkdir(exist_ok=True)
-            layout, fields, shape, variant, counts = fuzz_case(
-                args.seed, index, args.target
-            )
-            VARIANTS[case] = variant
-            CLASSES[case] = shape
-            REPROS[case] = ["--tests", "fuzz", "--seed", args.seed, "--case", index]
-            write_shape(case, layout, fields, variant, counts)
-            yield case
+            repro = ["--tests", "fuzz", "--seed", args.seed, "--case", index]
+            spec = fuzz_spec(args.seed, index, args.target)
+            yield prepare(work / f"fuzz-{args.seed}-{index}", spec, repro)
         return
     if tests == ["pressure"]:
         for shape in args.shapes.split(","):
@@ -883,17 +911,147 @@ def repro(case, args):
     return shlex.join(command)
 
 
+def failing_leg(results):
+    if results.get("native") != "pass":
+        return None
+    return next(
+        (leg for leg in SLATE_LEGS if results.get(leg, "pass") not in OK | {"accepted"}),
+        None,
+    )
+
+
+FIELD_STEPS = [
+    ("array to scalar", lambda f: {**f, "form": "scalar"} if f["form"] == "array" else None),
+    (
+        "simplest type in class",
+        lambda f: {**f, "type": SIMPLEST.get(CLASS_OF[f["type"]], f["type"])}
+        if "type" in f
+        else None,
+    ),
+    (
+        "simplest member types",
+        lambda f: {**f, "types": [SIMPLEST.get(CLASS_OF[t], t) for t in f["types"]]}
+        if "types" in f
+        else None,
+    ),
+    ("one member", lambda f: {**f, "types": f["types"][:1]} if "types" in f else None),
+]
+
+
+def reduce_case(work, case, args):
+    spec = json.loads((case / "spec.json").read_text())
+    results = check(case, args)
+    leg = failing_leg(results)
+    if not leg:
+        raise SystemExit(f"{case.name} does not fail a slate leg: {results}")
+    wanted = (leg, results[leg])
+    print(f"reducing {case.name}: {leg} {results[leg]}", flush=True)
+    trials, reduced = [], case
+
+    def attempt(label, candidate):
+        nonlocal spec, reduced
+        if candidate is None or candidate == spec:
+            return
+        trial = prepare(work / f"{case.name}-r{len(trials) + 1}", candidate, REPROS[case])
+        trials.append(trial)
+        outcome = check(trial, args)
+        found = failing_leg(outcome)
+        kept = found is not None and (found, outcome[found]) == wanted
+        print(f"  {'keep' if kept else 'undo'} {label}: {outcome}", flush=True)
+        if kept:
+            spec, reduced = candidate, trial
+
+    def with_field(index, field):
+        if field is None:
+            return None
+        return {**spec, "fields": [*spec["fields"][:index], field, *spec["fields"][index + 1 :]]}
+
+    attempt("drop flags", {**spec, "flags": ""})
+    attempt("convention c", {**spec, "convention": "c"})
+    attempt("drop scalar args", {**spec, "scalars": [0, 0]})
+    for index in reversed(range(len(spec["fields"]))):
+        if len(spec["fields"]) > 1:
+            fields = spec["fields"][:index] + spec["fields"][index + 1 :]
+            attempt(f"drop field {'abc'[index]}", {**spec, "fields": fields})
+    for index in range(len(spec["fields"])):
+        for label, step in FIELD_STEPS:
+            attempt(f"field {'abc'[index]}: {label}", with_field(index, step(spec["fields"][index])))
+    attempt("drop attribute", {**spec, "attr": ""})
+    if not args.keep:
+        for trial in trials:
+            if trial != reduced:
+                shutil.rmtree(trial)
+    fixture = write_fixture(reduced, spec, args.target, f"abi_cafe_{case.name.replace('-', '_')}")
+    layout = (reduced / "caller.c").read_text().splitlines()[0]
+    print(f"reduced {case.name} -> {reduced.name} ({len(trials)} trials)")
+    print(f"  {layout}")
+    print(f"  convention {spec['convention']}, flags {spec['flags'] or 'none'}, scalars {spec['scalars']}")
+    print(f"  fixture skeleton: {fixture}")
+
+
+PLATFORMS = {
+    "x86_64-unknown-linux-gnu": "linux",
+    "i686-unknown-linux-gnu": "linux-i686",
+    "aarch64-unknown-linux-gnu": "linux-aarch64",
+    "armv7-unknown-linux-gnueabihf": "linux-armv7",
+    "x86_64-pc-windows-msvc": "windows",
+    "i686-pc-windows-msvc": "windows-i686",
+}
+
+
+def print_value(side, expr, cls):
+    if cls in ("float", "ldouble", "f16"):
+        return f'    printf("{side} {expr} %.17g\\n", (double)({expr}));'
+    return f'    printf("{side} {expr} %lld\\n", (long long)({expr}));'
+
+
+def write_fixture(case, spec, target, name):
+    layout, members, _, variant, [(ints, floats)] = render(spec)
+    if spec["attr"]:
+        kind, rest = layout.split(maxsplit=1)
+        layout = f"{kind} __attribute__(({spec['attr']})) {rest}"
+    fields = [field for field, _ in members]
+    params = [f"long i{i}" for i in range(ints)] + [f"double f{i}" for i in range(floats)]
+    signature = "T test0(" + ", ".join([*params, "T x", "int tail"]) + ")"
+    header = f"typedef {layout} T;\n\n{signature};\n"
+    callee = ["#include <stdio.h>", "", f'#include "{name}.h"', "", signature + " {"]
+    for param in params:
+        kind, var = param.split()
+        callee.append(print_value("callee", var, "float" if kind == "double" else "int"))
+    callee += [print_value("callee", f"x.{field}", cls) for field, cls in members]
+    callee.append(print_value("callee", "tail", "int"))
+    callee += ["    " + line for line in initialize("result", fields, 41)]
+    callee += ["    return result;", "}"]
+    arguments = ", ".join([*(str(i + 1) for i in range(len(params))), "x", "99"])
+    caller = ["#include <stdio.h>", "", f'#include "{name}.h"', "", "int caller_main(void) {"]
+    caller += ["    " + line for line in initialize("x", fields, 21)]
+    caller.append(f"    T y = test0({arguments});")
+    caller += [print_value("caller", f"y.{field}", cls) for field, cls in members]
+    caller += ["    return 0;", "}"]
+    config = {"platforms": [PLATFORMS.get(target, target)]}
+    if spec["flags"]:
+        config["args"] = shlex.split(spec["flags"])
+    fixture = case / "fixture" / name
+    shutil.rmtree(fixture.parent, ignore_errors=True)
+    fixture.mkdir(parents=True)
+    files = {
+        f"{name}.h": header,
+        "callee.c": "\n".join(callee) + "\n",
+        "caller.c": "\n".join(caller) + "\n",
+        "bidirectional.json": json.dumps(config) + "\n",
+    }
+    for file, text in files.items():
+        functions = [] if file == "bidirectional.json" else ["test0"]
+        (fixture / file).write_text(with_convention(text, functions, variant.convention))
+    return fixture
+
+
 def triage(work, report, args):
     groups = {}
     for name, results in report.items():
         case = work / name
         variant = VARIANTS.get(case)
-        if not variant or results.get("native") != "pass":
-            continue
-        leg = next(
-            (leg for leg in SLATE_LEGS if results.get(leg, "pass") not in OK | {"accepted"}),
-            None,
-        )
+        leg = failing_leg(results) if variant else None
         if not leg:
             continue
         warned = any("⚠" in path.read_text() for path in case.glob("*.slate.log"))
@@ -992,6 +1150,8 @@ def main():
     parser.add_argument("--count", type=int, default=40)
     parser.add_argument("--case", type=int, help="run one fuzz case of --seed")
     parser.add_argument("--file-beads", action="store_true")
+    parser.add_argument("--reduce", action="store_true", help="shrink one failing fuzz case")
+    parser.add_argument("--keep", action="store_true", help="keep every --reduce trial")
     parser.add_argument("--shapes", default=",".join(SHAPES))
     parser.add_argument("--values", default="graffiti")
     parser.add_argument("--add-tests", type=Path, default=CUSTOM)
@@ -1014,6 +1174,11 @@ def main():
     work = ROOT / f"{args.target}-{digest(config(args), args.values)[:8]}"
     work.mkdir(exist_ok=True)
     print(work, flush=True)
+    if args.reduce:
+        if tests != ["fuzz"] or args.case is None:
+            parser.error("--reduce needs --tests fuzz --case N")
+        reduce_case(work, next(generate(work, tests, args)), args)
+        return 0
     report = {}
     lock = threading.Lock()
 

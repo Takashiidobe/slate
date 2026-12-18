@@ -112,6 +112,59 @@ leg, layout or call, and shape class. The groups are printed and written to
 with its repro command. It skips groups that already have a bead whose
 description has the same `abi-cafe-key:`.
 
+## Reducing a fuzz bead
+
+1. Reproduce with the command in the bead. `--keep` keeps every reduction
+   trial directory, not just the final one.
+
+   ```bash
+   python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --case 69 --target x86_64-unknown-linux-gnu
+   ```
+
+2. Read the result row. A failing `layout-slate` means slate lays the type out
+   differently, so diff `layout-native.trace` against `layout-slate.trace`.
+   Otherwise the call ABI is wrong. The first failing leg names the direction:
+   `native-slate` is a C caller with a slate callee, `slate-native` the
+   reverse. If only `slate-slate` passes, the two sides agree with each other
+   but not with C.
+
+3. Shrink it. Add `--reduce`:
+
+   ```bash
+   python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --case 69 --reduce
+   ```
+
+   This is one bounded greedy pass over the case's `spec.json`. Each step
+   runs once, in this order: drop the flags, set the convention to `c`, drop
+   the scalar arguments, drop each field, simplify each field within its
+   class (array to scalar, `long long`/`short` to `int`, `double` to `float`,
+   one nested member), drop the attribute. A step is kept when the first
+   failing slate leg and its outcome stay the same. The output names the
+   reduced case directory and writes a bidirectional fixture skeleton to its
+   `fixture/<name>/`.
+
+4. Diagnose. Compare clang's lowering with slate's:
+
+   ```bash
+   clang --target=<triple> <flags> -O0 -S -emit-llvm -o - callee.c
+   target/test-cache/release/slate emit-slate-ir -- <flags> callee.c
+   target/test-cache/release/slate translate -- <flags> callee.c
+   ```
+
+   Look at how `T` is passed: byval, a register coercion such as `i64` or
+   `{ double, i64 }`, or `sret`. A wrong IR fact is a parser bug, otherwise it
+   is a lowering bug (see the root routing rules).
+
+5. Promote. Copy the skeleton to
+   `crates/slate/tests/fixtures.bidirectional.unsupported/` while it fails
+   (the ratchet), or to `fixtures.bidirectional/` once fixed. Flags go in
+   `bidirectional.json` `args`, the target in `platforms`. Use
+   `fixtures.dylink/` when the bug needs a shared-library boundary. Run it
+   alone with
+   `SLATE_DIFF_FIXTURE=<name> cargo nextest r --release --profile slate --test bidirectional`.
+
+6. Close the bead with an `llog` entry that names the fixture.
+
 Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
 an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the
 failed stage (`compile`, `translate/build`, `link`, `run`). Whole-TU ABI flags
