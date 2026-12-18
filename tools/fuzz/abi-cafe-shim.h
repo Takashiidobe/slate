@@ -2,6 +2,8 @@
 
 #if defined(__i386__)
 #define SHIM_ABI __attribute__((cdecl, regparm(0)))
+#elif defined(__x86_64__)
+#define SHIM_ABI __attribute__((sysv_abi))
 #else
 #define SHIM_ABI
 #endif

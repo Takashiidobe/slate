@@ -19,7 +19,7 @@ void (*SET_FUNC)(void *, uint32_t) = select_function;
 
 extern void do_test(void);
 
-int main(void) {
+SHIM_ABI int main(void) {
     do_test();
     return 0;
 }

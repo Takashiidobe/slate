@@ -92,11 +92,16 @@ union with at most 3 fields and one level of nesting, at most one type
 attribute, one flag set and one convention, and one call taking at most 4
 arguments that also returns the type. Every pool in `abi-cafe.py` (`SCALARS`,
 `ATTRS`, `FLAGS`, `CONVENTIONS`, `BITFIELDS`, `ZERO_WIDTH`) lists the targets
-each entry is valid on. A bit-field field is 1 to 3 bit-fields of plain,
-`signed` or `unsigned` integer bases, sometimes with an unnamed `: 0`. Widths
-are at least 7, so the probe values fit a signed field. `GCC_FLAGS`
-(`-f(un)signed-bitfields`) are picked only when `--cc` names gcc, since clang
-ignores them.
+each entry is valid on, then the native compilers that accept it (`clang`,
+`gcc` or both). The native compiler is gcc when `--cc` names gcc, otherwise
+clang. A bit-field field is 1 to 3 bit-fields of plain, `signed` or `unsigned`
+integer bases, sometimes with an unnamed `: 0`. Widths are at least 7, so the
+probe values fit a signed field.
+
+```bash
+python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 9 --count 200 --cc gcc
+python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 9 --count 200 --cc 'gcc -m32' --target i686-unknown-linux-gnu
+```
 
 ```bash
 python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --count 80
@@ -112,8 +117,10 @@ Every run then triages failing slate legs (the epic's rules, using slate's
 `⚠` lines saved in `<side>.slate.log`): a mismatch with no diagnostic is P1 for
 default flags and convention on x86_64/aarch64, P2 otherwise. A mismatch
 despite a warning is P3. A translate, build or run failure is P2. Rejections
-are not filed. Failures are grouped by target, flag, convention, first failing
-leg, layout or call, and shape class. The groups are printed and written to
+are not filed. Failures are grouped by target, native compiler, flag,
+convention, first failing leg, layout or call, and shape class. gcc and clang
+lay out some records differently (slate follows the native compiler's flavor),
+so the same shape found with each is filed as two beads. The groups are printed and written to
 `triage.json`. `--file-beads` files each new group under its target's ABI Cafe bead
 (`TARGET_BEADS`, falling back to `slate-yar4.100.29`)
 with its repro command. It skips groups that already have a bead whose
@@ -177,10 +184,11 @@ Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
 an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the
 failed stage (`compile`, `translate/build`, `link`, `run`).
 
-Whole-TU ABI flags (`-mregparm=N`, `-mrtd`) also change libc's calling
-convention in every TU built with them. Only `abi-cafe-shim.c` calls libc. It
-is built without those flags, and the harness reaches it through
-`__attribute__((cdecl, regparm(0)))` declarations in `abi-cafe-shim.h`. Shape
+Whole-TU ABI flags (`-mregparm=N`, `-mrtd`, `-mabi=ms|sysv`) also change
+libc's calling convention in every TU built with them. Only `abi-cafe-shim.c`
+calls libc. It is built without those flags, and the harness reaches it through
+`cdecl, regparm(0)` (i686) or `sysv_abi` (x86_64) declarations in
+`abi-cafe-shim.h`; `main` is `sysv_abi` too, since crt calls it. Shape
 layouts clear records with `layout_clear`, not `memset`. Generated code calls
 only the harness. A large struct copy that LLVM turns into a `memcpy` libcall
 would still use the flagged convention. CallConv's `-mregparm=3` variants fail

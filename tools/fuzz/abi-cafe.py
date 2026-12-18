@@ -22,7 +22,7 @@ SLATE = Path(os.environ.get("SLATE_BIN", WORKSPACE / "target/test-cache/release/
 HARNESS = Path(__file__).with_suffix(".c")
 SHIM = Path(__file__).with_name("abi-cafe-shim.c")
 SHIM_HEADER = SHIM.with_suffix(".h")
-WHOLE_TU_ABI = re.compile(r"-mregparm=\d+|-mrtd")
+WHOLE_TU_ABI = re.compile(r"-mregparm=\d+|-mrtd|-mabi=(ms|sysv)")
 CUSTOM = Path(__file__).with_name("abi-cafe-tests")
 DEFAULTS = "i32,f64,SimpleStruct,SimplePaddedStruct,MultiVariantUnion,F32Array"
 BUILD_LOCKS = {}
@@ -68,74 +68,76 @@ SLATE_LEGS = ("layout-slate", "native-slate", "slate-native", "slate-slate")
 
 ANY = "*"
 X86 = "x86_64-* i686-*"
+BOTH = "clang gcc"
 SCALARS = [
-    ("char", "char", ANY),
-    ("short", "int", ANY),
-    ("int", "int", ANY),
-    ("long", "int", ANY),
-    ("long long", "int", ANY),
-    ("float", "float", ANY),
-    ("double", "float", ANY),
-    ("long double", "ldouble", ANY),
-    ("__int128", "int128", "x86_64-* aarch64-*"),
-    ("_Float16", "f16", "x86_64-* i686-* aarch64-*"),
+    ("char", "char", ANY, BOTH),
+    ("short", "int", ANY, BOTH),
+    ("int", "int", ANY, BOTH),
+    ("long", "int", ANY, BOTH),
+    ("long long", "int", ANY, BOTH),
+    ("float", "float", ANY, BOTH),
+    ("double", "float", ANY, BOTH),
+    ("long double", "ldouble", ANY, BOTH),
+    ("__int128", "int128", "x86_64-* aarch64-*", BOTH),
+    ("_Float16", "f16", "x86_64-* i686-* aarch64-*", BOTH),
 ]
-CLASS_OF = {c_type: cls for c_type, cls, _ in SCALARS}
+CLASS_OF = {c_type: cls for c_type, cls, _, _ in SCALARS}
 SIMPLEST = {"int": "int", "float": "float", "ldouble": "long double"}
 ATTRS = [
-    ("", ANY),
-    ("packed", ANY),
-    ("aligned(2)", ANY),
-    ("aligned(8)", ANY),
-    ("aligned(16)", ANY),
-    ("aligned(32)", ANY),
-    ("ms_struct", X86),
-    ("gcc_struct", X86),
+    ("", ANY, BOTH),
+    ("packed", ANY, BOTH),
+    ("aligned(2)", ANY, BOTH),
+    ("aligned(8)", ANY, BOTH),
+    ("aligned(16)", ANY, BOTH),
+    ("aligned(32)", ANY, BOTH),
+    ("ms_struct", X86, BOTH),
+    ("gcc_struct", X86, BOTH),
 ]
 FLAGS = [
-    ("-fshort-enums", ANY),
-    ("-funsigned-char", ANY),
-    ("-fsigned-char", ANY),
-    ("-fpack-struct=1", ANY),
-    ("-fpack-struct=2", ANY),
-    ("-fpack-struct=4", ANY),
-    ("-mlong-double-64", X86),
-    ("-mlong-double-128", X86),
-    ("-malign-double", "i686-*"),
-    ("-freg-struct-return", "i686-*"),
-    ("-fpcc-struct-return", "i686-*"),
+    ("-fshort-enums", ANY, BOTH),
+    ("-funsigned-char", ANY, BOTH),
+    ("-fsigned-char", ANY, BOTH),
+    ("-fpack-struct=1", ANY, BOTH),
+    ("-fpack-struct=2", ANY, BOTH),
+    ("-fpack-struct=4", ANY, BOTH),
+    ("-mlong-double-64", X86, BOTH),
+    ("-mlong-double-128", X86, BOTH),
+    ("-malign-double", "i686-*", BOTH),
+    ("-freg-struct-return", "i686-*", BOTH),
+    ("-fpcc-struct-return", "i686-*", BOTH),
+    ("-funsigned-bitfields", ANY, "gcc"),
+    ("-fsigned-bitfields", ANY, "gcc"),
+    ("-msseregparm", "i686-*", "gcc"),
+    ("-mabi=ms", "x86_64-*", "gcc"),
+    ("-mabi=sysv", "x86_64-*", "gcc"),
+    ("-m96bit-long-double", "i686-*", "gcc"),
+    ("-m128bit-long-double", "i686-*", "gcc"),
 ]
-# clang warns and ignores these, so they are only picked when --cc is gcc
-GCC_FLAGS = [
-    ("-funsigned-bitfields", ANY),
-    ("-fsigned-bitfields", ANY),
-]
-# widths stay >= 7 so the probe values 21.. and 41.. fit a signed field
 BITFIELDS = [
-    ("int", (7, 9, 15, 20), ANY),
-    ("signed", (7, 9, 15, 20), ANY),
-    ("unsigned", (7, 9, 15, 20), ANY),
-    ("char", (7, 8), ANY),
-    ("signed char", (7, 8), ANY),
-    ("unsigned char", (7, 8), ANY),
-    ("short", (7, 9, 15), ANY),
-    ("long", (7, 20, 31), ANY),
-    ("long long", (7, 20, 33, 40), ANY),
+    ("int", (7, 9, 15, 20), ANY, BOTH),
+    ("signed", (7, 9, 15, 20), ANY, BOTH),
+    ("unsigned", (7, 9, 15, 20), ANY, BOTH),
+    ("char", (7, 8), ANY, BOTH),
+    ("signed char", (7, 8), ANY, BOTH),
+    ("unsigned char", (7, 8), ANY, BOTH),
+    ("short", (7, 9, 15), ANY, BOTH),
+    ("long", (7, 20, 31), ANY, BOTH),
+    ("long long", (7, 20, 33, 40), ANY, BOTH),
 ]
-ZERO_WIDTH = [("int", ANY), ("char", ANY), ("long long", ANY)]
+ZERO_WIDTH = [("int", ANY, BOTH), ("char", ANY, BOTH), ("long long", ANY, BOTH)]
 CONVENTIONS = [
-    ("c", ANY),
-    ("c", ANY),
-    ("ms_abi", "x86_64-*"),
-    ("sysv_abi", "x86_64-*"),
-    ("vectorcall", X86),
-    ("stdcall", "i686-*"),
-    ("fastcall", "i686-*"),
-    ("regparm(1)", "i686-*"),
-    ("regparm(3)", "i686-*"),
-    ("aarch64_vector_pcs", "aarch64-*"),
-    ('pcs("aapcs")', "armv7-*"),
-    ('pcs("aapcs-vfp")', "armv7-*"),
+    ("c", ANY, BOTH),
+    ("c", ANY, BOTH),
+    ("ms_abi", "x86_64-*", BOTH),
+    ("sysv_abi", "x86_64-*", BOTH),
+    ("vectorcall", X86, "clang"),
+    ("stdcall", "i686-*", BOTH),
+    ("fastcall", "i686-*", BOTH),
+    ("regparm(1)", "i686-*", BOTH),
+    ("regparm(3)", "i686-*", BOTH),
+    ("aarch64_vector_pcs", "aarch64-*", BOTH),
+    ('pcs("aapcs")', "armv7-*", BOTH),
+    ('pcs("aapcs-vfp")', "armv7-*", BOTH),
 ]
 
 
@@ -371,26 +373,30 @@ def pressure(case, path, variant):
     write_shape(case, layout, fields, variant, counts)
 
 
-def pick(rng, pool, target):
-    return rng.choice([item for item in pool if selects(item[-1], target)])
+def pick(rng, pool, target, flavor):
+    return rng.choice(
+        [item for item in pool if selects(item[-2], target) and flavor in item[-1].split()]
+    )
 
 
-def fuzz_field(rng, target):
+def fuzz_field(rng, target, flavor):
     form = rng.choice(["scalar"] * 4 + ["array", "bits", "bits", "enum", "nested"])
     if form == "nested":
-        return dict(form=form, types=[pick(rng, SCALARS, target)[0] for _ in range(2)])
+        return dict(
+            form=form, types=[pick(rng, SCALARS, target, flavor)[0] for _ in range(2)]
+        )
     if form == "bits":
         members = []
         for _ in range(rng.choice([1, 1, 2, 3])):
-            base, widths, _ = pick(rng, BITFIELDS, target)
+            base, widths, _, _ = pick(rng, BITFIELDS, target, flavor)
             members.append([base, rng.choice(widths)])
         zero = None
         if rng.random() < 0.4:
-            zero = [rng.randrange(len(members)), pick(rng, ZERO_WIDTH, target)[0]]
+            zero = [rng.randrange(len(members)), pick(rng, ZERO_WIDTH, target, flavor)[0]]
         return dict(form=form, members=members, zero=zero)
     if form == "enum":
         return dict(form=form)
-    return dict(form=form, type=pick(rng, SCALARS, target)[0])
+    return dict(form=form, type=pick(rng, SCALARS, target, flavor)[0])
 
 
 def native_flavor(args):
@@ -402,11 +408,10 @@ def native_flavor(args):
 def fuzz_spec(seed, index, target, flavor):
     rng = random.Random(f"{seed}-{index}")
     kind = rng.choice(["struct", "struct", "union"])
-    fields = [fuzz_field(rng, target) for _ in range(rng.randint(1, 3))]
-    attr = pick(rng, ATTRS, target)[0]
-    flag_pool = FLAGS + (GCC_FLAGS if flavor == "gcc" else [])
-    flags = pick(rng, flag_pool, target)[0] if rng.random() < 0.5 else ""
-    convention = pick(rng, CONVENTIONS, target)[0]
+    fields = [fuzz_field(rng, target, flavor) for _ in range(rng.randint(1, 3))]
+    attr = pick(rng, ATTRS, target, flavor)[0]
+    flags = pick(rng, FLAGS, target, flavor)[0] if rng.random() < 0.5 else ""
+    convention = pick(rng, CONVENTIONS, target, flavor)[0]
     scalars = rng.choice([(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)])
     return dict(
         kind=kind,
@@ -1154,8 +1159,9 @@ def triage(work, report, args):
             leg=leg,
             kind="layout" if leg.startswith("layout") else "call",
             shape=CLASSES[case],
+            compiler=native_flavor(args),
         )
-        key = digest(*fields.values())
+        key = digest(*(v for k, v in fields.items() if k != "compiler" or v != "clang"))
         group = groups.setdefault(
             key, dict(key=key, priority=priority, symptom=symptom, **fields, cases=[])
         )
@@ -1171,14 +1177,15 @@ def bead_text(group, work):
     extras = [group["flag"], group["convention"] if group["convention"] != "c" else ""]
     qualifiers = " ".join(filter(None, [group["kind"], *extras]))
     title = (
-        f"abi-cafe {group['target']} {group['shape']} {qualifiers}: "
+        f"abi-cafe {group['target']} {group['compiler']} {group['shape']} {qualifiers}: "
         f"{group['symptom']} ({group['leg']})"
     )
     cases = ", ".join(group["cases"][:5]) + (" ..." if len(group["cases"]) > 5 else "")
     warned = " Raise to P2 if Rust can express the ABI." if group["priority"] == 3 else ""
     body = f"""abi-cafe-key: {group['key']}
 
-Found by tools/fuzz/abi-cafe.py. Target {group['target']}, flags {group['flag'] or 'none'}, \
+Found by tools/fuzz/abi-cafe.py. Target {group['target']}, native {group['compiler']} \
+({group['compiler']} flavor), flags {group['flag'] or 'none'}, \
 convention {group['convention']}, first failing leg {group['leg']} ({group['kind']}), \
 shape class {group['shape']}.
 
