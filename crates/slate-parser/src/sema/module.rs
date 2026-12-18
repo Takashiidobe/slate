@@ -639,7 +639,9 @@ impl Lowerer {
         self.record_function(id, node, &function.specifiers, &attributes, true, true)
             .map_err(ResolveError::checked)?;
         let resolved = self.resolve_type(&function.specifiers, &function.declarator)?;
-        let resolved = self.types.apply_convention(resolved, &function.attributes);
+        let resolved = self
+            .types
+            .apply_convention(resolved, &function.attributes)?;
         let resolved = self.types.inherit_convention(id, resolved);
         let (return_c, ..) = self
             .types

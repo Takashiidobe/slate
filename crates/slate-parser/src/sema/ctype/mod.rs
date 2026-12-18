@@ -724,14 +724,28 @@ impl CTypes {
                 params,
                 variadic,
                 prototyped,
-                convention: _,
+                convention: previous,
                 ..
             } => CTypeKind::Function {
                 ret,
                 params,
                 variadic,
                 prototyped,
-                convention,
+                convention: match (previous, convention) {
+                    (CallConv::X86Regparm { count, .. }, CallConv::C | CallConv::X86Stdcall) => {
+                        CallConv::X86Regparm {
+                            count,
+                            stdcall: convention == CallConv::X86Stdcall,
+                        }
+                    }
+                    (CallConv::X86Stdcall, CallConv::X86Regparm { count, .. }) => {
+                        CallConv::X86Regparm {
+                            count,
+                            stdcall: true,
+                        }
+                    }
+                    _ => convention,
+                },
             },
             CTypeKind::Pointer(pointee, space) => {
                 CTypeKind::Pointer(self.with_convention(pointee, convention)?, space)

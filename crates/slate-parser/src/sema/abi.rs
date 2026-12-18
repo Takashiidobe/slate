@@ -344,6 +344,7 @@ impl<'a> AbiClassifier<'a> {
             None => AbiPass::Void,
         };
         let regparm = match (convention, calling) {
+            (_, CallConv::X86Regparm { count, .. }) => count,
             (
                 AbiConvention::X86Cdecl | AbiConvention::X86Win32,
                 CallConv::C | CallConv::X86Stdcall,

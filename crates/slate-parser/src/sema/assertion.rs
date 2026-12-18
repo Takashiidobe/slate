@@ -331,10 +331,10 @@ impl Checker<'_> {
         let mut returns = Returns::Unknown;
         let resolved = self
             .types
-            .resolve(&function.specifiers, &function.declarator);
+            .resolve(&function.specifiers, &function.declarator)
+            .and_then(|ty| self.types.apply_convention(ty, &function.attributes));
         self.resolution(&at, &resolved);
         if let Ok(ty) = resolved {
-            let ty = self.types.apply_convention(ty, &function.attributes);
             let linkage = file_scope.then(|| linkage(function.specifiers.storage));
             let declared = self.declare_object(&at, node, ty, None, linkage.flatten(), false);
             self.report(&at, declared);

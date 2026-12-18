@@ -305,6 +305,7 @@ impl Tables<'_> {
                 | ir::CallConv::X86Stdcall
                 | ir::CallConv::X86Fastcall
                 | ir::CallConv::X86Thiscall
+                | ir::CallConv::X86Regparm { .. }
                 | ir::CallConv::X86Regcall
                 | ir::CallConv::PreserveMost
                 | ir::CallConv::PreserveAll
@@ -323,6 +324,7 @@ impl Tables<'_> {
             | ir::CallConv::X86Stdcall
             | ir::CallConv::X86Fastcall
             | ir::CallConv::X86Vectorcall
+            | ir::CallConv::X86Regparm { .. }
             | ir::CallConv::X86Regcall
             | ir::CallConv::X86Thiscall
             | ir::CallConv::Win64
@@ -409,6 +411,12 @@ impl Tables<'_> {
             }
             .into())
         };
+        if let ir::CallConv::X86Regparm { count, .. } = convention {
+            return unsupported(format!(
+                "regparm({count}) differs from translation unit -mregparm={}",
+                self.module.machine.regparm
+            ));
+        }
         if Self::callee_saves_superset(convention) {
             return match function.body {
                 None => Ok(rust::Abi::CUnwind),
@@ -496,8 +504,7 @@ impl Tables<'_> {
 
 fn rustc_spells_shapes(signature: &ir::AbiSignature) -> bool {
     let native = |pass: &ir::AbiPass| matches!(pass, ir::AbiPass::Scalar | ir::AbiPass::NativeC);
-    signature.regparm == 0
-        && signature.arguments.iter().all(native)
+    signature.arguments.iter().all(native)
         && (native(&signature.result) || signature.result == ir::AbiPass::Void)
 }
 

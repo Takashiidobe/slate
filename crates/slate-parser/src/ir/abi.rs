@@ -34,6 +34,10 @@ pub enum CallConv {
     #[default]
     C,
     X86Stdcall,
+    X86Regparm {
+        count: u8,
+        stdcall: bool,
+    },
     X86Fastcall,
     X86Vectorcall,
     X86Regcall,
@@ -52,6 +56,7 @@ impl CallConv {
         match self {
             Self::C => "cdecl",
             Self::X86Stdcall => "stdcall",
+            Self::X86Regparm { .. } => "regparm",
             Self::X86Fastcall => "fastcall",
             Self::X86Vectorcall => "vectorcall",
             Self::X86Regcall => "regcall",
@@ -77,6 +82,7 @@ impl CallConv {
             | Self::Aapcs
             | Self::AapcsVfp => true,
             Self::X86Stdcall
+            | Self::X86Regparm { .. }
             | Self::X86Fastcall
             | Self::X86Vectorcall
             | Self::X86Regcall
@@ -87,6 +93,12 @@ impl CallConv {
 
 impl fmt::Display for CallConv {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Self::X86Regparm { count, stdcall } = self {
+            if *stdcall {
+                f.write_str("stdcall ")?;
+            }
+            return write!(f, "regparm({count})");
+        }
         f.write_str(self.keyword())
     }
 }
@@ -232,7 +244,7 @@ impl fmt::Display for AbiSignature {
         if self.calling != CallConv::C {
             write!(f, " {}", self.calling)?;
         }
-        if self.regparm != 0 {
+        if self.regparm != 0 && !matches!(self.calling, CallConv::X86Regparm { .. }) {
             write!(f, " regparm={}", self.regparm)?;
         }
         if self.sse_regparm {

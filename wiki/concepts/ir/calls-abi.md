@@ -297,9 +297,13 @@ across an extern boundary (`transparent_union_call.c`).
   `stdcall` `AbiSignature` (`x86_cdecl regparm=3(scalar) -> scalar`): the first
   N integer-class registers (`eax`, `edx`, `ecx`) carry arguments as clang's
   `inreg` assigns them. gcc and clang both pass a variadic function's fixed
-  arguments on the stack, so variadics get none. It is recorded, not modeled:
-  rustc's `-Zregparm=N` is the matching switch. The per-function `regparm(N)`
-  attribute is not applied yet.
+  arguments on the stack, so variadics get none. On non-variadic 32-bit x86
+  cdecl and stdcall functions, `regparm(N)` overrides the translation unit
+  default. A different count, including zero, travels in the function type
+  as `CallConv::X86Regparm` and sets `AbiSignature.regparm`. Matching counts
+  keep the ordinary convention. Slate rejects overrides on functions and
+  function pointers because rustc sets `-Zregparm=N` for the whole crate.
+  See `clang/linux/i686/regparm_attribute.c`.
 - gcc's `-msseregparm` on 32-bit x86 marks `sseregparm` on every signature
   whose `float`/`double` values move to XMM registers: the result always, the
   fixed parameters only when the function is not variadic (`long double` stays

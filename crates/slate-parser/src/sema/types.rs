@@ -2813,13 +2813,13 @@ impl TypeResolver {
             };
             self.resolve(&specifiers, declarator)?
         };
-        Ok(self.apply_convention(resolved, attributes))
+        self.apply_convention(resolved, attributes)
     }
 
     pub(super) fn calling_convention<'a>(
-        &self,
+        &mut self,
         attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
-    ) -> Option<CallConv> {
+    ) -> Result<Option<CallConv>, ResolveError> {
         use crate::ast::{CallingConvention as Convention, PcsConvention};
         let target = self.dialect.target();
         let family = target.family;
@@ -2827,9 +2827,12 @@ impl TypeResolver {
         let x86 = family == TargetFamily::X86;
         let x86_family = family.is_x86();
         let preserve_family = matches!(family, TargetFamily::X86_64 | TargetFamily::AArch64);
-        attributes
-            .into_iter()
-            .filter_map(|attribute| match &attribute.value {
+        let default_regparm = target.abi.default_regparm;
+        let default_convention = target.abi.default_convention;
+        let mut regparm = None;
+        let mut calling = None;
+        for attribute in attributes {
+            let selected = match &attribute.value {
                 Attribute::CallingConvention(convention) => match convention {
                     Convention::MsAbi if windows => Some(CallConv::C),
                     Convention::MsAbi if preserve_family => Some(CallConv::Win64),
@@ -2844,6 +2847,18 @@ impl TypeResolver {
                             PcsConvention::Aapcs => CallConv::Aapcs,
                             PcsConvention::AapcsVfp => CallConv::AapcsVfp,
                         })
+                    }
+                    Convention::RegParm(expr) if x86 => {
+                        let count = match u8::try_from(self.constant_integer(expr)?) {
+                            Ok(n @ 0..=3) => n,
+                            _ => {
+                                return Err(ResolveError::Rejected(
+                                    "regparm count must be between 0 and 3",
+                                ));
+                            }
+                        };
+                        regparm = Some(count);
+                        None
                     }
                     Convention::PreserveMost
                     | Convention::PreserveAll
@@ -2862,7 +2877,7 @@ impl TypeResolver {
                     }
                     Convention::Cdecl
                         if family == TargetFamily::X86_64
-                            && target.abi.default_convention == CallConv::Win64 =>
+                            && default_convention == CallConv::Win64 =>
                     {
                         Some(CallConv::Win64)
                     }
@@ -2877,8 +2892,20 @@ impl TypeResolver {
                     }
                 },
                 _ => None,
-            })
-            .last()
+            };
+            calling = selected.or(calling);
+        }
+        if let Some(count) = regparm
+            && count != default_regparm
+            && let base @ (CallConv::C | CallConv::X86Stdcall) =
+                calling.unwrap_or(default_convention)
+        {
+            return Ok(Some(CallConv::X86Regparm {
+                count,
+                stdcall: base == CallConv::X86Stdcall,
+            }));
+        }
+        Ok(calling)
     }
 
     pub(super) fn default_convention(&self, name: Option<&str>) -> CallConv {
@@ -2918,11 +2945,11 @@ impl TypeResolver {
         &mut self,
         q: QualType,
         attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
-    ) -> QualType {
-        match self.calling_convention(attributes) {
+    ) -> Result<QualType, ResolveError> {
+        Ok(match self.calling_convention(attributes)? {
             Some(convention) => self.ctypes.with_convention(q, convention).unwrap_or(q),
             None => q,
-        }
+        })
     }
 
     pub fn resolve(
@@ -2958,7 +2985,7 @@ impl TypeResolver {
             None => base,
         };
         let base = self.qualify(base, &specifiers.qualifiers)?;
-        let convention = self.calling_convention(&specifiers.attributes);
+        let convention = self.calling_convention(&specifiers.attributes)?;
         let resolved = match convention {
             Some(convention) if has_function_declarator(declarator) => {
                 self.derive(declarator, base, Some(convention))?
@@ -3324,7 +3351,7 @@ impl TypeResolver {
             Declarator::Name(_) | Declarator::Abstract => Ok(q),
             Declarator::Grouped(inner) => self.derive(inner, q, innermost),
             Declarator::Attributed { inner, attributes } => {
-                let q = self.apply_convention(q, attributes);
+                let q = self.apply_convention(q, attributes)?;
                 self.derive(inner, q, innermost)
             }
             Declarator::Pointer {
@@ -3332,7 +3359,7 @@ impl TypeResolver {
                 qualifiers,
                 attributes,
             } => {
-                let q = self.apply_convention(q, attributes);
+                let q = self.apply_convention(q, attributes)?;
                 let pointer = self.ctypes.pointer(q);
                 let q = self.qualify(pointer, qualifiers)?;
                 self.derive(inner, q, innermost)
@@ -3342,7 +3369,7 @@ impl TypeResolver {
                 qualifiers,
                 attributes,
             } => {
-                let q = self.apply_convention(q, attributes);
+                let q = self.apply_convention(q, attributes)?;
                 let pointer = self.ctypes.block_pointer(q);
                 let q = self.qualify(pointer, qualifiers)?;
                 self.derive(inner, q, innermost)
@@ -3549,7 +3576,7 @@ impl TypeResolver {
                 } => (inner, qualifiers, attributes, true),
                 _ => break,
             };
-            if let Some(convention) = self.calling_convention(attributes) {
+            if let Some(convention) = self.calling_convention(attributes)? {
                 match self.ctypes.with_convention(q, convention) {
                     Some(converted) => q = converted,
                     None => deferred = Some(convention),
@@ -5576,22 +5603,22 @@ fn without_conventions(specifiers: &DeclarationSpecifiers) -> DeclarationSpecifi
 }
 
 fn view_convention<'a>(
-    resolver: &TypeResolver,
+    resolver: &mut TypeResolver,
     parameters: &crate::ir::Parameters,
     name: &str,
     attributes: impl IntoIterator<Item = &'a Span<Attribute>>,
-) -> CallConv {
+) -> Result<CallConv, ResolveError> {
     let convention = resolver
-        .calling_convention(attributes)
+        .calling_convention(attributes)?
         .unwrap_or_else(|| resolver.default_convention(Some(name)));
     if matches!(
         parameters,
         crate::ir::Parameters::Prototype { variadic: true, .. }
     ) && !convention.admits_variadic()
     {
-        return CallConv::C;
+        return Ok(CallConv::C);
     }
-    convention
+    Ok(convention)
 }
 
 fn direct_name(declarator: &Declarator) -> Option<&str> {
@@ -5703,6 +5730,17 @@ pub(super) fn resolve_type_module(
                     ty,
                     atomic: resolver.ctypes.quals(return_c).is_atomic,
                 });
+                let calling = view_convention(
+                    &mut resolver,
+                    &parameters,
+                    name,
+                    function
+                        .specifiers
+                        .attributes
+                        .iter()
+                        .chain(function.declarator.grouped_attributes())
+                        .chain(&function.attributes),
+                )?;
                 let abi = super::abi::AbiClassifier::new(&resolver, &module.target)
                     .declaration_parts(
                         result.as_ref(),
@@ -5711,17 +5749,7 @@ pub(super) fn resolve_type_module(
                             &parameters,
                             crate::ir::Parameters::Prototype { variadic: true, .. }
                         ),
-                        view_convention(
-                            &resolver,
-                            &parameters,
-                            name,
-                            function
-                                .specifiers
-                                .attributes
-                                .iter()
-                                .chain(function.declarator.grouped_attributes())
-                                .chain(&function.attributes),
-                        ),
+                        calling,
                     )?;
                 let lowered = declaration.derive(Function {
                     id: BindingId(next_binding),
@@ -5768,6 +5796,16 @@ pub(super) fn resolve_type_module(
                         ty,
                         atomic: resolver.ctypes.quals(return_c).is_atomic,
                     });
+                    let calling = view_convention(
+                        &mut resolver,
+                        &parameters,
+                        name,
+                        item.specifiers
+                            .attributes
+                            .iter()
+                            .chain(declarator.declarator.grouped_attributes())
+                            .chain(&declarator.attributes),
+                    )?;
                     let abi = super::abi::AbiClassifier::new(&resolver, &module.target)
                         .declaration_parts(
                             result.as_ref(),
@@ -5776,16 +5814,7 @@ pub(super) fn resolve_type_module(
                                 &parameters,
                                 crate::ir::Parameters::Prototype { variadic: true, .. }
                             ),
-                            view_convention(
-                                &resolver,
-                                &parameters,
-                                name,
-                                item.specifiers
-                                    .attributes
-                                    .iter()
-                                    .chain(declarator.declarator.grouped_attributes())
-                                    .chain(&declarator.attributes),
-                            ),
+                            calling,
                         )?;
                     let lowered = declarator.derive(Function {
                         id: BindingId(next_binding),
