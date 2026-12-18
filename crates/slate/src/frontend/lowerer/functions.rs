@@ -529,7 +529,16 @@ impl FunctionLowerer<'_, '_> {
         let abi = self.tables.function_abi(function)?;
         self.dependencies.vectorcall |= abi == rust::Abi::VectorcallUnwind;
         let vector_feature = self.tables.vector_abi_feature(function)?;
-        let ret = self.lower_return(function)?;
+        let boundary = self
+            .tables
+            .function_memory_boundary(function.value.id, true)?;
+        let ret = match boundary
+            .as_ref()
+            .and_then(|boundary| boundary.result.clone())
+        {
+            Some(stand_in) => Some(stand_in),
+            None => self.lower_return(function)?,
+        };
         let mut attrs: Vec<Attr> = self
             .tables
             .builtin_library(function.value.id)
@@ -547,7 +556,16 @@ impl FunctionLowerer<'_, '_> {
         if function.symbol.weak {
             let mut params = fixed
                 .iter()
-                .map(|parameter| self.lower_type(&parameter.ty))
+                .enumerate()
+                .map(|(index, parameter)| {
+                    match boundary
+                        .as_ref()
+                        .and_then(|boundary| boundary.argument(index))
+                    {
+                        Some(stand_in) => Ok(stand_in.clone()),
+                        None => self.lower_type(&parameter.ty),
+                    }
+                })
                 .collect::<Result<Vec<_>>>()?;
             if *variadic {
                 params.push(rust::Type::Variadic);
@@ -596,6 +614,12 @@ impl FunctionLowerer<'_, '_> {
                 })
                 .map(|(index, parameter)| {
                     let ty = match self.tables.parameter_borrow(function.value.id, index) {
+                        _ if let Some(stand_in) = boundary
+                            .as_ref()
+                            .and_then(|boundary| boundary.argument(index)) =>
+                        {
+                            Ok(stand_in.clone())
+                        }
                         _ if self.tables.parameter_c_string(function.value.id, index) => {
                             Ok(c_string_type())
                         }
@@ -758,6 +782,14 @@ impl FunctionLowerer<'_, '_> {
                 ret_spelling: Default::default(),
             }));
         }
+        let boundary = self.tables.function_memory_boundary(
+            function.value.id,
+            !matches!(function.linkage, ir::Linkage::Internal),
+        )?;
+        self.returns_memory = boundary
+            .as_ref()
+            .and_then(|boundary| boundary.result.clone())
+            .zip(ret.clone());
         self.dispatch_params = params.clone();
         let mut statements = self.lower_statement_list(body)?;
         statements.extend(self.remaining_statement_comments(body));
@@ -781,6 +813,30 @@ impl FunctionLowerer<'_, '_> {
             })
             .collect();
         statements.splice(0..0, rebound);
+        if let Some(boundary) = &boundary {
+            let mut entry = Vec::new();
+            for (index, param) in params.iter_mut().enumerate() {
+                let Some(stand_in) = boundary.argument(index) else {
+                    continue;
+                };
+                let record = std::mem::replace(&mut param.ty, stand_in.clone());
+                let incoming = format!("__slate_sysv_{}", param.name);
+                let name = std::mem::replace(&mut param.name, incoming);
+                let mutable = std::mem::replace(&mut param.mutable, false);
+                entry.push(Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    name,
+                    mutable,
+                    Some(record.clone()),
+                    Some(Expr::Transmute {
+                        from: stand_in.clone(),
+                        to: record,
+                        expr: Box::new(Expr::var(param.name.as_str().into())),
+                    }),
+                ));
+            }
+            statements.splice(0..0, entry);
+        }
         let mut lengths = Vec::new();
         let mut dropped = Vec::new();
         for (index, param) in fixed.iter().enumerate() {
@@ -895,6 +951,10 @@ impl FunctionLowerer<'_, '_> {
             Some(ir::Inlining::Hint) | None => None,
         };
         let cold = function.semantics.cold.then_some(rust::Attr::Cold);
+        let ret = match &self.returns_memory {
+            Some((stand_in, _)) => Some(stand_in.clone()),
+            None => ret,
+        };
         let ret_spelling = self.return_spelling(function, ret.as_ref());
         Ok(Item::Fn(FnDef {
             comments: self.claim_comments(function.id),

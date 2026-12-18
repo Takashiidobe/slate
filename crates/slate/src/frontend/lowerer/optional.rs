@@ -292,10 +292,18 @@ impl FunctionLowerer<'_, '_> {
     }
 
     pub(super) fn lower_returned(&mut self, value: &ir::Value) -> Result<Expr> {
-        match self.returns {
+        let returned = match self.returns {
             Some(borrow) => self.lower_borrow(value, borrow),
             None => self.lower_value_as(value, self.returns_arch),
-        }
+        }?;
+        Ok(match self.returns_memory.clone() {
+            Some((stand_in, record)) => Expr::Transmute {
+                from: record,
+                to: stand_in,
+                expr: Box::new(returned),
+            },
+            None => returned,
+        })
     }
 
     pub(super) fn lower_element_borrow(

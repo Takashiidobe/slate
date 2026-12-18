@@ -82,6 +82,7 @@ impl<'a, 'm> FunctionLowerer<'a, 'm> {
             reassigned_borrows: HashSet::new(),
             returns: None,
             returns_arch: None,
+            returns_memory: None,
             lifted_call: None,
             present: HashSet::new(),
             views: HashMap::new(),

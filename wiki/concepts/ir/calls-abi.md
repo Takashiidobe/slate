@@ -84,7 +84,7 @@ over-aligned; `win64` records) agrees:
 | Case                                                                                        | Conventions                                                                      | Explicit shape                                           |
 | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `_Atomic` record/complex, clang and msvc flavors                                            | `sysv64`, `x86_cdecl`, `x86_win32`, `aapcs64`, `win_arm64`, `aapcs32_hard_float` | memory, integer, or non-HFA form of the qualified layout |
-| flexible array member, clang and msvc (gcc agrees with rustc)                               | `sysv64` (≤ 16 bytes), `win64` (1/2/4/8 bytes)                                   | `byval`/`byref` + `sret`                                 |
+| flexible array member, also through a record member, clang and msvc (gcc agrees with rustc) | `sysv64` (≤ 16 bytes), `win64` (1/2/4/8 bytes)                                   | `byval`/`byref` + `sret`                                 |
 | zero-length or flexible array in an otherwise homogeneous float record                      | `aapcs64`, `win_arm64`, `aapcs32_hard_float`                                     | integer pieces                                           |
 | `_Float16`, `__bf16`, `long double`, `__float128` members setting the register class        | `sysv64`, `aapcs64`, `win_arm64`                                                 | SysV eightbyte classes or HFA                            |
 | complex with such a component                                                               | `sysv64`, `aapcs64`, `win_arm64`                                                 | same                                                     |
@@ -103,6 +103,20 @@ over-aligned; `win64` records) agrees:
   stays `native_c`. HFA bases: every binary float on AArch64, only `f32`/`f64`
   on ARM32; GNU zero-size empty records are skipped.
 - Fixtures: `tests/fixtures/*/*/*/abi_rust_divergence.c`.
+- Lowering of `sysv64` records: `byval`/`sret` becomes
+  `slate_support::SysvMemory{align}<[u8; size - 3]>`, a same-size wrapper
+  around a packed `(u8, u16, [u8; N])`. rustc sends an unaligned non-ZST member
+  to MEMORY, so the stand-in passes byval/sret like clang. Definitions and
+  extern declarations spell the stand-in in their signatures, and a definition
+  rebinds the C record on entry. Calls transmute the arguments and result, and
+  an indirect call transmutes the fn pointer. A function address transmutes
+  from the stand-in signature, because fn-pointer types keep the C record.
+  Every site decides from the IR signature, so the Rust spellings agree.
+  `coerce<...>`, `byref`, and 1–2 byte records have no stand-in, and are a
+  `Construct::Function` barrier on an extern declaration, an indirect call, a
+  function address, and a non-internal definition
+  (`crates/slate/src/frontend/lowerer/sysv_memory.rs`, dylink
+  `abi_flexible_array`).
 
 ### `x86_win32`
 

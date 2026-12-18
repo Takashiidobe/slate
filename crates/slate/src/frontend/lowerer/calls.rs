@@ -104,8 +104,23 @@ impl FunctionLowerer<'_, '_> {
         callee: &ir::Callee,
         arguments: &[ir::Value],
         signature: &ir::Type,
+        abi: &ir::AbiSignature,
         discarded: bool,
     ) -> Result<Expr> {
+        let return_type = match self.tables.resolve_type(signature) {
+            ir::Type::Function { return_type, .. } => return_type.as_deref(),
+            _ => None,
+        };
+        let boundary = match callee {
+            ir::Callee::Direct(id) => self.tables.function_memory_boundary(*id, false)?,
+            ir::Callee::Indirect(_) => self.tables.memory_boundary(
+                &self.owner,
+                abi,
+                arguments.iter().map(|argument| &argument.ty),
+                return_type,
+                true,
+            )?,
+        };
         if let ir::Callee::Indirect(pointer) = callee
             && matches!(
                 self.tables.resolve_type(&pointer.ty),
@@ -163,6 +178,7 @@ impl FunctionLowerer<'_, '_> {
             }
             ir::Callee::Indirect(pointer) => {
                 let mut recv = self.lower_value(pointer)?;
+                let mut recv_ty = None;
                 if let ir::Type::Function {
                     prototyped: false,
                     return_type,
@@ -189,12 +205,24 @@ impl FunctionLowerer<'_, '_> {
                         ret: Box::new(ret),
                     };
                     if to != from {
+                        recv_ty = Some(to.clone());
                         recv = Expr::Transmute {
                             from,
                             to,
                             expr: Box::new(recv),
                         };
                     }
+                }
+                if let Some(boundary) = &boundary {
+                    let from = match recv_ty {
+                        Some(ty) => ty,
+                        None => self.lower_type(&pointer.ty)?,
+                    };
+                    recv = Expr::Transmute {
+                        to: boundary.retype(from.clone()),
+                        from,
+                        expr: Box::new(recv),
+                    };
                 }
                 Expr::MethodCall {
                     recv: Box::new(recv),
@@ -269,6 +297,16 @@ impl FunctionLowerer<'_, '_> {
                 continue;
             }
             let mut lowered = self.lower_call_argument(argument, variadic)?;
+            if let Some(stand_in) = boundary
+                .as_ref()
+                .and_then(|boundary| boundary.argument(index))
+            {
+                lowered = Expr::Transmute {
+                    from: self.lower_type(&argument.ty)?,
+                    to: stand_in.clone(),
+                    expr: Box::new(lowered),
+                };
+            }
             if !variadic
                 && matches!(callee, ir::Callee::Direct(id) if self.tables.support_functions.contains_key(id))
             {
@@ -390,6 +428,15 @@ impl FunctionLowerer<'_, '_> {
         } else {
             call
         };
+        let call = match (boundary.and_then(|boundary| boundary.result), return_type) {
+            (Some(stand_in), Some(ret)) => Expr::Transmute {
+                from: stand_in,
+                to: self.lower_type(ret)?,
+                expr: Box::new(call),
+            },
+            _ => call,
+        };
+        let names = &self.tables.names;
         let unsafe_call = match callee {
             ir::Callee::Direct(id) => names.get(id).is_some_and(|name| name.is_unsafe),
             ir::Callee::Indirect(_) => true,

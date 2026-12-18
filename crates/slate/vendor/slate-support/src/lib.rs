@@ -38,6 +38,11 @@ mod x86_builtins;
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 pub use x86_builtins::*;
 
+#[cfg(target_arch = "x86_64")]
+mod sysv_memory;
+#[cfg(target_arch = "x86_64")]
+pub use sysv_memory::*;
+
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 mod string_intrinsics {
     #[inline]

@@ -55,6 +55,7 @@ mod structure;
 mod sve;
 mod sve_table;
 mod switch;
+mod sysv_memory;
 mod target_features;
 mod types;
 mod values;
@@ -159,6 +160,7 @@ struct Tables<'m> {
     record_names: HashMap<TypeId, String>,
     stdio: stdio::StdioBindings,
     nested: HashMap<BindingId, &'m ir::NestedFunction>,
+    abi_functions: HashMap<BindingId, &'m ir::Function>,
     enumerators: HashMap<enumerators::EnumeratorKey, enumerators::NamedEnumerator>,
 }
 
@@ -287,6 +289,7 @@ struct FunctionLowerer<'a, 'm> {
     reassigned_borrows: HashSet<BindingId>,
     returns: Option<slate_analysis::Borrow>,
     returns_arch: Option<slate_analysis::stdarch::StdarchType>,
+    returns_memory: Option<(rust::Type, rust::Type)>,
     lifted_call: Option<slate_parser::ast::NodeId>,
     present: HashSet<BindingId>,
     views: HashMap<BindingId, (BindingId, ir::Value, ir::Value)>,
@@ -1236,6 +1239,12 @@ impl<'m> ModuleLowerer<'m> {
             record_names: record_names(module, files),
             stdio: Default::default(),
             nested,
+            abi_functions: module
+                .functions
+                .iter()
+                .filter(|function| function.value.abi.is_some())
+                .map(|function| (function.value.id, &function.value))
+                .collect(),
             enumerators: named_enumerators,
         };
         tables.over_aligned = statics

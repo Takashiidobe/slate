@@ -716,14 +716,26 @@ impl<'a> AbiClassifier<'a> {
     }
 
     fn flexible_in_memory(&self, ty: &Type) -> bool {
-        !self.types.flavor().is_gcc()
-            && matches!(
-                self.types.unaliased(ty),
-                Type::Defined(id) if matches!(
-                    &self.types.definitions[id.0 as usize].kind,
-                    TypeDefinitionKind::Record { fields: Some(fields), .. } if has_flexible_array(fields)
-                )
+        !self.types.flavor().is_gcc() && self.has_flexible_record(ty)
+    }
+
+    fn has_flexible_record(&self, ty: &Type) -> bool {
+        matches!(
+            self.types.unaliased(ty),
+            Type::Defined(id) if matches!(
+                &self.types.definitions[id.0 as usize].kind,
+                TypeDefinitionKind::Record { fields: Some(fields), .. } if self.has_flexible_array(fields)
             )
+        )
+    }
+
+    fn has_flexible_array(&self, fields: &[Span<Field>]) -> bool {
+        fields.iter().any(|field| {
+            matches!(
+                self.types.unaliased(&field.ty),
+                Type::Array { length: None, .. }
+            ) || self.has_flexible_record(&field.ty)
+        })
     }
 
     fn win32_argument(
@@ -1008,7 +1020,8 @@ impl<'a> AbiClassifier<'a> {
         {
             return Ok(pass);
         }
-        let flexible_in_memory = !self.types.flavor().is_gcc() && has_flexible_array(record.fields);
+        let flexible_in_memory =
+            !self.types.flavor().is_gcc() && self.has_flexible_array(record.fields);
         Ok(match convention {
             AbiConvention::SysV64 => self.sysv_record(record, flexible_in_memory, result)?,
             AbiConvention::Win64 if flexible_in_memory && matches!(size, 1 | 2 | 4 | 8) => {
@@ -1665,12 +1678,6 @@ fn is_rust_float(component: NumericType) -> bool {
         component,
         NumericType::Float(FloatType::F32 | FloatType::F64)
     )
-}
-
-fn has_flexible_array(fields: &[Span<Field>]) -> bool {
-    fields
-        .last()
-        .is_some_and(|field| matches!(field.ty, Type::Array { length: None, .. }))
 }
 
 fn aapcs_record(

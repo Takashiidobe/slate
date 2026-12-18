@@ -408,11 +408,22 @@ impl FunctionLowerer<'_, '_> {
                 if !self.tables.function_type_has_vector(&value.ty) {
                     self.dependencies.address_taken.insert(name.rust.clone());
                 }
-                Expr::Call {
+                let address = Expr::Call {
                     func: Box::new(Expr::var("Some".into())),
                     args: vec![Expr::var(name.rust.as_str().into())],
                     binding: CallBinding::Generated,
                     unsafe_: rust::Unsafe(false),
+                };
+                match self.tables.function_memory_boundary(id, true)? {
+                    Some(boundary) => {
+                        let declared = self.lower_type(&value.ty)?;
+                        Expr::Transmute {
+                            from: boundary.retype(declared.clone()),
+                            to: declared,
+                            expr: Box::new(address),
+                        }
+                    }
+                    None => address,
                 }
             }
             Some(name) => {
@@ -3297,10 +3308,11 @@ impl FunctionLowerer<'_, '_> {
                 callee,
                 arguments,
                 signature,
+                abi,
                 ..
             } => {
                 let discarded = self.discarded_call == Some(value.node.id);
-                self.lower_call(callee, arguments, signature, discarded)?
+                self.lower_call(callee, arguments, signature, abi, discarded)?
             }
             ValueKind::Aggregate { members, zero_fill } => {
                 self.lower_aggregate(&value.ty, members, *zero_fill)?
