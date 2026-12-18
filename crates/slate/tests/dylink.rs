@@ -5,6 +5,7 @@ use std::process::Command;
 
 const WINDOWS_TRIPLE: &str = "x86_64-pc-windows-msvc";
 const AARCH64_TRIPLE: &str = "aarch64-unknown-linux-gnu";
+const ARMV7_TRIPLE: &str = "armv7-unknown-linux-gnueabihf";
 const I686_TRIPLE: &str = "i686-unknown-linux-gnu";
 
 fn manifest_dir() -> &'static Path {
@@ -160,14 +161,15 @@ impl Platform {
         }
     }
 
-    fn linux_i686() -> Self {
+    fn linux_opt_in(name: &'static str, cross: support::CrossTarget) -> Self {
+        let triple = cross.rust_triple;
         Self {
-            name: "linux-i686",
-            triple: I686_TRIPLE,
+            name,
+            triple,
             dep_file: "libdep.so",
             dep_path: "./libdep.so",
-            translate_args: vec!["-std=c23".into(), format!("--target={I686_TRIPLE}")],
-            cross: Some(support::CrossTarget::i686_linux()),
+            translate_args: vec!["-std=c23".into(), format!("--target={triple}")],
+            cross: Some(cross),
             msvc_root: None,
             opt_in: true,
         }
@@ -587,10 +589,31 @@ fn dylink_linux_aarch64() {
 #[test]
 fn dylink_linux_i686() {
     if support::rust_target_installed(I686_TRIPLE) {
-        run_platform(&Platform::linux_i686());
+        run_platform(&Platform::linux_opt_in(
+            "linux-i686",
+            support::CrossTarget::i686_linux(),
+        ));
     } else {
         eprintln!("dylink: skipping linux-i686 leg, missing rust target {I686_TRIPLE}");
     }
+}
+
+#[test]
+fn dylink_linux_armv7() {
+    if !support::rust_target_installed(ARMV7_TRIPLE) {
+        eprintln!("dylink: skipping linux-armv7 leg, missing rust target {ARMV7_TRIPLE}");
+        return;
+    }
+    for tool in ["qemu-arm-static", "arm-linux-gnueabihf-gcc"] {
+        if Command::new(tool).arg("--version").output().is_err() {
+            eprintln!("dylink: skipping linux-armv7 leg, missing {tool}");
+            return;
+        }
+    }
+    run_platform(&Platform::linux_opt_in(
+        "linux-armv7",
+        support::CrossTarget::armv7_linux(),
+    ));
 }
 
 #[test]
