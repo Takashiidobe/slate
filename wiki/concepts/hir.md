@@ -1,0 +1,301 @@
+# Typed HIR
+
+<!-- toc -->
+- [Why](#why)
+- [The rule: HIR is desugared](#the-rule-hir-is-desugared)
+  - [Decisions that stay in lowering](#decisions-that-stay-in-lowering)
+- [Pipeline position](#pipeline-position)
+- [Arena and ids](#arena-and-ids)
+- [Expression nodes](#expression-nodes)
+- [Statements and declarations](#statements-and-declarations)
+- [Variably modified types](#variably-modified-types)
+- [Unevaluated operands](#unevaluated-operands)
+- [Errors](#errors)
+- [What stays on `TypeResolver`](#what-stays-on-typeresolver)
+- [Shared rules and the constant
+  folder](#shared-rules-and-the-constant-folder)
+- [Migration](#migration)
+- [Open questions](#open-questions)
+<!-- /toc -->
+
+Status: design, tracked by slate-5exy.29 (design bead slate-5exy.29.1). Nothing
+here is implemented yet. Once a phase lands, this page describes the code and
+[sema-passes](sema-passes.md) points here.
+
+The typed HIR is the tree sema's checker builds and lowering consumes. It
+replaces the untyped AST plus the `NodeId`-keyed `TypeResolver` side tables as
+the interface between checking and lowering.
+
+## Why
+
+Today a C rule is spread over four places: the typer decides
+(`TypeResolver::typed`), the checker walks and rejects (`assertion.rs`), a side
+table records the decision (`operand_conversions`, `choices`, …), and a lowering
+arm looks it up by AST `NodeId`. A forgotten record is a runtime `Internal`, the
+three walks (`assertion::validate`, `typer`, `validate::analyze`) have to agree
+on what they visit, and lowering re-reads the AST shape to find out what the
+checker already knew.
+
+With HIR the elaborator decides once and writes the decision into the node it
+returns. Lowering matches on that node. A missing fact cannot be represented.
+
+## The rule: HIR is desugared
+
+HIR is not the AST with a type per node. Every decision the checker makes is
+explicit in the tree, so lowering is a near-mechanical match from node to IR
+emitter:
+
+- Implicit conversions are `Convert` nodes (one per recorded `Step`).
+  Lvalue-to-rvalue is `Load`. Array and function decay are `Decay`.
+- Operands are already converted: a `Binary` node's children have the
+  computation type, and compound assignment carries its computation type and its
+  conversion back.
+- Selections are resolved away: `_Generic` and `__builtin_choose_expr` become
+  the selected operand. Vector swizzles carry their lanes and a cast to union
+  carries its member.
+- Sugar is erased: parentheses, typedef names, `typeof`, `_Static_assert` in an
+  expression, and `[[fallthrough]]`.
+- Names are bindings: identifiers are `BindingId`s, members are resolved field
+  indices, `goto`, `break`, `continue`, named jumps and `case` labels point at
+  their targets.
+- Constants are values: enumerators, folded `constexpr` reads, `sizeof` /
+  `_Alignof` / `offsetof` / `__builtin_types_compatible_p` /
+  `__builtin_classify_type` of non-VM operands, decoded character constants.
+- Initializers are the ordered write plan (`InitializerPlan`), whose elements
+  are HIR expressions.
+- Callees are resolved: a direct function, an indirect pointer, or a classified
+  builtin with its derived signature.
+
+When adding a node, ask: does lowering still have to look at a child's shape or
+type to choose what to emit? If yes, the decision is missing from HIR.
+
+### Decisions that stay in lowering
+
+These are emitter steps, not C decisions, and stay in lowering:
+
+- Truth tests: `enum_operand` and `condition` before `&&`, `||`, `!`, `if` and
+  loops. HIR keeps the operand's C type and lowering emits the test.
+- IR emission of a conversion (`emit_cast`, `emit_convert_to`): HIR says
+  `Convert { kind, to, reason }` and lowering picks the IR ops.
+- Layout and ABI: `abi.rs` classification, `ir_type` erasure, atomic shapes per
+  flavor, asm constraint lowering.
+- Post-lowering passes on IR: `effects_statements::normalize`, `sequencing`.
+
+## Pipeline position
+
+```text
+AST → names → elaborate (check + type + build HIR) → lower (HIR → ir::Module) → finish_module
+```
+
+- `elaborate` replaces the checker (`assertion::validate`), the typer
+  (`TypeResolver::typed`) and `validate::analyze` with one walk per item.
+- `lower` takes the HIR and no AST. It keeps the `TypeResolver` for `CTypes`,
+  layouts and binding-keyed facts.
+- `--dump-ir-types` and `--dump-ir-expressions` elaborate and print from HIR.
+
+## Arena and ids
+
+- One `Hir` arena per top-level item: `exprs: Vec<ExprNode>`,
+  `stmts: Vec<StmtNode>`, `decls: Vec<DeclNode>`, addressed by `ExprId`,
+  `StmtId`, `DeclId` (`u32` newtypes). Children are ids, never boxes.
+- Per item, because an item with errors throws its HIR away (see
+  [Errors](#errors)) and because nested functions, blocks and statement
+  expressions never escape their item.
+- Lowering walks HIR iteratively where depth matters (the `binary_chain`
+  special case becomes a post-order loop over the arena).
+- Ids are dense and in build order, so a later pass can keep its own
+  `Vec<T>` indexed by `ExprId` instead of a `HashMap<NodeId, T>`.
+
+## Expression nodes
+
+Every `ExprNode` has a header and a kind:
+
+| Header field | Meaning                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `ty`         | `QualType` of the result (an lvalue's object type, an rvalue's unqualified type)          |
+| `category`   | `RValue`, `LValue`, or `BitField { width, source_bits }` (today's `Typed.bits` and `source_bits`) |
+| `span`       | source span with macro `expansion`, for diagnostics and IR locations                      |
+| `macros`     | macro value expansions and holes opened at this node, from `MacroStructure`               |
+
+HIR has no AST back-pointer, and lowering never sees an AST `NodeId`. The
+pre-sema syntactic analyses are applied by the elaborator as it builds each
+node:
+
+- `MacroStructure` regions, holes and value-expansion ids are copied into the
+  `macros` header (and the statement equivalent). Lowering emits `macro_values`
+  from the header instead of looking them up by `NodeId`.
+- Macro type arguments (`MacroStructure::type_arguments`, AST `TypeName`s) are
+  resolved by the elaborator, not by `resolve_macro_type_arguments` in
+  lowering.
+- `LibraryAsserts` and `LibraryCalls` store cloned AST `Expr`s that lowering
+  lowers itself today. The elaborator elaborates those expressions and emits
+  `LibraryAssert` and `LibraryCall` nodes (below).
+
+| HIR kind                                           | From AST                                    | Replaces                                       |
+| -------------------------------------------------- | ------------------------------------------- | ---------------------------------------------- |
+| `Var(BindingId)`, `Function(BindingId)`            | `Identifier`                                | `references`, `entities.ty`                    |
+| `Constant { value: Operand, spelling }`            | literals, enumerators, folded reads, ICEs   | `constexpr_values`, `constants`, `integer_limits`, enumerator spellings |
+| `Null`                                             | null pointer constants, `nullptr`           | the cast-of-zero special case                  |
+| `StringLiteral`                                    | `StringLiteral`                             |                                                |
+| `Convert { kind, reason, operand }`                | implicit                                    | `operand_conversions`, `conversions`           |
+| `Load(place)`                                      | implicit                                    | `lvalue_conversion` in `read`                  |
+| `Decay { array \| function, operand }`             | implicit                                    |                                                |
+| `Unary` / `Binary` / `Logical` / `Compare`         | `Unary`, `Binary`                           | `computation_types`                            |
+| `Assign`, `CompoundAssign { computation, back }`   | `Assign`                                    | `computation_types`, result conversion         |
+| `IncDec { prefix, target, step }`                  | `Unary`/`Postfix` `++`/`--`                 |                                                |
+| `Conditional { cond, then: Option, else }`         | `Conditional` (GNU `?:` keeps `then: None`) |                                                |
+| `Comma`                                            | `Comma`                                     |                                                |
+| `Call { callee, args, signature }`                 | `Call`                                      | `derived_signatures`, `transparent_arguments`, `overload_candidates` |
+| `Builtin { builtin, args, signature }`             | builtin `Call`                              | `builtin_callee` classification in lowering    |
+| `Deref`, `AddressOf`                               | `*`, `&`                                    |                                                |
+| `Field { base, path, bit_field }`                  | `Member` (`->` is `Deref` + `Field`)        | field lookup in lowering                       |
+| `Offset { pointer, index, element }`               | `Index`, pointer `+`/`-`                    | `pointer_offset`                               |
+| `VectorElement`, `Swizzle { lanes }`               | `Index`/`Member` on vectors                 | `Choice::Lanes`                                |
+| `Cast { kind, operand }`, `UnionCast { member }`   | `Cast`                                      | `conversions`, `Choice::Member`                |
+| `CompoundLiteral { storage, init }`                | `CompoundLiteral`                           | `compound_storage`, `initializer_plans`        |
+| `VlaSize { ty, operand: Option }`                  | `sizeof`/`_Countof` of a VM type            | VLA `sizeof` re-lowering                       |
+| `OffsetOf { base, runtime_indices }`               | `OffsetOf` with runtime indices             | `OffsetOfPath`                                 |
+| `VaArg { list, ty, convention }`                   | `VaArg`                                     |                                                |
+| `BitCast`, `ConvertVector`                         | same                                        |                                                |
+| `LabelAddress(BindingId)`                          | `LabelAddress`                              | the `names.references` scan in lowering        |
+| `StatementExpression { stmts, result }`            | `StatementExpression`                       | `locals`                                       |
+| `BlockLiteral { signature, captures, body }`       | `Block`                                     | `block_signatures`                             |
+| `LibraryAssert { condition, spelling, debug_only }`, `DiscardedAssert` | `assert` macro expansions | `LibraryAsserts`, `checked_discarded_asserts`  |
+| `LibraryCall { function, args }`                   | recognized library macro calls              | `LibraryCalls`                                 |
+| (erased)                                           | `Paren`, `Generic`, `__builtin_choose_expr`, `StaticAssert` | `choices` (`Choice::Operand`)  |
+
+## Statements and declarations
+
+Statements are mostly one-to-one with `StmtKind`, with names resolved:
+
+- `Goto(BindingId)`, `Break(StmtId)`, `Continue(StmtId)`; named jumps point at
+  their loop (`named_jumps` goes away), and lowering's `break_targets` /
+  `continue_targets` stacks become a lookup of the target's IR label.
+- `Switch { discriminant (converted), cases: Vec<(range, StmtId)> }` with
+  folded case values.
+- `Compound { fp_region, stmts }`: the `FloatingPragmas` state is on the node,
+  so lowering does not replay pragmas.
+- `If` / `While` / `For` hold a condition `ExprId` with its C type. Lowering
+  emits the truth test.
+- `Asm`, `MsAsm`, `SehTry`, `Defer`, `Omp { directive, step_type, … }`
+  (`openmp_step_types` moves onto the node).
+
+Declarations carry what lowering now re-derives:
+
+- `Object { binding, ty (merged), storage, linkage, symbol, init }`.
+  `ty` replaces `declared_types` and `declarator_types`, and `init` is
+  `Expr(ExprId)` or `Plan(InitPlan)`.
+- `Function { binding, ty, parameters (with promoted types), body }`.
+  `promoted_parameters` moves onto the parameters.
+- `Typedef` / tag definitions keep their `TypeId` from the existing memo
+  (`define_alias`, `define_tag`), plus the extent captures below.
+
+## Variably modified types
+
+`Extent::Variable(Option<BindingId>)` already exists. Today the checker types
+with `None` (`provisional_extents`), lowering mints the `BindingId` (`fresh` in
+`Lowerer::extents`) and resolves the declarator, cast or initializer plan again
+with the bound type.
+
+In HIR the elaborator binds every extent when it first meets it:
+
+- Each array size expression reserves a `BindingId`, which generalizes
+  `reserve_extents` (today only `__auto_type`). Types are built as
+  `Extent::Variable(Some(id))` from the start, so they can be memoized like any
+  other type.
+- The declaration, typedef, cast, compound literal or `typeof` that introduces
+  them carries `extents: Vec<(BindingId, ExprId)>` in evaluation order. Lowering
+  emits one capture per entry and nothing else.
+- `provisional_extents`, `declare_provisional_alias`, the no-memo rule for
+  `has_unbound_extent`, and lowering's re-planning of initializers with unbound
+  roots all go away.
+
+Expected churn: extent `BindingId`s and VLA `TypeId`s are numbered at
+elaboration instead of lowering, so fixtures with VLAs renumber.
+
+## Unevaluated operands
+
+The elaborator builds HIR for every operand, evaluated or not, because the
+operand's rules (rejections, warnings) are the same. The parent decides what
+survives:
+
+- `sizeof`, `_Alignof`, `_Countof` of a non-VM operand: the node becomes a
+  `Constant` and the operand subtree is unreachable.
+- `sizeof` of a VM operand: `VlaSize { operand: Some(id) }`, lowered only when
+  it has effects, as today.
+- `typeof` of a VM expression: its extents are captured where the type is used,
+  only if the operand has effects (today `typeof_evaluations`).
+- `_Generic` control and `__builtin_choose_expr`'s unselected arm are built and
+  dropped.
+
+## Errors
+
+- The elaborator returns `Result<ExprId, ResolveError>` per node, keeps the
+  `rejected_at` innermost-rejection rule, and keeps visiting after an error so
+  later statements are still diagnosed.
+- An item with any error keeps its diagnostics and drops its HIR, so HIR has
+  no error nodes and lowering never sees a partial item.
+- `Unimplemented` and `UnsupportedBuiltin` become elaboration results too. The
+  item's slot holds the error, and lowering reports it when it reaches the item,
+  so items keep being reported in order.
+- All warnings move to the elaborator. Lowering-time diagnostics today (for
+  example `warn_arguments_without_prototype`) move with their rule.
+- Lowering's remaining errors are `Internal` guards on emitter shapes. The
+  "missing fact" family (`typer memo miss`, "unresolved enumerator constant",
+  "missing label address binding", …) cannot happen and is deleted.
+
+## What stays on `TypeResolver`
+
+`BindingId`- and `TypeId`-keyed facts describe declarations, not nodes, and
+stay: `ctypes`, `entities`, `constants`, `aliases`, `tag_*`, `definitions`,
+`record_fields`, `field_*`, `overload_sets`, `pragmas`, diagnostics.
+
+`c_nodes` is keyed by IR node, not AST, and stays.
+
+Every AST-`NodeId`-keyed table moves onto HIR and is deleted:
+`expression_types`, `constexpr_values`, `integer_limits`, `conversions`,
+`operand_conversions`, `computation_types`, `choices`, `derived_signatures`,
+`transparent_arguments`, `overload_candidates`, `overload_errors`,
+`compound_storage`, `block_signatures`, `promoted_parameters`,
+`openmp_step_types`, `named_jumps`, `typeof_operands`, `declared_types`,
+`declarator_types`, `initializer_plans`, `unsupported_declarations`,
+`checked_discarded_asserts`, `references`, `declarations`, `extents`, plus
+lowering's `jump_targets` and `reserved_extents`. Tables used only during
+elaboration (`alias_definitions`, `item_diagnostics`) may stay as elaborator
+state.
+
+## Shared rules and the constant folder
+
+- `numeric::binary_rule` / `unary_rule`, `atomic::fetch_rule` and
+  `asm_operand_rule` take typed operands (`QualType` plus category), so they
+  work on HIR without knowing about AST.
+- The constant folder (`constant_value_with_context`) folds HIR subtrees. The
+  elaborator calls it for case labels, array sizes, ICEs and null pointer
+  constants right after building the subtree, and replaces a folded node with
+  `Constant`.
+
+## Migration
+
+Each phase deletes its old path before the next starts. IR changes in the same
+commit are allowed; regenerate FileChecks with the phase.
+
+| Phase | Bead                     | Scope                                                                                 |
+| ----- | ------------------------ | ------------------------------------------------------------------------------------- |
+| 1     | slate-5exy.29.1          | this page                                                                             |
+| 2     | slate-5exy.29.2          | `sema/hir.rs`: arena, ids, node types; no producers                                   |
+| 3     | slate-5exy.29.3 (.1–.4)  | expressions per family; `Lowerer::expr`/`place` take `ExprId`                         |
+| 4     | slate-5exy.29.4          | statements; checker and `validate::analyze` become one walk                           |
+| 5     | slate-5exy.29.5          | declarations, initializer plans, bound VLA extents                                    |
+| 6     | slate-5exy.29.6          | delete leftover tables and missing-fact `Internal`s, port dump paths, update docs     |
+
+During phase 3, statements and declarations are still AST and reach an
+expression's HIR through one temporary `roots: HashMap<NodeId, ExprId>` filled
+by the elaborator for each expression root (statement expression, condition,
+initializer element, case label, asm operand, array size). Phases 4 and 5 shrink
+it and phase 6 deletes it.
+
+## Open questions
+
+- Diagnostic order: reporting `Unimplemented` per item is the same as today.
+  Moving lowering-time warnings into the elaborator can reorder warnings inside
+  an item. That is accepted, but check it against the clang oracle fixtures.
