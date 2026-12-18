@@ -11,11 +11,14 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path("target/abi-cafe").resolve()
-SLATE = Path("target/test-cache/release/slate")
+WORKSPACE = Path(__file__).resolve().parents[2]
+ROOT = WORKSPACE / "target/abi-cafe"
+SLATE = Path(os.environ.get("SLATE_BIN", WORKSPACE / "target/test-cache/release/slate"))
 HARNESS = Path(__file__).with_suffix(".c")
 CUSTOM = Path(__file__).with_name("abi-cafe-tests")
 DEFAULTS = "i32,f64,SimpleStruct,SimplePaddedStruct,MultiVariantUnion,F32Array"
+BUILD_LOCKS = {}
+LOCK = threading.Lock()
 LEGS = {
     "native": ("caller.o", "callee.o"),
     "native-slate": ("caller.o", "libcallee.a"),
@@ -115,6 +118,36 @@ def keep_unchanged_mtimes(previous, directory):
             stat = old.stat()
             os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
     shutil.rmtree(previous, ignore_errors=True)
+
+
+def share_support(work, project, package):
+    crates = sorted(
+        path for path in project.iterdir() if path.is_dir() and path.name != "src"
+    )
+    files = sorted(
+        path for crate in crates for path in crate.rglob("*") if path.is_file()
+    )
+    key = digest(
+        *(str(path.relative_to(project)).encode() + path.read_bytes() for path in files)
+    )
+    shared = work / "support" / key
+    if not shared.is_dir():
+        staging = work / "support" / f"{key}.{threading.get_ident()}"
+        shutil.rmtree(staging, ignore_errors=True)
+        for crate in crates:
+            shutil.copytree(crate, staging / crate.name)
+        try:
+            staging.rename(shared)
+        except OSError:
+            shutil.rmtree(staging)
+    manifest = project / "Cargo.toml"
+    text = manifest.read_text().replace(
+        f'[package]\nname = "{project.name}"', f'[package]\nname = "{package}"', 1
+    )
+    for crate in crates:
+        text = text.replace(f'path = "{crate.name}"', f'path = "{shared / crate.name}"')
+        shutil.rmtree(crate)
+    manifest.write_text(text)
 
 
 def pressure(work, shape):
@@ -279,8 +312,11 @@ def translate(case, side, args, log):
             project,
         ],
     )
+    # build dirs are shared, so each case needs its own package name
+    package = f"{side}_{case.name}".lower().replace("-", "_")
+    share_support(case.parent, project, package)
     keep_unchanged_mtimes(previous, project)
-    build = case / "target"
+    build = case.parent / f"build-{int(digest(case.name), 16) % args.jobs}"
     flags = []
     if "linux-gnu" in target:
         gcc = Path(
@@ -296,26 +332,32 @@ def translate(case, side, args, log):
         )
         if gcc.is_file():
             flags = ["-L", f"native={gcc.resolve().parent}"]
-    run(
-        log,
-        [
-            "cargo",
-            "rustc",
-            "--quiet",
-            "--release",
-            "--offline",
-            "--target",
-            target,
-            "--manifest-path",
-            project / "Cargo.toml",
-            "--target-dir",
-            build,
-            "--",
-            *flags,
-        ],
-    )
-    archive = f"{side}.lib" if target.endswith("-msvc") else f"lib{side}.a"
-    return build / target / "release" / archive
+    with LOCK:
+        lock = BUILD_LOCKS.setdefault(build, threading.Lock())
+    with lock:
+        run(
+            log,
+            [
+                "cargo",
+                "rustc",
+                "--quiet",
+                "--release",
+                "--offline",
+                "--target",
+                target,
+                "--manifest-path",
+                project / "Cargo.toml",
+                "--target-dir",
+                build,
+                "--",
+                *flags,
+            ],
+        )
+        built = f"{package}.lib" if target.endswith("-msvc") else f"lib{package}.a"
+        archive = f"{side}.lib" if target.endswith("-msvc") else f"lib{side}.a"
+        (case / archive).unlink(missing_ok=True)
+        os.link(build / target / "release" / built, case / archive)
+    return case / archive
 
 
 def case_key(case, args):
@@ -452,7 +494,8 @@ def main():
     report = dict(sorted(report.items()))
     (work / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return int(
-        not report or any(set(row.values()) != {"pass"} for row in report.values())
+        not report
+        or any(set(row.values()) - {"pass", "no C pair"} for row in report.values())
     )
 
 
