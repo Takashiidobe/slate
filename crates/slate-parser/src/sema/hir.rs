@@ -1,0 +1,365 @@
+use super::builtins::{ClangBuiltin, CustomBuiltin};
+use super::ctype::QualType;
+use super::ctype::convert::CastKind;
+use super::numeric::ResolveError;
+use super::operand::Operand;
+use super::pragmas::FloatingRegion;
+use crate::ast::{MacroExpansionId, Span};
+use crate::const_expr::{BinaryOp, StringLiteral};
+use crate::ir::{
+    AggregateTarget, BindingId, ConversionReason, Linkage, LiteralSpelling, StorageDuration,
+    SymbolAttributes, VaConvention,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) struct ExprId(u32);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) struct StmtId(u32);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) struct DeclId(u32);
+
+#[derive(Default)]
+pub(super) struct Hir {
+    exprs: Vec<Expr>,
+    stmts: Vec<Stmt>,
+    decls: Vec<Decl>,
+}
+
+impl Hir {
+    pub(super) fn add_expr(&mut self, expr: Expr) -> Result<ExprId, ResolveError> {
+        let id = next_index(self.exprs.len())?;
+        self.exprs.push(expr);
+        Ok(ExprId(id))
+    }
+
+    pub(super) fn add_stmt(&mut self, stmt: Stmt) -> Result<StmtId, ResolveError> {
+        let id = next_index(self.stmts.len())?;
+        self.stmts.push(stmt);
+        Ok(StmtId(id))
+    }
+
+    pub(super) fn add_decl(&mut self, decl: Decl) -> Result<DeclId, ResolveError> {
+        let id = next_index(self.decls.len())?;
+        self.decls.push(decl);
+        Ok(DeclId(id))
+    }
+}
+
+fn next_index(len: usize) -> Result<u32, ResolveError> {
+    u32::try_from(len)
+        .map_err(|_| ResolveError::Unimplemented("item with more than 2^32 HIR nodes"))
+}
+
+impl std::ops::Index<ExprId> for Hir {
+    type Output = Expr;
+
+    fn index(&self, id: ExprId) -> &Expr {
+        &self.exprs[id.0 as usize]
+    }
+}
+
+impl std::ops::Index<StmtId> for Hir {
+    type Output = Stmt;
+
+    fn index(&self, id: StmtId) -> &Stmt {
+        &self.stmts[id.0 as usize]
+    }
+}
+
+impl std::ops::Index<DeclId> for Hir {
+    type Output = Decl;
+
+    fn index(&self, id: DeclId) -> &Decl {
+        &self.decls[id.0 as usize]
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub(super) struct Macros {
+    pub values: Vec<MacroExpansionId>,
+    pub holes: Vec<(MacroExpansionId, usize)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Category {
+    RValue,
+    LValue,
+}
+
+pub(super) struct Expr {
+    pub ty: QualType,
+    pub category: Category,
+    pub site: Span<()>,
+    pub macros: Macros,
+    pub kind: ExprKind,
+}
+
+pub(super) enum ExprKind {
+    Var(BindingId),
+    Function(BindingId),
+    Constant {
+        value: Operand,
+        spelling: Option<LiteralSpelling>,
+    },
+    Null,
+    StringLiteral(StringLiteral),
+    Convert {
+        kind: CastKind,
+        reason: ConversionReason,
+        operand: ExprId,
+    },
+    Load(ExprId),
+    Decay(ExprId),
+    Unary {
+        op: UnaryArith,
+        operand: ExprId,
+    },
+    Not(ExprId),
+    Binary {
+        op: BinaryOp,
+        left: ExprId,
+        right: ExprId,
+    },
+    Assign {
+        target: ExprId,
+        value: ExprId,
+    },
+    CompoundAssign {
+        op: BinaryOp,
+        target: ExprId,
+        value: ExprId,
+        computation: QualType,
+        back: CastKind,
+    },
+    IncDec {
+        increment: bool,
+        prefix: bool,
+        target: ExprId,
+    },
+    Conditional {
+        condition: ExprId,
+        then_value: Option<ExprId>,
+        else_value: ExprId,
+    },
+    Comma {
+        left: ExprId,
+        right: ExprId,
+    },
+    Call {
+        callee: Callee,
+        arguments: Vec<ExprId>,
+        signature: QualType,
+    },
+    Builtin {
+        builtin: BuiltinCallee,
+        arguments: Vec<ExprId>,
+        signature: QualType,
+    },
+    Deref(ExprId),
+    AddressOf(ExprId),
+    Field {
+        base: ExprId,
+        field: usize,
+        bit_width: Option<u32>,
+    },
+    Offset {
+        pointer: ExprId,
+        index: ExprId,
+        negate: bool,
+    },
+    VectorElement {
+        vector: ExprId,
+        lane: ExprId,
+    },
+    Swizzle {
+        vector: ExprId,
+        lanes: Vec<Option<u32>>,
+    },
+    Cast {
+        kind: CastKind,
+        operand: ExprId,
+    },
+    UnionCast {
+        member: usize,
+        operand: ExprId,
+    },
+    CompoundLiteral {
+        storage: StorageDuration,
+        initializer: Initializer,
+        extents: Vec<Extent>,
+    },
+    VlaSize {
+        of: QualType,
+        operand: Option<ExprId>,
+    },
+    OffsetOf {
+        offset: u64,
+        runtime_indices: Vec<(ExprId, u64)>,
+    },
+    VaArg {
+        list: ExprId,
+        convention: VaConvention,
+    },
+    BitCast(ExprId),
+    ConvertVector(ExprId),
+    LabelAddress(BindingId),
+    StatementExpression {
+        statements: Vec<StmtId>,
+        result: Option<ExprId>,
+    },
+    BlockLiteral {
+        signature: QualType,
+        captures: Vec<BindingId>,
+        body: StmtId,
+    },
+    LibraryAssert {
+        condition: ExprId,
+        spelling: String,
+        debug_only: bool,
+    },
+    DiscardedAssert {
+        condition: Option<ExprId>,
+    },
+    LibraryCall {
+        function: BindingId,
+        arguments: Vec<ExprId>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum UnaryArith {
+    Plus,
+    Minus,
+    BitNot,
+    Real,
+    Imag,
+}
+
+pub(super) enum Callee {
+    Direct(BindingId),
+    Indirect(ExprId),
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum BuiltinCallee {
+    Clang(&'static ClangBuiltin),
+    Custom(CustomBuiltin),
+}
+
+pub(super) struct Extent {
+    pub binding: BindingId,
+    pub size: ExprId,
+}
+
+pub(super) enum Initializer {
+    Expr(ExprId),
+    Plan(InitializerPlan),
+}
+
+pub(super) struct InitializerPlan {
+    pub ty: QualType,
+    pub writes: Vec<Write>,
+}
+
+pub(super) struct Write {
+    pub path: Vec<(AggregateTarget, QualType)>,
+    pub value: Planned,
+}
+
+pub(super) enum Planned {
+    Element(ExprId),
+    CodeUnits(ExprId),
+    Braced(QualType),
+    Open(QualType),
+    Complex { parts: [ExprId; 2] },
+}
+
+pub(super) struct Stmt {
+    pub site: Span<()>,
+    pub macros: Macros,
+    pub kind: StmtKind,
+}
+
+pub(super) enum StmtKind {
+    Null,
+    Expr(ExprId),
+    Decl(Vec<DeclId>),
+    Return(Option<ExprId>),
+    Compound {
+        floating: FloatingRegion,
+        statements: Vec<StmtId>,
+    },
+    If {
+        condition: ExprId,
+        then_branch: StmtId,
+        else_branch: Option<StmtId>,
+    },
+    While {
+        condition: ExprId,
+        body: StmtId,
+    },
+    DoWhile {
+        body: StmtId,
+        condition: ExprId,
+    },
+    For {
+        init: Option<StmtId>,
+        condition: Option<ExprId>,
+        increment: Option<ExprId>,
+        body: StmtId,
+    },
+    Switch {
+        discriminant: ExprId,
+        body: StmtId,
+    },
+    Case {
+        low: Operand,
+        high: Option<Operand>,
+        body: StmtId,
+    },
+    Default(StmtId),
+    Label {
+        label: BindingId,
+        body: StmtId,
+    },
+    Goto(BindingId),
+    ComputedGoto(ExprId),
+    Break(StmtId),
+    Continue(StmtId),
+}
+
+pub(super) struct Decl {
+    pub site: Span<()>,
+    pub binding: BindingId,
+    pub kind: DeclKind,
+}
+
+pub(super) enum DeclKind {
+    Object {
+        ty: QualType,
+        storage: StorageDuration,
+        linkage: Option<Linkage>,
+        symbol: SymbolAttributes,
+        extents: Vec<Extent>,
+        initializer: Option<Initializer>,
+    },
+    Function {
+        ty: QualType,
+        linkage: Linkage,
+        symbol: SymbolAttributes,
+        parameters: Vec<Parameter>,
+        body: Option<StmtId>,
+    },
+    Typedef {
+        ty: QualType,
+        extents: Vec<Extent>,
+    },
+}
+
+pub(super) struct Parameter {
+    pub binding: BindingId,
+    pub ty: QualType,
+    pub promoted: Option<QualType>,
+}

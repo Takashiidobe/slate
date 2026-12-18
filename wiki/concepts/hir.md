@@ -47,6 +47,9 @@ emitter:
 
 - Implicit conversions are `Convert` nodes (one per recorded `Step`).
   Lvalue-to-rvalue is `Load`. Array and function decay are `Decay`.
+- Bit-field promotion is a `Convert` above the `Load` of a bit-field `Field`,
+  or above an assignment to one (today `Typed.source_bits`, applied in
+  `finish_expr`), so HIR has no bit-field category.
 - Operands are already converted: a `Binary` node's children have the
   computation type, and compound assignment carries its computation type and its
   conversion back.
@@ -113,8 +116,8 @@ Every `ExprNode` has a header and a kind:
 | Header field | Meaning                                                                                   |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | `ty`         | `QualType` of the result (an lvalue's object type, an rvalue's unqualified type)          |
-| `category`   | `RValue`, `LValue`, or `BitField { width, source_bits }` (today's `Typed.bits` and `source_bits`) |
-| `span`       | source span with macro `expansion`, for diagnostics and IR locations                      |
+| `category`   | `RValue` or `LValue`                                                                      |
+| `site`       | `Span<()>` made with `derive` (fresh `NodeId`): spelling, expansion, provenance, macro origin |
 | `macros`     | macro value expansions and holes opened at this node, from `MacroStructure`               |
 
 HIR has no AST back-pointer, and lowering never sees an AST `NodeId`. The
@@ -148,7 +151,7 @@ node:
 | `Call { callee, args, signature }`                 | `Call`                                      | `derived_signatures`, `transparent_arguments`, `overload_candidates` |
 | `Builtin { builtin, args, signature }`             | builtin `Call`                              | `builtin_callee` classification in lowering    |
 | `Deref`, `AddressOf`                               | `*`, `&`                                    |                                                |
-| `Field { base, path, bit_field }`                  | `Member` (`->` is `Deref` + `Field`)        | field lookup in lowering                       |
+| `Field { base, field, bit_width }`                 | `Member` (`->` is `Deref` + `Field`)        | field lookup in lowering, `Typed.bits`         |
 | `Offset { pointer, index, element }`               | `Index`, pointer `+`/`-`                    | `pointer_offset`                               |
 | `VectorElement`, `Swizzle { lanes }`               | `Index`/`Member` on vectors                 | `Choice::Lanes`                                |
 | `Cast { kind, operand }`, `UnionCast { member }`   | `Cast`                                      | `conversions`, `Choice::Member`                |
@@ -177,8 +180,10 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   so lowering does not replay pragmas.
 - `If` / `While` / `For` hold a condition `ExprId` with its C type. Lowering
   emits the truth test.
-- `Asm`, `MsAsm`, `SehTry`, `Defer`, `Omp { directive, step_type, … }`
-  (`openmp_step_types` moves onto the node).
+- `Asm`, `MsAsm`, `SehTry`, `SehLeave`, `Defer`, `NestedFunction`, comments,
+  and `Omp { directive, step_type, … }` (`openmp_step_types` moves onto the
+  node) are added in phase 4 with their producer; `sema/hir.rs` does not have
+  them yet.
 
 Declarations carry what lowering now re-derives:
 

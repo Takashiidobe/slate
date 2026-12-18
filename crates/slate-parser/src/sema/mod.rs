@@ -19,6 +19,11 @@ mod fold;
 mod folded_branches;
 mod footprint;
 pub(crate) mod function;
+#[expect(
+    dead_code,
+    reason = "no producer until the elaborator builds HIR (slate-5exy.29.3)"
+)]
+mod hir;
 mod initializer;
 mod library_assert;
 mod library_call;
