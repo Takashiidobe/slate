@@ -841,7 +841,12 @@ def translate(case, side, args, log):
         built = f"{package}.lib" if target.endswith("-msvc") else f"lib{package}.a"
         archive = f"{side}.lib" if target.endswith("-msvc") else f"lib{side}.a"
         (case / archive).unlink(missing_ok=True)
-        os.link(build / target / "release" / built, case / archive)
+        release = build / target / "release"
+        os.link(release / built, case / archive)
+        # each case is its own package, so its staticlib (~23 MB) is never reused
+        shutil.rmtree(release / "build" / package, ignore_errors=True)
+        for output in [*release.glob(f"lib{package}.*"), *release.glob(f"{package}.*")]:
+            output.unlink()
     return case / archive
 
 
@@ -887,6 +892,9 @@ def check(case, args):
     with (case / "build.log").open("w") as log:
         results = compare(case, args, log)
     cached.write_text(json.dumps({"key": key, "results": results}) + "\n")
+    if not set(results.values()) - OK:
+        for archive in [*case.glob("lib*.a"), *case.glob("*.lib")]:
+            archive.unlink()
     return results
 
 

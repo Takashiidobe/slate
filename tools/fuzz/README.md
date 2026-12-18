@@ -71,6 +71,11 @@ matched against the Rust target triple.
 | `dg-slate-fields "a b[0] __real__($.c)"` | Shape files only: fields to check. |
 
 Each run lands in `target/abi-cafe/<target>-<hash>/<test>[__<convention>__<n>]/`.
+Translated staticlibs are about 20 MB each because they bundle Rust std. Each case
+is its own cargo package, so its outputs are removed from the shared `build-N`
+dirs once linked, and a passing case drops its `lib*.a` after its result is
+cached. Failing cases keep them for relinking. A changed case rebuilds its
+crates from scratch.
 abi-cafe's C backend skips every convention but `c` on Linux, so the driver
 adds the convention attribute itself.
 
