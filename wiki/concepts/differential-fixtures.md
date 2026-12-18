@@ -286,6 +286,23 @@ native oracle. When the translated host matches its output and exit status,
 the test prints the `git mv` command to promote the fixture to
 `tests/fixtures.dylink/`.
 
+`tests/fixtures.bidirectional/<name>/` fixtures (`tests/bidirectional.rs`) test
+the static-link ABI boundary in both directions, which dylink cannot: dylink
+translates only the host. Each fixture has `caller.c` (defining
+`int caller_main(void)`, called by the shared `driver.c`), `callee.c` and its
+headers. Native caller plus native callee is the oracle and must exit 0 with
+output. The legs native caller with translated callee, translated caller with
+native callee, and both translated must each match its stdout and exit status.
+Each translated side is a `translate-project --crate-type staticlib` crate
+linked by the C compiler. An optional `bidirectional.json` sets `platforms`
+(`linux` and `linux-aarch64` by default; `linux-i686` and `linux-armv7` are
+opt-in), `args` and `translate_args`. Known failures go in
+`tests/fixtures.bidirectional.unsupported/`; the test prints the failing legs
+and the `git mv` to promote a fixture once every leg matches. Reduce
+`tools/fuzz/abi-cafe.py` findings here when they need a translated callee or
+two translated sides; reduce them to dylink when a translated host repro is
+enough.
+
 `tests/fixtures.plan/` fixtures pin `translate-project --plan` output instead of
 Rust. `plan_filecheck` (`tests/project_plan.rs`) treats each `.c` file as a
 one-unit project, using `<stem>.json` as its matrix when present and

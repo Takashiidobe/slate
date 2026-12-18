@@ -1307,6 +1307,13 @@ pub fn build_project_release_with_features(
 }
 
 pub fn build_project_staticlib(crate_dir: &Path) -> Result<PathBuf, String> {
+    build_project_staticlib_for_target(crate_dir, None)
+}
+
+pub fn build_project_staticlib_for_target(
+    crate_dir: &Path,
+    cross: Option<&CrossTarget>,
+) -> Result<PathBuf, String> {
     let target_dir = test_target_dir_for_project(crate_dir);
     let mut command = Command::new(cargo());
     command
@@ -1320,6 +1327,15 @@ pub fn build_project_staticlib(crate_dir: &Path) -> Result<PathBuf, String> {
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
         .arg(&target_dir);
+    if let Some(cross) = cross {
+        command
+            .arg("--target")
+            .arg(cross.rust_triple)
+            .env(&cross.cargo_linker_env, &cross.linker);
+        for (key, value) in &cross.cargo_env {
+            command.env(key, value);
+        }
+    }
     let output = cached_cargo_output(&mut command, &mut crate_inputs(crate_dir), &target_dir)
         .map_err(|e| format!("spawn {}: {e}", cargo()))?;
     let build = parse_batch_build(&output);
