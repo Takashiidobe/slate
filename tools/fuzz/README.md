@@ -109,15 +109,25 @@ python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --case 69   # one case
 python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --file-beads
 ```
 
-A case with a flag first links a flagged caller with an unflagged native callee
-and builds layout.c without the flag. It reports `sensitivity: insensitive` and
-stops if both traces match the flagged native ones.
+A case with a flag or a convention other than `c` first links the native caller
+with a native callee built without the flag and the convention, and builds
+layout.c without the flag. It reports `sensitivity: insensitive` and stops if
+both traces match the native ones. Register-preservation conventions such as
+`preserve_most` or `aarch64_sve_pcs` look insensitive, since the trace only
+sees values.
+
+Conventions in `MUST_REJECT` (`preserve_none`, `regcall`, `swiftcall` on every
+slate leg; `preserve_most` and `preserve_all` only where slate defines the
+callee, since calling them as C is sound) always run the slate legs. A passing
+slate leg there reports `accepted` and is triaged as a finding.
 
 Every run then triages failing slate legs (the epic's rules, using slate's
 `⚠` lines saved in `<side>.slate.log`): a mismatch with no diagnostic is P1 for
 default flags and convention on x86_64/aarch64, P2 otherwise. A mismatch
-despite a warning is P3. A translate, build or run failure is P2. Rejections
-are not filed. Failures are grouped by target, native compiler, flag,
+despite a warning is P3. A translate, build or run failure, or an `accepted`
+leg, is P2 (`accepted` groups ignore the shape class). Rejections are not
+filed. A convention bug usually fails most of its cases with a different
+shape each, so file one bead by hand instead of `--file-beads`. Failures are grouped by target, native compiler, flag,
 convention, first failing leg, layout or call, and shape class. gcc and clang
 lay out some records differently (slate follows the native compiler's flavor),
 so the same shape found with each is filed as two beads. The groups are printed and written to

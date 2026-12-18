@@ -138,7 +138,26 @@ CONVENTIONS = [
     ("aarch64_vector_pcs", "aarch64-*", BOTH),
     ('pcs("aapcs")', "armv7-*", BOTH),
     ('pcs("aapcs-vfp")', "armv7-*", BOTH),
+    ("preserve_most", "x86_64-*", "clang"),
+    ("preserve_all", "x86_64-*", "clang"),
+    ("preserve_none", "x86_64-*", BOTH),
+    ("regcall", "x86_64-*", "clang"),
+    ("swiftcall", "x86_64-*", "clang"),
+    ("thiscall", "i686-*", BOTH),
+    ("sseregparm", "i686-*", "gcc"),
+    ("force_align_arg_pointer", "i686-*", BOTH),
+    ("aarch64_sve_pcs", "aarch64-*", "clang"),
 ]
+CALL_LEGS = ("native-slate", "slate-native", "slate-slate")
+SLATE_CALLEE = ("native-slate", "slate-slate")
+# calling preserve_most/all as C is sound: the callee preserves a superset
+MUST_REJECT = {
+    "preserve_most": SLATE_CALLEE,
+    "preserve_all": SLATE_CALLEE,
+    "preserve_none": CALL_LEGS,
+    "regcall": CALL_LEGS,
+    "swiftcall": CALL_LEGS,
+}
 
 
 class Rejected(RuntimeError):
@@ -150,6 +169,7 @@ class Variant(NamedTuple):
     cflags: str = ""
     reject: str = ""
     attrs: tuple = ()
+    reject_legs: tuple = ()
 
 
 def tcl_list(text):
@@ -464,7 +484,9 @@ def render(spec):
         shape += f"+{spec['attr'].split('(')[0]}"
     layout = f"{spec['kind']} {{ {' '.join(decls)} }}"
     attrs = (("T", spec["attr"]),) if spec["attr"] else ()
-    variant = Variant(spec["convention"], spec["flags"], "", attrs)
+    reject_legs = MUST_REJECT.get(spec["convention"], ())
+    reject = "unsupported convention" if reject_legs else ""
+    variant = Variant(spec["convention"], spec["flags"], reject, attrs, reject_legs)
     return layout, members, shape, variant, [tuple(spec["scalars"])]
 
 
@@ -862,10 +884,10 @@ def compare(case, args, log):
             **LEGS,
         }
     for name, pair in legs.items():
-        if name == "layout-slate" and args.tests == "fuzz" and VARIANTS[case].cflags:
+        if name == "layout-slate" and args.tests == "fuzz" and abi_changes(VARIANTS[case]):
             sensitive = flag_sensitive(case, args, log, objects)
             results["sensitivity"] = "sensitive" if sensitive else "insensitive"
-            if not sensitive:
+            if not sensitive and not reject:
                 break
         stage = "compile"
         try:
@@ -919,7 +941,8 @@ def compare(case, args, log):
                 baselines[name] = trace
             baseline = baselines["layout-native" if name.startswith("layout") else "native"]
             results[name] = "pass" if trace == baseline else "mismatch"
-            if reject and name in LEGS and name != "native" and results[name] == "pass":
+            must_reject = VARIANTS[case].reject_legs or CALL_LEGS
+            if reject and name in must_reject and results[name] == "pass":
                 results[name] = "accepted"
         except Rejected as error:
             print(f"slate rejected {error}", file=log, flush=True)
@@ -939,15 +962,22 @@ def probes_pass(trace):
     return all(line.endswith(b" 1") for line in trace.splitlines())
 
 
+def abi_changes(variant):
+    return variant.cflags or variant.convention != "c"
+
+
 def flag_sensitive(case, args, log, objects):
     unflagged_cc = cc_cmd(args)
     linker = shlex.split(args.linker) if args.linker else cc_cmd(args, case)
+    convention = f"__attribute__(({VARIANTS[case].convention})) "
     try:
         for leg, side in (("native", "callee"), ("layout-native", "layout")):
             if not (case / f"{side}.c").is_file():
                 continue
+            plain = case / f"{side}-unflagged.c"
+            plain.write_text((case / f"{side}.c").read_text().replace(convention, ""))
             unflagged = case / f"{side}-unflagged.o"
-            run(log, [*unflagged_cc, "-O2", "-c", case / f"{side}.c", "-o", unflagged])
+            run(log, [*unflagged_cc, "-O2", "-c", plain, "-o", unflagged])
             linked = [objects["caller.o"], unflagged] if side == "callee" else [unflagged]
             exe = case / f"{leg}-unflagged"
             run(
@@ -983,7 +1013,7 @@ def failing_leg(results):
     if results.get("native") != "pass":
         return None
     return next(
-        (leg for leg in SLATE_LEGS if results.get(leg, "pass") not in OK | {"accepted"}),
+        (leg for leg in SLATE_LEGS if results.get(leg, "pass") not in OK),
         None,
     )
 
@@ -1150,6 +1180,8 @@ def triage(work, report, args):
             )
             priority = 3 if warned else 1 if default else 2
             symptom = "wrong values despite a warning" if warned else "wrong values, no diagnostic"
+        elif results[leg] == "accepted":
+            priority, symptom = 2, "accepted, slate should reject"
         else:
             priority, symptom = 2, f"{results[leg]} failed"
         fields = dict(
@@ -1158,7 +1190,7 @@ def triage(work, report, args):
             convention=variant.convention,
             leg=leg,
             kind="layout" if leg.startswith("layout") else "call",
-            shape=CLASSES[case],
+            shape="any" if results[leg] == "accepted" else CLASSES[case],
             compiler=native_flavor(args),
         )
         key = digest(*(v for k, v in fields.items() if k != "compiler" or v != "clang"))
