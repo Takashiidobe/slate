@@ -379,6 +379,7 @@ statement  = simple { metadata } ";"
            | "seh_try" binding { metadata }
                "body:" body
                ( "except" evaluation ":" body | "finally:" body )
+           | "defer" { metadata } "{" { statement } "}"
            | "omp_parallel" { metadata }
                [ "num_threads:" value ]
                [ "if:" value ]

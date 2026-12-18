@@ -84,6 +84,7 @@ fn collect_locals(body: &mut [Span<Statement>], locals: &mut HashSet<BindingId>)
 pub(super) fn children(statement: &mut Statement) -> Vec<&mut Vec<Span<Statement>>> {
     match statement {
         Statement::Block(body)
+        | Statement::Defer(body)
         | Statement::LabeledBlock { body, .. }
         | Statement::While { body, .. }
         | Statement::DoWhile { body, .. }
@@ -785,6 +786,7 @@ impl<'c, 'a> Scan<'c, 'a> {
             | Statement::ComputedGoto(_)
             | Statement::Asm(_)
             | Statement::SehTry { .. }
+            | Statement::Defer(_)
             | Statement::OmpParallel(_)
             | Statement::OmpFor(_)
             | Statement::NestedFunction(_) => self.rejected = true,

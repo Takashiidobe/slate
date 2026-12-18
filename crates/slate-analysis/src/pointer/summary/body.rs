@@ -424,6 +424,7 @@ impl Walker<'_, '_> {
                 }
             }
             Statement::Block(body)
+            | Statement::Defer(body)
             | Statement::LabeledBlock { body, .. }
             | Statement::Default { body, .. } => self.statements(body),
             Statement::Label { body, .. } => {

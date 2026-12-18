@@ -391,6 +391,7 @@ impl Walker<'_> {
         match statement {
             Statement::MacroExpansion { body, .. }
             | Statement::Block(body)
+            | Statement::Defer(body)
             | Statement::LabeledBlock { body, .. } => self.statements(body),
             Statement::Comment(_)
             | Statement::Null

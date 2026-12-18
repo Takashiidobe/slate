@@ -90,6 +90,7 @@ impl Hoister {
                     expansion,
                     body: self.statements(body)?,
                 },
+                Statement::Defer(body) => Statement::Defer(self.statements(body)?),
                 Statement::Expression(value) => {
                     self.discard(value, Some(span.clone()), &mut out)?;
                     continue;

@@ -543,6 +543,7 @@ pub enum Statement {
         handler: SehHandler,
     },
     SehLeave(BindingId),
+    Defer(Vec<Span<Statement>>),
     OmpParallel(Box<OmpParallel>),
     OmpFor(Box<OmpFor>),
     MacroExpansion {

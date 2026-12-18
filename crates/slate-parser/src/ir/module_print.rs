@@ -1111,6 +1111,14 @@ impl Printer<'_> {
                     writeln!(f, "{:indent$}}}", "")?;
                     continue;
                 }
+                Statement::Defer(body) => {
+                    f.write_str("defer {")?;
+                    self.statement_annotations(f, statement)?;
+                    writeln!(f)?;
+                    self.statements(f, body, indent + 4)?;
+                    writeln!(f, "{:indent$}}}", "")?;
+                    continue;
+                }
                 Statement::LabeledBlock { id, body } => {
                     write!(f, "block %{} {{", id.0)?;
                     self.statement_annotations(f, statement)?;

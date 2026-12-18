@@ -79,7 +79,11 @@ was.
   slate-analysis goto-structuring transform creates it for forward gotos and
   takes the id from `Module::fresh_binding` (`Module::next_binding` is one past
   the largest id sema allocated). Rust lowering emits a labeled block.
-- Fixtures: `ir_control_*.c`.
+- `Statement::Defer(body)` (`defer { ... }`) is a TS 25755 `_Defer` statement
+  under `-fdefer-ts`, executed in reverse registration order at enclosing block
+  exit. Side effects in the deferred statement hoist inside `body`, not into
+  the enclosing block.
+- Fixtures: `ir_control_*.c`, `ir_defer.c`.
 
 ### Library asserts
 

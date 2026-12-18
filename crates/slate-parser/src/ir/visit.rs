@@ -257,6 +257,7 @@ macro_rules! walk_nodes {
                         }
                     }
                 }
+                Statement::Defer(body) => self.statements(body),
                 Statement::SehTry { body, handler, .. } => {
                     self.statements(body);
                     match handler {

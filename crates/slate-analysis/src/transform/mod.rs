@@ -336,6 +336,7 @@ impl ReadVisitor for LiveNodes<'_> {
         match statement {
             Statement::MacroExpansion { body, .. }
             | Statement::Block(body)
+            | Statement::Defer(body)
             | Statement::LabeledBlock { body, .. }
             | Statement::Switch { body, .. }
             | Statement::Case { body, .. }

@@ -117,6 +117,7 @@ impl Exits {
             | Statement::Fence { .. }
             | Statement::Assert { .. }
             | Statement::Expression(_)
+            | Statement::Defer(_)
             | Statement::NestedFunction(_) => reached,
         }
     }

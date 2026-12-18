@@ -246,7 +246,8 @@ impl Visitor for Effects {
             | Statement::OmpParallel(_)
             | Statement::OmpFor(_)
             | Statement::SehTry { .. }
-            | Statement::SehLeave(_) => self.control = true,
+            | Statement::SehLeave(_)
+            | Statement::Defer(_) => self.control = true,
         }
     }
 

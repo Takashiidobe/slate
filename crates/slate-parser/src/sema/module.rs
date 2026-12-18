@@ -2522,7 +2522,13 @@ impl Lowerer {
             StmtKind::SehLeave => Statement::SehLeave(*self.seh_leave_targets.last().ok_or(
                 ResolveError::Internal("'__leave' statement not in __try block"),
             )?),
-            StmtKind::Defer(_) => return Err(ResolveError::Unimplemented("defer statement")),
+            StmtKind::Defer(body) => Statement::Defer(self.compound(|lower| {
+                let stmts = match &body.value {
+                    StmtKind::Block(stmts) => stmts.as_slice(),
+                    _ => std::slice::from_ref(body.as_ref()),
+                };
+                lower.statements(stmts, return_type)
+            })?),
             StmtKind::Switch { discriminant, body } => {
                 let value = self.expr(discriminant)?;
                 let discriminant = self.converted_at(statement, Slot::Discriminant, value)?;

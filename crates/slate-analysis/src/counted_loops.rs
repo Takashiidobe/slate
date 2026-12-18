@@ -176,6 +176,7 @@ fn mark(
                 mark(body, scope, Some(&lets), loops, assigned, expansion_outer);
             }
             Statement::Block(body)
+            | Statement::Defer(body)
             | Statement::LabeledBlock { body, .. }
             | Statement::While { body, .. }
             | Statement::DoWhile { body, .. }

@@ -211,6 +211,7 @@ impl ReadVisitor for Effects {
             | Statement::Expression(_)
             | Statement::Return(_)
             | Statement::Block(_)
+            | Statement::Defer(_)
             | Statement::LabeledBlock { .. }
             | Statement::Null
             | Statement::If { .. }
