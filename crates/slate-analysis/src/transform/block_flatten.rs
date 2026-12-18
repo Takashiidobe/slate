@@ -40,7 +40,10 @@ fn scopes(body: &[Span<Statement>]) -> bool {
     body.iter().any(|statement| {
         matches!(
             statement.value,
-            Statement::Let(_) | Statement::Temporary { .. } | Statement::NestedFunction(_)
+            Statement::Let(_)
+                | Statement::Temporary { .. }
+                | Statement::NestedFunction(_)
+                | Statement::Defer(_)
         )
     })
 }

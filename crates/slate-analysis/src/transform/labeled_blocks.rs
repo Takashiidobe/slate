@@ -365,7 +365,7 @@ fn tail_mut(body: &mut Body) -> &mut Body {
 
 fn declares(body: &[Span<Statement>]) -> bool {
     body.iter()
-        .any(|statement| matches!(statement.value, Statement::Let(_)))
+        .any(|statement| matches!(statement.value, Statement::Let(_) | Statement::Defer(_)))
 }
 
 fn ends(body: &[Span<Statement>]) -> bool {

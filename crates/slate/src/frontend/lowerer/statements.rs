@@ -563,6 +563,7 @@ impl FunctionLowerer<'_, '_> {
             ir::Statement::Block(body) => Stmt::Scope {
                 body: self.lower_statement_list(body)?,
             },
+            ir::Statement::Defer(body) => self.defer_guard(body)?,
             ir::Statement::LabeledBlock { id, body } => {
                 structure::labeled_block(self.break_label(*id), self.lower_statement_list(body)?)
             }
@@ -1175,6 +1176,29 @@ impl FunctionLowerer<'_, '_> {
         } else {
             call
         })
+    }
+
+    fn defer_guard(&mut self, body: &[slate_parser::ast::Span<ir::Statement>]) -> Result<Stmt> {
+        let name = format!("__slate_defer_{}", self.next_temp());
+        let stmts = self.lower_statement_list(body)?;
+        Ok(Stmt::local(
+            rust::LocalOrigin::Synthetic,
+            name,
+            false,
+            None,
+            Some(Expr::Call {
+                func: Box::new(Expr::var("::slate_support::Guard".into())),
+                args: vec![Expr::Ref {
+                    mutable: true,
+                    expr: Box::new(Expr::Closure {
+                        params: Vec::new(),
+                        body: Box::new(Expr::Block(Box::new(rust::Block { stmts, tail: None }))),
+                    }),
+                }],
+                binding: CallBinding::Generated,
+                unsafe_: rust::Unsafe(false),
+            }),
+        ))
     }
 
     fn cleanup_guard(&mut self, variable: &ir::Variable, cleanup: BindingId) -> Result<[Stmt; 2]> {

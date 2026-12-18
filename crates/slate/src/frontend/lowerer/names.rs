@@ -186,6 +186,7 @@ impl LocalNames<'_> {
             match &statement.value {
                 ir::Statement::Let(variable) => self.name(variable.id, &variable.name),
                 ir::Statement::Block(body)
+                | ir::Statement::Defer(body)
                 | ir::Statement::LabeledBlock { body, .. }
                 | ir::Statement::MacroExpansion { body, .. }
                 | ir::Statement::While { body, .. }

@@ -3,12 +3,42 @@ use super::*;
 
 type Statement = Span<ir::Statement>;
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum CleanupId {
+    Variable(BindingId),
+    Defer(slate_parser::ast::NodeId),
+}
+
+impl CleanupId {
+    fn sort_key(self) -> (u8, u32) {
+        match self {
+            Self::Variable(id) => (0, id.0),
+            Self::Defer(id) => (1, id.0),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum CleanupTarget<'a> {
+    Variable(&'a ir::Variable),
+    Defer(slate_parser::ast::NodeId, &'a [Statement]),
+}
+
+impl CleanupTarget<'_> {
+    fn id(self) -> CleanupId {
+        match self {
+            Self::Variable(variable) => CleanupId::Variable(variable.id),
+            Self::Defer(id, _) => CleanupId::Defer(id),
+        }
+    }
+}
+
 enum Node<'a> {
     End,
     Jump(usize),
     Statement(&'a Statement, Option<usize>),
     Value(&'a ir::Value, usize),
-    Cleanup(&'a ir::Variable, usize),
+    Cleanup(CleanupTarget<'a>, usize),
     Branch(&'a ir::Value, usize, usize),
     Switch(&'a ir::Value, Vec<Case<'a>>, usize),
     Indirect(&'a ir::Value, Vec<(BindingId, usize)>),
@@ -96,9 +126,9 @@ struct Graph<'a> {
     byref: HashSet<BindingId>,
     targets: Vec<BindingId>,
     addressed: Vec<BindingId>,
-    active: Vec<&'a ir::Variable>,
-    label_scopes: HashMap<BindingId, Vec<BindingId>>,
-    cleanups: Vec<&'a ir::Variable>,
+    active: Vec<CleanupTarget<'a>>,
+    label_scopes: HashMap<BindingId, Vec<CleanupId>>,
+    cleanups: Vec<CleanupTarget<'a>>,
     unscoped_cleanup: Option<&'a Statement>,
 }
 
@@ -160,17 +190,20 @@ fn self_contained(body: &[Statement]) -> bool {
     jumps_within(body, &labels)
 }
 
-fn cleanup_variable(statement: &ir::Statement) -> Option<&ir::Variable> {
-    match statement {
-        ir::Statement::Let(variable) if variable.cleanup.is_some() => Some(variable),
+fn cleanup_entry(statement: &Statement) -> Option<CleanupTarget<'_>> {
+    match &statement.value {
+        ir::Statement::Let(variable) if variable.cleanup.is_some() => {
+            Some(CleanupTarget::Variable(variable))
+        }
+        ir::Statement::Defer(body) => Some(CleanupTarget::Defer(statement.id, body)),
         _ => None,
     }
 }
 
 fn scope_labels(
     statements: &[Statement],
-    active: &mut Vec<BindingId>,
-    scopes: &mut HashMap<BindingId, Vec<BindingId>>,
+    active: &mut Vec<CleanupId>,
+    scopes: &mut HashMap<BindingId, Vec<CleanupId>>,
 ) {
     let depth = active.len();
     enter_scope(statements, active, scopes);
@@ -179,12 +212,12 @@ fn scope_labels(
 
 fn enter_scope(
     statements: &[Statement],
-    active: &mut Vec<BindingId>,
-    scopes: &mut HashMap<BindingId, Vec<BindingId>>,
+    active: &mut Vec<CleanupId>,
+    scopes: &mut HashMap<BindingId, Vec<CleanupId>>,
 ) {
     for statement in statements {
-        if let Some(variable) = cleanup_variable(&statement.value) {
-            active.push(variable.id);
+        if let Some(entry) = cleanup_entry(statement) {
+            active.push(entry.id());
         }
         if let ir::Statement::Label { id, .. } = statement.value {
             scopes.insert(id, active.clone());
@@ -207,6 +240,7 @@ fn enter_scope(
 pub(super) fn children(statement: &ir::Statement) -> Vec<&[Statement]> {
     match statement {
         ir::Statement::Block(body)
+        | ir::Statement::Defer(body)
         | ir::Statement::LabeledBlock { body, .. }
         | ir::Statement::MacroExpansion { body, .. }
         | ir::Statement::Switch { body, .. }
@@ -278,7 +312,7 @@ pub(super) fn residual(statements: &[Statement]) -> Option<std::ops::Range<usize
     }
     let end = match statements[first..=last]
         .iter()
-        .any(|statement| cleanup_variable(&statement.value).is_some())
+        .any(|statement| cleanup_entry(statement).is_some())
     {
         true => statements.len(),
         false => last + 1,
@@ -482,11 +516,11 @@ impl<'a> Graph<'a> {
         let declaration = statements
             .iter()
             .enumerate()
-            .find_map(|(index, statement)| Some((index, cleanup_variable(&statement.value)?)));
+            .find_map(|(index, statement)| Some((index, cleanup_entry(statement)?)));
         let mut entry = match declaration {
-            Some((index, variable)) => {
-                let exit = self.push(Node::Cleanup(variable, next));
-                self.active.push(variable);
+            Some((index, target)) => {
+                let exit = self.push(Node::Cleanup(target, next));
+                self.active.push(target);
                 let rest = self.scoped(&statements[index + 1..], exit, tail);
                 self.active.pop();
                 statements = &statements[..=index];
@@ -513,7 +547,7 @@ impl<'a> Graph<'a> {
             scope
                 .iter()
                 .zip(&self.active)
-                .take_while(|(label, active)| **label == active.id)
+                .take_while(|(label, active)| **label == active.id())
                 .count()
         });
         self.unwind(depth, label)
@@ -523,7 +557,7 @@ impl<'a> Graph<'a> {
         if let Some(statement) = condition
             .statements
             .iter()
-            .find(|statement| cleanup_variable(&statement.value).is_some())
+            .find(|statement| cleanup_entry(statement).is_some())
         {
             self.unscoped_cleanup.get_or_insert(statement);
         }
@@ -689,10 +723,14 @@ impl<'a> Graph<'a> {
                     self.byref.insert(variable.id);
                 }
                 if variable.cleanup.is_some() {
-                    self.cleanups.push(variable);
+                    self.cleanups.push(CleanupTarget::Variable(variable));
                 }
                 self.locals
                     .push((variable.id, &variable.ty, variable.alignment));
+                self.push(Node::Statement(statement, Some(next)))
+            }
+            ir::Statement::Defer(body) => {
+                self.cleanups.push(CleanupTarget::Defer(statement.id, body));
                 self.push(Node::Statement(statement, Some(next)))
             }
             ir::Statement::Asm(asm)
@@ -1003,11 +1041,18 @@ impl FunctionLowerer<'_, '_> {
         Expr::var(self.vla_name(id).into())
     }
 
-    fn cleanup_armed(&self, id: BindingId) -> Expr {
-        Expr::var(format!("__slate_cleanup_armed_{}", self.local_index(id)).into())
+    fn cleanup_armed_name(&self, id: CleanupId) -> String {
+        match id {
+            CleanupId::Variable(id) => format!("__slate_cleanup_armed_{}", self.local_index(id)),
+            CleanupId::Defer(id) => format!("__slate_defer_armed_{}", id.0),
+        }
     }
 
-    fn set_cleanup_armed(&self, id: BindingId, armed: bool) -> Stmt {
+    fn cleanup_armed(&self, id: CleanupId) -> Expr {
+        Expr::var(self.cleanup_armed_name(id).into())
+    }
+
+    fn set_cleanup_armed(&self, id: CleanupId, armed: bool) -> Stmt {
         Stmt::Expr(Expr::MethodCall {
             recv: Box::new(self.cleanup_armed(id)),
             method: "set".into(),
@@ -1016,25 +1061,11 @@ impl FunctionLowerer<'_, '_> {
         })
     }
 
-    fn dispatch_cleanup_guard(&mut self, variable: &ir::Variable) -> Result<[Stmt; 3]> {
-        let cleanup = variable
-            .cleanup
-            .ok_or(Invariant::UnknownCallee(variable.id))?;
-        let index = self.local_index(variable.id);
-        let pointer = format!("__slate_cleanup_ptr_{index}");
-        let call = self.cleanup_call(cleanup, Expr::var(pointer.as_str().into()))?;
-        let call = unsafe_op(call);
-        Ok([
+    fn armed_guard(&self, id: CleanupId, guard_name: String, body: Vec<Stmt>) -> [Stmt; 2] {
+        [
             Stmt::local(
                 rust::LocalOrigin::Synthetic,
-                pointer,
-                false,
-                None,
-                Some(self.slot_pointer(variable.id)),
-            ),
-            Stmt::local(
-                rust::LocalOrigin::Synthetic,
-                format!("__slate_cleanup_armed_{index}"),
+                self.cleanup_armed_name(id),
                 false,
                 None,
                 Some(Expr::Call {
@@ -1046,7 +1077,7 @@ impl FunctionLowerer<'_, '_> {
             ),
             Stmt::local(
                 rust::LocalOrigin::Synthetic,
-                format!("__slate_cleanup_{index}"),
+                guard_name,
                 false,
                 None,
                 Some(Expr::Call {
@@ -1058,12 +1089,12 @@ impl FunctionLowerer<'_, '_> {
                             body: Box::new(Expr::Block(Box::new(rust::Block {
                                 stmts: vec![Stmt::If {
                                     cond: Expr::MethodCall {
-                                        recv: Box::new(self.cleanup_armed(variable.id)),
+                                        recv: Box::new(self.cleanup_armed(id)),
                                         method: "get".into(),
                                         args: Vec::new(),
                                         unsafe_: rust::Unsafe(false),
                                     },
-                                    then_body: vec![Stmt::Expr(call)],
+                                    then_body: body,
                                     else_body: Vec::new(),
                                 }],
                                 tail: None,
@@ -1074,7 +1105,44 @@ impl FunctionLowerer<'_, '_> {
                     unsafe_: rust::Unsafe(false),
                 }),
             ),
-        ])
+        ]
+    }
+
+    fn dispatch_cleanup_guard(&mut self, target: CleanupTarget<'_>) -> Result<Vec<Stmt>> {
+        match target {
+            CleanupTarget::Variable(variable) => {
+                let cleanup = variable
+                    .cleanup
+                    .ok_or(Invariant::UnknownCallee(variable.id))?;
+                let index = self.local_index(variable.id);
+                let pointer = format!("__slate_cleanup_ptr_{index}");
+                let call = self.cleanup_call(cleanup, Expr::var(pointer.as_str().into()))?;
+                let call = unsafe_op(call);
+                let mut stmts = vec![Stmt::local(
+                    rust::LocalOrigin::Synthetic,
+                    pointer,
+                    false,
+                    None,
+                    Some(self.slot_pointer(variable.id)),
+                )];
+                stmts.extend(self.armed_guard(
+                    CleanupId::Variable(variable.id),
+                    format!("__slate_cleanup_{index}"),
+                    vec![Stmt::Expr(call)],
+                ));
+                Ok(stmts)
+            }
+            CleanupTarget::Defer(id, body) => {
+                let body = self.lower_statement_list(body)?;
+                Ok(self
+                    .armed_guard(
+                        CleanupId::Defer(id),
+                        format!("__slate_defer_{}", id.0),
+                        body,
+                    )
+                    .into())
+            }
+        }
     }
 
     pub(super) fn lower_dispatch(
@@ -1115,18 +1183,29 @@ impl FunctionLowerer<'_, '_> {
             .into());
         }
         let mut cleanups = std::mem::take(&mut graph.cleanups);
-        if let Some(variable) = cleanups
-            .iter()
-            .find(|variable| variable.byref || self.tables.variably_modified(&variable.ty))
-        {
+        if let Some(variable) = cleanups.iter().find_map(|target| match target {
+            CleanupTarget::Variable(variable)
+                if variable.byref || self.tables.variably_modified(&variable.ty) =>
+            {
+                Some(*variable)
+            }
+            _ => None,
+        }) {
             return Err(Construct::Statement {
                 kind: "CleanupSlot".into(),
                 ir: format!("cleanup on {}", self.binding_name(variable.id)),
             }
             .into());
         }
-        cleanups.sort_by_key(|variable| variable.id.0);
-        cleanups.dedup_by_key(|variable| variable.id);
+        cleanups.sort_by_key(|target| target.id().sort_key());
+        cleanups.dedup_by_key(|target| target.id());
+        let cleanup_ids: HashSet<BindingId> = cleanups
+            .iter()
+            .filter_map(|target| match target {
+                CleanupTarget::Variable(variable) => Some(variable.id),
+                CleanupTarget::Defer(..) => None,
+            })
+            .collect();
         let (entry, blocks) = graph.blocks(entry);
         let mut plain = HashMap::new();
         for (id, ty, alignment) in &graph.locals {
@@ -1140,7 +1219,7 @@ impl FunctionLowerer<'_, '_> {
             let lowered = self.lower_type(ty)?;
             if zeroable(&lowered)
                 && self.tables.over_alignment(ty, *alignment).is_none()
-                && !cleanups.iter().any(|variable| variable.id == *id)
+                && !cleanup_ids.contains(id)
             {
                 plain.insert(*id, lowered);
             } else {
@@ -1284,8 +1363,8 @@ impl FunctionLowerer<'_, '_> {
                 sinkable.push((name, false));
             }
         }
-        for variable in &cleanups {
-            lowered.extend(self.dispatch_cleanup_guard(variable)?);
+        for target in &cleanups {
+            lowered.extend(self.dispatch_cleanup_guard(*target)?);
         }
         let unreachable_blocks: HashSet<usize> = blocks
             .iter()
@@ -1412,9 +1491,14 @@ impl FunctionLowerer<'_, '_> {
                             None if diverted => Vec::new(),
                             None => self.lower_statement(statement)?,
                         };
-                        if let Some(variable) = cleanup_variable(&statement.value) {
-                            body.push(self.set_cleanup_armed(variable.id, true));
-                        }
+                        let mut body = if matches!(statement.value, ir::Statement::Defer(_)) {
+                            vec![self.set_cleanup_armed(CleanupId::Defer(statement.id), true)]
+                        } else {
+                            if let Some(entry) = cleanup_entry(statement) {
+                                body.push(self.set_cleanup_armed(entry.id(), true));
+                            }
+                            body
+                        };
                         if let Some(next) = next.filter(|_| terminal) {
                             body.extend(jump(next));
                         }
@@ -1431,14 +1515,21 @@ impl FunctionLowerer<'_, '_> {
                         }
                         body
                     }
-                    Node::Cleanup(variable, next) => {
-                        let cleanup = variable
-                            .cleanup
-                            .ok_or(Invariant::UnknownCallee(variable.id))?;
-                        let mut body = vec![
-                            self.set_cleanup_armed(variable.id, false),
-                            Stmt::Expr(self.cleanup_call(cleanup, self.slot_pointer(variable.id))?),
-                        ];
+                    Node::Cleanup(target, next) => {
+                        let mut body = vec![self.set_cleanup_armed(target.id(), false)];
+                        match target {
+                            CleanupTarget::Variable(variable) => {
+                                let cleanup = variable
+                                    .cleanup
+                                    .ok_or(Invariant::UnknownCallee(variable.id))?;
+                                body.push(Stmt::Expr(
+                                    self.cleanup_call(cleanup, self.slot_pointer(variable.id))?,
+                                ));
+                            }
+                            CleanupTarget::Defer(_, stmts) => {
+                                body.extend(self.lower_statement_list(stmts)?);
+                            }
+                        }
                         if terminal {
                             body.extend(jump(next));
                         }
