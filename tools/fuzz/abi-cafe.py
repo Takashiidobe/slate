@@ -302,7 +302,7 @@ def initialize(var, fields, base):
     if any("$" in field for field in fields):
         stores = [f"{access(var, f)} = {base + i};" for i, f in enumerate(fields)]
         return [f"T {var} = {{0}};", *stores]
-    values = ", ".join(str(base + i) for i in range(len(fields)))
+    values = ", ".join(f".{field} = {base + i}" for i, field in enumerate(fields))
     return [f"T {var} = {{{values}}};"]
 
 
@@ -400,7 +400,11 @@ def pick(rng, pool, target, flavor):
 
 
 def fuzz_field(rng, target, flavor):
-    form = rng.choice(["scalar"] * 4 + ["array", "bits", "bits", "enum", "nested"])
+    form = rng.choice(
+        ["scalar"] * 4 + ["array", "bits", "bits", "enum", "nested", "empty", "zero"]
+    )
+    if form == "empty":
+        return dict(form=form)
     if form == "nested":
         return dict(
             form=form, types=[pick(rng, SCALARS, target, flavor)[0] for _ in range(2)]
@@ -429,6 +433,9 @@ def fuzz_spec(seed, index, target, flavor):
     rng = random.Random(f"{seed}-{index}")
     kind = rng.choice(["struct", "struct", "union"])
     fields = [fuzz_field(rng, target, flavor) for _ in range(rng.randint(1, 3))]
+    named = any(field["form"] not in ("empty", "zero") for field in fields)
+    if kind == "struct" and named and rng.random() < 0.2:
+        fields.append(dict(form="flex", type=pick(rng, SCALARS, target, flavor)[0]))
     attr = pick(rng, ATTRS, target, flavor)[0]
     flags = pick(rng, FLAGS, target, flavor)[0] if rng.random() < 0.5 else ""
     convention = pick(rng, CONVENTIONS, target, flavor)[0]
@@ -462,7 +469,12 @@ def render_field(field, name):
         return "; ".join(decls), [(n, "bits") for n in names], piece
     if form == "enum":
         return f"enum {{ {name}_lo, {name}_hi = 255 }} {name}", [(name, "enum")], "enum"
+    if form == "empty":
+        return f"struct {{}} {name}", [(f"&{name}", "offset")], "{}"
     c_type, cls = field["type"], CLASS_OF[field["type"]]
+    if form in ("zero", "flex"):
+        bound = "0" if form == "zero" else ""
+        return f"{c_type} {name}[{bound}]", [(f"&{name}", "offset")], f"{cls}[{bound or '*'}]"
     if form == "array":
         return f"{c_type} {name}[2]", [(f"{name}[0]", cls), (f"{name}[1]", cls)], f"{cls}[]"
     return f"{c_type} {name}", [(name, cls)], cls
@@ -471,7 +483,7 @@ def render_field(field, name):
 def render(spec):
     decls, members, pieces = [], [], set()
     for i, field in enumerate(spec["fields"]):
-        decl, accessors, piece = render_field(field, "abc"[i])
+        decl, accessors, piece = render_field(field, "abcd"[i])
         decls.append(decl + ";")
         if spec["kind"] == "struct":
             members += accessors
@@ -487,7 +499,9 @@ def render(spec):
     reject_legs = MUST_REJECT.get(spec["convention"], ())
     reject = "unsupported convention" if reject_legs else ""
     variant = Variant(spec["convention"], spec["flags"], reject, attrs, reject_legs)
-    return layout, members, shape, variant, [tuple(spec["scalars"])]
+    # a flexible array member cannot be passed by value, so only its layout is checked
+    flex = any(field["form"] == "flex" for field in spec["fields"])
+    return layout, members, shape, variant, [] if flex else [tuple(spec["scalars"])]
 
 
 def write_shape(case, layout, fields, variant, counts):
@@ -497,6 +511,7 @@ def write_shape(case, layout, fields, variant, counts):
             raise SystemExit("dg-slate-attr T requires a record or enum")
         kind, rest = layout.split(maxsplit=1)
         layout = f"{kind} __attribute__(({', '.join(attrs)})) {rest}"
+    offsets, fields = fields, [field for field in fields if not field.startswith("&")]
     common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
     caller, callee, calls = [common], [common], []
     for fn, (ints, floats) in enumerate(counts):
@@ -533,10 +548,13 @@ def write_shape(case, layout, fields, variant, counts):
     caller.extend(["void do_test(void) {", *calls, "}"])
     functions = [f"test{fn}" for fn in range(len(counts))]
     for side, lines in (("caller", caller), ("callee", callee)):
+        if not counts:
+            (case / f"{side}.c").unlink(missing_ok=True)
+            continue
         text = with_convention("\n".join(lines) + "\n", functions, variant.convention)
         text = with_attrs(text, [(n, a) for n, a in variant.attrs if n != "T"])
         write_if_changed(case / f"{side}.c", text.encode())
-    write_layout(case, f"typedef {layout} T;\n", [("T", fields)], masks=True)
+    write_layout(case, f"typedef {layout} T;\n", [("T", offsets)], masks=True)
 
 
 def generated_layout(case, text, attrs):
@@ -579,7 +597,11 @@ def write_layout(case, prefix, types, masks=False):
             lines.append(f"        {name} x;")
         for field in fields:
             member = access("x", field)
-            if masks:
+            if field.startswith("&"):
+                lines.append(
+                    f'        layout_value("offsetof({name}, {field[1:]})", (char *)&x.{field[1:]} - (char *)&x);'
+                )
+            elif masks:
                 # bit-fields and vector elements have no address
                 lines += [
                     "        layout_clear(&x, sizeof x);",
@@ -850,7 +872,8 @@ def config(args):
 def check(case, args):
     if VARIANTS[case] is None:
         return {"native": "skipped"}
-    if not all((case / name).is_file() for name in ("caller.c", "callee.c")):
+    pair = all((case / name).is_file() for name in ("caller.c", "callee.c"))
+    if not pair and not (case / "layout.c").is_file():
         return {"native": "no C pair"}
     key = case_key(case, args)
     cached = case / "result.json"
@@ -883,6 +906,8 @@ def compare(case, args, log):
             "layout-slate": ("liblayout.a",),
             **LEGS,
         }
+        if not (case / "caller.c").is_file():
+            legs = {"layout-native": ("layout.o",), "layout-slate": ("liblayout.a",)}
     for name, pair in legs.items():
         if name == "layout-slate" and args.tests == "fuzz" and abi_changes(VARIANTS[case]):
             sensitive = flag_sensitive(case, args, log, objects)
@@ -1009,8 +1034,13 @@ def repro(case, args):
     return shlex.join(command)
 
 
+def declaration(case):
+    source = case / "caller.c" if (case / "caller.c").is_file() else case / "layout.c"
+    return source.read_text().splitlines()[0]
+
+
 def failing_leg(results):
-    if results.get("native") != "pass":
+    if results.get("native", results.get("layout-native")) != "pass":
         return None
     return next(
         (leg for leg in SLATE_LEGS if results.get(leg, "pass") not in OK),
@@ -1093,7 +1123,7 @@ def reduce_case(work, case, args):
             if trial != reduced:
                 shutil.rmtree(trial)
     fixture = write_fixture(reduced, spec, args.target, f"abi_cafe_{case.name.replace('-', '_')}")
-    layout = (reduced / "caller.c").read_text().splitlines()[0]
+    layout = declaration(reduced)
     print(f"reduced {case.name} -> {reduced.name} ({len(trials)} trials)")
     print(f"  {layout}")
     print(f"  convention {spec['convention']}, flags {spec['flags'] or 'none'}, scalars {spec['scalars']}")
@@ -1117,7 +1147,9 @@ def print_value(side, expr, cls):
 
 
 def write_fixture(case, spec, target, name):
-    layout, members, _, variant, [(ints, floats)] = render(spec)
+    layout, members, _, variant, _ = render(spec)
+    ints, floats = spec["scalars"]
+    members = [(field, cls) for field, cls in members if cls != "offset"]
     if spec["attr"]:
         kind, rest = layout.split(maxsplit=1)
         layout = f"{kind} __attribute__(({spec['attr']})) {rest}"
@@ -1201,7 +1233,7 @@ def triage(work, report, args):
         group["cases"].append(name)
         group.setdefault("repro", repro(case, args))
         group.setdefault("results", results)
-        group.setdefault("layout", (case / "caller.c").read_text().splitlines()[0])
+        group.setdefault("layout", declaration(case))
     return sorted(groups.values(), key=lambda group: (group["priority"], group["key"]))
 
 

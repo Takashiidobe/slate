@@ -96,7 +96,13 @@ each entry is valid on, then the native compilers that accept it (`clang`,
 `gcc` or both). The native compiler is gcc when `--cc` names gcc, otherwise
 clang. A bit-field field is 1 to 3 bit-fields of plain, `signed` or `unsigned`
 integer bases, sometimes with an unnamed `: 0`. Widths are at least 7, so the
-probe values fit a signed field.
+probe values fit a signed field. A field can also be an empty struct
+(`struct {} a`) or a zero-length array (`int a[0]`), and a struct with a named
+field sometimes ends in a flexible array member. These have no value to probe,
+so layout.c records their offsets only. A record with a flexible array member
+cannot be passed by value, so its case writes no caller.c or callee.c and runs
+only the layout legs. Initializers are designated (`{.a = 21, .b[0] = 22}`),
+so empty members take no value.
 
 ```bash
 python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 9 --count 200 --cc gcc
