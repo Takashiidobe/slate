@@ -1,0 +1,2 @@
+// { dg-slate-fields "__real__($) __imag__($)" }
+_Complex double

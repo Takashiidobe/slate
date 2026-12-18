@@ -1,0 +1,2 @@
+// { dg-slate-fields "a[0] a[1] a[2] a[3] b[0] b[1] b[2] b[3]" }
+struct { float a __attribute__((vector_size(16))); float b __attribute__((vector_size(16))); }

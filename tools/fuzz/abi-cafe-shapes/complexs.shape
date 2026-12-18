@@ -1,0 +1,2 @@
+// { dg-slate-fields "b __real__($.a)" }
+struct { float b; _Complex float a; }

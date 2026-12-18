@@ -1,0 +1,29 @@
+// { dg-skip-if "x86-only calling conventions" { aarch64-*-* arm*-*-* thumb*-*-* } }
+// { dg-slate-conventions { c cdecl stdcall fastcall regparm(3) } { target i?86-*-* } }
+// { dg-slate-conventions { c ms_abi } { target x86_64-*-* } }
+// { dg-slate-flag-sets { "" "-freg-struct-return" } { target i?86-*-* } }
+
+struct "CcPair" {
+    a "i32"
+    b "i32"
+}
+
+struct "CcMixed" {
+    a "f64"
+    b "i16"
+}
+
+fn "cc_ints" {
+    inputs { a "i32"; b "i32"; c "i32"; d "i64"; }
+    outputs { _ "i32"; }
+}
+
+fn "cc_small_return" {
+    inputs { a "i8"; b "i32"; }
+    outputs { _ "CcPair"; }
+}
+
+fn "cc_mixed" {
+    inputs { a "f32"; b "CcMixed"; c "i32"; }
+    outputs { _ "f64"; }
+}

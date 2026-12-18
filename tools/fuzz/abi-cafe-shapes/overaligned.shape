@@ -1,0 +1,2 @@
+// { dg-slate-fields "a b" }
+struct __attribute__((aligned(32))) { double a; int b; }

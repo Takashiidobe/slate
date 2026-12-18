@@ -41,3 +41,40 @@ python3 tools/fuzz/sqlite.py fuzz target/sqlite-fuzz/divergences/<file>   # repl
   own before treating it as a translation bug.
 - Unnamed temp files use the shared temp directory, and both libraries draw the
   same names from the fixed PRNG seed, so parallel jobs can collide on them.
+
+# ABI Cafe differential
+
+`abi-cafe.py` checks C-to-C, C-to-slate, slate-to-C and slate-to-slate calls on
+one target. `--tests custom` runs `abi-cafe-tests/*.kdl`; `--tests pressure`
+runs `abi-cafe-shapes/*.shape` (one C type plus `dg-slate-fields`).
+
+```bash
+python3 tools/fuzz/abi-cafe.py --tests custom
+python3 tools/fuzz/abi-cafe.py --tests CallConv --target i686-unknown-linux-gnu
+python3 tools/fuzz/abi-cafe.py --tests pressure --shapes packed2,hva
+```
+
+## Directives
+
+Both file kinds take dejagnu-style comments. A selector is `{ target <globs> }`,
+matched against the Rust target triple.
+
+| Directive | Effect |
+| --- | --- |
+| `dg-do run [selector]` | Run only on matching targets. |
+| `dg-skip-if "why" { <globs> }` | Report `skipped` on matching targets. |
+| `dg-options` / `dg-additional-options "flags" [selector]` | Add flags to every run, both native and slate. |
+| `dg-slate-flag-sets { "" "-fflag" ... } [selector]` | One run per set. |
+| `dg-slate-conventions { c stdcall regparm(3) } [selector]` | One run per convention, added as `__attribute__((...))` to every test function. |
+| `dg-slate-reject "why" [selector]` | Slate must reject: a passing slate leg reports `accepted`. |
+| `dg-slate-fields "a b[0] __real__($.c)"` | Shape files only: fields to check. |
+
+Each run lands in `target/abi-cafe/<target>-<hash>/<test>[__<convention>__<n>]/`.
+abi-cafe's C backend skips every convention but `c` on Linux, so the driver
+adds the convention attribute itself.
+
+Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
+an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the
+failed stage (`compile`, `translate/build`, `link`, `run`). Whole-TU ABI flags
+such as `-mregparm=N` and `-mrtd` also break the harness's libc calls, so they
+fail the native leg; use the attribute form instead.

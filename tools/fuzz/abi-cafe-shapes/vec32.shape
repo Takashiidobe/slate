@@ -1,0 +1,2 @@
+// { dg-slate-fields "$[0] $[1] $[2] $[3]" }
+double __attribute__((vector_size(32)))

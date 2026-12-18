@@ -1,0 +1,2 @@
+// { dg-slate-fields "a b" }
+struct { _BitInt(7) a; _BitInt(33) b; }

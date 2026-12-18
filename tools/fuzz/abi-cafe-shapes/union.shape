@@ -1,0 +1,2 @@
+// { dg-slate-fields "a" }
+union { double a; long long b; }

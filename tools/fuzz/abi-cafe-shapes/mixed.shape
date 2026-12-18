@@ -1,0 +1,2 @@
+// { dg-slate-fields "a b" }
+struct { double a; int b; }

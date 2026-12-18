@@ -1,0 +1,2 @@
+// { dg-slate-fields "$" }
+_BitInt(37)

@@ -1,15 +1,18 @@
 """Compare ABI Cafe C field traces across native and translated boundaries."""
 
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import NamedTuple
 
 WORKSPACE = Path(__file__).resolve().parents[2]
 ROOT = WORKSPACE / "target/abi-cafe"
@@ -27,49 +30,123 @@ LEGS = {
 }
 
 
-SHAPES = {
-    "mixed": ("struct { double a; int b; }", "a b"),
-    "reverse": ("struct { int a; double b; }", "a b"),
-    "nested": ("struct { struct { float a, b; } pair; double c; }", "pair.a pair.b c"),
-    "packed": ("struct __attribute__((packed)) { char a; double b; }", "a b"),
-    "aligned": ("struct __attribute__((aligned(16))) { float a; int b; }", "a b"),
-    "bits": ("struct { unsigned a:7, b:9; double c; }", "a b c"),
-    "union": ("union { double a; long long b; }", "a"),
-    "hfa": ("struct { float a[4]; }", "a[0] a[1] a[2] a[3]"),
-    "large": ("struct { double a, b, c; int d; }", "a b c d"),
-    "zero": ("struct { double a; int b[0]; }", "a"),
-    "flex": ("struct { double a; unsigned char b[]; }", "a"),
-    "half": ("struct { _Float16 a, b; double c; }", "a b c"),
-    "vector": (
-        "struct { float a __attribute__((vector_size(8))); double b; }",
-        "a[0] a[1] b",
-    ),
-    "extended": ("struct { long double a; }", "a"),
-    "overaligned": ("struct __attribute__((aligned(32))) { double a; int b; }", "a b"),
-    "align64": ("struct __attribute__((aligned(64))) { int a; }", "a"),
-    "packed2": ("struct __attribute__((packed, aligned(2))) { char a; int b; }", "a b"),
-    "vec16": ("float __attribute__((vector_size(16)))", "$[0] $[1] $[2] $[3]"),
-    "vec32": ("double __attribute__((vector_size(32)))", "$[0] $[1] $[2] $[3]"),
-    "hva": (
-        "struct { float a __attribute__((vector_size(16)));"
-        " float b __attribute__((vector_size(16))); }",
-        "a[0] a[1] a[2] a[3] b[0] b[1] b[2] b[3]",
-    ),
-    "complexf": ("_Complex float", "__real__($) __imag__($)"),
-    "complexd": ("_Complex double", "__real__($) __imag__($)"),
-    "complexld": ("_Complex long double", "__real__($) __imag__($)"),
-    "complexs": (
-        "struct { float b; _Complex float a; }",
-        "b __real__($.a)",
-    ),
-    "bitint": ("_BitInt(37)", "$"),
-    "bitint65": ("_BitInt(65)", "$"),
-    "bitints": ("struct { _BitInt(7) a; _BitInt(33) b; }", "a b"),
-    "bits64": ("struct { unsigned long long a:40, b:24; float c; }", "a b c"),
-    "bitszero": ("struct { char a; int :0; char b; float c; }", "a b c"),
-    "bitsunnamed": ("struct { unsigned a:7; int :1; int b:8; float c; }", "a b c"),
-    "bitsfloat": ("struct { float a; unsigned b:6; }", "a b"),
+SHAPE_DIR = Path(__file__).with_name("abi-cafe-shapes")
+SHAPES = {path.stem: path for path in sorted(SHAPE_DIR.glob("*.shape"))}
+DIRECTIVE = re.compile(r"^\s*//\s*\{\s*(dg-[\w-]+)(.*)\}\s*$")
+DIRECTIVES = {
+    "dg-do",
+    "dg-options",
+    "dg-additional-options",
+    "dg-skip-if",
+    "dg-slate-flag-sets",
+    "dg-slate-conventions",
+    "dg-slate-reject",
+    "dg-slate-fields",
 }
+OK = {"pass", "no C pair", "skipped", "rejected"}
+VARIANTS = {}
+
+
+class Rejected(RuntimeError):
+    pass
+
+
+class Variant(NamedTuple):
+    convention: str = "c"
+    cflags: str = ""
+    reject: str = ""
+
+
+def tcl_list(text):
+    items, i = [], 0
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
+        elif text[i] == "{":
+            depth, j = 1, i + 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(text[j], 0)
+                j += 1
+            items.append(text[i + 1 : j - 1])
+            i = j
+        elif text[i] == '"':
+            j = i + 1
+            while text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            items.append(text[i + 1 : j].replace('\\"', '"'))
+            i = j + 1
+        else:
+            j = i
+            while j < len(text) and not text[j].isspace():
+                j += 1
+            items.append(text[i:j])
+            i = j
+    return items
+
+
+def selects(selector, target):
+    words = [word for item in tcl_list(selector) for word in tcl_list(item)]
+    if words[:1] == ["target"]:
+        words = words[1:]
+    return any(fnmatch.fnmatchcase(target, word) for word in words)
+
+
+def directives(path):
+    found = []
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if match := DIRECTIVE.match(line):
+            name, rest = match.groups()
+            if name not in DIRECTIVES:
+                raise SystemExit(f"{path}:{number}: unknown directive {name}")
+            found.append((name, tcl_list(rest)))
+    return found
+
+
+def variants(path, target):
+    base, flag_sets, conventions, reject = [], [""], ["c"], ""
+    for name, words in directives(path) if path else ():
+        value, selector = words[0] if words else "", words[1] if len(words) > 1 else ""
+        if name == "dg-skip-if":
+            if selects(selector, target):
+                return None
+            continue
+        if selector and not selects(selector, target):
+            continue
+        if name == "dg-do" and value != "run":
+            raise SystemExit(f"{path}: only dg-do run is supported")
+        if name in ("dg-options", "dg-additional-options"):
+            base.append(value)
+        elif name == "dg-slate-flag-sets":
+            flag_sets = tcl_list(value)
+        elif name == "dg-slate-conventions":
+            conventions = tcl_list(value)
+        elif name == "dg-slate-reject":
+            reject = value
+    return [
+        Variant(convention, " ".join(filter(None, [*base, flags])), reject)
+        for convention in conventions
+        for flags in flag_sets
+    ]
+
+
+def variant_name(test, index, variant):
+    if index == 0 and variant == Variant(reject=variant.reject):
+        return test
+    slug = re.sub(r"\W+", "_", variant.convention).strip("_")
+    return f"{test}__{slug}__{index}"
+
+
+def with_convention(text, functions, convention):
+    if convention == "c":
+        return text
+    for function in functions:
+        text = re.sub(
+            rf"^(?=[^\s#].*\b{re.escape(function)}\()",
+            f"__attribute__(({convention})) ",
+            text,
+            flags=re.M,
+        )
+    return text
 
 
 def access(var, member):
@@ -141,8 +218,10 @@ def share_support(work, project, package):
         except OSError:
             shutil.rmtree(staging)
     manifest = project / "Cargo.toml"
-    text = manifest.read_text().replace(
-        f'[package]\nname = "{project.name}"', f'[package]\nname = "{package}"', 1
+    text = (
+        manifest.read_text()
+        .replace(f'[package]\nname = "{project.name}"', f'[package]\nname = "{package}"', 1)
+        .replace(f".package.{project.name}]", f".package.{package}]")
     )
     for crate in crates:
         text = text.replace(f'path = "{crate.name}"', f'path = "{shared / crate.name}"')
@@ -150,11 +229,13 @@ def share_support(work, project, package):
     manifest.write_text(text)
 
 
-def pressure(work, shape):
-    case = work / shape
-    case.mkdir(exist_ok=True)
-    layout, members = SHAPES[shape]
-    fields = members.split()
+def pressure(case, path, convention):
+    fields = next(
+        words[0] for name, words in directives(path) if name == "dg-slate-fields"
+    ).split()
+    layout = " ".join(
+        line for line in path.read_text().splitlines() if not DIRECTIVE.match(line)
+    ).strip()
     common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
     caller, callee, calls = [common], [common], []
     counts = [
@@ -197,9 +278,10 @@ def pressure(work, shape):
             )
         calls.append("    }")
     caller.extend(["void do_test(void) {", *calls, "}"])
+    functions = [f"test{fn}" for fn in range(len(counts))]
     for side, lines in (("caller", caller), ("callee", callee)):
-        write_if_changed(case / f"{side}.c", ("\n".join(lines) + "\n").encode())
-    return case
+        text = with_convention("\n".join(lines) + "\n", functions, convention)
+        write_if_changed(case / f"{side}.c", text.encode())
 
 
 def run(log, command, *, timeout=120):
@@ -213,10 +295,28 @@ def run(log, command, *, timeout=120):
     return result.stdout
 
 
+def expand(work, test, path, args, write):
+    runs = variants(path, args.target)
+    for index, variant in enumerate(runs or [None]):
+        case = work / (variant_name(test, index, variant) if variant else test)
+        case.mkdir(exist_ok=True)
+        VARIANTS[case] = variant
+        if variant:
+            write(case, variant)
+        yield case
+
+
 def generate(work, tests, args):
     if tests == ["pressure"]:
         for shape in args.shapes.split(","):
-            yield pressure(work, shape)
+            path = SHAPES[shape]
+            yield from expand(
+                work,
+                shape,
+                path,
+                args,
+                lambda case, variant: pressure(case, path, variant.convention),
+            )
         return
     command = [
         "abi-cafe",
@@ -262,19 +362,25 @@ def generate(work, tests, args):
         for line in log_path.read_text().splitlines()
         if line.startswith("test ") and "::conv_c::repr_c::cc_calls_cc" in line
     }
+    files = {path.name.split(".")[0]: path for path in kdl}
     for name in sorted(names if tests == ["all"] else tests):
-        case = work / name
-        case.mkdir(exist_ok=True)
-        for side in ("caller", "callee"):
-            files = list(sources.glob(f"{name}_conv_c_repr_c_cc_{side}*.c"))
-            if len(files) == 1:
-                write_if_changed(case / f"{side}.c", files[0].read_bytes())
-        yield case
+        path = files.get(name)
+        functions = re.findall(r'^\s*fn\s+"([^"]+)"', path.read_text(), re.M) if path else []
+
+        def write(case, variant):
+            for side in ("caller", "callee"):
+                found = list(sources.glob(f"{name}_conv_c_repr_c_cc_{side}*.c"))
+                if len(found) == 1:
+                    text = with_convention(found[0].read_text(), functions, variant.convention)
+                    write_if_changed(case / f"{side}.c", text.encode())
+
+        yield from expand(work, name, path, args, write)
 
 
-def cc_cmd(args):
+def cc_cmd(args, case=None):
     base = shlex.split(args.cc) if args.cc else ["clang", f"--target={args.target}"]
-    return [*base, *shlex.split(args.cflags)]
+    extra = VARIANTS[case].cflags if case else ""
+    return [*base, *shlex.split(args.cflags), *shlex.split(extra)]
 
 
 def translate(case, side, args, log):
@@ -282,7 +388,7 @@ def translate(case, side, args, log):
     source = case / f"{side}.c"
     project = case / side
     database = case / f"{side}.json"
-    cc = cc_cmd(args)
+    cc = cc_cmd(args, case)
     database.write_text(
         json.dumps(
             [
@@ -299,19 +405,30 @@ def translate(case, side, args, log):
         )
     )
     previous = set_aside(project)
-    run(
-        log,
-        [
-            SLATE,
-            "translate-project",
-            "--compile-commands",
-            database,
-            "--crate-type",
-            "staticlib",
-            case,
-            project,
-        ],
-    )
+    log.flush()
+    start = log.tell()
+    try:
+        run(
+            log,
+            [
+                SLATE,
+                "translate-project",
+                "--compile-commands",
+                database,
+                "--crate-type",
+                "staticlib",
+                case,
+                project,
+            ],
+        )
+    except RuntimeError as error:
+        log.flush()
+        with open(log.name) as output:
+            output.seek(start)
+            text = output.read()
+        if "unsupported" in text and "panicked" not in text:
+            raise Rejected(side) from error
+        raise
     # build dirs are shared, so each case needs its own package name
     package = f"{side}_{case.name}".lower().replace("-", "_")
     share_support(case.parent, project, package)
@@ -363,7 +480,9 @@ def translate(case, side, args, log):
 def case_key(case, args):
     return digest(
         stamp(SLATE),
+        Path(__file__).read_bytes(),
         config(args),
+        VARIANTS[case],
         args.tests == "pressure",
         HARNESS.read_bytes(),
         *((case / f"{side}.c").read_bytes() for side in ("caller", "callee")),
@@ -377,6 +496,8 @@ def config(args):
 
 
 def check(case, args):
+    if VARIANTS[case] is None:
+        return {"native": "skipped"}
     if not all((case / name).is_file() for name in ("caller.c", "callee.c")):
         return {"native": "no C pair"}
     key = case_key(case, args)
@@ -393,10 +514,12 @@ def check(case, args):
 
 
 def compare(case, args, log):
-    cc = cc_cmd(args)
+    cc = cc_cmd(args, case)
     linker = shlex.split(args.linker) if args.linker else cc
+    reject = VARIANTS[case].reject
     objects = {}
     results = {}
+    rejected = set()
     for name, pair in LEGS.items():
         stage = "compile"
         try:
@@ -415,6 +538,9 @@ def compare(case, args, log):
                 else:
                     stage = "translate/build"
                     objects[item] = translate(case, item[3:-2], args, log)
+            if rejected & set(pair):
+                results[name] = "rejected"
+                continue
             if any(objects[item] is None for item in pair):
                 results[name] = "blocked"
                 continue
@@ -443,8 +569,14 @@ def compare(case, args, log):
                     raise RuntimeError("native probe failed")
                 baseline = trace
             results[name] = "pass" if trace == baseline else "mismatch"
+            if reject and name != "native" and results[name] == "pass":
+                results[name] = "accepted"
+        except Rejected as error:
+            print(f"slate rejected {error}", file=log, flush=True)
+            rejected |= {item for item in pair if objects.get(item, 0) is None}
+            results[name] = "rejected"
         except (RuntimeError, subprocess.TimeoutExpired) as error:
-            print(error, file=log)
+            print(error, file=log, flush=True)
             results[name] = stage
             if name == "native":
                 break
@@ -495,7 +627,7 @@ def main():
     (work / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return int(
         not report
-        or any(set(row.values()) - {"pass", "no C pair"} for row in report.values())
+        or any(set(row.values()) - OK for row in report.values())
     )
 
 

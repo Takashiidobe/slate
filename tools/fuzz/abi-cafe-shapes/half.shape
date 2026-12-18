@@ -1,0 +1,2 @@
+// { dg-slate-fields "a b c" }
+struct { _Float16 a, b; double c; }

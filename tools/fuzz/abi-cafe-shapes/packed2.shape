@@ -1,0 +1,2 @@
+// { dg-slate-fields "a b" }
+struct __attribute__((packed, aligned(2))) { char a; int b; }
