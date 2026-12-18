@@ -1,0 +1,5 @@
+struct "HfaArrayF64" {
+    a "[f64; 2]"
+    b "f64"
+    c "f64"
+}

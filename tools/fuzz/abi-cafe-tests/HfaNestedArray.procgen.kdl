@@ -1,0 +1,8 @@
+struct "HfaNestedArray" {
+    _ "[FloatPair2; 2]"
+}
+
+struct "FloatPair2" {
+    a "f32"
+    b "f32"
+}

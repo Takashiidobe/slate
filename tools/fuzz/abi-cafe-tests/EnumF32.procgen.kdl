@@ -1,0 +1,10 @@
+struct "EnumF32" {
+    e "Choice"
+    f "f32"
+}
+
+enum "Choice" {
+    "First"
+    "Second"
+    "Third"
+}

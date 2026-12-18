@@ -1,0 +1,3 @@
+struct "SingleU16" {
+    _ "u16"
+}

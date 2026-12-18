@@ -1,0 +1,7 @@
+struct "EmptyThenF64" {
+    e "EmptyLead"
+    a "f64"
+}
+
+struct "EmptyLead" {
+}

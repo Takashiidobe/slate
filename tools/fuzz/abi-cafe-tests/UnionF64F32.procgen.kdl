@@ -1,0 +1,4 @@
+union "UnionF64F32" {
+    a "f64"
+    b "f32"
+}

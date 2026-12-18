@@ -1,0 +1,4 @@
+struct "MixPtrF64" {
+    a "ptr"
+    b "f64"
+}

@@ -1,0 +1,4 @@
+union "UnionF32I32" {
+    a "f32"
+    b "i32"
+}

@@ -1,0 +1,4 @@
+struct "MixI32F32" {
+    a "i32"
+    b "f32"
+}

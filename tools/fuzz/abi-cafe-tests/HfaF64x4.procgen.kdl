@@ -1,0 +1,6 @@
+struct "HfaF64x4" {
+    a "f64"
+    b "f64"
+    c "f64"
+    d "f64"
+}

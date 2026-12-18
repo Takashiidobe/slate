@@ -1,0 +1,3 @@
+struct "Shorts3" {
+    _ "[i16; 3]"
+}

@@ -1,0 +1,5 @@
+struct "Bools3" {
+    a "bool"
+    b "bool"
+    c "bool"
+}

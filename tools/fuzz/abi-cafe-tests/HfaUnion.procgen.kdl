@@ -1,0 +1,10 @@
+// union of hfas with the same base type is itself an hfa on aapcs64
+union "HfaUnion" {
+    pair "FloatPair3"
+    arr "[f32; 2]"
+}
+
+struct "FloatPair3" {
+    a "f32"
+    b "f32"
+}

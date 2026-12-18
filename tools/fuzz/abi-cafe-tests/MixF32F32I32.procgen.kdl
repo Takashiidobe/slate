@@ -1,0 +1,6 @@
+// sse eightbyte then integer eightbyte on sysv64
+struct "MixF32F32I32" {
+    a "f32"
+    b "f32"
+    c "i32"
+}

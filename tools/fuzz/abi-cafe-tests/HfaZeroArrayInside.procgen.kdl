@@ -1,0 +1,5 @@
+struct "HfaZeroArrayInside" {
+    a "f64"
+    z "[f64; 0]"
+    b "f64"
+}

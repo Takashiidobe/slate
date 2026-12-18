@@ -1,0 +1,68 @@
+// argument-position edge cases that procgen's uniform lists do not reach
+
+struct "ArgEmpty" {
+}
+
+struct "ArgHfa" {
+    a "f32"
+    b "f32"
+    c "f32"
+}
+
+struct "ArgMixed" {
+    a "f64"
+    b "i32"
+}
+
+fn "narrow_returns_i8" {
+    inputs { a "i64"; b "i64"; c "i64"; d "i64"; e "i64"; f "i64"; g "i64"; h "i64"; i "i8"; }
+    outputs { _ "i8"; }
+}
+
+fn "narrow_returns_u16" {
+    inputs { a "u8"; b "i16"; c "bool"; d "u16"; }
+    outputs { _ "u16"; }
+}
+
+fn "narrow_returns_bool" {
+    inputs { a "bool"; b "f32"; c "bool"; d "f64"; e "bool"; }
+    outputs { _ "bool"; }
+}
+
+fn "empty_between" {
+    inputs { a "i32"; e "ArgEmpty"; b "f32"; f "ArgEmpty"; c "i64"; }
+}
+
+fn "empty_return" {
+    inputs { a "i32"; b "f32"; }
+    outputs { _ "ArgEmpty"; }
+}
+
+fn "hfa_after_seven_floats" {
+    inputs { a "f32"; b "f32"; c "f32"; d "f32"; e "f32"; f "f32"; g "f32"; h "ArgHfa"; }
+}
+
+fn "hfa_after_eight_floats" {
+    inputs { a "f64"; b "f64"; c "f64"; d "f64"; e "f64"; f "f64"; g "f64"; h "f64"; i "ArgHfa"; j "f32"; }
+    outputs { _ "ArgHfa"; }
+}
+
+fn "mixed_after_five_ints" {
+    inputs { a "i64"; b "i64"; c "i64"; d "i64"; e "i64"; m "ArgMixed"; f "i64"; }
+    outputs { _ "ArgMixed"; }
+}
+
+fn "mixed_after_seven_floats" {
+    inputs { a "f64"; b "f64"; c "f64"; d "f64"; e "f64"; f "f64"; g "f64"; m "ArgMixed"; h "f64"; }
+    outputs { _ "ArgMixed"; }
+}
+
+fn "f32_f64_interleaved" {
+    inputs { a "f32"; b "f64"; c "f32"; d "f64"; e "f32"; f "f64"; g "f32"; h "f64"; i "f32"; j "f64"; k "f32"; }
+    outputs { _ "f32"; }
+}
+
+fn "ptr_to_hfa_array" {
+    inputs { a "&[ArgHfa; 3]"; b "f32"; }
+    outputs { _ "f32"; }
+}

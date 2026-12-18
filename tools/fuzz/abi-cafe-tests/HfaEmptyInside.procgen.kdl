@@ -1,0 +1,9 @@
+// gnu c empty struct member must not break hfa classification
+struct "HfaEmptyInside" {
+    a "f32"
+    e "HfaEmpty"
+    b "f32"
+}
+
+struct "HfaEmpty" {
+}

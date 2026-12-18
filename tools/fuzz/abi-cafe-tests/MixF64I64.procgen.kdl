@@ -1,0 +1,4 @@
+struct "MixF64I64" {
+    a "f64"
+    b "i64"
+}

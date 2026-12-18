@@ -1,0 +1,6 @@
+// separate from ArgMix: i686 and armv7 have no __int128
+
+fn "i128_odd_register" {
+    inputs { a "i32"; b "i128"; c "i32"; d "i128"; e "i32"; }
+    outputs { _ "i128"; }
+}

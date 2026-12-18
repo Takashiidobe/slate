@@ -1,0 +1,3 @@
+struct "SingleI8" {
+    _ "i8"
+}

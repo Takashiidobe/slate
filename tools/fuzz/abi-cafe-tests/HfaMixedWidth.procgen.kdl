@@ -1,0 +1,5 @@
+// f32 + f64 is not homogeneous
+struct "HfaMixedWidth" {
+    a "f32"
+    b "f64"
+}

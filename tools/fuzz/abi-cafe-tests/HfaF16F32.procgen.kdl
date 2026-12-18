@@ -1,0 +1,4 @@
+struct "HfaF16F32" {
+    a "f16"
+    b "f32"
+}

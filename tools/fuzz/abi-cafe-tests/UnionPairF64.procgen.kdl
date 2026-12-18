@@ -1,0 +1,9 @@
+union "UnionPairF64" {
+    pair "FloatPair4"
+    d "f64"
+}
+
+struct "FloatPair4" {
+    a "f32"
+    b "f32"
+}

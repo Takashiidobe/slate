@@ -1,0 +1,4 @@
+// five members: one past the hfa limit
+struct "HfaF32x5" {
+    _ "[f32; 5]"
+}

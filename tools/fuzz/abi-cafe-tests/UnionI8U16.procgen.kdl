@@ -1,0 +1,4 @@
+union "UnionI8U16" {
+    a "i8"
+    b "u16"
+}

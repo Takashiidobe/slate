@@ -1,0 +1,6 @@
+struct "SmallInts" {
+    a "i8"
+    b "u8"
+    c "i16"
+    d "u16"
+}

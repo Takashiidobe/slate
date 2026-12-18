@@ -1,0 +1,9 @@
+struct "StructInUnionInStruct" {
+    u "InnerUnion"
+    f "f32"
+}
+
+union "InnerUnion" {
+    a "f32"
+    b "u32"
+}
