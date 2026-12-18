@@ -5,6 +5,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import random
 import re
 import shlex
 import shutil
@@ -44,8 +45,66 @@ DIRECTIVES = {
     "dg-slate-fields",
     "dg-slate-attr",
 }
-OK = {"pass", "no C pair", "skipped", "rejected"}
+OK = {"pass", "no C pair", "skipped", "rejected", "sensitive", "insensitive"}
 VARIANTS = {}
+CLASSES = {}
+REPROS = {}
+PROBED = ("pressure", "fuzz")
+LIBS = "-lm -ldl -lpthread"
+EPIC = "slate-yar4.100.29"
+SLATE_LEGS = ("layout-slate", "native-slate", "slate-native", "slate-slate")
+
+ANY = "*"
+X86 = "x86_64-* i686-*"
+SCALARS = [
+    ("char", "char", ANY),
+    ("short", "int", ANY),
+    ("int", "int", ANY),
+    ("long", "int", ANY),
+    ("long long", "int", ANY),
+    ("float", "float", ANY),
+    ("double", "float", ANY),
+    ("long double", "ldouble", ANY),
+    ("__int128", "int128", "x86_64-* aarch64-*"),
+    ("_Float16", "f16", "x86_64-* i686-* aarch64-*"),
+]
+ATTRS = [
+    ("", ANY),
+    ("packed", ANY),
+    ("aligned(2)", ANY),
+    ("aligned(8)", ANY),
+    ("aligned(16)", ANY),
+    ("aligned(32)", ANY),
+    ("ms_struct", X86),
+    ("gcc_struct", X86),
+]
+FLAGS = [
+    ("-fshort-enums", ANY),
+    ("-funsigned-char", ANY),
+    ("-fsigned-char", ANY),
+    ("-fpack-struct=1", ANY),
+    ("-fpack-struct=2", ANY),
+    ("-fpack-struct=4", ANY),
+    ("-mlong-double-64", X86),
+    ("-mlong-double-128", X86),
+    ("-malign-double", "i686-*"),
+    ("-freg-struct-return", "i686-*"),
+    ("-fpcc-struct-return", "i686-*"),
+]
+CONVENTIONS = [
+    ("c", ANY),
+    ("c", ANY),
+    ("ms_abi", "x86_64-*"),
+    ("sysv_abi", "x86_64-*"),
+    ("vectorcall", X86),
+    ("stdcall", "i686-*"),
+    ("fastcall", "i686-*"),
+    ("regparm(1)", "i686-*"),
+    ("regparm(3)", "i686-*"),
+    ("aarch64_vector_pcs", "aarch64-*"),
+    ('pcs("aapcs")', "armv7-*"),
+    ('pcs("aapcs-vfp")', "armv7-*"),
+]
 
 
 class Rejected(RuntimeError):
@@ -269,14 +328,6 @@ def pressure(case, path, variant):
     layout = " ".join(
         line for line in path.read_text().splitlines() if not DIRECTIVE.match(line)
     ).strip()
-    attrs = [attr for name, attr in variant.attrs if name == "T"]
-    if attrs:
-        if not re.match(r"^(struct|union|enum)\b", layout):
-            raise SystemExit(f"{path}: dg-slate-attr T requires a record or enum")
-        kind, rest = layout.split(maxsplit=1)
-        layout = f"{kind} __attribute__(({', '.join(attrs)})) {rest}"
-    common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
-    caller, callee, calls = [common], [common], []
     counts = [
         (0, 0),
         *((i, 0) for i in range(4, 10)),
@@ -285,6 +336,63 @@ def pressure(case, path, variant):
         (6, 8),
         (8, 8),
     ]
+    write_shape(case, layout, fields, variant, counts)
+
+
+def pick(rng, pool, target):
+    return rng.choice([item for item in pool if selects(item[-1], target)])
+
+
+def fuzz_field(rng, target, name, nested):
+    kind = rng.choice(["scalar"] * 4 + ["array", "bits", "enum"] + ["nested"] * nested)
+    if kind == "nested":
+        inner = [pick(rng, SCALARS, target) for _ in range(2)]
+        body = " ".join(f"{c_type} {name}{i};" for i, (c_type, _, _) in enumerate(inner))
+        pieces = {cls for _, cls, _ in inner}
+        return f"struct {{ {body} }} {name}", [f"{name}.{name}{i}" for i in range(2)], {
+            f"{{{','.join(sorted(pieces))}}}"
+        }
+    if kind == "bits":
+        return f"unsigned {name} : {rng.choice([7, 9, 15])}", [name], {"bits"}
+    if kind == "enum":
+        return f"enum {{ {name}_lo, {name}_hi = 255 }} {name}", [name], {"enum"}
+    c_type, cls, _ = pick(rng, SCALARS, target)
+    if kind == "array":
+        return f"{c_type} {name}[2]", [f"{name}[0]", f"{name}[1]"], {f"{cls}[]"}
+    return f"{c_type} {name}", [name], {cls}
+
+
+def fuzz_case(seed, index, target):
+    rng = random.Random(f"{seed}-{index}")
+    kind = rng.choice(["struct", "struct", "union"])
+    decls, fields, pieces = [], [], set()
+    for i in range(rng.randint(1, 3)):
+        decl, accessors, classes = fuzz_field(rng, target, "abc"[i], nested=1)
+        decls.append(decl + ";")
+        if kind == "struct" or not i:
+            fields += accessors
+        pieces |= classes
+    attr = pick(rng, ATTRS, target)[0]
+    flags = pick(rng, FLAGS, target)[0] if rng.random() < 0.5 else ""
+    convention = pick(rng, CONVENTIONS, target)[0]
+    scalars = rng.choice([(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)])
+    shape = f"{kind}({','.join(sorted(pieces))})"
+    if attr:
+        shape += f"+{attr.split('(')[0]}"
+    layout = f"{kind} {{ {' '.join(decls)} }}"
+    variant = Variant(convention, flags, "", (("T", attr),) if attr else ())
+    return layout, fields, shape, variant, [scalars]
+
+
+def write_shape(case, layout, fields, variant, counts):
+    attrs = [attr for name, attr in variant.attrs if name == "T"]
+    if attrs:
+        if not re.match(r"^(struct|union|enum)\b", layout):
+            raise SystemExit(f"{path}: dg-slate-attr T requires a record or enum")
+        kind, rest = layout.split(maxsplit=1)
+        layout = f"{kind} __attribute__(({', '.join(attrs)})) {rest}"
+    common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
+    caller, callee, calls = [common], [common], []
     for fn, (ints, floats) in enumerate(counts):
         args = [f"long i{i}" for i in range(ints)] + [
             f"double f{i}" for i in range(floats)
@@ -393,19 +501,35 @@ def run(log, command, *, timeout=120):
     return result.stdout
 
 
-def expand(work, test, path, args, write):
+def expand(work, test, path, args, write, repro):
     runs = variants(path, args.target)
     for index, variant in enumerate(runs or [None]):
         name = variant_name(test, index, variant) if variant else test
         case = work / name
         case.mkdir(exist_ok=True)
         VARIANTS[case] = variant
+        CLASSES[case] = test
+        REPROS[case] = repro
         if variant:
             write(case, variant)
         yield case
 
 
 def generate(work, tests, args):
+    if tests == ["fuzz"]:
+        indices = [args.case] if args.case is not None else range(args.count)
+        for index in indices:
+            case = work / f"fuzz-{args.seed}-{index}"
+            case.mkdir(exist_ok=True)
+            layout, fields, shape, variant, counts = fuzz_case(
+                args.seed, index, args.target
+            )
+            VARIANTS[case] = variant
+            CLASSES[case] = shape
+            REPROS[case] = ["--tests", "fuzz", "--seed", args.seed, "--case", index]
+            write_shape(case, layout, fields, variant, counts)
+            yield case
+        return
     if tests == ["pressure"]:
         for shape in args.shapes.split(","):
             path = SHAPES[shape]
@@ -415,6 +539,7 @@ def generate(work, tests, args):
                 path,
                 args,
                 lambda case, variant: pressure(case, path, variant),
+                ["--tests", "pressure", "--shapes", shape],
             )
         return
     command = [
@@ -480,7 +605,7 @@ def generate(work, tests, args):
                     text = with_convention(text, functions, variant.convention)
                     write_if_changed(case / f"{side}.c", text.encode())
 
-        yield from expand(work, name, path, args, write)
+        yield from expand(work, name, path, args, write, ["--tests", name])
 
 
 def cc_cmd(args, case=None):
@@ -513,6 +638,7 @@ def translate(case, side, args, log):
     previous = set_aside(project)
     log.flush()
     start = log.tell()
+    failure = None
     try:
         run(
             log,
@@ -528,13 +654,16 @@ def translate(case, side, args, log):
             ],
         )
     except RuntimeError as error:
-        log.flush()
-        with open(log.name) as output:
-            output.seek(start)
-            text = output.read()
+        failure = error
+    log.flush()
+    with open(log.name) as output:
+        output.seek(start)
+        text = output.read()
+    (case / f"{side}.slate.log").write_text(text)
+    if failure:
         if "unsupported" in text and "panicked" not in text:
-            raise Rejected(side) from error
-        raise
+            raise Rejected(side) from failure
+        raise failure
     # build dirs are shared, so each case needs its own package name
     package = f"{side}_{case.name}".lower().replace("-", "_")
     share_support(case.parent, project, package)
@@ -589,7 +718,7 @@ def case_key(case, args):
         Path(__file__).read_bytes(),
         config(args),
         VARIANTS[case],
-        args.tests == "pressure",
+        args.tests in PROBED,
         HARNESS.read_bytes(),
         *(
             (case / f"{side}.c").read_bytes()
@@ -617,7 +746,7 @@ def check(case, args):
         if stored["key"] == key:
             return stored["results"]
     cached.unlink(missing_ok=True)
-    for trace in case.glob("*.trace"):
+    for trace in [*case.glob("*.trace"), *case.glob("*.slate.log")]:
         trace.unlink()
     with (case / "build.log").open("w") as log:
         results = compare(case, args, log)
@@ -632,14 +761,21 @@ def compare(case, args, log):
     objects = {}
     results = {}
     rejected = set()
-    legs = LEGS
+    baselines = {}
+    legs = dict(LEGS)
     if (case / "layout.c").is_file():
         legs = {
             "layout-native": ("layout.o",),
+            "native": LEGS["native"],
             "layout-slate": ("liblayout.a",),
             **LEGS,
         }
     for name, pair in legs.items():
+        if name == "layout-slate" and args.tests == "fuzz" and VARIANTS[case].cflags:
+            sensitive = flag_sensitive(case, args, log, objects)
+            results["sensitivity"] = "sensitive" if sensitive else "insensitive"
+            if not sensitive:
+                break
         stage = "compile"
         try:
             for item in ("harness.o", *pair):
@@ -682,13 +818,10 @@ def compare(case, args, log):
             if name in ("layout-native", "native"):
                 if not trace:
                     raise RuntimeError("empty native trace")
-                if (
-                    name == "native"
-                    and args.tests == "pressure"
-                    and any(not line.endswith(b" 1") for line in trace.splitlines())
-                ):
+                if name == "native" and args.tests in PROBED and not probes_pass(trace):
                     raise RuntimeError("native probe failed")
-                baseline = trace
+                baselines[name] = trace
+            baseline = baselines["layout-native" if name.startswith("layout") else "native"]
             results[name] = "pass" if trace == baseline else "mismatch"
             if reject and name in LEGS and name != "native" and results[name] == "pass":
                 results[name] = "accepted"
@@ -706,13 +839,159 @@ def compare(case, args, log):
     return results
 
 
+def probes_pass(trace):
+    return all(line.endswith(b" 1") for line in trace.splitlines())
+
+
+def flag_sensitive(case, args, log, objects):
+    unflagged_cc = cc_cmd(args)
+    linker = shlex.split(args.linker) if args.linker else cc_cmd(args, case)
+    try:
+        for leg, side in (("native", "callee"), ("layout-native", "layout")):
+            if not (case / f"{side}.c").is_file():
+                continue
+            unflagged = case / f"{side}-unflagged.o"
+            run(log, [*unflagged_cc, "-O2", "-c", case / f"{side}.c", "-o", unflagged])
+            linked = [objects["caller.o"], unflagged] if side == "callee" else [unflagged]
+            exe = case / f"{leg}-unflagged"
+            run(
+                log,
+                [*linker, objects["harness.o"], *linked, *shlex.split(args.libs), "-o", exe],
+            )
+            trace = run(log, [*shlex.split(args.runner), exe], timeout=15)
+            if trace != (case / f"{leg}.trace").read_bytes():
+                return True
+    except (RuntimeError, subprocess.TimeoutExpired) as error:
+        print(error, file=log, flush=True)
+        return True
+    return False
+
+
+def repro(case, args):
+    command = ["python3", "tools/fuzz/abi-cafe.py", *map(str, REPROS[case])]
+    command += ["--target", args.target]
+    for option, default in (
+        ("values", "graffiti"),
+        ("cc", None),
+        ("cflags", ""),
+        ("linker", None),
+        ("libs", LIBS),
+        ("runner", ""),
+    ):
+        if getattr(args, option) != default:
+            command += [f"--{option}", getattr(args, option)]
+    return shlex.join(command)
+
+
+def triage(work, report, args):
+    groups = {}
+    for name, results in report.items():
+        case = work / name
+        variant = VARIANTS.get(case)
+        if not variant or results.get("native") != "pass":
+            continue
+        leg = next(
+            (leg for leg in SLATE_LEGS if results.get(leg, "pass") not in OK | {"accepted"}),
+            None,
+        )
+        if not leg:
+            continue
+        warned = any("⚠" in path.read_text() for path in case.glob("*.slate.log"))
+        if results[leg] == "mismatch":
+            default = (
+                not variant.cflags
+                and variant.convention == "c"
+                and args.target.startswith(("x86_64-", "aarch64-"))
+            )
+            priority = 3 if warned else 1 if default else 2
+            symptom = "wrong values despite a warning" if warned else "wrong values, no diagnostic"
+        else:
+            priority, symptom = 2, f"{results[leg]} failed"
+        fields = dict(
+            target=args.target,
+            flag=variant.cflags,
+            convention=variant.convention,
+            leg=leg,
+            kind="layout" if leg.startswith("layout") else "call",
+            shape=CLASSES[case],
+        )
+        key = digest(*fields.values())
+        group = groups.setdefault(
+            key, dict(key=key, priority=priority, symptom=symptom, **fields, cases=[])
+        )
+        group["priority"] = min(group["priority"], priority)
+        group["cases"].append(name)
+        group.setdefault("repro", repro(case, args))
+        group.setdefault("results", results)
+        group.setdefault("layout", (case / "caller.c").read_text().splitlines()[0])
+    return sorted(groups.values(), key=lambda group: (group["priority"], group["key"]))
+
+
+def bead_text(group, work):
+    extras = [group["flag"], group["convention"] if group["convention"] != "c" else ""]
+    qualifiers = " ".join(filter(None, [group["kind"], *extras]))
+    title = (
+        f"abi-cafe {group['target']} {group['shape']} {qualifiers}: "
+        f"{group['symptom']} ({group['leg']})"
+    )
+    cases = ", ".join(group["cases"][:5]) + (" ..." if len(group["cases"]) > 5 else "")
+    warned = " Raise to P2 if Rust can express the ABI." if group["priority"] == 3 else ""
+    body = f"""abi-cafe-key: {group['key']}
+
+Found by tools/fuzz/abi-cafe.py. Target {group['target']}, flags {group['flag'] or 'none'}, \
+convention {group['convention']}, first failing leg {group['leg']} ({group['kind']}), \
+shape class {group['shape']}.
+
+Triage: {group['symptom']}, P{group['priority']} per the {EPIC} rules.{warned}
+
+Type: `{group['layout']}`
+Results: {json.dumps(group['results'])}
+Cases ({len(group['cases'])}): {cases}
+
+Repro (artifacts under {work.relative_to(WORKSPACE)}/{group['cases'][0]}/):
+
+    {group['repro']}
+"""
+    return title, body
+
+
+def file_beads(groups, work):
+    for group in groups:
+        found = subprocess.run(
+            ["bd", "list", "--all", "--desc-contains", f"abi-cafe-key: {group['key']}", "--json"],
+            cwd=WORKSPACE,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        if existing := json.loads(found.stdout or "[]"):
+            group["bead"] = existing[0]["id"]
+            continue
+        title, body = bead_text(group, work)
+        created = subprocess.run(
+            ["bd", "create", "--parent", EPIC, "-t", "bug", "-p", str(group["priority"])]
+            + ["--title", title, "--body-file", "-", "--silent"],
+            cwd=WORKSPACE,
+            input=body,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        group["bead"] = created.stdout.strip()
+        group["new"] = True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--tests",
         default=DEFAULTS,
-        help="comma-separated names or all, custom (the --add-tests suite) or pressure",
+        help="comma-separated names or all, custom (the --add-tests suite), pressure or fuzz",
     )
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--count", type=int, default=40)
+    parser.add_argument("--case", type=int, help="run one fuzz case of --seed")
+    parser.add_argument("--file-beads", action="store_true")
     parser.add_argument("--shapes", default=",".join(SHAPES))
     parser.add_argument("--values", default="graffiti")
     parser.add_argument("--add-tests", type=Path, default=CUSTOM)
@@ -720,7 +999,7 @@ def main():
     parser.add_argument("--cc")
     parser.add_argument("--cflags", default="")
     parser.add_argument("--linker")
-    parser.add_argument("--libs", default="-lm -ldl -lpthread")
+    parser.add_argument("--libs", default=LIBS)
     parser.add_argument("--runner", default="")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     args = parser.parse_args()
@@ -748,6 +1027,15 @@ def main():
         list(pool.map(one, generate(work, tests, args)))
     report = dict(sorted(report.items()))
     (work / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    groups = triage(work, report, args)
+    if args.file_beads:
+        file_beads(groups, work)
+    for group in groups:
+        title, _ = bead_text(group, work)
+        bead = group.get("bead", "unfiled")
+        status = f"{bead} (new)" if group.get("new") else bead
+        print(f"P{group['priority']} {title} [{len(group['cases'])} cases] {status}")
+    (work / "triage.json").write_text(json.dumps(groups, indent=2) + "\n")
     return int(not report or any(set(row.values()) - OK for row in report.values()))
 
 

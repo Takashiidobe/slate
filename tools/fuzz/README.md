@@ -84,6 +84,34 @@ bytes changed by each field store so bit-fields and vector elements work too.
 A layout mismatch, rejection or build/run failure stops that variant before
 calls. Cases without a probed type go straight to calls.
 
+## Shallow fuzzing
+
+`--tests fuzz` generates `--count` seeded cases. Each case has one struct or
+union with at most 3 fields and one level of nesting, at most one type
+attribute, one flag set and one convention, and one call taking at most 4
+arguments that also returns the type. Every pool in `abi-cafe.py` (`SCALARS`,
+`ATTRS`, `FLAGS`, `CONVENTIONS`) lists the targets each entry is valid on.
+
+```bash
+python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --count 80
+python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --case 69   # one case
+python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --file-beads
+```
+
+A case with a flag first links a flagged caller with an unflagged native callee
+and builds layout.c without the flag. It reports `sensitivity: insensitive` and
+stops if both traces match the flagged native ones.
+
+Every run then triages failing slate legs (the epic's rules, using slate's
+`⚠` lines saved in `<side>.slate.log`): a mismatch with no diagnostic is P1 for
+default flags and convention on x86_64/aarch64, P2 otherwise. A mismatch
+despite a warning is P3. A translate, build or run failure is P2. Rejections
+are not filed. Failures are grouped by target, flag, convention, first failing
+leg, layout or call, and shape class. The groups are printed and written to
+`triage.json`. `--file-beads` files each new group under `slate-yar4.100.29`
+with its repro command. It skips groups that already have a bead whose
+description has the same `abi-cafe-key:`.
+
 Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
 an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the
 failed stage (`compile`, `translate/build`, `link`, `run`). Whole-TU ABI flags
