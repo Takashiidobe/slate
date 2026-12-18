@@ -294,9 +294,15 @@ headers. Native caller plus native callee is the oracle and must exit 0 with
 output. The legs native caller with translated callee, translated caller with
 native callee, and both translated must each match its stdout and exit status.
 Each translated side is a `translate-project --crate-type staticlib` crate
-linked by the C compiler. An optional `bidirectional.json` sets `platforms`
-(`linux` and `linux-aarch64` by default; `linux-i686` and `linux-armv7` are
-opt-in), `args` and `translate_args`. Known failures go in
+linked by the C compiler. Each platform has its own native oracle compiler and
+translates with that flavor: `linux`, `linux-aarch64`, `linux-i686` and
+`linux-armv7` use clang; `linux-gcc` and `linux-aarch64-gcc` use gcc; `windows`
+and `windows-i686` use cl.exe under wine (`/MD`, linked with
+`legacy_stdio_definitions.lib` and the Rust staticlib's native libs). An
+optional `bidirectional.json` sets `platforms` (by default every platform but
+the opt-in `linux-i686`, `linux-armv7` and `windows-i686`), `args` and
+`translate_args`; `args` are passed to the native compiler as written, so a
+fixture listing `windows` uses cl.exe spellings. Known failures go in
 `tests/fixtures.bidirectional.unsupported/`; the test prints the failing legs
 and the `git mv` to promote a fixture once every leg matches. Reduce
 `tools/fuzz/abi-cafe.py` findings here when they need a translated callee or

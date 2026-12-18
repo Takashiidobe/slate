@@ -12,6 +12,15 @@ const LEGS: [(&str, Side, Side); 3] = [
     ("slate-native", Side::Slate, Side::Native),
     ("slate-slate", Side::Slate, Side::Slate),
 ];
+const MSVC_RUST_LIBS: [&str; 7] = [
+    "legacy_stdio_definitions.lib",
+    "kernel32.lib",
+    "ntdll.lib",
+    "userenv.lib",
+    "ws2_32.lib",
+    "dbghelp.lib",
+    "synchronization.lib",
+];
 
 #[derive(Clone, Copy)]
 enum Side {
@@ -83,9 +92,7 @@ impl FixtureConfig {
 
     fn runs_on(&self, platform: &Platform) -> bool {
         match &self.platforms {
-            Some(platforms) => platforms
-                .iter()
-                .any(|name| name == platform.name || name == platform.triple),
+            Some(platforms) => platforms.iter().any(|name| name == platform.name),
             None => !platform.opt_in,
         }
     }
@@ -123,45 +130,119 @@ fn fixtures(
     fixtures
 }
 
+enum Compiler {
+    Clang,
+    Gcc,
+    Msvc { root: PathBuf, arch: &'static str },
+}
+
 struct Platform {
     name: &'static str,
     triple: &'static str,
     cross: Option<support::CrossTarget>,
+    compiler: Compiler,
     opt_in: bool,
 }
 
 impl Platform {
-    fn linux() -> Self {
+    fn linux(name: &'static str, compiler: Compiler) -> Self {
         Self {
-            name: "linux",
+            name,
             triple: env!("SLATE_BUILD_TARGET"),
             cross: None,
+            compiler,
             opt_in: false,
         }
     }
 
-    fn cross(name: &'static str, cross: support::CrossTarget, opt_in: bool) -> Self {
+    fn cross(
+        name: &'static str,
+        cross: support::CrossTarget,
+        compiler: Compiler,
+        opt_in: bool,
+    ) -> Self {
         Self {
             name,
             triple: cross.rust_triple,
             cross: Some(cross),
+            compiler,
             opt_in,
         }
     }
 
-    fn cc(&self) -> (String, Vec<String>) {
+    fn windows(name: &'static str, arch: &'static str, opt_in: bool) -> Option<Self> {
+        let cross = support::CrossTarget::windows_msvc(arch)?;
+        let root = support::msvc_wine_root()?;
+        let arch = match arch {
+            "x86_64" => "x64",
+            _ => "x86",
+        };
+        Some(Self::cross(
+            name,
+            cross,
+            Compiler::Msvc { root, arch },
+            opt_in,
+        ))
+    }
+
+    fn is_msvc(&self) -> bool {
+        matches!(self.compiler, Compiler::Msvc { .. })
+    }
+
+    fn linker_cc(&self) -> (String, Vec<String>) {
         match &self.cross {
             Some(cross) => (cross.cc.clone(), cross.cc_extra_args.clone()),
             None => (support::cc(), Vec::new()),
         }
     }
 
+    fn native_cc(&self) -> Result<(String, Vec<String>), String> {
+        match (&self.compiler, &self.cross) {
+            (Compiler::Gcc, Some(cross)) => cross.gcc(),
+            (Compiler::Gcc, None) => Ok(("gcc".into(), Vec::new())),
+            (Compiler::Msvc { arch, .. }, _) => Ok(("cl.exe".into(), vec![arch.to_string()])),
+            (Compiler::Clang, _) => Ok(self.linker_cc()),
+        }
+    }
+
+    fn cl(&self, dir: &Path) -> Command {
+        let Compiler::Msvc { root, arch } = &self.compiler else {
+            unreachable!("cl.exe on a non-msvc platform")
+        };
+        let mut command = Command::new(manifest_dir().join("../slate-parser/tools/cl.exe"));
+        command
+            .current_dir(dir)
+            .env("MSVC_WINE_ROOT", root)
+            .env("MSVC_ARCH", arch)
+            .env("WINEDEBUG", "-all")
+            .args(["/nologo", "/MD"]);
+        command
+    }
+
+    fn file_name(&self, stem: &str, kind: &str) -> String {
+        match (self.is_msvc(), kind) {
+            (true, "object") => format!("{stem}.obj"),
+            (true, _) => format!("{stem}.exe"),
+            (false, "object") => format!("{stem}.o"),
+            (false, _) => stem.to_string(),
+        }
+    }
+
     fn translate_args(&self) -> Vec<String> {
-        let mut args = vec!["-std=c23".to_string()];
+        let mut args = match self.compiler {
+            Compiler::Clang => vec!["clang".to_string(), "-std=c23".to_string()],
+            Compiler::Gcc => vec!["gcc".to_string(), "-std=c23".to_string()],
+            Compiler::Msvc { .. } => vec!["cl.exe".to_string(), "/std:c17".to_string()],
+        };
         if self.cross.is_some() {
             args.push(format!("--target={}", self.triple));
         }
         args
+    }
+
+    fn include(&self, dir: &Path) -> String {
+        let flag = if self.is_msvc() { "/I" } else { "-I" };
+        format!("{flag}{}", dir.display())
     }
 
     fn compile_object(
@@ -174,17 +255,35 @@ impl Platform {
         let mut inputs = vec![source.to_path_buf()];
         inputs.extend(files_with_extension(fixture, "h"));
         inputs.extend(Some(FixtureConfig::path(fixture)).filter(|path| path.is_file()));
-        let (cc, cc_args) = self.cc();
-        let key = serde_json::to_string(&(1, self.triple, &cc, &cc_args, source, &config.args))
+        let (cc, cc_args) = self.native_cc()?;
+        let key = serde_json::to_string(&(2, self.triple, &cc, &cc_args, source, &config.args))
             .map_err(|e| format!("encode bidirectional C cache key: {e}"))?;
         let inputs: Vec<&Path> = inputs.iter().map(PathBuf::as_path).collect();
         let what = format!("{} build of {}", self.name, out.display());
         support::compile_c_cached(&inputs, out, &key, &what, |temporary| {
+            if self.is_msvc() {
+                let dir = temporary.parent().ok_or("object has no directory")?;
+                let built = format!("{}.obj", temporary.file_name().unwrap().to_string_lossy());
+                let output = self
+                    .cl(dir)
+                    .args(["/std:c17", "/c"])
+                    .args(&config.args)
+                    .arg(self.include(fixture))
+                    .arg(format!("/Fo:{built}"))
+                    .arg(source)
+                    .output()
+                    .map_err(|e| format!("spawn cl.exe: {e}"))?;
+                if output.status.success() {
+                    std::fs::rename(dir.join(&built), temporary)
+                        .map_err(|e| format!("rename {built}: {e}"))?;
+                }
+                return Ok(output);
+            }
             Command::new(&cc)
                 .args(&cc_args)
                 .args(["-O0", "-std=c23", "-c"])
                 .args(&config.args)
-                .arg(format!("-I{}", fixture.display()))
+                .arg(self.include(fixture))
                 .arg("-o")
                 .arg(temporary)
                 .arg(source)
@@ -204,11 +303,10 @@ impl Platform {
         let crate_dir = work.join(side);
         let previous = support::fresh_tree::set_aside(&crate_dir);
         std::fs::create_dir_all(&crate_dir).map_err(|e| e.to_string())?;
-        let mut arguments = vec!["clang".to_string()];
-        arguments.extend(self.translate_args());
+        let mut arguments = self.translate_args();
         arguments.extend(config.args.iter().cloned());
         arguments.extend(config.translate_args.iter().cloned());
-        arguments.push(format!("-I{}", fixture.display()));
+        arguments.push(self.include(fixture));
         arguments.push(source.display().to_string());
         let database = work.join(format!("{side}.json"));
         let entries = serde_json::json!([{
@@ -242,31 +340,49 @@ impl Platform {
     }
 
     fn link(&self, inputs: &[&Path], out: &Path) -> Result<(), String> {
-        let (cc, cc_args) = self.cc();
-        let output = Command::new(&cc)
-            .args(&cc_args)
-            .arg("-o")
-            .arg(out)
-            .args(inputs)
-            .args(self.cross.iter().flat_map(|cross| &cross.cc_link_args))
-            .args(["-lm", "-lpthread", "-ldl"])
-            .output()
-            .map_err(|e| format!("spawn {cc}: {e}"))?;
+        let output = if self.is_msvc() {
+            let dir = out.parent().ok_or("executable has no directory")?;
+            self.cl(dir)
+                .arg(format!(
+                    "/Fe:{}",
+                    out.file_name().unwrap().to_string_lossy()
+                ))
+                .args(inputs)
+                .arg("/link")
+                .args(MSVC_RUST_LIBS)
+                .output()
+                .map_err(|e| format!("spawn cl.exe: {e}"))?
+        } else {
+            let (cc, cc_args) = self.linker_cc();
+            Command::new(&cc)
+                .args(&cc_args)
+                .arg("-o")
+                .arg(out)
+                .args(inputs)
+                .args(self.cross.iter().flat_map(|cross| &cross.cc_link_args))
+                .args(["-lm", "-lpthread", "-ldl"])
+                .output()
+                .map_err(|e| format!("spawn {cc}: {e}"))?
+        };
         if output.status.success() {
             Ok(())
         } else {
             Err(format!(
-                "link failed:\n{}",
+                "link failed:\n{}{}",
+                String::from_utf8_lossy(&output.stdout),
                 String::from_utf8_lossy(&output.stderr)
             ))
         }
     }
 
     fn run(&self, binary: &Path, work: &Path) -> Result<support::Run, String> {
-        let config = support::RunConfig {
+        let mut config = support::RunConfig {
             timeout_seconds: Some(120),
             ..Default::default()
         };
+        if self.is_msvc() {
+            config.env.insert("WINEDEBUG".into(), "-all".into());
+        }
         support::run_with_config_for_target(binary, &config, work, self.cross.as_ref())
     }
 
@@ -285,18 +401,18 @@ impl Platform {
         let work = manifest_dir()
             .join("target/difftest-generated")
             .join(bucket)
-            .join(self.triple)
+            .join(self.name)
             .join(name);
         std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
-        let driver_object = work.join("driver.o");
+        let driver_object = work.join(self.file_name("driver", "object"));
         self.compile_object(fixture, config, &driver(), &driver_object)?;
         let mut native = Vec::new();
         for side in SIDES {
-            let object = work.join(format!("{side}.o"));
+            let object = work.join(self.file_name(side, "object"));
             self.compile_object(fixture, config, &fixture.join(format!("{side}.c")), &object)?;
             native.push(object);
         }
-        let oracle_binary = work.join("native");
+        let oracle_binary = work.join(self.file_name("native", "executable"));
         self.link(&[&driver_object, &native[0], &native[1]], &oracle_binary)?;
         let oracle = self.run(&oracle_binary, &work)?;
         if oracle.exit() != Some(0) || oracle.stdout().is_empty() {
@@ -319,7 +435,7 @@ impl Platform {
             .filter_map(|&(leg, caller, callee)| {
                 let result = pick(0, caller).and_then(|caller| {
                     let callee = pick(1, callee)?;
-                    let binary = work.join(leg);
+                    let binary = work.join(self.file_name(leg, "executable"));
                     self.link(&[&driver_object, &caller, &callee], &binary)?;
                     let run = self.run(&binary, &work)?;
                     support::compare_runs(&oracle, &run, false)
@@ -375,30 +491,58 @@ fn missing_tools(tools: &[&str]) -> Option<String> {
         .map(|tool| tool.to_string())
 }
 
+fn aarch64_platform(name: &'static str, compiler: Compiler) -> Option<Platform> {
+    if !support::rust_target_installed(AARCH64_TRIPLE)
+        || !Path::new("/usr/aarch64-linux-gnu").is_dir()
+    {
+        eprintln!("bidirectional: skipping {name}, missing rust target or /usr/aarch64-linux-gnu");
+        return None;
+    }
+    if let Some(tool) = missing_tools(&["qemu-aarch64-static", "aarch64-linux-gnu-gcc"]) {
+        eprintln!("bidirectional: skipping {name}, missing {tool}");
+        return None;
+    }
+    Some(Platform::cross(
+        name,
+        support::CrossTarget::aarch64_linux(),
+        compiler,
+        false,
+    ))
+}
+
+fn run_windows(name: &'static str, arch: &'static str, opt_in: bool) {
+    match Platform::windows(name, arch, opt_in) {
+        Some(platform) => run_platform(&platform),
+        None => eprintln!("bidirectional: skipping {name}, msvc-wine toolchain unavailable"),
+    }
+}
+
 #[test]
 fn bidirectional_linux() {
-    run_platform(&Platform::linux());
+    run_platform(&Platform::linux("linux", Compiler::Clang));
+}
+
+#[test]
+fn bidirectional_linux_gcc() {
+    if let Some(tool) = missing_tools(&["gcc"]) {
+        eprintln!("bidirectional: skipping linux-gcc, missing {tool}");
+        return;
+    }
+    run_platform(&Platform::linux("linux-gcc", Compiler::Gcc));
 }
 
 #[test]
 fn bidirectional_linux_aarch64() {
-    if !support::rust_target_installed(AARCH64_TRIPLE)
-        || !Path::new("/usr/aarch64-linux-gnu").is_dir()
-    {
-        eprintln!(
-            "bidirectional: skipping linux-aarch64, missing rust target or /usr/aarch64-linux-gnu"
-        );
-        return;
+    if let Some(platform) = aarch64_platform("linux-aarch64", Compiler::Clang) {
+        run_platform(&platform);
     }
-    if let Some(tool) = missing_tools(&["qemu-aarch64-static"]) {
-        eprintln!("bidirectional: skipping linux-aarch64, missing {tool}");
-        return;
+}
+
+#[test]
+fn bidirectional_linux_aarch64_gcc() {
+    if let Some(platform) = aarch64_platform("linux-aarch64-gcc", Compiler::Gcc) {
+        run_platform(&platform);
     }
-    run_platform(&Platform::cross(
-        "linux-aarch64",
-        support::CrossTarget::aarch64_linux(),
-        false,
-    ));
 }
 
 #[test]
@@ -410,6 +554,7 @@ fn bidirectional_linux_i686() {
     run_platform(&Platform::cross(
         "linux-i686",
         support::CrossTarget::i686_linux(),
+        Compiler::Clang,
         true,
     ));
 }
@@ -427,6 +572,17 @@ fn bidirectional_linux_armv7() {
     run_platform(&Platform::cross(
         "linux-armv7",
         support::CrossTarget::armv7_linux(),
+        Compiler::Clang,
         true,
     ));
+}
+
+#[test]
+fn bidirectional_windows() {
+    run_windows("windows", "x86_64", false);
+}
+
+#[test]
+fn bidirectional_windows_i686() {
+    run_windows("windows-i686", "i686", true);
 }

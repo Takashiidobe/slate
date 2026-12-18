@@ -126,7 +126,7 @@ impl CrossTarget {
         }
     }
 
-    fn gcc(&self) -> Result<(String, Vec<String>), String> {
+    pub fn gcc(&self) -> Result<(String, Vec<String>), String> {
         match self.rust_triple {
             "i686-unknown-linux-gnu" => Ok(("gcc".into(), vec!["-m32".into()])),
             "aarch64-unknown-linux-gnu" => Ok(("aarch64-linux-gnu-gcc".into(), Vec::new())),
@@ -1345,7 +1345,10 @@ pub fn build_project_staticlib_for_target(
         .filter(|message| message["reason"].as_str() == Some("compiler-artifact"))
         .flat_map(|message| message["filenames"].as_array().cloned().unwrap_or_default())
         .filter_map(|name| name.as_str().map(PathBuf::from))
-        .find(|name| name.extension().is_some_and(|ext| ext == "a"));
+        .find(|name| {
+            name.extension()
+                .is_some_and(|ext| ext == "a" || ext == "lib")
+        });
     match archive {
         Some(archive) if output.status.success() => Ok(archive),
         _ => Err(format!("Rust staticlib build failed:\n{}", build.stderr)),
