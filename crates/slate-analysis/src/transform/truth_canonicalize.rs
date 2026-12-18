@@ -102,6 +102,7 @@ pub fn negation(condition: &Value, macro_values: &MacroValues) -> Option<Value> 
 
 pub(super) fn invert_emptied_then(statement: &mut Statement, macro_values: &MacroValues) {
     if let Statement::If {
+        init: _,
         condition,
         then_body,
         else_body,
@@ -163,6 +164,7 @@ impl Visitor for Truth<'_> {
             return;
         }
         let Statement::If {
+            init,
             condition,
             then_body,
             else_body: Some(else_body),
@@ -171,6 +173,9 @@ impl Visitor for Truth<'_> {
         else {
             return;
         };
+        if !init.is_empty() {
+            return;
+        }
         let (Some((then_place, then_value)), Some((else_place, else_value))) = (
             self.temporary_write(then_body),
             self.temporary_write(else_body),

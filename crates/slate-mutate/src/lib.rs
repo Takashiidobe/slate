@@ -237,6 +237,7 @@ pub fn candidates(module: &Module, facts: UnitFacts<'_>) -> Vec<Mutation> {
             }
             Statement::Return(Some(value)) => collector.output(value, &initializers),
             Statement::If {
+                init: _,
                 condition,
                 then_body,
                 else_body: Some(else_body),

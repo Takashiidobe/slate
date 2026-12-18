@@ -573,19 +573,20 @@ impl<'a> Graph<'a> {
                 }
             }
             ir::Statement::If {
+                init,
                 condition,
                 then_body,
                 else_body,
                 folded,
-            } => {
-                let yes = self.list(then_body, next);
-                let no = self.list(else_body.as_deref().unwrap_or_default(), next);
+            } => self.scoped(init, next, |graph, exit| {
+                let yes = graph.list(then_body, exit);
+                let no = graph.list(else_body.as_deref().unwrap_or_default(), exit);
                 match folded {
-                    Some(true) => self.push(Node::Jump(yes)),
-                    Some(false) => self.push(Node::Jump(no)),
-                    None => self.push(Node::Branch(condition, yes, no)),
+                    Some(true) => graph.push(Node::Jump(yes)),
+                    Some(false) => graph.push(Node::Jump(no)),
+                    None => graph.push(Node::Branch(condition, yes, no)),
                 }
-            }
+            }),
             ir::Statement::While {
                 id,
                 condition,
@@ -638,14 +639,15 @@ impl<'a> Graph<'a> {
             }),
             ir::Statement::Switch {
                 id,
+                init,
                 discriminant,
                 body,
                 folded,
-            } => {
-                self.breaks.insert(*id, (next, self.active.len()));
-                self.list(body, next);
-                let cases = self.cases.remove(id).unwrap_or_default();
-                let default = self.defaults.remove(id).unwrap_or(next);
+            } => self.scoped(init, next, |graph, exit| {
+                graph.breaks.insert(*id, (exit, graph.active.len()));
+                graph.list(body, exit);
+                let cases = graph.cases.remove(id).unwrap_or_default();
+                let default = graph.defaults.remove(id).unwrap_or(exit);
                 let live = folded.as_ref().and_then(|folded| {
                     cases.iter().try_fold(None, |found, case| {
                         match super::switch::folded_case(case.start, case.end, folded)? {
@@ -655,10 +657,10 @@ impl<'a> Graph<'a> {
                     })
                 });
                 match live {
-                    Some(entry) => self.push(Node::Jump(entry.unwrap_or(default))),
-                    None => self.push(Node::Switch(discriminant, cases, default)),
+                    Some(entry) => graph.push(Node::Jump(entry.unwrap_or(default))),
+                    None => graph.push(Node::Switch(discriminant, cases, default)),
                 }
-            }
+            }),
             ir::Statement::Case {
                 switch,
                 start,

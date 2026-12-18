@@ -848,6 +848,7 @@ impl Hoister {
             let else_body = branches.pop();
             let then_body = branches.pop().unwrap_or_default();
             out.push(source.node.derive(Statement::If {
+                init: Vec::new(),
                 condition,
                 then_body,
                 else_body,

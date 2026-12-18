@@ -361,7 +361,7 @@ chunk         = "i" digits | float_type | "pair<" float_type ">" | "quad<" float
 ```ebnf
 statement  = simple { metadata } ";"
            | "macro_body #" digits { metadata } body
-           | "if" value [ "[folded=" ( "true" | "false" ) "]" ] { metadata } body [ "else" body ]
+           | "if" value [ "[folded=" ( "true" | "false" ) "]" ] { metadata } [ "init:" body ] body [ "else" body ]
            | "while" binding evaluation { metadata } body
            | "do" binding { metadata } body "while" evaluation ";"
            | "for" binding { metadata }
@@ -369,7 +369,7 @@ statement  = simple { metadata } ";"
                "condition:" ( evaluation | "omitted" )
                "increment:" ( evaluation | "omitted" )
                "body:" body
-           | "switch" binding value [ "[folded=" [ "-" ] digits "]" ] { metadata } body
+           | "switch" binding value [ "[folded=" [ "-" ] digits "]" ] { metadata } [ "init:" body ] body
            | "case" binding value [ "..." value ] ":" { metadata } body
            | "default" binding ":" { metadata } body
            | "label" binding c_identifier ":" { metadata } body

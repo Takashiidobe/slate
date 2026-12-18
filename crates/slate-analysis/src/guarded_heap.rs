@@ -521,6 +521,7 @@ impl Cursor<'_> {
         builtin: &impl Fn(&Callee, Known) -> bool,
     ) -> Option<()> {
         let Statement::If {
+            init,
             condition,
             then_body,
             else_body: None,
@@ -529,7 +530,8 @@ impl Cursor<'_> {
         else {
             return None;
         };
-        if !checks_null(condition, result, CompareOp::Eq)
+        if !init.is_empty()
+            || !checks_null(condition, result, CompareOp::Eq)
             || self.module.macro_values.contains_key(&condition.node.id)
             || !reads_binding(write_binding(commit, self.binding)?, result)
         {

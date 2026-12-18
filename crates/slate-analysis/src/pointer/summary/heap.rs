@@ -226,6 +226,7 @@ impl Walker<'_, '_> {
             return;
         };
         let Statement::If {
+            init,
             condition,
             then_body,
             else_body: None,
@@ -234,7 +235,8 @@ impl Walker<'_, '_> {
         else {
             return;
         };
-        if pointer_null_test(condition) != Some((result.id, true))
+        if !init.is_empty()
+            || pointer_null_test(condition) != Some((result.id, true))
             || !self.plain_failure_return(then_body)
             || !binding_write(&commit.value).is_some_and(|(target, value)| {
                 target == owner && plain_read(value) == Some(result.id)
@@ -273,11 +275,13 @@ impl Walker<'_, '_> {
         next: &Span<Statement>,
     ) -> Option<ResizeOrigin> {
         if let Statement::If {
+            init,
             condition,
             then_body,
             else_body: None,
             folded: None,
         } = &next.value
+            && init.is_empty()
             && pointer_null_test(condition) == Some((binding, true))
             && !self.macro_values.contains_key(&condition.node.id)
             && positive_size(size)

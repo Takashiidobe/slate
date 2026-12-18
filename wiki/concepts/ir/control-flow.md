@@ -40,7 +40,10 @@ was.
 
 - Controlled bodies keep explicit `Block`s; `Null` differs from an empty block.
   `for` keeps its initializer list, optional condition (omitted means
-  unconditional), and optional increment.
+  unconditional), and optional increment. `if` and `switch` also carry an
+  `init` statement list for C2y selection declarations (`if (T x = e; cond)`,
+  `switch (T x = e; disc)`), scoped to the selection statement and printed as
+  `init:` when non-empty.
 - Conditions become explicit `bool` values.
 - Loops and switches have ids. `break` names the nearest loop or switch;
   `continue` the nearest loop, through a switch. C2y `break label;` and

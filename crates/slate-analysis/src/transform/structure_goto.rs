@@ -419,13 +419,14 @@ impl StructureGoto<'_> {
             Some(Span {
                 value:
                     Statement::If {
+                        init,
                         condition,
                         then_body,
                         else_body: None,
                         folded: None,
                     },
                 ..
-            }) if gotos == 1 && only_goto(&then_body, id) => Some(condition),
+            }) if gotos == 1 && init.is_empty() && only_goto(&then_body, id) => Some(condition),
             Some(last) => {
                 range.push(last);
                 None

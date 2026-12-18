@@ -487,6 +487,7 @@ pub enum Statement {
     },
     Null,
     If {
+        init: Vec<Span<Statement>>,
         condition: Value,
         then_body: Vec<Span<Statement>>,
         else_body: Option<Vec<Span<Statement>>>,
@@ -511,6 +512,7 @@ pub enum Statement {
     },
     Switch {
         id: BindingId,
+        init: Vec<Span<Statement>>,
         discriminant: Value,
         body: Vec<Span<Statement>>,
         folded: Option<Number>,

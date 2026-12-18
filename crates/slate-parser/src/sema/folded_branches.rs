@@ -12,6 +12,7 @@ impl Visitor for FoldedBranches<'_> {
     fn rewrite_statement(&mut self, statement: &mut Statement) {
         match statement {
             Statement::If {
+                init: _,
                 condition,
                 then_body,
                 else_body,
@@ -35,6 +36,7 @@ impl Visitor for FoldedBranches<'_> {
             }
             Statement::Switch {
                 id,
+                init: _,
                 discriminant,
                 body,
                 folded,

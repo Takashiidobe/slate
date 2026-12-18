@@ -169,16 +169,26 @@ impl Hoister {
                     body: self.statements(body)?,
                 },
                 Statement::If {
+                    init,
                     condition,
                     then_body,
                     else_body,
                     folded,
-                } => Statement::If {
-                    condition: self.value(condition, &mut out)?,
-                    then_body: self.statements(then_body)?,
-                    else_body: else_body.map(|b| self.statements(b)).transpose()?,
-                    folded,
-                },
+                } => {
+                    let mut init = self.statements(init)?;
+                    let condition = if init.is_empty() {
+                        self.value(condition, &mut out)?
+                    } else {
+                        self.value(condition, &mut init)?
+                    };
+                    Statement::If {
+                        init,
+                        condition,
+                        then_body: self.statements(then_body)?,
+                        else_body: else_body.map(|b| self.statements(b)).transpose()?,
+                        folded,
+                    }
+                }
                 Statement::While {
                     id,
                     condition,
@@ -212,15 +222,25 @@ impl Hoister {
                 },
                 Statement::Switch {
                     id,
+                    init,
                     discriminant,
                     body,
                     folded,
-                } => Statement::Switch {
-                    id,
-                    discriminant: self.value(discriminant, &mut out)?,
-                    body: self.statements(body)?,
-                    folded,
-                },
+                } => {
+                    let mut init = self.statements(init)?;
+                    let discriminant = if init.is_empty() {
+                        self.value(discriminant, &mut out)?
+                    } else {
+                        self.value(discriminant, &mut init)?
+                    };
+                    Statement::Switch {
+                        id,
+                        init,
+                        discriminant,
+                        body: self.statements(body)?,
+                        folded,
+                    }
+                }
                 Statement::Case {
                     switch,
                     start,

@@ -570,40 +570,55 @@ impl FunctionLowerer<'_, '_> {
                 self.lower_macro_site(*expansion, body)?
             }
             ir::Statement::If {
+                init,
                 condition,
                 then_body,
                 else_body,
                 folded: None,
-            } if let Some(known) = self.owned_null_condition(condition) => {
+            } if init.is_empty()
+                && let Some(known) = self.owned_null_condition(condition) =>
+            {
                 self.lower_known_if(known, then_body, else_body.as_deref())?
             }
             ir::Statement::If {
+                init,
                 condition,
                 then_body,
                 else_body,
                 folded: None,
-            } if let Some(lowered) = self.lower_if_let(
-                condition,
-                then_body,
-                else_body.as_deref().unwrap_or_default(),
-            )? =>
+            } if init.is_empty()
+                && let Some(lowered) = self.lower_if_let(
+                    condition,
+                    then_body,
+                    else_body.as_deref().unwrap_or_default(),
+                )? =>
             {
                 lowered
             }
             ir::Statement::If {
+                init,
                 condition,
                 then_body,
                 else_body,
                 folded,
-            } => Stmt::If {
-                cond: self.lower_folded(condition, folded.is_some(), Self::lower_condition)?,
-                then_body: self.lower_statement_list(then_body)?,
-                else_body: else_body
-                    .as_ref()
-                    .map(|body| self.lower_statement_list(body))
-                    .transpose()?
-                    .unwrap_or_default(),
-            },
+            } => {
+                let mut block = self.lower_statement_list(init)?;
+                let if_stmt = Stmt::If {
+                    cond: self.lower_folded(condition, folded.is_some(), Self::lower_condition)?,
+                    then_body: self.lower_statement_list(then_body)?,
+                    else_body: else_body
+                        .as_ref()
+                        .map(|body| self.lower_statement_list(body))
+                        .transpose()?
+                        .unwrap_or_default(),
+                };
+                if block.is_empty() {
+                    if_stmt
+                } else {
+                    block.push(if_stmt);
+                    Stmt::Scope { body: block }
+                }
+            }
             ir::Statement::While {
                 id,
                 condition,
@@ -722,12 +737,22 @@ impl FunctionLowerer<'_, '_> {
             }
             ir::Statement::Switch {
                 id,
+                init,
                 discriminant,
                 body,
                 folded,
-            } => self
-                .lower_switch(*id, discriminant, folded.as_ref(), body)
-                .map_err(|error| error.within(Site::of(statement), "in switch".into()))?,
+            } => {
+                let mut block = self.lower_statement_list(init)?;
+                let switch_stmt = self
+                    .lower_switch(*id, discriminant, folded.as_ref(), body)
+                    .map_err(|error| error.within(Site::of(statement), "in switch".into()))?;
+                if block.is_empty() {
+                    switch_stmt
+                } else {
+                    block.push(switch_stmt);
+                    Stmt::Scope { body: block }
+                }
+            }
             ir::Statement::Break(id) => Stmt::Break(Some(self.break_label(*id))),
             ir::Statement::Continue(id) if self.direct_continues.contains(id) => {
                 Stmt::Continue(Some(self.break_label(*id)))
@@ -824,11 +849,13 @@ impl FunctionLowerer<'_, '_> {
                 continue;
             }
             if let ir::Statement::If {
+                init,
                 condition,
                 then_body,
                 else_body: None,
                 folded: None,
             } = &statement.value
+                && init.is_empty()
                 && let Some(guard) = self.lower_let_else(condition, then_body)?
             {
                 lowered.push(guard);

@@ -2411,6 +2411,7 @@ impl Lowerer {
             } => {
                 let value = self.expr(condition)?;
                 Statement::If {
+                    init: Vec::new(),
                     condition: self.condition(value.value, None)?,
                     then_body: self.statements(std::slice::from_ref(then_branch), return_type)?,
                     else_body: else_branch
@@ -2535,6 +2536,7 @@ impl Lowerer {
                 self.break_targets.pop();
                 Statement::Switch {
                     id,
+                    init: Vec::new(),
                     discriminant: discriminant.value,
                     body: body?,
                     folded: None,
@@ -2610,6 +2612,7 @@ impl Lowerer {
                     .map(|branch| lower.statements(std::slice::from_ref(branch), return_type))
                     .transpose()?;
                 body.push(statement.derive(Statement::If {
+                    init: Vec::new(),
                     condition,
                     then_body,
                     else_body,
@@ -2636,6 +2639,7 @@ impl Lowerer {
                 lower.break_targets.pop();
                 statements.push(statement.derive(Statement::Switch {
                     id,
+                    init: Vec::new(),
                     discriminant: discriminant.value,
                     body: body?,
                     folded: None,

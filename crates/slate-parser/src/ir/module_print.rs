@@ -776,6 +776,7 @@ impl Printer<'_> {
                 )?,
                 Statement::Return(None) => f.write_str("return")?,
                 Statement::If {
+                    init,
                     condition,
                     then_body,
                     else_body,
@@ -793,6 +794,10 @@ impl Printer<'_> {
                     }
                     self.statement_annotations(f, statement)?;
                     writeln!(f)?;
+                    if !init.is_empty() {
+                        writeln!(f, "{:indent$}    init:", "")?;
+                        self.statements(f, init, indent + 8)?;
+                    }
                     self.statements(f, then_body, indent + 4)?;
                     if let Some(body) = else_body {
                         writeln!(f, "{:indent$}else", "")?;
@@ -860,6 +865,7 @@ impl Printer<'_> {
                 Statement::Continue(id) => write!(f, "continue %{}", id.0)?,
                 Statement::Switch {
                     id,
+                    init,
                     discriminant,
                     body,
                     folded,
@@ -881,6 +887,10 @@ impl Printer<'_> {
                     }
                     self.statement_annotations(f, statement)?;
                     writeln!(f)?;
+                    if !init.is_empty() {
+                        writeln!(f, "{:indent$}    init:", "")?;
+                        self.statements(f, init, indent + 8)?;
+                    }
                     self.statements(f, body, indent + 4)?;
                     continue;
                 }

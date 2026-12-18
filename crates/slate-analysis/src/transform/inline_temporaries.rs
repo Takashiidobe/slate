@@ -302,6 +302,7 @@ impl Context<'_> {
         }
         let branches = body.get(index + 1)?;
         let Statement::If {
+            init,
             condition,
             then_body,
             else_body: Some(else_body),
@@ -310,6 +311,9 @@ impl Context<'_> {
         else {
             return None;
         };
+        if !init.is_empty() {
+            return None;
+        }
         let mut region = Scan::new(self, None);
         region.statement(&branches.value);
         if region.regions {
