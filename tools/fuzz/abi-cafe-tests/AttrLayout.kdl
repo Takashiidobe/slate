@@ -1,0 +1,18 @@
+// { dg-slate-attr AttrTag "packed" }
+// { dg-slate-attr AttrPair "aligned(8)" }
+// { dg-slate-attr attr_roundtrip "noinline" }
+
+enum "AttrTag" {
+    "First"
+    "Second"
+}
+
+struct "AttrPair" {
+    tag "AttrTag"
+    value "i32"
+}
+
+fn "attr_roundtrip" {
+    inputs { x "AttrPair"; }
+    outputs { _ "AttrPair"; }
+}

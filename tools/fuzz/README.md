@@ -66,12 +66,23 @@ matched against the Rust target triple.
 | `dg-options` / `dg-additional-options "flags" [selector]` | Add flags to every run, both native and slate. |
 | `dg-slate-flag-sets { "" "-fflag" ... } [selector]` | One run per set. |
 | `dg-slate-conventions { c stdcall regparm(3) } [selector]` | One run per convention, added as `__attribute__((...))` to every test function. |
+| `dg-slate-attr Name "attrs" [selector]` | Add `__attribute__((attrs))` to a named struct, union, enum or function on both sides. Use `T` for a shape's record or enum. |
 | `dg-slate-reject "why" [selector]` | Slate must reject: a passing slate leg reports `accepted`. |
 | `dg-slate-fields "a b[0] __real__($.c)"` | Shape files only: fields to check. |
 
 Each run lands in `target/abi-cafe/<target>-<hash>/<test>[__<convention>__<n>]/`.
 abi-cafe's C backend skips every convention but `c` on Linux, so the driver
 adds the convention attribute itself.
+
+For example, `// { dg-slate-attr AttrPair "packed, aligned(2)" }` changes
+the generated C after ABI Cafe runs. See `abi-cafe-tests/AttrLayout.kdl`.
+
+Before calls, the driver compares `layout-native.trace` and `layout-slate.trace`
+for generated records and enums. Each trace includes size, alignment, array
+stride, placement after a char and field offsets. Pressure shapes use the
+bytes changed by each field store so bit-fields and vector elements work too.
+A layout mismatch, rejection or build/run failure stops that variant before
+calls. Cases without a probed type go straight to calls.
 
 Results per leg: `pass`, `mismatch` (values differ), `rejected` (slate printed
 an unsupported diagnostic: expected, no bead), `accepted`, `skipped`, or the

@@ -30,3 +30,7 @@ int main(void) {
 void probe(unsigned fn, unsigned field, unsigned value) {
     printf("probe %u %u %u\n", fn, field, value);
 }
+
+void layout_value(const char *name, unsigned value) {
+    printf("%s %u\n", name, value);
+}

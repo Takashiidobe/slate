@@ -42,6 +42,7 @@ DIRECTIVES = {
     "dg-slate-conventions",
     "dg-slate-reject",
     "dg-slate-fields",
+    "dg-slate-attr",
 }
 OK = {"pass", "no C pair", "skipped", "rejected"}
 VARIANTS = {}
@@ -55,6 +56,7 @@ class Variant(NamedTuple):
     convention: str = "c"
     cflags: str = ""
     reject: str = ""
+    attrs: tuple = ()
 
 
 def tcl_list(text):
@@ -103,8 +105,16 @@ def directives(path):
 
 
 def variants(path, target):
-    base, flag_sets, conventions, reject = [], [""], ["c"], ""
+    base, flag_sets, conventions, reject, attrs = [], [""], ["c"], "", []
     for name, words in directives(path) if path else ():
+        if name == "dg-slate-attr":
+            if len(words) not in (2, 3):
+                raise SystemExit(
+                    f"{path}: expected dg-slate-attr NAME ATTRS [selector]"
+                )
+            if len(words) == 2 or selects(words[2], target):
+                attrs.append((words[0], words[1]))
+            continue
         value, selector = words[0] if words else "", words[1] if len(words) > 1 else ""
         if name == "dg-skip-if":
             if selects(selector, target):
@@ -123,17 +133,38 @@ def variants(path, target):
         elif name == "dg-slate-reject":
             reject = value
     return [
-        Variant(convention, " ".join(filter(None, [*base, flags])), reject)
+        Variant(
+            convention, " ".join(filter(None, [*base, flags])), reject, tuple(attrs)
+        )
         for convention in conventions
         for flags in flag_sets
     ]
 
 
 def variant_name(test, index, variant):
-    if index == 0 and variant == Variant(reject=variant.reject):
+    if index == 0 and variant == Variant(reject=variant.reject, attrs=variant.attrs):
         return test
     slug = re.sub(r"\W+", "_", variant.convention).strip("_")
     return f"{test}__{slug}__{index}"
+
+
+def with_attrs(text, attrs):
+    grouped = {}
+    for name, attr in attrs:
+        grouped.setdefault(name, []).append(attr)
+    for name, values in grouped.items():
+        attr = ", ".join(values)
+        text, count = re.subn(
+            rf"\b(struct|union|enum) {re.escape(name)}\b(?=\s*\{{)",
+            lambda m: f"{m[1]} __attribute__(({attr})) {name}",
+            text,
+        )
+        if not count:
+            updated = with_convention(text, [name], attr)
+            if updated == text:
+                raise SystemExit(f"dg-slate-attr: no generated declaration for {name}")
+            text = updated
+    return text
 
 
 def with_convention(text, functions, convention):
@@ -220,7 +251,9 @@ def share_support(work, project, package):
     manifest = project / "Cargo.toml"
     text = (
         manifest.read_text()
-        .replace(f'[package]\nname = "{project.name}"', f'[package]\nname = "{package}"', 1)
+        .replace(
+            f'[package]\nname = "{project.name}"', f'[package]\nname = "{package}"', 1
+        )
         .replace(f".package.{project.name}]", f".package.{package}]")
     )
     for crate in crates:
@@ -229,13 +262,19 @@ def share_support(work, project, package):
     manifest.write_text(text)
 
 
-def pressure(case, path, convention):
+def pressure(case, path, variant):
     fields = next(
         words[0] for name, words in directives(path) if name == "dg-slate-fields"
     ).split()
     layout = " ".join(
         line for line in path.read_text().splitlines() if not DIRECTIVE.match(line)
     ).strip()
+    attrs = [attr for name, attr in variant.attrs if name == "T"]
+    if attrs:
+        if not re.match(r"^(struct|union|enum)\b", layout):
+            raise SystemExit(f"{path}: dg-slate-attr T requires a record or enum")
+        kind, rest = layout.split(maxsplit=1)
+        layout = f"{kind} __attribute__(({', '.join(attrs)})) {rest}"
     common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
     caller, callee, calls = [common], [common], []
     counts = [
@@ -280,8 +319,67 @@ def pressure(case, path, convention):
     caller.extend(["void do_test(void) {", *calls, "}"])
     functions = [f"test{fn}" for fn in range(len(counts))]
     for side, lines in (("caller", caller), ("callee", callee)):
-        text = with_convention("\n".join(lines) + "\n", functions, convention)
+        text = with_convention("\n".join(lines) + "\n", functions, variant.convention)
+        text = with_attrs(text, [(n, a) for n, a in variant.attrs if n != "T"])
         write_if_changed(case / f"{side}.c", text.encode())
+    write_layout(case, f"typedef {layout} T;\n", [("T", fields)], masks=True)
+
+
+def generated_layout(case, text, attrs):
+    types = []
+    end = 0
+    for match in re.finditer(
+        r"^typedef (struct|union|enum) (\w+) \{(.*?)^\} \2;", text, re.M | re.S
+    ):
+        kind, name, body = match.groups()
+        fields = [] if kind == "enum" else re.findall(r"(\w+)(?:\[\d+\])*;", body)
+        types.append((name, fields))
+        end = match.end()
+    if not types:
+        (case / "layout.c").unlink(missing_ok=True)
+        return
+    names = {name for name, _ in types}
+    prefix = with_attrs(text[:end], [(n, a) for n, a in attrs if n in names])
+    write_layout(case, prefix, types)
+
+
+def write_layout(case, prefix, types, masks=False):
+    lines = [
+        "#include <string.h>",
+        prefix,
+        "void layout_value(const char *, unsigned);",
+        "void do_test(void) {",
+    ]
+    for name, fields in types:
+        # address differences also exercise the emitted Rust layout after sema folds sizeof
+        lines += [
+            "    {",
+            f"        {name} items[2];",
+            f"        struct {{ char pad; {name} item; }} gap;",
+            f'        layout_value("sizeof({name})", sizeof({name}));',
+            f'        layout_value("alignof({name})", _Alignof({name}));',
+            f'        layout_value("stride({name})", (char *)&items[1] - (char *)&items[0]);',
+            f'        layout_value("placement({name})", (char *)&gap.item - (char *)&gap);',
+        ]
+        if fields:
+            lines.append(f"        {name} x;")
+        for field in fields:
+            member = access("x", field)
+            if masks:
+                # bit-fields and vector elements have no address
+                lines += [
+                    "        memset(&x, 0, sizeof x);",
+                    f"        {member} = -1;",
+                    "        for (unsigned i = 0; i < sizeof x; ++i)",
+                    f'            layout_value("{member}", ((unsigned char *)&x)[i]);',
+                ]
+            else:
+                lines.append(
+                    f'        layout_value("offsetof({name}, {field})", (char *)&{member} - (char *)&x);'
+                )
+        lines.append("    }")
+    lines.append("}")
+    write_if_changed(case / "layout.c", ("\n".join(lines) + "\n").encode())
 
 
 def run(log, command, *, timeout=120):
@@ -298,7 +396,8 @@ def run(log, command, *, timeout=120):
 def expand(work, test, path, args, write):
     runs = variants(path, args.target)
     for index, variant in enumerate(runs or [None]):
-        case = work / (variant_name(test, index, variant) if variant else test)
+        name = variant_name(test, index, variant) if variant else test
+        case = work / name
         case.mkdir(exist_ok=True)
         VARIANTS[case] = variant
         if variant:
@@ -315,7 +414,7 @@ def generate(work, tests, args):
                 shape,
                 path,
                 args,
-                lambda case, variant: pressure(case, path, variant.convention),
+                lambda case, variant: pressure(case, path, variant),
             )
         return
     command = [
@@ -365,13 +464,20 @@ def generate(work, tests, args):
     files = {path.name.split(".")[0]: path for path in kdl}
     for name in sorted(names if tests == ["all"] else tests):
         path = files.get(name)
-        functions = re.findall(r'^\s*fn\s+"([^"]+)"', path.read_text(), re.M) if path else []
+        source = path.read_text() if path else ""
+        functions = re.findall(r'^\s*fn\s+"([^"]+)"', source, re.M)
 
         def write(case, variant):
             for side in ("caller", "callee"):
                 found = list(sources.glob(f"{name}_conv_c_repr_c_cc_{side}*.c"))
-                if len(found) == 1:
-                    text = with_convention(found[0].read_text(), functions, variant.convention)
+                if len(found) != 1:
+                    (case / f"{side}.c").unlink(missing_ok=True)
+                else:
+                    text = found[0].read_text()
+                    if side == "caller":
+                        generated_layout(case, text, variant.attrs)
+                    text = with_attrs(text, variant.attrs)
+                    text = with_convention(text, functions, variant.convention)
                     write_if_changed(case / f"{side}.c", text.encode())
 
         yield from expand(work, name, path, args, write)
@@ -485,7 +591,11 @@ def case_key(case, args):
         VARIANTS[case],
         args.tests == "pressure",
         HARNESS.read_bytes(),
-        *((case / f"{side}.c").read_bytes() for side in ("caller", "callee")),
+        *(
+            (case / f"{side}.c").read_bytes()
+            for side in ("caller", "callee", "layout")
+            if (case / f"{side}.c").exists()
+        ),
     )
 
 
@@ -507,6 +617,8 @@ def check(case, args):
         if stored["key"] == key:
             return stored["results"]
     cached.unlink(missing_ok=True)
+    for trace in case.glob("*.trace"):
+        trace.unlink()
     with (case / "build.log").open("w") as log:
         results = compare(case, args, log)
     cached.write_text(json.dumps({"key": key, "results": results}) + "\n")
@@ -520,7 +632,14 @@ def compare(case, args, log):
     objects = {}
     results = {}
     rejected = set()
-    for name, pair in LEGS.items():
+    legs = LEGS
+    if (case / "layout.c").is_file():
+        legs = {
+            "layout-native": ("layout.o",),
+            "layout-slate": ("liblayout.a",),
+            **LEGS,
+        }
+    for name, pair in legs.items():
         stage = "compile"
         try:
             for item in ("harness.o", *pair):
@@ -560,16 +679,18 @@ def compare(case, args, log):
             stage = "run"
             trace = run(log, [*shlex.split(args.runner), exe], timeout=15)
             (case / f"{name}.trace").write_bytes(trace)
-            if name == "native":
+            if name in ("layout-native", "native"):
                 if not trace:
                     raise RuntimeError("empty native trace")
-                if args.tests == "pressure" and any(
-                    not line.endswith(b" 1") for line in trace.splitlines()
+                if (
+                    name == "native"
+                    and args.tests == "pressure"
+                    and any(not line.endswith(b" 1") for line in trace.splitlines())
                 ):
                     raise RuntimeError("native probe failed")
                 baseline = trace
             results[name] = "pass" if trace == baseline else "mismatch"
-            if reject and name != "native" and results[name] == "pass":
+            if reject and name in LEGS and name != "native" and results[name] == "pass":
                 results[name] = "accepted"
         except Rejected as error:
             print(f"slate rejected {error}", file=log, flush=True)
@@ -580,6 +701,8 @@ def compare(case, args, log):
             results[name] = stage
             if name == "native":
                 break
+        if name.startswith("layout-") and results[name] != "pass":
+            break
     return results
 
 
@@ -625,10 +748,7 @@ def main():
         list(pool.map(one, generate(work, tests, args)))
     report = dict(sorted(report.items()))
     (work / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    return int(
-        not report
-        or any(set(row.values()) - OK for row in report.values())
-    )
+    return int(not report or any(set(row.values()) - OK for row in report.values()))
 
 
 if __name__ == "__main__":
