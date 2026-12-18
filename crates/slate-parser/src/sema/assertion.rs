@@ -2216,13 +2216,7 @@ impl Checker<'_> {
                 if *op == AssignOp::DivAssign {
                     self.complex_division(expr, target, value);
                 }
-                if *op == AssignOp::Assign
-                    && let Ok(target) = self.types.typed(target)
-                    && target.lvalue
-                    && self.types.require_modifiable_lvalue(target.c).is_ok()
-                {
-                    self.convert(value, target.c, ConversionContext::Assign);
-                } else if *op != AssignOp::Assign
+                if *op != AssignOp::Assign
                     && let Ok(target) = self.types.typed(target)
                     && target.lvalue
                     && let Ok(from) = self.types.operand_type(value)

@@ -15,6 +15,7 @@
 - [Shared rules and the constant
   folder](#shared-rules-and-the-constant-folder)
 - [Migration](#migration)
+  - [Phase 3 transition (as built)](#phase-3-transition-as-built)
 - [Open questions](#open-questions)
 <!-- /toc -->
 
@@ -144,9 +145,9 @@ node:
 | `Load(place)`                                      | implicit                                    | `lvalue_conversion` in `read`                  |
 | `Decay { array \| function, operand }`             | implicit                                    |                                                |
 | `Unary` / `Binary` / `Logical` / `Compare`         | `Unary`, `Binary`                           | `computation_types`                            |
-| `Assign`, `CompoundAssign { computation, back }`   | `Assign`                                    | `computation_types`, result conversion         |
-| `IncDec { prefix, target, step }`                  | `Unary`/`Postfix` `++`/`--`                 |                                                |
-| `Conditional { cond, then: Option, else }`         | `Conditional` (GNU `?:` keeps `then: None`) |                                                |
+| `Assign { target, value }`                         | `=`                                         | `conversions` of the assigned value            |
+| `Update { op, target, value, old, right, computation, back }` | compound `=`, `++`, `--` (`value: None`) | `computation_types`, Left/Right/Result steps |
+| `Conditional { cond, then, shared, else }`         | `Conditional` (GNU `?:`: `then: None`, `shared` converts the condition's value) |       |
 | `Comma`                                            | `Comma`                                     |                                                |
 | `Call { callee, args, signature }`                 | `Call`                                      | `derived_signatures`, `transparent_arguments`, `overload_candidates` |
 | `Builtin { builtin, args, signature }`             | builtin `Call`                              | `builtin_callee` classification in lowering    |
@@ -298,6 +299,27 @@ expression's HIR through one temporary `roots: HashMap<NodeId, ExprId>` filled
 by the elaborator for each expression root (statement expression, condition,
 initializer element, case label, asm operand, array size). Phases 4 and 5 shrink
 it and phase 6 deletes it.
+
+### Phase 3 transition (as built)
+
+- `TypeResolver::typed` builds a node for every expression it types
+  (`hir_build.rs`) and records it in `hir_ids` (the `roots` table, keyed by every
+  typed node for now). A family not migrated yet is an `ExprKind::Ast` leaf.
+- While `typed(e)` runs, steps and the computation type recorded for `e` go to
+  `TypeResolver::pending`, not to the tables. A migrated kind consumes them into
+  `Convert` wrappers or `Update` fields; an `Ast` leaf flushes them back into
+  `operand_conversions` / `computation_types`.
+- Lowering still recurses through the AST: each migrated arm holds its AST
+  children, so no `NodeId` → `&Expr` index or `Lowerer` lifetime is needed. It
+  reads facts through `TypeResolver::slot_steps` and `computation_of`, which
+  answer from HIR for migrated owners and from the tables otherwise. The
+  constant folder uses the same lookup.
+- The `Expr` header has only `ty`, `category`, `kind`. `site` and `macros` are
+  added when lowering recurses over HIR at the end of phase 3, because nothing
+  reads them before then.
+- 3.1 migrated: unary `+ - ~ !`, binary operators, `=` (its value conversion
+  moved from the checker to the typer, `record_assignment`), compound
+  assignment, `++`/`--`, comma and `?:`. `__real__`/`__imag__` stay `Ast`.
 
 ## Open questions
 

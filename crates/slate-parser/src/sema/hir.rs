@@ -4,11 +4,12 @@ use super::ctype::convert::CastKind;
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::pragmas::FloatingRegion;
+use super::typer::{Slot, Step};
 use crate::ast::{MacroExpansionId, Span};
 use crate::const_expr::{BinaryOp, StringLiteral};
 use crate::ir::{
-    AggregateTarget, BindingId, ConversionReason, Linkage, LiteralSpelling, StorageDuration,
-    SymbolAttributes, VaConvention,
+    AggregateTarget, BindingId, Linkage, LiteralSpelling, StorageDuration, SymbolAttributes,
+    VaConvention,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -44,6 +45,57 @@ impl Hir {
         let id = next_index(self.decls.len())?;
         self.decls.push(decl);
         Ok(DeclId(id))
+    }
+}
+
+impl Hir {
+    fn conversions(&self, mut id: ExprId) -> Vec<Step> {
+        let mut steps = Vec::new();
+        while let ExprKind::Convert { step, operand } = &self[id].kind {
+            steps.push(*step);
+            id = *operand;
+        }
+        steps.reverse();
+        steps
+    }
+
+    pub(super) fn slot_steps(&self, owner: ExprId, slot: Slot) -> Option<Vec<Step>> {
+        Some(match (&self[owner].kind, slot) {
+            (ExprKind::Unary { operand, .. }, Slot::Operand) => self.conversions(*operand),
+            (ExprKind::Binary { left, .. }, Slot::Left) => self.conversions(*left),
+            (
+                ExprKind::Binary { right, .. } | ExprKind::Assign { value: right, .. },
+                Slot::Right,
+            ) => self.conversions(*right),
+            (ExprKind::Update(update), Slot::Left) => update.old.clone(),
+            (ExprKind::Update(update), Slot::Right) => update.right.clone(),
+            (ExprKind::Update(update), Slot::Result) => vec![update.back],
+            (
+                ExprKind::Conditional {
+                    then_value: Some(then_value),
+                    ..
+                },
+                Slot::Then,
+            ) => self.conversions(*then_value),
+            (
+                ExprKind::Conditional {
+                    then_value: None,
+                    shared,
+                    ..
+                },
+                Slot::Then,
+            ) => shared.clone(),
+            (ExprKind::Conditional { else_value, .. }, Slot::Else) => self.conversions(*else_value),
+            _ => return None,
+        })
+    }
+
+    pub(super) fn computation(&self, owner: ExprId) -> Option<QualType> {
+        match &self[owner].kind {
+            ExprKind::Binary { .. } => Some(self[owner].ty),
+            ExprKind::Update(update) => Some(update.computation),
+            _ => None,
+        }
     }
 }
 
@@ -91,12 +143,11 @@ pub(super) enum Category {
 pub(super) struct Expr {
     pub ty: QualType,
     pub category: Category,
-    pub site: Span<()>,
-    pub macros: Macros,
     pub kind: ExprKind,
 }
 
 pub(super) enum ExprKind {
+    Ast,
     Var(BindingId),
     Function(BindingId),
     Constant {
@@ -106,8 +157,7 @@ pub(super) enum ExprKind {
     Null,
     StringLiteral(StringLiteral),
     Convert {
-        kind: CastKind,
-        reason: ConversionReason,
+        step: Step,
         operand: ExprId,
     },
     Load(ExprId),
@@ -126,21 +176,11 @@ pub(super) enum ExprKind {
         target: ExprId,
         value: ExprId,
     },
-    CompoundAssign {
-        op: BinaryOp,
-        target: ExprId,
-        value: ExprId,
-        computation: QualType,
-        back: CastKind,
-    },
-    IncDec {
-        increment: bool,
-        prefix: bool,
-        target: ExprId,
-    },
+    Update(Update),
     Conditional {
         condition: ExprId,
         then_value: Option<ExprId>,
+        shared: Vec<Step>,
         else_value: ExprId,
     },
     Comma {
@@ -226,6 +266,16 @@ pub(super) enum ExprKind {
         function: BindingId,
         arguments: Vec<ExprId>,
     },
+}
+
+pub(super) struct Update {
+    pub op: BinaryOp,
+    pub target: ExprId,
+    pub value: Option<ExprId>,
+    pub old: Vec<Step>,
+    pub right: Vec<Step>,
+    pub computation: QualType,
+    pub back: Step,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

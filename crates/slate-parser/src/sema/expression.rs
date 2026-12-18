@@ -1481,9 +1481,7 @@ impl Lowerer {
     ) -> Result<Operand, ResolveError> {
         let steps = self
             .types
-            .operand_conversions
-            .get(&(owner.id, slot))
-            .cloned()
+            .slot_steps(owner.id, slot)
             .ok_or(ResolveError::Internal(
                 "operand conversion not recorded by the checker",
             ))?;
@@ -1491,28 +1489,25 @@ impl Lowerer {
     }
 
     fn operand_steps(&mut self, owner: &Expr, slot: Slot) -> Result<Vec<Step>, ResolveError> {
-        let key = (owner.id, slot);
-        if let Some(steps) = self.types.operand_conversions.get(&key) {
+        if let Some(steps) = self.types.slot_steps(owner.id, slot) {
             if !steps
                 .iter()
                 .any(|step| self.types.ctypes.has_unbound_extent(step.to))
             {
-                return Ok(steps.clone());
+                return Ok(steps);
             }
             self.types.expression_types.remove(&owner.id);
         }
         self.types.typed(owner)?;
         self.types
-            .operand_conversions
-            .get(&key)
-            .cloned()
+            .slot_steps(owner.id, slot)
             .ok_or(ResolveError::Internal(
                 "operand conversion not recorded by the checker",
             ))
     }
 
     fn computation(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
-        if let Some(&c) = self.types.computation_types.get(&e.id)
+        if let Some(c) = self.types.computation_of(e.id)
             && !self.types.ctypes.has_unbound_extent(c)
         {
             return Ok(c);
@@ -1520,9 +1515,7 @@ impl Lowerer {
         self.types.expression_types.remove(&e.id);
         self.types.typed(e)?;
         self.types
-            .computation_types
-            .get(&e.id)
-            .copied()
+            .computation_of(e.id)
             .ok_or(ResolveError::Internal(
                 "operation type not recorded by the checker",
             ))
@@ -3512,7 +3505,6 @@ impl Lowerer {
                 self.binary_operands(e, *op, left, right)
             }
             ExprKind::Assign { op, target, value } => {
-                let value_expr = value;
                 let value = self.expr(value)?;
                 if *op == AssignOp::Assign {
                     let place = self.place(target)?;
@@ -3520,12 +3512,7 @@ impl Lowerer {
                     if temporary_rooted(&place.place) {
                         return Err(ResolveError::Internal("expression is not assignable"));
                     }
-                    let value = self.convert_recorded(
-                        value_expr,
-                        value,
-                        place.c,
-                        ConversionReason::Assign,
-                    )?;
+                    let value = self.converted(e, Slot::Right, value)?;
                     let c = value.c;
                     return Ok(self.operand(
                         e,

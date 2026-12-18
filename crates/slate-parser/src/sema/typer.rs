@@ -127,7 +127,13 @@ impl TypeResolver {
         if let Some(typed) = self.expression_types.get(&e.id) {
             return Ok(*typed);
         }
-        let typed = self.type_expression(e).inspect_err(|error| {
+        let outer = std::mem::replace(
+            &mut self.pending,
+            super::hir_build::Pending::for_owner(e.id),
+        );
+        let typed = self.type_expression(e);
+        let pending = std::mem::replace(&mut self.pending, outer);
+        let typed = typed.inspect_err(|error| {
             if error.is_rejection() && self.rejected_at.is_none() {
                 self.rejected_at = Some(Span {
                     id: e.id,
@@ -138,6 +144,7 @@ impl TypeResolver {
         if !self.ctypes.has_unbound_extent(typed.c) {
             self.expression_types.insert(e.id, typed);
         }
+        self.build_hir(e, typed, pending)?;
         Ok(typed)
     }
 
@@ -625,10 +632,15 @@ impl TypeResolver {
                     self.stored_to(operand, updated)?
                 }
             }
-            ExprKind::Assign { op, target, value } => {
-                let value = self.operand_type(value)?;
+            ExprKind::Assign {
+                op,
+                target,
+                value: value_expr,
+            } => {
+                let value = self.operand_type(value_expr)?;
                 let assigned = if *op == AssignOp::Assign {
                     let typed = self.modifiable_target(target)?;
+                    self.record_assignment(e, value_expr, value, typed.c)?;
                     Typed::rvalue(self.ctypes.unqualified(typed.c))
                 } else {
                     let op = super::expression::assignment_operator(*op)?;
@@ -1781,6 +1793,22 @@ impl TypeResolver {
         to: QualType,
         context: ConversionContext,
     ) -> Result<(), ResolveError> {
+        let conversion = self.classified_conversion(e, from, to, context)?;
+        if self.conversions.insert(e.id, conversion).is_none()
+            && let Some((warning, message)) = conversion.warning
+        {
+            self.warn(warning, message, e);
+        }
+        Ok(())
+    }
+
+    fn classified_conversion(
+        &mut self,
+        e: &Expr,
+        from: QualType,
+        to: QualType,
+        context: ConversionContext,
+    ) -> Result<Conversion, ResolveError> {
         let to = self.ctypes.unqualified(to);
         let null = (self.ctypes.is_pointer_like(to) || self.ctypes.is_nullptr(to))
             && self.null_pointer_constant(e);
@@ -1795,11 +1823,38 @@ impl TypeResolver {
                 "conversion between vector types of different size",
             ));
         }
-        if self.conversions.insert(e.id, conversion).is_none()
+        Ok(conversion)
+    }
+
+    fn record_assignment(
+        &mut self,
+        owner: &Expr,
+        value: &Expr,
+        from: QualType,
+        target: QualType,
+    ) -> Result<(), ResolveError> {
+        let to = self.ctypes.unqualified(target);
+        let conversion = self
+            .classified_conversion(value, from, to, ConversionContext::Assign)
+            .inspect_err(|error| {
+                if error.is_rejection() && self.rejected_at.is_none() {
+                    self.rejected_at = Some(Span {
+                        id: value.id,
+                        ..value.derive(())
+                    });
+                }
+            })?;
+        if self.recorded_slots.insert((owner.id, Slot::Right))
             && let Some((warning, message)) = conversion.warning
         {
-            self.warn(warning, message, e);
+            self.warn(warning, message, value);
         }
+        let step = Step {
+            kind: StepKind::Cast(conversion.kind),
+            to,
+            reason: ConversionReason::Assign,
+        };
+        self.record_steps(owner, Slot::Right, vec![step]);
         Ok(())
     }
 
@@ -1872,7 +1927,11 @@ impl TypeResolver {
     }
 
     fn record_steps(&mut self, owner: &Span<impl Sized>, slot: Slot, steps: Vec<Step>) {
-        self.operand_conversions.insert((owner.id, slot), steps);
+        if self.records_into_pending(owner.id) {
+            self.pend_steps(slot, steps);
+        } else {
+            self.operand_conversions.insert((owner.id, slot), steps);
+        }
     }
 
     fn record_cast(
@@ -1923,15 +1982,12 @@ impl TypeResolver {
             current = to;
             null = false;
         }
-        if self
-            .operand_conversions
-            .insert((owner.id, slot), steps)
-            .is_none()
-        {
+        if self.recorded_slots.insert((owner.id, slot)) {
             for (warning, message) in warnings {
                 self.warn(warning, message, operand);
             }
         }
+        self.record_steps(owner, slot, steps);
         Ok(())
     }
 
@@ -1942,7 +1998,11 @@ impl TypeResolver {
     fn record_binary(&mut self, owner: &Expr, facts: BinaryFacts) {
         self.record_steps(owner, Slot::Left, facts.left);
         self.record_steps(owner, Slot::Right, facts.right);
-        self.computation_types.insert(owner.id, facts.computation);
+        if self.records_into_pending(owner.id) {
+            self.pend_computation(facts.computation);
+        } else {
+            self.computation_types.insert(owner.id, facts.computation);
+        }
     }
 
     fn record_pointer_comparison(

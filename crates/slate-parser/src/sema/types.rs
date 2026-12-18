@@ -130,6 +130,10 @@ pub struct TypeResolver {
     pub(super) external_overloads: HashSet<BindingId>,
     pub(super) overload_errors: HashMap<crate::ast::NodeId, ResolveError>,
     pub(super) checked_discarded_asserts: HashSet<crate::ast::NodeId>,
+    pub(super) hir: super::hir::Hir,
+    pub(super) hir_ids: HashMap<crate::ast::NodeId, super::hir::ExprId>,
+    pub(super) pending: super::hir_build::Pending,
+    pub(super) recorded_slots: HashSet<(crate::ast::NodeId, super::typer::Slot)>,
 }
 
 impl TypeResolver {
@@ -273,6 +277,10 @@ impl TypeResolver {
             external_overloads: HashSet::new(),
             overload_errors: HashMap::new(),
             checked_discarded_asserts: HashSet::new(),
+            hir: super::hir::Hir::default(),
+            hir_ids: HashMap::new(),
+            pending: super::hir_build::Pending::default(),
+            recorded_slots: HashSet::new(),
         }
     }
 
@@ -2063,9 +2071,7 @@ impl TypeResolver {
         operand: Operand,
     ) -> Result<Operand, ResolveError> {
         let steps = self
-            .operand_conversions
-            .get(&(owner.id, slot))
-            .cloned()
+            .slot_steps(owner.id, slot)
             .ok_or(ResolveError::Internal(
                 "operand conversion not recorded by the typer",
             ))?;

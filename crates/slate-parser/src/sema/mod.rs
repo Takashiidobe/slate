@@ -24,6 +24,7 @@ pub(crate) mod function;
     reason = "no producer until the elaborator builds HIR (slate-5exy.29.3)"
 )]
 mod hir;
+mod hir_build;
 mod initializer;
 mod library_assert;
 mod library_call;
