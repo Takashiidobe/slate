@@ -956,6 +956,9 @@ impl<'a> Preprocessor<'a> {
         if self.dialect.features().blocks {
             defines.push("__BLOCKS__=1".to_owned());
         }
+        if self.dialect.features().defer_ts {
+            defines.push("__STDC_DEFER_TS25755__=1".to_owned());
+        }
         if self.dialect.features().pascal_strings {
             defines.push("__PASCAL_STRINGS__=1".to_owned());
         }

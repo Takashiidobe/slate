@@ -439,6 +439,7 @@ impl<'a> Reachability<'a> {
                 self.mark_attributes(attributes);
                 self.mark_stmt(body);
             }
+            StmtKind::Defer(body) => self.mark_stmt(body),
             StmtKind::StaticAssert(assertion) => self.mark_expr(&assertion.condition),
             StmtKind::Asm(asm) => self.mark_gnu_asm(asm),
             StmtKind::Null

@@ -548,6 +548,11 @@ impl Parser {
                 cursor.expect(Token::Semi, "expected `;` after `__leave`")?;
                 Ok(StmtKind::SehLeave)
             }
+            Some(Token::Keyword(Keyword::Defer)) => {
+                cursor.pos += 1;
+                let body = self.parse_body(cursor)?;
+                Ok(StmtKind::Defer(body))
+            }
             Some(Token::Keyword(Keyword::SehTry)) => {
                 cursor.pos += 1;
                 let body = self.parse_seh_block(cursor, "`__try`")?;

@@ -406,6 +406,7 @@ struct ParsedCompilerArgs {
     dollars_in_identifiers: Option<bool>,
     raw_string_literals: Option<bool>,
     blocks: Option<bool>,
+    defer_ts: Option<bool>,
     pascal_strings: Option<bool>,
     fixed_point: Option<bool>,
     ms_extensions: Option<bool>,
@@ -710,6 +711,7 @@ enum Opt {
     DollarsInIdentifiers,
     RawStringLiterals,
     Blocks,
+    DeferTs,
     PascalStrings,
     MPascalStrings,
     FixedPoint,
@@ -902,6 +904,7 @@ impl std::fmt::Display for Opt {
             Self::DollarsInIdentifiers => "fdollars-in-identifiers",
             Self::RawStringLiterals => "fraw-string-literals",
             Self::Blocks => "fblocks",
+            Self::DeferTs => "fdefer-ts",
             Self::PascalStrings => "fpascal-strings",
             Self::MPascalStrings => "mpascal-strings",
             Self::FixedPoint => "ffixed-point",
@@ -1113,6 +1116,7 @@ impl Opt {
             | Self::ClangDigraphs
             | Self::RawStringLiterals
             | Self::Blocks
+            | Self::DeferTs
             | Self::PascalStrings
             | Self::MPascalStrings
             | Self::SjljExceptions
@@ -1215,6 +1219,7 @@ impl Opt {
             Self::DollarsInIdentifiers => "-fdollars-in-identifiers",
             Self::RawStringLiterals => "-fraw-string-literals",
             Self::Blocks => "-fblocks",
+            Self::DeferTs => "-fdefer-ts",
             Self::PascalStrings => "-fpascal-strings",
             Self::MPascalStrings => "-mpascal-strings",
             Self::FixedPoint => "-ffixed-point",
@@ -1671,6 +1676,7 @@ const SWITCH_OPTS: &[Opt] = &[
     Opt::DollarsInIdentifiers,
     Opt::RawStringLiterals,
     Opt::Blocks,
+    Opt::DeferTs,
     Opt::PascalStrings,
     Opt::MPascalStrings,
     Opt::FixedPoint,
@@ -1890,6 +1896,7 @@ impl CompilerArgParser {
             dollars: raw.dollars_in_identifiers,
             raw_strings: raw.raw_string_literals,
             blocks: raw.blocks,
+            defer_ts: raw.defer_ts,
             pascal_strings: raw.pascal_strings,
             fixed_point: raw.fixed_point,
         };
@@ -2194,6 +2201,7 @@ fn parse_arguments(arguments: &[String]) -> Result<ParsedCompilerArgs, CompilerA
                 Opt::DollarsInIdentifiers => parsed.dollars_in_identifiers = Some(value),
                 Opt::RawStringLiterals => parsed.raw_string_literals = Some(value),
                 Opt::Blocks => parsed.blocks = Some(value),
+                Opt::DeferTs => parsed.defer_ts = Some(value),
                 Opt::PascalStrings | Opt::MPascalStrings => parsed.pascal_strings = Some(value),
                 Opt::FixedPoint => parsed.fixed_point = Some(value),
                 Opt::MsExtensions => {

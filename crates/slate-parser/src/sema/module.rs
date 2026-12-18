@@ -2522,6 +2522,7 @@ impl Lowerer {
             StmtKind::SehLeave => Statement::SehLeave(*self.seh_leave_targets.last().ok_or(
                 ResolveError::Internal("'__leave' statement not in __try block"),
             )?),
+            StmtKind::Defer(_) => return Err(ResolveError::Unimplemented("defer statement")),
             StmtKind::Switch { discriminant, body } => {
                 let value = self.expr(discriminant)?;
                 let discriminant = self.converted_at(statement, Slot::Discriminant, value)?;

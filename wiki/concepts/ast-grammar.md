@@ -363,6 +363,7 @@ StmtKind = "Null" | "Break" | "Continue" | "ReturnVoid"
          | "Pragma(" Pragma ")"
          | SehTry { body: stmt, handler: SehHandler }
          | "SehLeave"
+         | "Defer(" stmt ")"
          | Omp { directive: span<OmpDirective>, body: stmt } ;
 SwitchLabel = "Case(" expr ")"
             | CaseRange { start: expr, end: expr }

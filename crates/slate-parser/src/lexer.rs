@@ -103,6 +103,7 @@ pub enum Keyword {
     SehExcept,
     SehFinally,
     SehLeave,
+    Defer,
 }
 
 impl Keyword {
@@ -207,6 +208,7 @@ impl From<Keyword> for &'static str {
             Keyword::SehExcept => "__except",
             Keyword::SehFinally => "__finally",
             Keyword::SehLeave => "__leave",
+            Keyword::Defer => "_Defer",
         }
     }
 }
@@ -1433,6 +1435,7 @@ pub fn keyword_token(word: &str, features: &StandardFeatures) -> Option<Token> {
         "__int64" | "_int64" if features.microsoft_extensions => Token::Keyword(Keyword::Int64),
         "_Noreturn" if features.c11_keywords => Token::Keyword(Keyword::Noreturn),
         "__block" if features.blocks => Token::Keyword(Keyword::Block),
+        "_Defer" if features.defer_ts => Token::Keyword(Keyword::Defer),
         "_Thread_local" if features.c11_keywords => Token::Keyword(Keyword::ThreadLocal),
         "__thread" => Token::Keyword(Keyword::ThreadLocal),
         "thread_local" if features.keyword_thread_local.is_accepted() => {

@@ -18,6 +18,7 @@ const CLANG_MANIFEST: &str = "SYSROOT-MANIFEST.txt";
 pub(crate) const CLANG_REQUIRED_HEADERS: &[&str] = &[
     "stdarg.h",
     "stddef.h",
+    "stddefer.h",
     "immintrin.h",
     "arm_neon.h",
     "arm_fp16.h",

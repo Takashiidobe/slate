@@ -83,6 +83,7 @@ pub struct StandardFeatures {
     pub digraphs: bool,
     pub dollars_in_identifiers: bool,
     pub blocks: bool,
+    pub defer_ts: bool,
     pub pascal_strings: bool,
     pub scope_token: bool,
     pub elifdef_directives: bool,
@@ -188,6 +189,7 @@ impl StandardFeatures {
             digraphs: !matches!(standard, LanguageStandard::C89),
             dollars_in_identifiers: true,
             blocks: false,
+            defer_ts: false,
             pascal_strings: false,
             scope_token: true,
             elifdef_directives: c23 || standard.is_gnu(),
@@ -213,6 +215,7 @@ impl StandardFeatures {
             .dollars
             .unwrap_or(!flavor.is_msvc() || features.ms_extensions);
         features.blocks = flavor.is_clang() && graphs.blocks.unwrap_or(false);
+        features.defer_ts = flavor.is_clang() && graphs.defer_ts.unwrap_or(false);
         features.pascal_strings = flavor.is_clang() && graphs.pascal_strings.unwrap_or(false);
         if flavor.is_clang() {
             features.fixed_point_keywords = graphs.fixed_point.unwrap_or(false);

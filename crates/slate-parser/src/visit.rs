@@ -197,7 +197,7 @@ pub fn walk_stmt<V: Visitor + ?Sized>(visitor: &mut V, stmt: &Stmt) -> Result<()
             }
             visitor.visit_stmt(body)
         }
-        StmtKind::Labeled { body, .. } => visitor.visit_stmt(body),
+        StmtKind::Labeled { body, .. } | StmtKind::Defer(body) => visitor.visit_stmt(body),
         StmtKind::SwitchLabel { label, body } => {
             match label {
                 SwitchLabel::Case(value) => visitor.visit_expr(value)?,

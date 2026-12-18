@@ -293,6 +293,7 @@ fn strip_stmt_children(stmt: &mut StmtKind) {
         StmtKind::Labeled { body, .. }
         | StmtKind::SwitchLabel { body, .. }
         | StmtKind::Attributed { body, .. }
+        | StmtKind::Defer(body)
         | StmtKind::Omp { body, .. } => {
             strip_stmt_children(&mut body.value);
         }

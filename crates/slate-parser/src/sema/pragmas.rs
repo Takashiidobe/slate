@@ -652,7 +652,7 @@ impl Walk<'_> {
                     }
                 }
             }
-            StmtKind::Omp { body, .. } => self.statement(body),
+            StmtKind::Omp { body, .. } | StmtKind::Defer(body) => self.statement(body),
             StmtKind::SehLeave
             | StmtKind::Comment(_)
             | StmtKind::Null

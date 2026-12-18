@@ -499,6 +499,7 @@ StmtKind =
     | MsAsm(MsAsm)                              // MSVC __asm
     | SehTry { body: Box<Stmt>, handler: SehHandler }
     | SehLeave                                  // __leave
+    | Defer(Box<Stmt>)                          // _Defer stmt
     | Omp { directive: Span<OmpDirective>, body: Box<Stmt> }
 
 SwitchLabel = Case(Expr) | CaseRange { start: Expr, end: Expr } | Default

@@ -476,6 +476,17 @@ impl Resolver {
             }
             StmtKind::Omp { directive, body } => self.omp_region(statement, directive, body),
             StmtKind::Attributed { body, .. } => self.visit_stmt(body),
+            StmtKind::Defer(body) => {
+                let scoped = !matches!(body.value, StmtKind::Block(_));
+                if scoped {
+                    self.push_scope();
+                }
+                let result = self.visit_stmt(body);
+                if scoped {
+                    self.pop_scope();
+                }
+                result
+            }
             StmtKind::Return(value) | StmtKind::Expr(value) | StmtKind::ComputedGoto(value) => {
                 self.visit_expr(value)
             }

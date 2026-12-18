@@ -408,6 +408,7 @@ pub enum StmtKind {
         handler: SehHandler,
     },
     SehLeave,
+    Defer(Box<Stmt>),
     Omp {
         directive: Span<OmpDirective>,
         body: Box<Stmt>,

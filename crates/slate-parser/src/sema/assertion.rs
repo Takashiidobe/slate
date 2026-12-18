@@ -1434,6 +1434,7 @@ impl Checker<'_> {
                 let try_bodies = self.context.seh_try_bodies;
                 self.finally_exit(stmt, |entry| entry.seh_try_bodies == try_bodies)
             }
+            StmtKind::Defer(body) => self.statement(body),
             StmtKind::SehTry { body, handler } => {
                 let scope = |handler, finally| SehScope {
                     node: stmt.id,
