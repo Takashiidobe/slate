@@ -96,6 +96,24 @@ FLAGS = [
     ("-freg-struct-return", "i686-*"),
     ("-fpcc-struct-return", "i686-*"),
 ]
+# clang warns and ignores these, so they are only picked when --cc is gcc
+GCC_FLAGS = [
+    ("-funsigned-bitfields", ANY),
+    ("-fsigned-bitfields", ANY),
+]
+# widths stay >= 7 so the probe values 21.. and 41.. fit a signed field
+BITFIELDS = [
+    ("int", (7, 9, 15, 20), ANY),
+    ("signed", (7, 9, 15, 20), ANY),
+    ("unsigned", (7, 9, 15, 20), ANY),
+    ("char", (7, 8), ANY),
+    ("signed char", (7, 8), ANY),
+    ("unsigned char", (7, 8), ANY),
+    ("short", (7, 9, 15), ANY),
+    ("long", (7, 20, 31), ANY),
+    ("long long", (7, 20, 33, 40), ANY),
+]
+ZERO_WIDTH = [("int", ANY), ("char", ANY), ("long long", ANY)]
 CONVENTIONS = [
     ("c", ANY),
     ("c", ANY),
@@ -349,22 +367,36 @@ def pick(rng, pool, target):
 
 
 def fuzz_field(rng, target):
-    form = rng.choice(["scalar"] * 4 + ["array", "bits", "enum", "nested"])
+    form = rng.choice(["scalar"] * 4 + ["array", "bits", "bits", "enum", "nested"])
     if form == "nested":
         return dict(form=form, types=[pick(rng, SCALARS, target)[0] for _ in range(2)])
     if form == "bits":
-        return dict(form=form, width=rng.choice([7, 9, 15]))
+        members = []
+        for _ in range(rng.choice([1, 1, 2, 3])):
+            base, widths, _ = pick(rng, BITFIELDS, target)
+            members.append([base, rng.choice(widths)])
+        zero = None
+        if rng.random() < 0.4:
+            zero = [rng.randrange(len(members)), pick(rng, ZERO_WIDTH, target)[0]]
+        return dict(form=form, members=members, zero=zero)
     if form == "enum":
         return dict(form=form)
     return dict(form=form, type=pick(rng, SCALARS, target)[0])
 
 
-def fuzz_spec(seed, index, target):
+def native_flavor(args):
+    if args.cc and "gcc" in Path(shlex.split(args.cc)[0]).name:
+        return "gcc"
+    return "clang"
+
+
+def fuzz_spec(seed, index, target, flavor):
     rng = random.Random(f"{seed}-{index}")
     kind = rng.choice(["struct", "struct", "union"])
     fields = [fuzz_field(rng, target) for _ in range(rng.randint(1, 3))]
     attr = pick(rng, ATTRS, target)[0]
-    flags = pick(rng, FLAGS, target)[0] if rng.random() < 0.5 else ""
+    flag_pool = FLAGS + (GCC_FLAGS if flavor == "gcc" else [])
+    flags = pick(rng, flag_pool, target)[0] if rng.random() < 0.5 else ""
     convention = pick(rng, CONVENTIONS, target)[0]
     scalars = rng.choice([(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)])
     return dict(
@@ -385,7 +417,15 @@ def render_field(field, name):
         pieces = sorted({cls for _, cls in members})
         return f"struct {{ {body} }} {name}", members, f"{{{','.join(pieces)}}}"
     if form == "bits":
-        return f"unsigned {name} : {field['width']}", [(name, "bits")], "bits"
+        members = field["members"]
+        names = [name] if len(members) == 1 else [f"{name}{i}" for i in range(len(members))]
+        decls = [f"{base} {n} : {width}" for n, (base, width) in zip(names, members)]
+        piece = "bits" if len(members) == 1 else "bits+"
+        if field["zero"]:
+            index, base = field["zero"]
+            decls.insert(index, f"{base} : 0")
+            piece += ":0"
+        return "; ".join(decls), [(n, "bits") for n in names], piece
     if form == "enum":
         return f"enum {{ {name}_lo, {name}_hi = 255 }} {name}", [(name, "enum")], "enum"
     c_type, cls = field["type"], CLASS_OF[field["type"]]
@@ -399,8 +439,11 @@ def render(spec):
     for i, field in enumerate(spec["fields"]):
         decl, accessors, piece = render_field(field, "abc"[i])
         decls.append(decl + ";")
-        if spec["kind"] == "struct" or not i:
+        if spec["kind"] == "struct":
             members += accessors
+        elif not i:
+            # union bit-fields overlap, so only the first is initialized
+            members += accessors[:1] if field["form"] == "bits" else accessors
         pieces.add(piece)
     shape = f"{spec['kind']}({','.join(sorted(pieces))})"
     if spec["attr"]:
@@ -507,6 +550,7 @@ def write_layout(case, prefix, types, masks=False):
                     f"        {member} = -1;",
                     "        for (unsigned i = 0; i < sizeof x; ++i)",
                     f'            layout_value("{member}", ((unsigned char *)&x)[i]);',
+                    f'        layout_value("{member} < 0", {member} < 0);',
                 ]
             else:
                 lines.append(
@@ -558,7 +602,7 @@ def generate(work, tests, args):
         indices = [args.case] if args.case is not None else range(args.count)
         for index in indices:
             repro = ["--tests", "fuzz", "--seed", args.seed, "--case", index]
-            spec = fuzz_spec(args.seed, index, args.target)
+            spec = fuzz_spec(args.seed, index, args.target, native_flavor(args))
             yield prepare(work / f"fuzz-{args.seed}-{index}", spec, repro)
         return
     if tests == ["pressure"]:
@@ -945,6 +989,19 @@ FIELD_STEPS = [
         else None,
     ),
     ("one member", lambda f: {**f, "types": f["types"][:1]} if "types" in f else None),
+    ("drop zero-width bit-field", lambda f: {**f, "zero": None} if f.get("zero") else None),
+    (
+        "one bit-field",
+        lambda f: {**f, "members": f["members"][:1], "zero": f["zero"] and [0, f["zero"][1]]}
+        if "members" in f
+        else None,
+    ),
+    (
+        "unsigned bit-fields",
+        lambda f: {**f, "members": [["unsigned", w] for _, w in f["members"]]}
+        if "members" in f
+        else None,
+    ),
 ]
 
 
@@ -1064,7 +1121,12 @@ def triage(work, report, args):
         leg = failing_leg(results) if variant else None
         if not leg:
             continue
-        warned = any("⚠" in path.read_text() for path in case.glob("*.slate.log"))
+        toolchain = {f"unsupported compiler flag `{flag}` ignored" for flag in shlex.split(args.cc or "")}
+        warned = any(
+            "⚠" in line and not any(ignored in line for ignored in toolchain)
+            for path in case.glob("*.slate.log")
+            for line in path.read_text().splitlines()
+        )
         flags = " ".join(filter(None, [args.cflags, variant.cflags]))
         if results[leg] == "mismatch":
             default = (

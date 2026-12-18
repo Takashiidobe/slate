@@ -80,7 +80,8 @@ the generated C after ABI Cafe runs. See `abi-cafe-tests/AttrLayout.kdl`.
 Before calls, the driver compares `layout-native.trace` and `layout-slate.trace`
 for generated records and enums. Each trace includes size, alignment, array
 stride, placement after a char and field offsets. Pressure shapes use the
-bytes changed by each field store so bit-fields and vector elements work too.
+bytes changed by each field store so bit-fields and vector elements work too,
+and whether the field reads back negative after storing `-1` (signedness).
 A layout mismatch, rejection or build/run failure stops that variant before
 calls. Cases without a probed type go straight to calls.
 
@@ -90,7 +91,12 @@ calls. Cases without a probed type go straight to calls.
 union with at most 3 fields and one level of nesting, at most one type
 attribute, one flag set and one convention, and one call taking at most 4
 arguments that also returns the type. Every pool in `abi-cafe.py` (`SCALARS`,
-`ATTRS`, `FLAGS`, `CONVENTIONS`) lists the targets each entry is valid on.
+`ATTRS`, `FLAGS`, `CONVENTIONS`, `BITFIELDS`, `ZERO_WIDTH`) lists the targets
+each entry is valid on. A bit-field field is 1 to 3 bit-fields of plain,
+`signed` or `unsigned` integer bases, sometimes with an unnamed `: 0`. Widths
+are at least 7, so the probe values fit a signed field. `GCC_FLAGS`
+(`-f(un)signed-bitfields`) are picked only when `--cc` names gcc, since clang
+ignores them.
 
 ```bash
 python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 2 --count 80
@@ -138,7 +144,8 @@ description has the same `abi-cafe-key:`.
    runs once, in this order: drop the flags, set the convention to `c`, drop
    the scalar arguments, drop each field, simplify each field within its
    class (array to scalar, `long long`/`short` to `int`, `double` to `float`,
-   one nested member), drop the attribute. A step is kept when the first
+   one nested member; for bit-fields, drop the zero-width field, keep one
+   bit-field, make the bases `unsigned`), drop the attribute. A step is kept when the first
    failing slate leg and its outcome stay the same. The output names the
    reduced case directory and writes a bidirectional fixture skeleton to its
    `fixture/<name>/`.
