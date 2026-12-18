@@ -107,7 +107,11 @@ field sometimes ends in a flexible array member. These have no value to probe,
 so layout.c records their offsets only. A record with a flexible array member
 cannot be passed by value, so its case writes no caller.c or callee.c and runs
 only the layout legs. Initializers are designated (`{.a = 21, .b[0] = 22}`),
-so empty members take no value.
+so empty members take no value. Scalars include `__WCHAR_TYPE__` (16 bits
+under `-fshort-wchar`, which is in `FLAGS`), `_Bool` and `void *`. A `_Bool`
+stores and compares `!!21`, and a pointer stores and compares
+`(void *)(__UINTPTR_TYPE__)21`. layout.c records a pointer's offset instead of
+its byte mask.
 
 ```bash
 python3 tools/fuzz/abi-cafe.py --tests fuzz --seed 9 --count 200 --cc gcc

@@ -80,6 +80,9 @@ SCALARS = [
     ("long double", "ldouble", ANY, BOTH),
     ("__int128", "int128", "x86_64-* aarch64-*", BOTH),
     ("_Float16", "f16", "x86_64-* i686-* aarch64-*", BOTH),
+    ("__WCHAR_TYPE__", "int", ANY, BOTH),
+    ("_Bool", "bool", ANY, BOTH),
+    ("void *", "ptr", ANY, BOTH),
 ]
 CLASS_OF = {c_type: cls for c_type, cls, _, _ in SCALARS}
 SIMPLEST = {"int": "int", "float": "float", "ldouble": "long double"}
@@ -97,6 +100,7 @@ FLAGS = [
     ("-fshort-enums", ANY, BOTH),
     ("-funsigned-char", ANY, BOTH),
     ("-fsigned-char", ANY, BOTH),
+    ("-fshort-wchar", ANY, BOTH),
     ("-fpack-struct=1", ANY, BOTH),
     ("-fpack-struct=2", ANY, BOTH),
     ("-fpack-struct=4", ANY, BOTH),
@@ -297,12 +301,20 @@ def access(var, member):
     return member.replace("$", var) if "$" in member else f"{var}.{member}"
 
 
+def literal(cls, value):
+    return {"bool": f"!!{value}", "ptr": f"(void *)(__UINTPTR_TYPE__){value}"}.get(cls, str(value))
+
+
 def initialize(var, fields, base):
     # gcc reads a braced _Complex initializer as the real part only
-    if any("$" in field for field in fields):
-        stores = [f"{access(var, f)} = {base + i};" for i, f in enumerate(fields)]
+    if any("$" in field for field, _ in fields):
+        stores = [
+            f"{access(var, f)} = {literal(cls, base + i)};" for i, (f, cls) in enumerate(fields)
+        ]
         return [f"T {var} = {{0}};", *stores]
-    values = ", ".join(f".{field} = {base + i}" for i, field in enumerate(fields))
+    values = ", ".join(
+        f".{field} = {literal(cls, base + i)}" for i, (field, cls) in enumerate(fields)
+    )
     return [f"T {var} = {{{values}}};"]
 
 
@@ -390,7 +402,7 @@ def pressure(case, path, variant):
         (6, 8),
         (8, 8),
     ]
-    write_shape(case, layout, fields, variant, counts)
+    write_shape(case, layout, [(field, "int") for field in fields], variant, counts)
 
 
 def pick(rng, pool, target, flavor):
@@ -511,7 +523,9 @@ def write_shape(case, layout, fields, variant, counts):
             raise SystemExit("dg-slate-attr T requires a record or enum")
         kind, rest = layout.split(maxsplit=1)
         layout = f"{kind} __attribute__(({', '.join(attrs)})) {rest}"
-    offsets, fields = fields, [field for field in fields if not field.startswith("&")]
+    # a pointer cannot be set to -1 for the byte mask, so only its offset is checked
+    offsets = [f"&{field}" if cls == "ptr" else field for field, cls in fields]
+    fields = [(field, cls) for field, cls in fields if cls != "offset"]
     common = f"typedef {layout} T;\nvoid probe(unsigned, unsigned, unsigned);\n"
     caller, callee, calls = [common], [common], []
     for fn, (ints, floats) in enumerate(counts):
@@ -524,10 +538,10 @@ def write_shape(case, layout, fields, variant, counts):
         callee.append(signature + " {")
         observed = (
             [arg.split()[1] for arg in args]
-            + [access("x", f) for f in fields]
+            + [access("x", f) for f, _ in fields]
             + ["tail"]
         )
-        expected = [*values, *(str(21 + i) for i in range(len(fields))), "99"]
+        expected = [*values, *(literal(cls, 21 + i) for i, (_, cls) in enumerate(fields)), "99"]
         for i, (expr, value) in enumerate(zip(observed, expected, strict=True)):
             callee.append(f"    probe({fn}, {i}, {expr} == {value});")
         callee.extend(["    " + line for line in initialize("result", fields, 41)])
@@ -540,9 +554,9 @@ def write_shape(case, layout, fields, variant, counts):
                 f"        T y = test{fn}({params});",
             ]
         )
-        for i, field in enumerate(fields):
+        for i, (field, cls) in enumerate(fields):
             calls.append(
-                f"        probe({fn}, {len(observed) + i}, {access('y', field)} == {41 + i});"
+                f"        probe({fn}, {len(observed) + i}, {access('y', field)} == {literal(cls, 41 + i)});"
             )
         calls.append("    }")
     caller.extend(["void do_test(void) {", *calls, "}"])
@@ -651,7 +665,7 @@ def prepare(case, spec, repro):
     CLASSES[case] = shape
     REPROS[case] = repro
     write_if_changed(case / "spec.json", (json.dumps(spec) + "\n").encode())
-    write_shape(case, layout, [name for name, _ in members], variant, counts)
+    write_shape(case, layout, members, variant, counts)
     return case
 
 
@@ -1151,6 +1165,8 @@ PLATFORMS = {
 def print_value(side, expr, cls):
     if cls in ("float", "ldouble", "f16"):
         return f'    printf("{side} {expr} %.17g\\n", (double)({expr}));'
+    if cls == "ptr":
+        expr = f"(__UINTPTR_TYPE__)({expr})"
     return f'    printf("{side} {expr} %lld\\n", (long long)({expr}));'
 
 
@@ -1161,7 +1177,6 @@ def write_fixture(case, spec, target, name):
     if spec["attr"]:
         kind, rest = layout.split(maxsplit=1)
         layout = f"{kind} __attribute__(({spec['attr']})) {rest}"
-    fields = [field for field, _ in members]
     params = [f"long i{i}" for i in range(ints)] + [f"double f{i}" for i in range(floats)]
     signature = "T test0(" + ", ".join([*params, "T x", "int tail"]) + ")"
     header = f"typedef {layout} T;\n\n{signature};\n"
@@ -1171,11 +1186,11 @@ def write_fixture(case, spec, target, name):
         callee.append(print_value("callee", var, "float" if kind == "double" else "int"))
     callee += [print_value("callee", f"x.{field}", cls) for field, cls in members]
     callee.append(print_value("callee", "tail", "int"))
-    callee += ["    " + line for line in initialize("result", fields, 41)]
+    callee += ["    " + line for line in initialize("result", members, 41)]
     callee += ["    return result;", "}"]
     arguments = ", ".join([*(str(i + 1) for i in range(len(params))), "x", "99"])
     caller = ["#include <stdio.h>", "", f'#include "{name}.h"', "", "int caller_main(void) {"]
-    caller += ["    " + line for line in initialize("x", fields, 21)]
+    caller += ["    " + line for line in initialize("x", members, 21)]
     caller.append(f"    T y = test0({arguments});")
     caller += [print_value("caller", f"y.{field}", cls) for field, cls in members]
     caller += ["    return 0;", "}"]
