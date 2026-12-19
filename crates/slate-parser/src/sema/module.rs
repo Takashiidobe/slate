@@ -17,7 +17,6 @@ use crate::ast::{self, NodeId, Span, StorageClass, TranslationUnit};
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::ComplexMethod;
 use crate::const_expr::{IntegerLiteral, IntegerSizeSuffix, IntegerSuffix, Radix};
-use crate::diagnostics::Warning;
 use crate::ir::*;
 use crate::standard_features::StandardFeatures;
 use crate::target_info::TargetEnvironment;
@@ -1011,23 +1010,6 @@ impl Lowerer {
             self.module.functions.push(function);
             return Ok(());
         };
-        let existing = &self.module.functions[index];
-        let parameterized = matches!(&function.value.parameters, Parameters::Prototype { fixed, .. } if !fixed.is_empty());
-        if parameterized
-            && existing.value.body.is_none()
-            && matches!(existing.value.parameters, Parameters::Unprototyped)
-        {
-            let subsequent = if function.value.body.is_some() {
-                "definition"
-            } else {
-                "declaration"
-            };
-            let message = format!(
-                "a function declaration without a prototype is deprecated in all versions of C and is treated as a zero-parameter prototype in C23, conflicting with a subsequent {subsequent}"
-            );
-            let anchor = existing.derive(());
-            self.warn(Warning::DeprecatedNonPrototype, &message, &anchor);
-        }
         let existing = &mut self.module.functions[index];
         if function.value.body.is_some() {
             *existing = Span {

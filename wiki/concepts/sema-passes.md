@@ -266,6 +266,14 @@ remaining guards (`Internal` on an impossible shape) are not rules.
   lowering reaches the item, so order is unchanged. An item whose diagnostics
   include an error (default-error or `-Werror`) moves them all into the
   checker's errors.
+- Lowering reports no C-rule diagnostics; every warning is emitted by the
+  checker at clang's or gcc's reporting point. Lowering's one warning is
+  `speculation-barrier`, which reports what slate's emitter drops.
+  `-Wdeprecated-non-prototype` comes from the checker: the call warning after
+  the call is typed (`call_without_prototype`), and the prototype conflict
+  against the latest unprototyped, non-implicit declaration of the binding
+  (`prototype_conflict`), before a prototyped definition's body and after a
+  K&R definition's body. Fixture: `deprecated_non_prototype_conflicts.c`.
 - Name errors: unresolved references are recorded and visiting continues
   (`int a = undeclared, b;` still binds `b`); other name errors end the item and
   reset to file scope. `analyze` reports unknown typedef names; `lower` reports

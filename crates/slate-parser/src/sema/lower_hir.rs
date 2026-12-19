@@ -1223,14 +1223,6 @@ impl Lowerer {
         arguments: &[ExprId],
         signature: QualType,
     ) -> Result<Operand, ResolveError> {
-        let named = match callee {
-            HirCallee::Direct(binding) => self
-                .names
-                .bindings
-                .get(binding.0 as usize)
-                .map(|binding| binding.value.name.clone()),
-            HirCallee::Indirect(_) => None,
-        };
         let lowered = match callee {
             HirCallee::Direct(binding) => Callee::Direct(binding),
             HirCallee::Indirect(callee) => {
@@ -1247,10 +1239,6 @@ impl Lowerer {
                 }
             }
         };
-        let implicit = matches!(&lowered, Callee::Direct(binding) if self.names.implicit_functions.contains(binding));
-        if !arguments.is_empty() && !implicit {
-            self.warn_without_prototype(site, named.as_deref(), signature);
-        }
         let parts = self.call_parts(signature, arguments)?;
         self.lowered_call(site, lowered, signature, parts)
     }

@@ -65,6 +65,7 @@ pub(super) fn validate(
         msvc_seen_functions: HashSet::new(),
         undiagnosed_implicit_functions: Vec::new(),
         declared_attributes: HashMap::new(),
+        unprototyped_declarations: HashMap::new(),
     };
     for (declaration, item) in unit.decls.iter().zip(items) {
         checker.item = Some(declaration.id);
@@ -244,6 +245,7 @@ struct Checker<'a> {
     msvc_seen_functions: HashSet<String>,
     undiagnosed_implicit_functions: Vec<BindingId>,
     declared_attributes: HashMap<BindingId, Vec<Attribute>>,
+    unprototyped_declarations: HashMap<BindingId, Span<()>>,
 }
 
 #[derive(Default)]
@@ -517,6 +519,12 @@ impl Checker<'_> {
             .resolve(&function.specifiers, &function.declarator)
             .and_then(|ty| self.types.apply_convention(ty, &function.attributes));
         self.resolution(&at, &resolved);
+        if !identifier_list
+            && let Ok(ty) = resolved
+            && let Some(id) = self.types.declarations.get(&node).copied()
+        {
+            self.prototype_conflict(id, ty, &at, true);
+        }
         if let Ok(ty) = resolved {
             let linkage = file_scope.then(|| linkage(function.specifiers.storage));
             let declared = self.declare_object(&at, node, ty, None, linkage.flatten(), false);
@@ -572,6 +580,11 @@ impl Checker<'_> {
                 "a function definition without a prototype is deprecated in all versions of C and is not supported in C23",
                 &at,
             );
+            if let Ok(ty) = resolved
+                && let Some(id) = self.types.declarations.get(&node).copied()
+            {
+                self.prototype_conflict(id, ty, &at, true);
+            }
         }
         let binding = self.types.declarations.get(&node).copied();
         let inherited = match (&resolved, binding) {
@@ -1143,6 +1156,12 @@ impl Checker<'_> {
                     },
                 )
             };
+            if linkage.is_some()
+                && self.types.ctypes.is_function(completed)
+                && let Some(&binding) = self.names.declarations.get(&declarator.id)
+            {
+                self.prototype_conflict(binding, completed, &declarator.derive(()), false);
+            }
             let register = storage == StorageClass::Register;
             let declared = self.declare_object(
                 declarator,
@@ -3573,7 +3592,92 @@ impl Checker<'_> {
         {
             self.types.constexpr_values.insert(expr.id, value);
         }
+        if matches!(expr.value, ExprKind::Call { .. }) {
+            self.call_without_prototype(expr);
+        }
         typed.map(|_| ())
+    }
+
+    fn call_without_prototype(&mut self, expr: &Expr) {
+        let Some(mut id) = self.types.recorded_expr(expr.id) else {
+            return;
+        };
+        if let HirKind::LibraryAssert { expansion, .. }
+        | HirKind::DiscardedAssert { expansion, .. }
+        | HirKind::LibraryCall { expansion, .. } = self.types.hir[id].kind
+        {
+            id = expansion;
+        }
+        let HirKind::Call {
+            callee,
+            ref arguments,
+            signature,
+        } = self.types.hir[id].kind
+        else {
+            return;
+        };
+        if arguments.is_empty() {
+            return;
+        }
+        let name = match callee {
+            super::hir::Callee::Direct(binding) => {
+                if self.names.implicit_functions.contains(&binding) {
+                    return;
+                }
+                self.names
+                    .bindings
+                    .get(binding.0 as usize)
+                    .map(|binding| binding.value.name.clone())
+            }
+            super::hir::Callee::Indirect(_) => None,
+        };
+        let Some((_, params, _, false)) = self.types.ctypes.function_parts(signature) else {
+            return;
+        };
+        if !params.is_empty() {
+            return;
+        }
+        let target = match name {
+            Some(name) => format!("'{name}'"),
+            None => "a function".to_owned(),
+        };
+        let message = format!(
+            "passing arguments to {target} without a prototype is deprecated in all versions of C and is not supported in C23"
+        );
+        self.types
+            .warn(Warning::DeprecatedNonPrototype, &message, expr);
+    }
+
+    fn prototype_conflict(
+        &mut self,
+        binding: BindingId,
+        ty: QualType,
+        at: &Span<()>,
+        definition: bool,
+    ) {
+        let Some((_, params, _, prototyped)) = self.types.ctypes.function_parts(ty) else {
+            return;
+        };
+        let parameterized = !params.is_empty();
+        let unprototyped = !definition && !prototyped && !parameterized;
+        if parameterized && let Some(previous) = self.unprototyped_declarations.get(&binding) {
+            let subsequent = if definition {
+                "definition"
+            } else {
+                "declaration"
+            };
+            let message = format!(
+                "a function declaration without a prototype is deprecated in all versions of C and is treated as a zero-parameter prototype in C23, conflicting with a subsequent {subsequent}"
+            );
+            let previous = previous.clone();
+            self.types
+                .warn(Warning::DeprecatedNonPrototype, &message, &previous);
+        }
+        if unprototyped {
+            self.unprototyped_declarations.insert(binding, at.clone());
+        } else {
+            self.unprototyped_declarations.remove(&binding);
+        }
     }
 
     fn built_expression(

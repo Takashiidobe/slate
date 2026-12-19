@@ -1460,28 +1460,6 @@ impl Lowerer {
         self.types.enum_operand(operand)
     }
 
-    pub(super) fn warn_without_prototype<T>(
-        &mut self,
-        e: &Span<T>,
-        name: Option<&str>,
-        signature: QualType,
-    ) {
-        let Some((_, params, _, false)) = self.types.ctypes.function_parts(signature) else {
-            return;
-        };
-        if !params.is_empty() {
-            return;
-        }
-        let target = match name {
-            Some(name) => format!("'{name}'"),
-            None => "a function".to_owned(),
-        };
-        let message = format!(
-            "passing arguments to {target} without a prototype is deprecated in all versions of C and is not supported in C23"
-        );
-        self.warn(Warning::DeprecatedNonPrototype, &message, e);
-    }
-
     pub(super) fn warn<T>(&mut self, warning: Warning, message: &str, node: &Span<T>) {
         self.types.warn(warning, message, node);
     }
