@@ -218,41 +218,7 @@ fn unbind_extent(extent: &mut VariableExtent, unused: &HashSet<BindingId>) {
 }
 
 fn unbind(ty: &mut Type, unused: &HashSet<BindingId>) {
-    match ty {
-        Type::VariableArray { element, extent } => {
-            unbind_extent(extent, unused);
-            unbind(element, unused);
-        }
-        Type::Array { element, .. } => unbind(element, unused),
-        Type::Pointer {
-            pointee, space: _, ..
-        } => unbind(pointee, unused),
-        Type::BlockPointer { function } => unbind(function, unused),
-        Type::Function {
-            return_type,
-            parameters,
-            variadic: _,
-            convention: _,
-            ..
-        } => {
-            if let Some(ty) = return_type {
-                unbind(ty, unused);
-            }
-            for ty in parameters {
-                unbind(ty, unused);
-            }
-        }
-        Type::Void
-        | Type::Bool
-        | Type::Numeric(_)
-        | Type::Complex(_)
-        | Type::Imaginary(_)
-        | Type::FixedPoint(_)
-        | Type::Vector { .. }
-        | Type::VaList
-        | Type::Sizeless(_)
-        | Type::Defined(_) => {}
-    }
+    ty.unbind_extents(&|id| unused.contains(&id));
 }
 
 struct Unbind<'a> {

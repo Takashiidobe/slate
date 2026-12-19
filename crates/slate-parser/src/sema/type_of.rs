@@ -3,9 +3,8 @@ use super::expression::Lowerer;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{
-    ArraySize, Attribute, DeclarationSpecifiers, Declarator, Expr, ExprKind, FieldItemKind,
-    Initializer, NodeId, Span, StorageClass, TagBody, TagSpecifier, TypeName, TypeOfOperand,
-    TypeSpecifier,
+    DeclarationSpecifiers, Declarator, Expr, ExprKind, FieldItemKind, Initializer, NodeId,
+    StorageClass, TagBody, TagSpecifier, TypeName, TypeOfOperand, TypeSpecifier,
 };
 use crate::ir::BindingId;
 use crate::ir::{Type, Value};
@@ -20,17 +19,6 @@ impl Lowerer {
     ) -> Result<QualType, ResolveError> {
         self.prepare_typeof(specifiers, declarator)?;
         self.types.resolve(specifiers, declarator)
-    }
-
-    pub(super) fn resolve_declarator_type(
-        &mut self,
-        specifiers: &DeclarationSpecifiers,
-        declarator: &Declarator,
-        attributes: &[Span<Attribute>],
-    ) -> Result<QualType, ResolveError> {
-        self.prepare_typeof(specifiers, declarator)?;
-        self.types
-            .resolve_declarator(specifiers, declarator, attributes)
     }
 
     pub(super) fn resolve_parameter_type(
@@ -160,30 +148,9 @@ impl Lowerer {
                 let Some(member) = self.types.variable_member_declarator(*tag) else {
                     return Ok(());
                 };
-                self.extents(&member, out)?;
-                self.types.rebind_variable_member(*tag)
+                self.extents(&member, out)
             }
             _ => Ok(()),
-        }
-    }
-
-    fn reserve_extents(&mut self, e: &Expr) {
-        let unbound = self
-            .types
-            .typed(e)
-            .is_ok_and(|typed| self.types.ctypes.has_unbound_extent(typed.c));
-        if !self.in_function || !unbound {
-            return;
-        }
-        let mut sizes = VariableSizes {
-            types: &mut self.types,
-            nodes: Vec::new(),
-        };
-        let Ok(()) = sizes.visit_expr(e);
-        for node in sizes.nodes {
-            let id = self.fresh();
-            self.types.extents.insert(node, id);
-            self.reserved_extents.insert(node, id);
         }
     }
 
@@ -198,7 +165,6 @@ impl Lowerer {
             .types
             .deduced_initializer(specifiers, declarator, initializer, binding)
             .map_err(ResolveError::checked)?;
-        self.reserve_extents(expr);
         let value = self.types.typed(expr)?.c;
         self.types
             .inferred_base(declarator, value)
@@ -366,34 +332,6 @@ fn plain_identifier(declarator: &Declarator) -> bool {
             plain_identifier(inner)
         }
         _ => false,
-    }
-}
-
-struct VariableSizes<'a> {
-    types: &'a mut TypeResolver,
-    nodes: Vec<NodeId>,
-}
-
-impl Visitor for VariableSizes<'_> {
-    type Error = std::convert::Infallible;
-
-    fn visit_declarator(&mut self, declarator: &Declarator) -> Result<(), Self::Error> {
-        match declarator {
-            Declarator::Array { inner, size, .. } => {
-                self.visit_declarator(inner)?;
-                if let ArraySize::Expression(expr) = size {
-                    self.visit_expr(expr)?;
-                    if !self.types.extents.contains_key(&expr.id)
-                        && self.types.constant_integer(expr).is_err()
-                    {
-                        self.nodes.push(expr.id);
-                    }
-                }
-                Ok(())
-            }
-            Declarator::Function { inner, .. } => self.visit_declarator(inner),
-            _ => visit::walk_declarator(self, declarator),
-        }
     }
 }
 

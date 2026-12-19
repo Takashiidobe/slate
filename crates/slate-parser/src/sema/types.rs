@@ -115,6 +115,8 @@ pub struct TypeResolver {
     pub(super) diagnostics: Vec<super::SemaError>,
     pub(super) item_diagnostics: HashMap<crate::ast::NodeId, Vec<super::SemaError>>,
     prototype_scope: bool,
+    signature_parameters: bool,
+    pub(super) definition_parameters: bool,
     typedef_scope: bool,
     pub(super) provisional_extents: bool,
     alias_definitions: HashMap<crate::ast::NodeId, (TypeId, QualType)>,
@@ -265,6 +267,8 @@ impl TypeResolver {
             diagnostics: Vec::new(),
             item_diagnostics: HashMap::new(),
             prototype_scope: false,
+            signature_parameters: false,
+            definition_parameters: false,
             typedef_scope: false,
             provisional_extents: false,
             alias_definitions: HashMap::new(),
@@ -2782,23 +2786,6 @@ impl TypeResolver {
         Ok(())
     }
 
-    pub(super) fn declare_provisional_alias(
-        &mut self,
-        node: crate::ast::NodeId,
-        name: String,
-        resolved: QualType,
-    ) {
-        let Some(&binding) = self.declarations.get(&node) else {
-            return;
-        };
-        let alias = self.ctypes.qual(CTypeKind::Typedef {
-            name,
-            underlying: resolved,
-            alignment: None,
-        });
-        self.aliases.insert(binding, alias);
-    }
-
     // declarator-position type attributes change only their own declarator's base type
     pub fn resolve_declarator(
         &mut self,
@@ -3392,6 +3379,7 @@ impl TypeResolver {
                         ArraySize::Unspecified => Extent::Incomplete,
                         ArraySize::Star => Extent::Variable(None),
                         ArraySize::Expression(expr) => match self.extents.get(&expr.id) {
+                            Some(_) if self.signature_parameters => Extent::Variable(None),
                             Some(extent) => Extent::Variable(Some(*extent)),
                             None => match self.constant_integer(expr) {
                                 Ok(length) => {
@@ -3446,8 +3434,11 @@ impl TypeResolver {
                 let mut params = Vec::new();
                 let mut shadowed = Vec::new();
                 let resolved_all = parameters.parameters().iter().try_for_each(|parameter| {
+                    let signature = std::mem::replace(&mut self.signature_parameters, true);
                     let resolved =
-                        self.resolve_parameter(&parameter.specifiers, &parameter.declarator)?;
+                        self.resolve_parameter(&parameter.specifiers, &parameter.declarator);
+                    self.signature_parameters = signature;
+                    let resolved = resolved?;
                     if self.ctypes.is_void(resolved) {
                         return Err(ResolveError::Rejected("void parameter"));
                     }
@@ -3744,6 +3735,10 @@ impl TypeResolver {
         }
         let variable_members =
             self.flavor().is_gcc() && self.function_names.is_some() && !self.prototype_scope;
+        if variable_members && let Some((_, member)) = variable_member(&self.tags, tag.value.id) {
+            let member = member.declarator.clone();
+            let _ = self.bind_extents(&member);
+        }
         let provisional = self.provisional_extents;
         self.provisional_extents |= variable_members;
         let defined = self.define_new_tag(tag);
@@ -5048,31 +5043,6 @@ impl TypeResolver {
     pub(super) fn variable_member_declarator(&self, tag: TagId) -> Option<Declarator> {
         self.variable_record_tag(tag)?;
         variable_member(&self.tags, tag).map(|(_, declarator)| declarator.declarator.clone())
-    }
-
-    pub(super) fn rebind_variable_member(&mut self, tag: TagId) -> Result<(), ResolveError> {
-        let Some(id) = self.variable_record_tag(tag) else {
-            return Ok(());
-        };
-        let tags = self.tags.clone();
-        let Some((specifiers, declarator)) = variable_member(&tags, tag) else {
-            return Ok(());
-        };
-        let resolved =
-            self.resolve_declarator(specifiers, &declarator.declarator, &declarator.attributes)?;
-        let ty = self.object_type(resolved, "void record field")?;
-        if let Some(last) = self.record_fields.get_mut(&id).and_then(|f| f.last_mut()) {
-            *last = resolved;
-        }
-        if let TypeDefinitionKind::Record {
-            fields: Some(fields),
-            ..
-        } = &mut self.definitions[id.0 as usize].kind
-            && let Some(last) = fields.last_mut()
-        {
-            last.value.ty = ty;
-        }
-        Ok(())
     }
 
     // clang's MicrosoftRecordLayoutBuilder, which clang uses for every MSVC-environment target, ms_struct or not

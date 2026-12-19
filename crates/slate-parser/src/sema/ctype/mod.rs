@@ -791,10 +791,6 @@ impl CTypes {
         self.any_variable_extent(q, &|_| true)
     }
 
-    pub fn has_unbound_extent(&self, q: QualType) -> bool {
-        self.any_variable_extent(q, &|binding| binding.is_none())
-    }
-
     fn any_variable_extent(
         &self,
         q: QualType,

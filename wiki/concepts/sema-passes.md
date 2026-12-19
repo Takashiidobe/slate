@@ -95,10 +95,10 @@ Rules:
   (declarator, parameter, or function being resolved); ownerless tags use the
   body span. The module prints each definition's final state.
 - `TypeId`s are numbered in source order (the checker also resolves type names
-  inside expressions). VLA typedefs are numbered when lowering reaches them; the
-  checker only gives them a provisional alias (`declare_provisional_alias`).
+  inside expressions), VLA typedefs included.
 - The checker declares everything lowering would before typing its uses:
-  objects, parameters, and casts under `provisional_extents`; parameter array
+  objects, parameters, and casts with bound extents
+  ([below](#expression-typer)); parameter array
   qualifiers (`int a[restrict 4]`); linkage for functions and
   file-scope/`extern` objects; `extern void` objects; implicit function
   declarations (`NameResolution.implicit_functions`,
@@ -142,7 +142,7 @@ its facts and derives no types
   `__builtin_types_compatible_p` and `__builtin_classify_type` values, decoded
   from the facts. Declaration types are merged by the checker only; lowering
   reads `declared_types`. Each declarator's resolved type (or its error) is in
-  `declarator_types`; lowering re-resolves only one with unbound extents.
+  `declarator_types`; lowering never re-resolves a declarator.
 - A typed `sizeof` operand is not lowered unless it is a VLA.
 - Null pointer constants: `integer_constant_zero`, an ICE by 6.6p6 operand rules
   that folds to zero (`(void *)(1 - 1)` yes; `(void *)(0, 0)`,
@@ -156,17 +156,29 @@ its facts and derives no types
 - `__func__` reads `function_names`. Locals declared inside a statement
   expression are typed into `locals` (`declarator_type` + `completed_array`),
   consulted after `entities`.
-- Variably modified operands: the typer sets `provisional_extents`, so unbound
-  sizes become `vla<T, *>`; types with unbound extents
-  (`CTypes::has_unbound_extent`) are never memoized, so lowering's `result` gets
-  the bound `vla<T, %id>`.
+- VLA extents are bound when the elaborator first meets the size expression
+  inside a function (`bind_extents`, `bind_declaration_extents`,
+  `bound_type_name` in `hir_layout.rs`). `TypeResolver::next_binding` mints the
+  `BindingId` and records it in `extents` and `bound_extents`. Lowering's
+  `extents()` reuses it, so types are `vla<T, %id>` from the start and are
+  memoized like any other. Bound: object and typedef declarators, `typeof(type)`
+  specifiers, a definition's parameters (`definition_parameters`), casts,
+  compound literals, statement-expression locals, gcc variable record members
+  (`define_tag`), and layout and `va_arg` type names. A function type's own
+  parameters keep `vla<T, *>` (`signature_parameters`), so callers never see the
+  callee's bindings.
+  - `provisional_extents` is left for what is never evaluated: prototype
+    scope, forward parameter declarations, block literal parameters, `_Generic`
+    associations, and size expressions that fail to type (the error is reported
+    by the checker's own walk).
+  - A constant `sizeof`/`_Alignof` answer unbinds the extents bound inside its
+    unevaluated operand (`Type::unbind_extents`), so the annotation never names
+    a binding that is not captured.
   - `sizeof` lowers a VLA operand and keeps it if it has effects (capturing an
     extent counts).
   - `typeof` of a VM expression is evaluated where its extents are captured
     (`Lowerer::typeof_evaluations`, from `capture_extents` /
     `type_name_extents`), only if it has effects.
-  - `__auto_type` reserves `BindingId`s for non-constant sizes first
-    (`reserve_extents`); lowering's `extents` binds into them.
 
 ## Checker-owned rules
 
@@ -202,9 +214,7 @@ remaining guards (`Internal` on an impossible shape) are not rules.
   an element, string, complex, braced (replace the subobject) or open (create it
   if absent) value. Designated ranges keep their `Range` step; the continuation
   after a designator uses the range's last element. Lowering's `Builder` only
-  executes the writes, merging overlaps (`partitions`, `write`). A plan whose
-  root has unbound extents is planned again by lowering with the bound type. A
-  failed plan is stored as its error; lowering returns it `checked`.
+  executes the writes, merging overlaps (`partitions`, `write`). A failed plan is stored as its error; lowering returns it `checked`.
   `inferred_array_length` runs the same walk unchecked and reads its reach.
 - **Expressions**: each rejection is reported once, at the innermost expression
   (`rejected_at`). The typer owns lvalue / const targets, `&` of bit-field /
@@ -222,7 +232,7 @@ remaining guards (`Internal` on an impossible shape) are not rules.
   `inherit_convention` (and `apply_convention` for definitions), so conflicting
   types and conventions are reported at the declarator. The merged type per
   declaration node goes to `declared_types`. A definition's parameters are
-  declared (under `provisional_extents`, tags included) before its function type
+  declared (with bound extents, tags included) before its function type
   resolves, so `int f(int T, int a[sizeof(T)])` sees the parameter `T`.
 - **FP pragmas**: the checker runs its own `FloatingPragmas` / `FloatingRegion`,
   restored at each compound; a pragma right after `({ ... })` is rejected, as

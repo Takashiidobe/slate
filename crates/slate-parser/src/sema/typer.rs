@@ -136,9 +136,7 @@ impl TypeResolver {
                 });
             }
         })?;
-        if !self.ctypes.has_unbound_extent(typed.c) {
-            self.expression_types.insert(e.id, typed);
-        }
+        self.expression_types.insert(e.id, typed);
         self.build_hir(e, typed, pending)?;
         Ok(typed)
     }
@@ -344,6 +342,7 @@ impl TypeResolver {
                 if self.entities.ty(&binding).is_some() || self.locals.contains_key(&binding) {
                     continue;
                 }
+                self.bind_declaration_extents(&declaration.specifiers.ty, &declarator.declarator);
                 let provisional = std::mem::replace(&mut self.provisional_extents, true);
                 let resolved = self.declarator_type(&declaration.specifiers, declarator);
                 self.provisional_extents = provisional;
@@ -663,7 +662,7 @@ impl TypeResolver {
             }
             ExprKind::Cast { ty, value } => {
                 let source = self.typed(value)?;
-                let to = self.type_name(ty)?;
+                let to = self.bound_type_name(ty)?;
                 let to = self.ctypes.unqualified(to);
                 let from = self.operand_type(value)?;
                 if self.union_cast_member(to, from)?.is_none() && !self.ctypes.is_void(to) {
@@ -684,7 +683,7 @@ impl TypeResolver {
                 }
             }
             ExprKind::CompoundLiteral { ty, initializer } => {
-                let resolved = self.type_name(ty)?;
+                let resolved = self.bound_type_name(ty)?;
                 let c = match self.ctypes.element(resolved) {
                     Some((element, Extent::Incomplete)) => {
                         let length = self.inferred_array_length(element, initializer)?;

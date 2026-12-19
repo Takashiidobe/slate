@@ -86,7 +86,6 @@ fn resolve_module(
         compound_start: false,
         open_macros: Vec::new(),
         macro_value_hole: None,
-        reserved_extents: HashMap::new(),
         bare_weakrefs: HashSet::new(),
         register_variables: HashMap::new(),
         specializations: Default::default(),
@@ -1417,7 +1416,7 @@ impl Lowerer {
             } else {
                 None
             };
-            let recorded = self
+            let resolved = self
                 .types
                 .declarator_types
                 .get(&declarator.id)
@@ -1425,18 +1424,6 @@ impl Lowerer {
                 .ok_or(ResolveError::Internal(
                     "declarator type not recorded by the checker",
                 ))??;
-            let resolved = if self.types.ctypes.has_unbound_extent(recorded) {
-                let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
-                let resolved = self.resolve_declarator_type(
-                    &item.specifiers,
-                    &declarator.declarator,
-                    &declarator.attributes,
-                );
-                self.types.fold_const_objects = folding;
-                resolved?
-            } else {
-                recorded
-            };
             let resolved = match self.declaration_id(declarator.id, name) {
                 Ok(id) => self.types.inherit_convention(id, resolved),
                 Err(_) => resolved,
@@ -1656,7 +1643,6 @@ impl Lowerer {
                     }
                     let value = self.initializer_value(
                         declarator.id,
-                        resolved,
                         InitializerSource::Initializer(initializer),
                         &anchor,
                     );
@@ -1874,10 +1860,7 @@ impl Lowerer {
                 let extent_type = count.c;
                 let id = match self.types.bound_extents.get(&expr.id) {
                     Some(&id) => id,
-                    None => match self.reserved_extents.remove(&expr.id) {
-                        Some(id) => id,
-                        None => self.fresh(),
-                    },
+                    None => self.fresh(),
                 };
                 self.types.entities.declare(id, extent_type, false);
                 self.types.extents.insert(expr.id, id);

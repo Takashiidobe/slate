@@ -44,7 +44,6 @@ type Path = Vec<(AggregateTarget, QualType)>;
 pub(super) type RecordedPlan = Result<Rc<InitializerPlan>, ResolveError>;
 
 pub(super) struct InitializerPlan {
-    c: QualType,
     writes: Vec<Write>,
 }
 
@@ -692,7 +691,6 @@ impl TypeResolver {
         };
         let plan = match &result {
             Ok(()) => Ok(Rc::new(InitializerPlan {
-                c,
                 writes: planner.writes,
             })),
             Err(error) => Err(error.error.clone()),
@@ -1312,11 +1310,10 @@ impl Lowerer {
     pub(super) fn initializer_value(
         &mut self,
         key: NodeId,
-        c: QualType,
         source: InitializerSource<'_>,
         anchor: &Span<()>,
     ) -> Result<Value, ResolveError> {
-        let plan = self.plan(key, c, source)?;
+        let plan = self.plan(key)?;
         let exprs = initializer_exprs(source);
         let mut root: Option<Entry> = None;
         for write in &plan.writes {
@@ -1326,33 +1323,14 @@ impl Lowerer {
         finish_entry(root, anchor)
     }
 
-    // the checker plans variably modified types with unbound extents, so lowering plans them again
-    fn plan(
-        &mut self,
-        key: NodeId,
-        c: QualType,
-        source: InitializerSource<'_>,
-    ) -> Result<Rc<InitializerPlan>, ResolveError> {
-        let recorded = self
-            .types
+    fn plan(&self, key: NodeId) -> Result<Rc<InitializerPlan>, ResolveError> {
+        self.types
             .initializer_plans
             .get(&key)
             .ok_or(ResolveError::Internal(
                 "initializer plan not recorded by the checker",
             ))?
             .clone()
-            .map_err(ResolveError::checked)?;
-        if !self.types.ctypes.has_unbound_extent(recorded.c) {
-            return Ok(recorded);
-        }
-        self.types
-            .record_initializer(key, c, source)
-            .map_err(|error| error.error.checked())?;
-        self.types
-            .initializer_plans
-            .get(&key)
-            .cloned()
-            .ok_or(ResolveError::Internal("initializer plan not recorded"))?
             .map_err(ResolveError::checked)
     }
 

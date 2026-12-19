@@ -217,26 +217,21 @@ Declarations carry what lowering now re-derives:
 
 ## Variably modified types
 
-`Extent::Variable(Option<BindingId>)` already exists. Today the checker types
-with `None` (`provisional_extents`), lowering mints the `BindingId` (`fresh` in
-`Lowerer::extents`) and resolves the declarator, cast or initializer plan again
-with the bound type.
+Done in slate-5exy.29.5.1: the elaborator binds every evaluated extent when it
+first meets the size expression, and types are `Extent::Variable(Some(id))`
+from the start ([sema-passes](sema-passes.md#expression-typer) lists the
+sites). `declare_provisional_alias`, `reserve_extents`, `rebind_variable_member`,
+the no-memo rule for unbound extents, the memo drops in `operand_steps` and
+`computation`, and lowering's re-resolution of declarators and re-planning of
+initializers are gone. `provisional_extents` stays only for sizes that are never
+evaluated (prototype scope, forward parameters, `_Generic` associations).
 
-In HIR the elaborator binds every extent when it first meets it:
-
-- Each array size expression reserves a `BindingId`, which generalizes
-  `reserve_extents` (today only `__auto_type`). Types are built as
-  `Extent::Variable(Some(id))` from the start, so they can be memoized like any
-  other type.
-- The declaration, typedef, cast, compound literal or `typeof` that introduces
-  them carries `extents: Vec<(BindingId, ExprId)>` in evaluation order. Lowering
-  emits one capture per entry and nothing else.
-- `provisional_extents`, `declare_provisional_alias`, the no-memo rule for
-  `has_unbound_extent`, and lowering's re-planning of initializers with unbound
-  roots all go away.
-
-Expected churn: extent `BindingId`s and VLA `TypeId`s are numbered at
-elaboration instead of lowering, so fixtures with VLAs renumber.
+Still to do in phase 5: the declaration, typedef, cast, compound literal or
+`typeof` that introduces extents carries `extents: Vec<(BindingId, ExprId)>` in
+evaluation order, and lowering emits one capture per entry. Today lowering's
+`extents()` still walks the declarator for the size expressions and reuses the
+bound id (`bound_extents`), falling back to `fresh()` for block literal
+parameters.
 
 ## Unevaluated operands
 
@@ -445,16 +440,15 @@ it and phase 6 deletes it.
     (`layout_node`). `types_compatible` uses the same node, with `int` as the
     node's `ty`. A runtime answer is
     `VlaSize { of, measure: Size | Count, operand, extents }` or
-    `OffsetOf { offset, runtime_indices }`. Lowering still computes those from the
-    lowered (bound) type, because declaration VLA types are provisional until
-    phase 5.
+    `OffsetOf { offset, runtime_indices }`. Lowering still computes those from
+    the AST; since slate-5exy.29.5.1 the typed facts already carry bound VLA
+    types.
   - VLA extents in the type names of `sizeof`, `_Alignof`, `_Countof` and
     `va_arg` are bound at elaboration (`bound_type_name`). `TypeResolver` mints
     the `BindingId`s (`next_binding`, which starts after the name bindings;
     `Lowerer::next_id` starts after it). It records them in `extents` and
-    `bound_extents`, and lowering's `extents()` reuses them. Casts, compound
-    literals, declarations and `typeof` keep lowering-minted extents until
-    phase 5.
+    `bound_extents`, and lowering's `extents()` reuses them. slate-5exy.29.5.1
+    extends this to every evaluated extent.
   - `object_alignment` now answers in the typer for parameters, because the
     checker records a parameter's requested alignment (`declare_parameters`).
     `_Alignof` of an expression whose type carries a cast's VLA extent prints

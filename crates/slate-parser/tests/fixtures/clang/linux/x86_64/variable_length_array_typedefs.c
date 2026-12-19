@@ -45,8 +45,8 @@ T g(int n) {
 // IR-NEXT:         storage d128 [size=16, align=16];
 // IR-NEXT:     }
 // IR-NEXT:     type @type[[TYPE_T:[0-9]+]] T = i64;
-// IR-NEXT:     type @type[[TYPE_T_2:[0-9]+]] T = i8;
-// IR-NEXT:     type @type[[TYPE_T_3:[0-9]+]] T = vla<i32, %[[VALUE0:[0-9]+]]>;
+// IR-NEXT:     type @type[[TYPE_T_2:[0-9]+]] T = vla<i32, %[[VALUE0:[0-9]+]]>;
+// IR-NEXT:     type @type[[TYPE_T_3:[0-9]+]] T = i8;
 // IR-NEXT:     fn %[[VALUE_f:[0-9]+]] @f(%[[VALUE_n:[0-9]+]] n: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
 // IR-NEXT:         let %[[VALUE0]]: u64 [synthetic] = reinterpret<u64, reason=assign, fits=unknown>(widen<i64, reason=assign>(read<i32>(%[[VALUE_n]]))) [c="__size_t"];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_n]], add<i32, overflow=ub>(old<i32>, const<i32>(1)));

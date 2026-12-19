@@ -326,7 +326,11 @@ impl Checker<'_> {
             function.declarator.function_parameters(),
             Some(ParameterList::IdentifierList { .. })
         );
-        self.declare_parameters(function.declarator.function_parameters(), identifier_list);
+        self.declare_parameters(
+            function.declarator.function_parameters(),
+            identifier_list,
+            true,
+        );
         let mut names = None;
         let mut returns = Returns::Unknown;
         let resolved = self
@@ -415,7 +419,11 @@ impl Checker<'_> {
     fn block_literal(&mut self, expr: &Expr, block: &BlockLiteral) {
         let at = expr.derive(());
         let enclosing_scope = std::mem::replace(&mut self.in_function, true);
-        self.declare_parameters(block.signature.declarator.function_parameters(), false);
+        self.declare_parameters(
+            block.signature.declarator.function_parameters(),
+            false,
+            false,
+        );
         let resolved = self
             .types
             .resolve(&block.signature.specifiers, &block.signature.declarator);
@@ -463,13 +471,24 @@ impl Checker<'_> {
         self.types.block_signatures.insert(expr.id, signature);
     }
 
-    fn declare_parameters(&mut self, parameters: Option<&ParameterList>, identifier_list: bool) {
+    fn declare_parameters(
+        &mut self,
+        parameters: Option<&ParameterList>,
+        identifier_list: bool,
+        definition: bool,
+    ) {
         let forward = parameters.map_or(&[][..], ParameterList::forward_parameters);
         let declared = parameters.map_or(&[][..], ParameterList::parameters);
-        for parameter in forward.iter().chain(declared) {
+        for (index, parameter) in forward.iter().chain(declared).enumerate() {
+            let evaluated = definition && index >= forward.len();
+            self.types.definition_parameters = evaluated;
             self.parameter_rules(parameter);
             self.specifier(&parameter.specifiers.ty);
             self.declarator(&parameter.declarator);
+            if evaluated {
+                self.types
+                    .bind_declaration_extents(&parameter.specifiers.ty, &parameter.declarator);
+            }
             let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
             self.tag(&parameter.specifiers.ty);
             let resolved = self
@@ -512,6 +531,7 @@ impl Checker<'_> {
                 }
             }
         }
+        self.types.definition_parameters = false;
     }
 
     fn declaration(&mut self, at: &Span<()>, declaration: &Declaration, global: bool) {
@@ -561,6 +581,10 @@ impl Checker<'_> {
                 .types
                 .folds_object_bounds(global, declaration.specifiers.storage);
             let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
+            if !global {
+                self.types
+                    .bind_declaration_extents(&declaration.specifiers.ty, &declarator.declarator);
+            }
             let resolved = self
                 .types
                 .declarator_type(&declaration.specifiers, declarator);
@@ -584,24 +608,18 @@ impl Checker<'_> {
                     .types
                     .reject_variably_modified_redefinition(declarator.id, resolved);
                 self.report(declarator, result);
-                if self.types.ctypes.is_variably_modified(resolved) {
-                    self.types
-                        .declare_provisional_alias(declarator.id, name.to_owned(), resolved);
-                } else {
-                    let explicitly_signed =
-                        self.types.explicitly_signed(&declaration.specifiers.ty);
-                    let result = self
-                        .types
-                        .define_alias(
-                            declarator,
-                            name.to_owned(),
-                            resolved,
-                            explicitly_signed,
-                            attributes,
-                        )
-                        .map(drop);
-                    self.report(declarator, result);
-                }
+                let explicitly_signed = self.types.explicitly_signed(&declaration.specifiers.ty);
+                let result = self
+                    .types
+                    .define_alias(
+                        declarator,
+                        name.to_owned(),
+                        resolved,
+                        explicitly_signed,
+                        attributes,
+                    )
+                    .map(drop);
+                self.report(declarator, result);
             }
             if let (Ok(resolved), Some(value)) = (&resolved, deduced_value) {
                 let resolved = *resolved;

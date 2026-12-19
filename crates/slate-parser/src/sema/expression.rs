@@ -49,7 +49,6 @@ pub(super) struct Lowerer {
     pub ms_asm_return: Vec<BindingId>,
     pub floating_pragmas: super::pragmas::FloatingPragmas,
     pub compound_start: bool,
-    pub reserved_extents: HashMap<NodeId, BindingId>,
     pub bare_weakrefs: HashSet<BindingId>,
     pub register_variables: HashMap<BindingId, AsmRegister>,
     pub defined_symbols: HashSet<BindingId>,
@@ -1473,13 +1472,7 @@ impl Lowerer {
 
     fn operand_steps(&mut self, owner: &Expr, slot: Slot) -> Result<Vec<Step>, ResolveError> {
         if let Some(steps) = self.types.slot_steps(owner.id, slot) {
-            if !steps
-                .iter()
-                .any(|step| self.types.ctypes.has_unbound_extent(step.to))
-            {
-                return Ok(steps);
-            }
-            self.types.expression_types.remove(&owner.id);
+            return Ok(steps);
         }
         self.types.typed(owner)?;
         self.types
@@ -1490,12 +1483,9 @@ impl Lowerer {
     }
 
     fn computation(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
-        if let Some(c) = self.types.computation_of(e.id)
-            && !self.types.ctypes.has_unbound_extent(c)
-        {
+        if let Some(c) = self.types.computation_of(e.id) {
             return Ok(c);
         }
-        self.types.expression_types.remove(&e.id);
         self.types.typed(e)?;
         self.types
             .computation_of(e.id)
@@ -2037,7 +2027,6 @@ impl Lowerer {
                 let anchor = e.derive(());
                 let value = self.initializer_value(
                     e.id,
-                    resolved,
                     InitializerSource::CompoundLiteral(initializer),
                     &anchor,
                 )?;

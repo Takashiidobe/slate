@@ -226,6 +226,46 @@ impl NumericType {
 }
 
 impl Type {
+    pub fn unbind_extents(&mut self, unbind: &impl Fn(super::BindingId) -> bool) {
+        match self {
+            Self::VariableArray { element, extent } => {
+                if matches!(extent, VariableExtent::Captured(id) if unbind(*id)) {
+                    *extent = VariableExtent::Unspecified;
+                }
+                element.unbind_extents(unbind);
+            }
+            Self::Array { element, .. } => element.unbind_extents(unbind),
+            Self::Pointer {
+                pointee, space: _, ..
+            } => pointee.unbind_extents(unbind),
+            Self::BlockPointer { function } => function.unbind_extents(unbind),
+            Self::Function {
+                return_type,
+                parameters,
+                variadic: _,
+                convention: _,
+                ..
+            } => {
+                if let Some(ty) = return_type {
+                    ty.unbind_extents(unbind);
+                }
+                for ty in parameters {
+                    ty.unbind_extents(unbind);
+                }
+            }
+            Self::Void
+            | Self::Bool
+            | Self::Numeric(_)
+            | Self::Complex(_)
+            | Self::Imaginary(_)
+            | Self::FixedPoint(_)
+            | Self::Vector { .. }
+            | Self::VaList
+            | Self::Sizeless(_)
+            | Self::Defined(_) => {}
+        }
+    }
+
     pub fn vector(element: NumericType, lanes: u32) -> Self {
         Self::Vector {
             element,

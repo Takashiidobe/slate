@@ -4,19 +4,36 @@ use super::numeric::ResolveError;
 use super::openmp::unparenthesized;
 use super::typer::{Slot, Typed};
 use super::types::TypeResolver;
-use crate::ast::{ArraySize, Declarator, Expr, ExprKind, TypeName};
+use crate::ast::{
+    ArraySize, Declarator, Expr, ExprKind, NodeId, TypeName, TypeOfOperand, TypeSpecifier,
+};
 use crate::ir::{BindingId, LayoutQuery, Number, Type, ValueKind};
 use crate::target_info::StorageLayout;
+use crate::visit::{self, Visitor};
+use foldhash::{HashMap, HashSet};
 
 impl TypeResolver {
     pub(super) fn bound_type_name(&mut self, ty: &TypeName) -> Result<QualType, ResolveError> {
-        if self.function_names.is_some() {
+        if self.function_names.is_some() || self.definition_parameters {
             self.bind_extents(&ty.declarator)?;
         }
         self.type_name(ty)
     }
 
-    fn bind_extents(&mut self, declarator: &Declarator) -> Result<(), ResolveError> {
+    pub(super) fn bind_declaration_extents(
+        &mut self,
+        specifier: &TypeSpecifier,
+        declarator: &Declarator,
+    ) {
+        if let TypeSpecifier::TypeOf(TypeOfOperand::Type(ty))
+        | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Type(ty)) = specifier
+        {
+            self.bind_declaration_extents(&ty.specifiers.ty, &ty.declarator);
+        }
+        let _ = self.bind_extents(declarator);
+    }
+
+    pub(super) fn bind_extents(&mut self, declarator: &Declarator) -> Result<(), ResolveError> {
         match declarator {
             Declarator::Abstract | Declarator::Name(_) => Ok(()),
             Declarator::Grouped(inner)
@@ -130,6 +147,9 @@ impl TypeResolver {
                         extents: Vec::new(),
                     });
                 }
+                let mut ir = ir;
+                let unevaluated = self.bound_within(inner);
+                ir.unbind_extents(&|id| unevaluated.contains(&id));
                 let measurable = self.measured_storage(&ir, atomic, sizeof);
                 let queryable = measurable.is_ok();
                 let measured = match measurable {
@@ -221,6 +241,15 @@ impl TypeResolver {
         })
     }
 
+    fn bound_within(&self, operand: &Expr) -> HashSet<BindingId> {
+        let mut sizes = BoundSizes {
+            bound: &self.bound_extents,
+            ids: HashSet::default(),
+        };
+        let Ok(()) = sizes.visit_expr(operand);
+        sizes.ids
+    }
+
     fn unevaluated_operand(
         &mut self,
         operand: &Expr,
@@ -261,6 +290,27 @@ impl TypeResolver {
             }
         }
         annotated_size(amount, sizeof, &ty)
+    }
+}
+
+struct BoundSizes<'a> {
+    bound: &'a HashMap<NodeId, BindingId>,
+    ids: HashSet<BindingId>,
+}
+
+impl Visitor for BoundSizes<'_> {
+    type Error = std::convert::Infallible;
+
+    fn visit_declarator(&mut self, declarator: &Declarator) -> Result<(), Self::Error> {
+        if let Declarator::Array {
+            size: ArraySize::Expression(size),
+            ..
+        } = declarator
+            && let Some(&id) = self.bound.get(&size.id)
+        {
+            self.ids.insert(id);
+        }
+        visit::walk_declarator(self, declarator)
     }
 }
 
