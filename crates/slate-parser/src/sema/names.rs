@@ -35,6 +35,7 @@ impl ResolveError {
 }
 
 pub struct ItemResolution {
+    pub(super) group: Option<super::hir::CheckedGroup>,
     pub declared: std::ops::Range<u32>,
     pub references: std::ops::Range<usize>,
     pub(super) nested_references: Vec<(crate::ast::NodeId, std::ops::Range<usize>)>,
@@ -1587,6 +1588,7 @@ impl Resolver {
             self.reset_to_file_scope();
         }
         ItemResolution {
+            group: None,
             declared: first_binding..self.next_id,
             references: first_reference..self.resolution.references.len(),
             nested_references: std::mem::take(&mut self.nested_references),

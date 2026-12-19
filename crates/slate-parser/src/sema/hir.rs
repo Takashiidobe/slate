@@ -520,7 +520,7 @@ pub(super) struct Stmt {
 
 #[derive(Clone)]
 pub(super) enum StmtKind {
-    Declaration(Arc<crate::ast::Declaration>),
+    Declaration(Arc<DeclGroup>),
     NestedFunction {
         declaration: NodeId,
         header: Arc<crate::ast::FunctionDefinition>,
@@ -718,13 +718,22 @@ pub(super) enum MsAsmName {
     Type(QualType),
 }
 
+pub(super) type CheckedGroup = Result<Arc<DeclGroup>, ResolveError>;
+
+pub(super) struct DeclGroup {
+    pub site: Span<()>,
+    pub specifiers: crate::ast::DeclarationSpecifiers,
+    pub declarators: Vec<DeclId>,
+}
+
 pub(super) struct Decl {
     pub site: Span<()>,
-    pub binding: BindingId,
+    pub binding: Option<BindingId>,
     pub kind: DeclKind,
 }
 
 pub(super) enum DeclKind {
+    Declarator(Arc<crate::ast::InitDeclarator>),
     Object {
         ty: QualType,
         storage: StorageDuration,

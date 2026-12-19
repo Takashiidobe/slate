@@ -38,7 +38,7 @@ pub(super) fn validate(
     unit: &TranslationUnit,
     types: &mut TypeResolver,
     names: &NameResolution,
-    items: &[ItemResolution],
+    items: &mut [ItemResolution],
 ) -> Vec<SemaError> {
     let region = Context::for_dialect(&unit.dialect).region;
     let mut checker = Checker {
@@ -46,6 +46,7 @@ pub(super) fn validate(
         names,
         types,
         errors: Vec::new(),
+        structural_errors: Vec::new(),
         context: StatementContext::default(),
         initialized: HashSet::new(),
         inlining: HashMap::new(),
@@ -63,6 +64,7 @@ pub(super) fn validate(
     };
     for (declaration, item) in unit.decls.iter().zip(items) {
         checker.item = Some(declaration.id);
+        super::validate::check_item(unit, declaration, item, &mut checker.structural_errors);
         for id in item.declared.clone().map(BindingId) {
             if names.implicit_functions.contains(&id) {
                 let convention = checker.types.default_convention(None);
@@ -83,7 +85,7 @@ pub(super) fn validate(
                 checker.pragma(declaration, &pragma.kind, PragmaPlacement::File)
             }
             DeclKind::Declaration(inner) => {
-                checker.declaration(&declaration.derive(()), inner, true)
+                item.group = Some(checker.declaration(&declaration.derive(()), inner, true));
             }
             DeclKind::Function(function) => {
                 let statements =
@@ -120,6 +122,7 @@ pub(super) fn validate(
             .or_default()
             .extend(diagnostics);
     }
+    checker.errors.extend(checker.structural_errors);
     checker.errors
 }
 
@@ -128,6 +131,7 @@ struct Checker<'a> {
     names: &'a NameResolution,
     types: &'a mut TypeResolver,
     errors: Vec<SemaError>,
+    structural_errors: Vec<SemaError>,
     context: StatementContext,
     initialized: HashSet<BindingId>,
     inlining: HashMap<BindingId, bool>,
@@ -607,7 +611,25 @@ impl Checker<'_> {
         self.types.definition_parameters = false;
     }
 
-    fn declaration(&mut self, at: &Span<()>, declaration: &Declaration, global: bool) {
+    fn declaration(
+        &mut self,
+        at: &Span<()>,
+        declaration: &Declaration,
+        global: bool,
+    ) -> super::hir::CheckedGroup {
+        let mut group = super::hir::DeclGroup {
+            site: at.clone(),
+            specifiers: declaration.specifiers.clone(),
+            declarators: Vec::with_capacity(declaration.declarators.len()),
+        };
+        if global {
+            super::validate::check_file_declaration(
+                self.unit,
+                &group.site,
+                declaration,
+                &mut self.structural_errors,
+            );
+        }
         if declaration.declarators.is_empty() {
             if !self.types.declare_forward_tag(&declaration.specifiers) {
                 self.tag(&declaration.specifiers.ty);
@@ -616,7 +638,7 @@ impl Checker<'_> {
                     .resolve(&declaration.specifiers, &Declarator::Abstract);
                 self.resolution(at, &resolved);
             }
-            return;
+            return Ok(group.into());
         }
         self.specifier(&declaration.specifiers.ty);
         self.tag(&declaration.specifiers.ty);
@@ -629,203 +651,230 @@ impl Checker<'_> {
         }
         let mut deduced = None;
         for declarator in &declaration.declarators {
-            self.declarator(&declarator.declarator);
-            if (declaration.specifiers.is_block
-                || declaration.specifiers.is_thread_local
-                || matches!(
-                    declaration.specifiers.storage,
-                    StorageClass::Static | StorageClass::Extern
-                ))
-                && let Some(&id) = self.names.declarations.get(&declarator.id)
-            {
-                self.types.block_variables.insert(id);
+            if global {
+                super::validate::check_file_declarator(
+                    self.unit,
+                    &group,
+                    declarator,
+                    &mut self.structural_errors,
+                );
             }
-            let Some(name) = declarator.declarator.name() else {
-                continue;
+            self.check_init_declarator(at, declaration, declarator, global, &mut deduced);
+            group
+                .declarators
+                .push(self.types.hir.add_decl(super::hir::Decl {
+                    site: declarator.derive(()),
+                    binding: self.types.declarations.get(&declarator.id).copied(),
+                    kind: super::hir::DeclKind::Declarator(declarator.clone().into()),
+                })?);
+        }
+        Ok(group.into())
+    }
+
+    fn check_init_declarator(
+        &mut self,
+        at: &Span<()>,
+        declaration: &Declaration,
+        declarator: &InitDeclarator,
+        global: bool,
+        deduced: &mut Option<QualType>,
+    ) {
+        self.declarator(&declarator.declarator);
+        if (declaration.specifiers.is_block
+            || declaration.specifiers.is_thread_local
+            || matches!(
+                declaration.specifiers.storage,
+                StorageClass::Static | StorageClass::Extern
+            ))
+            && let Some(&id) = self.names.declarations.get(&declarator.id)
+        {
+            self.types.block_variables.insert(id);
+        }
+        let Some(name) = declarator.declarator.name() else {
+            return;
+        };
+        let deduced_value = if matches!(declaration.specifiers.ty, TypeSpecifier::Inferred) {
+            self.deduction(declaration, declarator, deduced)
+        } else {
+            None
+        };
+        let mut initialized = None;
+        let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
+        let folds_bounds = self
+            .types
+            .folds_object_bounds(global, declaration.specifiers.storage);
+        let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
+        if !global {
+            self.types
+                .bind_declaration_extents(&declaration.specifiers.ty, &declarator.declarator);
+        }
+        let resolved = self
+            .types
+            .declarator_type(&declaration.specifiers, declarator);
+        self.types.fold_const_objects = folding;
+        self.types.provisional_extents = provisional;
+        self.resolution(at, &resolved);
+        self.types
+            .declarator_types
+            .insert(declarator.id, resolved.clone());
+        if let Ok(resolved) = resolved
+            && declaration.specifiers.storage == StorageClass::Typedef
+        {
+            let attributes = declaration
+                .specifiers
+                .attributes_with(&declarator.declarator, &declarator.attributes);
+            let result = self
+                .types
+                .attribute_error(attributes.clone(), Subject::Typedef);
+            self.report(declarator, result);
+            let result = self
+                .types
+                .reject_variably_modified_redefinition(declarator.id, resolved);
+            self.report(declarator, result);
+            let explicitly_signed = self.types.explicitly_signed(&declaration.specifiers.ty);
+            let result = self
+                .types
+                .define_alias(
+                    declarator,
+                    name.to_owned(),
+                    resolved,
+                    explicitly_signed,
+                    attributes,
+                )
+                .map(drop);
+            self.report(declarator, result);
+        }
+        if let (Ok(resolved), Some(value)) = (&resolved, deduced_value) {
+            let resolved = *resolved;
+            let result = self.types.check_inferred(resolved, value);
+            self.report(declarator, result);
+        }
+        if let Ok(resolved) = resolved
+            && declaration.specifiers.storage != StorageClass::Typedef
+        {
+            self.object_rules(declaration, declarator, global, resolved);
+        }
+        if let Ok(resolved) = resolved
+            && declaration.specifiers.storage != StorageClass::Typedef
+            && (!self.types.ctypes.is_void(resolved)
+                || declaration.specifiers.storage == StorageClass::Extern)
+        {
+            let sized = self.previously_sized(declarator.id, resolved);
+            let completed = self
+                .types
+                .completed_array(sized, declarator.initializer.as_ref());
+            if !global
+                && declaration.specifiers.storage != StorageClass::Extern
+                && self.types.is_incomplete_record(completed)
+            {
+                self.reject(declarator, "variable has incomplete type");
+            }
+            let attributes = declaration
+                .specifiers
+                .attributes_with(&declarator.declarator, &declarator.attributes);
+            let requested = match super::types::requested_alignment(self.types, attributes) {
+                Ok(requested) => requested,
+                Err(error) => {
+                    self.report(declarator, Err(error));
+                    None
+                }
             };
-            let deduced_value = if inferred {
-                self.deduction(declaration, declarator, &mut deduced)
+            let storage = declaration.specifiers.storage;
+            let nested_forward = !global
+                && storage == StorageClass::Auto
+                && self.types.flavor().is_gcc()
+                && self.types.ctypes.is_function(completed);
+            let linkage = if !nested_forward
+                && (global
+                    || storage == StorageClass::Extern
+                    || self.types.ctypes.is_function(completed))
+            {
+                linkage(storage)
             } else {
                 None
             };
-            let mut initialized = None;
-            let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
-            let folds_bounds = self
-                .types
-                .folds_object_bounds(global, declaration.specifiers.storage);
-            let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
-            if !global {
-                self.types
-                    .bind_declaration_extents(&declaration.specifiers.ty, &declarator.declarator);
+            let register = storage == StorageClass::Register;
+            let declared = self.declare_object(
+                declarator,
+                declarator.id,
+                completed,
+                requested,
+                linkage,
+                register,
+            );
+            self.report(declarator, declared);
+            self.mangle_external_overload(
+                declarator.id,
+                declarator.declarator.name(),
+                completed,
+                false,
+            );
+            if !self.types.ctypes.is_function(completed) && !self.variable_array(completed) {
+                initialized = Some(completed);
             }
-            let resolved = self
-                .types
-                .declarator_type(&declaration.specifiers, declarator);
-            self.types.fold_const_objects = folding;
-            self.types.provisional_extents = provisional;
-            self.resolution(at, &resolved);
-            self.types
-                .declarator_types
-                .insert(declarator.id, resolved.clone());
-            if let Ok(resolved) = resolved
-                && declaration.specifiers.storage == StorageClass::Typedef
+            if declaration.specifiers.is_constexpr
+                && let Some(Initializer::Expr(expr)) = &declarator.initializer
+                && ice_shape(self.types, expr).is_constant()
+                && let Ok(value) = self.types.constant_value(expr)
             {
-                let attributes = declaration
-                    .specifiers
-                    .attributes_with(&declarator.declarator, &declarator.attributes);
-                let result = self
-                    .types
-                    .attribute_error(attributes.clone(), Subject::Typedef);
-                self.report(declarator, result);
-                let result = self
-                    .types
-                    .reject_variably_modified_redefinition(declarator.id, resolved);
-                self.report(declarator, result);
-                let explicitly_signed = self.types.explicitly_signed(&declaration.specifiers.ty);
-                let result = self
-                    .types
-                    .define_alias(
-                        declarator,
-                        name.to_owned(),
-                        resolved,
-                        explicitly_signed,
-                        attributes,
-                    )
-                    .map(drop);
-                self.report(declarator, result);
+                self.types.declare_constant(declarator.id, value);
             }
-            if let (Ok(resolved), Some(value)) = (&resolved, deduced_value) {
-                let resolved = *resolved;
-                let result = self.types.check_inferred(resolved, value);
-                self.report(declarator, result);
-            }
-            if let Ok(resolved) = resolved
-                && declaration.specifiers.storage != StorageClass::Typedef
+            if declaration.specifiers.is_constexpr
+                && let Some(Initializer::List(items)) = &declarator.initializer
+                && items.is_empty()
             {
-                self.object_rules(declaration, declarator, global, resolved);
-            }
-            if let Ok(resolved) = resolved
-                && declaration.specifiers.storage != StorageClass::Typedef
-                && (!self.types.ctypes.is_void(resolved)
-                    || declaration.specifiers.storage == StorageClass::Extern)
-            {
-                let sized = self.previously_sized(declarator.id, resolved);
-                let completed = self
-                    .types
-                    .completed_array(sized, declarator.initializer.as_ref());
-                if !global
-                    && declaration.specifiers.storage != StorageClass::Extern
-                    && self.types.is_incomplete_record(completed)
-                {
-                    self.reject(declarator, "variable has incomplete type");
-                }
-                let attributes = declaration
-                    .specifiers
-                    .attributes_with(&declarator.declarator, &declarator.attributes);
-                let requested = match super::types::requested_alignment(self.types, attributes) {
-                    Ok(requested) => requested,
-                    Err(error) => {
-                        self.report(declarator, Err(error));
-                        None
-                    }
+                let empty = Value {
+                    ty: self.types.ir_type(completed),
+                    node: declarator.derive(ValueKind::Aggregate {
+                        members: Vec::new(),
+                        zero_fill: true,
+                    }),
                 };
-                let storage = declaration.specifiers.storage;
-                let nested_forward = !global
-                    && storage == StorageClass::Auto
-                    && self.types.flavor().is_gcc()
-                    && self.types.ctypes.is_function(completed);
-                let linkage = if !nested_forward
-                    && (global
-                        || storage == StorageClass::Extern
-                        || self.types.ctypes.is_function(completed))
+                if let Ok(value) = self.types.constant_zero(empty, completed, declarator)
+                    && super::types::is_folded(&value)
                 {
-                    linkage(storage)
-                } else {
-                    None
-                };
-                let register = storage == StorageClass::Register;
-                let declared = self.declare_object(
-                    declarator,
-                    declarator.id,
-                    completed,
-                    requested,
-                    linkage,
-                    register,
-                );
-                self.report(declarator, declared);
-                self.mangle_external_overload(
-                    declarator.id,
-                    declarator.declarator.name(),
-                    completed,
-                    false,
-                );
-                if !self.types.ctypes.is_function(completed) && !self.variable_array(completed) {
-                    initialized = Some(completed);
-                }
-                if declaration.specifiers.is_constexpr
-                    && let Some(Initializer::Expr(expr)) = &declarator.initializer
-                    && ice_shape(self.types, expr).is_constant()
-                    && let Ok(value) = self.types.constant_value(expr)
-                {
-                    self.types.declare_constant(declarator.id, value);
-                }
-                if declaration.specifiers.is_constexpr
-                    && let Some(Initializer::List(items)) = &declarator.initializer
-                    && items.is_empty()
-                {
-                    let empty = Value {
-                        ty: self.types.ir_type(completed),
-                        node: declarator.derive(ValueKind::Aggregate {
-                            members: Vec::new(),
-                            zero_fill: true,
-                        }),
-                    };
-                    if let Ok(value) = self.types.constant_zero(empty, completed, declarator)
-                        && super::types::is_folded(&value)
-                    {
-                        self.types.declare_constant(
-                            declarator.id,
-                            super::operand::Operand {
-                                value,
-                                c: completed,
-                            },
-                        );
-                    }
-                }
-                if self.types.flavor().is_clang()
-                    && let Some(Initializer::Expr(expr)) = &declarator.initializer
-                    && ice_shape(self.types, expr).is_constant()
-                    && let Ok(value) = self
-                        .types
-                        .folding_const_objects(|types| types.constant_integer(expr))
-                {
-                    self.types
-                        .declare_folded_object(declarator.id, expr, completed, value);
-                }
-            }
-            if let Some(initializer) = &declarator.initializer {
-                if (global || declaration.specifiers.storage == StorageClass::Static)
-                    && let Err((expr, reason)) = (InvalidConstantArithmetic {
-                        types: self.types,
-                        flavor: self.unit.dialect.flavor(),
-                    })
-                    .visit_initializer(initializer)
-                {
-                    self.errors.push(error(
-                        expr.provenance,
-                        expr.expansion,
-                        format!("initializer element is not a compile-time constant: {reason}"),
-                    ));
-                }
-                self.initializer(initializer);
-                if let Some(to) = initialized {
-                    let result = self.types.record_initializer(
+                    self.types.declare_constant(
                         declarator.id,
-                        to,
-                        InitializerSource::Initializer(initializer),
+                        super::operand::Operand {
+                            value,
+                            c: completed,
+                        },
                     );
-                    self.element(declarator, result);
                 }
+            }
+            if self.types.flavor().is_clang()
+                && let Some(Initializer::Expr(expr)) = &declarator.initializer
+                && ice_shape(self.types, expr).is_constant()
+                && let Ok(value) = self
+                    .types
+                    .folding_const_objects(|types| types.constant_integer(expr))
+            {
+                self.types
+                    .declare_folded_object(declarator.id, expr, completed, value);
+            }
+        }
+        if let Some(initializer) = &declarator.initializer {
+            if (global || declaration.specifiers.storage == StorageClass::Static)
+                && let Err((expr, reason)) = (InvalidConstantArithmetic {
+                    types: self.types,
+                    flavor: self.unit.dialect.flavor(),
+                })
+                .visit_initializer(initializer)
+            {
+                self.errors.push(error(
+                    expr.provenance,
+                    expr.expansion,
+                    format!("initializer element is not a compile-time constant: {reason}"),
+                ));
+            }
+            self.initializer(initializer);
+            if let Some(to) = initialized {
+                let result = self.types.record_initializer(
+                    declarator.id,
+                    to,
+                    InitializerSource::Initializer(initializer),
+                );
+                self.element(declarator, result);
             }
         }
     }
@@ -1560,10 +1609,8 @@ impl Checker<'_> {
                 Ok(Elaborated::Inline(Vec::new()))
             }
             StmtKind::Decl(declaration) => {
-                self.declaration(&stmt.derive(()), declaration, false);
-                Ok(Elaborated::Node(HirStmtKind::Declaration(
-                    declaration.clone().into(),
-                )))
+                let group = self.declaration(&stmt.derive(()), declaration, false)?;
+                Ok(Elaborated::Node(HirStmtKind::Declaration(group)))
             }
             StmtKind::Block(body) => Ok(Elaborated::Node(HirStmtKind::Compound(
                 self.compound(body).finish()?,
@@ -1629,7 +1676,7 @@ impl Checker<'_> {
                 else_branch,
             } => {
                 let region = self.region;
-                self.declaration(&stmt.derive(()), declaration, false);
+                let group = self.declaration(&stmt.derive(()), declaration, false)?;
                 let condition = condition
                     .as_ref()
                     .map(|condition| self.condition(condition));
@@ -1646,7 +1693,7 @@ impl Checker<'_> {
                     then_branch: then_branch?,
                     else_branch: else_branch.transpose()?,
                 };
-                self.selection_declaration(stmt, declaration, kind)
+                self.selection_declaration(stmt, group, kind)
             }
             StmtKind::SwitchDeclaration {
                 declaration,
@@ -1654,7 +1701,7 @@ impl Checker<'_> {
                 body,
             } => {
                 let region = self.region;
-                self.declaration(&stmt.derive(()), declaration, false);
+                let group = self.declaration(&stmt.derive(()), declaration, false)?;
                 let switch = discriminant
                     .as_ref()
                     .map(|discriminant| self.switch_statement(stmt, labels, discriminant, body));
@@ -1664,7 +1711,7 @@ impl Checker<'_> {
                         "selection statement declarations without a condition",
                     ));
                 };
-                self.selection_declaration(stmt, declaration, switch?)
+                self.selection_declaration(stmt, group, switch?)
             }
             StmtKind::For {
                 init,
@@ -2045,11 +2092,10 @@ impl Checker<'_> {
     fn selection_declaration(
         &mut self,
         stmt: &Stmt,
-        declaration: &Declaration,
+        group: std::sync::Arc<super::hir::DeclGroup>,
         selection: HirStmtKind,
     ) -> Result<Elaborated, ResolveError> {
-        let declaration =
-            self.add_statement(stmt, HirStmtKind::Declaration(declaration.clone().into()))?;
+        let declaration = self.add_statement(stmt, HirStmtKind::Declaration(group))?;
         let selection = self.add_statement(stmt, selection)?;
         Ok(Elaborated::Node(HirStmtKind::Compound(vec![
             declaration,

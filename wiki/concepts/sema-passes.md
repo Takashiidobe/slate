@@ -23,11 +23,15 @@ Driven by `src/main.rs`.
 | 1   | Reachability pruning | `reachability::filter_translation_unit`, called by the parser before sema | pruned `TranslationUnit` ([rules](ir/pipeline.md#reachability-pruning))                                                              |
 | 2   | Name resolution      | `Sema::new` → `names::resolve_items`                                      | `NameResolution` + one `ItemResolution { errors, declared, references }` per top-level item                                          |
 | 3   | Resolver setup       | `Sema::new` → `TypeResolver::with_names`                                  | shared `TypeResolver`; runs `pragmas::collect`                                                                                       |
-| 4   | Checker              | `Sema::analyze` → `assertion::validate`                                   | errors; warnings stashed per item in `item_diagnostics`                                                                              |
-| 5   | Early validation     | `Sema::analyze` → `validate::analyze` (after the checker)                 | structural errors, unknown typedef names, literal and type-extension warnings                                                        |
+| 4   | Checker              | `Sema::analyze` → `assertion::validate`                                   | HIR declaration groups, semantic and structural checks per item, errors and per-item diagnostics |
+| 5   | Early validation     | `Sema::analyze` → `validate::analyze` (after the checker)                 | extra semicolons in tags and diagnostic source attachment |
 | 6   | Lowering             | `Sema::lower` → `module::resolve_module`                                  | `Module` + warnings                                                                                                                  |
 | 7   | Module finish        | `Lowerer::finish_module`                                                  | object requests, inline emission, declaration ABIs, then `effects_statements::normalize` (side-effect hoisting, unsequenced marking) |
 
+- The checker calls `validate::check_item` for unresolved typedefs and
+  non-declaration checks. It checks file-scope declaration specifiers once
+  per group and each declarator as it builds the HIR. Structural diagnostics
+  accumulate in source order and follow the semantic diagnostics.
 - `analyze` returns `SemaErrors` on any error and `main` stops, so lowering only
   runs on a checker-clean unit.
 - `parse` stops after step 5; `ir` / `--dump-ir` runs 6–7.

@@ -55,7 +55,13 @@ pub struct SemaErrors {
 
 impl super::Sema<'_> {
     pub fn analyze(&mut self, files: &Files) -> Result<Vec<SemaError>, SemaErrors> {
-        analyze(self.unit, &mut self.types, &self.names, &self.items, files)
+        analyze(
+            self.unit,
+            &mut self.types,
+            &self.names,
+            &mut self.items,
+            files,
+        )
     }
 }
 
@@ -63,9 +69,78 @@ fn analyze(
     unit: &TranslationUnit,
     resolver: &mut super::types::TypeResolver,
     names: &crate::ir::NameResolution,
-    items: &[ItemResolution],
+    items: &mut [ItemResolution],
     files: &Files,
 ) -> Result<Vec<SemaError>, SemaErrors> {
+    let (types, _) = contexts(unit);
+    let mut errors = super::assertion::validate(unit, resolver, names, items);
+    let mut extra_semicolons = Vec::new();
+    for tag in &unit.tags {
+        check_extra_semicolons(tag, types, &mut extra_semicolons);
+    }
+    extra_semicolons.sort_by_key(|diagnostic| diagnostic.loc.map(|loc| (loc.file.0, loc.offset)));
+    errors.extend(extra_semicolons);
+    with_sources(errors, files)
+}
+
+pub(super) fn check_item(
+    unit: &TranslationUnit,
+    decl: &Decl,
+    item: &ItemResolution,
+    errors: &mut Vec<SemaError>,
+) {
+    let (types, literals) = contexts(unit);
+    let flavor = types.flavor;
+    for unresolved in &item.errors {
+        if let NameError::Unresolved {
+            namespace: "typedef",
+            name,
+            loc,
+        } = unresolved
+        {
+            errors.push(error(
+                decl.provenance,
+                *loc,
+                format!("unknown type name `{name}`"),
+            ));
+        }
+    }
+    match &decl.value {
+        DeclKind::Comment(_) | DeclKind::Asm { .. } | DeclKind::Pragma(_) => {}
+        DeclKind::Attribute(attributes) => check_attributes(attributes, errors),
+        DeclKind::StaticAssert { .. } => {
+            visit_literals(decl, literals, errors);
+        }
+        DeclKind::Function(function) => {
+            let provenance = decl.provenance;
+            check_attributes(&function.specifiers.attributes, errors);
+            check_attributes(&function.attributes, errors);
+            check_type(
+                &function.specifiers.ty,
+                types,
+                provenance,
+                decl.expansion,
+                errors,
+            );
+            check_declarator(
+                &function.declarator,
+                types,
+                provenance,
+                decl.expansion,
+                errors,
+            );
+            if matches!(flavor, CompilerFlavor::Clang | CompilerFlavor::Gcc) {
+                check_register_variables(unit, function, provenance, errors);
+            }
+            check_unnamed_parameters(function, types, errors);
+            visit_literals(function, literals, errors);
+            check_body_types(function, types, provenance, errors);
+        }
+        DeclKind::Declaration(_) => {}
+    }
+}
+
+fn contexts(unit: &TranslationUnit) -> (TypeContext<'_>, LiteralContext<'_>) {
     let dialect = &unit.dialect;
     let flavor = dialect.flavor();
     let features = dialect.features();
@@ -82,116 +157,72 @@ fn analyze(
         standard: dialect.standard(),
         flavor,
     };
-    let mut errors = super::assertion::validate(unit, resolver, names, items);
-    for (decl, item) in unit.decls.iter().zip(items) {
-        for unresolved in &item.errors {
-            if let NameError::Unresolved {
-                namespace: "typedef",
-                name,
-                loc,
-            } = unresolved
-            {
-                errors.push(error(
-                    decl.provenance,
-                    *loc,
-                    format!("unknown type name `{name}`"),
-                ));
-            }
-        }
-        match &decl.value {
-            DeclKind::Comment(_) | DeclKind::Asm { .. } | DeclKind::Pragma(_) => {}
-            DeclKind::Attribute(attributes) => check_attributes(attributes, &mut errors),
-            DeclKind::StaticAssert { .. } => {
-                visit_literals(decl, literals, &mut errors);
-            }
-            DeclKind::Function(function) => {
-                let provenance = decl.provenance;
-                check_attributes(&function.specifiers.attributes, &mut errors);
-                check_attributes(&function.attributes, &mut errors);
-                check_type(
-                    &function.specifiers.ty,
-                    types,
-                    provenance,
-                    decl.expansion,
-                    &mut errors,
-                );
-                check_declarator(
-                    &function.declarator,
-                    types,
-                    provenance,
-                    decl.expansion,
-                    &mut errors,
-                );
-                if matches!(flavor, CompilerFlavor::Clang | CompilerFlavor::Gcc) {
-                    check_register_variables(unit, function, provenance, &mut errors);
-                }
-                check_unnamed_parameters(function, types, &mut errors);
-                visit_literals(function, literals, &mut errors);
-                check_body_types(function, types, provenance, &mut errors);
-            }
-            DeclKind::Declaration(declaration) => {
-                let provenance = decl.provenance;
-                let specifiers = &declaration.specifiers;
-                if let TypeSpecifier::Tag(TagSpecifier::Definition(id)) = &specifiers.ty
-                    && let Some(tag) = unit.tag(*id)
-                {
-                    check_tag_definition(tag, types, decl.expansion, &mut errors);
-                    visit_literals(tag, literals, &mut errors);
-                }
-                check_type(
-                    &specifiers.ty,
-                    types,
-                    provenance,
-                    decl.expansion,
-                    &mut errors,
-                );
-                check_attributes(&specifiers.attributes, &mut errors);
-                visit_literals(declaration, literals, &mut errors);
-                for init_declarator in &declaration.declarators {
-                    let declarator = &init_declarator.declarator;
-                    if matches!(specifiers.ty, TypeSpecifier::Void)
-                        && !matches!(
-                            specifiers.storage,
-                            StorageClass::Extern | StorageClass::Typedef
-                        )
-                        && declares_void_array(declarator)
-                    {
-                        errors.push(error(
-                            provenance,
-                            decl.expansion,
-                            "object cannot have type void",
-                        ));
-                    }
-                    check_declarator(
-                        declarator,
-                        types,
-                        init_declarator.provenance,
-                        decl.expansion,
-                        &mut errors,
-                    );
-                    check_attributes(&init_declarator.attributes, &mut errors);
-                    if flavor.is_clang() {
-                        check_register_variable(
-                            unit,
-                            specifiers,
-                            init_declarator,
-                            Some(&dialect.options().fixed_registers),
-                            init_declarator.provenance,
-                            decl.expansion,
-                            &mut errors,
-                        );
-                    }
-                }
-            }
-        }
+    (types, literals)
+}
+
+pub(super) fn check_file_declaration(
+    unit: &TranslationUnit,
+    decl: &Span<()>,
+    declaration: &Declaration,
+    errors: &mut Vec<SemaError>,
+) {
+    let (types, literals) = contexts(unit);
+    let provenance = decl.provenance;
+    let specifiers = &declaration.specifiers;
+    if let TypeSpecifier::Tag(TagSpecifier::Definition(id)) = &specifiers.ty
+        && let Some(tag) = unit.tag(*id)
+    {
+        check_tag_definition(tag, types, decl.expansion, errors);
+        visit_literals(tag, literals, errors);
     }
-    let mut extra_semicolons = Vec::new();
-    for tag in &unit.tags {
-        check_extra_semicolons(tag, types, &mut extra_semicolons);
+    check_type(&specifiers.ty, types, provenance, decl.expansion, errors);
+    check_attributes(&specifiers.attributes, errors);
+    visit_literals(declaration, literals, errors);
+}
+
+pub(super) fn check_file_declarator(
+    unit: &TranslationUnit,
+    group: &super::hir::DeclGroup,
+    init_declarator: &InitDeclarator,
+    errors: &mut Vec<SemaError>,
+) {
+    let (types, _) = contexts(unit);
+    let decl = &group.site;
+    let provenance = decl.provenance;
+    let specifiers = &group.specifiers;
+    let declarator = &init_declarator.declarator;
+    if matches!(specifiers.ty, TypeSpecifier::Void)
+        && !matches!(
+            specifiers.storage,
+            StorageClass::Extern | StorageClass::Typedef
+        )
+        && declares_void_array(declarator)
+    {
+        errors.push(error(
+            provenance,
+            decl.expansion,
+            "object cannot have type void",
+        ));
     }
-    extra_semicolons.sort_by_key(|diagnostic| diagnostic.loc.map(|loc| (loc.file.0, loc.offset)));
-    errors.extend(extra_semicolons);
-    with_sources(errors, files)
+    check_declarator(
+        declarator,
+        types,
+        init_declarator.provenance,
+        decl.expansion,
+        errors,
+    );
+    check_attributes(&init_declarator.attributes, errors);
+    if types.flavor.is_clang() {
+        check_register_variable(
+            unit,
+            specifiers,
+            init_declarator,
+            Some(&unit.dialect.options().fixed_registers),
+            init_declarator.provenance,
+            decl.expansion,
+            errors,
+        );
+    }
 }
 
 fn check_extra_semicolons(

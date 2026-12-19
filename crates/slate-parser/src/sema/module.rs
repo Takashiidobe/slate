@@ -101,7 +101,7 @@ fn resolve_module(
                 .declare_implicit_functions(item.declared.clone())
                 .and_then(|()| {
                     marks = Marks::of(&lower);
-                    lower_item(&mut lower, declaration, unit.dialect.features())
+                    lower_item(&mut lower, declaration, item.group, unit.dialect.features())
                 })
             else {
                 let mut slot = marks.produced(&lower, declaration);
@@ -540,6 +540,7 @@ impl Lowerer {
 fn lower_item(
     lower: &mut Lowerer,
     declaration: &ast::Decl,
+    group: Option<super::hir::CheckedGroup>,
     features: StandardFeatures,
 ) -> Result<(), ResolveError> {
     match &declaration.value {
@@ -564,8 +565,9 @@ fn lower_item(
             let lowered = declaration.derive(lower.asm(&node)?);
             lower.module.asm.push(lowered);
         }
-        DeclKind::Declaration(item) => {
-            lower.declaration(item, true)?;
+        DeclKind::Declaration(_) => {
+            let group = group.ok_or(ResolveError::Internal("missing declaration group"))??;
+            lower.declaration(&group, true)?;
         }
         DeclKind::Function(function) => {
             let body = lower
@@ -1331,7 +1333,7 @@ impl Lowerer {
 
     fn declaration(
         &mut self,
-        item: &ast::Declaration,
+        item: &super::hir::DeclGroup,
         global: bool,
     ) -> Result<Vec<Span<Statement>>, ResolveError> {
         let mut statements = Vec::new();
@@ -1367,7 +1369,15 @@ impl Lowerer {
             ));
         }
         let mut deduced = None;
-        for (index, declarator) in item.declarators.iter().enumerate() {
+        for (index, &id) in item.declarators.iter().enumerate() {
+            let decl = &self.types.hir[id];
+            let super::hir::DeclKind::Declarator(syntax) = &decl.kind else {
+                return Err(ResolveError::Internal("unexpected declaration kind"));
+            };
+            let syntax = syntax.clone();
+            let declarator = syntax.as_ref();
+            let anchor = decl.site.clone();
+            let binding = decl.binding;
             let attributes = item
                 .specifiers
                 .attributes_with(&declarator.declarator, &declarator.attributes);
@@ -1384,9 +1394,9 @@ impl Lowerer {
                 .declarator
                 .name()
                 .ok_or(ResolveError::Internal("unnamed declaration"))?;
+            let binding = binding.map_or_else(|| self.declaration_id(declarator.id, name), Ok);
             let folds_bounds = self.types.folds_object_bounds(global, storage_class);
             if !global {
-                let anchor = declarator.derive(());
                 let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
                 let captured = self.capture_extents(
                     (index == 0).then_some(&item.specifiers.ty),
@@ -1398,7 +1408,7 @@ impl Lowerer {
                 captured?;
             }
             let value = if inferred {
-                let binding = self.declaration_id(declarator.id, name)?;
+                let binding = binding.clone()?;
                 let (base, value) = self.infer_type(
                     &item.specifiers,
                     &declarator.declarator,
@@ -1428,7 +1438,7 @@ impl Lowerer {
                 .ok_or(ResolveError::Internal(
                     "declarator type not recorded by the checker",
                 ))??;
-            let resolved = match self.declaration_id(declarator.id, name) {
+            let resolved = match binding {
                 Ok(id) => self.types.inherit_convention(id, resolved),
                 Err(_) => resolved,
             };
@@ -1472,7 +1482,7 @@ impl Lowerer {
                 None if storage_class == StorageClass::Extern => self.types.ir_type(resolved),
                 None => return Err(ResolveError::Internal("object cannot have type void")),
             };
-            let id = self.declaration_id(declarator.id, name)?;
+            let id = binding?;
             self.types
                 .entities
                 .declare(id, resolved, storage_class == StorageClass::Register);
@@ -1635,7 +1645,6 @@ impl Lowerer {
                     (ty, Some(value))
                 }
                 Some(initializer) => {
-                    let anchor = declarator.derive(());
                     let region = self.context.region;
                     let x87 = self.context.x87;
                     let in_constant_initializer = self.in_constant_initializer;

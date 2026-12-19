@@ -256,8 +256,8 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   literal keeps its spelling. `Default { switch }`. The `Discriminant` slot is
   gone and case steps never reach `operand_conversions`.
 - `IfDeclaration` / `SwitchDeclaration` are a `Compound` of a
-  `Declaration` leaf (the declaration, lowered from the AST
-  until phase 5) and the `If` / `Switch`. One without a condition is an
+  `Declaration` leaf holding the group and the `If` / `Switch`.
+  One without a condition is an
   `Unimplemented` error recorded by the checker.
 - The checker emits `Fallthrough` for an annotated null statement inside a
   switch. Lowering needs no switch stack.
@@ -334,14 +334,23 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   and expression IDs directly, including inside statement expressions, block
   literals, library macros, asm and OpenMP. No statement walk rebuilds the
   connection to the AST.
-- Until phase 5 the checker copies the remaining declaration inputs into
-  shared HIR payloads. Ordinary and selection declarations use the same
-  `Declaration` leaf. Nested functions keep just the declaration header with
+- Nested functions keep just the declaration header with
   an empty AST body. Blocks keep their parameter list. Compound literals
   keep the type name and initializer alongside the optional folding plan.
   Cloning a HIR node shares these inputs through `Arc`.
 
-Declarations carry what lowering now re-derives:
+In 5.2 the checker puts a `DeclGroup` on the corresponding file-scope
+`ItemResolution` or on a local or selection `Declaration` statement. The group
+keeps the original span and shared specifiers. Each declarator gets a
+`DeclId`, its own span and its binding when available. Lowering follows the
+group's list in source order. An initializer can itself contain a declaration,
+so consecutive members need not have consecutive arena indices.
+
+Tag-only and specifier-only declarations such as `struct S;` and `int;`
+keep their position as groups with zero IDs. Their specifiers still run once.
+A bare file-scope semicolon produces no item, and a bare block semicolon
+remains a null statement. The temporary `DeclKind::Declarator` holds the
+individual syntax until the following steps replace it with checked facts:
 
 - `Object { binding, ty (merged), storage, linkage, symbol, init }`.
   `ty` replaces `declared_types` and `declarator_types`, and `init` is
