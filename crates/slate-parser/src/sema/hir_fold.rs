@@ -9,7 +9,6 @@ use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::typer::StepKind;
 use super::types::TypeResolver;
-use crate::ast::Span;
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::{
     ArithSema, BindingId, ConversionReason, Number, Type, UnaryArithOp, Value, ValueKind,
@@ -40,15 +39,6 @@ impl TypeResolver {
                     c: value.c,
                 };
                 if let Some(spelling) = spelling {
-                    self.literal_spellings
-                        .insert(operand.value.node.id, spelling);
-                }
-                Ok(operand)
-            }
-            &HirKind::Enumerator(binding) => {
-                let mut operand = self.binding_constant(binding)?;
-                if let Some(spelling) = self.enumerator_spellings.get(&binding).cloned() {
-                    operand.value.node = site.derive(operand.value.node.value);
                     self.literal_spellings
                         .insert(operand.value.node.id, spelling);
                 }
@@ -438,26 +428,6 @@ impl TypeResolver {
                 self.fold_numeric_builtin(op, &values, ty)
             }
         }
-    }
-
-    pub(super) fn enumerator(
-        &mut self,
-        site: &Span<()>,
-        binding: BindingId,
-    ) -> Result<Operand, ResolveError> {
-        let value = self
-            .constants
-            .get(&binding)
-            .ok_or(ResolveError::Internal("enumerator without a constant"))?;
-        let operand = Operand {
-            value: rederived(site, &value.value),
-            c: value.c,
-        };
-        if let Some(spelling) = self.enumerator_spellings.get(&binding).cloned() {
-            self.literal_spellings
-                .insert(operand.value.node.id, spelling);
-        }
-        Ok(operand)
     }
 
     fn fold_place(&mut self, context: &Context, id: ExprId) -> Result<BigInt, ResolveError> {

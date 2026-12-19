@@ -632,6 +632,7 @@ impl Checker<'_> {
         let mut group = super::hir::DeclGroup {
             site: at.clone(),
             specifiers: declaration.specifiers.clone(),
+            tag: None,
             declarators: Vec::with_capacity(declaration.declarators.len()),
         };
         if global {
@@ -643,17 +644,27 @@ impl Checker<'_> {
             );
         }
         if declaration.declarators.is_empty() {
+            for attribute in &declaration.specifiers.attributes {
+                self.types.warn(
+                    Warning::IgnoredAttributes,
+                    "attribute ignored; place it after the tag keyword to apply it to the type",
+                    attribute,
+                );
+            }
             if !self.types.declare_forward_tag(&declaration.specifiers) {
                 self.tag(&declaration.specifiers.ty);
                 let resolved = self
                     .types
                     .resolve(&declaration.specifiers, &Declarator::Abstract);
                 self.resolution(at, &resolved);
+                resolved?;
             }
+            group.tag = self.types.defined_tag_type(&declaration.specifiers);
             return Ok(group.into());
         }
         self.specifier(&declaration.specifiers.ty);
         self.tag(&declaration.specifiers.ty);
+        group.tag = self.types.defined_tag_type(&declaration.specifiers);
         let inferred = matches!(declaration.specifiers.ty, TypeSpecifier::Inferred);
         if inferred
             && self.types.flavor().is_gcc()
@@ -728,33 +739,12 @@ impl Checker<'_> {
         self.types.fold_const_objects = folding;
         self.types.provisional_extents = provisional;
         self.resolution(at, &resolved);
-        if let Ok(resolved) = resolved
-            && declaration.specifiers.storage == StorageClass::Typedef
-        {
-            let attributes = declaration
-                .specifiers
-                .attributes_with(&declarator.declarator, &declarator.attributes);
-            let result = self
-                .types
-                .attribute_error(attributes.clone(), Subject::Typedef);
-            self.report(declarator, result);
-            let result = self
-                .types
-                .reject_variably_modified_redefinition(declarator.id, resolved);
-            self.report(declarator, result);
-            let explicitly_signed = self.types.explicitly_signed(&declaration.specifiers.ty);
-            let result = self
-                .types
-                .define_alias(
-                    declarator,
-                    name.to_owned(),
-                    resolved,
-                    explicitly_signed,
-                    attributes,
-                )
-                .map(drop);
-            self.report(declarator, result);
-        }
+        let typedef = match resolved {
+            Ok(resolved) if declaration.specifiers.storage == StorageClass::Typedef => {
+                Some(self.typedef(declaration, declarator, name, resolved))
+            }
+            _ => None,
+        };
         if let (Ok(resolved), Some(value)) = (&resolved, deduced_value) {
             let resolved = *resolved;
             let result = self.types.check_inferred(resolved, value);
@@ -866,7 +856,8 @@ impl Checker<'_> {
                     .declare_folded_object(declarator.id, expr, completed, value);
             }
         }
-        let kind = resolved.and_then(|ty| {
+        let kind = typedef.unwrap_or_else(|| {
+            let ty = resolved?;
             let binding = self.types.declarations.get(&declarator.id).copied();
             let Some(properties) = object? else {
                 return Ok(HirDeclKind::Declarator { ty, binding });
@@ -912,6 +903,47 @@ impl Checker<'_> {
             }
         }
         kind
+    }
+
+    fn typedef(
+        &mut self,
+        declaration: &Declaration,
+        declarator: &InitDeclarator,
+        name: &str,
+        resolved: QualType,
+    ) -> Result<HirDeclKind, ResolveError> {
+        let attributes = declaration
+            .specifiers
+            .attributes_with(&declarator.declarator, &declarator.attributes);
+        let checked = self
+            .types
+            .check_attributes(attributes.clone(), Subject::Typedef);
+        self.report(declarator, checked.clone());
+        if checked.is_ok() {
+            self.types.check_function_type_attributes(
+                attributes.clone(),
+                resolved,
+                super::types::DeclaredAs::Other,
+            );
+        }
+        let result = self
+            .types
+            .reject_variably_modified_redefinition(declarator.id, resolved);
+        self.report(declarator, result);
+        let explicitly_signed = self.types.explicitly_signed(&declaration.specifiers.ty);
+        let alias = self.types.define_alias(
+            declarator,
+            name.to_owned(),
+            resolved,
+            explicitly_signed,
+            attributes,
+        );
+        self.report(declarator, alias.clone().map(drop));
+        checked.map_err(ResolveError::checked)?;
+        Ok(HirDeclKind::Typedef {
+            alias: alias.map_err(ResolveError::checked)?,
+            ty: resolved,
+        })
     }
 
     fn constexpr_literal_type(&self, c: QualType) -> bool {

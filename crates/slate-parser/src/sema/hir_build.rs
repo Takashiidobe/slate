@@ -822,7 +822,16 @@ impl TypeResolver {
             return Ok(HirKind::Function(self.library_binding(builtin, typed.c)));
         };
         if !typed.lvalue {
-            return Ok(HirKind::Enumerator(binding));
+            let value = self
+                .constants
+                .get(&binding)
+                .cloned()
+                .ok_or(ResolveError::Internal("enumerator without a constant"))?;
+            return Ok(HirKind::Constant {
+                value,
+                spelling: self.enumerator_spellings.get(&binding).cloned(),
+                x87_extended: None,
+            });
         }
         Ok(if self.ctypes.is_function(typed.c) {
             HirKind::Function(binding)

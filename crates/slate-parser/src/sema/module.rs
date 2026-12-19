@@ -97,6 +97,11 @@ fn resolve_module(
         }
         let errors: Vec<ResolveError> = if item.errors.is_empty() {
             let mut marks = Marks::default();
+            let tag = item
+                .group
+                .as_ref()
+                .and_then(|group| group.as_ref().ok())
+                .and_then(|group| group.tag);
             let Err(error) = lower
                 .declare_implicit_functions(item.declared.clone())
                 .and_then(|()| {
@@ -104,7 +109,7 @@ fn resolve_module(
                     lower_item(&mut lower, declaration, item.group, unit.dialect.features())
                 })
             else {
-                let mut slot = marks.produced(&lower, declaration);
+                let mut slot = marks.produced(&lower, tag);
                 if slot.functions.is_empty()
                     && (slot.globals.is_empty()
                         || matches!(declaration.value, DeclKind::Function(_)))
@@ -230,13 +235,8 @@ impl Marks {
         }
     }
 
-    fn produced(&self, lower: &Lowerer, declaration: &ast::Decl) -> Produced {
-        let mut types: Vec<TypeId> = match &declaration.value {
-            DeclKind::Declaration(item) => lower.types.defined_tag_type(&item.specifiers),
-            _ => None,
-        }
-        .into_iter()
-        .collect();
+    fn produced(&self, lower: &Lowerer, tag: Option<TypeId>) -> Produced {
+        let mut types: Vec<TypeId> = tag.into_iter().collect();
         for definition in &lower.types.definitions[self.definitions..] {
             if !types.contains(&definition.id) {
                 types.push(definition.id);
@@ -1336,29 +1336,17 @@ impl Lowerer {
         global: bool,
     ) -> Result<Vec<Span<Statement>>, ResolveError> {
         let mut statements = Vec::new();
-        if item.declarators.is_empty() {
-            for attribute in &item.specifiers.attributes {
-                self.warn(
-                    Warning::IgnoredAttributes,
-                    "attribute ignored; place it after the tag keyword to apply it to the type",
-                    attribute,
-                );
-            }
-            if !self.types.declare_forward_tag(&item.specifiers) {
-                self.resolve_type(&item.specifiers, &Declarator::Abstract)?;
-            }
-            if !global
-                && let ast::TypeSpecifier::Tag(ast::TagSpecifier::Definition(tag)) =
-                    &item.specifiers.ty
-                && let Some(anchor) = self.types.tag_span(*tag)
-            {
-                self.capture_extents(
-                    Some(&item.specifiers.ty),
-                    &Declarator::Abstract,
-                    &anchor,
-                    &mut statements,
-                )?;
-            }
+        if item.declarators.is_empty()
+            && !global
+            && let ast::TypeSpecifier::Tag(ast::TagSpecifier::Definition(tag)) = &item.specifiers.ty
+            && let Some(anchor) = self.types.tag_span(*tag)
+        {
+            self.capture_extents(
+                Some(&item.specifiers.ty),
+                &Declarator::Abstract,
+                &anchor,
+                &mut statements,
+            )?;
         }
         let storage_class = item.specifiers.storage;
         for (index, &id) in item.declarators.iter().enumerate() {
@@ -1392,6 +1380,12 @@ impl Lowerer {
                         }
                         continue;
                     }
+                    &HirDeclKind::Typedef { alias, ty } => {
+                        let c_entries = self.types.render(ty).entries();
+                        self.alias_annotations.insert(alias, c_entries);
+                        self.alias_c_types.insert(alias, ty);
+                        continue;
+                    }
                     HirDeclKind::Declarator { ty, binding } => (*ty, *binding),
                     _ => return Err(ResolveError::Internal("unexpected declaration kind")),
                 };
@@ -1399,11 +1393,6 @@ impl Lowerer {
             let attributes = item
                 .specifiers
                 .attributes_with(&declarator.declarator, &declarator.attributes);
-            if storage_class == StorageClass::Typedef {
-                self.types
-                    .check_attributes(attributes.clone(), Subject::Typedef)
-                    .map_err(ResolveError::checked)?;
-            }
             let resolved = match binding {
                 Ok(id) => self.types.inherit_convention(id, resolved),
                 Err(_) => resolved,
@@ -1411,27 +1400,13 @@ impl Lowerer {
             self.types.check_function_type_attributes(
                 attributes.clone(),
                 resolved,
-                if storage_class != StorageClass::Typedef && self.types.ctypes.is_function(resolved)
-                {
+                if self.types.ctypes.is_function(resolved) {
                     DeclaredAs::Function
                 } else {
                     DeclaredAs::Other
                 },
             );
             let c_entries = self.types.render(resolved).entries();
-            if item.specifiers.storage == StorageClass::Typedef {
-                let explicitly_signed = self.types.explicitly_signed(&item.specifiers.ty);
-                let alias = self.types.define_alias(
-                    declarator,
-                    name.into(),
-                    resolved,
-                    explicitly_signed,
-                    attributes.clone(),
-                )?;
-                self.alias_annotations.insert(alias, c_entries);
-                self.alias_c_types.insert(alias, resolved);
-                continue;
-            }
             let ty = match self.types.layout(resolved) {
                 Some(ty) => ty,
                 None if storage_class == StorageClass::Extern => self.types.ir_type(resolved),

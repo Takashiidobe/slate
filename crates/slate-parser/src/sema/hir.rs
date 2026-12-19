@@ -222,7 +222,6 @@ pub(super) struct CompoundLiteral {
 pub(super) enum ExprKind {
     Var(BindingId),
     Function(BindingId),
-    Enumerator(BindingId),
     Constant {
         value: Operand,
         spelling: Option<LiteralSpelling>,
@@ -723,6 +722,7 @@ pub(super) type CheckedGroup = Result<Arc<DeclGroup>, ResolveError>;
 pub(super) struct DeclGroup {
     pub site: Span<()>,
     pub specifiers: crate::ast::DeclarationSpecifiers,
+    pub tag: Option<crate::ir::TypeId>,
     pub declarators: Vec<DeclId>,
 }
 
@@ -770,8 +770,8 @@ pub(super) enum DeclKind {
         body: Option<StmtId>,
     },
     Typedef {
+        alias: crate::ir::TypeId,
         ty: QualType,
-        extents: Vec<Extent>,
     },
 }
 

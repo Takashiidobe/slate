@@ -357,16 +357,26 @@ preserves the written C type for metadata. The snapshot `merged` includes
 array completion and prior declarations. `ObjectProperties` holds storage,
 linkage, definition status, alignment and common requests, symbol attributes,
 cleanup and register information. The checker resolves these once.
-Function prototypes and typedefs use the temporary `Declarator` variant
-with a resolved type. The `declarator_types` table is gone.
+Function prototypes use the temporary `Declarator` variant with a resolved
+type. The `declarator_types` table is gone.
+
+In 5.4 a typedef is `Typedef { alias, ty }`: the checker runs the typedef
+attribute checks and `define_alias` once and records the alias `TypeId`, and
+lowering only attaches its annotations. `DeclGroup::tag` holds the `TypeId`
+the specifiers define. A tag-only group is resolved (or forward-declared) by
+the checker alone, which also warns about its misplaced attributes; a failed
+resolution is the group's error. An enumerator reference is built as a
+`Constant` holding the enumerator's value and spelling, so
+`ExprKind::Enumerator` and the lowering lookups of `constants` and
+`enumerator_spellings` are gone. Shadowing is already resolved by the
+binding.
 
 The following steps replace remaining syntax on declarations:
 
 - Object initializers become `Expr(ExprId)` or `Plan(InitPlan)`.
 - `Function { binding, ty, parameters (with promoted types), body }`.
   `promoted_parameters` moves onto the parameters.
-- `Typedef` / tag definitions keep their `TypeId` from the existing memo
-  (`define_alias`, `define_tag`), plus the extent captures below.
+- Typedefs and local tag definitions gain the extent captures below.
 
 ## Variably modified types
 
@@ -700,10 +710,11 @@ enter through `Lowerer::root` until phase 5.
   as `__func__` also has code units in HIR. The folder reads converted
   arguments for bit and numeric calls, the recorded answer for
   `__builtin_constant_p` and the lane mask for shuffles with explicit indices.
-  An rvalue enumerator is `HirKind::Enumerator`, not a
-  snapshot `Constant`: the checker declares an enumerator's constant
-  provisionally and the enum pass redeclares it, so folding and lowering read the
-  value through the binding, as clang's evaluator reads an `EnumConstantDecl`.
+  Since 5.4 an rvalue enumerator is a snapshot `Constant`. The checker
+  declares an enumerator's constant provisionally and `Checker::tag` resolves
+  the enum right away, so a reference outside the body is built after the
+  enum pass redeclared the final value. A reference inside the body is folded
+  only by the enum pass, which reads the provisional values either way.
 - 3.5.7: a type name's runtime work is a `Vec<TypeEvaluation>` on `Cast`,
   `UnionCast`, `VaArg` and `VlaSize`, built by `type_evaluations` in
   evaluation order: variably modified `typeof` operands, then bound extents
