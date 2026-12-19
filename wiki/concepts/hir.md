@@ -139,7 +139,7 @@ node:
 | -------------------------------------------------- | ------------------------------------------- | ---------------------------------------------- |
 | `Var(BindingId)`, `Function(BindingId)`            | `Identifier`                                | `references`, `entities.ty`                    |
 | `Constant { value: Operand, spelling }`            | literals, enumerators, folded reads, ICEs   | `constexpr_values`, `constants`, `integer_limits`, enumerator spellings |
-| `Null`                                             | null pointer constants, `nullptr`           | the cast-of-zero special case                  |
+| `Null`                                             | `nullptr`; a converted null pointer constant is `Convert` with `NullPointer` | |
 | `StringLiteral`                                    | `StringLiteral`                             |                                                |
 | `Convert { kind, reason, operand }`                | implicit                                    | `operand_conversions`, `conversions`           |
 | `Load(place)`                                      | implicit                                    | `lvalue_conversion` in `read`                  |
@@ -155,7 +155,7 @@ node:
 | `Field { base, field, bit_width }`                 | `Member` (`->` is `Deref` + `Field`)        | field lookup in lowering, `Typed.bits`         |
 | `Offset { pointer, index, element }`               | `Index`, pointer `+`/`-`                    | `pointer_offset`                               |
 | `VectorElement`, `Swizzle { lanes }`               | `Index`/`Member` on vectors                 | `Choice::Lanes`                                |
-| `Cast { kind, operand }`, `UnionCast { member }`   | `Cast`                                      | `conversions`, `Choice::Member`                |
+| `Cast(operand)`, `UnionCast { member, operand }`   | `Cast` (the operand carries the `Explicit` `Convert`; none for `(void)`) | `conversions`, `Choice::Member` |
 | `CompoundLiteral { storage, init }`                | `CompoundLiteral`                           | `compound_storage`, `initializer_plans`        |
 | `VlaSize { ty, operand: Option }`                  | `sizeof`/`_Countof` of a VM type            | VLA `sizeof` re-lowering                       |
 | `OffsetOf { base, runtime_indices }`               | `OffsetOf` with runtime indices             | `OffsetOfPath`                                 |
@@ -320,6 +320,14 @@ it and phase 6 deletes it.
 - 3.1 migrated: unary `+ - ~ !`, binary operators, `=` (its value conversion
   moved from the checker to the typer, `record_assignment`), compound
   assignment, `++`/`--`, comma and `?:`. `__real__`/`__imag__` stay `Ast`.
+- 3.2 migrated: explicit casts (classification moved from the checker to the
+  typer, `record_explicit_cast`; a union cast is `UnionCast`), integer, `bool`
+  and character literals (`Constant`, read by lowering through
+  `constant_operand`) and `nullptr` (`Null`). These stay `Ast`: an MSVC lvalue
+  cast (a place, migrated with members in 3.3), imaginary integer literals and
+  floating literals. A floating literal's value depends on x87 excess precision,
+  which `module.rs` changes inside constant initializers, and the memoized typer
+  does not see that context; it moves when the elaborator walks declarations.
 
 ## Open questions
 

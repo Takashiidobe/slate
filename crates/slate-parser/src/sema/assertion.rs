@@ -23,7 +23,7 @@ use super::module::{applies, function_symbol, linkage as declared_linkage, symbo
 use super::numeric::{Context, ResolveError, promoted_complex_format};
 use super::pragmas::{FloatingPragmas, FloatingRegion, PragmaPlacement};
 use super::seh_scopes::{SehScope, label_scopes};
-use super::typer::{Choice, Slot};
+use super::typer::Slot;
 use super::types::TypeResolver;
 use super::validate::{SemaError, error};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
@@ -2166,12 +2166,9 @@ impl Checker<'_> {
         match &expr.value {
             ExprKind::StatementExpression(body) => self.compound(body),
             ExprKind::Block(block) => self.block_literal(expr, block),
-            ExprKind::Cast { ty, value } => {
-                self.type_name(ty);
-                self.expression(value);
-                self.cast(expr, ty, value);
-            }
-            ExprKind::BitCast { ty, value } | ExprKind::ConvertVector { ty, value } => {
+            ExprKind::Cast { ty, value }
+            | ExprKind::BitCast { ty, value }
+            | ExprKind::ConvertVector { ty, value } => {
                 self.type_name(ty);
                 self.expression(value);
             }
@@ -2413,25 +2410,6 @@ impl Checker<'_> {
                 cast,
             );
         }
-    }
-
-    fn cast(&mut self, cast: &Expr, ty: &TypeName, value: &Expr) {
-        let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
-        let to = self.types.resolve_type_name(ty);
-        self.types.provisional_extents = provisional;
-        let (Ok(to), Ok(from)) = (to, self.types.operand_type(value)) else {
-            return;
-        };
-        let to = self.types.ctypes.unqualified(to);
-        match self.types.union_cast_member(to, from) {
-            Ok(Some(member)) => {
-                self.types.choices.insert(cast.id, Choice::Member(member));
-                return;
-            }
-            Ok(None) if !self.types.ctypes.is_void(to) => {}
-            _ => return,
-        }
-        self.convert_at(cast, value, from, to, ConversionContext::Cast);
     }
 
     fn seh_builtin_scope(&mut self, callee: &Expr) {

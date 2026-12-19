@@ -1,6 +1,7 @@
 use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
+use super::hir::ExprKind as HirKind;
 use super::initializer::InitializerSource;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
@@ -3303,11 +3304,7 @@ impl Lowerer {
                 let place = self.place(e)?;
                 self.read(e, place)
             }
-            ExprKind::CharLiteral(lit) => {
-                let (_, number) = self.types.character_constant(lit)?;
-                let c = self.result(e)?;
-                Ok(self.types.character_operand(e, lit, c, number))
-            }
+            ExprKind::CharLiteral(_) => self.types.constant_operand(e),
             ExprKind::LabelAddress(label) => {
                 let id = self
                     .names
@@ -3336,10 +3333,13 @@ impl Lowerer {
                 let to = self.resolve_type_name(ty)?;
                 let to = self.types.ctypes.unqualified(to);
                 let is_void = self.types.ctypes.is_void(to);
-                let value_expr = value;
                 let value = self.expr(value)?;
-                let cast = if let Some(Choice::Member(index)) = self.types.choices.get(&e.id) {
-                    let index = *index;
+                self.types.typed(e)?;
+                let member = match self.types.hir_node(e.id).map(|node| &node.kind) {
+                    Some(HirKind::UnionCast { member, .. }) => Some(*member),
+                    _ => None,
+                };
+                let cast = if let Some(index) = member {
                     self.operand(
                         e,
                         to,
@@ -3353,8 +3353,7 @@ impl Lowerer {
                     )
                 } else if !is_void {
                     let source = value.value.node.id;
-                    let mut cast =
-                        self.convert_recorded(value_expr, value, to, ConversionReason::Explicit)?;
+                    let mut cast = self.converted(e, Slot::Operand, value)?;
                     locate_conversions_at_cast(&mut cast.value, source, e);
                     cast
                 } else {
@@ -3737,7 +3736,11 @@ impl Lowerer {
                 }
                 self.call(e, lowered, signature, arguments)
             }
-            ExprKind::IntegerLiteral(_) | ExprKind::FloatLiteral(_) | ExprKind::BoolLiteral(_) => {
+            ExprKind::IntegerLiteral(literal) if !literal.imaginary => {
+                self.types.constant_operand(e)
+            }
+            ExprKind::BoolLiteral(_) => self.types.constant_operand(e),
+            ExprKind::IntegerLiteral(_) | ExprKind::FloatLiteral(_) => {
                 self.types.literal(&self.context, e)
             }
             ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {

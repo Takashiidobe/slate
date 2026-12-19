@@ -1,6 +1,5 @@
 use super::builtins::{ClangBuiltin, CustomBuiltin};
 use super::ctype::QualType;
-use super::ctype::convert::CastKind;
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::pragmas::FloatingRegion;
@@ -61,7 +60,9 @@ impl Hir {
 
     pub(super) fn slot_steps(&self, owner: ExprId, slot: Slot) -> Option<Vec<Step>> {
         Some(match (&self[owner].kind, slot) {
-            (ExprKind::Unary { operand, .. }, Slot::Operand) => self.conversions(*operand),
+            (ExprKind::Unary { operand, .. } | ExprKind::Cast(operand), Slot::Operand) => {
+                self.conversions(*operand)
+            }
             (ExprKind::Binary { left, .. }, Slot::Left) => self.conversions(*left),
             (
                 ExprKind::Binary { right, .. } | ExprKind::Assign { value: right, .. },
@@ -217,10 +218,7 @@ pub(super) enum ExprKind {
         vector: ExprId,
         lanes: Vec<Option<u32>>,
     },
-    Cast {
-        kind: CastKind,
-        operand: ExprId,
-    },
+    Cast(ExprId),
     UnionCast {
         member: usize,
         operand: ExprId,

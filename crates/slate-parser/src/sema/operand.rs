@@ -136,8 +136,21 @@ impl TypeResolver {
     }
 
     pub(super) fn literal(&mut self, context: &Context, e: &Expr) -> Result<Operand, ResolveError> {
+        let (operand, spelling) = self.literal_constant(context, e)?;
+        if let Some(spelling) = spelling {
+            self.literal_spellings
+                .insert(operand.value.node.id, spelling);
+        }
+        Ok(operand)
+    }
+
+    pub(super) fn literal_constant(
+        &mut self,
+        context: &Context,
+        e: &Expr,
+    ) -> Result<(Operand, Option<LiteralSpelling>), ResolveError> {
         if let Some(decimal) = self.adjusted_literal(e) {
-            return self.literal(context, &decimal);
+            return self.literal_constant(context, &decimal);
         }
         let c = self.literal_type(&context.target, context.features, e)?;
         let value = context.resolve_literal(e)?;
@@ -145,13 +158,9 @@ impl TypeResolver {
             ExprKind::IntegerLiteral(literal) => LiteralSpelling::integer(literal),
             ExprKind::FloatLiteral(literal) => Some(LiteralSpelling::float(literal)),
             _ => None,
-        };
-        if let Some(spelling) = spelling
-            && matches!(value.node.value, ValueKind::Constant(_))
-        {
-            self.literal_spellings.insert(value.node.id, spelling);
         }
-        Ok(Operand { value, c })
+        .filter(|_| matches!(value.node.value, ValueKind::Constant(_)));
+        Ok((Operand { value, c }, spelling))
     }
 
     pub(super) fn character_operand(

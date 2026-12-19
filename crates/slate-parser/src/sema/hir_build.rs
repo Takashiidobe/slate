@@ -1,10 +1,12 @@
 use super::ctype::QualType;
 use super::hir::{Category, Expr as HirExpr, ExprId, ExprKind as HirKind, UnaryArith, Update};
-use super::numeric::ResolveError;
+use super::numeric::{Context, ResolveError};
+use super::operand::Operand;
 use super::typer::{Slot, Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
+use crate::ir::{LiteralSpelling, ValueKind};
 
 #[derive(Default)]
 pub(super) struct Pending {
@@ -54,7 +56,7 @@ impl TypeResolver {
         typed: Typed,
         mut pending: Pending,
     ) -> Result<(), ResolveError> {
-        let kind = self.hir_kind(e, &mut pending)?;
+        let kind = self.hir_kind(e, typed, &mut pending)?;
         self.flush_pending(e.id, pending);
         let category = if typed.lvalue {
             Category::LValue
@@ -70,8 +72,33 @@ impl TypeResolver {
         Ok(())
     }
 
-    fn hir_kind(&mut self, e: &Expr, pending: &mut Pending) -> Result<HirKind, ResolveError> {
+    fn hir_kind(
+        &mut self,
+        e: &Expr,
+        typed: Typed,
+        pending: &mut Pending,
+    ) -> Result<HirKind, ResolveError> {
         Ok(match &e.value {
+            ExprKind::IntegerLiteral(literal) if !literal.imaginary => self.literal_hir(e)?,
+            ExprKind::BoolLiteral(_) => self.literal_hir(e)?,
+            ExprKind::CharLiteral(literal) => {
+                let (c, number) = self.character_constant(literal)?;
+                HirKind::Constant {
+                    value: self.operand(e, c, ValueKind::Constant(number)),
+                    spelling: Some(LiteralSpelling::character(literal)),
+                }
+            }
+            ExprKind::NullPtrLiteral => HirKind::Null,
+            ExprKind::Cast { value, .. } if !typed.lvalue => {
+                let from = self.operand_type(value)?;
+                match self.union_cast_member(typed.c, from)? {
+                    Some(member) => HirKind::UnionCast {
+                        member,
+                        operand: self.operand_id(value, Vec::new())?,
+                    },
+                    None => HirKind::Cast(self.operand_id(value, pending.take(Slot::Operand))?),
+                }
+            }
             ExprKind::Unary {
                 op: op @ (UnaryOp::Plus | UnaryOp::Minus | UnaryOp::BitNot),
                 operand,
@@ -149,6 +176,34 @@ impl TypeResolver {
             }
             _ => HirKind::Ast,
         })
+    }
+
+    fn literal_hir(&mut self, e: &Expr) -> Result<HirKind, ResolveError> {
+        let context = Context::for_dialect(self.dialect());
+        let (value, spelling) = self.literal_constant(&context, e)?;
+        Ok(HirKind::Constant { value, spelling })
+    }
+
+    pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
+        self.hir_ids.get(&owner).map(|&id| &self.hir[id])
+    }
+
+    pub(super) fn constant_operand(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
+        self.typed(e)?;
+        let Some(HirExpr {
+            kind: HirKind::Constant { value, spelling },
+            ..
+        }) = self.hir_node(e.id)
+        else {
+            return Err(ResolveError::Internal("literal without a HIR constant"));
+        };
+        let (value, spelling) = (value.clone(), spelling.clone());
+        let operand = self.operand(e, value.c, value.value.node.value);
+        if let Some(spelling) = spelling {
+            self.literal_spellings
+                .insert(operand.value.node.id, spelling);
+        }
+        Ok(operand)
     }
 
     fn update(

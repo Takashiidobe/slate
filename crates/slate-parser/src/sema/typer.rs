@@ -91,7 +91,6 @@ pub(super) type Lanes = Vec<Option<u32>>;
 pub(super) enum Choice {
     Operand(NodeId),
     Lanes(Lanes),
-    Member(usize),
 }
 
 const UNTYPED: ResolveError = ResolveError::Unimplemented("expression without a typing rule");
@@ -656,6 +655,10 @@ impl TypeResolver {
                 let source = self.typed(value)?;
                 let to = self.type_name(ty)?;
                 let to = self.ctypes.unqualified(to);
+                let from = self.operand_type(value)?;
+                if self.union_cast_member(to, from)?.is_none() && !self.ctypes.is_void(to) {
+                    self.record_explicit_cast(e, value, from, to)?;
+                }
                 if self.features().ms_extensions
                     && source.lvalue
                     && source.bits.is_none()
@@ -1855,6 +1858,28 @@ impl TypeResolver {
             reason: ConversionReason::Assign,
         };
         self.record_steps(owner, Slot::Right, vec![step]);
+        Ok(())
+    }
+
+    fn record_explicit_cast(
+        &mut self,
+        cast: &Expr,
+        value: &Expr,
+        from: QualType,
+        to: QualType,
+    ) -> Result<(), ResolveError> {
+        let conversion = self.classified_conversion(value, from, to, ConversionContext::Cast)?;
+        if self.recorded_slots.insert((cast.id, Slot::Operand))
+            && let Some((warning, message)) = conversion.warning
+        {
+            self.warn(warning, message, value);
+        }
+        let step = Step {
+            kind: StepKind::Cast(conversion.kind),
+            to,
+            reason: ConversionReason::Explicit,
+        };
+        self.record_steps(cast, Slot::Operand, vec![step]);
         Ok(())
     }
 
