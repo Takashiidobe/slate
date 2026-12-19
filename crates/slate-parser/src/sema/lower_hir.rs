@@ -754,14 +754,14 @@ impl Lowerer {
                     .discarded_at(ast.get(id)?.id)
                     .flatten();
                 let condition = self.types.ast_index(source.iter().map(|s| s.condition()));
-                let diagnostics = self.types.diagnostics.len();
-                let lowered =
-                    assert.and_then(|assert| self.library_assert(&condition, &site, assert).ok());
-                self.types.diagnostics.truncate(diagnostics);
-                Ok(lowered.unwrap_or_else(|| {
+                let Some(assert) = assert else {
                     let void = self.types.ctypes.qual(CTypeKind::Void);
-                    self.operand(&site, void, ValueKind::Void)
-                }))
+                    return Ok(self.operand(&site, void, ValueKind::Void));
+                };
+                let diagnostics = self.types.diagnostics.len();
+                let lowered = self.library_assert(&condition, &site, assert);
+                self.types.diagnostics.truncate(diagnostics);
+                lowered
             }
             HirKind::LibraryCall {
                 function,

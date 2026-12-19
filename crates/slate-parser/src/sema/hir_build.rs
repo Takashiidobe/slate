@@ -155,8 +155,14 @@ impl TypeResolver {
         if let Some(discarded) = self.library_asserts.discarded_at(e.id) {
             let kept = discarded.filter(|_| self.checked_discarded_asserts.contains(&e.id));
             let diagnostics = self.diagnostics.len();
-            let assert = kept.and_then(|assert| self.elaborated_assert(&assert).ok());
+            let assert = kept
+                .map(|assert| self.elaborated_assert(&assert))
+                .transpose();
             self.diagnostics.truncate(diagnostics);
+            let assert = match assert {
+                Err(error) if error.is_rejection() => None,
+                assert => assert?,
+            };
             return Ok(Some(HirKind::DiscardedAssert { assert, expansion }));
         }
         if let Some(call) = self.library_calls.at(e.id)

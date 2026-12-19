@@ -484,7 +484,12 @@ it and phase 6 deletes it.
     when lowered, so `va_arg` re-resolves its type name), the constant-init fold
     of `ConvertVector`, a call whose callee `builtin_callee` recognizes, and
     library assert conditions and call arguments, which index their clones in
-    `LibraryAsserts`/`LibraryCalls`.
+    `LibraryAsserts`/`LibraryCalls`. The clones stay: a discarded assert's
+    condition exists only in `unit.discarded_asserts`, and the typer builds the
+    HIR from them; lowering's index over them goes with the last leaf lookup.
+  - A kept discarded assert (the checker accepted its condition) propagates
+    elaboration and lowering errors; only a rejection while elaborating drops it
+    to `(void)0`. Its diagnostics are still discarded (slate-5exy.29.3.5.6.1).
 
 ## Open questions
 
