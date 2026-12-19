@@ -74,8 +74,7 @@ pub struct TypeResolver {
     pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) bound_extents: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) next_binding: u32,
-    pub(super) function_bodies:
-        HashMap<crate::ast::NodeId, Result<super::hir::FunctionBody, ResolveError>>,
+    pub(super) defined_symbols: HashSet<BindingId>,
     pub(super) library_functions: HashMap<BindingId, &'static super::builtins::ClangBuiltin>,
     pub(super) library_bindings: HashMap<(&'static str, QualType), BindingId>,
     pub(super) references: HashMap<crate::ast::NodeId, BindingId>,
@@ -221,7 +220,7 @@ impl TypeResolver {
             extents: HashMap::new(),
             bound_extents: HashMap::new(),
             next_binding: 0,
-            function_bodies: HashMap::new(),
+            defined_symbols: HashSet::new(),
             library_functions: HashMap::new(),
             library_bindings: HashMap::new(),
             references: HashMap::new(),

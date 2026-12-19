@@ -21,9 +21,9 @@ use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
 use super::hir::{
     AsmStatement, CheckedStatements, DeclKind as HirDeclKind, ExprId, ExprKind as HirKind,
-    OmpCanonicalLoop, OmpLoopNest, OmpLoopStart, OmpParallelClauses, OmpPrivateVariable,
-    OmpScheduleClause, OmpStatement, SehHandler as HirSehHandler, StatementBody, Stmt as HirStmt,
-    StmtId, StmtKind as HirStmtKind,
+    Item as HirItem, ItemKind, OmpCanonicalLoop, OmpLoopNest, OmpLoopStart, OmpParallelClauses,
+    OmpPrivateVariable, OmpScheduleClause, OmpStatement, SehHandler as HirSehHandler,
+    StatementBody, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
 };
 use super::initializer::{ElementError, InitializerSource};
 use super::module::{applies, function_symbol, linkage as declared_linkage, symbol_attributes};
@@ -42,6 +42,7 @@ pub(super) fn validate(
     items: &mut [ItemResolution],
 ) -> Vec<SemaError> {
     let region = Context::for_dialect(&unit.dialect).region;
+    types.defined_symbols = defined_symbols(unit, names);
     let mut checker = Checker {
         unit,
         names,
@@ -89,18 +90,36 @@ pub(super) fn validate(
                 );
             }
         }
-        match &declaration.value {
-            DeclKind::StaticAssert(assertion) => checker.assertion(assertion),
-            DeclKind::Pragma(pragma) => {
-                checker.pragma(declaration, &pragma.kind, PragmaPlacement::File)
+        let kind = match &declaration.value {
+            DeclKind::StaticAssert(assertion) => {
+                checker.assertion(assertion);
+                ItemKind::Empty
             }
+            DeclKind::Comment(_) => ItemKind::Empty,
+            DeclKind::Attribute(attributes) => {
+                if checker.types.flavor().is_gcc() {
+                    for attribute in attributes {
+                        checker.types.warn(
+                            Warning::IgnoredAttributes,
+                            "attribute ignored",
+                            attribute,
+                        );
+                    }
+                }
+                ItemKind::Empty
+            }
+            DeclKind::Pragma(pragma) => {
+                checker.pragma(declaration, &pragma.kind, PragmaPlacement::File);
+                ItemKind::Pragma(Box::new(pragma.kind.clone()))
+            }
+            DeclKind::Asm(asm) => ItemKind::Asm(checker.types.asm_node(asm, Vec::new())),
             DeclKind::Declaration(inner) => {
-                item.group = Some(checker.declaration(&declaration.derive(()), inner, true));
+                ItemKind::Declaration(checker.declaration(&declaration.derive(()), inner, true))
             }
             DeclKind::Function(function) => {
                 let (statements, header) =
                     checker.function(declaration.id, declaration.derive(()), true, function);
-                let body = header.and_then(|header| {
+                ItemKind::Function(header.and_then(|header| {
                     super::nested::nested_scopes(names, item).map(|nested| {
                         super::hir::FunctionBody {
                             header,
@@ -108,11 +127,20 @@ pub(super) fn validate(
                             nested,
                         }
                     })
-                });
-                checker.types.function_bodies.insert(declaration.id, body);
+                }))
             }
-            _ => {}
-        }
+        };
+        item.checked = Some(HirItem {
+            node: declaration.id,
+            site: declaration.derive(()),
+            kind,
+            comment: match &declaration.value {
+                DeclKind::Comment(group) => Some(group.into()),
+                _ => None,
+            },
+            defines: defined_name(&declaration.value),
+            forward_tag: forward_tag(&declaration.value),
+        });
         for id in std::mem::take(&mut checker.undiagnosed_implicit_functions) {
             checker.implicit_function(id);
         }
@@ -144,6 +172,53 @@ pub(super) fn validate(
     }
     checker.errors.extend(checker.structural_errors);
     checker.errors
+}
+
+fn defined_symbols(unit: &TranslationUnit, names: &NameResolution) -> HashSet<BindingId> {
+    let mut defined = HashSet::new();
+    for declaration in &unit.decls {
+        match &declaration.value {
+            DeclKind::Function(_) => defined.extend(names.declarations.get(&declaration.id)),
+            DeclKind::Declaration(item) if item.specifiers.storage != StorageClass::Typedef => {
+                let tentative = item.specifiers.storage != StorageClass::Extern;
+                defined.extend(
+                    item.declarators
+                        .iter()
+                        .filter(|declarator| {
+                            declarator.declarator.function_parameters().is_none()
+                                && (tentative || declarator.initializer.is_some())
+                        })
+                        .filter_map(|declarator| names.declarations.get(&declarator.id)),
+                );
+            }
+            _ => {}
+        }
+    }
+    defined
+}
+
+fn defined_name(declaration: &DeclKind) -> Option<String> {
+    let defines = match declaration {
+        DeclKind::Function(_) => true,
+        DeclKind::Declaration(item) => item
+            .declarators
+            .iter()
+            .any(|declarator| declarator.initializer.is_some()),
+        _ => false,
+    };
+    defines
+        .then(|| declaration.names().first().map(|name| (*name).to_owned()))
+        .flatten()
+}
+
+fn forward_tag(declaration: &DeclKind) -> Option<String> {
+    match declaration {
+        DeclKind::Declaration(item) => match &item.specifiers.ty {
+            TypeSpecifier::Tag(TagSpecifier::Reference { name, .. }) => Some(name.value.clone()),
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 struct Checker<'a> {
@@ -865,8 +940,9 @@ impl Checker<'_> {
     ) -> super::hir::CheckedGroup {
         let mut group = super::hir::DeclGroup {
             site: at.clone(),
-            specifiers: declaration.specifiers.clone(),
+            storage: declaration.specifiers.storage,
             tag: None,
+            tag_definition: None,
             evaluations: Vec::new(),
             declarators: Vec::with_capacity(declaration.declarators.len()),
         };
@@ -895,6 +971,9 @@ impl Checker<'_> {
                 resolved?;
             }
             group.tag = self.types.defined_tag_type(&declaration.specifiers);
+            if let TypeSpecifier::Tag(TagSpecifier::Definition(tag)) = &declaration.specifiers.ty {
+                group.tag_definition = self.types.tag_span(*tag);
+            }
             if !global
                 && let TypeSpecifier::Tag(TagSpecifier::Definition(_)) = &declaration.specifiers.ty
             {
@@ -920,7 +999,8 @@ impl Checker<'_> {
             if global {
                 super::validate::check_file_declarator(
                     self.unit,
-                    &group,
+                    &group.site,
+                    &declaration.specifiers,
                     declarator,
                     &mut self.structural_errors,
                 );
@@ -947,7 +1027,7 @@ impl Checker<'_> {
                 .declarators
                 .push(self.types.hir.add_decl(super::hir::Decl {
                     site: declarator.derive(()),
-                    syntax: declarator.clone().into(),
+                    name: declarator.declarator.name().map(str::to_owned),
                     evaluations,
                     kind,
                 })?);
@@ -1160,6 +1240,8 @@ impl Checker<'_> {
                     ty,
                     binding,
                     parameters,
+                    syntax: declarator.clone().into(),
+                    specifiers: declaration.specifiers.clone().into(),
                 });
             };
             let binding = binding.ok_or(ResolveError::Internal("missing declaration binding"))?;
@@ -1174,6 +1256,7 @@ impl Checker<'_> {
                     ty,
                     merged,
                     properties,
+                    initialized: declarator.initializer.is_some(),
                     initializer: plan,
                 }
                 .into(),

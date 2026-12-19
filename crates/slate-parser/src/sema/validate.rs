@@ -178,14 +178,13 @@ pub(super) fn check_file_declaration(
 
 pub(super) fn check_file_declarator(
     unit: &TranslationUnit,
-    group: &super::hir::DeclGroup,
+    decl: &Span<()>,
+    specifiers: &DeclarationSpecifiers,
     init_declarator: &InitDeclarator,
     errors: &mut Vec<SemaError>,
 ) {
     let (types, _) = contexts(unit);
-    let decl = &group.site;
     let provenance = decl.provenance;
-    let specifiers = &group.specifiers;
     let declarator = &init_declarator.declarator;
     if matches!(specifiers.ty, TypeSpecifier::Void)
         && !matches!(

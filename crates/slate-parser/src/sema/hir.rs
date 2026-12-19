@@ -712,17 +712,35 @@ pub(super) enum MsAsmName {
 
 pub(super) type CheckedGroup = Result<Arc<DeclGroup>, ResolveError>;
 
+pub(super) struct Item {
+    pub node: NodeId,
+    pub site: Span<()>,
+    pub kind: ItemKind,
+    pub comment: Option<crate::ir::Comment>,
+    pub defines: Option<String>,
+    pub forward_tag: Option<String>,
+}
+
+pub(super) enum ItemKind {
+    Empty,
+    Pragma(Box<crate::ast::PragmaKind>),
+    Asm(Result<AsmStatement, ResolveError>),
+    Declaration(CheckedGroup),
+    Function(Result<FunctionBody, ResolveError>),
+}
+
 pub(super) struct DeclGroup {
     pub site: Span<()>,
-    pub specifiers: crate::ast::DeclarationSpecifiers,
+    pub storage: crate::ast::StorageClass,
     pub tag: Option<crate::ir::TypeId>,
+    pub tag_definition: Option<Span<()>>,
     pub evaluations: Vec<TypeEvaluation>,
     pub declarators: Vec<DeclId>,
 }
 
 pub(super) struct Decl {
     pub site: Span<()>,
-    pub syntax: Arc<crate::ast::InitDeclarator>,
+    pub name: Option<String>,
     pub evaluations: Vec<TypeEvaluation>,
     pub kind: Result<DeclKind, ResolveError>,
 }
@@ -732,6 +750,7 @@ pub(super) struct ObjectDecl {
     pub ty: QualType,
     pub merged: QualType,
     pub properties: ObjectProperties,
+    pub initialized: bool,
     pub initializer: Option<std::rc::Rc<InitializerPlan>>,
 }
 
@@ -757,6 +776,8 @@ pub(super) enum DeclKind {
         ty: QualType,
         binding: Option<BindingId>,
         parameters: Option<Arc<Parameters>>,
+        syntax: Arc<crate::ast::InitDeclarator>,
+        specifiers: Arc<crate::ast::DeclarationSpecifiers>,
     },
     Object(Arc<ObjectDecl>),
     Typedef {

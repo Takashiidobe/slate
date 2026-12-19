@@ -23,9 +23,9 @@ Driven by `src/main.rs`.
 | 1   | Reachability pruning | `reachability::filter_translation_unit`, called by the parser before sema | pruned `TranslationUnit` ([rules](ir/pipeline.md#reachability-pruning))                                                              |
 | 2   | Name resolution      | `Sema::new` → `names::resolve_items`                                      | `NameResolution` + one `ItemResolution { errors, declared, references }` per top-level item                                          |
 | 3   | Resolver setup       | `Sema::new` → `TypeResolver::with_names`                                  | shared `TypeResolver`; runs `pragmas::collect`                                                                                       |
-| 4   | Checker              | `Sema::analyze` → `assertion::validate`                                   | HIR declaration groups, semantic and structural checks per item, errors and per-item diagnostics |
+| 4   | Checker              | `Sema::analyze` → `assertion::validate`                                   | one `hir::Item` per top-level item (groups, function bodies, asm, pragmas), `defined_symbols`, semantic and structural checks, errors and per-item diagnostics |
 | 5   | Early validation     | `Sema::analyze` → `validate::analyze` (after the checker)                 | extra semicolons in tags and diagnostic source attachment |
-| 6   | Lowering             | `Sema::lower` → `module::resolve_module`                                  | `Module` + warnings                                                                                                                  |
+| 6   | Lowering             | `Sema::lower` → `module::resolve_module` (walks the checked items, not `unit.decls`) | `Module` + warnings                                                                                                                  |
 | 7   | Module finish        | `Lowerer::finish_module`                                                  | object requests, inline emission, declaration ABIs, then `effects_statements::normalize` (side-effect hoisting, unsequenced marking) |
 
 - The checker calls `validate::check_item` for unresolved typedefs and

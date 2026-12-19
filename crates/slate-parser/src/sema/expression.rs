@@ -43,7 +43,6 @@ pub(super) struct Lowerer {
     pub floating_pragmas: super::pragmas::FloatingPragmas,
     pub bare_weakrefs: HashSet<BindingId>,
     pub register_variables: HashMap<BindingId, AsmRegister>,
-    pub defined_symbols: HashSet<BindingId>,
     pub nested_functions: Vec<super::hir::NestedScope>,
     pub(super) specializations: super::asm_constants::Specializations,
 }

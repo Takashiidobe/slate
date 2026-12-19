@@ -571,7 +571,7 @@ impl Lowerer {
         {
             return true;
         }
-        let defined = self.defined_symbols.contains(&binding)
+        let defined = self.types.defined_symbols.contains(&binding)
             || attributes.is_some_and(|attributes| attributes.alias.is_some());
         pic.executable && (defined || (gcc && !function && !weak))
     }

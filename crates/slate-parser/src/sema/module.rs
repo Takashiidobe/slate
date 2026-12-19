@@ -3,7 +3,7 @@ use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
 use super::hir::{
-    DeclKind as HirDeclKind, ExprId, OmpLoopNest, OmpLoopStart, OmpStatement,
+    DeclKind as HirDeclKind, ExprId, ItemKind, OmpLoopNest, OmpLoopStart, OmpStatement,
     SehHandler as HirSehHandler, StmtId, StmtKind as HirStmtKind,
 };
 use super::numeric::X87Excess;
@@ -13,7 +13,7 @@ use super::pragmas::{FloatingPragmas, PragmaPlacement};
 use super::types::{DeclaredAs, TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
-use crate::ast::{self, DeclKind, NodeId, Span, StorageClass, TranslationUnit};
+use crate::ast::{self, NodeId, Span, StorageClass, TranslationUnit};
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::ComplexMethod;
 use crate::const_expr::{IntegerLiteral, IntegerSizeSuffix, IntegerSuffix, Radix};
@@ -58,12 +58,10 @@ fn resolve_module(
     module.machine =
         crate::ir::MachineCodegen::from_options(&types.dialect().options().codegen, &module.target);
     module.linker_options = types.pragmas.linker_options().to_vec();
-    let defined_symbols = defined_symbols(unit, &names);
     let mut lower = Lowerer {
         types,
         module,
         names,
-        defined_symbols,
         function_declarations: HashMap::new(),
         function_target: Vec::new(),
         builtin_declarations: HashMap::new(),
@@ -86,31 +84,39 @@ fn resolve_module(
     };
     let mut poisoned = HashSet::new();
     let mut error_count = 0;
-    let mut produced: Vec<Produced> = Vec::with_capacity(unit.decls.len());
-    for (declaration, item) in unit.decls.iter().zip(items) {
-        if let Some(diagnostics) = lower.types.item_diagnostics.remove(&declaration.id) {
+    let mut produced: Vec<Produced> = Vec::with_capacity(items.len());
+    let mut checked = Vec::with_capacity(items.len());
+    for mut item in items {
+        let Some(mut declaration) = item.checked.take() else {
+            return Err(SemaErrors {
+                errors: vec![SemaError::resolve_error(
+                    &ResolveError::Internal("item not checked"),
+                    files,
+                )],
+            });
+        };
+        if let Some(diagnostics) = lower.types.item_diagnostics.remove(&declaration.node) {
             lower.types.diagnostics.extend(diagnostics);
         }
+        let kind = std::mem::replace(&mut declaration.kind, ItemKind::Empty);
         let errors: Vec<ResolveError> = if item.errors.is_empty() {
             let mut marks = Marks::default();
-            let tag = item
-                .group
-                .as_ref()
-                .and_then(|group| group.as_ref().ok())
-                .and_then(|group| group.tag);
+            let tag = match &kind {
+                ItemKind::Declaration(Ok(group)) => group.tag,
+                _ => None,
+            };
+            let function = matches!(kind, ItemKind::Function(_));
             let Err(error) = lower
                 .declare_implicit_functions(item.declared.clone())
                 .and_then(|()| {
                     marks = Marks::of(&lower);
-                    lower_item(&mut lower, declaration, item.group, unit.dialect.features())
+                    lower_item(&mut lower, &declaration.site, kind, unit.dialect.features())
                 })
             else {
                 let mut slot = marks.produced(&lower, tag);
                 if slot.functions.is_empty()
-                    && (slot.globals.is_empty()
-                        || matches!(declaration.value, DeclKind::Function(_)))
-                    && defines_symbol(&declaration.value)
-                    && let Some(name) = declaration.value.names().first().copied()
+                    && (slot.globals.is_empty() || function)
+                    && let Some(name) = declaration.defines.as_deref()
                 {
                     slot.redefined = lower
                         .module
@@ -128,6 +134,7 @@ fn resolve_module(
                         });
                 }
                 produced.push(slot);
+                checked.push(declaration);
                 continue;
             };
             lower.reset_after_failed_item();
@@ -145,8 +152,12 @@ fn resolve_module(
         produced.push(Produced::default());
         poisoned.extend(item.declared.map(BindingId));
         for error in &errors {
-            lower.types.diagnostics.push(item_error(error, declaration));
+            lower
+                .types
+                .diagnostics
+                .push(item_error(error, &declaration.site));
         }
+        checked.push(declaration);
         error_count += errors.len();
         if error_count > ERROR_LIMIT {
             break;
@@ -191,7 +202,7 @@ fn resolve_module(
         .collect();
     attach_declaration_comments(
         &mut lower.module.comments,
-        unit,
+        &checked,
         &produced,
         &type_nodes,
         &record_tags,
@@ -261,43 +272,9 @@ struct Produced {
     redefined: Option<NodeId>,
 }
 
-fn defined_symbols(unit: &TranslationUnit, names: &NameResolution) -> HashSet<BindingId> {
-    let mut defined = HashSet::new();
-    for declaration in &unit.decls {
-        match &declaration.value {
-            DeclKind::Function(_) => defined.extend(names.declarations.get(&declaration.id)),
-            DeclKind::Declaration(item) if item.specifiers.storage != StorageClass::Typedef => {
-                let tentative = item.specifiers.storage != StorageClass::Extern;
-                defined.extend(
-                    item.declarators
-                        .iter()
-                        .filter(|declarator| {
-                            declarator.declarator.function_parameters().is_none()
-                                && (tentative || declarator.initializer.is_some())
-                        })
-                        .filter_map(|declarator| names.declarations.get(&declarator.id)),
-                );
-            }
-            _ => {}
-        }
-    }
-    defined
-}
-
-fn defines_symbol(declaration: &DeclKind) -> bool {
-    match declaration {
-        DeclKind::Function(_) => true,
-        DeclKind::Declaration(item) => item
-            .declarators
-            .iter()
-            .any(|declarator| declarator.initializer.is_some()),
-        _ => false,
-    }
-}
-
 fn attach_declaration_comments(
     comments: &mut Comments,
-    unit: &TranslationUnit,
+    items: &[super::hir::Item],
     produced: &[Produced],
     type_nodes: &HashMap<TypeId, NodeId>,
     record_tags: &HashMap<NodeId, String>,
@@ -305,9 +282,9 @@ fn attach_declaration_comments(
     let mut siblings = Vec::new();
     let mut placed = Vec::new();
     let mut seen = HashSet::new();
-    for (index, (declaration, produced)) in unit.decls.iter().zip(produced).enumerate() {
-        if let DeclKind::Comment(group) = &declaration.value {
-            siblings.push(Sibling::Comment(declaration.derive(Comment::from(group))));
+    for (index, (declaration, produced)) in items.iter().zip(produced).enumerate() {
+        if let Some(comment) = &declaration.comment {
+            siblings.push(Sibling::Comment(declaration.site.derive(comment.clone())));
             continue;
         }
         let nodes: Vec<NodeId> = produced
@@ -322,15 +299,7 @@ fn attach_declaration_comments(
             .copied()
             .filter(|node| seen.insert(*node))
             .collect();
-        let forward = match &declaration.value {
-            DeclKind::Declaration(item) => match &item.specifiers.ty {
-                ast::TypeSpecifier::Tag(ast::TagSpecifier::Reference { name, .. }) => {
-                    Some(name.value.clone())
-                }
-                _ => None,
-            },
-            _ => None,
-        };
+        let forward = declaration.forward_tag.clone();
         siblings.push(
             match (
                 fresh.first().filter(|_| produced.redefined.is_none()),
@@ -358,12 +327,12 @@ fn attach_declaration_comments(
             },
         );
         if let Some(Sibling::Definition { node, .. }) = siblings.last() {
-            placed.push((*node, declaration.expansion.file, index));
+            placed.push((*node, declaration.site.expansion.file, index));
         }
         placed.extend(
             fresh
                 .into_iter()
-                .map(|node| (node, declaration.expansion.file, index)),
+                .map(|node| (node, declaration.site.expansion.file, index)),
         );
     }
     let mut last_placement = HashMap::new();
@@ -391,7 +360,7 @@ fn attach_declaration_comments(
         .collect();
 }
 
-fn item_error(error: &ResolveError, item: &ast::Decl) -> SemaError {
+fn item_error(error: &ResolveError, item: &Span<()>) -> SemaError {
     super::validate::error(
         item.provenance,
         error.loc().unwrap_or(item.expansion),
@@ -508,45 +477,32 @@ impl Lowerer {
 
 fn lower_item(
     lower: &mut Lowerer,
-    declaration: &ast::Decl,
-    group: Option<super::hir::CheckedGroup>,
+    site: &Span<()>,
+    kind: ItemKind,
     features: StandardFeatures,
 ) -> Result<(), ResolveError> {
-    match &declaration.value {
-        DeclKind::Comment(_) => {}
-        DeclKind::StaticAssert(_) => {}
-        DeclKind::Attribute(attributes) => {
-            if lower.types.flavor().is_gcc() {
-                for attribute in attributes {
-                    lower.warn(Warning::IgnoredAttributes, "attribute ignored", attribute);
-                }
-            }
-        }
-        DeclKind::Pragma(pragma) => {
+    match kind {
+        ItemKind::Empty => {}
+        ItemKind::Pragma(pragma) => {
             lower.floating_pragmas.apply(
                 &mut lower.context.region,
-                &pragma.kind,
+                &pragma,
                 PragmaPlacement::File,
             )?;
         }
-        DeclKind::Asm(asm) => {
-            let node = lower.types.asm_node(asm, Vec::new())?;
-            let lowered = declaration.derive(lower.asm(&node)?);
+        ItemKind::Asm(node) => {
+            let lowered = site.derive(lower.asm(&node?)?);
             lower.module.asm.push(lowered);
         }
-        DeclKind::Declaration(_) => {
-            let group = group.ok_or(ResolveError::Internal("missing declaration group"))??;
+        ItemKind::Declaration(group) => {
+            let group = group?;
             lower.declaration(&group, true)?;
         }
-        DeclKind::Function(_) => {
-            let body = lower
-                .types
-                .function_bodies
-                .remove(&declaration.id)
-                .ok_or(ResolveError::Internal("missing checked function body"))??;
+        ItemKind::Function(body) => {
+            let body = body?;
             lower.nested_functions = body.nested;
             let lowered = lower.function_definition(
-                &declaration.derive(()),
+                site,
                 &body.header,
                 &body.statements,
                 features.main_implicit_return_zero,
@@ -1227,21 +1183,19 @@ impl Lowerer {
     ) -> Result<Vec<Span<Statement>>, ResolveError> {
         let mut statements = Vec::new();
         if item.declarators.is_empty()
-            && let ast::TypeSpecifier::Tag(ast::TagSpecifier::Definition(tag)) = &item.specifiers.ty
-            && let Some(anchor) = self.types.tag_span(*tag)
+            && let Some(anchor) = &item.tag_definition
         {
-            self.capture_extents(&item.evaluations, &anchor, &mut statements)?;
+            self.capture_extents(&item.evaluations, anchor, &mut statements)?;
         }
-        let storage_class = item.specifiers.storage;
+        let storage_class = item.storage;
         for (index, &id) in item.declarators.iter().enumerate() {
             let decl = &self.types.hir[id];
-            let syntax = decl.syntax.clone();
-            let declarator = syntax.as_ref();
             let anchor = decl.site.clone();
-            let name = declarator
-                .declarator
-                .name()
+            let name = decl
+                .name
+                .clone()
                 .ok_or(ResolveError::Internal("unnamed declaration"))?;
+            let name = name.as_str();
             let folds_bounds = self.types.folds_object_bounds(global, storage_class);
             if !global {
                 let folding = std::mem::replace(&mut self.types.fold_const_objects, folds_bounds);
@@ -1259,11 +1213,11 @@ impl Lowerer {
                 self.types.fold_const_objects = folding;
                 captured?;
             }
-            let (resolved, binding, checked_parameters) =
+            let (resolved, binding, checked_parameters, syntax, specifiers) =
                 match self.types.hir[id].kind.as_ref().map_err(Clone::clone)? {
                     HirDeclKind::Object(object) => {
                         if let Some(statement) =
-                            self.object_declaration(&object.clone(), declarator, name)?
+                            self.object_declaration(&object.clone(), &anchor, name)?
                         {
                             statements.push(statement);
                         }
@@ -1279,12 +1233,20 @@ impl Lowerer {
                         ty,
                         binding,
                         parameters,
-                    } => (*ty, *binding, parameters.clone()),
+                        syntax,
+                        specifiers,
+                    } => (
+                        *ty,
+                        *binding,
+                        parameters.clone(),
+                        syntax.clone(),
+                        specifiers.clone(),
+                    ),
                 };
+            let declarator = syntax.as_ref();
             let binding = binding.map_or_else(|| self.declaration_id(declarator.id, name), Ok);
-            let attributes = item
-                .specifiers
-                .attributes_with(&declarator.declarator, &declarator.attributes);
+            let attributes =
+                specifiers.attributes_with(&declarator.declarator, &declarator.attributes);
             let resolved = match binding {
                 Ok(id) => self.types.inherit_convention(id, resolved),
                 Err(_) => resolved,
@@ -1328,8 +1290,7 @@ impl Lowerer {
                     self.redeclared(declarator.id, id)?;
                     continue;
                 }
-                let attributes = item
-                    .specifiers
+                let attributes = specifiers
                     .attributes_with(&declarator.declarator, &declarator.attributes)
                     .collect::<Vec<_>>();
                 self.types
@@ -1345,15 +1306,8 @@ impl Lowerer {
                     self.bare_weakrefs.insert(id);
                 }
                 self.types.pragmas.apply(name, &mut symbol);
-                self.record_function(
-                    id,
-                    declarator.id,
-                    &item.specifiers,
-                    &attributes,
-                    false,
-                    global,
-                )
-                .map_err(ResolveError::checked)?;
+                self.record_function(id, declarator.id, &specifiers, &attributes, false, global)
+                    .map_err(ResolveError::checked)?;
                 let parameters = match &checked_parameters {
                     Some(params) => self.parameters(params, None)?,
                     None if !prototyped => Parameters::Unprototyped,
@@ -1408,7 +1362,7 @@ impl Lowerer {
     fn object_declaration(
         &mut self,
         decl: &super::hir::ObjectDecl,
-        declarator: &ast::InitDeclarator,
+        declarator: &Span<()>,
         name: &str,
     ) -> Result<Option<Span<Statement>>, ResolveError> {
         let id = decl.binding;
@@ -1428,9 +1382,9 @@ impl Lowerer {
             self.bare_weakrefs.insert(id);
         }
         self.types.entities.merge_request(id, object.request)?;
-        let (ty, initializer) = match &declarator.initializer {
-            None => (ty, None),
-            Some(_) if matches!(ty, Type::VariableArray { .. }) => {
+        let (ty, initializer) = match decl.initialized {
+            false => (ty, None),
+            true if matches!(ty, Type::VariableArray { .. }) => {
                 let value = Value {
                     ty: ty.clone(),
                     node: declarator.derive(ValueKind::Aggregate {
@@ -1440,7 +1394,7 @@ impl Lowerer {
                 };
                 (ty, Some(value))
             }
-            Some(_) => {
+            true => {
                 let plan = decl.initializer.clone().ok_or(ResolveError::Internal(
                     "initializer plan not recorded by the checker",
                 ))?;

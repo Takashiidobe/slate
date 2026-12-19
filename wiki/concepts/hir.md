@@ -320,8 +320,8 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   is known. Block parameters are checked `Parameters` since 5.5.
 - With both bodies using `StmtId`s, `ExprKind::Ast` and `Lowerer::lower_ast`
   are gone.
-- Since 4.6, `TypeResolver::function_bodies` holds the checked `FunctionBody`
-  for each definition until phase 5. `CheckedStatements` keeps the IDs before
+- Since 4.6 each definition has a checked `FunctionBody`. Since 5.10 it is
+  owned by the definition's `hir::Item`. `CheckedStatements` keeps the IDs before
   the first build failure and that error. Lowering visits those IDs first so
   an earlier declaration error takes precedence over a failed use. The checker
   continues collecting diagnostics throughout the body.
@@ -408,10 +408,26 @@ lowering builds the place without the type name or initializer items.
 `compound_storage` is gone; the checker's constant-address rule reads the
 node's storage.
 
+Done in slate-5exy.29.5.10: the checker leaves one `hir::Item` on each
+`ItemResolution` (`checked`). An item has its node, site, comment, the name it
+defines (used to place a redefinition's comments), its forward tag name, and
+an `ItemKind`: `Empty`, `Pragma`, `Asm` (the node built by `asm_node`),
+`Declaration(CheckedGroup)` or `Function(FunctionBody)`. The definition owns
+its body, so `TypeResolver::function_bodies` is gone. Lowering walks the items
+in order. It never reads `unit.decls`, and only the checker computes
+`defined_symbols` (now on `TypeResolver`). The checker also warns about
+file-scope attribute declarations. `DeclGroup` keeps `storage` and the
+tag-definition anchor instead of the specifiers. `Decl` keeps the declarator
+name instead of the syntax, and `ObjectDecl.initialized` records whether an
+initializer was written.
+
 The following steps replace remaining syntax on declarations:
 
-- Prototypes still check function attributes, the symbol and
-  `record_function` in lowering from the declarator.
+- slate-5exy.29.5.11: prototypes still check function attributes, the symbol
+  and `record_function` in lowering. `DeclKind::Declarator` carries the
+  `InitDeclarator` and shared specifiers only for that purpose, and
+  `FunctionHeader` keeps the specifiers and attributes that `record_function`
+  (and `finish_functions`' attribute rendering) read.
 
 ## Variably modified types
 
