@@ -483,9 +483,11 @@ it and phase 6 deletes it.
   - Header wraps open around the node and are emitted in list order. A hole is
     kept only when its expansion was opened by an enclosing node or by a value
     later in the list (an outer layer), as when each layer was lowered on its own.
-  - A subscript's base is lowered as a place and then read (`Offset.subscript`),
-    so its argument hole sits on the place; rewrites rely on it
-    (slate-5exy.29.3.5.8).
+  - An lvalue operand with an argument hole is lowered as a place and then read
+    or decayed (`Lowerer::read_argument_place`), so the hole sits on the place
+    and the read belongs to the macro body; value wraps of the same node stay on
+    the read value. One rule for every operand (slate-5exy.29.3.5.8).
+    `Offset.subscript` stays only for the folder's address-constant check.
   - A folded `constexpr` operand is a `Constant` built by `operand_id`, so the
     parent's AST lookups keep the original node. A comma's left side is built
     with `operand_id`.

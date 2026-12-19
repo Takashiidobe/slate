@@ -225,6 +225,41 @@ impl FunctionLowerer<'_, '_> {
         lowered
     }
 
+    pub(super) fn with_inlined_subtree<T>(
+        &mut self,
+        value: &ir::Value,
+        lower: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        struct Nodes(Vec<NodeId>);
+        impl ir::ReadVisitor for Nodes {
+            fn value(&mut self, value: &ir::Value) {
+                self.0.push(value.node.id);
+            }
+            fn place(&mut self, place: &ir::Place) {
+                self.0.push(place.id);
+            }
+        }
+        let mut nodes = Nodes(Vec::new());
+        ir::walk_value_ref(value, &mut nodes);
+        let mut expansions: Vec<MacroExpansionId> = Vec::new();
+        for id in nodes.0 {
+            for wrap in self.remaining_macro_wraps(id) {
+                if let ir::MacroWrap::Value(expansion) = *wrap
+                    && !self.inlined_expansions.contains(&expansion)
+                    && !expansions.contains(&expansion)
+                {
+                    expansions.push(expansion);
+                }
+            }
+        }
+        self.inlined_expansions.extend(&expansions);
+        let lowered = lower(self);
+        for expansion in &expansions {
+            self.inlined_expansions.remove(expansion);
+        }
+        lowered
+    }
+
     pub(super) fn outer_macro_argument(
         &self,
         value: &ir::Value,

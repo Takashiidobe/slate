@@ -95,12 +95,12 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:     fn %[[VALUE_callee:[0-9]+]] @callee(%[[VALUE_value:[0-9]+]] value: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_add3:[0-9]+]] @add3(%[[VALUE_a:[0-9]+]] a: i32, %[[VALUE_b:[0-9]+]] b: i32, %[[VALUE_c:[0-9]+]] c: i32) -> i32 [linkage=external];
 // IR-NEXT:     fn %[[VALUE_use:[0-9]+]] @use(%[[VALUE_pair:[0-9]+]] pair: ptr<@type[[TYPE_pair]]>, %[[VALUE_i:[0-9]+]] i: i32, %[[VALUE_j:[0-9]+]] j: i32) -> i32 [linkage=external] [fallthrough=ub_if_used] {
-// IR-NEXT:         let %[[VALUE_results:[0-9]+]] results: i32 [storage=automatic] = mul<i32>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE0:]].0"] [macro=TIMES2#1 arg0], const<i32>(2) [macro=TIMES2#1 body]) [macro_value="#{{[0-9]+}}"] [macro=TIMES2#1 body];
+// IR-NEXT:         let %[[VALUE_results:[0-9]+]] results: i32 [storage=automatic] = mul<i32>(read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE0:]].0"]) [macro=TIMES2#1 arg0], const<i32>(2) [macro=TIMES2#1 body]) [macro_value="#{{[0-9]+}}"] [macro=TIMES2#1 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(read<i32>(%[[VALUE_i]]) [macro=TIMES2#2 arg0], mul<i32>(read<i32>(%[[VALUE_j]]) [macro=TIMES2#2 arg0], const<i32>(2) [macro=TIMES2#2 body]) [macro=TIMES2#2 body]) [macro=TIMES2#2 body]));
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(mul<i32>(const<i32>(3), read<i32>(%[[VALUE_i]]) [macro=PLUS#3 arg0]), read<i32>(%[[VALUE_j]]) [macro=PLUS#3 arg1])));
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(add<i32>(read<i32>(%[[VALUE_i]]) [macro=ADD_ONE#4 arg0], read<i32>(%[[VALUE_j]]) [macro=ADD_ONE#4 arg0]) [macro_arg="#[[#NODE1:]].0"] [macro=ADD_ONE#4 arg0], const<i32>(1) [macro=ADD_ONE#4 body]) [macro_value="#{{[0-9]+}}"] [macro=ADD_ONE#4 body]));
 // IR-NEXT:         macro_body #[[#NODE2:]] {
-// IR-NEXT:             write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_results]])), read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE2]].1"] [macro=SET#5 arg1]) [macro=SET#5 body];
+// IR-NEXT:             write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_results]])), read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE2]].1"]) [macro=SET#5 arg1]) [macro=SET#5 body];
 // IR-NEXT:         }
 // IR-NEXT:         macro_body #[[#NODE3:]] { [macro=SETS#6 body]
 // IR-NEXT:             write<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE3]].0"], const<i32>(1) [macro=SETS#6 body]) [macro=SETS#6 body];
@@ -121,13 +121,13 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:                 }
 // IR-NEXT:             while ne<i32>(const<i32>(0) [macro=WRAP#9 body], const<i32>(0) [macro=WRAP#9 body]) [macro=WRAP#9 body];
 // IR-NEXT:         }
-// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], truncate<i32>(add<i64>(widen<i64>(old<i32>), widen<i64>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE6:]].1"] [macro=CAST#10 arg1]) [macro_cast="i64"] [macro_value="#{{[0-9]+}}"] [macro=CAST#10 body])));
-// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, from_bool<i32>(ne<ptr<i8>>(int_to_ptr<ptr<i8>>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE7:]].1"] [macro=CAST#11 arg1]) [macro_value="#{{[0-9]+}}"] [macro=CAST#11 body], null<ptr<i8>>))));
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], truncate<i32>(add<i64>(widen<i64>(old<i32>), widen<i64>(read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE6:]].1"]) [macro=CAST#10 arg1]) [macro_cast="i64"] [macro_value="#{{[0-9]+}}"] [macro=CAST#10 body])));
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, from_bool<i32>(ne<ptr<i8>>(int_to_ptr<ptr<i8>>(read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE7:]].1"]) [macro=CAST#11 arg1]) [macro_value="#{{[0-9]+}}"] [macro=CAST#11 body], null<ptr<i8>>))));
 // IR-NEXT:         macro_body #[[#NODE8:]] {
 // IR-NEXT:             do %[[VALUE1:[0-9]+]]
 // IR-NEXT:                 { [macro=LOCAL#12 body]
-// IR-NEXT:                     let %[[VALUE_t:[0-9]+]] t: i32 [storage=automatic] = read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE8]].1"] [macro=LOCAL#12 arg1] [macro=LOCAL#12 body];
-// IR-NEXT:                     write<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE8]].1"], read<i32>(%[[VALUE_j]]) [macro_arg="#[[#NODE8]].2"] [macro=LOCAL#12 arg2]) [macro=LOCAL#12 body];
+// IR-NEXT:                     let %[[VALUE_t:[0-9]+]] t: i32 [storage=automatic] = read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE8]].1"]) [macro=LOCAL#12 arg1] [macro=LOCAL#12 body];
+// IR-NEXT:                     write<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE8]].1"], read<i32>(%[[VALUE_j]] [macro_arg="#[[#NODE8]].2"]) [macro=LOCAL#12 arg2]) [macro=LOCAL#12 body];
 // IR-NEXT:                     write<i32>(%[[VALUE_j]] [macro_arg="#[[#NODE8]].2"], read<i32>(%[[VALUE_t]]) [macro=LOCAL#12 body]) [macro=LOCAL#12 body];
 // IR-NEXT:                 }
 // IR-NEXT:             while ne<i32>(const<i32>(0) [macro=LOCAL#12 body], const<i32>(0) [macro=LOCAL#12 body]) [macro=LOCAL#12 body];
@@ -135,8 +135,8 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:         macro_body #[[#NODE9:]] {
 // IR-NEXT:             do %[[VALUE2:[0-9]+]]
 // IR-NEXT:                 { [macro=LOCAL#13 body]
-// IR-NEXT:                     let %[[VALUE_t_2:[0-9]+]] t: u64 [storage=automatic] = reinterpret<u64>(widen<i64>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE9]].1"] [macro=LOCAL#13 arg1]) [macro=LOCAL#13 arg1]) [macro=LOCAL#13 arg1] [macro=LOCAL#13 body];
-// IR-NEXT:                     write<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE9]].1"], read<i32>(%[[VALUE_j]]) [macro_arg="#[[#NODE9]].2"] [macro=LOCAL#13 arg2]) [macro=LOCAL#13 body];
+// IR-NEXT:                     let %[[VALUE_t_2:[0-9]+]] t: u64 [storage=automatic] = reinterpret<u64>(widen<i64>(read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE9]].1"]) [macro=LOCAL#13 arg1]) [macro=LOCAL#13 arg1]) [macro=LOCAL#13 arg1] [macro=LOCAL#13 body];
+// IR-NEXT:                     write<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE9]].1"], read<i32>(%[[VALUE_j]] [macro_arg="#[[#NODE9]].2"]) [macro=LOCAL#13 arg2]) [macro=LOCAL#13 body];
 // IR-NEXT:                     write<i32>(%[[VALUE_j]] [macro_arg="#[[#NODE9]].2"], reinterpret<i32>(truncate<u32>(read<u64>(%[[VALUE_t_2]]) [macro=LOCAL#13 body]) [macro=LOCAL#13 body]) [macro=LOCAL#13 body]) [macro=LOCAL#13 body];
 // IR-NEXT:                 }
 // IR-NEXT:             while ne<i32>(const<i32>(0) [macro=LOCAL#13 body], const<i32>(0) [macro=LOCAL#13 body]) [macro=LOCAL#13 body];
@@ -144,23 +144,23 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:         macro_body #[[#NODE10:]] {
 // IR-NEXT:             do %[[VALUE3:[0-9]+]]
 // IR-NEXT:                 { [macro=CONST_LOCAL#14 body]
-// IR-NEXT:                     let %[[VALUE_t_3:[0-9]+]] t: i32 [storage=automatic] [const] = read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE10]].1"] [macro=CONST_LOCAL#14 arg1] [macro=CONST_LOCAL#14 body];
+// IR-NEXT:                     let %[[VALUE_t_3:[0-9]+]] t: i32 [storage=automatic] [const] = read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE10]].1"]) [macro=CONST_LOCAL#14 arg1] [macro=CONST_LOCAL#14 body];
 // IR-NEXT:                     read<i32>(%[[VALUE_t_3]]) [macro=CONST_LOCAL#14 body] [macro=CONST_LOCAL#14 body];
 // IR-NEXT:                 }
 // IR-NEXT:             while ne<i32>(const<i32>(0) [macro=CONST_LOCAL#14 body], const<i32>(0) [macro=CONST_LOCAL#14 body]) [macro=CONST_LOCAL#14 body];
 // IR-NEXT:         }
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(field0(deref(read<ptr<@type[[TYPE_pair]]>>(%[[VALUE_pair]])))) [macro_value="#[[#NODE11:]]"] [macro=FIELD#15 body]));
-// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE12:]].1"] [macro=CALL#16 arg1]) [macro_value="#{{[0-9]+}}"] [macro=CALL#16 body];
+// IR-NEXT:         let %[[VALUE4:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE12:]].1"]) [macro=CALL#16 arg1]) [macro_value="#{{[0-9]+}}"] [macro=CALL#16 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE4]])));
 // IR-NEXT:         write<i32>(%[[VALUE_results]], const<i32>(1) [macro=STATEMENT#17 arg0]) [macro=STATEMENT#17 arg0];
 // IR-NEXT:         ;
-// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE13:]].0"] [macro=TWICE#18 arg0], read<i32>(%[[VALUE_i]]) [macro_arg="#{{[0-9]+}}.0"] [macro=TWICE#18 arg0]) [macro_value="#{{[0-9]+}}"] [macro=TWICE#18 body]));
+// IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE13:]].0"]) [macro=TWICE#18 arg0], read<i32>(%[[VALUE_i]] [macro_arg="#{{[0-9]+}}.0"]) [macro=TWICE#18 arg0]) [macro_value="#{{[0-9]+}}"] [macro=TWICE#18 body]));
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, add<i32>(add<i32>(read<i32>(%[[VALUE_i]]) [macro=ADD_ONE#20 arg0] [macro=OUTER#19 arg0], read<i32>(%[[VALUE_j]]) [macro=ADD_ONE#20 arg0] [macro=OUTER#19 arg0]) [macro_arg="#[[#NODE14:]].0"] [macro_arg="#[[#NODE15:]].0"] [macro=ADD_ONE#20 arg0] [macro=OUTER#19 arg0], const<i32>(1) [macro=ADD_ONE#20 body] [macro=OUTER#19 body]) [macro_value="#{{[0-9]+}}"] [macro_value="#{{[0-9]+}}"] [macro=ADD_ONE#20 body] [macro=OUTER#19 body]));
-// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE16:]].0"] [macro=TRACE#21 arg0]) [macro_value="#{{[0-9]+}}"] [macro=TRACE#21 body];
+// IR-NEXT:         let %[[VALUE5:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE16:]].0"]) [macro=TRACE#21 arg0]) [macro_value="#{{[0-9]+}}"] [macro=TRACE#21 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE5]])));
 // IR-NEXT:         macro_body #[[#NODE17:]] { [macro=SET_DOUBLE#22 body]
 // IR-NEXT:             { [macro=SET_DOUBLE#22 body]
-// IR-NEXT:                 write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_results]])), mul<i32>(read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE17]].1"] [macro=SET_DOUBLE#22 arg1], const<i32>(2) [macro=SET_DOUBLE#22 body]) [macro=SET_DOUBLE#22 body]) [macro=SET_DOUBLE#22 body];
+// IR-NEXT:                 write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_results]])), mul<i32>(read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE17]].1"]) [macro=SET_DOUBLE#22 arg1], const<i32>(2) [macro=SET_DOUBLE#22 body]) [macro=SET_DOUBLE#22 body]) [macro=SET_DOUBLE#22 body];
 // IR-NEXT:             }
 // IR-NEXT:         }
 // IR-NEXT:         ;
@@ -168,13 +168,13 @@ int use(struct pair *pair, int i, int j) {
 // IR-NEXT:             write<i32>(deref(addr_of<ptr<i32>>(%[[VALUE_results]])), add<i32>(read<i32>(%[[VALUE_i]]) [macro=SET_DOUBLE#23 arg1], mul<i32>(read<i32>(%[[VALUE_j]]) [macro=SET_DOUBLE#23 arg1], const<i32>(2) [macro=SET_DOUBLE#23 body]) [macro=SET_DOUBLE#23 body]) [macro=SET_DOUBLE#23 body]) [macro=SET_DOUBLE#23 body];
 // IR-NEXT:         }
 // IR-NEXT:         ;
-// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE18:]].0"] [macro=VCALL#24 arg0], read<i32>(%[[VALUE_j]]) [macro_arg="#{{[0-9]+}}.0"] [macro=VCALL#24 arg0], const<i32>(1) [macro_arg="#{{[0-9]+}}.0"] [macro=VCALL#24 arg0]) [macro_value="#{{[0-9]+}}"] [macro=VCALL#24 body];
+// IR-NEXT:         let %[[VALUE6:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE18:]].0"]) [macro=VCALL#24 arg0], read<i32>(%[[VALUE_j]] [macro_arg="#{{[0-9]+}}.0"]) [macro=VCALL#24 arg0], const<i32>(1) [macro_arg="#{{[0-9]+}}.0"] [macro=VCALL#24 arg0]) [macro_value="#{{[0-9]+}}"] [macro=VCALL#24 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE6]])));
-// IR-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE19:]].0"] [macro=VTAIL#25 arg0], read<i32>(%[[VALUE_j]]) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#25 arg1], const<i32>(2) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#25 arg1]) [macro_value="#{{[0-9]+}}"] [macro=VTAIL#25 body];
+// IR-NEXT:         let %[[VALUE7:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE19:]].0"]) [macro=VTAIL#25 arg0], read<i32>(%[[VALUE_j]] [macro_arg="#{{[0-9]+}}.1"]) [macro=VTAIL#25 arg1], const<i32>(2) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#25 arg1]) [macro_value="#{{[0-9]+}}"] [macro=VTAIL#25 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE7]])));
-// IR-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32>(call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE20:]].0"] [macro=VTAIL#26 arg0], add<i32>(read<i32>(%[[VALUE_j]]) [macro=VTAIL#26 arg1], const<i32>(1) [macro=VTAIL#26 arg1]) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#26 arg1], const<i32>(3) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#26 arg1]) [macro_value="#{{[0-9]+}}"] [macro=VTAIL#26 body], call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE21:]].0"] [macro=VMID#27 arg0], read<i32>(%[[VALUE_j]]) [macro_arg="#{{[0-9]+}}.0"] [macro=VMID#27 arg0], const<i32>(0) [macro=VMID#27 body]) [macro_value="#{{[0-9]+}}"] [macro=VMID#27 body]);
+// IR-NEXT:         let %[[VALUE8:[0-9]+]]: i32 [synthetic] = add<i32>(call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE20:]].0"]) [macro=VTAIL#26 arg0], add<i32>(read<i32>(%[[VALUE_j]]) [macro=VTAIL#26 arg1], const<i32>(1) [macro=VTAIL#26 arg1]) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#26 arg1], const<i32>(3) [macro_arg="#{{[0-9]+}}.1"] [macro=VTAIL#26 arg1]) [macro_value="#{{[0-9]+}}"] [macro=VTAIL#26 body], call<i32>(%[[VALUE_add3]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE21:]].0"]) [macro=VMID#27 arg0], read<i32>(%[[VALUE_j]] [macro_arg="#{{[0-9]+}}.0"]) [macro=VMID#27 arg0], const<i32>(0) [macro=VMID#27 body]) [macro_value="#{{[0-9]+}}"] [macro=VMID#27 body]);
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE8]])));
-// IR-NEXT:         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]]) [macro_arg="#[[#NODE22:]].0"] [macro=VNONE#28 arg0]) [macro_value="#{{[0-9]+}}"] [macro=VNONE#28 body];
+// IR-NEXT:         let %[[VALUE9:[0-9]+]]: i32 [synthetic] = call<i32>(%[[VALUE_callee]], read<i32>(%[[VALUE_i]] [macro_arg="#[[#NODE22:]].0"]) [macro=VNONE#28 arg0]) [macro_value="#{{[0-9]+}}"] [macro=VNONE#28 body];
 // IR-NEXT:         update<i32, result=new>(%[[VALUE_results]], add<i32>(old<i32>, read<i32>(%[[VALUE9]])));
 // IR-NEXT:         return add<i32>(read<i32>(%[[VALUE_results]]), const<i32>(3) [macro_value="#[[#NODE23:]]"] [macro=COUNT#29 body]);
 // IR-NEXT:     }

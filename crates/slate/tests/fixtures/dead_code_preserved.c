@@ -146,8 +146,8 @@ int main(void) {
 // CHECK-NEXT:     EVAL!(a);
 // CHECK-NEXT:     EVAL!(bump());
 // CHECK-NEXT:     a += 1;
-// CHECK-NEXT:     PICK!(a != 0, bump());
-// CHECK-NEXT:     PICK!(a == 0, bump());
+// CHECK-NEXT:     PICK!(a, bump());
+// CHECK-NEXT:     PICK__2!(a == 0, bump());
 // CHECK-NEXT:     a
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn lifted_then(a: i32, b: i32) -> i32 {

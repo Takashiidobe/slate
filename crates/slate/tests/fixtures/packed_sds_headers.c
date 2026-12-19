@@ -215,13 +215,13 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SDS_HDR__2 {
 // CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         unsafe { $s.sub(3) as *mut sdshdr8 }
+// CHECK-NEXT:         unsafe { $s.sub(17) as *mut sdshdr64 }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SDS_HDR__3 {
 // CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         unsafe { $s.sub(17) as *mut sdshdr64 }
+// CHECK-NEXT:         unsafe { $s.sub(3) as *mut sdshdr8 }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -261,13 +261,13 @@ int main(void) {
 // CHECK-NEXT: fn sdslen(s: *mut i8) -> u64 {
 // CHECK-NEXT:     match (unsafe { *s.offset(-1 as isize) as i32 }) & 7 {
 // CHECK-NEXT:         1 => {
-// CHECK-NEXT:             return unsafe { (*SDS_HDR__2!(s)).len as u64 };
+// CHECK-NEXT:             return unsafe { (*SDS_HDR__3!(s)).len as u64 };
 // CHECK-NEXT:         }
 // CHECK-NEXT:         2 => {
 // CHECK-NEXT:             return unsafe { (*SDS_HDR!(s)).len as u64 };
 // CHECK-NEXT:         }
 // CHECK-NEXT:         4 => {
-// CHECK-NEXT:             return unsafe { (*SDS_HDR__3!(s)).len };
+// CHECK-NEXT:             return unsafe { (*SDS_HDR__2!(s)).len };
 // CHECK-NEXT:         }
 // CHECK-NEXT:         _ => {}
 // CHECK-NEXT:     }
@@ -277,7 +277,7 @@ int main(void) {
 // CHECK-NEXT: fn sdsavail(s: *mut i8) -> u64 {
 // CHECK-NEXT:     match (unsafe { *s.offset(-1 as isize) as i32 }) & 7 {
 // CHECK-NEXT:         1 => {
-// CHECK-NEXT:             let sh: *mut sdshdr8 = SDS_HDR__2!(s);
+// CHECK-NEXT:             let sh: *mut sdshdr8 = SDS_HDR__3!(s);
 // CHECK-NEXT:             return unsafe { (((*sh).alloc as i32) - ((*sh).len as i32)) as u64 };
 // CHECK-NEXT:         }
 // CHECK-NEXT:         2 => {
@@ -285,7 +285,7 @@ int main(void) {
 // CHECK-NEXT:             return unsafe { (((*sh).alloc as i32) - ((*sh).len as i32)) as u64 };
 // CHECK-NEXT:         }
 // CHECK-NEXT:         4 => {
-// CHECK-NEXT:             let sh: *mut sdshdr64 = SDS_HDR__3!(s);
+// CHECK-NEXT:             let sh: *mut sdshdr64 = SDS_HDR__2!(s);
 // CHECK-NEXT:             return unsafe { (*sh).alloc.wrapping_sub((*sh).len) };
 // CHECK-NEXT:         }
 // CHECK-NEXT:         _ => {}
@@ -312,7 +312,7 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT:     match r#type {
 // CHECK-NEXT:         1 => {
-// CHECK-NEXT:             let sh: *mut sdshdr8 = SDS_HDR__2!(s);
+// CHECK-NEXT:             let sh: *mut sdshdr8 = SDS_HDR__3!(s);
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 (*sh).len = len as u8;
 // CHECK-NEXT:                 (*sh).alloc = len.wrapping_add(15) as u8;
@@ -326,7 +326,7 @@ int main(void) {
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         4 => {
-// CHECK-NEXT:             let sh: *mut sdshdr64 = SDS_HDR__3!(s);
+// CHECK-NEXT:             let sh: *mut sdshdr64 = SDS_HDR__2!(s);
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 (*sh).len = len;
 // CHECK-NEXT:                 (*sh).alloc = len.wrapping_add(15);
@@ -348,7 +348,7 @@ int main(void) {
 // CHECK-NEXT:     match (unsafe { *s.offset(-1 as isize) as i32 }) & 7 {
 // CHECK-NEXT:         1 => {
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*SDS_HDR__2!(s)).len = ((*SDS_HDR__2!(s)).len as u64).wrapping_add(inc)
+// CHECK-NEXT:                 (*SDS_HDR__3!(s)).len = ((*SDS_HDR__3!(s)).len as u64).wrapping_add(inc)
 // CHECK-NEXT:                     as u8;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
@@ -360,7 +360,7 @@ int main(void) {
 // CHECK-NEXT:         }
 // CHECK-NEXT:         4 => {
 // CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 (*SDS_HDR__3!(s)).len = (*SDS_HDR__3!(s)).len.wrapping_add(1);
+// CHECK-NEXT:                 (*SDS_HDR__2!(s)).len = (*SDS_HDR__2!(s)).len.wrapping_add(1);
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         _ => {}

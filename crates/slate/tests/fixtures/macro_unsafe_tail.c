@@ -20,7 +20,7 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn maximum(value: &i32, floor: i32) -> i32 {
-// CHECK-NEXT:     MAX!(*value, floor)
+// CHECK-NEXT:     unsafe { MAX!(*(value as *const i32), floor) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

@@ -232,7 +232,7 @@ void project(int n) { assert(n); }
 // MACROS-NEXT:     }
 // MACROS-NEXT:     fn %[[VALUE_macros:[0-9]+]] @macros(%[[VALUE_n_5:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // MACROS-NEXT:         macro_body #[[#NODE0:]] {
-// MACROS-NEXT:             assert(gt<i32>(read<i32>(%[[VALUE_n_5]]) [macro_arg="#[[#NODE0]].0"] [macro=assert#17 arg0] [macro=CHECK#16 arg0], const<i32>(0) [macro=assert#17 arg0] [macro=CHECK#16 body]) [macro=assert#17 arg0] [macro=CHECK#16 body]) [macro=assert#17 body] [macro=CHECK#16 body];
+// MACROS-NEXT:             assert(gt<i32>(read<i32>(%[[VALUE_n_5]] [macro_arg="#[[#NODE0]].0"]) [macro=assert#17 arg0] [macro=CHECK#16 arg0], const<i32>(0) [macro=assert#17 arg0] [macro=CHECK#16 body]) [macro=assert#17 arg0] [macro=CHECK#16 body]) [macro=assert#17 body] [macro=CHECK#16 body];
 // MACROS-NEXT:         }
 // MACROS-NEXT:         macro_body #[[#NODE1:]] {
 // MACROS-NEXT:             assert(gt<i32>(read<i32>(%[[VALUE_n_5]]) [macro=assert#19 arg0] [macro=FORWARD#18 arg0], const<i32>(1) [macro=assert#19 arg0] [macro=FORWARD#18 arg0]) [macro_arg="#[[#NODE1]].0"] [macro=assert#19 arg0] [macro=FORWARD#18 arg0]) [macro=assert#19 body] [macro=FORWARD#18 body];
@@ -244,12 +244,12 @@ void project(int n) { assert(n); }
 // MACROS-NEXT:             assert(ne<i32>(const<i32>(0) [macro_arg="#[[#NODE3]].0"] [macro=assert#23 arg0] [macro=FORWARD#22 arg0], const<i32>(0) [macro=assert#23 arg0] [macro=FORWARD#22 arg0]) [macro=assert#23 arg0] [macro=FORWARD#22 arg0]) [macro=assert#23 body] [macro=FORWARD#22 body];
 // MACROS-NEXT:         }
 // MACROS-NEXT:         macro_body #[[#NODE4:]] {
-// MACROS-NEXT:             assert(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_n_5]]) [macro_arg="#[[#NODE4]].0"] [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg0], const<i32>(0) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg0]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg0], ne<ptr<i8>>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_3]]) [macro_arg="#[[#NODE4]].1"] [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1], null<ptr<i8>> [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 body]) [macro=assert#25 body] [macro=WITH_MESSAGE#24 body];
+// MACROS-NEXT:             assert(logical_and<bool>(ne<i32>(read<i32>(%[[VALUE_n_5]] [macro_arg="#[[#NODE4]].0"]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg0], const<i32>(0) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg0]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg0], ne<ptr<i8>>(array_decay<ptr<i8>, length=Some(9)>(%[[VALUE_str_3]] [macro_arg="#[[#NODE4]].1"]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1], null<ptr<i8>> [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 arg1]) [macro=assert#25 arg0] [macro=WITH_MESSAGE#24 body]) [macro=assert#25 body] [macro=WITH_MESSAGE#24 body];
 // MACROS-NEXT:         }
 // MACROS-NEXT:     }
 // MACROS-NEXT:     fn %[[VALUE_project:[0-9]+]] @project(%[[VALUE_n_6:[0-9]+]] n: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // MACROS-NEXT:         macro_body #[[#NODE5:]] {
-// MACROS-NEXT:             if ne<i32>(read<i32>(%[[VALUE_n_6]]) [macro_arg="#[[#NODE5]].0"] [macro=assert#26 arg0], const<i32>(0) [macro=assert#26 arg0]) [macro=assert#26 arg0] [macro=assert#26 body]
+// MACROS-NEXT:             if ne<i32>(read<i32>(%[[VALUE_n_6]] [macro_arg="#[[#NODE5]].0"]) [macro=assert#26 arg0], const<i32>(0) [macro=assert#26 arg0]) [macro=assert#26 arg0] [macro=assert#26 body]
 // MACROS-NEXT:                 const<i32>(0) [macro=assert#26 body] [macro=assert#26 body];
 // MACROS-NEXT:             else
 // MACROS-NEXT:                 call<i32>(%[[VALUE_next]]) [macro=assert#26 body] [macro=assert#26 body];

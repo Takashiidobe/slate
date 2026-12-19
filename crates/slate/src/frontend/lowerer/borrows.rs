@@ -373,8 +373,7 @@ impl FunctionLowerer<'_, '_> {
             if let Some(literal) = self.string_elements(place, start..end, target)? {
                 return Ok(literal);
             }
-            let base =
-                self.with_inlined_macros(pointer.node.id, |lowerer| lowerer.lower_place(place))?;
+            let base = self.with_inlined_subtree(pointer, |lowerer| lowerer.lower_place(place))?;
             return Ok(Expr::Ref {
                 mutable: target.mutable,
                 expr: Box::new(Expr::Index {

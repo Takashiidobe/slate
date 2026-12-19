@@ -26,24 +26,27 @@ int item_sum(const int *values, int count) {
 // CHECK-NEXT: use crate::__slate_types::item;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: pub extern "C-unwind" fn item_get(p: &item) -> i32 {
-// CHECK-NEXT:     (*p).n + (*p).k
+// CHECK-NEXT: pub extern "C-unwind" fn item_get(p: *const item) -> i32 {
+// CHECK-NEXT:     unsafe { (*p).n + (*p).k }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: pub extern "C-unwind" fn item_set(p: &mut item, v: i32) -> i32 {
-// CHECK-NEXT:     (*p).n = v;
-// CHECK-NEXT:     (*p).k
+// CHECK-NEXT: pub extern "C-unwind" fn item_set(p: *mut item, v: i32) -> i32 {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*p).n = v;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { (*p).k }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
-// CHECK-NEXT: pub extern "C-unwind" fn item_maybe(p: Option<&mut item>) -> i32 {
-// CHECK-NEXT:     let mut p = p;
-// CHECK-NEXT:     let Some(p) = p.as_deref_mut() else {
+// CHECK-NEXT: pub extern "C-unwind" fn item_maybe(p: *mut item) -> i32 {
+// CHECK-NEXT:     if p.is_null() {
 // CHECK-NEXT:         return -1;
-// CHECK-NEXT:     };
-// CHECK-NEXT:     (*p).k += 1;
-// CHECK-NEXT:     (*p).k
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*p).k += 1;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { (*p).k }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]

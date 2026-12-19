@@ -36,18 +36,22 @@ int main(void) {
 // CHECK-NEXT:     typer: u64,
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn build(its: &its) -> i32 {
+// CHECK-NEXT: fn build(its: *mut its) -> i32 {
 // CHECK-NEXT:     let mut r: i32 = 0;
-// CHECK-NEXT:     if IS_V4_1!((its as *const its) as *mut its) {
+// CHECK-NEXT:     if IS_V4_1!(its) {
 // CHECK-NEXT:         r = 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     r
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let v4: its = its { typer: 1u64 << 40i32 };
-// CHECK-NEXT:     let v3: its = its { typer: 1u64 << 39i32 };
-// CHECK-NEXT:     println!("{} {}", build(&v4), build(&v3));
+// CHECK-NEXT:     let mut v4: its = its { typer: 1u64 << 40i32 };
+// CHECK-NEXT:     let mut v3: its = its { typer: 1u64 << 39i32 };
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         build(core::ptr::addr_of_mut!(v4)),
+// CHECK-NEXT:         build(core::ptr::addr_of_mut!(v3))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

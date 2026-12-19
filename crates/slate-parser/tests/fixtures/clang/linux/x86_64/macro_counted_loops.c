@@ -56,7 +56,7 @@ int sum(const int *a, int n) {
 // IR-NEXT:         for %[[VALUE1:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:                 let %[[VALUE_i_2:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
-// IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), mul<i32>(read<i32>(%[[VALUE_n]]) [macro_arg="#[[#NODE1:]].0"] [macro=TWICE#1 arg0], const<i32>(2) [macro=TWICE#1 body]) [macro_value="#{{[0-9]+}}"] [macro=TWICE#1 body])
+// IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_2]]), mul<i32>(read<i32>(%[[VALUE_n]] [macro_arg="#[[#NODE1:]].0"]) [macro=TWICE#1 arg0], const<i32>(2) [macro=TWICE#1 body]) [macro_value="#{{[0-9]+}}"] [macro=TWICE#1 body])
 // IR-NEXT:             increment: {
 // IR-NEXT:                 update<i32, result=new>(%[[VALUE_i_2]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;
@@ -66,7 +66,7 @@ int sum(const int *a, int n) {
 // IR-NEXT:         for %[[VALUE2:[0-9]+]]
 // IR-NEXT:             init:
 // IR-NEXT:                 let %[[VALUE_i_3:[0-9]+]] i: i32 [storage=automatic] = const<i32>(0);
-// IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_3]]) [macro_arg="#[[#NODE2:]].0"] [macro=BELOW#2 arg0], read<i32>(%[[VALUE_n]]) [macro_arg="#{{[0-9]+}}.1"] [macro=BELOW#2 arg1]) [macro_value="#{{[0-9]+}}"] [macro=BELOW#2 body]
+// IR-NEXT:             condition: lt<i32>(read<i32>(%[[VALUE_i_3]] [macro_arg="#[[#NODE2:]].0"]) [macro=BELOW#2 arg0], read<i32>(%[[VALUE_n]] [macro_arg="#{{[0-9]+}}.1"]) [macro=BELOW#2 arg1]) [macro_value="#{{[0-9]+}}"] [macro=BELOW#2 body]
 // IR-NEXT:             increment: {
 // IR-NEXT:                 update<i32, result=new>(%[[VALUE_i_3]], add<i32>(old<i32>, const<i32>(1)));
 // IR-NEXT:                 yield void;

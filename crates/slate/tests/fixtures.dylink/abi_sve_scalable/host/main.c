@@ -48,20 +48,55 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! dl_open {
-// CHECK-NEXT:     ($path:expr) => {
+// CHECK-NEXT:     () => {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             dlopen((($path) as *const u8) as *const core::ffi::c_char, 0x00002i32 | 0i32)
-// CHECK-NEXT:                 as *mut ()
+// CHECK-NEXT:             dlopen(
+// CHECK-NEXT:                 c"./libdep.so".as_ptr() as *const core::ffi::c_char,
+// CHECK-NEXT:                 0x00002i32 | 0i32,
+// CHECK-NEXT:             ) as *mut ()
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! dl_sym {
-// CHECK-NEXT:     ($handle:expr, $name:expr) => {
+// CHECK-NEXT:     ($handle:expr) => {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             dlsym(
 // CHECK-NEXT:                 ($handle) as *mut core::ffi::c_void,
-// CHECK-NEXT:                 (($name) as *const u8) as *const core::ffi::c_char,
+// CHECK-NEXT:                 c"sve_masked_scale".as_ptr() as *const core::ffi::c_char,
+// CHECK-NEXT:             ) as *mut ()
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! dl_sym__2 {
+// CHECK-NEXT:     ($handle:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             dlsym(
+// CHECK-NEXT:                 ($handle) as *mut core::ffi::c_void,
+// CHECK-NEXT:                 c"sve_apply".as_ptr() as *const core::ffi::c_char,
+// CHECK-NEXT:             ) as *mut ()
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! dl_sym__3 {
+// CHECK-NEXT:     ($handle:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             dlsym(
+// CHECK-NEXT:                 ($handle) as *mut core::ffi::c_void,
+// CHECK-NEXT:                 c"sve_first_n".as_ptr() as *const core::ffi::c_char,
+// CHECK-NEXT:             ) as *mut ()
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! dl_sym__4 {
+// CHECK-NEXT:     ($handle:expr) => {
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             dlsym(
+// CHECK-NEXT:                 ($handle) as *mut core::ffi::c_void,
+// CHECK-NEXT:                 c"sve_mul_add".as_ptr() as *const core::ffi::c_char,
 // CHECK-NEXT:             ) as *mut ()
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
@@ -91,29 +126,29 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[target_feature(enable = "crc,fcma,fp16,lse,rdm,sve")]
 // CHECK-NEXT: unsafe fn __slate_main() -> i32 {
-// CHECK-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut u8);
+// CHECK-NEXT:     let lib: *mut () = dl_open!();
 // CHECK-NEXT:     if lib.is_null() {
 // CHECK-NEXT:         println!("open failed");
 // CHECK-NEXT:         return 1;
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let mul_add: Option<unsafe extern "C-unwind" fn(core::arch::aarch64::svint32_t, core::arch::aarch64::svint32_t, i32) -> core::arch::aarch64::svint32_t> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(core::arch::aarch64::svint32_t, core::arch::aarch64::svint32_t, i32) -> core::arch::aarch64::svint32_t>>(
-// CHECK-NEXT:             dl_sym!(lib, c"sve_mul_add".as_ptr() as *mut u8),
+// CHECK-NEXT:             dl_sym__4!(lib),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let first_n: Option<unsafe extern "C-unwind" fn(u32) -> core::arch::aarch64::svbool_t> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(u32) -> core::arch::aarch64::svbool_t>>(
-// CHECK-NEXT:             dl_sym!(lib, c"sve_first_n".as_ptr() as *mut u8),
+// CHECK-NEXT:             dl_sym__3!(lib),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let masked_scale: Option<unsafe extern "C-unwind" fn(core::arch::aarch64::svbool_t, core::arch::aarch64::svfloat64_t, f64) -> core::arch::aarch64::svfloat64_t> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(core::arch::aarch64::svbool_t, core::arch::aarch64::svfloat64_t, f64) -> core::arch::aarch64::svfloat64_t>>(
-// CHECK-NEXT:             dl_sym!(lib, c"sve_masked_scale".as_ptr() as *mut u8),
+// CHECK-NEXT:             dl_sym!(lib),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let apply: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(core::arch::aarch64::svint32_t) -> core::arch::aarch64::svint32_t>, core::arch::aarch64::svint32_t) -> i64> = unsafe {
 // CHECK-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(core::arch::aarch64::svint32_t) -> core::arch::aarch64::svint32_t>, core::arch::aarch64::svint32_t) -> i64>>(
-// CHECK-NEXT:             dl_sym!(lib, c"sve_apply".as_ptr() as *mut u8),
+// CHECK-NEXT:             dl_sym__2!(lib),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     if mul_add == None || first_n == None || masked_scale == None || apply == None {

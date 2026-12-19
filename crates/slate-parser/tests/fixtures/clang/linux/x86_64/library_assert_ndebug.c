@@ -216,7 +216,7 @@ int after = NEXT_ID;
 // MACROS-NEXT:     }
 // MACROS-NEXT:     fn %[[VALUE_macros:[0-9]+]] @macros(%[[VALUE_n_5:[0-9]+]] n: i32, %[[VALUE_m:[0-9]+]] m: i32) -> void [linkage=external] [fallthrough=ret_void] {
 // MACROS-NEXT:         macro_body #[[#NODE0:]] {
-// MACROS-NEXT:             debug_assert(gt<i32>(read<i32>(%[[VALUE_n_5]]) [macro_arg="#[[#NODE0]].0"] [macro=CHECK#24 arg0], const<i32>(0) [macro=CHECK#24 body]) [macro=CHECK#24 body]) [macro=assert#25 body] [macro=CHECK#24 body];
+// MACROS-NEXT:             debug_assert(gt<i32>(read<i32>(%[[VALUE_n_5]] [macro_arg="#[[#NODE0]].0"]) [macro=CHECK#24 arg0], const<i32>(0) [macro=CHECK#24 body]) [macro=CHECK#24 body]) [macro=assert#25 body] [macro=CHECK#24 body];
 // MACROS-NEXT:         }
 // MACROS-NEXT:         macro_body #[[#NODE1:]] {
 // MACROS-NEXT:             debug_assert(gt<i32>(add<i32>(read<i32>(%[[VALUE_n_5]]) [macro=CHECK#26 arg0], read<i32>(%[[VALUE_m]]) [macro=CHECK#26 arg0]) [macro_arg="#[[#NODE1]].0"] [macro=CHECK#26 arg0], const<i32>(0) [macro=CHECK#26 body]) [macro=CHECK#26 body]) [macro=assert#27 body] [macro=CHECK#26 body];
@@ -224,7 +224,7 @@ int after = NEXT_ID;
 // MACROS-NEXT:         macro_body #[[#NODE2:]] {
 // MACROS-NEXT:             do %[[VALUE2:[0-9]+]]
 // MACROS-NEXT:                 { [macro=TWO#28 body]
-// MACROS-NEXT:                     debug_assert(ne<i32>(read<i32>(%[[VALUE_n_5]]) [macro_arg="#[[#NODE2]].0"] [macro=TWO#28 arg0], const<i32>(0) [macro=TWO#28 arg0]) [macro=TWO#28 arg0]) [macro=assert#29 body] [macro=TWO#28 body];
+// MACROS-NEXT:                     debug_assert(ne<i32>(read<i32>(%[[VALUE_n_5]] [macro_arg="#[[#NODE2]].0"]) [macro=TWO#28 arg0], const<i32>(0) [macro=TWO#28 arg0]) [macro=TWO#28 arg0]) [macro=assert#29 body] [macro=TWO#28 body];
 // MACROS-NEXT:                     debug_assert(gt<i32>(read<i32>(%[[VALUE_m]]) [macro=TWO#28 arg1], read<i32>(%[[VALUE_n_5]]) [macro=TWO#28 arg1]) [macro_arg="#[[#NODE2]].1"] [macro=TWO#28 arg1]) [macro=assert#30 body] [macro=TWO#28 body];
 // MACROS-NEXT:                 }
 // MACROS-NEXT:             while ne<i32>(const<i32>(0) [macro=TWO#28 body], const<i32>(0) [macro=TWO#28 body]) [macro=TWO#28 body];

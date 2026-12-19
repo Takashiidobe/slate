@@ -193,7 +193,13 @@ impl Lowerer {
                 let value = self.expr(ast, operand)?;
                 return self.apply_steps(value, &[step]);
             }
-            HirKind::Load(operand) | HirKind::Decay(operand) => return self.expr(ast, operand),
+            HirKind::Load(operand) | HirKind::Decay(operand) => {
+                let object = &self.types.hir[operand];
+                if object.category == Category::LValue && object.macros.has_holes() {
+                    return self.read_argument_place(ast, operand);
+                }
+                return self.expr(ast, operand);
+            }
             _ => {}
         }
         if self.is_binary_chain(id) {
@@ -528,18 +534,14 @@ impl Lowerer {
                 index,
                 index_first,
                 negate,
-                subscript,
+                ..
             } => {
                 let (left, right) = if index_first {
                     (index, pointer)
                 } else {
                     (pointer, index)
                 };
-                let left = if subscript {
-                    self.subscript_base(ast, left)?
-                } else {
-                    self.expr(ast, left)?
-                };
+                let left = self.expr(ast, left)?;
                 let right = self.expr(ast, right)?;
                 let (pointer, amount) = if index_first {
                     (right, left)
@@ -1897,18 +1899,31 @@ impl Lowerer {
         Ok(place)
     }
 
-    // a subscript base read keeps its macro argument hole on the place, where rewrites look for it
-    fn subscript_base(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
-        let (base, steps) = self.unconverted(id);
-        let (HirKind::Load(object) | HirKind::Decay(object)) = self.types.hir[base].kind else {
-            return self.expr(ast, id);
-        };
-        if self.types.hir[object].category != Category::LValue {
-            return self.expr(ast, id);
+    fn read_argument_place(
+        &mut self,
+        ast: &AstIndex,
+        object: ExprId,
+    ) -> Result<Operand, ResolveError> {
+        let macros = self.types.hir[object].macros.clone();
+        let open = self.open_macros.len();
+        self.open_macros.extend(macros.values().rev());
+        let expansion = self.types.hir[object].site.expansion;
+        let lowered = self
+            .place(ast, object)
+            .and_then(|lvalue| self.read_node(object, lvalue))
+            .map_err(|error| error.at(expansion))
+            .and_then(|lowered| self.finish_node(object, lowered));
+        for index in open..self.open_macros.len() {
+            self.copy_macro_type_arguments(self.open_macros[index]);
         }
-        let lvalue = self.place(ast, object)?;
-        let value = self.read_node(object, lvalue)?;
-        self.apply_steps(value, &steps)
+        self.open_macros.truncate(open);
+        let values: Vec<MacroWrap> = macros
+            .wraps
+            .iter()
+            .copied()
+            .filter(|wrap| matches!(wrap, MacroWrap::Value(_)))
+            .collect();
+        lowered.map(|lowered| self.macro_value_holes(&values, lowered))
     }
 
     fn read_node(&mut self, id: ExprId, lvalue: Lvalue) -> Result<Operand, ResolveError> {

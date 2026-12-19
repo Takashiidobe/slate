@@ -169,16 +169,13 @@ int main(void) {
 // CHECK-NEXT: macro_rules! ADD {
 // CHECK-NEXT:     ($p:expr, $v:expr) => {
 // CHECK-NEXT:         let t: i32 = $v;
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let __t = read(unsafe { &(*$p) }) + t;
-// CHECK-NEXT:             set(unsafe { &mut (*$p) }, __t)
-// CHECK-NEXT:         };
+// CHECK-NEXT:         set($p, read(($p) as *const R) + t);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CALL {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         read(unsafe { &(*$p) })
+// CHECK-NEXT:         read(($p) as *const R)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -190,7 +187,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! CAST {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         write_cast(unsafe { &mut (*(($p) as *mut R)) }, 12i32);
+// CHECK-NEXT:         write_cast(($p) as *mut R, 12i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -202,7 +199,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! EITHER {
 // CHECK-NEXT:     ($c:expr, $a:expr, $b:expr) => {
-// CHECK-NEXT:         read(unsafe { if $c { &(*$a) } else { &(*$b) } })
+// CHECK-NEXT:         read((if $c { $a } else { $b }) as *const R)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -214,7 +211,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! FIELD {
 // CHECK-NEXT:     ($g:expr) => {
-// CHECK-NEXT:         set(unsafe { &mut (*$g).r }, 3i32);
+// CHECK-NEXT:         set(unsafe { core::ptr::addr_of_mut!((*$g).r) }, 3i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -232,31 +229,31 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! INNER {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         read(unsafe { &(*$p) })
+// CHECK-NEXT:         read(ID!($p) as *const R)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MAYBE_SET {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         maybe_set(unsafe { (($p) as *mut R).as_mut() })
+// CHECK-NEXT:         maybe_set($p)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MAYBE {
-// CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         maybe(unsafe { (($p) as *const R).as_ref() })
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         maybe(core::ptr::null::<R>())
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MAYBE__2 {
-// CHECK-NEXT:     () => {
-// CHECK-NEXT:         maybe(None)
+// CHECK-NEXT:     ($p:expr) => {
+// CHECK-NEXT:         maybe(($p) as *const R)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! OBJECT {
 // CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         set(&mut $x, 9i32);
+// CHECK-NEXT:         set(core::ptr::addr_of_mut!($x), 9i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -268,7 +265,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PART {
 // CHECK-NEXT:     ($g:expr) => {
-// CHECK-NEXT:         read(unsafe { &(*$g).r })
+// CHECK-NEXT:         read(unsafe { core::ptr::addr_of_mut!((*$g).r) as *const R })
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -280,31 +277,25 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SAME {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         (*same(unsafe { &(*$p) })).k
+// CHECK-NEXT:         unsafe { (*same($p)).k }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SET {
 // CHECK-NEXT:     ($p:expr, $v:expr) => {
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let __t = $v;
-// CHECK-NEXT:             set(unsafe { &mut (*$p) }, __t)
-// CHECK-NEXT:         };
+// CHECK-NEXT:         set($p, $v);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SUM {
 // CHECK-NEXT:     ($a:expr, $n:expr) => {
-// CHECK-NEXT:         sum(($a) as *const i32, $n)
+// CHECK-NEXT:         sum($a.as_mut_ptr() as *const i32, $n)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! VARIADIC {
-// CHECK-NEXT:     ($__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let __t = $__VA_ARGS____1;
-// CHECK-NEXT:             set(unsafe { &mut (*$__VA_ARGS____0) }, __t)
-// CHECK-NEXT:         };
+// CHECK-NEXT:     ($($__VA_ARGS__:expr),*) => {
+// CHECK-NEXT:         set($($__VA_ARGS__,)*);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -327,32 +318,35 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: fn read(r: &R) -> i32 {
-// CHECK-NEXT:     (*r).n
+// CHECK-NEXT: fn read(r: *const R) -> i32 {
+// CHECK-NEXT:     unsafe { (*r).n }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn set(r: &mut R, v: i32) {
-// CHECK-NEXT:     (*r).n = v;
+// CHECK-NEXT: fn set(r: *mut R, v: i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*r).n = v;
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn element(r: &R) -> i32 {
 // CHECK-NEXT:     (*r).n
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn maybe(r: Option<&R>) -> i32 {
-// CHECK-NEXT:     if let Some(r) = r { (*r).n } else { -1 }
+// CHECK-NEXT: fn maybe(r: *const R) -> i32 {
+// CHECK-NEXT:     if !r.is_null() { unsafe { (*r).n } } else { -1 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn maybe_set(r: Option<&mut R>) -> i32 {
-// CHECK-NEXT:     let mut r = r;
-// CHECK-NEXT:     let Some(r) = r.as_deref_mut() else {
+// CHECK-NEXT: fn maybe_set(r: *mut R) -> i32 {
+// CHECK-NEXT:     if r.is_null() {
 // CHECK-NEXT:         return -2;
-// CHECK-NEXT:     };
-// CHECK-NEXT:     (*r).n += 1;
-// CHECK-NEXT:     (*r).n
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*r).n += 1;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     unsafe { (*r).n }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn same(r: &R) -> &R {
+// CHECK-NEXT: fn same(r: *const R) -> *const R {
 // CHECK-NEXT:     r
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -369,8 +363,10 @@ int main(void) {
 // CHECK-NEXT:     s
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn write_cast(r: &mut R, v: i32) {
-// CHECK-NEXT:     (*r).n = v;
+// CHECK-NEXT: fn write_cast(r: *mut R, v: i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*r).n = v;
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn captured(r: *const R) -> i32 {
@@ -393,20 +389,22 @@ int main(void) {
 // CHECK-NEXT:     CALL!(core::ptr::addr_of_mut!(a))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn lifted(p: &mut R) -> i32 {
-// CHECK-NEXT:     SET!(p as *mut R, 5i32);
-// CHECK-NEXT:     SET!(p as *mut R, (*p).n + CALL!(p as *mut R));
-// CHECK-NEXT:     ADD!(p as *mut R, (*p).k);
-// CHECK-NEXT:     CALL!(p as *mut R) + INNER!(p as *mut R) + OUTER!(p as *mut R) + read(p)
+// CHECK-NEXT: fn lifted(p: *mut R) -> i32 {
+// CHECK-NEXT:     SET!(p, 5i32);
+// CHECK-NEXT:     SET!(p, (unsafe { (*p).n }) + CALL!(p));
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         ADD!(p, (*p).k);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     CALL!(p) + INNER!(p) + OUTER!(p) + read(p as *const R)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn returned(p: &R) -> i32 {
-// CHECK-NEXT:     SAME!(p as *const R)
+// CHECK-NEXT: fn returned(p: *const R) -> i32 {
+// CHECK-NEXT:     SAME!(p)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn fields(g: &mut G) -> i32 {
-// CHECK-NEXT:     FIELD!(g as *mut G);
-// CHECK-NEXT:     PART!(g as *mut G) + CALL!(core::ptr::addr_of_mut!((*g).r))
+// CHECK-NEXT: fn fields(g: *mut G) -> i32 {
+// CHECK-NEXT:     FIELD!(g);
+// CHECK-NEXT:     PART!(g) + unsafe { CALL!(core::ptr::addr_of_mut!((*g).r)) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn objects() -> i32 {
@@ -422,12 +420,8 @@ int main(void) {
 // CHECK-NEXT:     ELEMENT!(xs.0)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn nullable(p: Option<&mut R>) -> i32 {
-// CHECK-NEXT:     let mut p = p;
-// CHECK-NEXT:     MAYBE!(p.as_deref_mut().map_or(core::ptr::null_mut::<R>(), |p| p as *mut R))
-// CHECK-NEXT:         + MAYBE_SET!(
-// CHECK-NEXT:             p.as_deref_mut().map_or(core::ptr::null_mut::<R>(), |p| p as *mut R)
-// CHECK-NEXT:         ) + MAYBE__2!() + MAYBE_SET!(core::ptr::null_mut::<R>())
+// CHECK-NEXT: fn nullable(p: *mut R) -> i32 {
+// CHECK-NEXT:     MAYBE__2!(p) + MAYBE_SET!(p) + MAYBE!() + MAYBE_SET!(core::ptr::null_mut::<R>())
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn copies() -> i32 {
@@ -438,9 +432,9 @@ int main(void) {
 // CHECK-NEXT:         + EITHER!(a.n > 2, core::ptr::addr_of_mut!(a), core::ptr::addr_of_mut!(b))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn cast(p: &mut R) -> i32 {
-// CHECK-NEXT:     CAST!(p as *const R);
-// CHECK-NEXT:     (*p).n
+// CHECK-NEXT: fn cast(p: *const R) -> i32 {
+// CHECK-NEXT:     CAST!(p);
+// CHECK-NEXT:     unsafe { (*p).n }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn capture(mut r: *const R) -> i32 {
@@ -450,9 +444,10 @@ int main(void) {
 // CHECK-NEXT: fn unwritten() -> i32 {
 // CHECK-NEXT:     let mut a: R = R { n: 1, k: 2 };
 // CHECK-NEXT:     let mut b: R = R { n: 3, k: 4 };
-// CHECK-NEXT:     let c: R = R { n: 5, k: 6 };
+// CHECK-NEXT:     let mut c: R = R { n: 5, k: 6 };
 // CHECK-NEXT:     let mut xs: [i32; 2] = [7, 8];
-// CHECK-NEXT:     CALL!(core::ptr::addr_of_mut!(a)) + CALL!(ID!(core::ptr::addr_of_mut!(b))) + read(&c)
+// CHECK-NEXT:     CALL!(core::ptr::addr_of_mut!(a)) + CALL!(ID!(core::ptr::addr_of_mut!(b)))
+// CHECK-NEXT:         + read(ID!(core::ptr::addr_of_mut!(c)) as *const R)
 // CHECK-NEXT:         + FIRST!(xs.as_mut_ptr() as *const i32)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -474,31 +469,32 @@ int main(void) {
 // CHECK-NEXT:     let mut d: R = R { n: 5, k: 6 };
 // CHECK-NEXT:     let mut e: R = R { n: 7, k: 8 };
 // CHECK-NEXT:     let mut f: R = R { n: 9, k: 10 };
-// CHECK-NEXT:     let h: R = R { n: 11, k: 12 };
+// CHECK-NEXT:     let mut h: R = R { n: 11, k: 12 };
 // CHECK-NEXT:     let mut kept: R = R { n: 13, k: 14 };
 // CHECK-NEXT:     let mut c: G = G { a: 1, r: R { n: 2, k: 3 } };
 // CHECK-NEXT:     let mut xs: [i32; 3] = [1, 2, 3];
-// CHECK-NEXT:     let __slate_printf_arg1 = lifted(&mut b);
-// CHECK-NEXT:     let __slate_printf_arg2 = fields(&mut c);
-// CHECK-NEXT:     println!("{} {} {}", local(), __slate_printf_arg1, __slate_printf_arg2);
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         local(),
+// CHECK-NEXT:         lifted(core::ptr::addr_of_mut!(b)),
+// CHECK-NEXT:         fields(core::ptr::addr_of_mut!(c))
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", objects(), elements());
-// CHECK-NEXT:     let __slate_printf_arg0 = nullable(Some(&mut e));
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
-// CHECK-NEXT:     println!("{}", nullable(None));
-// CHECK-NEXT:     let __slate_printf_arg1 = cast(&mut d);
+// CHECK-NEXT:     println!("{}", nullable(core::ptr::addr_of_mut!(e)));
+// CHECK-NEXT:     println!("{}", nullable(core::ptr::null_mut::<R>()));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         copies(),
-// CHECK-NEXT:         __slate_printf_arg1,
+// CHECK-NEXT:         cast(core::ptr::addr_of_mut!(d) as *const R),
 // CHECK-NEXT:         capture(core::ptr::addr_of_mut!(f) as *const R)
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         returned(&h),
+// CHECK-NEXT:         returned(core::ptr::addr_of_mut!(h) as *const R),
 // CHECK-NEXT:         raw(core::ptr::addr_of_mut!(kept) as *const R),
 // CHECK-NEXT:         unsafe { (*saved).n }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", variadic(), SUM!(xs.as_mut_ptr(), 3i32), unwritten());
+// CHECK-NEXT:     println!("{} {} {}", variadic(), SUM!(xs, 3i32), unwritten());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

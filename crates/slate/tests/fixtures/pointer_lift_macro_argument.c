@@ -290,6 +290,12 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! PICK {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         if unsafe { (*$a).n > (*$b).n } { $a } else { $b }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! RETURN {
 // CHECK-NEXT:     ($p:expr) => {
 // CHECK-NEXT:         {
@@ -338,52 +344,48 @@ int main(void) {
 // CHECK-NEXT:     ID!((*r).n) + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn get(r: &R) -> i32 {
-// CHECK-NEXT:     GET!(r as *const R) + 1
+// CHECK-NEXT: fn get(r: *const R) -> i32 {
+// CHECK-NEXT:     GET!(r) + 1
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn check(r: &R) -> i32 {
-// CHECK-NEXT:     CHECK!(r as *const R);
-// CHECK-NEXT:     (*r).m
+// CHECK-NEXT: fn check(r: *const R) -> i32 {
+// CHECK-NEXT:     CHECK!(r);
+// CHECK-NEXT:     unsafe { (*r).m }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn set(r: &mut R) {
-// CHECK-NEXT:     SET!(r as *mut R, 3i32);
+// CHECK-NEXT: fn set(r: *mut R) {
+// CHECK-NEXT:     SET!(r, 3i32);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn both(r: &R) -> i32 {
-// CHECK-NEXT:     BOTH!(r as *const R)
+// CHECK-NEXT: fn both(r: *const R) -> i32 {
+// CHECK-NEXT:     BOTH!(r)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn swap(r: &mut R) {
-// CHECK-NEXT:     SWAP!(r as *mut R);
+// CHECK-NEXT: fn swap(r: *mut R) {
+// CHECK-NEXT:     SWAP!(r);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn nested(r: &R) -> i32 {
-// CHECK-NEXT:     OUTER!(r as *const R)
+// CHECK-NEXT: fn nested(r: *const R) -> i32 {
+// CHECK-NEXT:     OUTER!(r)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn wrapped(r: &R) -> i32 {
-// CHECK-NEXT:     unsafe { (*ID!(r as *const R)).m }
+// CHECK-NEXT: fn wrapped(r: *const R) -> i32 {
+// CHECK-NEXT:     unsafe { (*ID!(r)).m }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn tested(r: &R) -> i32 {
-// CHECK-NEXT:     if !ID!(r as *const R).is_null() { (*r).n } else { 0 }
+// CHECK-NEXT: fn tested(r: *const R) -> i32 {
+// CHECK-NEXT:     if !ID!(r).is_null() { unsafe { (*r).n } } else { 0 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn maybe(r: Option<&R>) -> i32 {
-// CHECK-NEXT:     if HAS!(r.map_or(core::ptr::null::<R>(), |r| r as *const R)) {
-// CHECK-NEXT:         GET!(r.map_or(core::ptr::null::<R>(), |r| r as *const R))
-// CHECK-NEXT:     } else {
-// CHECK-NEXT:         -1
-// CHECK-NEXT:     }
+// CHECK-NEXT: fn maybe(r: *const R) -> i32 {
+// CHECK-NEXT:     if HAS!(r) { GET!(r) } else { -1 }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn maybe_branch(r: Option<&R>) -> i32 {
-// CHECK-NEXT:     let Some(r) = r else {
+// CHECK-NEXT: fn maybe_branch(r: *const R) -> i32 {
+// CHECK-NEXT:     if r.is_null() {
 // CHECK-NEXT:         return -2;
-// CHECK-NEXT:     };
-// CHECK-NEXT:     GET!(r as *const R) + BOTH!(r as *const R)
+// CHECK-NEXT:     }
+// CHECK-NEXT:     GET!(r) + BOTH!(r)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn slice(a: *const i32, n: i32) -> i32 {
@@ -410,34 +412,34 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn plain(r: &R) -> i32 {
-// CHECK-NEXT:     (*r).n
+// CHECK-NEXT: fn plain(r: *const R) -> i32 {
+// CHECK-NEXT:     unsafe { (*r).n }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn other(r: &R) -> i32 {
 // CHECK-NEXT:     (*r).m
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn forward(r: &R) -> i32 {
-// CHECK-NEXT:     plain(r)
+// CHECK-NEXT: fn forward(r: *const R) -> i32 {
+// CHECK-NEXT:     plain(ID!(r))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn larger(a: &R, b: &R) -> i32 {
-// CHECK-NEXT:     plain(if (*a).n > (*b).n { a } else { b })
+// CHECK-NEXT: fn larger(a: *const R, b: *const R) -> i32 {
+// CHECK-NEXT:     plain(PICK!(a, b))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn add_local(r: &R) -> i32 {
+// CHECK-NEXT: fn add_local(r: *const R) -> i32 {
 // CHECK-NEXT:     let mut out: i32 = 0;
-// CHECK-NEXT:     ADD_LOCAL!(out, r as *const R);
+// CHECK-NEXT:     ADD_LOCAL!(out, r);
 // CHECK-NEXT:     out
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn nested_pick(a: &R, b: &R) -> i32 {
-// CHECK-NEXT:     plain(if (*a).n > (*b).n { a } else { b })
+// CHECK-NEXT: fn nested_pick(a: *const R, b: *const R) -> i32 {
+// CHECK-NEXT:     plain(PICK!(a, b))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn maybe_pick(a: &R, b: &R) -> i32 {
-// CHECK-NEXT:     maybe(if (*a).n > (*b).n { Some(a) } else { Some(b) }) + maybe(Some(a))
+// CHECK-NEXT: fn maybe_pick(a: *const R, b: *const R) -> i32 {
+// CHECK-NEXT:     maybe(PICK!(a, b)) + maybe(ID!(a))
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn cast_test(r: Option<&R>) -> i32 {
@@ -448,24 +450,25 @@ int main(void) {
 // CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn same(r: *const R) -> *const R {
+// CHECK-NEXT: fn same(r: &R) -> &R {
 // CHECK-NEXT:     r
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn same_macro(r: &R) -> &R {
-// CHECK-NEXT:     r
+// CHECK-NEXT: fn same_macro(r: *const R) -> *const R {
+// CHECK-NEXT:     ID!(r)
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn element_macro(a: &[i32]) -> &i32 {
-// CHECK-NEXT:     &a[1]
+// CHECK-NEXT: fn element_macro(a: *const i32) -> *const i32 {
+// CHECK-NEXT:     unsafe { ID!(a).add(1) }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn same_body(r: *const R) -> *const R {
 // CHECK-NEXT:     RETURN!(r);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn raw_returns(r: *const R) -> i32 {
-// CHECK-NEXT:     GET!(same(r)) + unsafe { (*ID!(same(r))).m } + unsafe { (*same_body(r)).m }
+// CHECK-NEXT: fn raw_returns(r: &R) -> i32 {
+// CHECK-NEXT:     GET!(same(r) as *const R) + unsafe { (*ID!(same(r) as *const R)).m }
+// CHECK-NEXT:         + unsafe { (*same_body(r as *const R)).m }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn pair_sum(a: &[i32]) -> i32 {
@@ -477,15 +480,17 @@ int main(void) {
 // CHECK-NEXT:     s
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn local(r: &R) -> i32 {
-// CHECK-NEXT:     let p: &R = r;
-// CHECK-NEXT:     GET!(p as *const R) + (*p).m
+// CHECK-NEXT: fn local(r: *const R) -> i32 {
+// CHECK-NEXT:     let p: *const R = ID!(r);
+// CHECK-NEXT:     GET!(p) + unsafe { (*p).m }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn bump(r: &mut R) {
-// CHECK-NEXT:     (*r).n += 1;
-// CHECK-NEXT:     SET!(r as *mut R, GET!(r as *mut R) + (*r).m);
-// CHECK-NEXT:     set(r);
+// CHECK-NEXT: fn bump(r: *mut R) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         (*r).n += 1;
+// CHECK-NEXT:     }
+// CHECK-NEXT:     SET!(r, GET!(r) + unsafe { (*r).m });
+// CHECK-NEXT:     set(ID!(r));
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn one_past(a: &[i32]) -> i32 {
@@ -534,23 +539,34 @@ int main(void) {
 // CHECK-NEXT:     let mut b: R = R { n: 5, m: 7 };
 // CHECK-NEXT:     let mut kept: R = R { n: 11, m: 13 };
 // CHECK-NEXT:     let zs: [i32; 3] = [7, 8, 9];
-// CHECK-NEXT:     let mut returned: R = R { n: 31, m: 37 };
-// CHECK-NEXT:     let lent: R = R { n: 41, m: 43 };
+// CHECK-NEXT:     let returned: R = R { n: 31, m: 37 };
+// CHECK-NEXT:     let mut lent: R = R { n: 41, m: 43 };
 // CHECK-NEXT:     let mut pair: __SlateAlign16<[R; 2]> = __SlateAlign16(
 // CHECK-NEXT:         [R { n: 17, m: 19 }, R { n: 23, m: 29 }],
 // CHECK-NEXT:     );
 // CHECK-NEXT:     let mut xs: __SlateAlign16<[i32; 4]> = __SlateAlign16([1i32, 2i32, 3i32, 4i32]);
 // CHECK-NEXT:     let mut ys: [i32; 3] = [0i32; 3];
-// CHECK-NEXT:     println!("{} {} {}", inside(&a), get(&a), check(&a));
-// CHECK-NEXT:     set(&mut a);
-// CHECK-NEXT:     swap(&mut a);
-// CHECK-NEXT:     println!("{} {} {} {}", both(&a), nested(&a), wrapped(&a), tested(&a));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         inside(&a),
+// CHECK-NEXT:         get(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         check(core::ptr::addr_of_mut!(a) as *const R)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     set(core::ptr::addr_of_mut!(a));
+// CHECK-NEXT:     swap(core::ptr::addr_of_mut!(a));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
-// CHECK-NEXT:         maybe(Some(&a)),
-// CHECK-NEXT:         maybe(None),
-// CHECK-NEXT:         maybe_branch(Some(&a)),
-// CHECK-NEXT:         maybe_branch(None)
+// CHECK-NEXT:         both(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         nested(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         wrapped(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         tested(core::ptr::addr_of_mut!(a) as *const R)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {} {}",
+// CHECK-NEXT:         maybe(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         maybe(core::ptr::null::<R>()),
+// CHECK-NEXT:         maybe_branch(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         maybe_branch(core::ptr::null::<R>())
 // CHECK-NEXT:     );
 // CHECK-NEXT:     fill(ys.as_mut_slice());
 // CHECK-NEXT:     let __slate_printf_arg0 = slice(xs.0.as_mut_ptr() as *const i32, 4i32);
@@ -561,27 +577,42 @@ int main(void) {
 // CHECK-NEXT:         slice_offset(xs.0.as_slice()),
 // CHECK-NEXT:         __slate_printf_arg2
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", forward(&a), larger(&a, &b), add_local(&b));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {} {}",
+// CHECK-NEXT:         forward(core::ptr::addr_of_mut!(a) as *const R),
+// CHECK-NEXT:         larger(
+// CHECK-NEXT:             core::ptr::addr_of_mut!(a) as *const R,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *const R,
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         add_local(core::ptr::addr_of_mut!(b) as *const R)
+// CHECK-NEXT:     );
 // CHECK-NEXT:     println!("{} {}", other(&a), other(if xs.0[0] > 1 { &a } else { &b }));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         nested_pick(&a, &b),
-// CHECK-NEXT:         maybe_pick(&a, &b),
+// CHECK-NEXT:         nested_pick(
+// CHECK-NEXT:             core::ptr::addr_of_mut!(a) as *const R,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *const R,
+// CHECK-NEXT:         ),
+// CHECK-NEXT:         maybe_pick(
+// CHECK-NEXT:             core::ptr::addr_of_mut!(a) as *const R,
+// CHECK-NEXT:             core::ptr::addr_of_mut!(b) as *const R,
+// CHECK-NEXT:         ),
 // CHECK-NEXT:         cast_test(Some(&a)) + cast_test(None)
 // CHECK-NEXT:     );
+// CHECK-NEXT:     let __slate_printf_arg2 = unsafe { *element_macro(xs.0.as_mut_ptr() as *const i32) };
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
-// CHECK-NEXT:         raw_returns(core::ptr::addr_of_mut!(returned) as *const R),
-// CHECK-NEXT:         (*same_macro(&lent)).n,
-// CHECK-NEXT:         *element_macro(xs.0.as_slice())
+// CHECK-NEXT:         raw_returns(&returned),
+// CHECK-NEXT:         unsafe { (*same_macro(core::ptr::addr_of_mut!(lent) as *const R)).n },
+// CHECK-NEXT:         __slate_printf_arg2
 // CHECK-NEXT:     );
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {}",
 // CHECK-NEXT:         pair_sum(&xs.0[0usize..2usize]),
 // CHECK-NEXT:         pair_sum(xs.0.as_slice()),
-// CHECK-NEXT:         local(&b)
+// CHECK-NEXT:         local(core::ptr::addr_of_mut!(b) as *const R)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     bump(&mut b);
+// CHECK-NEXT:     bump(core::ptr::addr_of_mut!(b));
 // CHECK-NEXT:     println!("{} {}", b.n, b.m);
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",

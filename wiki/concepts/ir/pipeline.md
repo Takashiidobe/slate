@@ -155,9 +155,12 @@ and the [cover table](../preprocessor.md#macro-invocations) before lowering:
   them as `[macro_value="#E"]` and `[macro_arg="#E.k"]` metadata. A walk sees
   them only through `ir::walk_body_with_macros`, which calls
   `Visitor::macro_value` and opens the expansion or hole around the value.
-  An lvalue occurrence is an argument wrap on the place's id, printed on the
-  place (`write<i32>(%i [macro_arg="#E.0"], ...)`); the walker calls
-  `enter_place_hole`/`leave_place_hole` around it.
+  An lvalue argument is an argument wrap on the place's id, printed on the
+  place (`write<i32>(%i [macro_arg="#E.0"], ...)`), including one the macro
+  body reads or decays: `ID(n)` is `read<i32>(%n [macro_arg="#E.0"])` and
+  `ID(arr)` is `array_decay(%arr [macro_arg="#E.0"])`, since C applies the
+  lvalue conversion in the body's context (slate-5exy.29.3.5.8). The walker
+  calls `enter_place_hole`/`leave_place_hole` around it.
   `Module::macro_provenance(id)` is the one query for a node's wraps, written
   cast, expansions with their definitions, and hidden caller-local bindings.
 - A conversion the argument

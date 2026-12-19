@@ -383,13 +383,15 @@ int main(void) {
 // CHECK-LABEL: {{^}}fn union_field(p: &mut W) {
 // CHECK-NEXT:     set_union(unsafe { &mut (*p).u.f });
 // CHECK: {{^}}}
-// CHECK-LABEL: {{^}}fn set_macro(x: &mut i32) {
-// CHECK-NEXT:     *x += 16;
+// CHECK-LABEL: {{^}}fn set_macro(x: *mut i32) {
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         *x += 16;
+// CHECK-NEXT:     }
 // CHECK: {{^}}}
-// CHECK-LABEL: {{^}}fn macro_field(p: &mut G) {
-// CHECK-NEXT:     set_macro(&mut (*p).ms.n);
-// CHECK-NEXT:     set_macro(&mut (*p).ms.n);
-// CHECK-NEXT:     set_macro(&mut (*p).buf[0usize]);
+// CHECK-LABEL: {{^}}fn macro_field(p: *mut G) {
+// CHECK-NEXT:     set_macro(unsafe { ADDR!((*p).ms.n) });
+// CHECK-NEXT:     set_macro(unsafe { core::ptr::addr_of_mut!((*p).ms.n) });
+// CHECK-NEXT:     set_macro(BUF!(p));
 // CHECK: {{^}}}
 // CHECK-LABEL: {{^}}fn same(x: *mut i32) -> *mut i32 {
 // CHECK-NEXT:     unsafe {
