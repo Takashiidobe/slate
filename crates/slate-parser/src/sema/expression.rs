@@ -1,13 +1,15 @@
 use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
+use super::hir::{BuiltinFacts, CountedArgument, ExprId};
 use super::initializer::InitializerSource;
+use super::lower_hir::{AstIndex, BuiltinArg};
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
 use super::typer::{Slot, Step, StepKind};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId, Span, StmtKind};
-use crate::const_expr::{AssignOp, BinaryOp, UnaryOp};
+use crate::const_expr::{AssignOp, BinaryOp, StringLiteral};
 use crate::diagnostics::Warning;
 use crate::ir::*;
 use foldhash::{HashMap, HashSet};
@@ -155,9 +157,9 @@ impl Lowerer {
         Ok((returned, ty, lowered))
     }
 
-    pub(super) fn builtin_declaration(
+    pub(super) fn builtin_declaration<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         builtin: &'static ClangBuiltin,
         signature: QualType,
     ) -> Result<BindingId, ResolveError> {
@@ -232,40 +234,36 @@ impl Lowerer {
         Ok(id)
     }
 
-    fn function_like_builtin(
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a clang builtin call with the facts elaboration recorded for it"
+    )]
+    pub(super) fn clang_builtin(
         &mut self,
-        e: &Expr,
-        callee: &Expr,
-        arguments: &[Expr],
-    ) -> Result<Option<Operand>, ResolveError> {
-        let Some((builtin, declaration)) = self.types.builtin_callee(callee, arguments) else {
-            return Ok(None);
-        };
+        e: &Span<()>,
+        ast: &AstIndex,
+        builtin: &'static ClangBuiltin,
+        signature: QualType,
+        arguments: &[ExprId],
+        declaration: Option<BindingId>,
+        literal: Option<&StringLiteral>,
+    ) -> Result<Operand, ResolveError> {
         let name = builtin.name.to_owned();
-        let custom = super::builtins::custom_builtin(builtin);
-        if let Some(custom) = custom {
-            let value = self.custom_builtin(e, custom, arguments)?;
+        if let Some(value) =
+            self.folded_special_float(e, builtin, signature, arguments.len(), literal)
+        {
             self.module
                 .annotate(&value.value.node, [("c_builtin".into(), name)]);
-            return Ok(Some(value));
-        }
-        self.types.typed(e)?;
-        let Some(signature) = self.types.builtin_signature_of(e.id) else {
-            return Ok(None);
-        };
-        if let Some(value) = self.folded_special_float(e, builtin, signature, arguments) {
-            self.module
-                .annotate(&value.value.node, [("c_builtin".into(), name)]);
-            return Ok(Some(value));
+            return Ok(value);
         }
         let mut lowered = None;
         if let Some(expansion) = super::builtins::expansion(builtin) {
-            let parts = self.call_arguments(e, signature, arguments)?;
+            let parts = self.call_parts(ast, signature, arguments)?;
             match self.expand_builtin(e, expansion, signature, parts)? {
                 Ok(value) => {
                     self.module
                         .annotate(&value.value.node, [("c_builtin".into(), name)]);
-                    return Ok(Some(value));
+                    return Ok(value);
                 }
                 Err(parts) => lowered = Some(parts),
             }
@@ -274,10 +272,11 @@ impl Lowerer {
             Some(id) => id,
             None => self.builtin_declaration(e, builtin, signature)?,
         };
-        let mut value = match lowered {
-            Some(parts) => self.lowered_call(e, Callee::Direct(id), signature, parts)?,
-            None => self.call(e, Callee::Direct(id), signature, arguments)?,
+        let parts = match lowered {
+            Some(parts) => parts,
+            None => self.call_parts(ast, signature, arguments)?,
         };
+        let mut value = self.lowered_call(e, Callee::Direct(id), signature, parts)?;
         if matches!(builtin.record, "Assume" | "MSAssume")
             && let (
                 ValueKind::Call {
@@ -290,37 +289,30 @@ impl Lowerer {
         {
             *condition = Value {
                 ty: condition.ty.clone(),
-                node: argument.derive(ValueKind::Constant(Number::Bool(true))),
+                node: self.types.hir[*argument]
+                    .site
+                    .derive(ValueKind::Constant(Number::Bool(true))),
             };
         }
-        Ok(Some(value))
+        Ok(value)
     }
 
     fn folded_special_float(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         builtin: &ClangBuiltin,
         signature: QualType,
-        arguments: &[Expr],
+        arity: usize,
+        literal: Option<&StringLiteral>,
     ) -> Option<Operand> {
-        let special = match (builtin.record, arguments) {
-            ("Inf" | "InfF16" | "HugeVal" | "HugeValF16", []) => None,
-            ("Nan" | "NanF128" | "NanF16" | "IX86_BUILTIN_NANQ", [argument]) => {
-                Some((false, argument))
-            }
-            ("Nans" | "IX86_BUILTIN_NANSQ", [argument]) => Some((true, argument)),
+        let special = match (builtin.record, arity) {
+            ("Inf" | "InfF16" | "HugeVal" | "HugeValF16", 0) => None,
+            ("Nan" | "NanF128" | "NanF16" | "IX86_BUILTIN_NANQ", 1) => Some(false),
+            ("Nans" | "IX86_BUILTIN_NANSQ", 1) => Some(true),
             _ => return None,
         };
         let nan = match special {
-            Some((signaling, mut argument)) => {
-                while let ExprKind::Paren(inner) = &argument.value {
-                    argument = inner;
-                }
-                let ExprKind::StringLiteral(literal) = &argument.value else {
-                    return None;
-                };
-                Some((signaling, nan_payload(&literal.code_units)?))
-            }
+            Some(signaling) => Some((signaling, nan_payload(&literal?.code_units)?)),
             None => None,
         };
         let (returned, ..) = self.types.ctypes.function_parts(signature)?;
@@ -341,24 +333,26 @@ impl Lowerer {
         })
     }
 
-    fn custom_builtin(
+    pub(super) fn custom_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
+        c: QualType,
         custom: CustomBuiltin,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
+        facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
         match custom {
             CustomBuiltin::Overflow(op) => self.overflow_builtin(e, op, arguments),
             CustomBuiltin::OverflowDiscard(op) => self.overflow_discard_builtin(e, op, arguments),
             CustomBuiltin::Align(kind) => self.align_builtin(e, kind, arguments),
             CustomBuiltin::ObjectSize { dynamic } => {
-                self.object_size_builtin(e, dynamic, arguments)
+                self.object_size_builtin(e, c, dynamic, arguments, facts)
             }
             CustomBuiltin::FloatClass(test) => {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("float class builtin arity"));
                 };
-                let operand = self.real_floating_operand(e, 0, operand)?;
+                let operand = self.real_floating_operand(operand)?;
                 Ok(self.truth(
                     e,
                     ValueKind::FloatClass {
@@ -368,7 +362,7 @@ impl Lowerer {
                 ))
             }
             CustomBuiltin::QuietCompare(op) => {
-                let (left, right) = self.real_floating_pair(e, arguments)?;
+                let (left, right) = self.real_floating_pair(arguments)?;
                 Ok(self.truth(
                     e,
                     ValueKind::Compare {
@@ -381,13 +375,13 @@ impl Lowerer {
                 ))
             }
             CustomBuiltin::Unordered => {
-                let (left, right) = self.real_floating_pair(e, arguments)?;
+                let (left, right) = self.real_floating_pair(arguments)?;
                 let left = self.float_class_int(e, FloatClassTest::Nan, left.value)?;
                 let right = self.float_class_int(e, FloatClassTest::Nan, right.value)?;
                 Ok(self.either(e, left, right))
             }
             CustomBuiltin::LessGreater => {
-                let (left, right) = self.real_floating_pair(e, arguments)?;
+                let (left, right) = self.real_floating_pair(arguments)?;
                 let less = self.quiet_compare_int(e, CompareOp::Lt, &left, &right)?;
                 let greater = self.quiet_compare_int(e, CompareOp::Gt, &left, &right)?;
                 Ok(self.either(e, less, greater))
@@ -396,7 +390,7 @@ impl Lowerer {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("float class builtin arity"));
                 };
-                let operand = self.real_floating_operand(e, 0, operand)?;
+                let operand = self.real_floating_operand(operand)?;
                 let c = self.types.ctypes.int();
                 let int = self.types.ir_type(c);
                 let infinite = self.value(
@@ -446,8 +440,7 @@ impl Lowerer {
                 ))
             }
             CustomBuiltin::Complex => {
-                let (real, imaginary) = self.real_floating_pair(e, arguments)?;
-                let c = self.result(e)?;
+                let (real, imaginary) = self.real_floating_pair(arguments)?;
                 Ok(self.operand(
                     e,
                     c,
@@ -470,17 +463,16 @@ impl Lowerer {
                 let [nan, infinite, normal, subnormal, zero, value] = arguments else {
                     return Err(ResolveError::Internal("classification builtin arity"));
                 };
-                let value = self.real_floating_operand(e, 5, value)?;
+                let value = self.real_floating_operand(value)?;
                 let c = self.types.ctypes.int();
                 let int = self.types.ir_type(c);
-                let selected = self.root(zero)?;
-                let selected = self.converted(e, Slot::Argument(4), selected)?;
+                let selected = self.real_floating_operand(zero)?;
                 let mut selected = selected.value;
-                for (index, test, arm) in [
-                    (3, FloatClassTest::Subnormal, subnormal),
-                    (2, FloatClassTest::Normal, normal),
-                    (1, FloatClassTest::Infinite, infinite),
-                    (0, FloatClassTest::Nan, nan),
+                for (test, arm) in [
+                    (FloatClassTest::Subnormal, subnormal),
+                    (FloatClassTest::Normal, normal),
+                    (FloatClassTest::Infinite, infinite),
+                    (FloatClassTest::Nan, nan),
                 ] {
                     let condition = self.value(
                         e,
@@ -490,8 +482,7 @@ impl Lowerer {
                             operand: Box::new(value.value.clone()),
                         },
                     );
-                    let arm = self.root(arm)?;
-                    let arm = self.converted(e, Slot::Argument(index), arm)?;
+                    let arm = self.real_floating_operand(arm)?;
                     selected = self.value(
                         e,
                         int.clone(),
@@ -504,42 +495,41 @@ impl Lowerer {
                 }
                 Ok(self.operand(e, c, selected.node.value))
             }
-            CustomBuiltin::Shuffle => self.shuffle_builtin(e, arguments),
+            CustomBuiltin::Shuffle => self.shuffle_builtin(e, arguments, facts),
             CustomBuiltin::GccShuffle => self.gcc_shuffle_builtin(e, arguments),
             CustomBuiltin::AddressOf => {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("addressof builtin arity"));
                 };
-                let place = self.root_place(operand)?;
+                let place = self.arg_place(operand)?;
                 if matches!(place.kind, PlaceKind::Field { bits: Some(_), .. }) {
                     return Err(ResolveError::Internal("address of a bit-field"));
                 }
                 if temporary_rooted(&place.place) {
                     return Err(ResolveError::Internal("address of a temporary"));
                 }
-                let c = self.result(e)?;
                 Ok(self.operand(e, c, ValueKind::AddressOf(place.place)))
             }
             CustomBuiltin::CountedByRef => {
-                let [argument] = arguments else {
+                let (Some(argument), BuiltinFacts::CountedByRef(counted)) =
+                    (arguments.first(), facts)
+                else {
                     return Err(ResolveError::Internal("counted_by_ref builtin arity"));
                 };
-                let c = self.result(e)?;
-                let Some(counted) = self.types.counted_by_ref(argument)? else {
+                let Some(counted) = counted else {
                     return Ok(self.operand(e, c, ValueKind::Null));
                 };
-                let counter = self.root_counter(argument, &counted.counter)?;
+                let counter = self.counter_place(argument, counted.member, &counted.counter)?;
                 Ok(self.operand(e, c, ValueKind::AddressOf(counter.place)))
             }
             CustomBuiltin::ClassifyType => {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("classify builtin arity"));
                 };
-                let (resolved, _) = self.operand_type(operand)?;
+                let resolved = self.arg_type(operand)?;
                 let resolved = self.types.ctypes.lvalue_conversion(resolved);
                 let class = type_class(&self.types.ctypes, resolved)
                     .ok_or(ResolveError::Unimplemented("classify builtin operand"))?;
-                let c = self.result(e)?;
                 let number = match u32::try_from(class) {
                     Ok(class) => Number::Integer(class.into()),
                     Err(_) => Number::SignedInteger(class.into()),
@@ -550,8 +540,7 @@ impl Lowerer {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("clear_padding builtin arity"));
                 };
-                let pointer = self.root(operand)?;
-                let c = self.result(e)?;
+                let pointer = self.arg(operand)?;
                 Ok(self.operand(
                     e,
                     c,
@@ -561,18 +550,14 @@ impl Lowerer {
                     },
                 ))
             }
-            CustomBuiltin::Seh(intrinsic) => {
-                let c = self.result(e)?;
-                Ok(self.operand(e, c, ValueKind::Seh(intrinsic)))
-            }
-            CustomBuiltin::CfString => self.cf_string(e, arguments),
+            CustomBuiltin::Seh(intrinsic) => Ok(self.operand(e, c, ValueKind::Seh(intrinsic))),
+            CustomBuiltin::CfString => self.cf_string(e, c, arguments, facts),
             CustomBuiltin::MsVaStart => {
                 let [list, ..] = arguments else {
                     return Err(ResolveError::Internal("__va_start builtin arity"));
                 };
-                let pointer = self.root(list)?;
+                let pointer = self.arg(list)?;
                 let list = self.deref(pointer)?.place;
-                let c = self.result(e)?;
                 Ok(self.operand(
                     e,
                     c,
@@ -583,24 +568,22 @@ impl Lowerer {
                 ))
             }
             CustomBuiltin::Noop => {
-                let c = self.result(e)?;
                 Ok(self.operand(e, c, ValueKind::Constant(Number::Integer(0u32.into()))))
             }
             CustomBuiltin::NontemporalLoad => {
                 let [pointer] = arguments else {
                     return Err(ResolveError::Internal("nontemporal builtin arity"));
                 };
-                let pointer = self.root(pointer)?;
+                let pointer = self.arg(pointer)?;
                 let lvalue = self.deref(pointer)?;
-                self.read(e, lvalue)
+                self.read_at(e, lvalue, c)
             }
             CustomBuiltin::NontemporalStore => {
                 let [value, pointer] = arguments else {
                     return Err(ResolveError::Internal("nontemporal builtin arity"));
                 };
-                let value = self.root(value)?;
-                let value = self.converted(e, Slot::Argument(0), value)?;
-                let pointer = self.root(pointer)?;
+                let value = self.real_floating_operand(value)?;
+                let pointer = self.arg(pointer)?;
                 let place = self.deref(pointer)?.place;
                 let store = self.operand(
                     e,
@@ -616,16 +599,22 @@ impl Lowerer {
         }
     }
 
-    fn cf_string(&mut self, e: &Expr, arguments: &[Expr]) -> Result<Operand, ResolveError> {
-        let [argument] = arguments else {
+    fn cf_string(
+        &mut self,
+        e: &Span<()>,
+        c: QualType,
+        arguments: &[BuiltinArg],
+        facts: &BuiltinFacts,
+    ) -> Result<Operand, ResolveError> {
+        let ([argument], BuiltinFacts::CfString(literal)) = (arguments, facts) else {
             return Err(ResolveError::Internal("CFString builtin arity"));
         };
-        let length = cf_string_units(argument)
+        let length = literal
+            .as_ref()
+            .and_then(cf_string_literal_units)
             .ok_or(ResolveError::Internal("CFString literal"))?
             .len();
-        let string = self.root_place(argument)?;
-        let string = self.read(argument, string)?;
-        let c = self.result(e)?;
+        let string = self.arg(argument)?;
         let record = self
             .types
             .ctypes
@@ -716,7 +705,7 @@ impl Lowerer {
         Ok(self.operand(e, c, ValueKind::AddressOf(place)))
     }
 
-    fn cf_class_reference(&mut self, e: &Expr) -> BindingId {
+    fn cf_class_reference(&mut self, e: &Span<()>) -> BindingId {
         const NAME: &str = "__CFConstantStringClassReference";
         if let Some(global) = self
             .module
@@ -757,10 +746,10 @@ impl Lowerer {
         id
     }
 
-    fn source_location(
+    pub(super) fn source_location(
         &mut self,
-        e: &Expr,
-        callee: &Expr,
+        e: &Span<()>,
+        callee: &Span<()>,
         builtin: SourceLocationBuiltin,
     ) -> Result<Operand, ResolveError> {
         let file = callee.spelling.file;
@@ -812,12 +801,13 @@ impl Lowerer {
                     }
                 };
                 let lvalue = self.string_global(e, &text)?;
-                self.read(e, lvalue)
+                let promoted = lvalue.c;
+                self.read_at(e, lvalue, promoted)
             }
         }
     }
 
-    fn string_global(&mut self, e: &Expr, text: &str) -> Result<Lvalue, ResolveError> {
+    fn string_global<T>(&mut self, e: &Span<T>, text: &str) -> Result<Lvalue, ResolveError> {
         let mut units: Vec<u32> = text.bytes().map(u32::from).collect();
         units.push(0);
         let char_type = self.types.ctypes.qual(CTypeKind::Char);
@@ -867,16 +857,16 @@ impl Lowerer {
 
     fn overflow_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         op: ArithOp,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
     ) -> Result<Operand, ResolveError> {
         let [left, right, result] = arguments else {
             return Err(ResolveError::Internal("overflow builtin argument count"));
         };
-        let left = self.root(left)?;
-        let right = self.root(right)?;
-        let pointer = self.root(result)?;
+        let left = self.arg(left)?;
+        let right = self.arg(right)?;
+        let pointer = self.arg(result)?;
         let result = self.deref(pointer)?;
         if !self.types.ctypes.is_integer(left.c)
             || !self.types.ctypes.is_integer(right.c)
@@ -899,16 +889,16 @@ impl Lowerer {
 
     fn overflow_discard_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         op: ArithOp,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
     ) -> Result<Operand, ResolveError> {
         let [left, right, result] = arguments else {
             return Err(ResolveError::Internal("overflow builtin argument count"));
         };
-        let left = self.root(left)?;
-        let right = self.root(right)?;
-        let result = self.root(result)?;
+        let left = self.arg(left)?;
+        let right = self.arg(right)?;
+        let result = self.arg(result)?;
         let c = self.types.ctypes.qual(CTypeKind::Bool);
         let overflow = self.operand(
             e,
@@ -947,18 +937,17 @@ impl Lowerer {
 
     fn object_size_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
+        c: QualType,
         dynamic: bool,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
+        facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
-        let [pointer, kind] = arguments else {
+        let ([argument, _], &BuiltinFacts::ObjectSize { kind, ref counted }) = (arguments, facts)
+        else {
             return Err(ResolveError::Internal("object size builtin arity"));
         };
-        let kind = u8::try_from(self.types.constant_integer(kind)?)
-            .map_err(|_| ResolveError::Internal("object size type"))?;
-        let c = self.result(e)?;
-        let argument = pointer;
-        let pointer = self.root(pointer)?;
+        let pointer = self.arg(argument)?;
         let minimum = kind & 2 != 0;
         let unknown = if minimum {
             0u32.into()
@@ -978,7 +967,8 @@ impl Lowerer {
             return Ok(self.operand(e, c, ValueKind::Constant(Number::Integer(size))));
         }
         if kind < 3
-            && let Some(size) = self.counted_object_size(e, c, argument)?
+            && let Some(counted) = counted
+            && let Some(size) = self.counted_object_size(e, c, argument, counted)?
         {
             return Ok(size);
         }
@@ -1003,29 +993,16 @@ impl Lowerer {
 
     fn counted_object_size(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         c: QualType,
-        argument: &Expr,
+        argument: &BuiltinArg,
+        counted: &CountedArgument,
     ) -> Result<Option<Operand>, ResolveError> {
-        let argument = strip_parens(argument);
-        let (member, index) = match &argument.value {
-            ExprKind::Unary {
-                op: UnaryOp::AddrOf,
-                operand,
-            } => match &strip_parens(operand).value {
-                ExprKind::Index { base, index } => (base, Some(index)),
-                _ => return Ok(None),
-            },
-            _ => (argument, None),
-        };
-        let Ok(Some(counted)) = self.types.counted_by_ref(member) else {
-            return Ok(None);
-        };
-        let member_c = self.types.expression_type(member)?;
+        let member_c = self.types.hir[counted.member].ty;
         let Some((element_c, Extent::Incomplete)) = self.types.ctypes.element(member_c) else {
             return Ok(None);
         };
-        let counter = self.root_counter(member, &counted.counter)?;
+        let counter = self.counter_place(argument, counted.member, &counted.counter)?;
         let wide = self.types.ctypes.qual(CTypeKind::Int {
             rank: super::ctype::IntRank::LongLong,
             signed: true,
@@ -1038,10 +1015,12 @@ impl Lowerer {
                 ConversionReason::Explicit,
             )
         };
-        let counter = self.read(member, counter)?;
+        let counter_site = self.types.hir[counted.member].site.clone();
+        let promoted = counter.c;
+        let counter = self.read_at(&counter_site, counter, promoted)?;
         let mut remaining = widen(self, counter)?;
-        if let Some(index) = index {
-            let index = self.root(index)?;
+        if let Some(index) = counted.index {
+            let index = self.arg_node(argument, index)?;
             let index = widen(self, index)?;
             remaining = self.wrapping_arith(e, wide, ArithOp::Sub, remaining.value, index.value);
         }
@@ -1116,15 +1095,15 @@ impl Lowerer {
 
     fn align_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         kind: AlignBuiltin,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
     ) -> Result<Operand, ResolveError> {
         let [value, alignment] = arguments else {
             return Err(ResolveError::Internal("alignment builtin arity"));
         };
-        let value = self.root(value)?;
-        let alignment = self.root(alignment)?;
+        let value = self.arg(value)?;
+        let alignment = self.arg(alignment)?;
         let value_c = self.types.ctypes.unqualified(value.c);
         let pointer = self.types.ctypes.is_pointer(value_c);
         let int_c = if pointer {
@@ -1277,7 +1256,7 @@ impl Lowerer {
 
     fn float_class_int(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         test: FloatClassTest,
         operand: Value,
     ) -> Result<Value, ResolveError> {
@@ -1294,7 +1273,7 @@ impl Lowerer {
 
     fn quiet_compare_int(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         op: CompareOp,
         left: &Operand,
         right: &Operand,
@@ -1323,7 +1302,7 @@ impl Lowerer {
             .emit_arithmetic_conversion(value, int, ConversionReason::Promotion)
     }
 
-    fn either(&mut self, e: &Expr, left: Value, right: Value) -> Operand {
+    fn either(&mut self, e: &Span<()>, left: Value, right: Value) -> Operand {
         let c = self.types.ctypes.int();
         self.operand(
             e,
@@ -1337,32 +1316,26 @@ impl Lowerer {
         )
     }
 
-    fn real_floating_operand(
-        &mut self,
-        e: &Expr,
-        index: usize,
-        argument: &Expr,
-    ) -> Result<Operand, ResolveError> {
-        let operand = self.root(argument)?;
-        self.converted(e, Slot::Argument(index), operand)
+    fn real_floating_operand(&mut self, argument: &BuiltinArg) -> Result<Operand, ResolveError> {
+        let operand = self.arg(argument)?;
+        self.arg_converted(argument, operand)
     }
 
     fn real_floating_pair(
         &mut self,
-        e: &Expr,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
     ) -> Result<(Operand, Operand), ResolveError> {
         let [left, right] = arguments else {
             return Err(ResolveError::Internal("float class builtin arity"));
         };
-        let left = self.real_floating_operand(e, 0, left)?;
-        let right = self.real_floating_operand(e, 1, right)?;
+        let left = self.real_floating_operand(left)?;
+        let right = self.real_floating_operand(right)?;
         Ok((left, right))
     }
 
-    pub(super) fn builtin_operand(
+    pub(super) fn builtin_operand<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         kind: CTypeKind,
         value: ValueKind,
     ) -> Operand {
@@ -1953,13 +1926,18 @@ impl Lowerer {
         }
     }
 
-    fn shuffle_builtin(&mut self, e: &Expr, arguments: &[Expr]) -> Result<Operand, ResolveError> {
-        let [left, right, indices @ ..] = arguments else {
+    fn shuffle_builtin(
+        &mut self,
+        e: &Span<()>,
+        arguments: &[BuiltinArg],
+        facts: &BuiltinFacts,
+    ) -> Result<Operand, ResolveError> {
+        let ([left, right, ..], BuiltinFacts::Shuffle { ty, lanes }) = (arguments, facts) else {
             return Err(ResolveError::Internal("shuffle builtin arity"));
         };
-        let left = self.root(left)?;
-        let right = self.root(right)?;
-        let (c, mask) = self.types.shuffle(left.c, right.c, indices)?;
+        let left = self.arg(left)?;
+        let right = self.arg(right)?;
+        let (c, mask) = (*ty, lanes.clone());
         let (right, mask) = match mask {
             Some(mask) => (Some(Box::new(right.value)), ShuffleMask::Lanes(mask)),
             None => (None, ShuffleMask::Dynamic(Box::new(right.value))),
@@ -1977,17 +1955,17 @@ impl Lowerer {
 
     fn gcc_shuffle_builtin(
         &mut self,
-        e: &Expr,
-        arguments: &[Expr],
+        e: &Span<()>,
+        arguments: &[BuiltinArg],
     ) -> Result<Operand, ResolveError> {
         let (left, right, mask) = match arguments {
             [left, mask] => (left, None, mask),
             [left, right, mask] => (left, Some(right), mask),
             _ => return Err(ResolveError::Rejected("shuffle builtin arity")),
         };
-        let left = self.root(left)?;
-        let right = right.map(|right| self.root(right)).transpose()?;
-        let mask = self.root(mask)?;
+        let left = self.arg(left)?;
+        let right = right.map(|right| self.arg(right)).transpose()?;
+        let mask = self.arg(mask)?;
         let c = self
             .types
             .gcc_shuffle(left.c, right.as_ref().map(|right| right.c), mask.c)?;
@@ -2520,89 +2498,43 @@ impl Lowerer {
         Ok(typed.c)
     }
 
-    pub(super) fn lower_ast(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        if let ExprKind::Call { callee, arguments } = &e.value {
-            if self.in_constant_initializer
-                && let ExprKind::Identifier(name) = &callee.value
-                && (super::builtins::BitBuiltin::of_call(callee, arguments).is_some()
-                    || self
-                        .types
-                        .constant_builtin_call(callee, arguments)
-                        .is_some()
-                    || super::builtins::is_shufflevector(callee, arguments))
-                && let Ok(folded) = self.types.constant_value(e)
-            {
-                let c = self.result(e)?;
-                let value = self.operand(e, c, folded.value.node.value);
-                self.module
-                    .annotate(&value.node, [("c_builtin".into(), name.clone())]);
-                return Ok(value);
-            }
-            if let Some(value) = self.function_like_builtin(e, callee, arguments)? {
-                return Ok(value);
-            }
-            if let Some((builtin, _)) = self.types.builtin_callee(callee, arguments) {
-                return Err(ResolveError::UnsupportedBuiltin(builtin.name.to_owned()));
-            }
+    pub(super) fn constant_p(
+        &mut self,
+        e: &Span<()>,
+        c: QualType,
+        constant: bool,
+        lowered: Value,
+    ) -> Result<Operand, ResolveError> {
+        let lowered = self.enum_integer(lowered);
+        if !constant && self.statically_known_query(&lowered) {
+            let value = self.truth(
+                e,
+                ValueKind::Intrinsic {
+                    name: "llvm.is.constant".into(),
+                    arguments: vec![lowered],
+                },
+            );
+            self.module.annotate(
+                &value.value.node,
+                [("c_builtin".into(), "__builtin_constant_p".into())],
+            );
+            return Ok(value);
         }
+        let value = self.operand(
+            e,
+            c,
+            ValueKind::Constant(Number::SignedInteger(u8::from(constant).into())),
+        );
+        self.module.annotate(
+            &value.node,
+            [("c_builtin".into(), "__builtin_constant_p".into())],
+        );
+        Ok(value)
+    }
+
+    pub(super) fn lower_ast(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
         match &e.value {
             ExprKind::Block(block) => self.block_literal(e, block),
-            ExprKind::Call {
-                callee: builtin,
-                arguments,
-            } if super::atomic::atomic_builtin(builtin).is_some() => {
-                let atomic = super::atomic::atomic_builtin(builtin)
-                    .ok_or(ResolveError::Internal("atomic builtin"))?;
-                self.atomic_builtin(e, builtin, atomic, arguments)
-            }
-            ExprKind::Call { callee, arguments }
-                if constant_p_operand(callee, arguments).is_some() =>
-            {
-                let operand = constant_p_operand(callee, arguments)
-                    .ok_or(ResolveError::Internal("__builtin_constant_p"))?;
-                let lowered = self.root(operand)?.value;
-                let constant = !self.types.gcc_comma_operand(operand)
-                    && (super::types::is_folded(&lowered)
-                        || self.types.builtin_constant_p(operand));
-                let lowered = self.enum_integer(lowered);
-                if !constant && self.statically_known_query(&lowered) {
-                    let value = self.truth(
-                        e,
-                        ValueKind::Intrinsic {
-                            name: "llvm.is.constant".into(),
-                            arguments: vec![lowered],
-                        },
-                    );
-                    self.module.annotate(
-                        &value.value.node,
-                        [("c_builtin".into(), "__builtin_constant_p".into())],
-                    );
-                    return Ok(value);
-                }
-                let c = self.result(e)?;
-                let value = self.operand(
-                    e,
-                    c,
-                    ValueKind::Constant(Number::SignedInteger(u8::from(constant).into())),
-                );
-                self.module.annotate(
-                    &value.node,
-                    [("c_builtin".into(), "__builtin_constant_p".into())],
-                );
-                Ok(value)
-            }
-            ExprKind::Call { callee, arguments }
-                if arguments.is_empty() && source_location_builtin(callee).is_some() =>
-            {
-                let builtin = source_location_builtin(callee)
-                    .ok_or(ResolveError::Internal("source location builtin"))?;
-                self.source_location(e, callee, builtin)
-            }
-            ExprKind::Call { callee, arguments } if va_builtin(callee).is_some() => {
-                let (builtin, microsoft) =
-                    va_builtin(callee).ok_or(ResolveError::Internal("va builtin"))?;
-                self.va_builtin(e, builtin, microsoft, arguments)
-            }
             ExprKind::Call { callee, arguments } => {
                 let (lowered, signature) = self.callee(callee)?;
                 let implicit = matches!(&lowered, Callee::Direct(id) if self.names.implicit_functions.contains(id));
@@ -2730,6 +2662,10 @@ pub(super) fn cf_string_units(argument: &Expr) -> Option<Vec<u32>> {
     let ExprKind::StringLiteral(literal) = &argument.value else {
         return None;
     };
+    cf_string_literal_units(literal)
+}
+
+fn cf_string_literal_units(literal: &StringLiteral) -> Option<Vec<u32>> {
     if literal.encoding != crate::const_expr::Encoding::Plain {
         return None;
     }
@@ -2809,16 +2745,16 @@ pub(super) fn va_builtin(callee: &Expr) -> Option<(VaBuiltin, bool)> {
 }
 
 impl Lowerer {
-    fn va_list_place(&mut self, argument: &Expr) -> Result<Place, ResolveError> {
-        Ok(self.root_place(argument)?.place)
+    fn va_list_place(&mut self, argument: &BuiltinArg) -> Result<Place, ResolveError> {
+        Ok(self.arg_place(argument)?.place)
     }
 
-    fn va_builtin(
+    pub(super) fn va_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         builtin: VaBuiltin,
         microsoft: bool,
-        arguments: &[Expr],
+        arguments: &[BuiltinArg],
     ) -> Result<Operand, ResolveError> {
         let convention = if microsoft {
             self.types.ms_va_convention()
@@ -3039,11 +2975,4 @@ fn nan_bits(format: FloatType, signaling: bool, payload: u128) -> Option<u128> {
         FloatType::F128 => bits::<Quad>(signaling, payload),
         _ => return None,
     })
-}
-
-fn strip_parens(mut e: &Expr) -> &Expr {
-    while let ExprKind::Paren(inner) = &e.value {
-        e = inner;
-    }
-    e
 }

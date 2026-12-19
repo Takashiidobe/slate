@@ -177,11 +177,6 @@ impl Lowerer {
             .map_err(ResolveError::checked)
     }
 
-    pub(super) fn operand_type(&mut self, e: &Expr) -> Result<(QualType, bool), ResolveError> {
-        let typed = self.types.typed(e)?;
-        Ok((typed.c, typed.bits.is_some()))
-    }
-
     pub(super) fn with_length(&mut self, resolved: QualType, ty: &Type) -> QualType {
         let Type::Array {
             length: Some(length),

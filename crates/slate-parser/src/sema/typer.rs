@@ -1135,7 +1135,13 @@ impl TypeResolver {
         if let Some((builtin, _)) = builtin
             && let Some(custom) = super::builtins::custom_builtin(builtin)
         {
-            self.pend_builtin(BuiltinCallee::Custom(custom), None);
+            self.pend_builtin(
+                BuiltinCallee::Custom {
+                    custom,
+                    name: builtin.name,
+                },
+                None,
+            );
             return self.custom_builtin_type(e, builtin, custom, arguments);
         }
         let signature = match self.builtin_call_signature(callee, arguments)? {
@@ -1145,7 +1151,10 @@ impl TypeResolver {
             }
             None => {
                 let signature = self.callee_signature(callee, arguments)?;
-                self.pend_call(PendingCall::Function(signature));
+                match builtin {
+                    Some((builtin, _)) => self.pend_builtin(BuiltinCallee::Clang(builtin), None),
+                    None => self.pend_call(PendingCall::Function(signature)),
+                }
                 signature
             }
         };

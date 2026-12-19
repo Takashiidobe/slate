@@ -2,14 +2,14 @@ use super::expression::Lowerer;
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::vector_builtins::LoweredCall;
-use crate::ast::Expr;
+use crate::ast::Span;
 use crate::ir::*;
 use num_bigint::BigInt;
 
 impl Lowerer {
     pub(super) fn expand_neon_splat(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         quad: bool,
         (returned, ty, arguments): LoweredCall,
     ) -> Result<Result<Operand, LoweredCall>, ResolveError> {
@@ -57,7 +57,7 @@ impl Lowerer {
 
     pub(super) fn expand_neon_bfloat_multiply(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         name: &'static str,
         (returned, ty, mut arguments): LoweredCall,
     ) -> Result<Result<Operand, LoweredCall>, ResolveError> {

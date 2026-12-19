@@ -1,8 +1,9 @@
+use super::builtins::CustomBuiltin;
 use super::ctype::QualType;
 use super::ctype::convert::CastKind;
 use super::hir::{
-    BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind, Macros,
-    UnaryArith, Update,
+    BuiltinCallee, BuiltinFacts, Callee, Category, CountedArgument, Expr as HirExpr, ExprId,
+    ExprKind as HirKind, Macros, UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
@@ -485,12 +486,9 @@ impl TypeResolver {
                     signature: Some(signature),
                 }) => HirKind::Builtin {
                     builtin,
-                    arguments: self
-                        .call_arguments(arguments, pending)?
-                        .into_iter()
-                        .map(Some)
-                        .collect(),
+                    arguments: self.call_arguments(arguments, pending)?,
                     signature: Some(signature),
+                    facts: self.builtin_facts(builtin, callee, arguments)?,
                 },
                 Some(PendingCall::Builtin {
                     builtin,
@@ -499,6 +497,7 @@ impl TypeResolver {
                     builtin,
                     arguments: self.builtin_arguments(arguments, pending)?,
                     signature: None,
+                    facts: self.builtin_facts(builtin, callee, arguments)?,
                 },
                 None => HirKind::Ast,
             },
@@ -545,18 +544,141 @@ impl TypeResolver {
         Ok(built)
     }
 
+    fn builtin_facts(
+        &mut self,
+        builtin: BuiltinCallee,
+        callee: &Expr,
+        arguments: &[Expr],
+    ) -> Result<BuiltinFacts, ResolveError> {
+        let literal = |argument: &Expr| match &unparenthesized(argument).value {
+            ExprKind::StringLiteral(literal) => Some(literal.clone()),
+            _ => None,
+        };
+        Ok(match (builtin, arguments) {
+            (BuiltinCallee::Clang(_), _) => BuiltinFacts::Clang {
+                declaration: self
+                    .builtin_callee(callee, arguments)
+                    .and_then(|(_, declaration)| declaration),
+                literal: arguments.first().and_then(literal),
+            },
+            (
+                BuiltinCallee::Custom {
+                    custom: CustomBuiltin::CfString,
+                    ..
+                },
+                [argument],
+            ) => BuiltinFacts::CfString(match &argument.value {
+                ExprKind::StringLiteral(literal) => Some(literal.clone()),
+                _ => None,
+            }),
+            (
+                BuiltinCallee::Custom {
+                    custom: CustomBuiltin::ObjectSize { .. },
+                    ..
+                },
+                [pointer, kind],
+            ) => BuiltinFacts::ObjectSize {
+                kind: u8::try_from(self.constant_integer(kind)?)
+                    .map_err(|_| ResolveError::Internal("object size type"))?,
+                counted: self.object_size_counted(pointer)?,
+            },
+            (
+                BuiltinCallee::Custom {
+                    custom: CustomBuiltin::CountedByRef,
+                    ..
+                },
+                [argument],
+            ) => BuiltinFacts::CountedByRef(match self.counted_by_ref(argument)? {
+                Some(counted) => Some(CountedArgument {
+                    member: *self.hir_ids.get(&argument.id).ok_or(UNBUILT_OPERAND)?,
+                    index: None,
+                    counter: counted.counter,
+                }),
+                None => None,
+            }),
+            (
+                BuiltinCallee::Custom {
+                    custom: CustomBuiltin::Shuffle,
+                    ..
+                },
+                [left, right, indices @ ..],
+            ) => {
+                let (left, right) = (self.operand_type(left)?, self.operand_type(right)?);
+                let (ty, lanes) = self.shuffle(left, right, indices)?;
+                BuiltinFacts::Shuffle { ty, lanes }
+            }
+            (BuiltinCallee::ConstantP, _) => {
+                let operand = super::expression::constant_p_operand(callee, arguments)
+                    .ok_or(ResolveError::Internal("__builtin_constant_p"))?;
+                BuiltinFacts::ConstantP {
+                    comma: self.gcc_comma_operand(operand),
+                    constant: self.builtin_constant_p(operand),
+                }
+            }
+            (BuiltinCallee::Atomic(_), _) => {
+                let mut metadata = Vec::new();
+                if let ExprKind::Identifier(name) = &callee.value {
+                    metadata.push(("c_builtin".into(), name.clone()));
+                    if let Some(origin) = &callee.macro_origin {
+                        let name = origin
+                            .inner
+                            .as_ref()
+                            .map_or(&origin.name, |inner| &inner.name);
+                        metadata.push(("c_macro".into(), name.to_string()));
+                    }
+                }
+                BuiltinFacts::Atomic(metadata)
+            }
+            (BuiltinCallee::SourceLocation(_), _) => {
+                BuiltinFacts::SourceLocation(callee.derive(()))
+            }
+            _ => BuiltinFacts::None,
+        })
+    }
+
+    fn object_size_counted(
+        &mut self,
+        argument: &Expr,
+    ) -> Result<Option<CountedArgument>, ResolveError> {
+        let argument = unparenthesized(argument);
+        let (member, index) = match &argument.value {
+            ExprKind::Unary {
+                op: UnaryOp::AddrOf,
+                operand,
+            } => match &unparenthesized(operand).value {
+                ExprKind::Index { base, index } => (base, Some(index)),
+                _ => return Ok(None),
+            },
+            _ => (argument, None),
+        };
+        let Ok(Some(counted)) = self.counted_by_ref(member) else {
+            return Ok(None);
+        };
+        let index = match index {
+            Some(index) => Some(*self.hir_ids.get(&index.id).ok_or(UNBUILT_OPERAND)?),
+            None => None,
+        };
+        Ok(Some(CountedArgument {
+            member: *self.hir_ids.get(&member.id).ok_or(UNBUILT_OPERAND)?,
+            index,
+            counter: counted.counter,
+        }))
+    }
+
     fn builtin_arguments(
         &mut self,
         arguments: &[Expr],
         pending: &mut Pending,
-    ) -> Result<Vec<Option<ExprId>>, ResolveError> {
+    ) -> Result<Vec<ExprId>, ResolveError> {
         let mut built = Vec::with_capacity(arguments.len());
         for (index, argument) in arguments.iter().enumerate() {
             let slot = Slot::Argument(index);
             let id = if pending.slots.iter().any(|(recorded, _)| *recorded == slot) {
-                Some(self.operand_id(argument, pending.take(slot))?)
+                self.operand_id(argument, pending.take(slot))?
+            } else if let Some(&id) = self.hir_ids.get(&argument.id) {
+                id
             } else {
-                self.hir_ids.get(&argument.id).copied()
+                self.operand_id(argument, Vec::new())?
             };
             built.push(id);
         }
@@ -665,13 +787,6 @@ impl TypeResolver {
     pub(super) fn transparent_argument(&self, call: NodeId, index: usize) -> Option<usize> {
         let &id = self.hir_ids.get(&call)?;
         self.hir.transparent_member(id, index)
-    }
-
-    pub(super) fn builtin_signature_of(&self, call: NodeId) -> Option<QualType> {
-        match self.hir_node(call)?.kind {
-            HirKind::Builtin { signature, .. } => signature,
-            _ => None,
-        }
     }
 
     pub(super) fn constant_operand(

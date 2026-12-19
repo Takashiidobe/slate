@@ -3,7 +3,7 @@ use super::ctype::QualType;
 use super::expression::Lowerer;
 use super::numeric::ResolveError;
 use super::operand::Operand;
-use crate::ast::Expr;
+use crate::ast::Span;
 use crate::diagnostics::Warning;
 use crate::ir::*;
 
@@ -12,7 +12,7 @@ pub(super) type LoweredCall = (QualType, Type, Vec<Value>);
 impl Lowerer {
     pub(super) fn expand_builtin(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         expansion: Expansion,
         signature: QualType,
         (returned, ty, arguments): LoweredCall,

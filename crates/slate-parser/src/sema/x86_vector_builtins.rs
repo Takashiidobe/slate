@@ -5,7 +5,7 @@ use super::expression::Lowerer;
 use super::numeric::{ResolveError, conversion};
 use super::operand::Operand;
 use super::vector_builtins::LoweredCall;
-use crate::ast::Expr;
+use crate::ast::Span;
 use crate::ir::*;
 use num_bigint::{BigInt, BigUint};
 
@@ -14,7 +14,7 @@ type Captures = Vec<(BindingId, Value)>;
 impl Lowerer {
     pub(super) fn expand_x86_vector(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         expansion: Expansion,
         signature: QualType,
         (returned, ty, arguments): LoweredCall,
@@ -133,7 +133,7 @@ impl Lowerer {
 
     fn integer_predicate_mask(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         predicate: u32,
         left: &Place,
         right: &Place,
@@ -186,7 +186,7 @@ impl Lowerer {
         ))
     }
 
-    fn splat_constant(&mut self, e: &Expr, ty: &Type, value: BigUint) -> Value {
+    fn splat_constant(&mut self, e: &Span<()>, ty: &Type, value: BigUint) -> Value {
         let Type::Vector {
             element,
             scalable: _,
@@ -205,7 +205,7 @@ impl Lowerer {
         )
     }
 
-    pub(super) fn read_place(&mut self, e: &Expr, place: &Place) -> Value {
+    pub(super) fn read_place(&mut self, e: &Span<()>, place: &Place) -> Value {
         self.value(
             e,
             place.ty.clone(),
@@ -216,7 +216,7 @@ impl Lowerer {
         )
     }
 
-    fn not(&mut self, e: &Expr, operand: Value) -> Value {
+    fn not(&mut self, e: &Span<()>, operand: Value) -> Value {
         let ty = operand.ty.clone();
         self.value(
             e,
@@ -231,7 +231,7 @@ impl Lowerer {
 
     pub(super) fn shuffle(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
         ty: Type,
         left: Value,
         right: Option<Value>,
@@ -248,7 +248,7 @@ impl Lowerer {
         )
     }
 
-    fn mask_constant(&mut self, e: &Expr, ty: &Type, value: BigUint) -> Value {
+    fn mask_constant(&mut self, e: &Span<()>, ty: &Type, value: BigUint) -> Value {
         self.value(e, ty.clone(), ValueKind::Constant(Number::Integer(value)))
     }
 

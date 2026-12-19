@@ -479,9 +479,9 @@ it and phase 6 deletes it.
     pick, `selected_operand`, `library_call_conversions` and the id-keyed
     `string_units`/`label_address`/`member_field_path`/`swizzle_lanes`
     lookups are gone.
-  - Still read from the AST through the index: the constant-init fold of
-    `ConvertVector` (moves with the folder, slate-5exy.29.3.5.6.3), a call whose
-    callee `builtin_callee` recognizes, `Ast` leaves (including compound
+  - Still read from the AST through the index: the constant-init folds of
+    `ConvertVector` and of bit, constant and shufflevector builtins (they move
+    with the folder, slate-5exy.29.3.5.6.3), `Ast` leaves (including compound
     literals inside a type name's extents, which the index walk reaches), and
     library assert conditions and call arguments, which index their clones in
     `LibraryAsserts`/`LibraryCalls`. The clones stay: a discarded assert's
@@ -490,6 +490,19 @@ it and phase 6 deletes it.
   - A kept discarded assert (the checker accepted its condition) propagates
     elaboration and lowering errors; only a rejection while elaborating drops it
     to `(void)0`. Its diagnostics are still discarded (slate-5exy.29.3.5.6.1).
+- 3.5.6.2: builtins lower from `HirKind::Builtin`. Every argument has a node
+  (one the checker never typed, such as an atomic order, is elaborated plainly),
+  and lowering reads it through `BuiltinArg`: `arg` is the value before the slot
+  conversion, `arg_converted` applies the recorded `Convert` steps, `arg_place`
+  takes the place under a `Load`/`Decay`. What the arms read from argument
+  shapes is in `BuiltinFacts`, decided at elaboration: the `nan` string literal
+  and declaration binding (`Clang`), the CFString literal, the object-size kind
+  and `counted_by` member, the shuffle result type and lanes, the
+  `__builtin_constant_p` comma and constant answers, the atomic builtin's
+  `c_builtin`/`c_macro` metadata, and the source-location callee span. A
+  recognized builtin without a signature is a `Builtin` with `signature: None`
+  and lowers to `UnsupportedBuiltin`, so `call_node` never falls back to the AST;
+  its prototype warning names the callee binding.
 - 3.5.7: a type name's runtime work is a `Vec<TypeEvaluation>` on `Cast`,
   `UnionCast`, `VaArg` and `VlaSize`, built by `type_evaluations` in
   evaluation order: variably modified `typeof` operands, then bound extents

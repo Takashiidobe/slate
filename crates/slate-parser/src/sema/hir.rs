@@ -5,9 +5,9 @@ use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::pragmas::FloatingRegion;
-use super::typer::{Slot, Step};
+use super::typer::{Lanes, Slot, Step};
 use crate::ast::{MacroExpansionId, Span};
-use crate::const_expr::BinaryOp;
+use crate::const_expr::{BinaryOp, StringLiteral};
 use crate::ir::MacroWrap;
 use crate::ir::{
     AggregateTarget, BindingId, Linkage, LiteralSpelling, StorageDuration, SymbolAttributes,
@@ -130,8 +130,9 @@ impl Hir {
 
     fn argument(&self, call: ExprId, index: usize) -> Option<ExprId> {
         match &self[self.expansion_of(call)].kind {
-            ExprKind::Call { arguments, .. } => arguments.get(index).copied(),
-            ExprKind::Builtin { arguments, .. } => arguments.get(index).copied().flatten(),
+            ExprKind::Call { arguments, .. } | ExprKind::Builtin { arguments, .. } => {
+                arguments.get(index).copied()
+            }
             _ => None,
         }
     }
@@ -267,8 +268,9 @@ pub(super) enum ExprKind {
     },
     Builtin {
         builtin: BuiltinCallee,
-        arguments: Vec<Option<ExprId>>,
+        arguments: Vec<ExprId>,
         signature: Option<QualType>,
+        facts: BuiltinFacts,
     },
     Deref(ExprId),
     AddressOf(ExprId),
@@ -391,11 +393,49 @@ pub(super) enum Callee {
 #[derive(Clone, Copy)]
 pub(super) enum BuiltinCallee {
     Clang(&'static ClangBuiltin),
-    Custom(CustomBuiltin),
+    Custom {
+        custom: CustomBuiltin,
+        name: &'static str,
+    },
     Atomic(AtomicBuiltin),
-    Va { builtin: VaBuiltin, microsoft: bool },
+    Va {
+        builtin: VaBuiltin,
+        microsoft: bool,
+    },
     SourceLocation(SourceLocationBuiltin),
     ConstantP,
+}
+
+#[derive(Clone)]
+pub(super) enum BuiltinFacts {
+    None,
+    Clang {
+        declaration: Option<BindingId>,
+        literal: Option<StringLiteral>,
+    },
+    CfString(Option<StringLiteral>),
+    ObjectSize {
+        kind: u8,
+        counted: Option<CountedArgument>,
+    },
+    CountedByRef(Option<CountedArgument>),
+    Shuffle {
+        ty: QualType,
+        lanes: Option<Lanes>,
+    },
+    ConstantP {
+        comma: bool,
+        constant: bool,
+    },
+    Atomic(Vec<(String, String)>),
+    SourceLocation(Span<()>),
+}
+
+#[derive(Clone)]
+pub(super) struct CountedArgument {
+    pub member: ExprId,
+    pub index: Option<ExprId>,
+    pub counter: Vec<usize>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

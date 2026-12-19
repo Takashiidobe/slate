@@ -1,8 +1,8 @@
 use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
-    Assert, Callee as HirCallee, Category, ExprId, ExprKind as HirKind, Extent, Measure,
-    TypeEvaluation, UnaryArith, Update,
+    Assert, BuiltinCallee, BuiltinFacts, Callee as HirCallee, Category, ExprId,
+    ExprKind as HirKind, Extent, Measure, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
@@ -16,6 +16,12 @@ use crate::ast::{
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
 use foldhash::HashMap;
+
+pub(super) struct BuiltinArg<'a> {
+    ast: &'a AstIndex<'a>,
+    id: ExprId,
+    pub site: Span<()>,
+}
 
 pub(super) struct AstIndex<'a> {
     nodes: HashMap<ExprId, &'a Expr>,
@@ -179,32 +185,6 @@ impl Lowerer {
             ))?;
         let ast = self.types.ast_index([e]);
         self.place(&ast, id)
-    }
-
-    pub(super) fn root_counter(
-        &mut self,
-        member: &Expr,
-        counter: &[usize],
-    ) -> Result<Lvalue, ResolveError> {
-        self.types.typed(member)?;
-        let ast = self.types.ast_index([member]);
-        let Some(HirKind::Field { base, .. }) = self
-            .types
-            .hir_ids
-            .get(&member.id)
-            .map(|&id| &self.types.hir[id].kind)
-        else {
-            return Err(ResolveError::Internal(
-                "counted_by member without a HIR field",
-            ));
-        };
-        let base = *base;
-        match self.member_object(&ast, base)? {
-            Projection::Place(object) => self.project(object, counter),
-            Projection::Value(_) => {
-                Err(ResolveError::Internal("counted_by counter is not a place"))
-            }
-        }
     }
 
     pub(super) fn expr(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
@@ -430,7 +410,17 @@ impl Lowerer {
         }
         let site = self.site(id);
         match &self.types.hir[id].kind {
-            HirKind::Ast | HirKind::Builtin { .. } => self.lower_ast(ast.get(id)?),
+            HirKind::Ast => self.lower_ast(ast.get(id)?),
+            HirKind::Builtin {
+                builtin,
+                arguments,
+                signature,
+                facts,
+            } => {
+                let (builtin, arguments, signature, facts) =
+                    (*builtin, arguments.clone(), *signature, facts.clone());
+                self.builtin_node(ast, id, &site, builtin, &arguments, signature, &facts)
+            }
             HirKind::Constant {
                 value,
                 spelling,
@@ -596,7 +586,7 @@ impl Lowerer {
                 signature,
             } => {
                 let (callee, arguments, signature) = (*callee, arguments.clone(), *signature);
-                self.call_node(ast, id, &site, callee, &arguments, signature)
+                self.call_node(ast, &site, callee, &arguments, signature)
             }
             HirKind::Cast {
                 operand,
@@ -1345,19 +1335,19 @@ impl Lowerer {
     fn call_node(
         &mut self,
         ast: &AstIndex,
-        id: ExprId,
         site: &Span<()>,
         callee: HirCallee,
         arguments: &[ExprId],
         signature: QualType,
     ) -> Result<Operand, ResolveError> {
-        let call = ast.find(id);
-        if let Some(e) = call
-            && let ExprKind::Call { callee, arguments } = &e.value
-            && self.types.builtin_callee(callee, arguments).is_some()
-        {
-            return self.lower_ast(e);
-        }
+        let named = match callee {
+            HirCallee::Direct(binding) => self
+                .names
+                .bindings
+                .get(binding.0 as usize)
+                .map(|binding| binding.value.name.clone()),
+            HirCallee::Indirect(_) => None,
+        };
         let lowered = match callee {
             HirCallee::Direct(binding) => Callee::Direct(binding),
             HirCallee::Indirect(callee) => {
@@ -1376,16 +1366,18 @@ impl Lowerer {
         };
         let implicit = matches!(&lowered, Callee::Direct(binding) if self.names.implicit_functions.contains(binding));
         if !arguments.is_empty() && !implicit {
-            let direct = matches!(lowered, Callee::Direct(_));
-            let name = match call.map(|e| &e.value) {
-                Some(ExprKind::Call { callee, .. }) => match &callee.value {
-                    ExprKind::Identifier(name) if direct => Some(name.as_str()),
-                    _ => None,
-                },
-                _ => None,
-            };
-            self.warn_without_prototype(site, name, signature);
+            self.warn_without_prototype(site, named.as_deref(), signature);
         }
+        let parts = self.call_parts(ast, signature, arguments)?;
+        self.lowered_call(site, lowered, signature, parts)
+    }
+
+    pub(super) fn call_parts(
+        &mut self,
+        ast: &AstIndex,
+        signature: QualType,
+        arguments: &[ExprId],
+    ) -> Result<(QualType, Type, Vec<Value>), ResolveError> {
         let (returned, parameters, _, _) = self
             .types
             .ctypes
@@ -1408,6 +1400,181 @@ impl Lowerer {
         {
             return Err(ResolveError::Internal("call argument count"));
         }
+        let values = self.arg_values(ast, &parameters, arguments)?;
+        Ok((returned, ty, values))
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of a HIR builtin node, unpacked out of the arena borrow"
+    )]
+    fn builtin_node(
+        &mut self,
+        ast: &AstIndex,
+        id: ExprId,
+        site: &Span<()>,
+        builtin: BuiltinCallee,
+        arguments: &[ExprId],
+        signature: Option<QualType>,
+        facts: &BuiltinFacts,
+    ) -> Result<Operand, ResolveError> {
+        if self.in_constant_initializer
+            && let Some(value) = self.constant_initializer_builtin(ast, id)?
+        {
+            return Ok(value);
+        }
+        let c = self.types.hir[id].ty;
+        let arguments: Vec<_> = arguments
+            .iter()
+            .map(|&argument| BuiltinArg {
+                ast,
+                id: argument,
+                site: self.site(argument),
+            })
+            .collect();
+        match (builtin, facts) {
+            (BuiltinCallee::Custom { custom, name }, _) => {
+                let value = self.custom_builtin(site, c, custom, &arguments, facts)?;
+                self.module
+                    .annotate(&value.value.node, [("c_builtin".into(), name.to_owned())]);
+                Ok(value)
+            }
+            (
+                BuiltinCallee::Clang(builtin),
+                BuiltinFacts::Clang {
+                    declaration,
+                    literal,
+                },
+            ) => {
+                let signature = signature
+                    .ok_or_else(|| ResolveError::UnsupportedBuiltin(builtin.name.to_owned()))?;
+                let arguments: Vec<_> = arguments.iter().map(|argument| argument.id).collect();
+                self.clang_builtin(
+                    site,
+                    ast,
+                    builtin,
+                    signature,
+                    &arguments,
+                    *declaration,
+                    literal.as_ref(),
+                )
+            }
+            (BuiltinCallee::Atomic(atomic), BuiltinFacts::Atomic(metadata)) => {
+                self.atomic_builtin(site, atomic, &arguments, metadata.clone())
+            }
+            (BuiltinCallee::Va { builtin, microsoft }, _) => {
+                self.va_builtin(site, builtin, microsoft, &arguments)
+            }
+            (BuiltinCallee::SourceLocation(builtin), BuiltinFacts::SourceLocation(callee)) => {
+                self.source_location(site, callee, builtin)
+            }
+            (BuiltinCallee::ConstantP, &BuiltinFacts::ConstantP { comma, constant }) => {
+                let [operand] = &arguments[..] else {
+                    return Err(ResolveError::Internal("__builtin_constant_p arity"));
+                };
+                let lowered = self.arg(operand)?.value;
+                let constant = !comma && (super::types::is_folded(&lowered) || constant);
+                self.constant_p(site, c, constant, lowered)
+            }
+            _ => Err(ResolveError::Internal(
+                "builtin elaborated without its facts",
+            )),
+        }
+    }
+
+    // the folder still reads the AST: slate-5exy.29.3.5.6.3
+    fn constant_initializer_builtin(
+        &mut self,
+        ast: &AstIndex,
+        id: ExprId,
+    ) -> Result<Option<Operand>, ResolveError> {
+        let Some(e) = ast.find(id) else {
+            return Ok(None);
+        };
+        let ExprKind::Call { callee, arguments } = &e.value else {
+            return Ok(None);
+        };
+        let ExprKind::Identifier(name) = &callee.value else {
+            return Ok(None);
+        };
+        if !(super::builtins::BitBuiltin::of_call(callee, arguments).is_some()
+            || self
+                .types
+                .constant_builtin_call(callee, arguments)
+                .is_some()
+            || super::builtins::is_shufflevector(callee, arguments))
+        {
+            return Ok(None);
+        }
+        let Ok(folded) = self.types.constant_value(e) else {
+            return Ok(None);
+        };
+        let c = self.types.hir[id].ty;
+        let value = self.operand(e, c, folded.value.node.value);
+        self.module
+            .annotate(&value.node, [("c_builtin".into(), name.clone())]);
+        Ok(Some(value))
+    }
+
+    pub(super) fn arg(&mut self, argument: &BuiltinArg) -> Result<Operand, ResolveError> {
+        let (id, _) = self.unconverted(argument.id);
+        self.expr(argument.ast, id)
+    }
+
+    pub(super) fn arg_converted(
+        &mut self,
+        argument: &BuiltinArg,
+        value: Operand,
+    ) -> Result<Operand, ResolveError> {
+        let (_, steps) = self.unconverted(argument.id);
+        self.apply_steps(value, &steps)
+    }
+
+    pub(super) fn arg_place(&mut self, argument: &BuiltinArg) -> Result<Lvalue, ResolveError> {
+        let (mut id, _) = self.unconverted(argument.id);
+        if let HirKind::Load(operand) | HirKind::Decay(operand) = self.types.hir[id].kind {
+            id = operand;
+        }
+        self.place(argument.ast, id)
+    }
+
+    pub(super) fn arg_type(&self, argument: &BuiltinArg) -> Result<QualType, ResolveError> {
+        Ok(self.types.hir[argument.id].ty)
+    }
+
+    pub(super) fn arg_node(
+        &mut self,
+        argument: &BuiltinArg,
+        id: ExprId,
+    ) -> Result<Operand, ResolveError> {
+        self.expr(argument.ast, id)
+    }
+
+    pub(super) fn counter_place(
+        &mut self,
+        argument: &BuiltinArg,
+        member: ExprId,
+        counter: &[usize],
+    ) -> Result<Lvalue, ResolveError> {
+        let HirKind::Field { base, .. } = self.types.hir[member].kind else {
+            return Err(ResolveError::Internal(
+                "counted_by member without a HIR field",
+            ));
+        };
+        match self.member_object(argument.ast, base)? {
+            Projection::Place(object) => self.project(object, counter),
+            Projection::Value(_) => {
+                Err(ResolveError::Internal("counted_by counter is not a place"))
+            }
+        }
+    }
+
+    fn arg_values(
+        &mut self,
+        ast: &AstIndex,
+        parameters: &[QualType],
+        arguments: &[ExprId],
+    ) -> Result<Vec<Value>, ResolveError> {
         let mut values = Vec::with_capacity(arguments.len());
         for (index, &argument) in arguments.iter().enumerate() {
             let value = match self.types.hir[argument].kind {
@@ -1436,7 +1603,7 @@ impl Lowerer {
             };
             values.push(value);
         }
-        self.lowered_call(site, lowered, signature, (returned, ty, values))
+        Ok(values)
     }
 
     fn vla_size(
