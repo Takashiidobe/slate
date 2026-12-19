@@ -1726,10 +1726,10 @@ impl TypeResolver {
             ExprKind::Binary { op, left, right } => {
                 let left = self.constant_value_with_context(context, left)?;
                 let right = self.constant_value_with_context(context, right)?;
-                if self.ctypes.is_pointer(left.c) || self.ctypes.is_pointer(right.c) {
-                    return self.constant_pointer_binary(e, *op, left, right);
-                }
                 let c = self.typed(e)?.c;
+                if self.ctypes.is_pointer(left.c) || self.ctypes.is_pointer(right.c) {
+                    return self.constant_pointer_binary(e, c, *op, left, right);
+                }
                 let (left, right) = if matches!(
                     op,
                     crate::const_expr::BinaryOp::And | crate::const_expr::BinaryOp::Or
@@ -1827,7 +1827,17 @@ impl TypeResolver {
                 let null = self.null_pointer_constant(value);
                 let value = self.constant_value_with_context(context, value)?;
                 if self.ctypes.is_pointer(ty) || self.ctypes.is_pointer(value.c) {
-                    let mut operand = self.constant_pointer_cast(value, ty, null)?;
+                    let to = self.ctypes.unqualified(ty);
+                    let cast = self
+                        .ctypes
+                        .classify_conversion(
+                            value.c,
+                            to,
+                            super::ctype::convert::ConversionContext::Cast,
+                            null,
+                        )?
+                        .kind;
+                    let mut operand = self.constant_pointer_cast(value, to, cast)?;
                     operand.value.node = e.derive(operand.value.node.value);
                     return Ok(operand);
                 }
@@ -1872,10 +1882,10 @@ impl TypeResolver {
         Ok(self.storage(self.ir_type(pointee))?.size_bytes.into())
     }
 
-    fn constant_truth(&mut self, e: &crate::ast::Expr, truth: bool) -> Operand {
+    fn constant_truth(&mut self, site: &crate::ast::Span<impl Sized>, truth: bool) -> Operand {
         let int = self.ctypes.int();
         self.operand(
-            e,
+            site,
             int,
             ValueKind::Constant(Number::SignedInteger(u8::from(truth).into())),
         )
@@ -1883,14 +1893,18 @@ impl TypeResolver {
 
     fn constant_pointer(
         &mut self,
-        e: &crate::ast::Expr,
+        site: &crate::ast::Span<impl Sized>,
         c: QualType,
         address: BigInt,
     ) -> Result<Operand, ResolveError> {
         let modulus = BigInt::from(1u8) << self.fold_target().pointer_width;
         let address = ((address % &modulus) + &modulus) % &modulus;
         let size = self.ctypes.size_type(self.dialect.target());
-        let integer = self.operand(e, size, ValueKind::Constant(Number::SignedInteger(address)));
+        let integer = self.operand(
+            site,
+            size,
+            ValueKind::Constant(Number::SignedInteger(address)),
+        );
         Ok(Operand {
             value: super::numeric::conversion(
                 integer.value,
@@ -1903,9 +1917,10 @@ impl TypeResolver {
         })
     }
 
-    fn constant_pointer_binary(
+    pub(super) fn constant_pointer_binary(
         &mut self,
-        e: &crate::ast::Expr,
+        site: &crate::ast::Span<impl Sized>,
+        c: QualType,
         op: crate::const_expr::BinaryOp,
         left: Operand,
         right: Operand,
@@ -1931,7 +1946,7 @@ impl TypeResolver {
                 let left = truth(self, &left, left_pointer)?;
                 let right = truth(self, &right, right_pointer)?;
                 Ok(self.constant_truth(
-                    e,
+                    site,
                     if op == BinaryOp::And {
                         left && right
                     } else {
@@ -1958,11 +1973,15 @@ impl TypeResolver {
                 } else {
                     base + delta
                 };
-                self.constant_pointer(e, pointer.c, address)
+                self.constant_pointer(site, pointer.c, address)
             }
             BinaryOp::Sub => {
-                let c = self.typed(e)?.c;
                 let size = self.pointee_size(left.c)?;
+                if size.sign() == Sign::NoSign {
+                    return Err(ResolveError::Rejected(
+                        "subtraction of pointers to a zero-sized type in a constant expression",
+                    ));
+                }
                 let difference = self.pointer_address(&left)? - self.pointer_address(&right)?;
                 let bits = target.pointer_width;
                 let modulus = BigInt::from(1u8) << bits;
@@ -1975,7 +1994,7 @@ impl TypeResolver {
                 };
                 let ty = self.ir_type(c);
                 Ok(self.operand(
-                    e,
+                    site,
                     c,
                     ValueKind::Constant(super::fold::integer_number(&ty, difference / size)),
                 ))
@@ -1995,7 +2014,7 @@ impl TypeResolver {
                     BinaryOp::Equal => left == right,
                     _ => left != right,
                 };
-                Ok(self.constant_truth(e, result))
+                Ok(self.constant_truth(site, result))
             }
             _ => Err(ResolveError::Rejected(
                 "pointer operand in an integer constant expression",
@@ -2059,21 +2078,17 @@ impl TypeResolver {
         Ok((self.pointer_address(&pointer)?, self.ir_type(pointee)))
     }
 
-    fn constant_pointer_cast(
+    pub(super) fn constant_pointer_cast(
         &mut self,
         operand: Operand,
         to: QualType,
-        null: bool,
+        cast: super::ctype::convert::CastKind,
     ) -> Result<Operand, ResolveError> {
-        use super::ctype::convert::{CastKind, ConversionContext, EnumTail};
+        use super::ctype::convert::{CastKind, EnumTail};
         use crate::ir::{CompareOp, ConversionKind, ConversionReason, ConversionSema};
         let to = self.ctypes.unqualified(to);
         let ty = self.ir_type(to);
         let reason = ConversionReason::Explicit;
-        let cast = self
-            .ctypes
-            .classify_conversion(operand.c, to, ConversionContext::Cast, null)?
-            .kind;
         let (kind, operand) = match cast {
             CastKind::NullPointer => {
                 let node = operand.value.node.derive(ValueKind::Null);

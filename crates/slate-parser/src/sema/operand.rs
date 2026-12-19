@@ -104,7 +104,12 @@ impl TypeResolver {
         Ok((c, number))
     }
 
-    pub(super) fn operand(&self, e: &Expr, c: QualType, kind: ValueKind) -> Operand {
+    pub(super) fn operand(
+        &self,
+        e: &crate::ast::Span<impl Sized>,
+        c: QualType,
+        kind: ValueKind,
+    ) -> Operand {
         Operand {
             value: Value {
                 ty: self.ir_type(c),

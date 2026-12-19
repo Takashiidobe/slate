@@ -90,22 +90,56 @@ impl TypeResolver {
                 if self.ctypes.is_pointer(operand.c) {
                     let null = self.pointer_address(&operand)?.sign() == Sign::NoSign;
                     let truth = ValueKind::Constant(Number::SignedInteger(u8::from(null).into()));
-                    return Ok(self.site_operand(&site, int, truth));
+                    return Ok(self.operand(&site, int, truth));
                 }
                 let kind = ValueKind::Unary {
                     op: UnaryArithOp::Not,
                     operand: Box::new(context.condition(operand.value)),
                     semantics: ArithSema::Exact,
                 };
-                let mut operand = self.site_operand(&site, int, kind);
+                let mut operand = self.operand(&site, int, kind);
                 operand.value.ty = Type::Bool;
                 Ok(operand)
+            }
+            &HirKind::Cast { operand, .. } => {
+                let HirKind::Convert { step, operand } = self.hir[operand].kind else {
+                    return Err(ResolveError::Unimplemented(UNPORTED));
+                };
+                let super::typer::StepKind::Cast(cast) = step.kind else {
+                    return Err(ResolveError::Unimplemented(UNPORTED));
+                };
+                if !self.ctypes.is_pointer(c) && !self.ctypes.is_pointer(self.hir[operand].ty) {
+                    return Err(ResolveError::Unimplemented(UNPORTED));
+                }
+                let source = self.fold(context, operand)?;
+                let mut result = self.constant_pointer_cast(source, c, cast)?;
+                result.value.node = site.derive(result.value.node.value);
+                Ok(result)
+            }
+            &HirKind::Offset {
+                pointer,
+                index,
+                index_first,
+                negate,
+                ..
+            } => {
+                let (left, right) = if index_first {
+                    (index, pointer)
+                } else {
+                    (pointer, index)
+                };
+                let op = if negate { BinaryOp::Sub } else { BinaryOp::Add };
+                let left = self.fold(context, self.unconverted(left))?;
+                let right = self.fold(context, self.unconverted(right))?;
+                self.constant_pointer_binary(&site, c, op, left, right)
             }
             &HirKind::Binary { op, left, right } => {
                 if self.ctypes.is_pointer(self.unconverted_type(left))
                     || self.ctypes.is_pointer(self.unconverted_type(right))
                 {
-                    return Err(ResolveError::Unimplemented(UNPORTED));
+                    let left = self.fold(context, self.unconverted(left))?;
+                    let right = self.fold(context, self.unconverted(right))?;
+                    return self.constant_pointer_binary(&site, c, op, left, right);
                 }
                 let (left, right) = if matches!(op, BinaryOp::And | BinaryOp::Or) {
                     (self.unconverted(left), self.unconverted(right))
@@ -162,16 +196,16 @@ impl TypeResolver {
                     then_value: Box::new(left.value),
                     else_value: Box::new(right.value),
                 };
-                Ok(self.site_operand(&site, left.c, kind))
+                Ok(self.operand(&site, left.c, kind))
             }
             &HirKind::ConvertVector { operand, .. } => {
                 let source = self.fold(context, operand)?;
                 let kind = self.fold_vector_conversion(context, source, c, &site)?;
-                Ok(self.site_operand(&site, c, kind))
+                Ok(self.operand(&site, c, kind))
             }
             HirKind::Builtin { .. } => {
                 let kind = self.fold_builtin(context, id)?;
-                Ok(self.site_operand(&site, c, kind))
+                Ok(self.operand(&site, c, kind))
             }
             &HirKind::Comma { left, right } => {
                 let left = self.fold(context, left)?;
@@ -180,7 +214,7 @@ impl TypeResolver {
                     left: Box::new(left.value),
                     right: Box::new(right.value),
                 };
-                Ok(self.site_operand(&site, right.c, kind))
+                Ok(self.operand(&site, right.c, kind))
             }
             _ => Err(ResolveError::Unimplemented(UNPORTED)),
         }
@@ -367,15 +401,5 @@ impl TypeResolver {
 
     fn unconverted_type(&self, id: ExprId) -> super::ctype::QualType {
         self.hir[self.unconverted(id)].ty
-    }
-
-    fn site_operand(&self, site: &Span<()>, c: super::ctype::QualType, kind: ValueKind) -> Operand {
-        Operand {
-            value: Value {
-                ty: self.ir_type(c),
-                node: site.derive(kind),
-            },
-            c,
-        }
     }
 }
