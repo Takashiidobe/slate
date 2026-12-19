@@ -413,10 +413,7 @@ impl Lowerer {
             .collect();
         self.module.c_types.nodes = std::mem::take(&mut self.types.c_nodes);
         self.module.literal_spellings = std::mem::take(&mut self.types.literal_spellings);
-        self.module.c_types.bindings = declared
-            .into_iter()
-            .chain(self.types.locals.iter().map(|(id, c)| (*id, *c)))
-            .collect();
+        self.module.c_types.bindings = declared.into_iter().collect();
         let flavor = self.types.flavor();
         let order = if flavor.is_gcc() {
             EvaluationOrder::Gcc {

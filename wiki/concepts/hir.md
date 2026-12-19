@@ -206,7 +206,7 @@ node:
 | `VaArg { list, ty, convention }`                   | `VaArg`                                     |                                                |
 | `BitCast`, `ConvertVector`                         | same                                        |                                                |
 | `LabelAddress(BindingId)`                          | `LabelAddress`                              | the `names.references` scan in lowering        |
-| `StatementExpression { body, result }`             | `StatementExpression`                       | `locals` (phase 5)                             |
+| `StatementExpression { body, result }`             | `StatementExpression`                       | `locals` (removed in 5.9)                      |
 | `BlockLiteral { signature, outer, body }`          | `Block`                                     | `block_signatures`                             |
 | `LibraryAssert { assert, expansion }`, `DiscardedAssert { assert, expansion }` | `assert` macro expansions | `LibraryAsserts`, `checked_discarded_asserts`  |
 | `LibraryCall { function, arguments, expansion }` | recognized library macro calls              | `LibraryCalls`                                 |
@@ -306,8 +306,13 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   The checker fills its body with leading statements, an optional chain of
   labels around a null statement, and trailing statements. Both lists use the
   compound statement macro walk. Lowering evaluates the result between the
-  labels and the trailing statements, in the same scope. An unevaluated use
-  can need only the type, so `declare_statement_locals` stays until phase 5.
+  labels and the trailing statements, in the same scope. Since
+  slate-5exy.29.5.9 the typer never types a statement expression's locals on
+  its own (`declare_statement_locals` is gone): every path that types one first
+  lets the checker walk it, which declares the locals once. Typing normally
+  follows `checked_expression`'s walk. A `__auto_type` initializer is walked
+  in `deduction`, and static assertion conditions (including record members
+  inside a function) are walked in `Checker::assertion` and `Checker::tag`.
 - The checker builds `BlockLiteral` with its final signature, body and outer
   references in first-use order. It records the block pointer in the typer
   memo. `ReferenceScan` still visits the AST to include references in

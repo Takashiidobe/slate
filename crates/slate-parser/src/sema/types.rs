@@ -94,7 +94,7 @@ pub struct TypeResolver {
     pub(super) rejected_at: Option<crate::ast::Span<()>>,
     pub(super) inferred: Option<QualType>,
     pub(super) function_names: Option<FunctionNames>,
-    pub(super) locals: HashMap<BindingId, QualType>,
+    pub(super) prototype_parameters: HashMap<BindingId, QualType>,
     pub(super) c_nodes: HashMap<crate::ast::NodeId, QualType>,
     pub(super) literal_spellings: crate::ir::LiteralSpellings,
     pub(super) enumerator_spellings: HashMap<BindingId, crate::ir::LiteralSpelling>,
@@ -239,7 +239,7 @@ impl TypeResolver {
             rejected_at: None,
             inferred: None,
             function_names: None,
-            locals: HashMap::new(),
+            prototype_parameters: HashMap::new(),
             c_nodes: HashMap::new(),
             literal_spellings: crate::ir::LiteralSpellings::new(),
             enumerator_spellings: HashMap::new(),
@@ -1607,7 +1607,7 @@ impl TypeResolver {
         let id = self.references.get(&e.id)?;
         self.entities
             .ty(id)
-            .or_else(|| self.locals.get(id).copied())
+            .or_else(|| self.prototype_parameters.get(id).copied())
     }
 
     pub(super) fn constant(&self, e: &crate::ast::Expr) -> Option<&Operand> {
@@ -2922,7 +2922,8 @@ impl TypeResolver {
                             parameter.declarator.array_parameter().unwrap_or_default();
                         let adjusted =
                             self.adjusted_parameter(resolved, declared_array.qualifiers.into());
-                        shadowed.push((binding, self.locals.insert(binding, adjusted)));
+                        shadowed
+                            .push((binding, self.prototype_parameters.insert(binding, adjusted)));
                     }
                     params.push(match parameters {
                         ParameterList::IdentifierList { .. } => self.promoted_parameter(resolved),
@@ -2932,8 +2933,8 @@ impl TypeResolver {
                 });
                 for (binding, previous) in shadowed.into_iter().rev() {
                     match previous {
-                        Some(previous) => self.locals.insert(binding, previous),
-                        None => self.locals.remove(&binding),
+                        Some(previous) => self.prototype_parameters.insert(binding, previous),
+                        None => self.prototype_parameters.remove(&binding),
                     };
                 }
                 resolved_all?;

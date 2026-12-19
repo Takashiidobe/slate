@@ -676,9 +676,6 @@ impl Lowerer {
         }
         walk_body(body, &mut freshen);
         for (&old, &fresh) in &freshen.bindings {
-            if let Some(c) = self.types.locals.get(&old).copied() {
-                self.types.locals.insert(fresh, c);
-            }
             if let Some(c) = self.types.entities.ty(&old) {
                 self.types.entities.declare(fresh, c, false);
             }

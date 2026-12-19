@@ -158,8 +158,10 @@ its facts and derives no types
 - `constant_value` types the root once. The constant folder follows HIR
   operands and applies the conversions recorded in `Convert` nodes.
 - `__func__` reads `function_names`. Locals declared inside a statement
-  expression are typed into `locals` (`declarator_type` + `completed_array`),
-  consulted after `entities`.
+  expression are declared in `entities` by the checker's walk, which runs
+  before anything types the expression (see [hir](hir.md)). While `derive`
+  resolves a prototype, its parameters are visible through
+  `prototype_parameters`, consulted after `entities`.
 - VLA extents are bound when the elaborator first meets the size expression
   inside a function (`bind_extents`, `bind_declaration_extents`,
   `bound_type_name` in `hir_layout.rs`). `TypeResolver::next_binding` mints the

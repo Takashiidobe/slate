@@ -269,6 +269,7 @@ enum Returns {
 
 impl Checker<'_> {
     fn assertion(&mut self, assertion: &StaticAssert) {
+        self.expression(&assertion.condition);
         self.errors
             .extend(static_assertion_error(self.types, assertion));
     }
@@ -977,8 +978,9 @@ impl Checker<'_> {
             .declarator
             .name()
             .ok_or(ResolveError::Internal("unnamed declaration"))?;
+        let mut walked = false;
         let deduced_value = if matches!(declaration.specifiers.ty, TypeSpecifier::Inferred) {
-            self.deduction(declaration, declarator, deduced)
+            self.deduction(declaration, declarator, deduced, &mut walked)
         } else {
             None
         };
@@ -1130,7 +1132,9 @@ impl Checker<'_> {
                     format!("initializer element is not a compile-time constant: {reason}"),
                 ));
             }
-            self.initializer(initializer);
+            if !walked {
+                self.initializer(initializer);
+            }
             if let Some(to) = initialized {
                 match self
                     .types
@@ -1288,6 +1292,7 @@ impl Checker<'_> {
         declaration: &Declaration,
         declarator: &InitDeclarator,
         deduced: &mut Option<QualType>,
+        walked: &mut bool,
     ) -> Option<QualType> {
         let binding = *self.types.declarations.get(&declarator.id)?;
         let expr = self.types.deduced_initializer(
@@ -1303,6 +1308,8 @@ impl Checker<'_> {
                 return None;
             }
         };
+        *walked = true;
+        self.expression(expr);
         let value = self.types.typed(expr).ok()?.c;
         let (base, value) = match self.types.inferred_base(&declarator.declarator, value) {
             Ok(inferred) => inferred,
@@ -1773,6 +1780,15 @@ impl Checker<'_> {
         let Some(tag) = self.unit.tag(*id) else {
             return;
         };
+        if self.in_function
+            && let TagBody::Record(items) = &tag.body
+        {
+            for item in items {
+                if let FieldItemKind::StaticAssert(assertion) = &item.value {
+                    self.expression(&assertion.condition);
+                }
+            }
+        }
         if self.in_function
             && self.types.flavor().is_gcc()
             && let Some((_, member)) = super::types::last_field_declarator(tag)

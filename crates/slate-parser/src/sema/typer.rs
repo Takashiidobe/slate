@@ -11,8 +11,8 @@ use super::hir_build::PendingCall;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{
-    DeclarationSpecifiers, Expr, ExprKind, InitDeclarator, Initializer, Span, Stmt, StmtKind,
-    StorageClass, TypeName, TypeSpecifier,
+    DeclarationSpecifiers, Expr, ExprKind, InitDeclarator, Initializer, Span, Stmt, TypeName,
+    TypeSpecifier,
 };
 use crate::compiler_args::CompilerFlavor;
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
@@ -329,35 +329,6 @@ impl TypeResolver {
                 extent: Extent::Fixed(length),
             }),
             None => resolved,
-        }
-    }
-
-    // lowering declares these only as it walks the body, after typeof or sizeof asked
-    fn declare_statement_locals(&mut self, statements: &[Stmt]) {
-        for statement in statements {
-            let StmtKind::Decl(declaration) = &statement.value else {
-                continue;
-            };
-            if declaration.specifiers.storage == StorageClass::Typedef {
-                continue;
-            }
-            for declarator in &declaration.declarators {
-                let Some(&binding) = self.declarations.get(&declarator.id) else {
-                    continue;
-                };
-                if self.entities.ty(&binding).is_some() || self.locals.contains_key(&binding) {
-                    continue;
-                }
-                self.bind_declaration_extents(&declaration.specifiers.ty, &declarator.declarator);
-                let provisional = std::mem::replace(&mut self.provisional_extents, true);
-                let resolved = self.declarator_type(&declaration.specifiers, declarator);
-                self.provisional_extents = provisional;
-                let Ok(resolved) = resolved else {
-                    continue;
-                };
-                let completed = self.completed_array(resolved, declarator.initializer.as_ref());
-                self.locals.insert(binding, completed);
-            }
         }
     }
 
@@ -1053,10 +1024,7 @@ impl TypeResolver {
                     ));
                 }
                 match super::expression::statement_expression_parts(body) {
-                    (statements, _, Some(result), _) => {
-                        self.declare_statement_locals(statements);
-                        Typed::rvalue(self.operand_type(result)?)
-                    }
+                    (_, _, Some(result), _) => Typed::rvalue(self.operand_type(result)?),
                     _ => Typed::rvalue(self.ctypes.qual(CTypeKind::Void)),
                 }
             }
