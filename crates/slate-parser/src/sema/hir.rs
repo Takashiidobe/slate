@@ -73,7 +73,7 @@ impl Hir {
     pub(super) fn slot_steps(&self, owner: ExprId, slot: Slot) -> Option<Vec<Step>> {
         let owner = self.expansion_of(owner);
         Some(match (&self[owner].kind, slot) {
-            (ExprKind::Unary { operand, .. } | ExprKind::Cast(operand), Slot::Operand) => {
+            (ExprKind::Unary { operand, .. } | ExprKind::Cast { operand, .. }, Slot::Operand) => {
                 self.conversions(*operand)
             }
             (ExprKind::Binary { left, .. }, Slot::Left) => self.conversions(*left),
@@ -292,10 +292,14 @@ pub(super) enum ExprKind {
         vector: ExprId,
         lanes: Vec<Option<u32>>,
     },
-    Cast(ExprId),
+    Cast {
+        operand: ExprId,
+        evaluations: Vec<TypeEvaluation>,
+    },
     UnionCast {
         member: usize,
         operand: ExprId,
+        evaluations: Vec<TypeEvaluation>,
     },
     CompoundLiteral {
         storage: StorageDuration,
@@ -310,7 +314,7 @@ pub(super) enum ExprKind {
         of: QualType,
         measure: Measure,
         operand: Option<ExprId>,
-        extents: Vec<Extent>,
+        evaluations: Vec<TypeEvaluation>,
     },
     OffsetOf {
         offset: u64,
@@ -320,7 +324,7 @@ pub(super) enum ExprKind {
     VaArg {
         list: ExprId,
         convention: VaConvention,
-        extents: Vec<Extent>,
+        evaluations: Vec<TypeEvaluation>,
     },
     BitCast(ExprId),
     ConvertVector(ExprId),
@@ -400,9 +404,17 @@ pub(super) enum Measure {
     Count,
 }
 
+#[derive(Clone)]
 pub(super) struct Extent {
     pub binding: BindingId,
     pub size: ExprId,
+}
+
+// what a type name evaluates, in order: a variably modified typeof operand is kept only if it has effects
+#[derive(Clone)]
+pub(super) enum TypeEvaluation {
+    Extent(Extent),
+    Operand(ExprId),
 }
 
 pub(super) enum Initializer {

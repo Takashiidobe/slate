@@ -479,10 +479,10 @@ it and phase 6 deletes it.
     pick, `selected_operand`, `library_call_conversions` and the id-keyed
     `string_units`/`label_address`/`member_field_path`/`swizzle_lanes`
     lookups are gone.
-  - Still read from the AST through the index: the type names of `Cast`,
-    `VaArg` and `VlaSize` for extents (a `typeof` operand binds its extent only
-    when lowered, so `va_arg` re-resolves its type name), the constant-init fold
-    of `ConvertVector`, a call whose callee `builtin_callee` recognizes, and
+  - Still read from the AST through the index: the constant-init fold of
+    `ConvertVector` (moves with the folder, slate-5exy.29.3.5.6.3), a call whose
+    callee `builtin_callee` recognizes, `Ast` leaves (including compound
+    literals inside a type name's extents, which the index walk reaches), and
     library assert conditions and call arguments, which index their clones in
     `LibraryAsserts`/`LibraryCalls`. The clones stay: a discarded assert's
     condition exists only in `unit.discarded_asserts`, and the typer builds the
@@ -490,6 +490,14 @@ it and phase 6 deletes it.
   - A kept discarded assert (the checker accepted its condition) propagates
     elaboration and lowering errors; only a rejection while elaborating drops it
     to `(void)0`. Its diagnostics are still discarded (slate-5exy.29.3.5.6.1).
+- 3.5.7: a type name's runtime work is a `Vec<TypeEvaluation>` on `Cast`,
+  `UnionCast`, `VaArg` and `VlaSize`, built by `type_evaluations` in
+  evaluation order: variably modified `typeof` operands, then bound extents
+  (through `typeof(type)` and tag members). A `TypeEvaluation::Extent` names the
+  binding minted at elaboration; a `TypeEvaluation::Operand` is lowered and kept
+  only if it has effects, with a binding minted by lowering. `bound_type_name`
+  also binds extents inside `typeof(type)`, so the node's `ty` already names
+  them and lowering never re-resolves a type name.
 
 ## Open questions
 

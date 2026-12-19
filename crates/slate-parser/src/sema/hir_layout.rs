@@ -1,11 +1,12 @@
 use super::ctype::{Extent as CExtent, QualType};
-use super::hir::{ExprKind as HirKind, Extent, Measure};
+use super::hir::{ExprKind as HirKind, Extent, Measure, TypeEvaluation};
 use super::numeric::ResolveError;
 use super::openmp::unparenthesized;
 use super::typer::{Slot, Typed};
 use super::types::TypeResolver;
 use crate::ast::{
-    ArraySize, Declarator, Expr, ExprKind, NodeId, TypeName, TypeOfOperand, TypeSpecifier,
+    ArraySize, Declarator, Expr, ExprKind, NodeId, TagSpecifier, TypeName, TypeOfOperand,
+    TypeSpecifier,
 };
 use crate::ir::{BindingId, LayoutQuery, Number, Type, ValueKind};
 use crate::target_info::StorageLayout;
@@ -15,7 +16,7 @@ use foldhash::{HashMap, HashSet};
 impl TypeResolver {
     pub(super) fn bound_type_name(&mut self, ty: &TypeName) -> Result<QualType, ResolveError> {
         if self.function_names.is_some() || self.definition_parameters {
-            self.bind_extents(&ty.declarator)?;
+            self.bind_type_extents(&ty.specifiers.ty, &ty.declarator)?;
         }
         self.type_name(ty)
     }
@@ -25,12 +26,20 @@ impl TypeResolver {
         specifier: &TypeSpecifier,
         declarator: &Declarator,
     ) {
+        let _ = self.bind_type_extents(specifier, declarator);
+    }
+
+    fn bind_type_extents(
+        &mut self,
+        specifier: &TypeSpecifier,
+        declarator: &Declarator,
+    ) -> Result<(), ResolveError> {
         if let TypeSpecifier::TypeOf(TypeOfOperand::Type(ty))
         | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Type(ty)) = specifier
         {
-            self.bind_declaration_extents(&ty.specifiers.ty, &ty.declarator);
+            self.bind_type_extents(&ty.specifiers.ty, &ty.declarator)?;
         }
-        let _ = self.bind_extents(declarator);
+        self.bind_extents(declarator)
     }
 
     pub(super) fn bind_extents(&mut self, declarator: &Declarator) -> Result<(), ResolveError> {
@@ -59,16 +68,51 @@ impl TypeResolver {
         }
     }
 
-    pub(super) fn bound_extents_of(&mut self, ty: &TypeName) -> Result<Vec<Extent>, ResolveError> {
-        let mut extents = Vec::new();
-        self.collect_bound_extents(&ty.declarator, &mut extents)?;
-        Ok(extents)
+    pub(super) fn type_evaluations(
+        &mut self,
+        ty: &TypeName,
+    ) -> Result<Vec<TypeEvaluation>, ResolveError> {
+        let mut evaluations = Vec::new();
+        self.specifier_evaluations(&ty.specifiers.ty, &mut evaluations)?;
+        self.collect_bound_extents(&ty.declarator, &mut evaluations)?;
+        Ok(evaluations)
+    }
+
+    fn specifier_evaluations(
+        &mut self,
+        specifier: &TypeSpecifier,
+        out: &mut Vec<TypeEvaluation>,
+    ) -> Result<(), ResolveError> {
+        match specifier {
+            TypeSpecifier::TypeOf(TypeOfOperand::Expression(operand))
+            | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Expression(operand)) => {
+                let c = self.typed(operand)?.c;
+                if self.ctypes.is_variably_modified(c) {
+                    out.push(TypeEvaluation::Operand(
+                        self.operand_id(operand, Vec::new())?,
+                    ));
+                }
+                Ok(())
+            }
+            TypeSpecifier::TypeOf(TypeOfOperand::Type(ty))
+            | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Type(ty)) => {
+                self.specifier_evaluations(&ty.specifiers.ty, out)?;
+                self.collect_bound_extents(&ty.declarator, out)
+            }
+            TypeSpecifier::Tag(TagSpecifier::Definition(tag)) => {
+                match self.variable_member_declarator(*tag) {
+                    Some(member) => self.collect_bound_extents(&member, out),
+                    None => Ok(()),
+                }
+            }
+            _ => Ok(()),
+        }
     }
 
     fn collect_bound_extents(
         &mut self,
         declarator: &Declarator,
-        out: &mut Vec<Extent>,
+        out: &mut Vec<TypeEvaluation>,
     ) -> Result<(), ResolveError> {
         match declarator {
             Declarator::Abstract | Declarator::Name(_) => Ok(()),
@@ -87,7 +131,7 @@ impl TypeResolver {
                 };
                 let steps = self.slot_steps(size.id, Slot::Extent).unwrap_or_default();
                 let size = self.operand_id(size, steps)?;
-                out.push(Extent { binding, size });
+                out.push(TypeEvaluation::Extent(Extent { binding, size }));
                 Ok(())
             }
         }
@@ -105,7 +149,7 @@ impl TypeResolver {
                         of: resolved,
                         measure: Measure::Size,
                         operand: None,
-                        extents: self.bound_extents_of(ty)?,
+                        evaluations: self.type_evaluations(ty)?,
                     });
                 }
                 let measured = self
@@ -144,7 +188,7 @@ impl TypeResolver {
                         of: c,
                         measure: Measure::Size,
                         operand: self.unevaluated_operand(inner, measured)?,
-                        extents: Vec::new(),
+                        evaluations: Vec::new(),
                     });
                 }
                 let mut ir = ir;
@@ -175,7 +219,7 @@ impl TypeResolver {
                         of: resolved,
                         measure: Measure::Count,
                         operand: None,
-                        extents: self.bound_extents_of(ty)?,
+                        evaluations: self.type_evaluations(ty)?,
                     },
                 }
             }
@@ -188,7 +232,7 @@ impl TypeResolver {
                         of: counted.c,
                         measure: Measure::Count,
                         operand: self.unevaluated_operand(inner, counted)?,
-                        extents: Vec::new(),
+                        evaluations: Vec::new(),
                     },
                 }
             }

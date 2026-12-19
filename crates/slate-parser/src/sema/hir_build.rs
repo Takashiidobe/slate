@@ -270,7 +270,7 @@ impl TypeResolver {
                 HirKind::VaArg {
                     list,
                     convention,
-                    extents: self.bound_extents_of(ty)?,
+                    evaluations: self.type_evaluations(ty)?,
                 }
             }
             ExprKind::SizeOfType { .. }
@@ -301,14 +301,18 @@ impl TypeResolver {
                 units.push(0);
                 HirKind::StringLiteral(units)
             }
-            ExprKind::Cast { value, .. } if !typed.lvalue => {
+            ExprKind::Cast { value, ty } if !typed.lvalue => {
                 let from = self.operand_type(value)?;
                 match self.union_cast_member(typed.c, from)? {
                     Some(member) => HirKind::UnionCast {
                         member,
                         operand: self.operand_id(value, Vec::new())?,
+                        evaluations: self.type_evaluations(ty)?,
                     },
-                    None => HirKind::Cast(self.operand_id(value, pending.take(Slot::Operand))?),
+                    None => HirKind::Cast {
+                        operand: self.operand_id(value, pending.take(Slot::Operand))?,
+                        evaluations: self.type_evaluations(ty)?,
+                    },
                 }
             }
             ExprKind::Cast { value, .. } => {
@@ -532,6 +536,7 @@ impl TypeResolver {
                     HirKind::UnionCast {
                         member,
                         operand: id,
+                        evaluations: Vec::new(),
                     },
                 )?;
             }
@@ -779,7 +784,15 @@ impl TypeResolver {
             let operand = self.operand_id(value, converted)?;
             let ty = self.rvalue_type(typed);
             let macros = self.hir[id].macros.clone();
-            id = self.add_node(e, ty, Category::RValue, HirKind::Cast(operand))?;
+            id = self.add_node(
+                e,
+                ty,
+                Category::RValue,
+                HirKind::Cast {
+                    operand,
+                    evaluations: Vec::new(),
+                },
+            )?;
             self.hir[id].macros = macros;
         } else if decays || typed.lvalue {
             let kind = if decays {

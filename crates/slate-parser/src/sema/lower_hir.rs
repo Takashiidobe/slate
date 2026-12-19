@@ -1,14 +1,18 @@
 use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
-    Assert, Callee as HirCallee, Category, ExprId, ExprKind as HirKind, Measure, UnaryArith, Update,
+    Assert, Callee as HirCallee, Category, ExprId, ExprKind as HirKind, Extent, Measure,
+    TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
 use super::typer::{Step, StepKind, Typed};
 use super::types::TypeResolver;
-use crate::ast::{Expr, ExprKind, GenericAssociation, GenericControl, Span};
+use crate::ast::{
+    ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, Span, TypeName,
+    TypeOfOperand, TypeSpecifier,
+};
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
 use foldhash::HashMap;
@@ -45,11 +49,16 @@ impl TypeResolver {
                 | ExprKind::Unary { operand: value, .. }
                 | ExprKind::Postfix { operand: value, .. }
                 | ExprKind::Member { base: value, .. }
-                | ExprKind::Cast { value, .. }
                 | ExprKind::BitCast { value, .. }
                 | ExprKind::ConvertVector { value, .. }
-                | ExprKind::VaArg { list: value, .. }
                 | ExprKind::OffsetOf { member: value, .. } => pending.push(value),
+                ExprKind::Cast { value, ty } | ExprKind::VaArg { list: value, ty } => {
+                    pending.push(value);
+                    type_name_expressions(ty, &mut pending);
+                }
+                ExprKind::SizeOfType { ty } | ExprKind::CountOfType { ty } => {
+                    type_name_expressions(ty, &mut pending);
+                }
                 ExprKind::Binary { left, right, .. }
                 | ExprKind::Assign {
                     target: left,
@@ -98,15 +107,43 @@ impl TypeResolver {
                 | ExprKind::LabelAddress(_)
                 | ExprKind::BoolLiteral(_)
                 | ExprKind::NullPtrLiteral
-                | ExprKind::SizeOfType { .. }
                 | ExprKind::AlignOf { .. }
-                | ExprKind::CountOfType { .. }
                 | ExprKind::MaxOf { .. }
                 | ExprKind::MinOf { .. }
                 | ExprKind::TypesCompatible { .. } => {}
             }
         }
         AstIndex { nodes }
+    }
+}
+
+// extents and typeof operands can still hold Ast leaves (compound literals) until phase 5
+fn type_name_expressions<'a>(ty: &'a TypeName, out: &mut Vec<&'a Expr>) {
+    match &ty.specifiers.ty {
+        TypeSpecifier::TypeOf(TypeOfOperand::Expression(operand))
+        | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Expression(operand)) => out.push(operand),
+        TypeSpecifier::TypeOf(TypeOfOperand::Type(inner))
+        | TypeSpecifier::TypeOfUnqual(TypeOfOperand::Type(inner)) => {
+            type_name_expressions(inner, out);
+        }
+        _ => {}
+    }
+    let mut declarator = &ty.declarator;
+    loop {
+        declarator = match declarator {
+            Declarator::Abstract | Declarator::Name(_) => return,
+            Declarator::Grouped(inner)
+            | Declarator::Attributed { inner, .. }
+            | Declarator::Pointer { inner, .. }
+            | Declarator::BlockPointer { inner, .. }
+            | Declarator::Function { inner, .. } => inner,
+            Declarator::Array { inner, size, .. } => {
+                if let ArraySize::Expression(size) = size {
+                    out.push(size);
+                }
+                inner
+            }
+        };
     }
 }
 
@@ -561,7 +598,11 @@ impl Lowerer {
                 let (callee, arguments, signature) = (*callee, arguments.clone(), *signature);
                 self.call_node(ast, id, &site, callee, &arguments, signature)
             }
-            &HirKind::Cast(operand) => {
+            HirKind::Cast {
+                operand,
+                evaluations,
+            } => {
+                let (operand, evaluations) = (*operand, evaluations.clone());
                 let to = self.types.hir[id].ty;
                 let (value, steps) = self.expr_unconverted(ast, operand)?;
                 let cast = if self.types.ctypes.is_void(to) {
@@ -581,9 +622,15 @@ impl Lowerer {
                     locate_conversions_at_cast(&mut cast.value, source, &site);
                     cast
                 };
-                self.cast_extents(ast, id, &site, cast)
+                let extents = self.type_evaluations(ast, &evaluations)?;
+                Ok(self.with_extents(&site, extents, cast))
             }
-            &HirKind::UnionCast { member, operand } => {
+            HirKind::UnionCast {
+                member,
+                operand,
+                evaluations,
+            } => {
+                let (member, operand, evaluations) = (*member, *operand, evaluations.clone());
                 let to = self.types.hir[id].ty;
                 let value = self.expr(ast, operand)?;
                 let cast = self.operand(
@@ -597,7 +644,8 @@ impl Lowerer {
                         zero_fill: false,
                     },
                 );
-                self.cast_extents(ast, id, &site, cast)
+                let extents = self.type_evaluations(ast, &evaluations)?;
+                Ok(self.with_extents(&site, extents, cast))
             }
             &HirKind::AddressOf(operand) => {
                 let place = self.place(ast, operand)?;
@@ -605,12 +653,16 @@ impl Lowerer {
                 let c = self.rvalue_c(id);
                 Ok(self.operand(&site, c, ValueKind::AddressOf(place.place)))
             }
-            &HirKind::VlaSize {
+            HirKind::VlaSize {
                 of,
                 measure,
                 operand,
-                ..
-            } => self.vla_size(ast, id, &site, of, measure, operand),
+                evaluations,
+            } => {
+                let (of, measure, operand) = (*of, *measure, *operand);
+                let evaluations = evaluations.clone();
+                self.vla_size(ast, &site, of, measure, operand, &evaluations)
+            }
             HirKind::OffsetOf {
                 offset,
                 detail,
@@ -647,16 +699,15 @@ impl Lowerer {
                         })
                     })
             }
-            &HirKind::VaArg {
-                list, convention, ..
+            HirKind::VaArg {
+                list,
+                convention,
+                evaluations,
             } => {
+                let (list, convention, evaluations) = (*list, *convention, evaluations.clone());
                 let list = self.place(ast, list)?;
-                let ExprKind::VaArg { ty: name, .. } = &ast.get(id)?.value else {
-                    return Err(ResolveError::Internal("va_arg without its type name"));
-                };
-                let extents = self.type_name_extents(name)?;
-                // a typeof operand's vla extent binds only once its operand is lowered
-                let resolved = self.resolve_type_name(name)?;
+                let extents = self.type_evaluations(ast, &evaluations)?;
+                let resolved = self.types.hir[id].ty;
                 let ty = self.types.object_type(resolved, "va_arg of void")?;
                 self.types.storage(ty.clone())?;
                 let passing = match convention {
@@ -842,18 +893,31 @@ impl Lowerer {
         Ok(self.operand(site, void, kind))
     }
 
-    fn cast_extents(
+    fn type_evaluations(
         &mut self,
         ast: &AstIndex,
-        id: ExprId,
-        site: &Span<()>,
-        cast: Operand,
-    ) -> Result<Operand, ResolveError> {
-        let Some(ExprKind::Cast { ty, .. }) = ast.find(id).map(|e| &e.value) else {
-            return Ok(cast);
-        };
-        let extents = self.type_name_extents(ty)?;
-        Ok(self.with_extents(site, extents, cast))
+        evaluations: &[TypeEvaluation],
+    ) -> Result<Vec<(BindingId, Value)>, ResolveError> {
+        let mut extents = Vec::with_capacity(evaluations.len());
+        for evaluation in evaluations {
+            match *evaluation {
+                TypeEvaluation::Extent(Extent { binding, size }) => {
+                    let count = self.expr(ast, size)?;
+                    self.types.entities.declare(binding, count.c, false);
+                    extents.push((binding, count.value));
+                }
+                TypeEvaluation::Operand(operand) => {
+                    let value = self.expr(ast, operand)?;
+                    if !super::effects::has_effects(&value.value) {
+                        continue;
+                    }
+                    let binding = self.fresh();
+                    self.types.entities.declare(binding, value.c, false);
+                    extents.push((binding, value.value));
+                }
+            }
+        }
+        Ok(extents)
     }
 
     fn unary(
@@ -1347,7 +1411,9 @@ impl Lowerer {
         let mut values = Vec::with_capacity(arguments.len());
         for (index, &argument) in arguments.iter().enumerate() {
             let value = match self.types.hir[argument].kind {
-                HirKind::UnionCast { member, operand } => {
+                HirKind::UnionCast {
+                    member, operand, ..
+                } => {
                     let value = self.expr(ast, operand)?.value;
                     let to = match parameters.get(index) {
                         Some(&parameter) => self.types.ctypes.adjust_parameter(parameter),
@@ -1376,11 +1442,11 @@ impl Lowerer {
     fn vla_size(
         &mut self,
         ast: &AstIndex,
-        id: ExprId,
         site: &Span<()>,
         of: QualType,
         measure: Measure,
         operand: Option<ExprId>,
+        evaluations: &[TypeEvaluation],
     ) -> Result<Operand, ResolveError> {
         let measured = |this: &mut Self| match measure {
             Measure::Size => {
@@ -1389,37 +1455,30 @@ impl Lowerer {
             }
             Measure::Count => this.element_count(site, of),
         };
-        match ast.get(id)?.value {
-            ExprKind::SizeOfType { ref ty } | ExprKind::CountOfType { ref ty } => {
-                let extents = self.type_name_extents(ty)?;
-                let size = measured(self)?;
-                Ok(self.with_extents(site, extents, size))
+        let extents = self.type_evaluations(ast, evaluations)?;
+        let evaluated = match operand {
+            Some(operand) if self.types.hir[operand].category == Category::LValue => {
+                let lvalue = self.place(ast, operand)?;
+                let ty = self.types.ir_type(lvalue.c);
+                let operand_site = self.site(operand);
+                Some(self.value(
+                    &operand_site,
+                    Type::Pointer {
+                        pointee: Box::new(ty),
+                        is_const: false,
+                        access: Access::default(),
+                        space: PointerSpace::Default,
+                    },
+                    ValueKind::AddressOf(lvalue.place),
+                ))
             }
-            _ => {
-                let evaluated = match operand {
-                    Some(operand) if self.types.hir[operand].category == Category::LValue => {
-                        let lvalue = self.place(ast, operand)?;
-                        let ty = self.types.ir_type(lvalue.c);
-                        let operand_site = self.site(operand);
-                        Some(self.value(
-                            &operand_site,
-                            Type::Pointer {
-                                pointee: Box::new(ty),
-                                is_const: false,
-                                access: Access::default(),
-                                space: PointerSpace::Default,
-                            },
-                            ValueKind::AddressOf(lvalue.place),
-                        ))
-                    }
-                    Some(operand) => Some(self.expr(ast, operand)?.value),
-                    None => None,
-                };
-                let evaluated = evaluated.filter(super::effects::has_effects);
-                let size = measured(self)?;
-                Ok(self.after_operand(site, evaluated, size))
-            }
-        }
+            Some(operand) => Some(self.expr(ast, operand)?.value),
+            None => None,
+        };
+        let evaluated = evaluated.filter(super::effects::has_effects);
+        let size = measured(self)?;
+        let size = self.with_extents(site, extents, size);
+        Ok(self.after_operand(site, evaluated, size))
     }
 
     fn projection(&mut self, ast: &AstIndex, id: ExprId) -> Result<Projection, ResolveError> {
