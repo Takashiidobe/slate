@@ -130,8 +130,8 @@ its facts and derives no types
   `lvalue_result`); arms that need it before building a node call them too. A
   typer error there propagates as is; the facts are total over what lowering
   visits. Operand conversions are recorded steps
-  ([c-type-layer](c-type-layer.md#conversions)), `binary` emits at the recorded
-  `computation_types` entry, and selections are recorded in `choices`:
+  ([c-type-layer](c-type-layer.md#conversions)), `binary` emits at the computation
+  type recorded during typing, and selections are recorded in `choices`:
   `Choice::Operand` (the `_Generic` association or `__builtin_choose_expr`
   operand), `Choice::Lanes` (a vector swizzle), `Choice::Member` (a cast to
   union). Builtins whose signature derives from an argument record it in

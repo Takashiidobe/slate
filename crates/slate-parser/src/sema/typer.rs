@@ -2103,8 +2103,6 @@ impl TypeResolver {
         self.record_steps(owner, Slot::Right, facts.right);
         if self.records_into_pending(owner.id) {
             self.pend_computation(facts.computation);
-        } else {
-            self.computation_types.insert(owner.id, facts.computation);
         }
     }
 

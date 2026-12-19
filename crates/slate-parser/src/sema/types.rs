@@ -88,7 +88,6 @@ pub struct TypeResolver {
     pub(super) operand_conversions:
         HashMap<(crate::ast::NodeId, super::typer::Slot), Vec<super::typer::Step>>,
     pub(super) openmp_step_types: HashMap<crate::ast::NodeId, QualType>,
-    pub(super) computation_types: HashMap<crate::ast::NodeId, QualType>,
     pub(super) block_signatures: HashMap<crate::ast::NodeId, QualType>,
     pub(super) block_variables: HashSet<BindingId>,
     pub(super) promoted_parameters: HashMap<crate::ast::NodeId, QualType>,
@@ -240,7 +239,6 @@ impl TypeResolver {
             conversions: HashMap::new(),
             operand_conversions: HashMap::new(),
             openmp_step_types: HashMap::new(),
-            computation_types: HashMap::new(),
             block_signatures: HashMap::new(),
             block_variables: HashSet::new(),
             promoted_parameters: HashMap::new(),

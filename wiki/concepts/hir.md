@@ -292,7 +292,7 @@ stay: `ctypes`, `entities`, `constants`, `aliases`, `tag_*`, `definitions`,
 
 Every AST-`NodeId`-keyed table moves onto HIR and is deleted:
 `expression_types`, `constexpr_values`, `integer_limits`, `conversions`,
-`operand_conversions`, `computation_types`, `choices`, `derived_signatures`,
+`operand_conversions` (`computation_types` is gone), `choices`, `derived_signatures`,
 `transparent_arguments`, `overload_candidates`, `overload_errors`,
 `compound_storage`, `block_signatures`, `promoted_parameters`,
 `openmp_step_types`, `named_jumps`, `typeof_operands`, `declared_types`,
@@ -339,8 +339,8 @@ it and phase 6 deletes it.
   typed node for now). A family not migrated yet is an `ExprKind::Ast` leaf.
 - While `typed(e)` runs, steps and the computation type recorded for `e` go to
   `TypeResolver::pending`, not to the tables. A migrated kind consumes them into
-  `Convert` wrappers or `Update` fields; an `Ast` leaf flushes them back into
-  `operand_conversions` / `computation_types`.
+  `Convert` wrappers or `Update` fields; an `Ast` leaf flushes its steps back
+  into `operand_conversions` (the computation type is dropped: nothing read it).
 - Since 3.5.4 lowering recurses over HIR (`lower_hir.rs`): `Lowerer::expr` and
   `place` take an `ExprId`. Statements and declarations stay AST and enter
   through `root`/`root_place`, which look the root up in `hir_ids`. The

@@ -841,9 +841,6 @@ impl TypeResolver {
         for (slot, steps) in pending.slots {
             self.operand_conversions.insert((owner, slot), steps);
         }
-        if let Some(computation) = pending.computation {
-            self.computation_types.insert(owner, computation);
-        }
     }
 
     pub(super) fn place_id(&mut self, e: &Expr) -> Result<ExprId, ResolveError> {

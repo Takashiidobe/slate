@@ -188,8 +188,10 @@ level), `compatible_unqualified`, `composite`.
   and compound assignment never collide. `StepKind::Arithmetic` emits through
   `arithmetic_conversion` (it wraps enums itself), `StepKind::Cast` through
   `emit_cast`. An empty list means no conversion; a missing key is `Internal`.
-  `computation_types` holds the type an arithmetic operation (or compound
-  assignment) is performed at. The typer records them in `binary_type`,
+  The computation type (what an arithmetic operation or compound assignment is
+  performed at) goes to `TypeResolver::pending` and onto the HIR node; there is
+  no AST-keyed table for it (removed in slate-5exy.29.3.5.6.4.8). The typer
+  records steps in `binary_type`,
   `record_update`, `record_pointer_comparison`, the `?:`, unary and `Index`
   arms; the checker records `switch` / `case` (`record_switch`, `record_case`).
   Lowering applies them with `converted` / `converted_at`.
