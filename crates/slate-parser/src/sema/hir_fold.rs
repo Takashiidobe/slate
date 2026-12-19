@@ -1,6 +1,9 @@
-use num_bigint::Sign;
+use num_bigint::{BigInt, Sign};
 
-use super::hir::{ExprId, ExprKind as HirKind, UnaryArith};
+use super::builtins::{ConstantBuiltin, CustomBuiltin, mask_register_builtin};
+use super::hir::{
+    BuiltinCallee, BuiltinFacts, BuiltinFold, ExprId, ExprKind as HirKind, UnaryArith,
+};
 use super::hir_build::rederived;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -161,6 +164,15 @@ impl TypeResolver {
                 };
                 Ok(self.site_operand(&site, left.c, kind))
             }
+            &HirKind::ConvertVector { operand, .. } => {
+                let source = self.fold(context, operand)?;
+                let kind = self.fold_vector_conversion(context, source, c, &site)?;
+                Ok(self.site_operand(&site, c, kind))
+            }
+            HirKind::Builtin { .. } => {
+                let kind = self.fold_builtin(context, id)?;
+                Ok(self.site_operand(&site, c, kind))
+            }
             &HirKind::Comma { left, right } => {
                 let left = self.fold(context, left)?;
                 let right = self.fold(context, right)?;
@@ -171,6 +183,146 @@ impl TypeResolver {
                 Ok(self.site_operand(&site, right.c, kind))
             }
             _ => Err(ResolveError::Unimplemented(UNPORTED)),
+        }
+    }
+
+    fn fold_integer(&mut self, context: &Context, id: ExprId) -> Result<BigInt, ResolveError> {
+        let operand = self.fold(context, self.unconverted(id))?;
+        super::fold::integer_constant(&operand.value, self.fold_target()).ok_or(
+            ResolveError::Rejected("nonconstant or undefined integer expression"),
+        )
+    }
+
+    fn fold_builtin(&mut self, context: &Context, id: ExprId) -> Result<ValueKind, ResolveError> {
+        let HirKind::Builtin {
+            builtin,
+            arguments,
+            facts,
+            ..
+        } = &self.hir[id].kind
+        else {
+            return Err(ResolveError::Internal("expected builtin call"));
+        };
+        let ty = self.ir_type(self.hir[id].ty);
+        let integer = |n| ValueKind::Constant(super::fold::integer_number(&ty, n));
+        match (*builtin, facts, arguments.as_slice()) {
+            (_, BuiltinFacts::ConstantP { constant, .. }, _) => Ok(ValueKind::Constant(
+                Number::SignedInteger(u8::from(*constant).into()),
+            )),
+            (
+                BuiltinCallee::Custom {
+                    custom: CustomBuiltin::ClassifyType,
+                    ..
+                },
+                _,
+                &[arg],
+            ) => {
+                let c = self.ctypes.lvalue_conversion(self.unconverted_type(arg));
+                let class = super::expression::type_class(&self.ctypes, c)
+                    .ok_or(ResolveError::Unimplemented("classify builtin operand"))?;
+                Ok(ValueKind::Constant(Number::SignedInteger(class.into())))
+            }
+            (
+                BuiltinCallee::Custom {
+                    custom: CustomBuiltin::OverflowDiscard(op),
+                    ..
+                },
+                _,
+                &[left, right, result],
+            ) => {
+                let left = self.fold(context, self.unconverted(left))?;
+                let right = self.fold(context, self.unconverted(right))?;
+                self.fold_overflow(
+                    &self.hir[id].site,
+                    op,
+                    left,
+                    right,
+                    self.ir_type(self.unconverted_type(result)),
+                    &ty,
+                )
+            }
+            (_, BuiltinFacts::Shuffle { lanes, .. }, &[left, right, _, ..]) => {
+                let lanes = lanes.clone();
+                let left = self.fold(context, self.unconverted(left))?;
+                let right = self.fold(context, self.unconverted(right))?;
+                let lanes = lanes.ok_or(ResolveError::Rejected(
+                    "shuffle builtin mask is not constant",
+                ))?;
+                self.fold_shuffle(left, right, &lanes, &self.hir[id].site)
+            }
+            (
+                _,
+                BuiltinFacts::Clang {
+                    fold: Some(fold), ..
+                },
+                _,
+            ) => self.fold_clang_builtin(context, *fold, &arguments.clone(), &ty),
+            (BuiltinCallee::Clang(builtin), _, _)
+                if let Some((op, record)) = mask_register_builtin(builtin.name) =>
+            {
+                let operands = arguments
+                    .clone()
+                    .iter()
+                    .map(|&arg| self.fold_integer(context, arg))
+                    .collect::<Result<Vec<_>, _>>()?;
+                Self::constant_mask_builtin(op, record, &operands, &ty).map(integer)
+            }
+            _ => Err(ResolveError::Rejected("nonliteral numeric expression")),
+        }
+    }
+
+    fn fold_clang_builtin(
+        &mut self,
+        context: &Context,
+        fold: BuiltinFold,
+        args: &[ExprId],
+        ty: &Type,
+    ) -> Result<ValueKind, ResolveError> {
+        let rejected = ResolveError::Rejected("builtin call is not a constant");
+        let values = |this: &mut Self| {
+            args.iter()
+                .map(|&arg| this.fold(context, arg).map(|v| v.value))
+                .collect::<Result<Vec<_>, _>>()
+        };
+        match fold {
+            BuiltinFold::NonLiteralString => Err(rejected),
+            BuiltinFold::Constant(ConstantBuiltin::ElementwiseBitreverse) => {
+                let &[arg] = args else { return Err(rejected) };
+                let operand = self.fold(context, self.unconverted(arg))?;
+                super::fold::elementwise_bitreverse(&operand.value, self.fold_target())
+                    .ok_or(rejected)
+            }
+            BuiltinFold::Constant(op) if op.strings() => {
+                let count = args
+                    .get(2)
+                    .map(|&arg| self.fold_integer(context, arg))
+                    .transpose()?;
+                let mut strings = Vec::new();
+                for &arg in args.iter().take(2) {
+                    let mut arg = self.unconverted(arg);
+                    if let HirKind::Decay(place) = self.hir[arg].kind {
+                        arg = place;
+                    }
+                    let HirKind::StringLiteral(units) = &self.hir[arg].kind else {
+                        return Err(rejected);
+                    };
+                    strings.push(units.as_slice());
+                }
+                Self::fold_strings(op, &strings, count, ty)
+            }
+            BuiltinFold::Bit(bit) => {
+                let values = values(self)?;
+                let first = values
+                    .first()
+                    .ok_or(ResolveError::Internal("bit builtin argument"))?;
+                super::fold::bit_builtin(bit, first, values.get(1), self.fold_target())
+                    .map(|n| ValueKind::Constant(super::fold::integer_number(ty, n)))
+                    .ok_or(rejected)
+            }
+            BuiltinFold::Constant(op) => {
+                let values = values(self)?;
+                self.fold_numeric_builtin(op, &values, ty)
+            }
         }
     }
 

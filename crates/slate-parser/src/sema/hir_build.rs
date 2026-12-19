@@ -1,9 +1,9 @@
-use super::builtins::{BitBuiltin, CustomBuiltin, is_shufflevector};
+use super::builtins::{BitBuiltin, CustomBuiltin};
 use super::ctype::QualType;
 use super::ctype::convert::CastKind;
 use super::hir::{
-    BuiltinCallee, BuiltinFacts, Callee, Category, CountedArgument, Expr as HirExpr, ExprId,
-    ExprKind as HirKind, Macros, UnaryArith, Update,
+    BuiltinCallee, BuiltinFacts, BuiltinFold, Callee, Category, CountedArgument, Expr as HirExpr,
+    ExprId, ExprKind as HirKind, Macros, UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
@@ -143,14 +143,21 @@ impl TypeResolver {
             }
             return;
         }
-        let foldable = match (&self.hir[id].kind, &e.value) {
-            (HirKind::ConvertVector { .. }, _) => true,
-            (HirKind::Builtin { .. }, ExprKind::Call { callee, arguments }) => {
-                matches!(callee.value, ExprKind::Identifier(_))
-                    && (BitBuiltin::of_call(callee, arguments).is_some()
-                        || self.constant_builtin_call(callee, arguments).is_some()
-                        || is_shufflevector(callee, arguments))
-            }
+        let foldable = match &self.hir[id].kind {
+            HirKind::ConvertVector { .. }
+            | HirKind::Builtin {
+                facts:
+                    BuiltinFacts::Clang {
+                        fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
+                        ..
+                    },
+                ..
+            } => true,
+            HirKind::Builtin {
+                facts: BuiltinFacts::Shuffle { .. },
+                arguments,
+                ..
+            } => arguments.len() > 2,
             _ => false,
         };
         if !foldable {
@@ -587,6 +594,22 @@ impl TypeResolver {
         Ok(built)
     }
 
+    fn builtin_fold(&mut self, callee: &Expr, arguments: &[Expr]) -> Option<BuiltinFold> {
+        if let Some((bit, _)) = BitBuiltin::of_call(callee, arguments) {
+            return Some(BuiltinFold::Bit(bit));
+        }
+        let (op, _) = self.constant_builtin_call(callee, arguments)?;
+        if op.strings()
+            && arguments
+                .iter()
+                .take(2)
+                .any(|arg| super::builtins::narrow_literal(arg).is_none())
+        {
+            return Some(BuiltinFold::NonLiteralString);
+        }
+        Some(BuiltinFold::Constant(op))
+    }
+
     fn builtin_facts(
         &mut self,
         builtin: BuiltinCallee,
@@ -599,6 +622,7 @@ impl TypeResolver {
         };
         Ok(match (builtin, arguments) {
             (BuiltinCallee::Clang(_), _) => BuiltinFacts::Clang {
+                fold: self.builtin_fold(callee, arguments),
                 declaration: self
                     .builtin_callee(callee, arguments)
                     .and_then(|(_, declaration)| declaration),

@@ -532,7 +532,13 @@ it and phase 6 deletes it.
   propagates (also out of an untaken `?:` arm), and the root is refolded by the
   AST folder. Ported so far: `Constant`, `Enumerator`, `Var` and `Load(Var)` of a
   constant object, `Convert`, arithmetic `Unary`, `Not`, non-pointer `Binary`,
-  `Conditional` and `Comma`. An rvalue enumerator is `HirKind::Enumerator`, not a
+  `Conditional`, `Comma`, `Builtin` and `ConvertVector`. Elaboration records
+  bit and constant builtin recognition in `BuiltinFacts::Clang`, including
+  whether a string argument was a narrow literal. A synthesized string such
+  as `__func__` also has code units in HIR. The folder reads converted
+  arguments for bit and numeric calls, the recorded answer for
+  `__builtin_constant_p` and the lane mask for shuffles with explicit indices.
+  An rvalue enumerator is `HirKind::Enumerator`, not a
   snapshot `Constant`: the checker declares an enumerator's constant
   provisionally and the enum pass redeclares it, so folding and lowering read the
   value through the binding, as clang's evaluator reads an `EnumConstantDecl`.

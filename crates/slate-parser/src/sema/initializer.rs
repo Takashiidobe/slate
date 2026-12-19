@@ -1046,7 +1046,7 @@ impl TypeResolver {
     pub(super) fn constant_lanes(
         &self,
         vector: &Value,
-        anchor: &Expr,
+        anchor: &crate::ast::Span<impl Sized>,
     ) -> Result<Vec<Value>, ResolveError> {
         let Type::Vector {
             element,
@@ -1232,7 +1232,7 @@ fn constant_projection(
     value: Value,
     target: AggregateTarget,
     ty: Type,
-    anchor: &Expr,
+    anchor: &crate::ast::Span<impl Sized>,
 ) -> Result<Value, ResolveError> {
     let zero_kind = match types.shape(&ty)? {
         Shape::Scalar if matches!(ty, Type::Pointer { .. }) => ValueKind::Null,

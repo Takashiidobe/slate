@@ -1060,11 +1060,96 @@ impl TypeResolver {
         }
     }
 
-    fn constant_mask_builtin(
+    pub(super) fn fold_overflow(
+        &self,
+        anchor: &crate::ast::Span<impl Sized>,
+        op: crate::ir::ArithOp,
+        left: Operand,
+        right: Operand,
+        result: Type,
+        ty: &Type,
+    ) -> Result<ValueKind, ResolveError> {
+        let overflow = Value {
+            ty: ty.clone(),
+            node: anchor.derive(ValueKind::Overflow {
+                op,
+                left: Box::new(left.value),
+                right: Box::new(right.value),
+                result: crate::ir::OverflowResult::Discard(result),
+            }),
+        };
+        let n = super::fold::integer_constant(&overflow, self.fold_target())
+            .ok_or(ResolveError::Rejected("builtin call is not a constant"))?;
+        Ok(ValueKind::Constant(super::fold::integer_number(ty, n)))
+    }
+
+    pub(super) fn fold_vector_conversion(
         &mut self,
+        context: &super::numeric::Context,
+        operand: Operand,
+        c: QualType,
+        anchor: &crate::ast::Span<impl Sized>,
+    ) -> Result<ValueKind, ResolveError> {
+        let (Some(from), Some(to)) = (self.vector_element(operand.c), self.vector_element(c))
+        else {
+            return Err(ResolveError::Rejected("convertvector operand type"));
+        };
+        let mut members = Vec::new();
+        for (index, lane) in self
+            .constant_lanes(&operand.value, anchor)?
+            .into_iter()
+            .enumerate()
+        {
+            let lane = self.arithmetic_conversion(
+                context,
+                Operand {
+                    c: from,
+                    value: lane,
+                },
+                to,
+                crate::ir::ConversionReason::Explicit,
+            )?;
+            members.push(crate::ir::AggregateMember {
+                target: crate::ir::AggregateTarget::Index(index as u64),
+                value: lane.value,
+            });
+        }
+        Ok(ValueKind::Aggregate {
+            members,
+            zero_fill: false,
+        })
+    }
+
+    pub(super) fn fold_shuffle(
+        &self,
+        left: Operand,
+        right: Operand,
+        mask: &[Option<u32>],
+        anchor: &crate::ast::Span<impl Sized>,
+    ) -> Result<ValueKind, ResolveError> {
+        let mut lanes = self.constant_lanes(&left.value, anchor)?;
+        lanes.extend(self.constant_lanes(&right.value, anchor)?);
+        let mut members = Vec::new();
+        for (index, lane) in mask.iter().enumerate() {
+            if let Some(lane) = lane {
+                let value = lanes
+                    .get(*lane as usize)
+                    .cloned()
+                    .ok_or(ResolveError::Rejected("shuffle builtin lane index"))?;
+                members.push(crate::ir::AggregateMember {
+                    target: crate::ir::AggregateTarget::Index(index as u64),
+                    value,
+                });
+            }
+        }
+        let zero_fill = members.len() < mask.len();
+        Ok(ValueKind::Aggregate { members, zero_fill })
+    }
+
+    pub(super) fn constant_mask_builtin(
         op: super::builtins::MaskRegister,
         record: &str,
-        arguments: &[crate::ast::Expr],
+        operands: &[BigInt],
         ty: &Type,
     ) -> Result<BigInt, ResolveError> {
         use super::builtins::{MaskOp, MaskRegister, MaskTest};
@@ -1084,10 +1169,6 @@ impl TypeResolver {
         };
         let modulus = BigInt::from(1u8) << width;
         let ones = &modulus - 1u8;
-        let mut operands = Vec::with_capacity(arguments.len());
-        for argument in arguments {
-            operands.push(self.constant_integer(argument)?);
-        }
         let mask = |value: &BigInt| ((value % &modulus) + &modulus) % &modulus;
         let operand = |index: usize| operands.get(index).map(mask).ok_or(rejected.clone());
         let truth = |holds: bool| BigInt::from(u8::from(holds));
@@ -1151,56 +1232,20 @@ impl TypeResolver {
         if builtin.strings() {
             let mut strings = Vec::new();
             for argument in &arguments[..arguments.len().min(2)] {
-                let mut argument = argument;
-                while let crate::ast::ExprKind::Paren(inner) = &argument.value {
-                    argument = inner;
-                }
-                let crate::ast::ExprKind::StringLiteral(literal) = &argument.value else {
-                    return Err(rejected);
-                };
-                if !matches!(
-                    literal.encoding,
-                    crate::const_expr::Encoding::Plain | crate::const_expr::Encoding::Utf8
-                ) {
-                    return Err(rejected);
-                }
+                let literal = super::builtins::narrow_literal(argument).ok_or(rejected.clone())?;
                 let mut units = literal.execution_units(self.target_info());
                 units.push(0);
                 strings.push(units);
             }
-            let terminated = |units: &[u32]| {
-                let end = units
-                    .iter()
-                    .position(|unit| *unit == 0)
-                    .unwrap_or(units.len());
-                units[..end].to_vec()
-            };
-            let n: BigInt = match (builtin, strings.as_slice()) {
-                (ConstantBuiltin::Strlen, [string]) => terminated(string).len().into(),
-                (ConstantBuiltin::Strcmp, [left, right]) => {
-                    let (mut left, mut right) = (terminated(left), terminated(right));
-                    left.push(0);
-                    right.push(0);
-                    ordering(left.cmp(&right))
-                }
-                (ConstantBuiltin::Memcmp, [left, right]) => {
-                    let count = self.constant_integer(&arguments[2])?;
-                    let count = usize::try_from(&count).map_err(|_| rejected.clone())?;
-                    let mut result = std::cmp::Ordering::Equal;
-                    for index in 0..count {
-                        let (Some(left), Some(right)) = (left.get(index), right.get(index)) else {
-                            return Err(rejected);
-                        };
-                        result = left.cmp(right);
-                        if result.is_ne() {
-                            break;
-                        }
-                    }
-                    ordering(result)
-                }
-                _ => return Err(rejected),
-            };
-            return Ok(ValueKind::Constant(super::fold::integer_number(ty, n)));
+            return Self::fold_strings(
+                builtin,
+                &strings,
+                arguments
+                    .get(2)
+                    .map(|arg| self.constant_integer(arg))
+                    .transpose()?,
+                ty,
+            );
         }
         let signature = self.call_signature(callee, arguments)?;
         let parameters = self
@@ -1220,6 +1265,58 @@ impl TypeResolver {
             )?;
             values.push(operand.value);
         }
+        self.fold_numeric_builtin(builtin, &values, ty)
+    }
+
+    pub(super) fn fold_strings(
+        builtin: super::builtins::ConstantBuiltin,
+        strings: &[impl AsRef<[u32]>],
+        count: Option<BigInt>,
+        ty: &Type,
+    ) -> Result<ValueKind, ResolveError> {
+        use super::builtins::ConstantBuiltin;
+        let rejected = ResolveError::Rejected("builtin call is not a constant");
+        fn terminated(units: &[u32]) -> &[u32] {
+            let end = units
+                .iter()
+                .position(|unit| *unit == 0)
+                .unwrap_or(units.len());
+            &units[..end]
+        }
+        let n: BigInt = match (builtin, strings) {
+            (ConstantBuiltin::Strlen, [string]) => terminated(string.as_ref()).len().into(),
+            (ConstantBuiltin::Strcmp, [left, right]) => {
+                ordering(terminated(left.as_ref()).cmp(terminated(right.as_ref())))
+            }
+            (ConstantBuiltin::Memcmp, [left, right]) => {
+                let (left, right) = (left.as_ref(), right.as_ref());
+                let count = count.ok_or(rejected.clone())?;
+                let count = usize::try_from(&count).map_err(|_| rejected.clone())?;
+                let mut result = std::cmp::Ordering::Equal;
+                for index in 0..count {
+                    let (Some(left), Some(right)) = (left.get(index), right.get(index)) else {
+                        return Err(rejected);
+                    };
+                    result = left.cmp(right);
+                    if result.is_ne() {
+                        break;
+                    }
+                }
+                ordering(result)
+            }
+            _ => return Err(rejected),
+        };
+        Ok(ValueKind::Constant(super::fold::integer_number(ty, n)))
+    }
+
+    pub(super) fn fold_numeric_builtin(
+        &self,
+        builtin: super::builtins::ConstantBuiltin,
+        values: &[Value],
+        ty: &Type,
+    ) -> Result<ValueKind, ResolveError> {
+        use super::builtins::ConstantBuiltin;
+        let rejected = ResolveError::Rejected("builtin call is not a constant");
         let first = values.first().ok_or(rejected.clone())?;
         let target = self.fold_target();
         Ok(match builtin {
@@ -1240,8 +1337,8 @@ impl TypeResolver {
                 let Type::Numeric(NumericType::Float(format)) = ty else {
                     return Err(rejected);
                 };
-                let bits = super::fold::float_builtin(builtin, *format, &values, target)
-                    .ok_or(rejected)?;
+                let bits =
+                    super::fold::float_builtin(builtin, *format, values, target).ok_or(rejected)?;
                 ValueKind::Constant(Number::FloatBits(bits))
             }
         })
@@ -1468,20 +1565,16 @@ impl TypeResolver {
                 else {
                     return Err(ResolveError::Internal("overflow builtin"));
                 };
-                let overflow = Value {
-                    ty: self.ir_type(c),
-                    node: e.derive(ValueKind::Overflow {
-                        op,
-                        left: Box::new(left.value),
-                        right: Box::new(right.value),
-                        result: crate::ir::OverflowResult::Discard(self.ir_type(result)),
-                    }),
-                };
-                let n = super::fold::integer_constant(&overflow, self.fold_target())
-                    .ok_or(ResolveError::Rejected("builtin call is not a constant"))?;
                 (
                     c,
-                    ValueKind::Constant(super::fold::integer_number(&self.ir_type(c), n)),
+                    self.fold_overflow(
+                        e.as_ref(),
+                        op,
+                        left,
+                        right,
+                        self.ir_type(result),
+                        &self.ir_type(c),
+                    )?,
                 )
             }
             ExprKind::Call { callee, arguments }
@@ -1534,37 +1627,9 @@ impl TypeResolver {
             ExprKind::ConvertVector { value, .. } => {
                 let c = self.typed(e)?.c;
                 let operand = self.constant_value_with_context(context, value)?;
-                let (Some(from), Some(to)) =
-                    (self.vector_element(operand.c), self.vector_element(c))
-                else {
-                    return Err(ResolveError::Rejected("convertvector operand type"));
-                };
-                let mut members = Vec::new();
-                for (index, lane) in self
-                    .constant_lanes(&operand.value, e)?
-                    .into_iter()
-                    .enumerate()
-                {
-                    let lane = self.arithmetic_conversion(
-                        context,
-                        Operand {
-                            c: from,
-                            value: lane,
-                        },
-                        to,
-                        crate::ir::ConversionReason::Explicit,
-                    )?;
-                    members.push(crate::ir::AggregateMember {
-                        target: crate::ir::AggregateTarget::Index(index as u64),
-                        value: lane.value,
-                    });
-                }
                 (
                     c,
-                    ValueKind::Aggregate {
-                        members,
-                        zero_fill: false,
-                    },
+                    self.fold_vector_conversion(context, operand, c, e.as_ref())?,
                 )
             }
             ExprKind::Call { callee, arguments }
@@ -1580,30 +1645,18 @@ impl TypeResolver {
                         "shuffle builtin mask is not constant",
                     ));
                 };
-                let mut lanes = self.constant_lanes(&left.value, e)?;
-                lanes.extend(self.constant_lanes(&right.value, e)?);
-                let mut members = Vec::new();
-                for (index, lane) in mask.iter().enumerate() {
-                    if let Some(lane) = lane {
-                        let value = lanes
-                            .get(*lane as usize)
-                            .cloned()
-                            .ok_or(ResolveError::Rejected("shuffle builtin lane index"))?;
-                        members.push(crate::ir::AggregateMember {
-                            target: crate::ir::AggregateTarget::Index(index as u64),
-                            value,
-                        });
-                    }
-                }
-                let zero_fill = members.len() < mask.len();
-                (c, ValueKind::Aggregate { members, zero_fill })
+                (c, self.fold_shuffle(left, right, &mask, e.as_ref())?)
             }
             ExprKind::Call { callee, arguments } if mask_register_call(callee).is_some() => {
                 let (op, record) =
                     mask_register_call(callee).ok_or(ResolveError::Internal("mask builtin"))?;
                 let c = self.typed(e)?.c;
                 let ty = self.ir_type(c);
-                let value = self.constant_mask_builtin(op, record, arguments, &ty)?;
+                let operands = arguments
+                    .iter()
+                    .map(|arg| self.constant_integer(arg))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let value = Self::constant_mask_builtin(op, record, &operands, &ty)?;
                 (
                     c,
                     ValueKind::Constant(super::fold::integer_number(&ty, value)),

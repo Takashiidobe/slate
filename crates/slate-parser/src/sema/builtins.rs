@@ -151,6 +151,18 @@ pub(super) enum ConstantBuiltin {
     Fmin,
 }
 
+pub(super) fn narrow_literal(argument: &Expr) -> Option<&crate::const_expr::StringLiteral> {
+    use crate::const_expr::Encoding;
+    match &super::openmp::unparenthesized(argument).value {
+        ExprKind::StringLiteral(literal)
+            if matches!(literal.encoding, Encoding::Plain | Encoding::Utf8) =>
+        {
+            Some(literal)
+        }
+        _ => None,
+    }
+}
+
 impl ConstantBuiltin {
     pub(super) fn of_call<'e>(callee: &Expr, arguments: &'e [Expr]) -> Option<(Self, &'e [Expr])> {
         let ExprKind::Identifier(name) = &callee.value else {

@@ -1,5 +1,5 @@
 use super::atomic::AtomicBuiltin;
-use super::builtins::{ClangBuiltin, CustomBuiltin};
+use super::builtins::{BitBuiltin, ClangBuiltin, ConstantBuiltin, CustomBuiltin};
 use super::ctype::QualType;
 use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::numeric::ResolveError;
@@ -397,11 +397,19 @@ pub(super) enum BuiltinCallee {
     ConstantP,
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum BuiltinFold {
+    Bit(BitBuiltin),
+    Constant(ConstantBuiltin),
+    NonLiteralString,
+}
+
 #[derive(Clone)]
 pub(super) enum BuiltinFacts {
     None,
     Clang {
         declaration: Option<BindingId>,
+        fold: Option<BuiltinFold>,
         literal: Option<StringLiteral>,
     },
     CfString(Option<StringLiteral>),

@@ -1451,6 +1451,7 @@ impl Lowerer {
                 BuiltinFacts::Clang {
                     declaration,
                     literal,
+                    ..
                 },
             ) => {
                 let signature = signature
