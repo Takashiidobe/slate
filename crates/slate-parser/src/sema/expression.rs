@@ -2402,54 +2402,6 @@ impl Lowerer {
         );
         Ok(value)
     }
-
-    pub(super) fn lower_ast(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        match &e.value {
-            ExprKind::Block(block) => self.block_literal(e, block),
-            ExprKind::StatementExpression(body) => {
-                if !self.in_function {
-                    return Err(ResolveError::Internal(
-                        "statement expression outside a function",
-                    ));
-                }
-                let (leading, labels, result, trailing) = statement_expression_parts(body);
-                let (statements, value) = self.compound(|lower| {
-                    let mut statements = lower.statements(leading, lower.return_type)?;
-                    if let Some(labels) = &labels {
-                        statements.extend(
-                            lower.statements(std::slice::from_ref(labels), lower.return_type)?,
-                        );
-                    }
-                    let value = match result {
-                        Some(result) => lower.root(result)?,
-                        None => {
-                            let c = lower.types.ctypes.qual(CTypeKind::Void);
-                            lower.operand(e, c, ValueKind::Void)
-                        }
-                    };
-                    statements.extend(lower.statements(trailing, lower.return_type)?);
-                    Ok((statements, value))
-                })?;
-                let ty = value.ty.clone();
-                let result = self.context.peel_fast_x87_excess(value.value);
-                let evaluation = self.value(
-                    e,
-                    result.ty.clone(),
-                    ValueKind::StatementExpression(Box::new(Evaluation {
-                        statements,
-                        value: result,
-                    })),
-                );
-                Ok(Operand {
-                    c: value.c,
-                    value: self.context.narrow_x87_excess(evaluation, ty)?,
-                })
-            }
-            _ => Err(ResolveError::Internal(
-                "expression lowered from the AST without an AST arm",
-            )),
-        }
-    }
 }
 
 pub(super) fn offsetof_member_names(member: &Expr) -> Option<Vec<String>> {
@@ -2472,7 +2424,7 @@ pub(super) fn statement_expression_parts(
     body: &[crate::ast::Stmt],
 ) -> (
     &[crate::ast::Stmt],
-    Option<crate::ast::Stmt>,
+    Option<&crate::ast::Stmt>,
     Option<&Expr>,
     &[crate::ast::Stmt],
 ) {
@@ -2485,28 +2437,19 @@ pub(super) fn statement_expression_parts(
     let trailing = &body[index + 1..];
     match &body[index].value {
         StmtKind::Expr(result) => (&body[..index], None, Some(result), trailing),
-        StmtKind::Labeled { .. } => match labeled_result(&body[index]) {
-            Some((labels, result)) => (&body[..index], Some(labels), Some(result), trailing),
-            None => (body, None, None, &[]),
-        },
-        _ => (body, None, None, &[]),
-    }
-}
-
-fn labeled_result(statement: &crate::ast::Stmt) -> Option<(crate::ast::Stmt, &Expr)> {
-    match &statement.value {
-        StmtKind::Expr(result) => Some((statement.clone().with_value(StmtKind::Null), result)),
-        StmtKind::Labeled { label, body } => {
-            let (inner, result) = labeled_result(body)?;
-            Some((
-                statement.clone().with_value(StmtKind::Labeled {
-                    label: label.clone(),
-                    body: Box::new(inner),
-                }),
-                result,
-            ))
+        StmtKind::Labeled { .. } => {
+            let mut inner = &body[index];
+            while let StmtKind::Labeled { body, .. } = &inner.value {
+                inner = body;
+            }
+            match &inner.value {
+                StmtKind::Expr(result) => {
+                    (&body[..index], Some(&body[index]), Some(result), trailing)
+                }
+                _ => (body, None, None, &[]),
+            }
         }
-        _ => None,
+        _ => (body, None, None, &[]),
     }
 }
 

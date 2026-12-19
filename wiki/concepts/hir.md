@@ -206,8 +206,8 @@ node:
 | `VaArg { list, ty, convention }`                   | `VaArg`                                     |                                                |
 | `BitCast`, `ConvertVector`                         | same                                        |                                                |
 | `LabelAddress(BindingId)`                          | `LabelAddress`                              | the `names.references` scan in lowering        |
-| `StatementExpression { stmts, result }`            | `StatementExpression`                       | `locals`                                       |
-| `BlockLiteral { signature, captures, body }`       | `Block`                                     | `block_signatures`                             |
+| `StatementExpression { body, result }`             | `StatementExpression`                       | `locals` (phase 5)                             |
+| `BlockLiteral { signature, outer, body }`          | `Block`                                     | `block_signatures`                             |
 | `LibraryAssert { assert, expansion }`, `DiscardedAssert { assert, expansion }` | `assert` macro expansions | `LibraryAsserts`, `checked_discarded_asserts`  |
 | `LibraryCall { function, arguments, expansion }` | recognized library macro calls              | `LibraryCalls`                                 |
 | (erased)                                           | `Paren`, `Generic`, `__builtin_choose_expr`, `StaticAssert` | `choices` (`Choice::Operand`)  |
@@ -311,6 +311,19 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   checks them at the end of the function or block literal
   (`seh_goto_scopes`). As in clang, goto-scope errors now follow the
   function's other errors.
+- In 4.5 the typer records the result operand of a `StatementExpression`.
+  The checker fills its body with leading statements, an optional chain of
+  labels around a null statement, and trailing statements. Both lists use the
+  compound statement macro walk. Lowering evaluates the result between the
+  labels and the trailing statements, in the same scope. An unevaluated use
+  can need only the type, so `declare_statement_locals` stays until phase 5.
+- The checker builds `BlockLiteral` with its final signature, body and outer
+  references in first-use order. It records the block pointer in the typer
+  memo. `ReferenceScan` still visits the AST to include references in
+  declaration initializers. Lowering filters for local objects when storage
+  is known and reads block parameters from the AST until phase 5.
+- With both bodies using `StmtId`s, `ExprKind::Ast` and `Lowerer::lower_ast`
+  are gone. The statement index still supplies AST leaves inside either body.
 
 Declarations carry what lowering now re-derives:
 
@@ -425,9 +438,8 @@ it and phase 6 deletes it.
 
 - `TypeResolver::typed` builds a node for every expression it types
   (`hir_build.rs`) and records it in `hir_ids` (the `roots` table, keyed by every
-  typed node for now). Since 3.5.5 only statement expressions and block literals
-  (phase 4) are `ExprKind::Ast` leaves; compound literals lower their place from
-  the AST until phase 5.
+  typed node for now). Phase 4.5 removed the last expression leaves.
+  Compound literals lower their place from the AST until phase 5.
 - While `typed(e)` runs, steps and the computation type recorded for `e` go to
   `TypeResolver::pending`, not to the tables. Every kind consumes them into
   `Convert` wrappers or node fields. A step left over after building is an

@@ -282,8 +282,7 @@ impl TypeResolver {
             &HirKind::LibraryAssert { expansion, .. }
             | &HirKind::DiscardedAssert { expansion, .. }
             | &HirKind::LibraryCall { expansion, .. } => self.fold(context, expansion),
-            HirKind::Ast
-            | HirKind::Null
+            HirKind::Null
             | HirKind::Assign { .. }
             | HirKind::Update(_)
             | HirKind::Call { .. }

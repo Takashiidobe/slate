@@ -164,10 +164,12 @@ fn statement_roots<'a>(
 }
 
 impl TypeResolver {
-    pub(super) fn statement_index<'a>(&self, stmt: &'a Stmt) -> StatementIndex<'a> {
+    pub(super) fn statement_index<'a>(&self, body: &'a [Stmt]) -> StatementIndex<'a> {
         let mut stmts = HashMap::default();
         let mut exprs = Vec::new();
-        statement_roots(stmt, &mut stmts, &mut exprs);
+        for stmt in body {
+            statement_roots(stmt, &mut stmts, &mut exprs);
+        }
         StatementIndex {
             exprs: self.ast_index(exprs),
             stmts,
@@ -556,7 +558,63 @@ impl Lowerer {
         }
         let site = self.site(id);
         match &self.types.hir[id].kind {
-            HirKind::Ast => self.lower_ast(ast.get(id)?),
+            HirKind::StatementExpression { body, result } => {
+                let (body, result) = (body.clone()?, *result);
+                let e = ast.get(id)?;
+                let ExprKind::StatementExpression(source) = &e.value else {
+                    return Err(ResolveError::Internal("expected statement expression"));
+                };
+                let index = self.types.statement_index(source);
+                let (statements, value) = self.compound(|lower| {
+                    let mut statements =
+                        lower.hir_statements(&index, &body.leading, lower.return_type)?;
+                    if let Some(label) = body.labels {
+                        statements.extend(lower.hir_statements(
+                            &index,
+                            &[label],
+                            lower.return_type,
+                        )?);
+                    }
+                    let value = match result {
+                        Some(result) => lower.expr(&index.exprs, result)?,
+                        None => {
+                            let c = lower.types.ctypes.qual(CTypeKind::Void);
+                            lower.operand(&site, c, ValueKind::Void)
+                        }
+                    };
+                    statements.extend(lower.hir_statements(
+                        &index,
+                        &body.trailing,
+                        lower.return_type,
+                    )?);
+                    Ok((statements, value))
+                })?;
+                let ty = value.ty.clone();
+                let result = self.context.peel_fast_x87_excess(value.value);
+                let evaluation = self.value(
+                    &site,
+                    result.ty.clone(),
+                    ValueKind::StatementExpression(Box::new(Evaluation {
+                        statements,
+                        value: result,
+                    })),
+                );
+                Ok(Operand {
+                    c: value.c,
+                    value: self.context.narrow_x87_excess(evaluation, ty)?,
+                })
+            }
+            HirKind::BlockLiteral {
+                signature,
+                body,
+                outer,
+            } => {
+                let e = ast.get(id)?;
+                let ExprKind::Block(block) = &e.value else {
+                    return Err(ResolveError::Internal("expected block literal"));
+                };
+                self.block_literal(e, block, *signature, &body.clone()?, outer.clone())
+            }
             HirKind::Builtin {
                 builtin,
                 arguments,
@@ -1010,9 +1068,7 @@ impl Lowerer {
             | HirKind::Field { .. }
             | HirKind::VectorElement { .. }
             | HirKind::Swizzle { .. }
-            | HirKind::CompoundLiteral(_)
-            | HirKind::StatementExpression { .. }
-            | HirKind::BlockLiteral { .. } => Err(ResolveError::Internal(
+            | HirKind::CompoundLiteral(_) => Err(ResolveError::Internal(
                 "HIR node lowered as the wrong category",
             )),
         }
@@ -1968,7 +2024,7 @@ impl Lowerer {
                     ),
                 })
             }
-            HirKind::Ast | HirKind::CompoundLiteral(_) => self.lower_ast_place(ast.get(id)?),
+            HirKind::CompoundLiteral(_) => self.lower_ast_place(ast.get(id)?),
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",
             )),

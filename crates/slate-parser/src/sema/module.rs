@@ -2139,11 +2139,11 @@ impl Lowerer {
         if matches!(self.types.hir[id].kind, HirStmtKind::Ast(_)) {
             return self.ast_statement(statement, return_type, result);
         }
-        let index = self.types.statement_index(statement);
+        let index = self.types.statement_index(std::slice::from_ref(statement));
         self.hir_statement(&index, id, return_type, result)
     }
 
-    fn hir_statements(
+    pub(super) fn hir_statements(
         &mut self,
         ast: &StatementIndex,
         statements: &[StmtId],

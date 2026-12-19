@@ -99,7 +99,7 @@ impl TypeResolver {
         } else {
             Category::RValue
         };
-        let mut id = if let Some(selected) = pending.selected.take() {
+        let id = if let Some(selected) = pending.selected.take() {
             self.hir_ids
                 .get(&selected)
                 .copied()
@@ -113,8 +113,32 @@ impl TypeResolver {
                 "conversion recorded on a HIR node that has no slot for it",
             ));
         }
+        self.finish_hir(e, typed, id)
+    }
+
+    pub(super) fn build_block(
+        &mut self,
+        e: &Expr,
+        signature: QualType,
+        outer: Vec<crate::ir::BindingId>,
+        body: Result<Vec<super::hir::StmtId>, ResolveError>,
+    ) -> Result<(), ResolveError> {
+        self.resolve_macro_type_arguments(e.id);
+        let typed = Typed::rvalue(self.ctypes.block_pointer(signature));
+        let kind = HirKind::BlockLiteral {
+            signature,
+            outer,
+            body,
+        };
+        let id = self.add_node(e, typed.c, Category::RValue, kind)?;
+        self.finish_hir(e, typed, id)?;
+        self.expression_types.insert(e.id, typed);
+        Ok(())
+    }
+
+    fn finish_hir(&mut self, e: &Expr, typed: Typed, mut id: ExprId) -> Result<(), ResolveError> {
         if let Some(kind) = self.library_root(e, typed, id)? {
-            id = self.add_node(e, typed.c, category, kind)?;
+            id = self.add_node(e, typed.c, self.hir[id].category, kind)?;
         }
         let values = self.macro_structure.value_expansions(e.id);
         let holes = self.macro_structure.holes(e.id);
@@ -492,7 +516,18 @@ impl TypeResolver {
                 },
                 None => return Err(ResolveError::Internal("call typed without a callee kind")),
             },
-            _ => HirKind::Ast,
+            ExprKind::StatementExpression(body) => {
+                let (_, _, result, _) = super::expression::statement_expression_parts(body);
+                HirKind::StatementExpression {
+                    body: Err(ResolveError::Internal("unevaluated statement expression")),
+                    result: result
+                        .map(|value| self.operand_id(value, Vec::new()))
+                        .transpose()?,
+                }
+            }
+            ExprKind::Block(_) | ExprKind::Paren(_) | ExprKind::Generic { .. } => {
+                return Err(ResolveError::Internal("expected a prebuilt HIR expression"));
+            }
         })
     }
 

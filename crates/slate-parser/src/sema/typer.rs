@@ -29,7 +29,7 @@ pub(super) struct Typed {
 }
 
 impl Typed {
-    fn rvalue(c: QualType) -> Self {
+    pub(super) fn rvalue(c: QualType) -> Self {
         Self {
             c,
             lvalue: false,
@@ -877,11 +877,7 @@ impl TypeResolver {
                 }
             }
             ExprKind::Block(_) => {
-                let signature = *self
-                    .block_signatures
-                    .get(&e.id)
-                    .ok_or(ResolveError::Internal("block literal was not checked"))?;
-                Typed::rvalue(self.ctypes.block_pointer(signature))
+                return Err(ResolveError::Internal("block literal was not checked"));
             }
             ExprKind::Call { callee, arguments } => self.call_type(e, callee, arguments)?,
             ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {

@@ -1,4 +1,6 @@
+use super::ctype::QualType;
 use super::expression::Lowerer;
+use super::hir::StmtId;
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use crate::ast::{BlockLiteral as AstBlock, Expr, ExprKind, NodeId};
@@ -25,17 +27,29 @@ impl Visitor for ReferenceScan<'_> {
     }
 }
 
+pub(super) fn outer_references(
+    references: &HashMap<NodeId, BindingId>,
+    block: &AstBlock,
+    start: u32,
+) -> Vec<BindingId> {
+    let mut scan = ReferenceScan {
+        references,
+        found: Vec::new(),
+    };
+    let Ok(()) = visit::walk_stmts(&mut scan, &block.body);
+    scan.found.retain(|id| id.0 < start);
+    scan.found
+}
+
 impl Lowerer {
     pub(super) fn block_literal(
         &mut self,
         e: &Expr,
         block: &AstBlock,
+        signature: QualType,
+        body: &[StmtId],
+        outer: Vec<BindingId>,
     ) -> Result<Operand, ResolveError> {
-        let signature = *self
-            .types
-            .block_signatures
-            .get(&e.id)
-            .ok_or(ResolveError::Internal("block literal was not checked"))?;
         let (returned, ..) = self
             .types
             .ctypes
@@ -70,14 +84,15 @@ impl Lowerer {
         let lowered = self
             .parameters(params, Some(&mut prologue))
             .and_then(|parameters| {
-                let body = self.compound(|lower| lower.statements(&block.body, return_c))?;
+                let index = self.types.statement_index(&block.body);
+                let body = self.compound(|lower| lower.hir_statements(&index, body, return_c))?;
                 prologue.extend(body);
                 Ok((parameters, prologue))
             });
         (self.return_type, self.switches) = enclosing;
         self.types.function_names = enclosing_names;
         let (parameters, body) = lowered?;
-        let captures = self.block_captures(e.id, block)?;
+        let captures = self.block_captures(outer)?;
         let id = self.fresh();
         let function = Function {
             id,
@@ -103,22 +118,10 @@ impl Lowerer {
         ))
     }
 
-    fn block_captures(
-        &self,
-        node: NodeId,
-        block: &AstBlock,
-    ) -> Result<Vec<BlockCapture>, ResolveError> {
-        let Some(range) = self.names.block_ranges.get(&node) else {
-            return Ok(Vec::new());
-        };
-        let mut scan = ReferenceScan {
-            references: &self.types.references,
-            found: Vec::new(),
-        };
-        let Ok(()) = visit::walk_stmts(&mut scan, &block.body);
-        scan.found
+    fn block_captures(&self, outer: Vec<BindingId>) -> Result<Vec<BlockCapture>, ResolveError> {
+        outer
             .into_iter()
-            .filter(|id| id.0 < range.start && self.is_local_object(*id))
+            .filter(|id| self.is_local_object(*id))
             .map(|id| {
                 let c = self
                     .types

@@ -205,8 +205,14 @@ pub(super) struct Expr {
     pub kind: ExprKind,
 }
 
+#[derive(Clone)]
+pub(super) struct StatementBody {
+    pub leading: Vec<StmtId>,
+    pub labels: Option<StmtId>,
+    pub trailing: Vec<StmtId>,
+}
+
 pub(super) enum ExprKind {
-    Ast,
     Var(BindingId),
     Function(BindingId),
     Enumerator(BindingId),
@@ -323,13 +329,13 @@ pub(super) enum ExprKind {
     },
     LabelAddress(BindingId),
     StatementExpression {
-        statements: Vec<StmtId>,
+        body: Result<StatementBody, ResolveError>,
         result: Option<ExprId>,
     },
     BlockLiteral {
         signature: QualType,
-        captures: Vec<BindingId>,
-        body: StmtId,
+        outer: Vec<BindingId>,
+        body: Result<Vec<StmtId>, ResolveError>,
     },
     LibraryAssert {
         assert: Assert,

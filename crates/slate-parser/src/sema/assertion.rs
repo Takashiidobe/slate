@@ -20,9 +20,9 @@ use super::entity::ObjectRequest;
 use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
 use super::hir::{
-    AsmStatement, ExprId, OmpCanonicalLoop, OmpLoopNest, OmpLoopStart, OmpParallelClauses,
-    OmpPrivateVariable, OmpScheduleClause, OmpStatement, SehHandler as HirSehHandler,
-    Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
+    AsmStatement, ExprId, ExprKind as HirKind, OmpCanonicalLoop, OmpLoopNest, OmpLoopStart,
+    OmpParallelClauses, OmpPrivateVariable, OmpScheduleClause, OmpStatement,
+    SehHandler as HirSehHandler, StatementBody, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
 };
 use super::initializer::{ElementError, InitializerSource};
 use super::module::{applies, function_symbol, linkage as declared_linkage, symbol_attributes};
@@ -499,7 +499,7 @@ impl Checker<'_> {
         self.block_ranges.extend(range.clone());
         let names = declared.map(|ty| self.types.block_function_names(ty));
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
-        let _ = self.compound(&block.body);
+        let body = self.compound(&block.body);
         self.asm_goto_scopes();
         self.seh_goto_scopes();
         self.types.function_names = enclosing_names;
@@ -515,7 +515,11 @@ impl Checker<'_> {
             Returns::Deduce(deduced) => self.types.deduced_block_signature(ty, deduced),
             _ => ty,
         };
-        self.types.block_signatures.insert(expr.id, signature);
+        let outer = range.map_or_else(Vec::new, |range| {
+            super::block::outer_references(&self.types.references, block, range.start)
+        });
+        let built = self.types.build_block(expr, signature, outer, body);
+        self.report(expr, built);
     }
 
     fn declare_parameters(
@@ -1373,27 +1377,44 @@ impl Checker<'_> {
         }
     }
 
-    fn statement_expression(&mut self, body: &[Stmt]) {
+    fn statement_expression(&mut self, expr: &Expr, body: &[Stmt]) {
         let scope = self.context.next_statement_expression;
         self.context.next_statement_expression += 1;
         self.context.statement_expressions.push(scope);
-        self.statement_expression_body(body);
-        self.context.statement_expressions.pop();
-    }
-
-    fn statement_expression_body(&mut self, body: &[Stmt]) {
         let region = self.region;
         self.compound_start = true;
-        let (leading, labels, _, _) = statement_expression_parts(body);
-        let labeled_result = labels.is_some().then_some(leading.len());
-        for (index, stmt) in body.iter().enumerate() {
-            if Some(index) == labeled_result {
-                let _ = self.result_label(stmt);
-            } else {
-                let _ = self.statement(stmt);
+        let (leading, labels, result, trailing) = statement_expression_parts(body);
+        let last = leading.len();
+        let leading = self.statement_list(leading);
+        let labels = if let Some(label) = labels {
+            self.result_label(label).map(Some)
+        } else {
+            if result.is_some() {
+                let _ = self.statement(&body[last]);
+            }
+            Ok(None)
+        };
+        let trailing = self.statement_list(trailing);
+        self.region = region;
+        self.context.statement_expressions.pop();
+
+        if let Ok(mut id) = self.types.place_id(expr) {
+            if let HirKind::LibraryAssert { expansion, .. }
+            | HirKind::DiscardedAssert { expansion, .. }
+            | HirKind::LibraryCall { expansion, .. } = self.types.hir[id].kind
+            {
+                id = expansion;
+            }
+            if let HirKind::StatementExpression { body, .. } = &mut self.types.hir[id].kind {
+                *body = leading.and_then(|leading| {
+                    Ok(StatementBody {
+                        leading,
+                        labels: labels?,
+                        trailing: trailing?,
+                    })
+                });
             }
         }
-        self.region = region;
     }
 
     fn result_label(&mut self, stmt: &Stmt) -> Result<StmtId, ResolveError> {
@@ -2913,7 +2934,7 @@ impl Checker<'_> {
 
     fn subexpressions(&mut self, expr: &Expr) {
         match &expr.value {
-            ExprKind::StatementExpression(body) => self.statement_expression(body),
+            ExprKind::StatementExpression(body) => self.statement_expression(expr, body),
             ExprKind::Block(block) => self.block_literal(expr, block),
             ExprKind::Cast { ty, value }
             | ExprKind::BitCast { ty, value }
