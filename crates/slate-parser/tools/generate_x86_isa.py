@@ -33,9 +33,6 @@ MATH_MACROS = {"__SSE_MATH__", "__SSE2_MATH__"}
 NAMED_CPUS = {
     "PENTIUM4": "pentium4",
     "X86_64": "x86-64",
-    "X86_64_V2": "x86-64-v2",
-    "X86_64_V3": "x86-64-v3",
-    "X86_64_V4": "x86-64-v4",
 }
 TARGET_MACROS = re.compile(r"__FLT16_\w+|__GCC_HAVE_SYNC_COMPARE_AND_SWAP_[1248]")
 

@@ -1323,6 +1323,3 @@ pub(super) const CPUS: &[X86Cpu] = &[
 
 pub(super) const PENTIUM4: usize = 74;
 pub(super) const X86_64: usize = 94;
-pub(super) const X86_64_V2: usize = 95;
-pub(super) const X86_64_V3: usize = 96;
-pub(super) const X86_64_V4: usize = 97;
