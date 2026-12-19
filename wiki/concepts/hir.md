@@ -44,12 +44,11 @@ returns. Lowering matches on that node. A missing fact cannot be represented.
 ## Goals and measures
 
 The rewrite exists to simplify sema. It does not change slate-ir or the
-backend. Judge each phase against these measures, and re-measure at the end of
-every phase:
+backend. Measure once, when the rewrite is done, against these baselines:
 
 | Measure | Baseline (2026-12-18, after 3.5.3) | Direction |
 | --- | --- | --- |
-| Translate time, sqlite3 amalgamation, `slate` release | not measured yet | roughly unchanged (no regression) |
+| Translate time, sqlite3 amalgamation, `slate` release | existing corpus benchmark | roughly unchanged (no regression) |
 | `TypeResolver` fields keyed by AST `NodeId` | 27 | down, target 0 |
 | Missing-fact `Internal`s in lowering ("not recorded", "without a", "missing", "unresolved") | 31 of 181 `Internal`s | down, target 0 |
 | Checker/lowering disagreement bugs found | 1 (parameter alignment, 3.5.2) | found and fixed |
