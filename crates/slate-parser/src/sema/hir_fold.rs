@@ -56,11 +56,46 @@ impl TypeResolver {
                 }
                 Ok(operand)
             }
-            &HirKind::Var(binding) => self.binding_constant(binding),
-            &HirKind::Load(place) => match self.hir[place].kind {
-                HirKind::Var(binding) => self.binding_constant(binding),
-                _ => Err(ResolveError::Unimplemented(UNPORTED)),
-            },
+            &HirKind::Var(binding) | &HirKind::Function(binding) => self.binding_constant(binding),
+            &HirKind::Load(place) | &HirKind::Decay(place) => self.fold(context, place),
+            &HirKind::AddressOf(place) => {
+                let address = self.fold_place(context, place)?;
+                self.constant_pointer(&site, c, address)
+            }
+            &HirKind::Deref(pointer) => {
+                if !matches!(
+                    self.hir[pointer].kind,
+                    HirKind::Offset {
+                        subscript: true,
+                        ..
+                    }
+                ) {
+                    self.fold(context, pointer)?;
+                    return Err(ResolveError::Rejected("nonconstant unary expression"));
+                }
+                Err(ResolveError::Rejected("nonliteral numeric expression"))
+            }
+            HirKind::Field { base, path, .. } => {
+                if matches!(self.hir[*base].kind, HirKind::Deref(_)) {
+                    return Err(ResolveError::Rejected("nonliteral numeric expression"));
+                }
+                let (base, path) = (*base, path.clone());
+                let base = self.fold(context, base)?;
+                let value = self.fold_member(base.value, &path, &site)?;
+                let value = self.constant_zero(value, c, &site)?;
+                Ok(Operand { c, value })
+            }
+            HirKind::CompoundLiteral(Some(plan)) => {
+                let plan = plan.clone()?;
+                let value = self.fold_initializer(&site, c, &plan)?;
+                Ok(Operand { c, value })
+            }
+            HirKind::PredefinedName(_) => {
+                Err(ResolveError::Rejected("nonconstant or unknown identifier"))
+            }
+            HirKind::CompoundLiteral(None) | HirKind::StringLiteral(_) => {
+                Err(ResolveError::Rejected("nonliteral numeric expression"))
+            }
             &HirKind::Convert { step, operand } => {
                 let operand = self.fold(context, operand)?;
                 if let StepKind::Cast(cast) = step.kind
@@ -378,6 +413,56 @@ impl TypeResolver {
                 .insert(operand.value.node.id, spelling);
         }
         Ok(operand)
+    }
+
+    fn fold_place(&mut self, context: &Context, id: ExprId) -> Result<BigInt, ResolveError> {
+        match self.hir[id].kind {
+            HirKind::Deref(pointer) => {
+                if let HirKind::Offset {
+                    pointer,
+                    index,
+                    subscript: true,
+                    ..
+                } = self.hir[pointer].kind
+                {
+                    let address = if let HirKind::Decay(place) = self.hir[pointer].kind {
+                        self.fold_place(context, place)?
+                    } else {
+                        self.fold_pointee(context, pointer)?
+                    };
+                    let index = self.fold(context, self.unconverted(index))?;
+                    let index = super::fold::integer_constant(&index.value, self.fold_target())
+                        .ok_or(ResolveError::Rejected("nonconstant index"))?;
+                    let size = self.storage(self.ir_type(self.hir[id].ty))?.size_bytes;
+                    return Ok(address + index * size);
+                }
+                self.fold_pointee(context, pointer)
+            }
+            HirKind::Field {
+                base,
+                ref path,
+                bit_width,
+            } => {
+                let path = path.clone();
+                let mut address = self.fold_place(context, base)?;
+                if bit_width.is_some() {
+                    return Err(ResolveError::Rejected("offsetof bit-field"));
+                }
+                let mut record = self.ir_type(self.hir[base].ty);
+                for index in path {
+                    let (field, offset) = self.fold_field(&record, index)?;
+                    record = field;
+                    address += offset;
+                }
+                Ok(address)
+            }
+            _ => Err(ResolveError::Rejected("address of a nonconstant object")),
+        }
+    }
+
+    fn fold_pointee(&mut self, context: &Context, id: ExprId) -> Result<BigInt, ResolveError> {
+        let pointer = self.fold(context, id)?;
+        self.pointer_address(&pointer)
     }
 
     fn binding_constant(&self, binding: BindingId) -> Result<Operand, ResolveError> {

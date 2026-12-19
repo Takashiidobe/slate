@@ -215,6 +215,7 @@ pub(super) enum ExprKind {
     },
     Null,
     StringLiteral(Vec<u32>),
+    PredefinedName(Vec<u32>),
     Convert {
         step: Step,
         operand: ExprId,
@@ -291,11 +292,7 @@ pub(super) enum ExprKind {
         operand: ExprId,
         evaluations: Vec<TypeEvaluation>,
     },
-    CompoundLiteral {
-        storage: StorageDuration,
-        initializer: Initializer,
-        extents: Vec<Extent>,
-    },
+    CompoundLiteral(Option<super::initializer::RecordedPlan>),
     Layout {
         value: ValueKind,
         annotation: Option<(&'static str, String)>,

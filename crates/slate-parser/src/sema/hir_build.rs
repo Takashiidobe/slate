@@ -282,7 +282,7 @@ impl TypeResolver {
                 let mut units: Vec<u32> =
                     self.predefined_name(name).bytes().map(u32::from).collect();
                 units.push(0);
-                HirKind::StringLiteral(units)
+                HirKind::PredefinedName(units)
             }
             ExprKind::Identifier(_) => self.identifier_hir(e, typed)?,
             ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => {
@@ -344,6 +344,18 @@ impl TypeResolver {
                     self.operand_id(operand, pending.take(Slot::Operand))?
                 },
             },
+            ExprKind::CompoundLiteral { ty, initializer } => {
+                let plan = if ty.specifiers.is_constexpr
+                    || matches!(self.ir_type(typed.c), crate::ir::Type::Vector { .. })
+                {
+                    let source =
+                        super::initializer::InitializerSource::CompoundLiteral(initializer);
+                    Some(self.constant_plan(e.id, typed.c, source))
+                } else {
+                    None
+                };
+                HirKind::CompoundLiteral(plan)
+            }
             ExprKind::StringLiteral(literal) => {
                 let mut units = literal.execution_units(self.target_info());
                 units.push(0);

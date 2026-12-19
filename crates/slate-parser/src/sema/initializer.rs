@@ -671,12 +671,33 @@ impl TypeResolver {
         Ok(walk.reach)
     }
 
+    pub(super) fn constant_plan(
+        &mut self,
+        key: NodeId,
+        c: QualType,
+        source: InitializerSource<'_>,
+    ) -> RecordedPlan {
+        if !self.initializer_plans.contains_key(&key) {
+            self.record_initializer(key, c, source)
+                .map_err(|error| error.error)?;
+        }
+        self.initializer_plans
+            .get(&key)
+            .cloned()
+            .ok_or(ResolveError::Internal("missing constant initializer plan"))?
+    }
+
     pub(super) fn record_initializer(
         &mut self,
         key: NodeId,
         c: QualType,
         source: InitializerSource<'_>,
     ) -> Result<(), ElementError> {
+        if matches!(source, InitializerSource::CompoundLiteral(_))
+            && matches!(self.initializer_plans.get(&key), Some(Ok(_)))
+        {
+            return Ok(());
+        }
         let mut planner = Planner {
             writes: Vec::new(),
             check: true,
@@ -716,7 +737,7 @@ impl TypeResolver {
                 if matches!(self.shape(&ty)?, Shape::Array { .. })
                     && self.string_array(expr, &ty)?.is_some()
                 {
-                    planner.write(path, Planned::CodeUnits { expr: expr.id, c });
+                    self.plan_code_units(planner, path, expr, c)?;
                     return Ok(());
                 }
                 self.plan_element(planner, path, expr, c)
@@ -794,7 +815,7 @@ impl TypeResolver {
             && designators.is_empty()
             && self.string_array(expr, &ty)?.is_some()
         {
-            planner.write(path, Planned::CodeUnits { expr: expr.id, c });
+            self.plan_code_units(planner, path, expr, c)?;
             return Ok(());
         }
         planner.write(path, Planned::Braced(c));
@@ -816,6 +837,20 @@ impl TypeResolver {
                 }
             },
         }
+    }
+
+    fn plan_code_units(
+        &mut self,
+        planner: &mut Planner,
+        path: &[(AggregateTarget, QualType)],
+        expr: &Expr,
+        c: QualType,
+    ) -> Result<(), ElementError> {
+        if planner.check {
+            self.typed(expr)?;
+        }
+        planner.write(path, Planned::CodeUnits { expr: expr.id, c });
+        Ok(())
     }
 
     fn plan_element(
@@ -929,7 +964,7 @@ impl TypeResolver {
         let ty = self.ir_type(c);
         let shape = self.shape(&ty)?;
         if matches!(shape, Shape::Array { .. }) && self.string_array(expr, &ty)?.is_some() {
-            planner.write(path, Planned::CodeUnits { expr: expr.id, c });
+            self.plan_code_units(planner, path, expr, c)?;
             return Ok(index + 1);
         }
         let value = match self.operand_type(expr) {
@@ -1087,6 +1122,19 @@ impl TypeResolver {
         Ok(value)
     }
 
+    pub(super) fn fold_member(
+        &self,
+        mut value: Value,
+        path: &[usize],
+        anchor: &Span<()>,
+    ) -> Result<Value, ResolveError> {
+        for &index in path {
+            let (ty, _) = self.fold_field(&value.ty, index)?;
+            value = constant_projection(self, value, AggregateTarget::Field(index), ty, anchor)?;
+        }
+        Ok(value)
+    }
+
     fn initializer_builder(&self, c: QualType) -> Result<Builder, ResolveError> {
         let ty = self.ir_type(c);
         Ok(Builder {
@@ -1104,24 +1152,41 @@ impl TypeResolver {
         c: QualType,
         source: InitializerSource<'_>,
     ) -> Result<Value, ResolveError> {
-        if !self.initializer_plans.contains_key(&anchor.id) {
-            self.record_initializer(anchor.id, c, source)
-                .map_err(|error| error.error)?;
-        }
-        let plan = self
-            .initializer_plans
-            .get(&anchor.id)
-            .cloned()
-            .ok_or(ResolveError::Internal("missing constant initializer plan"))??;
+        let plan = self.constant_plan(anchor.id, c, source)?;
         let exprs = initializer_exprs(source);
+        self.replay_constant(anchor, c, &plan, Some(&exprs))
+    }
+
+    pub(super) fn fold_initializer(
+        &mut self,
+        anchor: &Span<()>,
+        c: QualType,
+        plan: &InitializerPlan,
+    ) -> Result<Value, ResolveError> {
+        self.replay_constant(anchor, c, plan, None)
+    }
+
+    fn replay_constant<T: Clone>(
+        &mut self,
+        anchor: &Span<T>,
+        c: QualType,
+        plan: &InitializerPlan,
+        exprs: Option<&HashMap<NodeId, &Expr>>,
+    ) -> Result<Value, ResolveError> {
         let context = super::numeric::Context::for_dialect(self.dialect());
         let mut root = None;
+        let missing = ResolveError::Internal("missing constant initializer element");
         for write in &plan.writes {
             let element = |types: &mut TypeResolver, id: NodeId, to: QualType| {
-                let expr = exprs.get(&id).copied().ok_or(ResolveError::Internal(
-                    "missing constant initializer element",
-                ))?;
-                let operand = types.constant_value(expr)?;
+                let operand = if let Some(exprs) = exprs {
+                    types.constant_value(exprs.get(&id).copied().ok_or(missing.clone())?)?
+                } else {
+                    let id = *types
+                        .hir_ids
+                        .get(&id)
+                        .ok_or(ResolveError::Unimplemented(super::hir_fold::UNPORTED))?;
+                    types.fold(&context, id)?
+                };
                 if types.ctypes.compatible(operand.c, to) {
                     Ok(operand.value)
                 } else {
@@ -1150,15 +1215,18 @@ impl TypeResolver {
                         }),
                     })
                 }
-                Planned::CodeUnits { expr, c } => Entry::Leaf(
-                    self.string_initializer(
-                        exprs
-                            .get(expr)
-                            .copied()
-                            .ok_or(ResolveError::Internal("missing string initializer"))?,
-                        *c,
-                    )?,
-                ),
+                Planned::CodeUnits { expr, c } => Entry::Leaf(if let Some(exprs) = exprs {
+                    self.string_initializer(exprs.get(expr).copied().ok_or(missing.clone())?, *c)?
+                } else {
+                    let id = *self
+                        .hir_ids
+                        .get(expr)
+                        .ok_or(ResolveError::Unimplemented(super::hir_fold::UNPORTED))?;
+                    let super::hir::ExprKind::StringLiteral(units) = &self.hir[id].kind else {
+                        return Err(ResolveError::Unimplemented(super::hir_fold::UNPORTED));
+                    };
+                    self.code_units(&self.hir[id].site.clone(), *c, units.clone())?
+                }),
             };
             place_entry(&mut root, write, entry, &|c| self.initializer_builder(c))?;
         }
@@ -1202,11 +1270,20 @@ impl TypeResolver {
         let Some(literal) = self.string_array(e, &ty)? else {
             return Err(ResolveError::Internal("string initializer is not a string"));
         };
-        let Type::Array { element, length } = ty else {
-            return Err(ResolveError::Internal("string initializer for non-array"));
-        };
         let mut units = literal.execution_units(self.dialect().target());
         units.push(0);
+        self.code_units(e, c, units)
+    }
+
+    fn code_units(
+        &mut self,
+        e: &Span<impl Sized>,
+        c: QualType,
+        mut units: Vec<u32>,
+    ) -> Result<Value, ResolveError> {
+        let Type::Array { element, length } = self.ir_type(c) else {
+            return Err(ResolveError::Internal("string initializer for non-array"));
+        };
         let length = length.unwrap_or(units.len() as u64);
         units.resize(length as usize, 0);
         let value = Value {

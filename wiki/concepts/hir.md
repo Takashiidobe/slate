@@ -423,9 +423,9 @@ it and phase 6 deletes it.
 - 3.5.1 migrated the leaves. An identifier is `Var` or `Function`, chosen by
   whether its type is a function type, and lowering's identifier place takes
   the binding from the node (`identifier_binding`). An enumerator is a
-  `Constant` with its spelling. String literals and `__func__`-style names are
-  `StringLiteral` with their execution code units and terminator, and lowering
-  emits the `.str` global from them (`string_units`). Floating, imaginary and
+  `Constant` with its spelling. String literals and `__func__`-style names
+  carry their execution code units and terminator. Lowering emits the `.str`
+  global from them. Floating, imaginary and
   fixed-point literals are `Constant`. A floating `Constant` also carries
   `x87_extended`, the literal decoded as `long double`. It is set only on
   targets with x87 excess precision, and its value is decoded without excess
@@ -496,9 +496,9 @@ it and phase 6 deletes it.
     pick, `selected_operand`, `library_call_conversions` and the id-keyed
     `string_units`/`label_address`/`member_field_path`/`swizzle_lanes`
     lookups are gone.
-  - Still read from the AST through the index: `Ast` leaves (including compound
-    literals inside a type name's extents, which the index walk reaches), and
-    library assert conditions and call arguments, which index their clones in
+  - Lowering still reads `Ast` leaves and compound literal places through the
+    AST index, including those inside type name extents. Library assert
+    conditions and call arguments index their clones in
     `LibraryAsserts`/`LibraryCalls`. The clones stay: a discarded assert's
     condition exists only in `unit.discarded_asserts`, and the typer builds the
     HIR from them; lowering's index over them goes with the last leaf lookup.
@@ -533,6 +533,16 @@ it and phase 6 deletes it.
   AST folder. Ported so far: `Constant`, `Enumerator`, `Var` and `Load(Var)` of a
   constant object, `Convert`, arithmetic `Unary`, `Not`, `Binary`, `Offset`,
   `Cast`, `Conditional`, `Comma`, `Builtin` and `ConvertVector`.
+  `AddressOf` walks places through `Deref`, `Field` and subscript `Offset`.
+  An array subscript follows `Decay` back to the array place. Both address
+  calculation and constant member reads use the resolved field indices,
+  including anonymous members. A numeric address never implies a constant
+  read through that address.
+  `CompoundLiteral` holds a shared checked plan for constexpr and vector
+  literals. Folding replays it with HIR operands and `StringLiteral` code
+  units. `PredefinedName` keeps the identifier semantics of `__func__`.
+  Plan writes still refer to node IDs until the initializer migration
+  (slate-5exy.29.5), which also owns compound literal storage and extents.
   Pointer operations fold the operands before their slot conversions.
   `Offset` preserves source order through `index_first`. The operand's
   `Convert` performs the explicit conversion once, using the recorded

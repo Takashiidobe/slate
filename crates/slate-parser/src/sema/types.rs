@@ -1891,7 +1891,7 @@ impl TypeResolver {
         )
     }
 
-    fn constant_pointer(
+    pub(super) fn constant_pointer(
         &mut self,
         site: &crate::ast::Span<impl Sized>,
         c: QualType,
@@ -2046,6 +2046,11 @@ impl TypeResolver {
             }
             ExprKind::Index { base, index } => {
                 let base_type = self.expression_type(base)?;
+                let (base, index, base_type) = if self.ctypes.is_integer(base_type) {
+                    (index, base, self.expression_type(index)?)
+                } else {
+                    (base, index, base_type)
+                };
                 let (address, element) = if self.ctypes.is_pointer(base_type) {
                     self.constant_pointee(context, base)?
                 } else {
@@ -2752,6 +2757,24 @@ impl TypeResolver {
             )),
             (Some(_), Some(_)) => Err(ResolveError::Rejected("ambiguous member name in `__asm`")),
         }
+    }
+
+    pub(super) fn fold_field(
+        &self,
+        record: &Type,
+        index: usize,
+    ) -> Result<(Type, u64), ResolveError> {
+        let Type::Defined(id) = record else {
+            return Err(ResolveError::Rejected("offsetof field of non-record"));
+        };
+        let (fields, offsets) = self
+            .record_fields(*id)
+            .ok_or(ResolveError::Rejected("offsetof incomplete or non-record"))?;
+        let (field, offset) = fields
+            .get(index)
+            .zip(offsets.get(index))
+            .ok_or(ResolveError::Rejected("unknown offsetof member"))?;
+        Ok((field.ty.clone(), *offset))
     }
 
     fn record_fields(&self, id: TypeId) -> Option<(&[Span<Field>], &[u64])> {

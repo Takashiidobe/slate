@@ -850,6 +850,7 @@ impl Lowerer {
             HirKind::Var(_)
             | HirKind::Function(_)
             | HirKind::StringLiteral(_)
+            | HirKind::PredefinedName(_)
             | HirKind::Convert { .. }
             | HirKind::Load(_)
             | HirKind::Decay(_)
@@ -857,7 +858,7 @@ impl Lowerer {
             | HirKind::Field { .. }
             | HirKind::VectorElement { .. }
             | HirKind::Swizzle { .. }
-            | HirKind::CompoundLiteral { .. }
+            | HirKind::CompoundLiteral(_)
             | HirKind::StatementExpression { .. }
             | HirKind::BlockLiteral { .. } => Err(ResolveError::Internal(
                 "HIR node lowered as the wrong category",
@@ -1771,7 +1772,7 @@ impl Lowerer {
                     self.types.access_of(c),
                 ),
             }),
-            HirKind::StringLiteral(units) => {
+            HirKind::StringLiteral(units) | HirKind::PredefinedName(units) => {
                 let units = units.clone();
                 Ok(self.code_unit_global(&site, c, units))
             }
@@ -1814,7 +1815,7 @@ impl Lowerer {
                     ),
                 })
             }
-            HirKind::Ast => self.lower_ast_place(ast.get(id)?),
+            HirKind::Ast | HirKind::CompoundLiteral(_) => self.lower_ast_place(ast.get(id)?),
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",
             )),
