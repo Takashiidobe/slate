@@ -212,17 +212,22 @@ remaining guards (`Internal` on an impossible shape) are not rules.
   enum are rejected by `classify_conversion`.
 - **Conversions**: recorded per operand by `record_conversion`
   ([c-type-layer](c-type-layer.md#conversions)).
-- **Initializers**: one walk, in the checker. `record_initializer`
+- **Initializers**: one walk, in the checker. `initializer_plan`
   (`initializer.rs`) walks the current object over types (brace elision ignores
-  an already-claimed designator; a union is full once any member is written),
-  records each element's conversion, and stores an `InitializerPlan` in
-  `initializer_plans`, keyed by declarator or compound-literal id. The plan is
-  an ordered list of writes: a path of `(AggregateTarget, QualType)` steps and
-  an element, string, complex, braced (replace the subobject) or open (create it
-  if absent) value. Designated ranges keep their `Range` step; the continuation
-  after a designator uses the range's last element. Lowering's `Builder` only
-  executes the writes, merging overlaps (`partitions`, `write`). A failed plan is stored as its error; lowering returns it `checked`.
-  `inferred_array_length` runs the same walk unchecked and reads its reach.
+  an already-claimed designator; a union is full once any member is written)
+  and returns a `hir::InitializerPlan`: an ordered list of writes, each a path
+  of `(AggregateTarget, QualType)` steps and an element, string, complex,
+  braced (replace the subobject) or open (create it if absent) value. An
+  element or complex part is an `ExprId` already converted to the destination
+  (its operand steps plus the assignment cast, `converted_element`); a string
+  names its `StringLiteral` node. The plan lives on `ObjectDecl.initializer`
+  or on the `CompoundLiteral` node (`compound_literal_plan`; constexpr and
+  vector literals are planned when the node is built). Designated ranges keep
+  their `Range` step; the continuation after a designator uses the range's last
+  element. Folding (`fold_initializer`) and emission (`Lowerer::initializer_value`)
+  run the same writes through `Builder`, merging overlaps (`partitions`,
+  `write`), and never look at the AST. `inferred_array_length` runs the same
+  walk unchecked and reads its reach.
 - **Expressions**: each rejection is reported once, at the innermost expression
   (`rejected_at`). The typer owns lvalue / const targets, `&` of bit-field /
   register / vector element / rvalue, members, `->`, callees and argument

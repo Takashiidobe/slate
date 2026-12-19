@@ -2,7 +2,6 @@ use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
 use super::hir::{BuiltinFacts, CountedArgument, ExprId};
-use super::initializer::InitializerSource;
 use super::lower_hir::BuiltinArg;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
@@ -1288,23 +1287,6 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn convert_recorded(
-        &mut self,
-        e: &Expr,
-        value: Operand,
-        to: QualType,
-        reason: ConversionReason,
-    ) -> Result<Operand, ResolveError> {
-        let conversion = *self
-            .types
-            .conversions
-            .get(&e.id)
-            .ok_or(ResolveError::Internal(
-                "conversion not recorded by the checker",
-            ))?;
-        self.apply_conversion(conversion.kind, value, to, reason)
-    }
-
     pub(super) fn apply_steps(
         &mut self,
         mut value: Operand,
@@ -1712,17 +1694,18 @@ impl Lowerer {
         e: &Span<()>,
         c: QualType,
         source: &super::hir::CompoundLiteral,
+        plan: Option<super::initializer::RecordedPlan>,
     ) -> Result<Lvalue, ResolveError> {
         let ty_name = &source.ty;
         let extents = self.type_evaluations(&source.evaluations)?;
         let access = self.types.access_of(c);
         let _declared = self.types.object_type(c, "void compound literal")?;
-        let anchor = e.derive(());
-        let value = self.initializer_value(
-            source.declaration,
-            InitializerSource::CompoundLiteral(&source.initializer),
-            &anchor,
-        )?;
+        let plan = plan
+            .ok_or(ResolveError::Internal(
+                "initializer plan not recorded by the checker",
+            ))?
+            .map_err(ResolveError::checked)?;
+        let value = self.initializer_value(&plan, &e.derive(()))?;
         let value = self.captured(e, extents, value);
         let object = self.fresh();
         let ty = value.ty.clone();

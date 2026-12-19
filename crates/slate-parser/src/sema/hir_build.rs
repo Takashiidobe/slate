@@ -329,7 +329,10 @@ impl TypeResolver {
                 {
                     let source =
                         super::initializer::InitializerSource::CompoundLiteral(initializer);
-                    Some(self.constant_plan(e.id, typed.c, source))
+                    Some(
+                        self.initializer_plan(typed.c, source)
+                            .map_err(|error| error.error),
+                    )
                 } else {
                     None
                 };

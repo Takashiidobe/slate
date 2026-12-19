@@ -6,7 +6,6 @@ use super::hir::{
     DeclKind as HirDeclKind, ExprId, OmpLoopNest, OmpLoopStart, OmpStatement,
     SehHandler as HirSehHandler, StmtId, StmtKind as HirStmtKind,
 };
-use super::initializer::InitializerSource;
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -1444,7 +1443,10 @@ impl Lowerer {
                 };
                 (ty, Some(value))
             }
-            Some(initializer) => {
+            Some(_) => {
+                let plan = decl.initializer.clone().ok_or(ResolveError::Internal(
+                    "initializer plan not recorded by the checker",
+                ))?;
                 let region = self.context.region;
                 let x87 = self.context.x87;
                 let in_constant_initializer = self.in_constant_initializer;
@@ -1454,11 +1456,7 @@ impl Lowerer {
                     self.context.x87 = x87.map(X87Excess::in_constant_initializer);
                     self.in_constant_initializer = true;
                 }
-                let value = self.initializer_value(
-                    declarator.id,
-                    InitializerSource::Initializer(initializer),
-                    &declarator.derive(()),
-                );
+                let value = self.initializer_value(&plan, &declarator.derive(()));
                 self.context.region = region;
                 self.context.x87 = x87;
                 self.in_constant_initializer = in_constant_initializer;

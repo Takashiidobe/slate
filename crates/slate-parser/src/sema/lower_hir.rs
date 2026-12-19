@@ -8,7 +8,7 @@ use super::hir_build::rederived;
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
 use super::typer::{Step, Typed};
-use crate::ast::{Expr, Span};
+use crate::ast::Span;
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
 pub(super) struct BuiltinArg {
@@ -27,14 +27,6 @@ fn arith_op(op: UnaryArith) -> UnaryOp {
 }
 
 impl Lowerer {
-    pub(super) fn root(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        let id = self
-            .types
-            .operand_id(e, Vec::new())
-            .map_err(|error| error.at(e.expansion))?;
-        self.expr(id)
-    }
-
     pub(super) fn expr(&mut self, id: ExprId) -> Result<Operand, ResolveError> {
         match self.types.hir[id].kind {
             HirKind::Convert { step, operand } => {
@@ -1677,8 +1669,9 @@ impl Lowerer {
                     ),
                 })
             }
-            HirKind::CompoundLiteral { source, .. } => {
-                self.compound_literal(&self.site(id), self.types.hir[id].ty, &source.clone())
+            HirKind::CompoundLiteral { source, plan } => {
+                let (source, plan) = (source.clone(), plan.clone());
+                self.compound_literal(&self.site(id), self.types.hir[id].ty, &source, plan)
             }
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",

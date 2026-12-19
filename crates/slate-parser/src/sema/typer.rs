@@ -1837,14 +1837,14 @@ impl TypeResolver {
         from: QualType,
         to: QualType,
         context: ConversionContext,
-    ) -> Result<(), ResolveError> {
+    ) -> Result<Conversion, ResolveError> {
         let conversion = self.classified_conversion(e, from, to, context)?;
         if self.conversions.insert(e.id, conversion).is_none()
             && let Some((warning, message)) = conversion.warning
         {
             self.warn(warning, message, e);
         }
-        Ok(())
+        Ok(conversion)
     }
 
     fn classified_conversion(

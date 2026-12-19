@@ -472,13 +472,7 @@ pub(super) enum TypeEvaluation {
     Operand(ExprId),
 }
 
-pub(super) enum Initializer {
-    Expr(ExprId),
-    Plan(InitializerPlan),
-}
-
 pub(super) struct InitializerPlan {
-    pub ty: QualType,
     pub writes: Vec<Write>,
 }
 
@@ -489,10 +483,10 @@ pub(super) struct Write {
 
 pub(super) enum Planned {
     Element(ExprId),
-    CodeUnits(ExprId),
+    CodeUnits { literal: ExprId, c: QualType },
     Braced(QualType),
     Open(QualType),
-    Complex { parts: [ExprId; 2] },
+    Complex { c: QualType, parts: [ExprId; 2] },
 }
 
 #[derive(Clone, Default)]
@@ -739,6 +733,7 @@ pub(super) struct ObjectDecl {
     pub ty: QualType,
     pub merged: QualType,
     pub properties: ObjectProperties,
+    pub initializer: Option<std::rc::Rc<InitializerPlan>>,
 }
 
 pub(super) struct ObjectProperties {

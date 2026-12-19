@@ -390,9 +390,15 @@ implicit function declaration diagnostic (at the first call, in source order).
 `promoted_parameters` and `Slot::Parameter` are gone; lowering applies the
 recorded step and computes only the IR parameter shape and ABI.
 
+Done in slate-5exy.29.5.7: an object's initializer is the checker's
+`InitializerPlan` on `ObjectDecl.initializer` (a scalar initializer is a plan
+with one element write), and a compound literal's plan is on its node. Each
+element is a converted `ExprId`, so folding and emission share the plan and
+`initializer_plans`, `Lowerer::root`, `convert_recorded` and the AST element
+lookup are gone.
+
 The following steps replace remaining syntax on declarations:
 
-- Object initializers become `Expr(ExprId)` or `Plan(InitPlan)`.
 - Prototypes still check function attributes, the symbol and
   `record_function` in lowering from the declarator.
 

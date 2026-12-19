@@ -1,13 +1,13 @@
-use foldhash::{HashMap, HashMapExt};
 use std::rc::Rc;
 
 use super::ctype::convert::ConversionContext;
 use super::ctype::{CTypeKind, Extent, QualType};
 use super::expression::Lowerer;
+use super::hir::{ExprId, InitializerPlan, Planned, Write};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::types::TypeResolver;
-use crate::ast::{Designator, Expr, ExprKind, Initializer, InitializerItem, NodeId, Span};
+use crate::ast::{Designator, Expr, ExprKind, Initializer, InitializerItem, Span};
 use crate::const_expr::{Encoding, StringLiteral, wrap_to_width};
 use crate::ir::*;
 
@@ -44,27 +44,10 @@ type Path = Vec<(AggregateTarget, QualType)>;
 
 pub(super) type RecordedPlan = Result<Rc<InitializerPlan>, ResolveError>;
 
-pub(super) struct InitializerPlan {
-    writes: Vec<Write>,
-}
-
 #[derive(Clone, Copy)]
 pub(super) enum InitializerSource<'e> {
     Initializer(&'e Initializer),
     CompoundLiteral(&'e [InitializerItem]),
-}
-
-struct Write {
-    path: Path,
-    value: Planned,
-}
-
-enum Planned {
-    Element { expr: NodeId, to: QualType },
-    CodeUnits { expr: NodeId, c: QualType },
-    Braced(QualType),
-    Open(QualType),
-    Complex { c: QualType, parts: [NodeId; 2] },
 }
 
 struct Planner {
@@ -672,53 +655,53 @@ impl TypeResolver {
         Ok(walk.reach)
     }
 
-    pub(super) fn constant_plan(
+    pub(super) fn compound_literal_plan(
         &mut self,
-        key: NodeId,
-        c: QualType,
-        source: InitializerSource<'_>,
-    ) -> RecordedPlan {
-        if !self.initializer_plans.contains_key(&key) {
-            self.record_initializer(key, c, source)
-                .map_err(|error| error.error)?;
-        }
-        self.initializer_plans
-            .get(&key)
-            .cloned()
-            .ok_or(ResolveError::Internal("missing constant initializer plan"))?
-    }
-
-    pub(super) fn record_initializer(
-        &mut self,
-        key: NodeId,
+        e: &Expr,
         c: QualType,
         source: InitializerSource<'_>,
     ) -> Result<(), ElementError> {
-        if matches!(source, InitializerSource::CompoundLiteral(_))
-            && matches!(self.initializer_plans.get(&key), Some(Ok(_)))
+        let id = self.recorded_expr(e.id).ok_or(ResolveError::Internal(
+            "compound literal without a HIR node",
+        ))?;
+        if let super::hir::ExprKind::CompoundLiteral {
+            plan: Some(Ok(_)), ..
+        } = &self.hir[id].kind
         {
             return Ok(());
         }
+        let planned = self.initializer_plan(c, source);
+        let super::hir::ExprKind::CompoundLiteral { plan, .. } = &mut self.hir[id].kind else {
+            return Err(ResolveError::Internal("compound literal without a HIR node").into());
+        };
+        let (recorded, result) = match planned {
+            Ok(planned) => (Ok(planned), Ok(())),
+            Err(error) => (Err(error.error.clone()), Err(error)),
+        };
+        *plan = Some(recorded);
+        result
+    }
+
+    pub(super) fn initializer_plan(
+        &mut self,
+        c: QualType,
+        source: InitializerSource<'_>,
+    ) -> Result<Rc<InitializerPlan>, ElementError> {
         let mut planner = Planner {
             writes: Vec::new(),
             check: true,
         };
-        let result = match source {
+        match source {
             InitializerSource::Initializer(initializer) => {
-                self.plan_initializer(&mut planner, &[], c, initializer)
+                self.plan_initializer(&mut planner, &[], c, initializer)?;
             }
             InitializerSource::CompoundLiteral(items) => {
-                self.plan_braced(&mut planner, &[], c, items)
+                self.plan_braced(&mut planner, &[], c, items)?;
             }
-        };
-        let plan = match &result {
-            Ok(()) => Ok(Rc::new(InitializerPlan {
-                writes: planner.writes,
-            })),
-            Err(error) => Err(error.error.clone()),
-        };
-        self.initializer_plans.insert(key, plan);
-        result
+        }
+        Ok(Rc::new(InitializerPlan {
+            writes: planner.writes,
+        }))
     }
 
     fn plan_initializer(
@@ -824,12 +807,9 @@ impl TypeResolver {
         self.walk_fill(planner, &mut walk, items, &mut 0, true, false)
     }
 
-    fn complex_part(&mut self, c: QualType, value: &Initializer) -> Result<NodeId, ElementError> {
+    fn complex_part(&mut self, c: QualType, value: &Initializer) -> Result<ExprId, ElementError> {
         match value {
-            Initializer::Expr(expr) => {
-                self.record_element(expr, c)?;
-                Ok(expr.id)
-            }
+            Initializer::Expr(expr) => self.converted_element(expr, c),
             Initializer::List(items) => match items.as_slice() {
                 [first, ..] if first.designators.is_empty() => self.complex_part(c, &first.value),
                 [] => Err(ResolveError::Unimplemented("empty braces for complex component").into()),
@@ -848,9 +828,9 @@ impl TypeResolver {
         c: QualType,
     ) -> Result<(), ElementError> {
         if planner.check {
-            self.typed(expr)?;
+            let literal = self.place_id(expr)?;
+            planner.write(path, Planned::CodeUnits { literal, c });
         }
-        planner.write(path, Planned::CodeUnits { expr: expr.id, c });
         Ok(())
     }
 
@@ -862,21 +842,29 @@ impl TypeResolver {
         to: QualType,
     ) -> Result<(), ElementError> {
         if planner.check {
-            self.record_element(expr, to)?;
+            let converted = self.converted_element(expr, to)?;
+            planner.write(path, Planned::Element(converted));
         }
-        planner.write(path, Planned::Element { expr: expr.id, to });
         Ok(())
     }
 
-    fn record_element(&mut self, expr: &Expr, to: QualType) -> Result<(), ElementError> {
+    fn converted_element(&mut self, expr: &Expr, to: QualType) -> Result<ExprId, ElementError> {
         let at = |error| ElementError {
             at: Some(expr.derive(())),
             error,
         };
         let from = self.operand_type(expr).map_err(at)?;
-        self.record_conversion(expr, from, to, ConversionContext::Assign)
+        let conversion = self
+            .record_conversion(expr, from, to, ConversionContext::Assign)
             .map_err(at)?;
-        Ok(())
+        let step = super::typer::Step {
+            kind: super::typer::StepKind::Cast(conversion.kind),
+            to: self.ctypes.unqualified(to),
+            reason: ConversionReason::Assign,
+        };
+        self.operand_id(expr, vec![step])
+            .map_err(|error| error.at(expr.expansion))
+            .map_err(at)
     }
 
     fn walk_fill(
@@ -1048,36 +1036,6 @@ impl TypeResolver {
     }
 }
 
-fn initializer_exprs<'e>(source: InitializerSource<'e>) -> HashMap<NodeId, &'e Expr> {
-    fn collect<'e>(value: &'e Initializer, exprs: &mut HashMap<NodeId, &'e Expr>) {
-        match value {
-            Initializer::List(items) => {
-                for item in items {
-                    collect(&item.value, exprs);
-                }
-            }
-            Initializer::Expr(expr) => {
-                exprs.insert(expr.id, expr);
-                if let ExprKind::CompoundLiteral { initializer, .. } = &expr.value {
-                    for item in initializer {
-                        collect(&item.value, exprs);
-                    }
-                }
-            }
-        }
-    }
-    let mut exprs = HashMap::new();
-    match source {
-        InitializerSource::Initializer(initializer) => collect(initializer, &mut exprs),
-        InitializerSource::CompoundLiteral(items) => {
-            for item in items {
-                collect(&item.value, &mut exprs);
-            }
-        }
-    }
-    exprs
-}
-
 impl TypeResolver {
     pub(super) fn constant_lanes(
         &self,
@@ -1168,29 +1126,16 @@ impl TypeResolver {
         plan: &InitializerPlan,
     ) -> Result<Value, ResolveError> {
         let mut root = None;
-        let missing = ResolveError::Internal("missing constant initializer element");
         for write in &plan.writes {
-            let element = |types: &mut TypeResolver, id: NodeId, to: QualType| {
-                let id = types.recorded_expr(id).ok_or(missing.clone())?;
-                let operand = types.fold(context, id)?;
-                if types.ctypes.compatible(operand.c, to) {
-                    Ok(operand.value)
-                } else {
-                    types
-                        .arithmetic_conversion(context, operand, to, ConversionReason::Assign)
-                        .map(|operand| operand.value)
-                }
-            };
             let entry = match &write.value {
-                Planned::Element { expr, to } => Entry::Leaf(element(self, *expr, *to)?),
+                &Planned::Element(id) => Entry::Leaf(self.fold(context, id)?.value),
                 Planned::Braced(c) | Planned::Open(c) => Entry::Sub(self.initializer_builder(*c)?),
                 Planned::Complex { c, parts } => {
-                    let component = self.ctypes.arithmetic_component(*c);
                     let mut members = Vec::new();
-                    for (index, id) in parts.iter().enumerate() {
+                    for (index, &id) in parts.iter().enumerate() {
                         members.push(AggregateMember {
                             target: AggregateTarget::Index(index as u64),
-                            value: element(self, *id, component)?,
+                            value: self.fold(context, id)?.value,
                         });
                     }
                     Entry::Leaf(Value {
@@ -1201,13 +1146,9 @@ impl TypeResolver {
                         }),
                     })
                 }
-                Planned::CodeUnits { expr, c } => Entry::Leaf({
-                    let id = self.recorded_expr(*expr).ok_or(missing.clone())?;
-                    let super::hir::ExprKind::StringLiteral(units) = &self.hir[id].kind else {
-                        return Err(ResolveError::Internal("expected string initializer"));
-                    };
-                    self.code_units(&self.hir[id].site.clone(), *c, units.clone())?
-                }),
+                &Planned::CodeUnits { literal, c } => {
+                    Entry::Leaf(self.planned_code_units(literal, c)?)
+                }
             };
             place_entry(&mut root, write, entry, &|c| self.initializer_builder(c))?;
         }
@@ -1246,14 +1187,17 @@ impl TypeResolver {
         Ok(value)
     }
 
-    fn string_initializer(&mut self, e: &Expr, c: QualType) -> Result<Value, ResolveError> {
-        let ty = self.ir_type(c);
-        let Some(literal) = self.string_array(e, &ty)? else {
-            return Err(ResolveError::Internal("string initializer is not a string"));
+    pub(super) fn planned_code_units(
+        &mut self,
+        literal: ExprId,
+        c: QualType,
+    ) -> Result<Value, ResolveError> {
+        let super::hir::ExprKind::StringLiteral(units) = &self.hir[literal].kind else {
+            return Err(ResolveError::Internal("expected string initializer"));
         };
-        let mut units = literal.execution_units(self.dialect().target());
-        units.push(0);
-        self.code_units(e, c, units)
+        let units = units.clone();
+        let site = self.hir[literal].site.clone();
+        self.code_units(&site, c, units)
     }
 
     fn code_units(
@@ -1367,29 +1311,15 @@ fn finish_entry(root: Option<Entry>, anchor: &Span<()>) -> Result<Value, Resolve
 impl Lowerer {
     pub(super) fn initializer_value(
         &mut self,
-        key: NodeId,
-        source: InitializerSource<'_>,
+        plan: &InitializerPlan,
         anchor: &Span<()>,
     ) -> Result<Value, ResolveError> {
-        let plan = self.plan(key)?;
-        let exprs = initializer_exprs(source);
         let mut root: Option<Entry> = None;
         for write in &plan.writes {
-            let entry = self.planned_entry(&write.value, &exprs)?;
+            let entry = self.planned_entry(&write.value)?;
             place_entry(&mut root, write, entry, &|c| self.fresh_builder(c))?;
         }
         finish_entry(root, anchor)
-    }
-
-    fn plan(&self, key: NodeId) -> Result<Rc<InitializerPlan>, ResolveError> {
-        self.types
-            .initializer_plans
-            .get(&key)
-            .ok_or(ResolveError::Internal(
-                "initializer plan not recorded by the checker",
-            ))?
-            .clone()
-            .map_err(ResolveError::checked)
     }
 
     fn fresh_builder(&self, c: QualType) -> Result<Builder, ResolveError> {
@@ -1398,34 +1328,26 @@ impl Lowerer {
             .map_err(ResolveError::checked)
     }
 
-    fn planned_entry(
-        &mut self,
-        planned: &Planned,
-        exprs: &HashMap<NodeId, &Expr>,
-    ) -> Result<Entry, ResolveError> {
-        let expr = |id: &NodeId| {
-            exprs.get(id).copied().ok_or(ResolveError::Internal(
-                "initializer element outside the initializer",
-            ))
-        };
-        Ok(match planned {
-            Planned::Element { expr: id, to } => Entry::Leaf(self.element(expr(id)?, *to)?),
-            Planned::CodeUnits { expr: id, c } => {
-                Entry::Leaf(self.string_array_initializer(expr(id)?, *c)?)
-            }
-            Planned::Braced(c) | Planned::Open(c) => Entry::Sub(self.fresh_builder(*c)?),
+    fn planned_entry(&mut self, planned: &Planned) -> Result<Entry, ResolveError> {
+        Ok(match *planned {
+            Planned::Element(id) => Entry::Leaf(self.element(id)?),
+            Planned::CodeUnits { literal, c } => Entry::Leaf(
+                self.types
+                    .planned_code_units(literal, c)
+                    .map_err(ResolveError::checked)?,
+            ),
+            Planned::Braced(c) | Planned::Open(c) => Entry::Sub(self.fresh_builder(c)?),
             Planned::Complex { c, parts } => {
-                let component = self.types.ctypes.arithmetic_component(*c);
                 let mut members = Vec::new();
-                for (index, id) in parts.iter().enumerate() {
+                for (index, id) in parts.into_iter().enumerate() {
                     members.push(AggregateMember {
                         target: AggregateTarget::Index(index as u64),
-                        value: self.element(expr(id)?, component)?,
+                        value: self.element(id)?,
                     });
                 }
                 let node = members[0].value.node.clone();
                 Entry::Leaf(Value {
-                    ty: self.types.ir_type(*c),
+                    ty: self.types.ir_type(c),
                     node: node.derive(ValueKind::Aggregate {
                         members,
                         zero_fill: false,
@@ -1435,12 +1357,8 @@ impl Lowerer {
         })
     }
 
-    fn element(&mut self, e: &Expr, to: QualType) -> Result<Value, ResolveError> {
-        let value = self.root(e)?;
-        let to = self.types.ctypes.unqualified(to);
-        let mut value = self
-            .convert_recorded(e, value, to, ConversionReason::Assign)?
-            .value;
+    fn element(&mut self, id: ExprId) -> Result<Value, ResolveError> {
+        let mut value = self.expr(id)?.value;
         if self.in_constant_initializer && self.types.flavor().is_clang() {
             super::fold::clang_static_initializer(
                 &mut value,
@@ -1449,12 +1367,6 @@ impl Lowerer {
             );
         }
         Ok(value)
-    }
-
-    fn string_array_initializer(&mut self, e: &Expr, c: QualType) -> Result<Value, ResolveError> {
-        self.types
-            .string_initializer(e, c)
-            .map_err(ResolveError::checked)
     }
 }
 

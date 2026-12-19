@@ -1115,7 +1115,34 @@ impl Checker<'_> {
                     .declare_folded_object(declarator.id, expr, completed, value);
             }
         }
-        let kind = typedef.unwrap_or_else(|| {
+        let mut plan = None;
+        if let Some(initializer) = &declarator.initializer {
+            if (global || declaration.specifiers.storage == StorageClass::Static)
+                && let Err((expr, reason)) = (InvalidConstantArithmetic {
+                    types: self.types,
+                    flavor: self.unit.dialect.flavor(),
+                })
+                .visit_initializer(initializer)
+            {
+                self.errors.push(error(
+                    expr.provenance,
+                    expr.expansion,
+                    format!("initializer element is not a compile-time constant: {reason}"),
+                ));
+            }
+            self.initializer(initializer);
+            if let Some(to) = initialized {
+                match self
+                    .types
+                    .initializer_plan(to, InitializerSource::Initializer(initializer))
+                {
+                    Ok(recorded) => plan = Some(recorded),
+                    Err(error) => self.element(declarator, Err(error)),
+                }
+            }
+        }
+
+        typedef.unwrap_or_else(|| {
             let ty = resolved?;
             let binding = self.types.declarations.get(&declarator.id).copied();
             let Some(properties) = object? else {
@@ -1143,35 +1170,11 @@ impl Checker<'_> {
                     ty,
                     merged,
                     properties,
+                    initializer: plan,
                 }
                 .into(),
             ))
-        });
-        if let Some(initializer) = &declarator.initializer {
-            if (global || declaration.specifiers.storage == StorageClass::Static)
-                && let Err((expr, reason)) = (InvalidConstantArithmetic {
-                    types: self.types,
-                    flavor: self.unit.dialect.flavor(),
-                })
-                .visit_initializer(initializer)
-            {
-                self.errors.push(error(
-                    expr.provenance,
-                    expr.expansion,
-                    format!("initializer element is not a compile-time constant: {reason}"),
-                ));
-            }
-            self.initializer(initializer);
-            if let Some(to) = initialized {
-                let result = self.types.record_initializer(
-                    declarator.id,
-                    to,
-                    InitializerSource::Initializer(initializer),
-                );
-                self.element(declarator, result);
-            }
-        }
-        kind
+        })
     }
 
     fn typedef(
@@ -3593,8 +3596,8 @@ impl Checker<'_> {
                     if self.variable_array(literal.c) {
                         self.reject(expr, "compound literal has variable length array type");
                     } else {
-                        let result = self.types.record_initializer(
-                            expr.id,
+                        let result = self.types.compound_literal_plan(
+                            expr,
                             literal.c,
                             InitializerSource::CompoundLiteral(initializer),
                         );
