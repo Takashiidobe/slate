@@ -9,7 +9,7 @@ use super::typer::{Lanes, Slot, Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
-use crate::ir::{LiteralSpelling, ValueKind};
+use crate::ir::{AggregateMember, BindingId, LiteralSpelling, Value, ValueKind};
 
 #[derive(Default)]
 pub(super) struct Pending {
@@ -92,28 +92,25 @@ impl TypeResolver {
         mut pending: Pending,
     ) -> Result<(), ResolveError> {
         self.resolve_macro_type_arguments(e.id);
-        if let Some(selected) = pending.selected.take() {
-            let id = self
-                .hir_ids
-                .get(&selected)
-                .copied()
-                .ok_or(UNBUILT_OPERAND)?;
-            self.flush_pending(e.id, pending);
-            self.hir_ids.insert(e.id, id);
-            return Ok(());
-        }
-        let kind = self.hir_kind(e, typed, &mut pending)?;
-        self.flush_pending(e.id, pending);
         let category = if typed.lvalue {
             Category::LValue
         } else {
             Category::RValue
         };
-        let mut id = self.hir.add_expr(HirExpr {
-            ty: typed.c,
-            category,
-            kind,
-        })?;
+        let mut id = if let Some(selected) = pending.selected.take() {
+            self.hir_ids
+                .get(&selected)
+                .copied()
+                .ok_or(UNBUILT_OPERAND)?
+        } else {
+            let kind = self.hir_kind(e, typed, &mut pending)?;
+            self.hir.add_expr(HirExpr {
+                ty: typed.c,
+                category,
+                kind,
+            })?
+        };
+        self.flush_pending(e.id, pending);
         if let Some(kind) = self.library_root(e, typed, id)? {
             id = self.hir.add_expr(HirExpr {
                 ty: typed.c,
@@ -205,16 +202,34 @@ impl TypeResolver {
         pending: &mut Pending,
     ) -> Result<HirKind, ResolveError> {
         Ok(match &e.value {
-            ExprKind::IntegerLiteral(literal) if !literal.imaginary => self.literal_hir(e)?,
-            ExprKind::BoolLiteral(_) => self.literal_hir(e)?,
+            ExprKind::IntegerLiteral(_) | ExprKind::FloatLiteral(_) | ExprKind::BoolLiteral(_) => {
+                self.literal_hir(e)?
+            }
             ExprKind::CharLiteral(literal) => {
                 let (c, number) = self.character_constant(literal)?;
                 HirKind::Constant {
                     value: self.operand(e, c, ValueKind::Constant(number)),
                     spelling: Some(LiteralSpelling::character(literal)),
+                    x87_extended: None,
                 }
             }
             ExprKind::NullPtrLiteral => HirKind::Null,
+            ExprKind::StaticAssert(_) => {
+                let value = self.operand(e, typed.c, ValueKind::Void);
+                self.constant_hir(e, value)
+            }
+            ExprKind::Identifier(name) if super::expression::predefined_function_name(name) => {
+                let mut units: Vec<u32> =
+                    self.predefined_name(name).bytes().map(u32::from).collect();
+                units.push(0);
+                HirKind::StringLiteral(units)
+            }
+            ExprKind::Identifier(_) => self.identifier_hir(e, typed)?,
+            ExprKind::StringLiteral(literal) => {
+                let mut units = literal.execution_units(self.target_info());
+                units.push(0);
+                HirKind::StringLiteral(units)
+            }
             ExprKind::Cast { value, .. } if !typed.lvalue => {
                 let from = self.operand_type(value)?;
                 match self.union_cast_member(typed.c, from)? {
@@ -360,7 +375,7 @@ impl TypeResolver {
             }
             ExprKind::Call { callee, arguments } => match pending.call.take() {
                 Some(PendingCall::Function(signature)) => HirKind::Call {
-                    callee: Callee::Indirect(self.operand_id(callee, Vec::new())?),
+                    callee: self.callee_hir(callee)?,
                     arguments: self.call_arguments(arguments, pending)?,
                     signature,
                 },
@@ -388,6 +403,16 @@ impl TypeResolver {
             },
             _ => HirKind::Ast,
         })
+    }
+
+    fn callee_hir(&mut self, callee: &Expr) -> Result<Callee, ResolveError> {
+        let id = self.operand_id(callee, Vec::new())?;
+        if let HirKind::Decay(function) = self.hir[id].kind
+            && let HirKind::Function(binding) = self.hir[function].kind
+        {
+            return Ok(Callee::Direct(binding));
+        }
+        Ok(Callee::Indirect(id))
     }
 
     fn call_arguments(
@@ -478,8 +503,72 @@ impl TypeResolver {
 
     fn literal_hir(&mut self, e: &Expr) -> Result<HirKind, ResolveError> {
         let context = Context::for_dialect(self.dialect());
+        let x87 = context.x87.is_some();
+        let context = Context {
+            x87: None,
+            ..context
+        };
         let (value, spelling) = self.literal_constant(&context, e)?;
-        Ok(HirKind::Constant { value, spelling })
+        let adjusted = self.adjusted_literal(e);
+        let x87_extended = match &adjusted.as_ref().unwrap_or(e).value {
+            ExprKind::FloatLiteral(literal)
+                if x87 && !literal.imaginary && literal.fixed_suffix.is_none() =>
+            {
+                super::numeric::x87_extended(literal)
+            }
+            _ => None,
+        };
+        Ok(HirKind::Constant {
+            value,
+            spelling,
+            x87_extended,
+        })
+    }
+
+    fn constant_hir(&mut self, e: &Expr, value: Operand) -> HirKind {
+        let value = self.operand(e, value.c, value.value.node.value);
+        HirKind::Constant {
+            value,
+            spelling: None,
+            x87_extended: None,
+        }
+    }
+
+    fn identifier_hir(&mut self, e: &Expr, typed: Typed) -> Result<HirKind, ResolveError> {
+        let Some(&binding) = self.references.get(&e.id) else {
+            return Ok(HirKind::Ast);
+        };
+        if !typed.lvalue {
+            let value = self.constant(e).cloned().ok_or(ResolveError::Internal(
+                "enumerator typed without a constant",
+            ))?;
+            let mut kind = self.constant_hir(e, value);
+            if let HirKind::Constant { spelling, .. } = &mut kind {
+                *spelling = self.enumerator_spelling(e);
+            }
+            return Ok(kind);
+        }
+        Ok(if self.ctypes.is_function(typed.c) {
+            HirKind::Function(binding)
+        } else {
+            HirKind::Var(binding)
+        })
+    }
+
+    pub(super) fn identifier_binding(&self, e: &Expr) -> Option<BindingId> {
+        match self.hir_node(e.id)?.kind {
+            HirKind::Var(binding) | HirKind::Function(binding) => Some(binding),
+            _ => None,
+        }
+    }
+
+    pub(super) fn string_units(&self, e: &Expr) -> Result<Vec<u32>, ResolveError> {
+        match self.hir_node(e.id).map(|node| &node.kind) {
+            Some(HirKind::StringLiteral(units)) => Ok(units.clone()),
+            _ => Err(ResolveError::Internal(
+                "string literal without HIR code units",
+            )),
+        }
     }
 
     pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
@@ -514,17 +603,37 @@ impl TypeResolver {
         }
     }
 
-    pub(super) fn constant_operand(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
+    pub(super) fn constant_operand(
+        &mut self,
+        context: &Context,
+        e: &Expr,
+    ) -> Result<Operand, ResolveError> {
         self.typed(e)?;
         let Some(HirExpr {
-            kind: HirKind::Constant { value, spelling },
+            kind:
+                HirKind::Constant {
+                    value,
+                    spelling,
+                    x87_extended,
+                },
             ..
         }) = self.hir_node(e.id)
         else {
             return Err(ResolveError::Internal("literal without a HIR constant"));
         };
-        let (value, spelling) = (value.clone(), spelling.clone());
-        let operand = self.operand(e, value.c, value.value.node.value);
+        let (value, spelling, x87_extended) = (value.clone(), spelling.clone(), *x87_extended);
+        if let Some(bits) = x87_extended
+            && let Some(wide) = context.x87_literal(e, bits, &value.value.ty)
+        {
+            return Ok(Operand {
+                value: wide,
+                c: value.c,
+            });
+        }
+        let operand = Operand {
+            value: rederived(e, &value.value),
+            c: value.c,
+        };
         if let Some(spelling) = spelling {
             self.literal_spellings
                 .insert(operand.value.node.id, spelling);
@@ -617,5 +726,25 @@ impl TypeResolver {
             .get(&owner)
             .and_then(|&id| self.hir.computation(id))
             .or_else(|| self.computation_types.get(&owner).copied())
+    }
+}
+
+fn rederived(e: &Expr, value: &Value) -> Value {
+    let kind = match &value.node.value {
+        ValueKind::Aggregate { members, zero_fill } => ValueKind::Aggregate {
+            members: members
+                .iter()
+                .map(|member| AggregateMember {
+                    target: member.target,
+                    value: rederived(e, &member.value),
+                })
+                .collect(),
+            zero_fill: *zero_fill,
+        },
+        kind => kind.clone(),
+    };
+    Value {
+        ty: value.ty.clone(),
+        node: e.derive(kind),
     }
 }

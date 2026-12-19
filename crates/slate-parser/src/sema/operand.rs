@@ -114,7 +114,7 @@ impl TypeResolver {
         }
     }
 
-    fn adjusted_literal(&self, e: &Expr) -> Option<Expr> {
+    pub(super) fn adjusted_literal(&self, e: &Expr) -> Option<Expr> {
         let ExprKind::FloatLiteral(literal) = &e.value else {
             return None;
         };

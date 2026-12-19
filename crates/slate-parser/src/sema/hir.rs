@@ -7,7 +7,7 @@ use super::operand::Operand;
 use super::pragmas::FloatingRegion;
 use super::typer::{Slot, Step};
 use crate::ast::{MacroExpansionId, Span};
-use crate::const_expr::{BinaryOp, StringLiteral};
+use crate::const_expr::BinaryOp;
 use crate::ir::{
     AggregateTarget, BindingId, Linkage, LiteralSpelling, StorageDuration, SymbolAttributes,
     VaConvention,
@@ -221,9 +221,10 @@ pub(super) enum ExprKind {
     Constant {
         value: Operand,
         spelling: Option<LiteralSpelling>,
+        x87_extended: Option<u128>,
     },
     Null,
-    StringLiteral(StringLiteral),
+    StringLiteral(Vec<u32>),
     Convert {
         step: Step,
         operand: ExprId,

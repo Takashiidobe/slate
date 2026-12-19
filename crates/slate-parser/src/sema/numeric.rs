@@ -430,19 +430,12 @@ impl Context {
         Some(ValueKind::Constant(Number::FloatBits(bits)))
     }
 
-    fn x87_literal(&self, expression: &Expr, literal: &FloatLiteral, ty: &Type) -> Option<Value> {
+    pub(super) fn x87_literal(&self, expression: &Expr, bits: u128, ty: &Type) -> Option<Value> {
         if self.x87_rounding() != Some(X87Rounding::Standard)
             || !self.excess_type(ty).as_ref().is_some_and(is_x87_wide)
         {
             return None;
         }
-        let wide = FloatLiteral {
-            suffix: FloatSuffix::L,
-            ..literal.clone()
-        };
-        let FloatValue::LongDouble(bits) = resolve_float(&wide).ok()?.value else {
-            return None;
-        };
         let mut inexact = false;
         let excess = X87DoubleExtended::from_bits(bits);
         match ty {
@@ -707,7 +700,10 @@ impl Context {
                     )
                 } else {
                     let ty = Type::Numeric(NumericType::Float(format));
-                    if let Some(wide) = self.x87_literal(expression, literal, &ty) {
+                    if self.x87.is_some()
+                        && let Some(bits) = x87_extended(literal)
+                        && let Some(wide) = self.x87_literal(expression, bits, &ty)
+                    {
                         return Ok(wide);
                     }
                     (ty, ValueKind::Constant(number))
@@ -1928,6 +1924,17 @@ fn numeric_type(ty: &Type) -> Result<NumericType, ResolveError> {
         | Type::VariableArray { .. }
         | Type::Function { .. }
         | Type::Void => Err(ResolveError::Rejected("non-numeric operand")),
+    }
+}
+
+pub(super) fn x87_extended(literal: &FloatLiteral) -> Option<u128> {
+    let wide = FloatLiteral {
+        suffix: FloatSuffix::L,
+        ..literal.clone()
+    };
+    match resolve_float(&wide).ok()?.value {
+        FloatValue::LongDouble(bits) => Some(bits),
+        _ => None,
     }
 }
 

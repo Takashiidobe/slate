@@ -377,6 +377,28 @@ it and phase 6 deletes it.
   the value expansions at a node, and by the checker for statement regions at
   their first statement. Lowering copies them into
   `c_types.macro_type_arguments`.
+- 3.5.1 migrated the leaves. An identifier is `Var` or `Function`, chosen by
+  whether its type is a function type, and lowering's identifier place takes
+  the binding from the node (`identifier_binding`). An enumerator is a
+  `Constant` with its spelling. String literals and `__func__`-style names are
+  `StringLiteral` with their execution code units and terminator, and lowering
+  emits the `.str` global from them (`string_units`). Floating, imaginary and
+  fixed-point literals are `Constant`. A floating `Constant` also carries
+  `x87_extended`, the literal decoded as `long double`. It is set only on
+  targets with x87 excess precision, and its value is decoded without excess
+  precision. `constant_operand` takes the lowering `Context` and applies
+  `Context::x87_literal`, so the in-initializer context still decides. It
+  re-derives nested node ids (the real and imaginary members of an imaginary
+  literal). `Paren` is erased like `_Generic`: its `hir_ids` entry is the
+  operand's node. The library-root wrap still applies to it, because `assert`
+  bodies are parenthesized. `_Static_assert` in an expression is a void
+  `Constant`. A call whose callee is `Decay(Function)` is `Callee::Direct`.
+  These stay `Ast`: an undeclared library function used as a value (no
+  reference; lowering mints its binding in `builtin_declaration`). A folded
+  `constexpr` root is also not a `Constant` node yet: `constexpr_values` is
+  keyed by the root, and aliasing the root's `hir_ids` entry would hide the
+  `Cast`/`Binary` node that the AST-keyed lookups still read. It moves when
+  lowering recurses over HIR (3.5.4), where the parent can choose.
 
 ## Open questions
 

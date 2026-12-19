@@ -839,15 +839,16 @@ impl Lowerer {
         Ok(self.code_unit_global(e, c, units))
     }
 
-    fn string_literal(
-        &mut self,
-        e: &Expr,
-        literal: &crate::const_expr::StringLiteral,
-    ) -> Result<Lvalue, ResolveError> {
-        let mut units = literal.execution_units(&self.context.target);
-        units.push(0);
+    fn string_literal(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
         let c = self.lvalue_result(e)?;
+        let units = self.types.string_units(e)?;
         Ok(self.code_unit_global(e, c, units))
+    }
+
+    fn recorded_constant(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
+        let operand = self.types.constant_operand(&self.context, e)?;
+        self.types.record_c_type(&operand.value.node, operand.c);
+        Ok(operand)
     }
 
     fn code_unit_global(&mut self, e: &Expr, c: QualType, units: Vec<u32>) -> Lvalue {
@@ -1992,11 +1993,8 @@ impl Lowerer {
                 let chosen = self.chosen_expr(e, arguments)?;
                 self.place(chosen)
             }
-            ExprKind::Identifier(name) if predefined_function_name(name) => {
-                let text = self.types.predefined_name(name).to_owned();
-                self.string_global(e, &text)
-            }
-            ExprKind::StringLiteral(literal) => self.string_literal(e, literal),
+            ExprKind::StringLiteral(_) => self.string_literal(e),
+            ExprKind::Identifier(name) if predefined_function_name(name) => self.string_literal(e),
             ExprKind::Identifier(name)
                 if !self.types.references.contains_key(&e.id)
                     && let Some(builtin) =
@@ -2014,8 +2012,11 @@ impl Lowerer {
                 })
             }
             ExprKind::Identifier(_) => {
-                let id = self.reference(e)?;
                 let c = self.lvalue_result(e)?;
+                let id = self
+                    .types
+                    .identifier_binding(e)
+                    .ok_or_else(|| ResolveError::MissingExpressionBinding(e.value.to_string()))?;
                 Ok(Lvalue {
                     c,
                     place: Place::new(
@@ -3243,18 +3244,7 @@ impl Lowerer {
             ExprKind::Block(block) => self.block_literal(e, block),
             ExprKind::Paren(inner) => self.expr(inner),
             ExprKind::Identifier(_) if self.binding_kind(e) == Some(BindingKind::Enumerator) => {
-                let value = self
-                    .types
-                    .constant(e)
-                    .cloned()
-                    .ok_or(ResolveError::Internal("unresolved enumerator constant"))?;
-                let operand = self.operand(e, value.c, value.value.node.value);
-                if let Some(spelling) = self.types.enumerator_spelling(e) {
-                    self.types
-                        .literal_spellings
-                        .insert(operand.value.node.id, spelling);
-                }
-                Ok(operand)
+                self.recorded_constant(e)
             }
             ExprKind::Index { base, index } => match self.subscript(e, base, index)? {
                 Projection::Place(place) => self.read(e, place),
@@ -3272,7 +3262,7 @@ impl Lowerer {
                 let place = self.place(e)?;
                 self.read(e, place)
             }
-            ExprKind::CharLiteral(_) => self.types.constant_operand(e),
+            ExprKind::CharLiteral(_) => self.types.constant_operand(&self.context, e),
             ExprKind::LabelAddress(label) => {
                 let id = self
                     .names
@@ -3288,12 +3278,9 @@ impl Lowerer {
                 let c = self.result(e)?;
                 Ok(self.operand(e, c, ValueKind::Null))
             }
-            ExprKind::StaticAssert(_) => {
-                let c = self.result(e)?;
-                Ok(self.operand(e, c, ValueKind::Void))
-            }
-            ExprKind::StringLiteral(literal) => {
-                let lvalue = self.string_literal(e, literal)?;
+            ExprKind::StaticAssert(_) => self.recorded_constant(e),
+            ExprKind::StringLiteral(_) => {
+                let lvalue = self.string_literal(e)?;
                 self.read(e, lvalue)
             }
             ExprKind::Cast { ty, value } => {
@@ -3704,12 +3691,8 @@ impl Lowerer {
                 }
                 self.call(e, lowered, signature, arguments)
             }
-            ExprKind::IntegerLiteral(literal) if !literal.imaginary => {
-                self.types.constant_operand(e)
-            }
-            ExprKind::BoolLiteral(_) => self.types.constant_operand(e),
-            ExprKind::IntegerLiteral(_) | ExprKind::FloatLiteral(_) => {
-                self.types.literal(&self.context, e)
+            ExprKind::IntegerLiteral(_) | ExprKind::FloatLiteral(_) | ExprKind::BoolLiteral(_) => {
+                self.types.constant_operand(&self.context, e)
             }
             ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {
                 let extents = self.type_name_extents(ty)?;

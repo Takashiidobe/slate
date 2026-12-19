@@ -509,7 +509,11 @@ impl TypeResolver {
 
     fn type_expression(&mut self, e: &Expr) -> Result<Typed, ResolveError> {
         Ok(match &e.value {
-            ExprKind::Paren(inner) => self.typed(inner)?,
+            ExprKind::Paren(inner) => {
+                let typed = self.typed(inner)?;
+                self.pend_selection(inner.id);
+                typed
+            }
             ExprKind::Identifier(name) if super::expression::predefined_function_name(name) => {
                 let length = self.predefined_name(name).len() as u64 + 1;
                 let element = self.ctypes.qual(CTypeKind::Char);
