@@ -2,7 +2,9 @@ use super::attributes::{Subject, Use};
 use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
+use super::hir::{StmtId, StmtKind as HirStmtKind};
 use super::initializer::InitializerSource;
+use super::lower_hir::StatementIndex;
 use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
@@ -1914,16 +1916,28 @@ impl Lowerer {
         Ok(folded)
     }
 
-    fn jump_target(&mut self, statement: &Stmt) -> BindingId {
+    fn jump_target(&mut self, statement: StmtId) -> BindingId {
         let id = self.fresh();
-        self.jump_targets.insert(statement.id, id);
+        self.jump_targets.insert(statement, id);
         id
+    }
+
+    fn ast_jump_target(&mut self, statement: &Stmt) -> Result<BindingId, ResolveError> {
+        let id = *self
+            .types
+            .stmt_ids
+            .get(&statement.id)
+            .ok_or(ResolveError::Internal(
+                "jump target without a HIR statement",
+            ))?;
+        Ok(self.jump_target(id))
     }
 
     fn named_jump_target(&self, jump: &Stmt) -> Result<BindingId, ResolveError> {
         self.types
             .named_jumps
             .get(&jump.id)
+            .and_then(|target| self.types.stmt_ids.get(target))
             .and_then(|target| self.jump_targets.get(target))
             .copied()
             .ok_or(ResolveError::Internal("unresolved named jump"))
@@ -2251,7 +2265,7 @@ impl Lowerer {
         let StmtKind::For { body: inner, .. } = &innermost.value else {
             return Err(ResolveError::Internal("OpenMP loop nest is not a for loop"));
         };
-        let id = self.jump_target(innermost);
+        let id = self.ast_jump_target(innermost)?;
         let body = self.loop_body(id, inner, return_type)?;
         private.retain(|private| !variables.contains(&private.copy.id));
         Ok(Statement::OmpFor(Box::new(OmpFor {
@@ -2330,6 +2344,193 @@ impl Lowerer {
         return_type: Option<QualType>,
         result: &mut Vec<Span<Statement>>,
     ) -> Result<(), ResolveError> {
+        let Some(&id) = self.types.stmt_ids.get(&statement.id) else {
+            if let Some(error) = self.types.stmt_errors.get(&statement.id) {
+                return Err(error.clone());
+            }
+            return self.ast_statement(statement, return_type, result);
+        };
+        if matches!(self.types.hir[id].kind, HirStmtKind::Ast(_)) {
+            return self.ast_statement(statement, return_type, result);
+        }
+        let index = self.types.statement_index(statement);
+        self.hir_statement(&index, id, return_type, result)
+    }
+
+    fn hir_statements(
+        &mut self,
+        ast: &StatementIndex,
+        statements: &[StmtId],
+        return_type: Option<QualType>,
+    ) -> Result<Vec<Span<Statement>>, ResolveError> {
+        let mut result = Vec::new();
+        for &id in statements {
+            let expansion = self.types.hir[id].site.expansion;
+            self.hir_statement(ast, id, return_type, &mut result)
+                .map_err(|error| error.at(expansion))?;
+        }
+        Ok(result)
+    }
+
+    fn hir_loop_body(
+        &mut self,
+        ast: &StatementIndex,
+        id: BindingId,
+        body: &[StmtId],
+        return_type: Option<QualType>,
+    ) -> Result<Vec<Span<Statement>>, ResolveError> {
+        self.break_targets.push(id);
+        self.continue_targets.push(id);
+        let result = self.hir_statements(ast, body, return_type);
+        self.continue_targets.pop();
+        self.break_targets.pop();
+        result
+    }
+
+    fn hir_statement(
+        &mut self,
+        ast: &StatementIndex,
+        id: StmtId,
+        return_type: Option<QualType>,
+        result: &mut Vec<Span<Statement>>,
+    ) -> Result<(), ResolveError> {
+        let site = self.types.hir[id].site.clone();
+        let kind = self.types.hir[id].kind.clone();
+        if !matches!(kind, HirStmtKind::Ast(_)) {
+            self.compound_start = false;
+        }
+        let kind = match kind {
+            HirStmtKind::Ast(node) => {
+                return self.ast_statement(ast.stmt(node)?, return_type, result);
+            }
+            HirStmtKind::Null => Statement::Null,
+            HirStmtKind::Expr(value) => Statement::Expression(self.expr(&ast.exprs, value)?.value),
+            HirStmtKind::Return(Some(value)) => {
+                let value = self.expr(&ast.exprs, value)?;
+                match return_type {
+                    Some(_) => Statement::Return(Some(value.value)),
+                    None if self.types.ctypes.is_void(value.c)
+                        || self.types.features().value_return_in_void =>
+                    {
+                        result.push(site.derive(Statement::Expression(value.value)));
+                        Statement::Return(None)
+                    }
+                    None => {
+                        return Err(ResolveError::Internal("value return from void function"));
+                    }
+                }
+            }
+            HirStmtKind::Return(None) => match self.types.flavor() {
+                _ if return_type.is_none() => Statement::Return(None),
+                CompilerFlavor::Msvc => Statement::Return(None),
+                CompilerFlavor::Gcc if self.types.features().valueless_return_in_nonvoid => {
+                    Statement::Return(None)
+                }
+                _ => {
+                    return Err(ResolveError::Internal(
+                        "non-void function should return a value",
+                    ));
+                }
+            },
+            HirStmtKind::Compound(statements) => Statement::Block(
+                self.compound(|lower| lower.hir_statements(ast, &statements, return_type))?,
+            ),
+            HirStmtKind::MacroRegion {
+                expansion,
+                statements,
+            } => {
+                self.open_macros.push(expansion);
+                self.copy_macro_type_arguments(expansion);
+                let body = self.hir_statements(ast, &statements, return_type);
+                self.open_macros.pop();
+                Statement::MacroExpansion {
+                    expansion,
+                    body: body?,
+                }
+            }
+            HirStmtKind::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                let value = self.expr(&ast.exprs, condition)?;
+                Statement::If {
+                    init: Vec::new(),
+                    condition: self.condition(value.value, None)?,
+                    then_body: self.hir_statements(ast, &then_branch, return_type)?,
+                    else_body: else_branch
+                        .map(|body| self.hir_statements(ast, &body, return_type))
+                        .transpose()?,
+                    folded: None,
+                }
+            }
+            HirStmtKind::While { condition, body } => {
+                let target = self.jump_target(id);
+                let value = self.expr(&ast.exprs, condition)?;
+                let condition = self.condition(value.value, None)?;
+                let body = self.hir_loop_body(ast, target, &body, return_type)?;
+                Statement::While {
+                    id: target,
+                    condition: condition.into(),
+                    body,
+                }
+            }
+            HirStmtKind::DoWhile { body, condition } => {
+                let target = self.jump_target(id);
+                let body = self.hir_loop_body(ast, target, &body, return_type)?;
+                let value = self.expr(&ast.exprs, condition)?;
+                Statement::DoWhile {
+                    id: target,
+                    body,
+                    condition: self.condition(value.value, None)?.into(),
+                }
+            }
+            HirStmtKind::For {
+                init,
+                condition,
+                increment,
+                body,
+            } => {
+                let target = self.jump_target(id);
+                let init = self.hir_statements(ast, &init, return_type)?;
+                let condition = condition
+                    .map(|condition| {
+                        let value = self.expr(&ast.exprs, condition)?;
+                        self.condition(value.value, None)
+                    })
+                    .transpose()?;
+                let increment = increment
+                    .map(|increment| self.expr(&ast.exprs, increment))
+                    .transpose()?;
+                let body = self.hir_loop_body(ast, target, &body, return_type)?;
+                Statement::For {
+                    id: target,
+                    init,
+                    condition: condition.map(Into::into),
+                    increment: increment.map(|value| value.value.into()),
+                    body,
+                }
+            }
+            HirStmtKind::Label { label, name, body } => Statement::Label {
+                id: label,
+                name,
+                body: self.hir_statements(ast, &body, return_type)?,
+            },
+            HirStmtKind::Goto(label) => Statement::Goto(label),
+            HirStmtKind::ComputedGoto(target) => {
+                Statement::ComputedGoto(self.expr(&ast.exprs, target)?.value)
+            }
+        };
+        result.push(site.derive(kind));
+        Ok(())
+    }
+
+    fn ast_statement(
+        &mut self,
+        statement: &Stmt,
+        return_type: Option<QualType>,
+        result: &mut Vec<Span<Statement>>,
+    ) -> Result<(), ResolveError> {
         match &statement.value {
             StmtKind::Pragma(pragma) => {
                 let placement = if self.compound_start {
@@ -2354,94 +2555,6 @@ impl Lowerer {
                 result.extend(self.declaration(item, false)?);
                 return Ok(());
             }
-            StmtKind::Expr(expr) => Statement::Expression(self.root(expr)?.value),
-            StmtKind::Return(expr) => {
-                let value = self.root(expr)?;
-                match return_type {
-                    Some(ty) => Statement::Return(Some(
-                        self.convert_recorded(expr, value, ty, ConversionReason::Return)?
-                            .value,
-                    )),
-                    None if self.types.ctypes.is_void(value.c) => {
-                        result.push(statement.derive(Statement::Expression(value.value)));
-                        Statement::Return(None)
-                    }
-                    None if self.types.features().value_return_in_void => {
-                        result.push(statement.derive(Statement::Expression(value.value)));
-                        Statement::Return(None)
-                    }
-                    None => {
-                        return Err(ResolveError::Internal("value return from void function"));
-                    }
-                }
-            }
-            StmtKind::ReturnVoid if return_type.is_none() => Statement::Return(None),
-            StmtKind::If {
-                condition,
-                then_branch,
-                else_branch,
-            } => {
-                let value = self.root(condition)?;
-                Statement::If {
-                    init: Vec::new(),
-                    condition: self.condition(value.value, None)?,
-                    then_body: self.statements(std::slice::from_ref(then_branch), return_type)?,
-                    else_body: else_branch
-                        .as_ref()
-                        .map(|body| self.statements(std::slice::from_ref(body), return_type))
-                        .transpose()?,
-                    folded: None,
-                }
-            }
-            StmtKind::While { condition, body } => {
-                let id = self.jump_target(statement);
-                let value = self.root(condition)?;
-                let condition = self.condition(value.value, None)?;
-                let body = self.loop_body(id, body, return_type)?;
-                Statement::While {
-                    id,
-                    condition: condition.into(),
-                    body,
-                }
-            }
-            StmtKind::DoWhile { body, condition } => {
-                let id = self.jump_target(statement);
-                let body = self.loop_body(id, body, return_type)?;
-                let value = self.root(condition)?;
-                Statement::DoWhile {
-                    id,
-                    body,
-                    condition: self.condition(value.value, None)?.into(),
-                }
-            }
-            StmtKind::For {
-                init,
-                condition,
-                increment,
-                body,
-            } => {
-                let id = self.jump_target(statement);
-                let init = match init {
-                    Some(init) => self.statements(std::slice::from_ref(init), return_type)?,
-                    None => Vec::new(),
-                };
-                let condition = condition
-                    .as_ref()
-                    .map(|expr| {
-                        let value = self.root(expr)?;
-                        self.condition(value.value, None)
-                    })
-                    .transpose()?;
-                let increment = increment.as_ref().map(|expr| self.root(expr)).transpose()?;
-                let body = self.loop_body(id, body, return_type)?;
-                Statement::For {
-                    id,
-                    init,
-                    condition: condition.map(Into::into),
-                    increment: increment.map(|value| value.value.into()),
-                    body,
-                }
-            }
             StmtKind::Break => Statement::Break(
                 *self
                     .break_targets
@@ -2455,7 +2568,7 @@ impl Lowerer {
                     .ok_or(ResolveError::Internal("continue outside loop"))?,
             ),
             StmtKind::SehTry { body, handler } => {
-                let id = self.jump_target(statement);
+                let id = self.ast_jump_target(statement)?;
                 self.seh_leave_targets.push(id);
                 let body = self.statements(std::slice::from_ref(body), return_type);
                 self.seh_leave_targets.pop();
@@ -2507,7 +2620,7 @@ impl Lowerer {
                 if !matches!(discriminant.ty, Type::Numeric(NumericType::Integer { .. })) {
                     return Err(ResolveError::Internal("noninteger switch discriminant"));
                 }
-                let id = self.jump_target(statement);
+                let id = self.ast_jump_target(statement)?;
                 self.break_targets.push(id);
                 self.switches.push(id);
                 let body = self.statements(std::slice::from_ref(body), return_type);
@@ -2545,7 +2658,6 @@ impl Lowerer {
                     },
                 }
             }
-            StmtKind::Null => Statement::Null,
             StmtKind::Attribute(attributes)
                 if attributes
                     .iter()
@@ -2560,22 +2672,6 @@ impl Lowerer {
             }
             StmtKind::Attribute(_) => Statement::Null,
             StmtKind::LocalLabelDecl(_) => return Ok(()),
-            StmtKind::ComputedGoto(expr) => {
-                let mut value = self.root(expr)?;
-                if !matches!(value.ty, Type::Pointer { .. }) {
-                    let to = self.types.void_pointer();
-                    value = self.convert_recorded(expr, value, to, ConversionReason::Assign)?;
-                }
-                Statement::ComputedGoto(value.value)
-            }
-            StmtKind::Goto(label) => Statement::Goto(
-                self.names
-                    .references
-                    .iter()
-                    .find(|r| r.id == label.id)
-                    .map(|r| r.binding)
-                    .ok_or(ResolveError::Internal("missing goto binding"))?,
-            ),
             StmtKind::IfDeclaration {
                 declaration,
                 condition: Some(condition),
@@ -2610,7 +2706,7 @@ impl Lowerer {
                 if !matches!(discriminant.ty, Type::Numeric(NumericType::Integer { .. })) {
                     return Err(ResolveError::Internal("noninteger switch discriminant"));
                 }
-                let id = lower.jump_target(statement);
+                let id = lower.ast_jump_target(statement)?;
                 lower.break_targets.push(id);
                 lower.switches.push(id);
                 let body = lower.statements(std::slice::from_ref(body), return_type);
@@ -2632,31 +2728,24 @@ impl Lowerer {
             }
             StmtKind::NamedBreak(_) => Statement::Break(self.named_jump_target(statement)?),
             StmtKind::NamedContinue(_) => Statement::Continue(self.named_jump_target(statement)?),
-            StmtKind::Labeled { label, body } => Statement::Label {
-                id: *self
-                    .names
-                    .label_definitions
-                    .get(&label.id)
-                    .ok_or(ResolveError::Internal("missing label binding"))?,
-                name: label.value.clone(),
-                body: self.statements(std::slice::from_ref(body), return_type)?,
-            },
             StmtKind::Asm(asm) => Statement::Asm(Box::new(self.asm_statement(asm)?)),
             StmtKind::MsAsm(asm) => Statement::Asm(Box::new(self.ms_asm(asm)?)),
-            StmtKind::Block(body) => {
-                Statement::Block(self.compound(|lower| lower.statements(body, return_type))?)
+            StmtKind::Null
+            | StmtKind::Expr(_)
+            | StmtKind::Return(_)
+            | StmtKind::ReturnVoid
+            | StmtKind::Block(_)
+            | StmtKind::If { .. }
+            | StmtKind::While { .. }
+            | StmtKind::DoWhile { .. }
+            | StmtKind::For { .. }
+            | StmtKind::Labeled { .. }
+            | StmtKind::Goto(_)
+            | StmtKind::ComputedGoto(_) => {
+                return Err(ResolveError::Internal(
+                    "statement lowered from the AST without a HIR node",
+                ));
             }
-            StmtKind::ReturnVoid => match self.types.flavor() {
-                CompilerFlavor::Msvc => Statement::Return(None),
-                CompilerFlavor::Gcc if self.types.features().valueless_return_in_nonvoid => {
-                    Statement::Return(None)
-                }
-                _ => {
-                    return Err(ResolveError::Internal(
-                        "non-void function should return a value",
-                    ));
-                }
-            },
             StmtKind::Attributed { attributes, body } => {
                 if !self.types.flavor().is_gcc()
                     && attributes

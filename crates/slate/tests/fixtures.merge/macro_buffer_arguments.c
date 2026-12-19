@@ -104,7 +104,7 @@ int main(void) {
 // CHECK-NEXT: fn fill_bytes(src: &u8) -> i32 {
 // CHECK-NEXT:     let mut v: [u8; 8] = [0u8; 8];
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         MEM_INIT!(v, *(src as *const u8), 8i32);
+// CHECK-NEXT:         MEM_INIT!(v.as_mut_ptr(), *(src as *const u8), 8i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     (v[3] as i32) + (v[7] as i32)
 // CHECK-NEXT: }
@@ -139,7 +139,11 @@ int main(void) {
 // CHECK-NEXT: macro_rules! MEM_INIT {
 // CHECK-NEXT:     ($p:expr, $v:expr, $s:expr) => {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             core::ptr::write_bytes($p.as_mut_ptr(), $v, (($s) as size_t) as usize)
+// CHECK-NEXT:             core::ptr::write_bytes(
+// CHECK-NEXT:                 (($p) as *mut ()) as *mut u8,
+// CHECK-NEXT:                 $v,
+// CHECK-NEXT:                 (($s) as size_t) as usize,
+// CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

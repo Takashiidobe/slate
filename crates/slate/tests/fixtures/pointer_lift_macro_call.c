@@ -289,7 +289,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SUM {
 // CHECK-NEXT:     ($a:expr, $n:expr) => {
-// CHECK-NEXT:         sum($a.as_mut_ptr() as *const i32, $n)
+// CHECK-NEXT:         sum(($a) as *const i32, $n)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -494,7 +494,7 @@ int main(void) {
 // CHECK-NEXT:         raw(core::ptr::addr_of_mut!(kept) as *const R),
 // CHECK-NEXT:         unsafe { (*saved).n }
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{} {} {}", variadic(), SUM!(xs, 3i32), unwritten());
+// CHECK-NEXT:     println!("{} {} {}", variadic(), SUM!(xs.as_mut_ptr(), 3i32), unwritten());
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

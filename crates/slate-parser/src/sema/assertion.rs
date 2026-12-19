@@ -5,8 +5,8 @@ use crate::compiler_options::{ComplexMethod, InlineSemantics};
 use crate::const_expr::{AssignOp, BinaryOp, UnaryOp};
 use crate::diagnostics::Warning;
 use crate::ir::{
-    BindingId, BindingKind, FloatType, Linkage, NameResolution, Number, NumericDomain, NumericType,
-    StorageDuration, SymbolAttributes, Type, Value, ValueKind,
+    BindingId, BindingKind, ConversionReason, FloatType, Linkage, NameResolution, Number,
+    NumericDomain, NumericType, StorageDuration, SymbolAttributes, Type, Value, ValueKind,
 };
 use crate::target_info::TargetEnvironment;
 use crate::visit::{self, Visitor};
@@ -17,13 +17,15 @@ use super::attributes::Subject;
 use super::ctype::convert::ConversionContext;
 use super::ctype::{Extent, QualType, itanium_function_symbol};
 use super::entity::ObjectRequest;
+use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
+use super::hir::{ExprId, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind};
 use super::initializer::{ElementError, InitializerSource};
 use super::module::{applies, function_symbol, linkage as declared_linkage, symbol_attributes};
 use super::numeric::{Context, ResolveError, promoted_complex_format};
 use super::pragmas::{FloatingPragmas, FloatingRegion, PragmaPlacement};
 use super::seh_scopes::{SehScope, label_scopes};
-use super::typer::Slot;
+use super::typer::{Slot, Step, StepKind};
 use super::types::TypeResolver;
 use super::validate::{SemaError, error};
 use foldhash::{HashMap, HashMapExt, HashSet, HashSetExt};
@@ -171,6 +173,22 @@ struct NamedTarget {
     labels: Vec<String>,
     statement: NodeId,
     is_loop: bool,
+}
+
+type Built = Result<Vec<StmtId>, ResolveError>;
+
+enum Elaborated {
+    Node(HirStmtKind),
+    Leaf,
+    Inline(Vec<StmtId>),
+}
+
+fn append_built(out: &mut Built, built: Built) {
+    match (out, built) {
+        (Ok(statements), Ok(built)) => statements.extend(built),
+        (out @ Ok(_), Err(error)) => *out = Err(error),
+        (Err(_), _) => {}
+    }
 }
 
 #[derive(Default, Clone, Copy)]
@@ -376,7 +394,7 @@ impl Checker<'_> {
             },
         );
         let enclosing = std::mem::replace(&mut self.types.function_names, names);
-        self.compound(&function.body);
+        let _ = self.compound(&function.body);
         self.types.function_names = enclosing;
         self.context = enclosing_context;
         self.in_function = enclosing_scope;
@@ -454,7 +472,7 @@ impl Checker<'_> {
         self.block_ranges.extend(range.clone());
         let names = declared.map(|ty| self.types.block_function_names(ty));
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
-        self.compound(&block.body);
+        let _ = self.compound(&block.body);
         self.types.function_names = enclosing_names;
         if range.is_some() {
             self.block_ranges.pop();
@@ -1307,13 +1325,138 @@ impl Checker<'_> {
         let _ = self.types.resolve(&specifiers, &Declarator::Abstract);
     }
 
-    fn compound(&mut self, body: &[Stmt]) {
+    fn compound(&mut self, body: &[Stmt]) -> Built {
         let region = self.region;
         self.compound_start = true;
-        for stmt in body {
-            self.statement(stmt);
+        let statements = self.statement_list(body);
+        self.region = region;
+        statements
+    }
+
+    fn statement_expression(&mut self, body: &[Stmt]) {
+        let region = self.region;
+        self.compound_start = true;
+        let (leading, labels, _, _) = statement_expression_parts(body);
+        let labeled_result = labels.is_some().then_some(leading.len());
+        for (index, stmt) in body.iter().enumerate() {
+            if Some(index) == labeled_result {
+                let _ = self.result_label(stmt);
+            } else {
+                let _ = self.statement(stmt);
+            }
         }
         self.region = region;
+    }
+
+    fn result_label(&mut self, stmt: &Stmt) -> Result<StmtId, ResolveError> {
+        self.types.resolve_region_type_arguments(stmt.id);
+        self.compound_start = false;
+        let StmtKind::Labeled { label, body } = &stmt.value else {
+            self.context.labels.clear();
+            if let StmtKind::Expr(result) = &stmt.value {
+                self.expression(result);
+            }
+            return self.add_statement(stmt, HirStmtKind::Null);
+        };
+        if !self.types.flavor().is_gcc() {
+            self.context.labels.clear();
+        }
+        self.context.labels.push(label.value.clone());
+        let inner = self.result_label(body);
+        let built = self
+            .names
+            .label_definitions
+            .get(&label.id)
+            .copied()
+            .ok_or(ResolveError::Internal("missing label binding"))
+            .and_then(|binding| {
+                let kind = HirStmtKind::Label {
+                    label: binding,
+                    name: label.value.clone(),
+                    body: vec![inner?],
+                };
+                self.add_statement(stmt, kind)
+            });
+        match &built {
+            Ok(id) => {
+                self.types.stmt_ids.insert(stmt.id, *id);
+            }
+            Err(error) => {
+                self.types
+                    .stmt_errors
+                    .entry(stmt.id)
+                    .or_insert_with(|| error.clone());
+            }
+        }
+        built
+    }
+
+    fn body(&mut self, body: &Stmt) -> Built {
+        self.statement_list(std::slice::from_ref(body))
+    }
+
+    fn statement_list(&mut self, body: &[Stmt]) -> Built {
+        let mut statements = Ok(Vec::new());
+        let mut position = 0;
+        while position < body.len() {
+            position += self.macro_region(&body[position..], 0, &mut statements);
+        }
+        statements
+    }
+
+    fn macro_region(&mut self, body: &[Stmt], level: usize, out: &mut Built) -> usize {
+        let first = &body[0];
+        let Some(region) = self.types.macro_structure.region(first.id, level) else {
+            let built = self.statement(first);
+            append_built(out, built);
+            return 1;
+        };
+        let mut inner = Ok(Vec::new());
+        let mut position = 0;
+        while position < body.len() {
+            let start = position;
+            let next_level = if start == 0 { level + 1 } else { 0 };
+            position += self.macro_region(&body[start..], next_level, &mut inner);
+            if body[start..position].iter().any(|s| s.id == region.last) {
+                break;
+            }
+        }
+        let built = inner.and_then(|statements| {
+            let kind = HirStmtKind::MacroRegion {
+                expansion: region.expansion,
+                statements,
+            };
+            self.add_statement(first, kind).map(|id| vec![id])
+        });
+        append_built(out, built);
+        position
+    }
+
+    fn add_statement(&mut self, stmt: &Stmt, kind: HirStmtKind) -> Result<StmtId, ResolveError> {
+        self.types.hir.add_stmt(HirStmt {
+            site: stmt.derive(()),
+            kind,
+        })
+    }
+
+    fn statement(&mut self, stmt: &Stmt) -> Built {
+        let built = self.statement_shape(stmt).and_then(|shape| {
+            let kind = match shape {
+                Elaborated::Node(kind) => kind,
+                Elaborated::Leaf => HirStmtKind::Ast(stmt.id),
+                Elaborated::Inline(statements) => return Ok(statements),
+            };
+            let id = self.add_statement(stmt, kind)?;
+            self.types.stmt_ids.insert(stmt.id, id);
+            Ok(vec![id])
+        });
+        if let Err(error) = &built {
+            self.types
+                .stmt_errors
+                .entry(stmt.id)
+                .or_insert_with(|| error.clone());
+        }
+        built
     }
 
     fn pragma<T>(&mut self, at: &Span<T>, pragma: &PragmaKind, placement: PragmaPlacement) {
@@ -1321,7 +1464,7 @@ impl Checker<'_> {
         self.report(at, result);
     }
 
-    fn statement(&mut self, stmt: &Stmt) {
+    fn statement_shape(&mut self, stmt: &Stmt) -> Result<Elaborated, ResolveError> {
         self.types.resolve_region_type_arguments(stmt.id);
         match &stmt.value {
             StmtKind::Pragma(pragma) => {
@@ -1330,9 +1473,10 @@ impl Checker<'_> {
                 } else {
                     PragmaPlacement::Misplaced
                 };
-                return self.pragma(stmt, &pragma.kind, placement);
+                self.pragma(stmt, &pragma.kind, placement);
+                return Ok(Elaborated::Leaf);
             }
-            StmtKind::Comment(_) => return,
+            StmtKind::Comment(_) => return Ok(Elaborated::Leaf),
             _ => self.compound_start = false,
         }
         let gcc = self.types.flavor().is_gcc();
@@ -1342,9 +1486,16 @@ impl Checker<'_> {
             _ => std::mem::take(&mut self.context.labels),
         };
         match &stmt.value {
-            StmtKind::StaticAssert(assertion) => self.assertion(assertion),
+            StmtKind::StaticAssert(assertion) => {
+                self.assertion(assertion);
+                return Ok(Elaborated::Inline(Vec::new()));
+            }
             StmtKind::Decl(declaration) => self.declaration(&stmt.derive(()), declaration, false),
-            StmtKind::Block(body) => self.compound(body),
+            StmtKind::Block(body) => {
+                return Ok(Elaborated::Node(HirStmtKind::Compound(
+                    self.compound(body)?,
+                )));
+            }
             StmtKind::NestedFunction(function) => {
                 if !self.types.flavor().is_gcc() {
                     self.reject(stmt, "function definition is not allowed here");
@@ -1356,19 +1507,30 @@ impl Checker<'_> {
                 then_branch,
                 else_branch,
             } => {
-                self.condition(condition);
-                self.statement(then_branch);
-                if let Some(branch) = else_branch {
-                    self.statement(branch);
-                }
+                let condition = self.condition(condition);
+                let then_branch = self.body(then_branch);
+                let else_branch = else_branch.as_ref().map(|branch| self.body(branch));
+                return Ok(Elaborated::Node(HirStmtKind::If {
+                    condition: condition?,
+                    then_branch: then_branch?,
+                    else_branch: else_branch.transpose()?,
+                }));
             }
             StmtKind::DoWhile { condition, body } => {
-                self.loop_body(stmt, labels, body);
-                self.condition(condition);
+                let body = self.loop_body(stmt, labels, body);
+                let condition = self.condition(condition);
+                return Ok(Elaborated::Node(HirStmtKind::DoWhile {
+                    body: body?,
+                    condition: condition?,
+                }));
             }
             StmtKind::While { condition, body } => {
-                self.condition(condition);
-                self.loop_body(stmt, labels, body);
+                let condition = self.condition(condition);
+                let body = self.loop_body(stmt, labels, body);
+                return Ok(Elaborated::Node(HirStmtKind::While {
+                    condition: condition?,
+                    body: body?,
+                }));
             }
             StmtKind::Switch { discriminant, body } => {
                 self.switch_statement(stmt, labels, discriminant, body)
@@ -1382,11 +1544,11 @@ impl Checker<'_> {
                 let region = self.region;
                 self.declaration(&stmt.derive(()), declaration, false);
                 if let Some(condition) = condition {
-                    self.condition(condition);
+                    let _ = self.checked_condition(condition);
                 }
-                self.statement(then_branch);
+                let _ = self.body(then_branch);
                 if let Some(branch) = else_branch {
-                    self.statement(branch);
+                    let _ = self.body(branch);
                 }
                 self.region = region;
             }
@@ -1408,16 +1570,21 @@ impl Checker<'_> {
                 increment,
                 body,
             } => {
-                if let Some(init) = init {
-                    self.statement(init);
-                }
-                if let Some(condition) = condition {
-                    self.condition(condition);
-                }
-                if let Some(increment) = increment {
-                    self.expression(increment);
-                }
-                self.loop_body(stmt, labels, body);
+                let init = init.as_ref().map_or(Ok(Vec::new()), |init| self.body(init));
+                let condition = condition
+                    .as_ref()
+                    .map(|condition| self.condition(condition));
+                let increment = increment.as_ref().map(|increment| {
+                    let checked = self.checked_expression(increment);
+                    self.built_expression(increment, checked, Vec::new())
+                });
+                let body = self.loop_body(stmt, labels, body);
+                return Ok(Elaborated::Node(HirStmtKind::For {
+                    init: init?,
+                    condition: condition.transpose()?,
+                    increment: increment.transpose()?,
+                    body: body?,
+                }));
             }
             StmtKind::SwitchLabel { label, body } => {
                 if self.context.switches.is_empty() {
@@ -1437,7 +1604,7 @@ impl Checker<'_> {
                     }
                     SwitchLabel::Default => {}
                 }
-                self.statement(body);
+                let _ = self.body(body);
             }
             StmtKind::Break if self.context.breakables == 0 => {
                 self.reject(stmt, "break outside loop or switch")
@@ -1475,7 +1642,16 @@ impl Checker<'_> {
                 )
             }
             StmtKind::Omp { directive, body } => self.omp_region(stmt, directive, body),
-            StmtKind::Goto(label) => self.seh_goto(stmt, label),
+            StmtKind::Goto(label) => {
+                self.seh_goto(stmt, label);
+                let binding = self
+                    .types
+                    .references
+                    .get(&label.id)
+                    .copied()
+                    .ok_or(ResolveError::Internal("missing goto binding"))?;
+                return Ok(Elaborated::Node(HirStmtKind::Goto(binding)));
+            }
             StmtKind::SehLeave if self.context.seh_try_bodies == 0 => {
                 self.reject(stmt, "'__leave' statement not in __try block")
             }
@@ -1491,7 +1667,7 @@ impl Checker<'_> {
             StmtKind::Defer(body) => {
                 let previous = self.context.defer.replace(self.exit_entry());
                 self.context.seh_scopes.push(SehScope::defer(stmt.id));
-                self.statement(body);
+                let _ = self.body(body);
                 self.context.seh_scopes.pop();
                 self.context.defer = previous;
             }
@@ -1505,7 +1681,7 @@ impl Checker<'_> {
                 };
                 self.context.seh_try_bodies += 1;
                 self.context.seh_scopes.push(scope(false, false));
-                self.statement(body);
+                let _ = self.body(body);
                 self.context.seh_scopes.pop();
                 self.context.seh_try_bodies -= 1;
                 match handler {
@@ -1519,7 +1695,7 @@ impl Checker<'_> {
                         }
                         self.context.seh_except = Some(SehExceptScope::Block);
                         self.context.seh_scopes.push(scope(true, false));
-                        self.statement(body);
+                        let _ = self.body(body);
                         self.context.seh_scopes.pop();
                         self.context.seh_except = enclosing;
                     }
@@ -1527,7 +1703,7 @@ impl Checker<'_> {
                         let entry = self.exit_entry();
                         let enclosing = self.context.finally.replace(entry);
                         self.context.seh_scopes.push(scope(true, true));
-                        self.statement(body);
+                        let _ = self.body(body);
                         self.context.seh_scopes.pop();
                         self.context.finally = enclosing;
                     }
@@ -1558,14 +1734,25 @@ impl Checker<'_> {
                 if !self.types.flavor().is_gcc() && is_fallthrough(attributes) {
                     self.reject(stmt, "fallthrough attribute on a non-empty statement");
                 }
-                self.statement(body)
+                return Ok(Elaborated::Inline(self.body(body)?));
             }
             StmtKind::Labeled { label, body } => {
                 if !gcc {
                     self.context.labels.clear();
                 }
                 self.context.labels.push(label.value.clone());
-                self.statement(body)
+                let body = self.body(body);
+                let binding = self
+                    .names
+                    .label_definitions
+                    .get(&label.id)
+                    .copied()
+                    .ok_or(ResolveError::Internal("missing label binding"));
+                return Ok(Elaborated::Node(HirStmtKind::Label {
+                    label: binding?,
+                    name: label.value.clone(),
+                    body: body?,
+                }));
             }
             StmtKind::NamedBreak(label) => self.named_jump(stmt, label, false),
             StmtKind::NamedContinue(label) => self.named_jump(stmt, label, true),
@@ -1573,9 +1760,9 @@ impl Checker<'_> {
                 self.omp_exit(stmt, |_| true);
                 self.finally_exit(stmt, |_| true);
                 self.defer_exit(stmt, |_| true, "cannot return from a defer statement");
-                self.expression(expr);
-                match self.context.returns {
-                    Returns::Value(to) => self.convert(expr, to, ConversionContext::Return),
+                let checked = self.checked_expression(expr);
+                let to = match self.context.returns {
+                    Returns::Value(to) | Returns::Deduce(Some(to)) => Some(to),
                     Returns::Void => {
                         if let Ok(ty) = self.types.operand_type(expr)
                             && !self.types.ctypes.is_void(ty)
@@ -1583,16 +1770,26 @@ impl Checker<'_> {
                         {
                             self.reject(stmt, "value return from void function");
                         }
+                        None
                     }
                     Returns::Deduce(None) => {
-                        if let Ok(ty) = self.types.operand_type(expr) {
+                        let ty = self.types.operand_type(expr).ok();
+                        if let Some(ty) = ty {
                             self.context.returns = Returns::Deduce(Some(ty));
-                            self.convert(expr, ty, ConversionContext::Return);
                         }
+                        ty
                     }
-                    Returns::Deduce(Some(to)) => self.convert(expr, to, ConversionContext::Return),
-                    Returns::Unknown => {}
-                }
+                    Returns::Unknown => None,
+                };
+                let steps = match to {
+                    Some(to) => {
+                        self.convert(expr, to, ConversionContext::Return);
+                        self.recorded_conversion(expr, to, ConversionReason::Return)
+                    }
+                    None => Vec::new(),
+                };
+                let value = self.built_expression(expr, checked, steps)?;
+                return Ok(Elaborated::Node(HirStmtKind::Return(Some(value))));
             }
             StmtKind::ReturnVoid => {
                 self.omp_exit(stmt, |_| true);
@@ -1606,23 +1803,35 @@ impl Checker<'_> {
                 if matches!(self.context.returns, Returns::Value(_)) && !accepted {
                     self.reject(stmt, "non-void function should return a value");
                 }
+                return Ok(Elaborated::Node(HirStmtKind::Return(None)));
             }
             StmtKind::ComputedGoto(expr) => {
-                self.expression(expr);
+                let checked = self.checked_expression(expr);
+                let mut steps = Vec::new();
                 if let Ok(ty) = self.types.operand_type(expr)
                     && !self.types.ctypes.is_pointer(ty)
                 {
                     if self.types.null_pointer_constant(expr) {
                         let to = self.types.void_pointer();
                         self.convert(expr, to, ConversionContext::Assign);
+                        steps = self.recorded_conversion(expr, to, ConversionReason::Assign);
                     } else {
                         self.reject(stmt, "nonpointer computed goto");
                     }
                 }
+                let target = self.built_expression(expr, checked, steps)?;
+                return Ok(Elaborated::Node(HirStmtKind::ComputedGoto(target)));
             }
-            StmtKind::Expr(expr) => self.expression(expr),
+            StmtKind::Expr(expr) => {
+                let checked = self.checked_expression(expr);
+                let value = self.built_expression(expr, checked, Vec::new())?;
+                return Ok(Elaborated::Node(HirStmtKind::Expr(value)));
+            }
+            StmtKind::Null => return Ok(Elaborated::Node(HirStmtKind::Null)),
+            StmtKind::LocalLabelDecl(_) => return Ok(Elaborated::Inline(Vec::new())),
             _ => {}
         }
+        Ok(Elaborated::Leaf)
     }
 
     fn switch_statement(
@@ -1643,7 +1852,7 @@ impl Checker<'_> {
         }
         self.context.breakables += 1;
         self.context.switches.push(promoted);
-        self.named_target(stmt, labels, false, body);
+        let _ = self.named_target(stmt, labels, false, body);
         self.context.switches.pop();
         self.context.breakables -= 1;
     }
@@ -1695,7 +1904,9 @@ impl Checker<'_> {
                         }
                     }
                 }
-                OmpClause::If(condition) => self.condition(condition),
+                OmpClause::If(condition) => {
+                    let _ = self.checked_condition(condition);
+                }
                 OmpClause::Schedule(OmpSchedule {
                     chunk: Some(chunk), ..
                 }) => {
@@ -1777,7 +1988,7 @@ impl Checker<'_> {
             (!nest.is_empty()).then(|| entry.breakables + 1..=entry.breakables + nest.len());
         let enclosing_loop = std::mem::replace(&mut self.context.omp_loop, loop_breakables);
         self.context.seh_scopes.push(SehScope::openmp(stmt.id));
-        self.statement(body);
+        let _ = self.body(body);
         self.context.seh_scopes.pop();
         self.context.omp_loop = enclosing_loop;
         self.context.omp_region = enclosing;
@@ -1951,25 +2162,33 @@ impl Checker<'_> {
         }
     }
 
-    fn loop_body(&mut self, stmt: &Stmt, labels: Vec<String>, body: &Stmt) {
+    fn loop_body(&mut self, stmt: &Stmt, labels: Vec<String>, body: &Stmt) -> Built {
         self.context.loops += 1;
         self.context.breakables += 1;
-        self.named_target(stmt, labels, true, body);
+        let body = self.named_target(stmt, labels, true, body);
         self.context.breakables -= 1;
         self.context.loops -= 1;
+        body
     }
 
-    fn named_target(&mut self, stmt: &Stmt, labels: Vec<String>, is_loop: bool, body: &Stmt) {
+    fn named_target(
+        &mut self,
+        stmt: &Stmt,
+        labels: Vec<String>,
+        is_loop: bool,
+        body: &Stmt,
+    ) -> Built {
         if labels.is_empty() {
-            return self.statement(body);
+            return self.body(body);
         }
         self.context.named_targets.push(NamedTarget {
             labels,
             statement: stmt.id,
             is_loop,
         });
-        self.statement(body);
+        let body = self.body(body);
         self.context.named_targets.pop();
+        body
     }
 
     fn named_jump(&mut self, stmt: &Stmt, label: &Span<String>, is_continue: bool) {
@@ -2016,13 +2235,19 @@ impl Checker<'_> {
             .push(error(label.provenance, label.expansion, message));
     }
 
-    fn condition(&mut self, condition: &Expr) {
-        self.expression(condition);
+    fn condition(&mut self, condition: &Expr) -> Result<ExprId, ResolveError> {
+        let checked = self.checked_condition(condition);
+        self.built_expression(condition, checked, Vec::new())
+    }
+
+    fn checked_condition(&mut self, condition: &Expr) -> Result<(), ResolveError> {
+        let checked = self.checked_expression(condition);
         if let Ok(ty) = self.types.operand_type(condition)
             && !self.types.ctypes.is_scalar(ty)
         {
             self.reject(condition, "non-scalar condition");
         }
+        checked
     }
 
     fn case_value(&mut self, label: &Stmt, slot: Slot, value: &Expr) {
@@ -2158,7 +2383,7 @@ impl Checker<'_> {
         let diagnostics = self.types.diagnostics.len();
         let division = self.unpromoted_division.clone();
         let divisions = self.unpromoted_divisions;
-        self.condition(condition);
+        let _ = self.checked_condition(condition);
         let rejected = self.errors.len() != errors
             || self.types.diagnostics[diagnostics..]
                 .iter()
@@ -2173,10 +2398,15 @@ impl Checker<'_> {
     }
 
     fn expression(&mut self, expr: &Expr) {
+        let _ = self.checked_expression(expr);
+    }
+
+    fn checked_expression(&mut self, expr: &Expr) -> Result<(), ResolveError> {
         self.discarded_assert(expr.id);
         self.subexpressions(expr);
         self.types.rejected_at = None;
-        if let Err(rejection) = self.types.typed(expr)
+        let typed = self.types.typed(expr);
+        if let Err(rejection) = &typed
             && rejection.is_rejection()
             && let Some(at) = self.types.rejected_at.take()
             && self.rejected.insert(at.id)
@@ -2191,11 +2421,41 @@ impl Checker<'_> {
         {
             self.types.constexpr_values.insert(expr.id, value);
         }
+        typed.map(|_| ())
+    }
+
+    fn built_expression(
+        &mut self,
+        expr: &Expr,
+        checked: Result<(), ResolveError>,
+        steps: Vec<Step>,
+    ) -> Result<ExprId, ResolveError> {
+        checked
+            .and_then(|()| self.types.operand_id(expr, steps))
+            .map_err(|error| error.at(expr.expansion))
+    }
+
+    fn recorded_conversion(
+        &self,
+        expr: &Expr,
+        to: QualType,
+        reason: ConversionReason,
+    ) -> Vec<Step> {
+        self.types
+            .conversions
+            .get(&expr.id)
+            .map(|conversion| Step {
+                kind: StepKind::Cast(conversion.kind),
+                to,
+                reason,
+            })
+            .into_iter()
+            .collect()
     }
 
     fn subexpressions(&mut self, expr: &Expr) {
         match &expr.value {
-            ExprKind::StatementExpression(body) => self.compound(body),
+            ExprKind::StatementExpression(body) => self.statement_expression(body),
             ExprKind::Block(block) => self.block_literal(expr, block),
             ExprKind::Cast { ty, value }
             | ExprKind::BitCast { ty, value }

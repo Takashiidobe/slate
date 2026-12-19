@@ -37,12 +37,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! fence_init {
-// CHECK-NEXT:     () => {
+// CHECK-NEXT:     ($fn:expr) => {
 // CHECK-NEXT:         BUILD_CHECK!(
 // CHECK-NEXT:             ({
-// CHECK-NEXT:                 let __slate_function: Option<unsafe extern "C-unwind" fn(*mut (), u32) -> i32> = Some(
-// CHECK-NEXT:                     notify,
-// CHECK-NEXT:                 );
+// CHECK-NEXT:                 let __slate_function: Option<unsafe extern "C-unwind" fn(*mut (), u32) -> i32> = $fn;
 // CHECK-NEXT:                 __slate_function
 // CHECK-NEXT:             }) == None
 // CHECK-NEXT:         );
@@ -61,7 +59,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let fp: Option<unsafe extern "C-unwind" fn(*mut (), u32) -> i32> = Some(other);
-// CHECK-NEXT:     fence_init!();
+// CHECK-NEXT:     fence_init!(Some(notify));
 // CHECK-NEXT:     println!(
 // CHECK-NEXT:         "{} {} {} {}",
 // CHECK-NEXT:         (({

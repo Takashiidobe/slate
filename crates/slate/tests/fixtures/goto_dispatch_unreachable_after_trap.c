@@ -57,10 +57,14 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! trace {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
+// CHECK-NEXT:     ($__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
 // CHECK-NEXT:         let mut __v: i32;
 // CHECK-NEXT:         if 0i32 != 0i32 {
-// CHECK-NEXT:             println!("consider {}", $__VA_ARGS__);
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::printf(($__VA_ARGS____0) as *const i8, $($__VA_ARGS__,)*)
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         }
 // CHECK-NEXT:         __v = 0;
 // CHECK-NEXT:     };
@@ -86,7 +90,7 @@ int main(void) {
 // CHECK-NEXT:     let mut steps: i32 = 0;
 // CHECK-NEXT:     '[[SLATE_BREAK_0:__slate_break_[0-9]+]]: loop {
 // CHECK-NEXT:         if level & 1 == 0 {} else {
-// CHECK-NEXT:             trace!(level);
+// CHECK-NEXT:             trace!(c"consider %d\n".as_ptr() as *mut i8, level);
 // CHECK-NEXT:         }
 // CHECK-NEXT:         '__slate_loop_7: loop {
 // CHECK-NEXT:             let mut [[V_0:__v[0-9]+]]: i32 = steps + 1;
@@ -115,7 +119,7 @@ int main(void) {
 // CHECK-NEXT:                         continue '[[SLATE_BREAK_0]];
 // CHECK-NEXT:                     } else {
 // CHECK-NEXT:                         level = sc_level;
-// CHECK-NEXT:                         trace!(level);
+// CHECK-NEXT:                         trace!(c"consider %d\n".as_ptr() as *mut i8, level);
 // CHECK-NEXT:                         continue '__slate_loop_7;
 // CHECK-NEXT:                     }
 // CHECK-NEXT:                 }

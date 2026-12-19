@@ -44,7 +44,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_stringify_variadic.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_stringify_variadic: 25 items, 13 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_stringify_variadic: 17 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 9 function-like, 8 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline no_statement_region: 2
@@ -65,104 +65,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! ELIDE {
-// CHECK-NEXT:     () => {
-// CHECK-NEXT:         println!("plain");
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! ELIDE__2 {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
-// CHECK-NEXT:         println!("{}", $__VA_ARGS__);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! LOG {
-// CHECK-NEXT:     ($__VA_ARGS____0:expr, $__VA_ARGS__:expr) => {
-// CHECK-NEXT:         println!("{} {}", $__VA_ARGS__, $__VA_ARGS____0);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! LOG__2 {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
-// CHECK-NEXT:         println!("{}", $__VA_ARGS__);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! SAY {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
-// CHECK-NEXT:         println!("{}", $__VA_ARGS__);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! SAY__2 {
-// CHECK-NEXT:     () => {
-// CHECK-NEXT:         println!("hello");
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! ELIDE {
-// CHECK-NEXT:     () => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"plain\n".as_ptr()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! ELIDE__2 {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $__VA_ARGS__) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! LOG {
-// CHECK-NEXT:     ($__VA_ARGS____0:expr, $__VA_ARGS__:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(c"%d %d\n".as_ptr(), $__VA_ARGS__, $__VA_ARGS____0)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! LOG__2 {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $__VA_ARGS__) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! SAY {
-// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $__VA_ARGS__) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! SAY__2 {
-// CHECK-NEXT:     () => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(c"hello\n".as_ptr()) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -218,12 +120,12 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{}", myvar);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     LOG!(value * 2, value);
-// CHECK-NEXT:     LOG__2!(value);
-// CHECK-NEXT:     SAY__2!();
-// CHECK-NEXT:     SAY!(value);
-// CHECK-NEXT:     ELIDE!();
-// CHECK-NEXT:     ELIDE__2!(value);
+// CHECK-NEXT:     LOG!(c"%d %d\n".as_ptr() as *mut c_char, value, value * 2);
+// CHECK-NEXT:     LOG!(c"%d\n".as_ptr() as *mut c_char, value);
+// CHECK-NEXT:     SAY!(c"hello\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:     SAY!(c"%d\n".as_ptr() as *mut c_char, value);
+// CHECK-NEXT:     ELIDE!(c"plain\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:     ELIDE__2!(c"%d\n".as_ptr() as *mut c_char, value);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -241,6 +143,22 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn sum3(a: i32, b: i32, c: i32) -> i32 {
 // CHECK-NEXT:     a + b + c
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! ELIDE {
+// CHECK-NEXT:     ($fmt:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(($fmt) as *const c_char) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! ELIDE__2 {
+// CHECK-NEXT:     ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(($fmt) as *const c_char, $($__VA_ARGS__,)*) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! FIELD {
@@ -263,9 +181,27 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! LOG {
+// CHECK-NEXT:     ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(($fmt) as *const c_char, $($__VA_ARGS__,)*) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! NAME {
 // CHECK-NEXT:     () => {
 // CHECK-NEXT:         c"hello world".as_ptr() as *mut c_char
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! SAY {
+// CHECK-NEXT:     ($__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::printf(($__VA_ARGS____0) as *const c_char, $($__VA_ARGS__,)*)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -298,8 +234,8 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SUM3 {
-// CHECK-NEXT:     ($__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS__:expr) => {
-// CHECK-NEXT:         sum3($__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS__)
+// CHECK-NEXT:     ($($__VA_ARGS__:expr),*) => {
+// CHECK-NEXT:         sum3($($__VA_ARGS__,)*)
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

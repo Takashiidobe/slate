@@ -48,7 +48,7 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SUM {
 // CHECK-NEXT:     ($values:expr, $count:expr) => {
-// CHECK-NEXT:         unsafe { item_sum($values.as_mut_ptr() as *const i32, $count) }
+// CHECK-NEXT:         unsafe { item_sum(($values) as *const i32, $count) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -63,7 +63,7 @@ int main(void) {
 // CHECK-NEXT:         GET!(core::ptr::addr_of_mut!(a)),
 // CHECK-NEXT:         item_get(core::ptr::addr_of_mut!(a) as *const item)
 // CHECK-NEXT:     );
-// CHECK-NEXT:     println!("{}", SUM!(values, 3i32));
+// CHECK-NEXT:     println!("{}", SUM!(values.as_mut_ptr(), 3i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

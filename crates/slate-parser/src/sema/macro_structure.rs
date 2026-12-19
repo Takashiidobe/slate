@@ -20,6 +20,7 @@ pub(super) struct MacroHole {
 pub(super) struct MacroStructure {
     regions: HashMap<NodeId, Vec<MacroRegion>>,
     holes: HashMap<NodeId, Vec<MacroHole>>,
+    list_arguments: HashSet<(MacroExpansionId, usize)>,
     values: HashMap<NodeId, Vec<MacroExpansionId>>,
     type_arguments: HashMap<MacroExpansionId, Vec<(usize, TypeName)>>,
 }
@@ -239,6 +240,9 @@ impl MacroStructure {
                     .unwrap_or(&[]),
                 _ => &[],
             };
+            if argument.cover.is_call_list() {
+                self.list_arguments.insert((id, argument.argument));
+            }
             for node in nodes {
                 self.holes.entry(*node).or_default().push(MacroHole {
                     expansion: id,
@@ -264,6 +268,10 @@ impl MacroStructure {
 
     pub(super) fn regions_at(&self, first: NodeId) -> &[MacroRegion] {
         self.regions.get(&first).map_or(&[], Vec::as_slice)
+    }
+
+    pub(super) fn is_list_argument(&self, expansion: MacroExpansionId, argument: usize) -> bool {
+        self.list_arguments.contains(&(expansion, argument))
     }
 
     pub(super) fn holes(&self, node: NodeId) -> &[MacroHole] {

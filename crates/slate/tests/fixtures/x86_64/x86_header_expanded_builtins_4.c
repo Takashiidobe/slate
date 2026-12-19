@@ -133,31 +133,24 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW {
-// CHECK-NEXT:     ($v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from($v);
-// CHECK-NEXT:         show(c"gather3div4di".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__2 {
-// CHECK-NEXT:     ($v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from($v);
-// CHECK-NEXT:         show(c"gather3siv8sf".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 16i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SHOW__3 {
-// CHECK-NEXT:     ($v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from($v);
-// CHECK-NEXT:         show(c"gather3siv8si".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 32i32);
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<f32, 8> = <core::simd::Simd<f32, 8>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! SHOW__4 {
-// CHECK-NEXT:     ($v:expr) => {
-// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 2> = <core::simd::Simd<i64, 2>>::from($v);
-// CHECK-NEXT:         show(c"gather3siv4si".as_ptr(), core::ptr::addr_of_mut!(t_) as *const (), 16i32);
+// CHECK-NEXT: macro_rules! SHOW {
+// CHECK-NEXT:     ($name:expr, $v:expr) => {
+// CHECK-NEXT:         let mut t_: core::simd::Simd<i64, 4> = <core::simd::Simd<i64, 4>>::from($v);
+// CHECK-NEXT:         show(($name) as *const i8, core::ptr::addr_of_mut!(t_) as *const (), 32i32);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -222,7 +215,8 @@ int main(void) {
 // CHECK-NEXT:         core::arch::x86_64::_mm256_set1_epi32(-1i32)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     unsafe {
-// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"gather3siv8si".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mmask_i32gather_epi32::<{ 4i32 }>(
 // CHECK-NEXT:                 old,
 // CHECK-NEXT:                 m as u8,
@@ -230,7 +224,8 @@ int main(void) {
 // CHECK-NEXT:                 table as *const i32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:         SHOW__3!(
+// CHECK-NEXT:             c"gather3siv8sf".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mmask_i32gather_ps::<{ 4i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_ps(-1i32 as f32),
 // CHECK-NEXT:                 m as u8,
@@ -238,7 +233,8 @@ int main(void) {
 // CHECK-NEXT:                 table as *const f32,
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
-// CHECK-NEXT:         SHOW__4!(
+// CHECK-NEXT:         SHOW__2!(
+// CHECK-NEXT:             c"gather3siv4si".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::arch::x86_64::_mm_mmask_i32gather_epi32::<{ 4i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm_set1_epi32(7i32),
 // CHECK-NEXT:                 m as u8,
@@ -247,6 +243,7 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         );
 // CHECK-NEXT:         SHOW!(
+// CHECK-NEXT:             c"gather3div4di".as_ptr() as *mut i8,
 // CHECK-NEXT:             core::arch::x86_64::_mm256_mmask_i64gather_epi64::<{ 4i32 }>(
 // CHECK-NEXT:                 core::arch::x86_64::_mm256_set1_epi64x(9i64),
 // CHECK-NEXT:                 m as u8,

@@ -31,7 +31,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_conditions.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_conditions: 25 items, 10 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_conditions: 21 items, 3 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 5 function-like, 5 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro EXPLICIT: 4 lifted, inline:
@@ -47,86 +47,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! Tracecv {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0 {
-// CHECK-NEXT:             println!("long");
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! Tracecv__2 {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0 {
-// CHECK-NEXT:             println!("int");
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! Tracecv__3 {
-// CHECK-NEXT:     ($c:expr, $x:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && $c {
-// CHECK-NEXT:             println!("bool {}", $x);
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! Tracecv__4 {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0.0f64 {
-// CHECK-NEXT:             println!("double");
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! Tracecv {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0 {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"int\n".as_ptr()) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! Tracecv__2 {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0 {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"long\n".as_ptr()) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! Tracecv__3 {
-// CHECK-NEXT:     ($c:expr, $x:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && $c {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"bool %d\n".as_ptr(), $x) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! Tracecv__4 {
-// CHECK-NEXT:     ($c:expr) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0.0f64 {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"double\n".as_ptr()) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -148,25 +68,18 @@ int main(void) {
 // CHECK-NEXT:     let m: c_long = 0;
 // CHECK-NEXT:     let d: f64 = 0.5f64;
 // CHECK-NEXT:     let p: *const c_char = c"x".as_ptr();
+// CHECK-NEXT:     Tracecv!(i, c"int\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:     Tracecv__2!(i > 0, c"bool %d\n".as_ptr() as *mut c_char, i);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         Tracecv!(i);
+// CHECK-NEXT:         Tracecv!(m, c"long\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         Tracecv__2!(i);
+// CHECK-NEXT:         Tracecv!(m, c"long\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     Tracecv__3!(i > 0, i);
-// CHECK-NEXT:     #[cfg(windows)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         Tracecv__2!(m);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     #[cfg(unix)]
-// CHECK-NEXT:     {
-// CHECK-NEXT:         Tracecv!(m);
-// CHECK-NEXT:     }
-// CHECK-NEXT:     Tracecv__5!(p, p);
-// CHECK-NEXT:     Tracecv__4!(d);
+// CHECK-NEXT:     Tracecv__3!(p, c"pointer %s\n".as_ptr() as *mut c_char, p);
+// CHECK-NEXT:     Tracecv__4!(d, c"double\n".as_ptr() as *mut c_char);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -248,11 +161,41 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! Tracecv__5 {
-// CHECK-NEXT:     ($c:expr, $x:expr) => {
+// CHECK-NEXT: macro_rules! Tracecv {
+// CHECK-NEXT:     ($c:expr, $x__0:expr $(, $x:expr)*) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0 {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! Tracecv__2 {
+// CHECK-NEXT:     ($c:expr, $x__0:expr $(, $x:expr)*) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 1 && $c {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! Tracecv__3 {
+// CHECK-NEXT:     ($c:expr, $x__0:expr $(, $x:expr)*) => {
 // CHECK-NEXT:         if (unsafe { verbose }) > 1 && !$c.is_null() {
 // CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::printf(c"pointer %s\n".as_ptr(), $x) };
+// CHECK-NEXT:             unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! Tracecv__4 {
+// CHECK-NEXT:     ($c:expr, $x__0:expr $(, $x:expr)*) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 1 && ($c) != 0.0f64 {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
 // CHECK-NEXT:             slate_support::__slate_flush_stdout();
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };

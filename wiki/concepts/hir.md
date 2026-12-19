@@ -9,6 +9,7 @@
 - [Arena and ids](#arena-and-ids)
 - [Expression nodes](#expression-nodes)
 - [Statements and declarations](#statements-and-declarations)
+  - [Phase 4 transition (as built)](#phase-4-transition-as-built)
 - [Variably modified types](#variably-modified-types)
 - [Unevaluated operands](#unevaluated-operands)
 - [Errors](#errors)
@@ -222,6 +223,29 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   and `Omp { directive, step_type, … }` (`openmp_step_types` moves onto the
   node) are added in phase 4 with their producer; `sema/hir.rs` does not have
   them yet.
+
+### Phase 4 transition (as built)
+
+- 4.1: the checker (`Checker::statement`) builds `Null`, `Expr`, `Return`,
+  `Compound`, `If`, `While`, `DoWhile`, `For`, `Label`, `Goto` and
+  `ComputedGoto` nodes, keyed from the AST by `TypeResolver::stmt_ids`. Return
+  and computed-goto conversions are steps on the operand. Every other family is
+  a `StmtKind::Ast(NodeId)` leaf that lowers through `Lowerer::ast_statement`
+  (deleted in slate-5exy.29.4.8); declarations are such leaves until phase 5.
+- A statement macro region is `StmtKind::MacroRegion { expansion, statements }`
+  built by the checker with the same `macro_structure.region` walk lowering
+  used. AST statement lists still go through the AST-level region walk until
+  4.8.
+- A statement whose expression failed records the error in
+  `TypeResolver::stmt_errors` instead of a node, so lowering reports errors in
+  source order without a placeholder node.
+- `Lowerer::statement` looks up the node and lowers it with a
+  `StatementIndex` (statements by `NodeId` plus an `AstIndex` over the
+  expression roots of migrated kinds). Jump targets are keyed by `StmtId`;
+  AST callers (switch, OpenMP loops, named jumps) map through `stmt_ids`.
+- A labeled statement-expression result is split by
+  `statement_expression_parts`; the checker builds that labels-around-`;`
+  shape as `Label` nodes on the original statement ids (`result_label`).
 
 Declarations carry what lowering now re-derives:
 
@@ -490,11 +514,15 @@ it and phase 6 deletes it.
   - Header wraps open around the node and are emitted in list order. A hole is
     kept only when its expansion was opened by an enclosing node or by a value
     later in the list (an outer layer), as when each layer was lowered on its own.
-  - An lvalue operand with an argument hole is lowered as a place and then read
-    or decayed (`Lowerer::read_argument_place`), so the hole sits on the place
-    and the read belongs to the macro body; value wraps of the same node stay on
-    the read value. One rule for every operand (slate-5exy.29.3.5.8).
-    `Offset.subscript` stays only for the folder's address-constant check.
+  - A `Load` of an lvalue with an argument hole, and a subscript base's
+    `Decay`, lower as a place and then read (`Lowerer::read_argument_place`),
+    so the hole sits on the place and the read belongs to the macro body; value
+    wraps of the same node stay on the read value (slate-5exy.29.3.5.8). Two
+    cases keep the hole on the value (`holes_whole_arguments`): an argument
+    with a call-list cover (`f args` with `args` = `(i, j)`), because a place
+    hole binds one place and the backend would print `f(i, i)`; and any other
+    array decay, because a place parameter for a decayed array makes the
+    template hoist a temporary its sites do not (slate-5exy.29.4.9).
   - A folded `constexpr` operand is a `Constant` built by `operand_id`, so the
     parent's AST lookups keep the original node. A comma's left side is built
     with `operand_id`.

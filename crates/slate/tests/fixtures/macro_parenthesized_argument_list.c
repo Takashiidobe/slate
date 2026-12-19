@@ -49,33 +49,17 @@ int main(void) {
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! DO_DEBUG_PRINT {
-// CHECK-NEXT:     ($level:expr, $line:expr, $modulename:expr, $component:expr) => {
+// CHECK-NEXT:     ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
 // CHECK-NEXT:         if IS_DEBUG_ENABLED!($level, $component) {
 // CHECK-NEXT:             unsafe {
 // CHECK-NEXT:                 debug_print(
 // CHECK-NEXT:                     $level,
 // CHECK-NEXT:                     ($line) as u32,
-// CHECK-NEXT:                     c"run".as_ptr(),
-// CHECK-NEXT:                     core::ptr::addr_of!($modulename) as *const i8,
+// CHECK-NEXT:                     ($filename) as *const i8,
+// CHECK-NEXT:                     $modulename,
 // CHECK-NEXT:                     ($component) as u32,
-// CHECK-NEXT:                     c"exec\n".as_ptr(),
-// CHECK-NEXT:                 )
-// CHECK-NEXT:             };
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! DO_DEBUG_PRINT__2 {
-// CHECK-NEXT:     ($level:expr, $line:expr, $modulename:expr, $component:expr) => {
-// CHECK-NEXT:         if IS_DEBUG_ENABLED!($level, $component) {
-// CHECK-NEXT:             unsafe {
-// CHECK-NEXT:                 debug_print(
-// CHECK-NEXT:                     $level,
-// CHECK-NEXT:                     ($line) as u32,
-// CHECK-NEXT:                     c"run".as_ptr(),
-// CHECK-NEXT:                     core::ptr::addr_of!($modulename) as *const i8,
-// CHECK-NEXT:                     ($component) as u32,
-// CHECK-NEXT:                     c"level one\n".as_ptr(),
+// CHECK-NEXT:                     ($__VA_ARGS____0) as *const i8,
+// CHECK-NEXT:                     $($__VA_ARGS__,)*
 // CHECK-NEXT:                 )
 // CHECK-NEXT:             };
 // CHECK-NEXT:         }
@@ -120,8 +104,22 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn run() {
-// CHECK-NEXT:     DO_DEBUG_PRINT!(0x2i32 as u32, 38i32, module_name, 0x10i32);
-// CHECK-NEXT:     DO_DEBUG_PRINT__2!(0x1i32 as u32, 39i32, module_name, 0x10i32);
+// CHECK-NEXT:     DO_DEBUG_PRINT!(
+// CHECK-NEXT:         0x2i32 as u32,
+// CHECK-NEXT:         38i32,
+// CHECK-NEXT:         c"run".as_ptr() as *mut i8,
+// CHECK-NEXT:         core::ptr::addr_of!(module_name) as *const i8,
+// CHECK-NEXT:         0x10i32,
+// CHECK-NEXT:         c"exec\n".as_ptr() as *mut i8
+// CHECK-NEXT:     );
+// CHECK-NEXT:     DO_DEBUG_PRINT!(
+// CHECK-NEXT:         0x1i32 as u32,
+// CHECK-NEXT:         39i32,
+// CHECK-NEXT:         c"run".as_ptr() as *mut i8,
+// CHECK-NEXT:         core::ptr::addr_of!(module_name) as *const i8,
+// CHECK-NEXT:         0x10i32,
+// CHECK-NEXT:         c"level one\n".as_ptr() as *mut i8
+// CHECK-NEXT:     );
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {

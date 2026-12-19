@@ -108,9 +108,9 @@ int main(void) {
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_1:__slate_compound_[0-9]+]]: ld_one = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_2:__slate_compound_[0-9]+]]: ld_one = unsafe { core::mem::zeroed() };
 // CHECK-NEXT:     let mut [[SLATE_COMPOUND_3:__slate_compound_[0-9]+]]: ld_box = unsafe { core::mem::zeroed() };
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let lib: *mut () = dl_open!();
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let lib: *mut () = dl_open!();
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let lib: *mut () = dl_open!() as *mut ();
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut i8);
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let lib: *mut () = dl_open!(c"./libdep.so".as_ptr() as *mut u8);
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let lib: *mut () = dl_open!(c".\\dep.dll".as_ptr() as *mut i8) as *mut ();
 // CHECK-NEXT:     if lib.is_null() {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         println!("open failed");
@@ -121,116 +121,104 @@ int main(void) {
 // CHECK-NEXT:     }
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let identity: Option<unsafe extern "C-unwind" fn(LongDouble) -> LongDouble> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(LongDouble) -> LongDouble>>(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_identity".as_ptr() as *mut i8),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let identity: Option<unsafe extern "C-unwind" fn(f128) -> f128> = unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(f128) -> f128>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__6!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__6!(lib),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_identity".as_ptr() as *mut u8),
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let identity: Option<unsafe extern "C-unwind" fn(f64) -> f64> = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(f64) -> f64>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_identity".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let sum10: Option<unsafe extern "C-unwind" fn(LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble) -> LongDouble> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble, LongDouble) -> LongDouble>>(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_sum10".as_ptr() as *mut i8),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let sum10: Option<unsafe extern "C-unwind" fn(f128, f128, f128, f128, f128, f128, f128, f128, f128, f128) -> f128> = unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(f128, f128, f128, f128, f128, f128, f128, f128, f128, f128) -> f128>>(
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_sum10".as_ptr() as *mut u8),
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let sum10: Option<unsafe extern "C-unwind" fn(f64, f64, f64, f64, f64, f64, f64, f64, f64, f64) -> f64> = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(f64, f64, f64, f64, f64, f64, f64, f64, f64, f64) -> f64>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym__9!(lib),
-// X86_64-PC-WINDOWS-MSVC-NEXT:         )
-// X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let mix: Option<unsafe extern "C-unwind" fn(i64, f64, f64, u32, f64, f32, f64, i32, f64, f64) -> f64> = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(i64, f64, f64, u32, f64, f32, f64, i32, f64, f64) -> f64>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym__3!(lib),
-// X86_64-PC-WINDOWS-MSVC-NEXT:         )
-// X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let pair_swap: Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair> = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym__7!(lib),
-// X86_64-PC-WINDOWS-MSVC-NEXT:         )
-// X86_64-PC-WINDOWS-MSVC-NEXT:     };
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let one_half: Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one> = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one>>(
-// CHECK-NEXT:             dl_sym__5!(lib),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_sum10".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let mix: Option<unsafe extern "C-unwind" fn(i64, f64, LongDouble, u32, LongDouble, f32, LongDouble, i32, f64, LongDouble) -> LongDouble> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(i64, f64, LongDouble, u32, LongDouble, f32, LongDouble, i32, f64, LongDouble) -> LongDouble>>(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_mix".as_ptr() as *mut i8),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let mix: Option<unsafe extern "C-unwind" fn(i64, f64, f128, u32, f128, f32, f128, i32, f64, f128) -> f128> = unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(i64, f64, f128, u32, f128, f32, f128, i32, f64, f128) -> f128>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let box_bump: Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box> = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box>>(
-// CHECK-NEXT:             dl_sym__2!(lib),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_mix".as_ptr() as *mut u8),
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let mix: Option<unsafe extern "C-unwind" fn(i64, f64, f64, u32, f64, f32, f64, i32, f64, f64) -> f64> = unsafe {
+// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(i64, f64, f64, u32, f64, f32, f64, i32, f64, f64) -> f64>>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_mix".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let pair_swap: Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair> = unsafe {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let pair_swap: Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair> = unsafe {
+// CHECK-NEXT:     let pair_swap: Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair>>(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__10!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__10!(lib),
-// X86_64-PC-WINDOWS-MSVC-NEXT:     let call: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f64, f64) -> f64>, f64, f64) -> f64> = unsafe {
-// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f64, f64) -> f64>, f64, f64) -> f64>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym__4!(lib),
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_pair_swap".as_ptr() as *mut i8),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_pair_swap".as_ptr() as *mut u8),
+// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(ld_pair) -> ld_pair>>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_pair_swap".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let one_half: Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one> = unsafe {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let one_half: Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one> = unsafe {
+// CHECK-NEXT:     let one_half: Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one>>(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__3!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__3!(lib),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         )
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         )
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     };
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     let box_bump: Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box> = unsafe {
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let box_bump: Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box> = unsafe {
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_one_half".as_ptr() as *mut i8),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_one_half".as_ptr() as *mut u8),
+// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(ld_one) -> ld_one>>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_one_half".as_ptr() as *mut i8),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
+// CHECK-NEXT:     let box_bump: Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box>>(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__7!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__7!(lib),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         )
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         )
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     };
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_box_bump".as_ptr() as *mut i8),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_box_bump".as_ptr() as *mut u8),
+// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(ld_box) -> ld_box>>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_box_bump".as_ptr() as *mut i8),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let call: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(LongDouble, LongDouble) -> LongDouble>, LongDouble, LongDouble) -> LongDouble> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(LongDouble, LongDouble) -> LongDouble>, LongDouble, LongDouble) -> LongDouble>>(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_call".as_ptr() as *mut i8),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let call: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f128, f128) -> f128>, f128, f128) -> f128> = unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f128, f128) -> f128>, f128, f128) -> f128>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__9!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__9!(lib),
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:         )
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:         )
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:     };
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:     };
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_call".as_ptr() as *mut u8),
+// X86_64-PC-WINDOWS-MSVC-NEXT:     let call: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f64, f64) -> f64>, f64, f64) -> f64> = unsafe {
+// X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f64, f64) -> f64>, f64, f64) -> f64>>(
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_call".as_ptr() as *mut i8),
+// CHECK-NEXT:         )
+// CHECK-NEXT:     };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let vsum: Option<unsafe extern "C-unwind" fn(LongDouble, i32, ...) -> LongDouble> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(LongDouble, i32, ...) -> LongDouble>>(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_vsum".as_ptr() as *mut i8),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let vsum: Option<unsafe extern "C-unwind" fn(f128, i32, ...) -> f128> = unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(f128, i32, ...) -> f128>>(
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_vsum".as_ptr() as *mut u8),
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let vsum: Option<unsafe extern "C-unwind" fn(f64, i32, ...) -> f64> = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(f64, i32, ...) -> f64>>(
-// CHECK-NEXT:             dl_sym__8!(lib),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_vsum".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     let box_layout: Option<unsafe extern "C-unwind" fn(*mut u64, *mut u64) -> u64> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(*mut u64, *mut u64) -> u64>>(
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(*mut u64, *mut u64) -> u64>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib),
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_box_layout".as_ptr() as *mut i8),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_box_layout".as_ptr() as *mut u8),
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(*mut u64, *mut u64) -> u64>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym__10!(lib),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_box_layout".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:     let vcall: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(LongDouble, i32, ...) -> LongDouble>, LongDouble, LongDouble) -> LongDouble> = unsafe {
 // X86_64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(LongDouble, i32, ...) -> LongDouble>, LongDouble, LongDouble) -> LongDouble>>(
+// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_vcall".as_ptr() as *mut i8),
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:     let vcall: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f128, i32, ...) -> f128>, f128, f128) -> f128> = unsafe {
 // AARCH64-UNKNOWN-LINUX-GNU-NEXT:         core::mem::transmute::<*mut (), Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f128, i32, ...) -> f128>, f128, f128) -> f128>>(
-// X86_64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__4!(lib),
-// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym__4!(lib),
+// AARCH64-UNKNOWN-LINUX-GNU-NEXT:             dl_sym!(lib, c"ld_vcall".as_ptr() as *mut u8),
 // X86_64-PC-WINDOWS-MSVC-NEXT:     let vcall: Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f64, i32, ...) -> f64>, f64, f64) -> f64> = unsafe {
 // X86_64-PC-WINDOWS-MSVC-NEXT:         core::mem::transmute::<Option<unsafe extern "C-unwind" fn() -> i64>, Option<unsafe extern "C-unwind" fn(Option<unsafe extern "C-unwind" fn(f64, i32, ...) -> f64>, f64, f64) -> f64>>(
-// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym__6!(lib),
+// X86_64-PC-WINDOWS-MSVC-NEXT:             dl_sym!(lib, c"ld_vcall".as_ptr() as *mut i8),
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     if identity == None || sum10 == None || mix == None || pair_swap == None

@@ -4,9 +4,8 @@ use super::ctype::QualType;
 use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::numeric::ResolveError;
 use super::operand::Operand;
-use super::pragmas::FloatingRegion;
 use super::typer::{Lanes, Slot, Step};
-use crate::ast::{MacroExpansionId, Span};
+use crate::ast::{MacroExpansionId, NodeId, Span};
 use crate::const_expr::{BinaryOp, StringLiteral};
 use crate::ir::MacroWrap;
 use crate::ir::{
@@ -479,56 +478,46 @@ pub(super) enum Planned {
 
 pub(super) struct Stmt {
     pub site: Span<()>,
-    pub macros: Macros,
     pub kind: StmtKind,
 }
 
+#[derive(Clone)]
 pub(super) enum StmtKind {
+    Ast(NodeId),
     Null,
     Expr(ExprId),
-    Decl(Vec<DeclId>),
     Return(Option<ExprId>),
-    Compound {
-        floating: FloatingRegion,
+    Compound(Vec<StmtId>),
+    MacroRegion {
+        expansion: MacroExpansionId,
         statements: Vec<StmtId>,
     },
     If {
         condition: ExprId,
-        then_branch: StmtId,
-        else_branch: Option<StmtId>,
+        then_branch: Vec<StmtId>,
+        else_branch: Option<Vec<StmtId>>,
     },
     While {
         condition: ExprId,
-        body: StmtId,
+        body: Vec<StmtId>,
     },
     DoWhile {
-        body: StmtId,
+        body: Vec<StmtId>,
         condition: ExprId,
     },
     For {
-        init: Option<StmtId>,
+        init: Vec<StmtId>,
         condition: Option<ExprId>,
         increment: Option<ExprId>,
-        body: StmtId,
+        body: Vec<StmtId>,
     },
-    Switch {
-        discriminant: ExprId,
-        body: StmtId,
-    },
-    Case {
-        low: Operand,
-        high: Option<Operand>,
-        body: StmtId,
-    },
-    Default(StmtId),
     Label {
         label: BindingId,
-        body: StmtId,
+        name: String,
+        body: Vec<StmtId>,
     },
     Goto(BindingId),
     ComputedGoto(ExprId),
-    Break(StmtId),
-    Continue(StmtId),
 }
 
 pub(super) struct Decl {

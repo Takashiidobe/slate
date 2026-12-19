@@ -2,7 +2,7 @@ use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
     Assert, BuiltinCallee, BuiltinFacts, BuiltinFold, Callee as HirCallee, Category, ExprId,
-    ExprKind as HirKind, Extent, Measure, TypeEvaluation, UnaryArith, Update,
+    ExprKind as HirKind, Extent, Macros, Measure, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
@@ -10,8 +10,8 @@ use super::operand::{Lvalue, Operand};
 use super::typer::{Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{
-    ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, Span, TypeName,
-    TypeOfOperand, TypeSpecifier,
+    ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, NodeId, SehHandler,
+    Span, Stmt, StmtKind, TypeName, TypeOfOperand, TypeSpecifier,
 };
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
@@ -39,7 +39,107 @@ impl<'a> AstIndex<'a> {
     }
 }
 
+pub(super) struct StatementIndex<'a> {
+    pub(super) exprs: AstIndex<'a>,
+    stmts: HashMap<NodeId, &'a Stmt>,
+}
+
+impl<'a> StatementIndex<'a> {
+    pub(super) fn stmt(&self, node: NodeId) -> Result<&'a Stmt, ResolveError> {
+        self.stmts.get(&node).copied().ok_or(ResolveError::Internal(
+            "HIR statement without its AST statement",
+        ))
+    }
+}
+
+fn statement_roots<'a>(
+    stmt: &'a Stmt,
+    stmts: &mut HashMap<NodeId, &'a Stmt>,
+    exprs: &mut Vec<&'a Expr>,
+) {
+    stmts.insert(stmt.id, stmt);
+    let mut children: Vec<&'a Stmt> = Vec::new();
+    match &stmt.value {
+        StmtKind::Expr(e) | StmtKind::Return(e) | StmtKind::ComputedGoto(e) => exprs.push(e),
+        StmtKind::Block(body) => children.extend(body),
+        StmtKind::If {
+            condition,
+            then_branch,
+            else_branch,
+        } => {
+            exprs.push(condition);
+            children.push(then_branch);
+            children.extend(else_branch.as_deref());
+        }
+        StmtKind::IfDeclaration {
+            then_branch,
+            else_branch,
+            ..
+        } => {
+            children.push(then_branch);
+            children.extend(else_branch.as_deref());
+        }
+        StmtKind::While { condition, body } | StmtKind::DoWhile { body, condition } => {
+            exprs.push(condition);
+            children.push(body);
+        }
+        StmtKind::For {
+            init,
+            condition,
+            increment,
+            body,
+        } => {
+            children.extend(init.as_deref());
+            exprs.extend(condition.iter().chain(increment));
+            children.push(body);
+        }
+        StmtKind::Switch { body, .. }
+        | StmtKind::SwitchDeclaration { body, .. }
+        | StmtKind::Labeled { body, .. }
+        | StmtKind::SwitchLabel { body, .. }
+        | StmtKind::Attributed { body, .. }
+        | StmtKind::Defer(body)
+        | StmtKind::Omp { body, .. } => children.push(body),
+        StmtKind::SehTry { body, handler } => {
+            children.push(body);
+            children.push(match handler {
+                SehHandler::Except { body, .. } | SehHandler::Finally(body) => body,
+            });
+        }
+        StmtKind::Comment(_)
+        | StmtKind::Null
+        | StmtKind::ReturnVoid
+        | StmtKind::Decl(_)
+        | StmtKind::StaticAssert(_)
+        | StmtKind::Attribute(_)
+        | StmtKind::LocalLabelDecl(_)
+        | StmtKind::Asm(_)
+        | StmtKind::MsAsm(_)
+        | StmtKind::Goto(_)
+        | StmtKind::NestedFunction(_)
+        | StmtKind::Pragma(_)
+        | StmtKind::Break
+        | StmtKind::Continue
+        | StmtKind::NamedBreak(_)
+        | StmtKind::NamedContinue(_)
+        | StmtKind::SehLeave => {}
+    }
+    for child in children {
+        statement_roots(child, stmts, exprs);
+    }
+}
+
 impl TypeResolver {
+    pub(super) fn statement_index<'a>(&self, stmt: &'a Stmt) -> StatementIndex<'a> {
+        let mut stmts = HashMap::default();
+        let mut exprs = Vec::new();
+        statement_roots(stmt, &mut stmts, &mut exprs);
+        StatementIndex {
+            exprs: self.ast_index(exprs),
+            stmts,
+        }
+    }
+
     fn ast_index<'a>(&self, roots: impl IntoIterator<Item = &'a Expr>) -> AstIndex<'a> {
         let mut nodes = HashMap::default();
         let mut pending: Vec<&'a Expr> = roots.into_iter().collect();
@@ -193,9 +293,11 @@ impl Lowerer {
                 let value = self.expr(ast, operand)?;
                 return self.apply_steps(value, &[step]);
             }
-            HirKind::Load(operand) | HirKind::Decay(operand) => {
+            HirKind::Decay(operand) => return self.expr(ast, operand),
+            HirKind::Load(operand) => {
                 let object = &self.types.hir[operand];
-                if object.category == Category::LValue && object.macros.has_holes() {
+                if object.category == Category::LValue && self.holes_whole_arguments(&object.macros)
+                {
                     return self.read_argument_place(ast, operand);
                 }
                 return self.expr(ast, operand);
@@ -534,14 +636,18 @@ impl Lowerer {
                 index,
                 index_first,
                 negate,
-                ..
+                subscript,
             } => {
                 let (left, right) = if index_first {
                     (index, pointer)
                 } else {
                     (pointer, index)
                 };
-                let left = self.expr(ast, left)?;
+                let left = if subscript {
+                    self.subscript_base(ast, left)?
+                } else {
+                    self.expr(ast, left)?
+                };
                 let right = self.expr(ast, right)?;
                 let (pointer, amount) = if index_first {
                     (right, left)
@@ -1879,6 +1985,32 @@ impl Lowerer {
         let mut place = self.deref(cast)?;
         place.place.access = place.place.access.union(access);
         Ok(place)
+    }
+
+    fn subscript_base(&mut self, ast: &AstIndex, id: ExprId) -> Result<Operand, ResolveError> {
+        let (base, steps) = self.unconverted(id);
+        if let HirKind::Decay(object) = self.types.hir[base].kind
+            && self.types.hir[object].category == Category::LValue
+            && self.holes_whole_arguments(&self.types.hir[object].macros)
+        {
+            let value = self.read_argument_place(ast, object)?;
+            return self.apply_steps(value, &steps);
+        }
+        self.expr(ast, id)
+    }
+
+    fn holes_whole_arguments(&self, macros: &Macros) -> bool {
+        macros.has_holes()
+            && macros.wraps.iter().all(|wrap| match *wrap {
+                MacroWrap::Argument {
+                    expansion,
+                    argument,
+                } => !self
+                    .types
+                    .macro_structure
+                    .is_list_argument(expansion, argument),
+                MacroWrap::Value(_) => true,
+            })
     }
 
     fn read_argument_place(
