@@ -2,6 +2,7 @@
 
 <!-- toc -->
 - [Why](#why)
+- [Goals and measures](#goals-and-measures)
 - [The rule: HIR is desugared](#the-rule-hir-is-desugared)
   - [Decisions that stay in lowering](#decisions-that-stay-in-lowering)
 - [Pipeline position](#pipeline-position)
@@ -39,6 +40,25 @@ checker already knew.
 
 With HIR the elaborator decides once and writes the decision into the node it
 returns. Lowering matches on that node. A missing fact cannot be represented.
+
+## Goals and measures
+
+The rewrite exists to simplify sema. It does not change slate-ir or the
+backend. Judge each phase against these measures, and re-measure at the end of
+every phase:
+
+| Measure | Baseline (2026-12-18, after 3.5.3) | Direction |
+| --- | --- | --- |
+| Translate time, sqlite3 amalgamation, `slate` release | not measured yet | roughly unchanged (no regression) |
+| `TypeResolver` fields keyed by AST `NodeId` | 27 | down, target 0 |
+| Missing-fact `Internal`s in lowering ("not recorded", "without a", "missing", "unresolved") | 31 of 181 `Internal`s | down, target 0 |
+| Checker/lowering disagreement bugs found | 1 (parameter alignment, 3.5.2) | found and fixed |
+
+Simpler means fewer side tables, fewer missing-fact errors and fewer lines in
+lowering. A phase that adds structure without moving these numbers needs a
+reason. Translation time must stay roughly the same: HIR building must not add
+noticeable cost over the AST-keyed tables it replaces. Measure with the corpus
+harness and compare against native compile time ([perf parity](c-corpus.md)).
 
 ## The rule: HIR is desugared
 
