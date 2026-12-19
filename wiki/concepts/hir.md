@@ -41,6 +41,13 @@ checker already knew.
 With HIR the elaborator decides once and writes the decision into the node it
 returns. Lowering matches on that node. A missing fact cannot be represented.
 
+The end state is AST → HIR → IR: the HIR holds everything needed to lower to
+IR, and lowering never reads the AST or an AST-keyed table. Checker work that
+lowering also needs runs over HIR too, so both see the same nodes; the constant
+folder is the next case (slate-5exy.29.3.5.6.4). A fact recorded on a node only
+to spare lowering an AST read, such as 3.5.6.3's fold caches, is temporary
+until that work reads HIR.
+
 ## Goals and measures
 
 The rewrite exists to simplify sema. It does not change slate-ir or the
