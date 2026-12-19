@@ -5,6 +5,7 @@ use super::ctype::convert::ConversionContext;
 use super::ctype::{CTypeKind, Extent, QualType};
 use super::expression::Lowerer;
 use super::numeric::ResolveError;
+use super::operand::Operand;
 use super::types::TypeResolver;
 use crate::ast::{Designator, Expr, ExprKind, Initializer, InitializerItem, NodeId, Span};
 use crate::const_expr::{Encoding, StringLiteral, wrap_to_width};
@@ -1102,6 +1103,37 @@ impl TypeResolver {
                 )
             })
             .collect()
+    }
+
+    pub(super) fn constant_component(
+        &mut self,
+        site: &Span<impl Sized>,
+        operand: Operand,
+        imaginary: bool,
+    ) -> Result<Operand, ResolveError> {
+        if self.ctypes.is_complex_domain(operand.c) {
+            if !matches!(operand.value.node.value, ValueKind::Aggregate { .. }) {
+                return Err(ResolveError::Rejected("nonconstant unary expression"));
+            }
+            let c = self.ctypes.arithmetic_component(operand.c);
+            let value = constant_projection(
+                self,
+                operand.value,
+                AggregateTarget::Index(u64::from(imaginary)),
+                self.ir_type(c),
+                site,
+            )?;
+            return Ok(Operand { c, value });
+        }
+        if !imaginary {
+            return Ok(operand);
+        }
+        let zero = if self.ctypes.is_floating(operand.c) {
+            Number::FloatBits(0)
+        } else {
+            Number::Integer(0u8.into())
+        };
+        Ok(self.operand(site, operand.c, ValueKind::Constant(zero)))
     }
 
     pub(super) fn constant_member(

@@ -2,7 +2,7 @@ use num_bigint::{BigInt, Sign};
 
 use super::builtins::{ConstantBuiltin, CustomBuiltin, mask_register_builtin};
 use super::hir::{
-    BuiltinCallee, BuiltinFacts, BuiltinFold, ExprId, ExprKind as HirKind, UnaryArith,
+    BuiltinCallee, BuiltinFacts, BuiltinFold, ExprId, ExprKind as HirKind, Measure, UnaryArith,
 };
 use super::hir_build::rederived;
 use super::numeric::{Context, ResolveError};
@@ -106,6 +106,22 @@ impl TypeResolver {
                 }
                 self.arithmetic_conversion(context, operand, step.to, step.reason)
             }
+            HirKind::Layout { value, .. } => {
+                let value = match value {
+                    ValueKind::LayoutQuery { amount, .. } => {
+                        ValueKind::Constant(Number::Integer((*amount).into()))
+                    }
+                    value => value.clone(),
+                };
+                Ok(self.operand(&site, c, value))
+            }
+            HirKind::VlaSize { measure, .. } => Err(ResolveError::Rejected(match measure {
+                Measure::Size => "sizeof of a variably modified type is not a constant",
+                Measure::Count => "_Countof of a variable length array",
+            })),
+            HirKind::OffsetOf { .. } => {
+                Err(ResolveError::Rejected("offsetof with a nonconstant index"))
+            }
             &HirKind::Unary { op, operand } => {
                 if self.ctypes.is_pointer(self.unconverted_type(operand)) {
                     return Err(ResolveError::Rejected("nonconstant unary expression"));
@@ -115,7 +131,8 @@ impl TypeResolver {
                     UnaryArith::Minus => UnaryOp::Minus,
                     UnaryArith::BitNot => UnaryOp::BitNot,
                     UnaryArith::Real | UnaryArith::Imag => {
-                        return Err(ResolveError::Unimplemented(UNPORTED));
+                        let operand = self.fold(context, operand)?;
+                        return self.constant_component(&site, operand, op == UnaryArith::Imag);
                     }
                 };
                 let operand = self.fold(context, operand)?;

@@ -543,6 +543,13 @@ it and phase 6 deletes it.
   units. `PredefinedName` keeps the identifier semantics of `__func__`.
   Plan writes still refer to node IDs until the initializer migration
   (slate-5exy.29.5), which also owns compound literal storage and extents.
+  `Layout` folds the measured amount of a `LayoutQuery` to an integer.
+  Ordinary lowering retains the query. Annotated layout constants already
+  have their final value, including the signed result of
+  `__builtin_types_compatible_p`. `VlaSize` and runtime `OffsetOf` reject
+  constant evaluation without evaluating the bound or index.
+  `__real__` and `__imag__` select components of constant complex aggregates.
+  For a real scalar the imaginary part is zero in the operand's type.
   Pointer operations fold the operands before their slot conversions.
   `Offset` preserves source order through `index_first`. The operand's
   `Convert` performs the explicit conversion once, using the recorded

@@ -1676,9 +1676,14 @@ impl TypeResolver {
                 )
             }
             ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {
-                let resolved = self.resolve_type_name(ty)?;
+                let resolved = self.type_name(ty)?;
                 let atomic = self.ctypes.quals(resolved).is_atomic;
                 let ty = self.ir_type(resolved);
+                if matches!(e.value, ExprKind::SizeOfType { .. }) && self.has_runtime_size(&ty) {
+                    return Err(ResolveError::Rejected(
+                        "sizeof of a variably modified type is not a constant",
+                    ));
+                }
                 let layout = self
                     .measured_storage(&ty, atomic, matches!(e.value, ExprKind::SizeOfType { .. }))
                     .map_err(|error| match error {
@@ -1792,13 +1797,9 @@ impl TypeResolver {
                             semantics: crate::ir::ArithSema::Exact,
                         },
                     ),
-                    UnaryOp::Real | UnaryOp::Imag if !self.ctypes.is_complex_domain(operand.c) => {
+                    UnaryOp::Real | UnaryOp::Imag => {
                         self.typed(e)?;
-                        let operand = self.folded_operand(context, e, Slot::Operand, operand)?;
-                        if *op == UnaryOp::Real {
-                            return Ok(operand);
-                        }
-                        (operand.c, ValueKind::Constant(Number::Integer(0u8.into())))
+                        return self.constant_component(e, operand, *op == UnaryOp::Imag);
                     }
                     _ => return Err(ResolveError::Rejected("nonconstant unary expression")),
                 }
