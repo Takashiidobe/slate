@@ -62,8 +62,6 @@ impl Lowerer {
         let abi = Some(self.c_abi_signature(signature, &ty, None, &target)?);
         let enclosing = (
             std::mem::replace(&mut self.return_type, return_c),
-            std::mem::take(&mut self.break_targets),
-            std::mem::take(&mut self.continue_targets),
             std::mem::take(&mut self.switches),
             std::mem::take(&mut self.seh_leave_targets),
         );
@@ -77,13 +75,7 @@ impl Lowerer {
                 prologue.extend(body);
                 Ok((parameters, prologue))
             });
-        (
-            self.return_type,
-            self.break_targets,
-            self.continue_targets,
-            self.switches,
-            self.seh_leave_targets,
-        ) = enclosing;
+        (self.return_type, self.switches, self.seh_leave_targets) = enclosing;
         self.types.function_names = enclosing_names;
         let (parameters, body) = lowered?;
         let captures = self.block_captures(e.id, block)?;

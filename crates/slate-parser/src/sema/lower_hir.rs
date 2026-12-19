@@ -72,12 +72,24 @@ fn statement_roots<'a>(
             children.extend(else_branch.as_deref());
         }
         StmtKind::IfDeclaration {
+            condition,
             then_branch,
             else_branch,
             ..
         } => {
+            exprs.extend(condition);
             children.push(then_branch);
             children.extend(else_branch.as_deref());
+        }
+        StmtKind::Switch { discriminant, body } => {
+            exprs.push(discriminant);
+            children.push(body);
+        }
+        StmtKind::SwitchDeclaration {
+            discriminant, body, ..
+        } => {
+            exprs.extend(discriminant);
+            children.push(body);
         }
         StmtKind::While { condition, body } | StmtKind::DoWhile { body, condition } => {
             exprs.push(condition);
@@ -93,9 +105,7 @@ fn statement_roots<'a>(
             exprs.extend(condition.iter().chain(increment));
             children.push(body);
         }
-        StmtKind::Switch { body, .. }
-        | StmtKind::SwitchDeclaration { body, .. }
-        | StmtKind::Labeled { body, .. }
+        StmtKind::Labeled { body, .. }
         | StmtKind::SwitchLabel { body, .. }
         | StmtKind::Attributed { body, .. }
         | StmtKind::Defer(body)
@@ -456,7 +466,7 @@ impl Lowerer {
         Ok(finished)
     }
 
-    fn unconverted(&self, mut id: ExprId) -> (ExprId, Vec<Step>) {
+    pub(super) fn unconverted(&self, mut id: ExprId) -> (ExprId, Vec<Step>) {
         let mut steps = Vec::new();
         while let HirKind::Convert { step, operand } = self.types.hir[id].kind {
             steps.push(step);

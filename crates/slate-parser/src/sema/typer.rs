@@ -79,7 +79,6 @@ pub(super) enum Slot {
     Then,
     Else,
     Result,
-    Discriminant,
     CaseStart,
     CaseEnd,
     Argument(usize),
@@ -1961,15 +1960,9 @@ impl TypeResolver {
         Ok(())
     }
 
-    pub(super) fn record_switch(
-        &mut self,
-        switch: &Stmt,
-        discriminant: &Expr,
-    ) -> Result<QualType, ResolveError> {
+    pub(super) fn switch_promotion(&mut self, discriminant: &Expr) -> Result<Step, ResolveError> {
         let c = self.operand_type(discriminant)?;
-        let promotion = self.promotion(c);
-        self.record_steps(switch, Slot::Discriminant, vec![promotion]);
-        Ok(promotion.to)
+        Ok(self.promotion(c))
     }
 
     pub(super) fn record_extent(&mut self, size: &Expr) -> Result<(), ResolveError> {
@@ -2011,20 +2004,20 @@ impl TypeResolver {
         Ok(())
     }
 
-    pub(super) fn record_case(
+    pub(super) fn case_steps(
         &mut self,
         label: &Stmt,
         slot: Slot,
         value: &Expr,
         switch: QualType,
-    ) -> Result<(), ResolveError> {
+    ) -> Result<Vec<Step>, ResolveError> {
         let from = self.operand_type(value)?;
-        self.record_cast(
+        self.cast_steps(
             label,
             slot,
             value,
             from,
-            switch,
+            &[switch],
             ConversionReason::Promotion,
         )
     }
@@ -2058,6 +2051,20 @@ impl TypeResolver {
         targets: &[QualType],
         reason: ConversionReason,
     ) -> Result<(), ResolveError> {
+        let steps = self.cast_steps(owner, slot, operand, from, targets, reason)?;
+        self.record_steps(owner, slot, steps);
+        Ok(())
+    }
+
+    fn cast_steps(
+        &mut self,
+        owner: &Span<impl Sized>,
+        slot: Slot,
+        operand: &Expr,
+        from: QualType,
+        targets: &[QualType],
+        reason: ConversionReason,
+    ) -> Result<Vec<Step>, ResolveError> {
         let context = match reason {
             ConversionReason::Assign => ConversionContext::Assign,
             ConversionReason::Arg | ConversionReason::Vararg => ConversionContext::Arg,
@@ -2090,8 +2097,7 @@ impl TypeResolver {
                 self.warn(warning, message, operand);
             }
         }
-        self.record_steps(owner, slot, steps);
-        Ok(())
+        Ok(steps)
     }
 
     fn promotion(&mut self, c: QualType) -> Step {

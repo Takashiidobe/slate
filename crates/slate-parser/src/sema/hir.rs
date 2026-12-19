@@ -498,19 +498,40 @@ pub(super) enum StmtKind {
         else_branch: Option<Vec<StmtId>>,
     },
     While {
+        id: BindingId,
         condition: ExprId,
         body: Vec<StmtId>,
     },
     DoWhile {
+        id: BindingId,
         body: Vec<StmtId>,
         condition: ExprId,
     },
     For {
+        id: BindingId,
         init: Vec<StmtId>,
         condition: Option<ExprId>,
         increment: Option<ExprId>,
         body: Vec<StmtId>,
     },
+    Switch {
+        id: BindingId,
+        discriminant: ExprId,
+        body: Vec<StmtId>,
+    },
+    Case {
+        switch: BindingId,
+        start: ExprId,
+        end: Option<ExprId>,
+        body: Vec<StmtId>,
+    },
+    Default {
+        switch: BindingId,
+        body: Vec<StmtId>,
+    },
+    Break(BindingId),
+    Continue(BindingId),
+    SelectionDeclaration(NodeId),
     Label {
         label: BindingId,
         name: String,

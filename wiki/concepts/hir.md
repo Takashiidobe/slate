@@ -210,11 +210,10 @@ node:
 
 Statements are mostly one-to-one with `StmtKind`, with names resolved:
 
-- `Goto(BindingId)`, `Break(StmtId)`, `Continue(StmtId)`; named jumps point at
-  their loop (`named_jumps` goes away), and lowering's `break_targets` /
-  `continue_targets` stacks become a lookup of the target's IR label.
-- `Switch { discriminant (converted), cases: Vec<(range, StmtId)> }` with
-  folded case values.
+- `Goto(BindingId)`, `Break(BindingId)`, `Continue(BindingId)`: a jump names
+  its target loop or switch's IR label (built in 4.2).
+- `Switch { id, discriminant (converted) }` with `Case` / `Default` nodes in its
+  body (built in 4.2).
 - `Compound { fp_region, stmts }`: the `FloatingPragmas` state is on the node,
   so lowering does not replay pragmas.
 - `If` / `While` / `For` hold a condition `ExprId` with its C type. Lowering
@@ -241,11 +240,30 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   source order without a placeholder node.
 - `Lowerer::statement` looks up the node and lowers it with a
   `StatementIndex` (statements by `NodeId` plus an `AstIndex` over the
-  expression roots of migrated kinds). Jump targets are keyed by `StmtId`;
-  AST callers (switch, OpenMP loops, named jumps) map through `stmt_ids`.
+  expression roots of migrated kinds).
 - A labeled statement-expression result is split by
   `statement_expression_parts`; the checker builds that labels-around-`;`
   shape as `Label` nodes on the original statement ids (`result_label`).
+- 4.2: a loop or switch node carries its IR label (`id: BindingId`), minted by
+  the checker before it builds the body. `Break(BindingId)` and
+  `Continue(BindingId)` name that label directly: the checker keeps
+  `break_targets` / `continue_targets` / `named_targets` stacks of labels, so
+  plain and named jumps resolve at check time and lowering has no jump stacks,
+  `jump_targets` or `named_jumps`. An OpenMP loop reads its innermost `For`'s
+  label. (The design above said `Break(StmtId)`; the label is simpler because
+  the body is built before the loop's `StmtId` exists.)
+- `Switch { id, discriminant }` holds the promoted discriminant as a `Convert`
+  step. `Case { switch, start, end }` holds each value as an `ExprId` with its
+  conversion to the promoted switch type as steps (`TypeResolver::case_steps`);
+  lowering folds the unconverted value and then applies the steps, so a
+  literal keeps its spelling. `Default { switch }`. The `Discriminant` slot is
+  gone and case steps never reach `operand_conversions`.
+- `IfDeclaration` / `SwitchDeclaration` are a `Compound` of a
+  `SelectionDeclaration(NodeId)` leaf (the declaration, lowered from the AST
+  until phase 5) and the `If` / `Switch`. One without a condition is an
+  `Unimplemented` error recorded by the checker.
+- Lowering keeps a `switches` stack only for the fallthrough-attribute check on
+  `Attribute` leaves (slate-5exy.29.4.6).
 
 Declarations carry what lowering now re-derives:
 

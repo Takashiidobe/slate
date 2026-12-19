@@ -86,7 +86,6 @@ pub struct TypeResolver {
     pub(super) typeof_operands: HashMap<crate::ast::NodeId, QualType>,
     pub(super) expression_types: HashMap<crate::ast::NodeId, super::typer::Typed>,
     pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
-    pub(super) named_jumps: HashMap<crate::ast::NodeId, crate::ast::NodeId>,
     pub(super) compound_storage: HashMap<crate::ast::NodeId, crate::ir::StorageDuration>,
     pub(super) conversions: HashMap<crate::ast::NodeId, super::ctype::convert::Conversion>,
     pub(super) operand_conversions:
@@ -242,7 +241,6 @@ impl TypeResolver {
             typeof_operands: HashMap::new(),
             expression_types: HashMap::new(),
             constexpr_values: HashMap::new(),
-            named_jumps: HashMap::new(),
             compound_storage: HashMap::new(),
             conversions: HashMap::new(),
             operand_conversions: HashMap::new(),

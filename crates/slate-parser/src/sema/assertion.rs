@@ -137,9 +137,9 @@ struct Checker<'a> {
 #[derive(Default)]
 struct StatementContext {
     returns: Returns,
-    loops: usize,
-    breakables: usize,
-    switches: Vec<Option<QualType>>,
+    continue_targets: Vec<BindingId>,
+    break_targets: Vec<BindingId>,
+    switches: Vec<SwitchTarget>,
     labels: Vec<String>,
     named_targets: Vec<NamedTarget>,
     seh_try_bodies: usize,
@@ -171,8 +171,14 @@ enum SehExceptScope {
 
 struct NamedTarget {
     labels: Vec<String>,
-    statement: NodeId,
+    id: BindingId,
     is_loop: bool,
+}
+
+#[derive(Clone, Copy)]
+struct SwitchTarget {
+    id: BindingId,
+    promoted: Option<QualType>,
 }
 
 type Built = Result<Vec<StmtId>, ResolveError>;
@@ -1517,23 +1523,29 @@ impl Checker<'_> {
                 }));
             }
             StmtKind::DoWhile { condition, body } => {
-                let body = self.loop_body(stmt, labels, body);
+                let id = self.types.fresh_binding();
+                let body = self.loop_body(id, labels, body);
                 let condition = self.condition(condition);
                 return Ok(Elaborated::Node(HirStmtKind::DoWhile {
+                    id,
                     body: body?,
                     condition: condition?,
                 }));
             }
             StmtKind::While { condition, body } => {
+                let id = self.types.fresh_binding();
                 let condition = self.condition(condition);
-                let body = self.loop_body(stmt, labels, body);
+                let body = self.loop_body(id, labels, body);
                 return Ok(Elaborated::Node(HirStmtKind::While {
+                    id,
                     condition: condition?,
                     body: body?,
                 }));
             }
             StmtKind::Switch { discriminant, body } => {
-                self.switch_statement(stmt, labels, discriminant, body)
+                return self
+                    .switch_statement(stmt, labels, discriminant, body)
+                    .map(Elaborated::Node);
             }
             StmtKind::IfDeclaration {
                 declaration,
@@ -1543,14 +1555,23 @@ impl Checker<'_> {
             } => {
                 let region = self.region;
                 self.declaration(&stmt.derive(()), declaration, false);
-                if let Some(condition) = condition {
-                    let _ = self.checked_condition(condition);
-                }
-                let _ = self.body(then_branch);
-                if let Some(branch) = else_branch {
-                    let _ = self.body(branch);
-                }
+                let condition = condition
+                    .as_ref()
+                    .map(|condition| self.condition(condition));
+                let then_branch = self.body(then_branch);
+                let else_branch = else_branch.as_ref().map(|branch| self.body(branch));
                 self.region = region;
+                let Some(condition) = condition else {
+                    return Err(ResolveError::Unimplemented(
+                        "selection statement declarations without a condition",
+                    ));
+                };
+                let kind = HirStmtKind::If {
+                    condition: condition?,
+                    then_branch: then_branch?,
+                    else_branch: else_branch.transpose()?,
+                };
+                return self.selection_declaration(stmt, kind);
             }
             StmtKind::SwitchDeclaration {
                 declaration,
@@ -1559,10 +1580,16 @@ impl Checker<'_> {
             } => {
                 let region = self.region;
                 self.declaration(&stmt.derive(()), declaration, false);
-                if let Some(discriminant) = discriminant {
-                    self.switch_statement(stmt, labels, discriminant, body);
-                }
+                let switch = discriminant
+                    .as_ref()
+                    .map(|discriminant| self.switch_statement(stmt, labels, discriminant, body));
                 self.region = region;
+                let Some(switch) = switch else {
+                    return Err(ResolveError::Unimplemented(
+                        "selection statement declarations without a condition",
+                    ));
+                };
+                return self.selection_declaration(stmt, switch?);
             }
             StmtKind::For {
                 init,
@@ -1570,6 +1597,7 @@ impl Checker<'_> {
                 increment,
                 body,
             } => {
+                let id = self.types.fresh_binding();
                 let init = init.as_ref().map_or(Ok(Vec::new()), |init| self.body(init));
                 let condition = condition
                     .as_ref()
@@ -1578,8 +1606,9 @@ impl Checker<'_> {
                     let checked = self.checked_expression(increment);
                     self.built_expression(increment, checked, Vec::new())
                 });
-                let body = self.loop_body(stmt, labels, body);
+                let body = self.loop_body(id, labels, body);
                 return Ok(Elaborated::Node(HirStmtKind::For {
+                    id,
                     init: init?,
                     condition: condition.transpose()?,
                     increment: increment.transpose()?,
@@ -1587,7 +1616,8 @@ impl Checker<'_> {
                 }));
             }
             StmtKind::SwitchLabel { label, body } => {
-                if self.context.switches.is_empty() {
+                let switch = self.context.switches.last().copied();
+                if switch.is_none() {
                     self.reject(stmt, "case or default outside switch");
                 } else if self
                     .context
@@ -1596,24 +1626,42 @@ impl Checker<'_> {
                 {
                     self.reject(stmt, "cannot jump from switch statement to this case label");
                 }
-                match label {
-                    SwitchLabel::Case(value) => self.case_value(stmt, Slot::CaseStart, value),
-                    SwitchLabel::CaseRange { start, end } => {
-                        self.case_value(stmt, Slot::CaseStart, start);
-                        self.case_value(stmt, Slot::CaseEnd, end);
-                    }
-                    SwitchLabel::Default => {}
-                }
-                let _ = self.body(body);
+                let (start, end) = match label {
+                    SwitchLabel::Case(value) => (
+                        Some(self.case_value(stmt, switch, Slot::CaseStart, value)),
+                        None,
+                    ),
+                    SwitchLabel::CaseRange { start, end } => (
+                        Some(self.case_value(stmt, switch, Slot::CaseStart, start)),
+                        Some(self.case_value(stmt, switch, Slot::CaseEnd, end)),
+                    ),
+                    SwitchLabel::Default => (None, None),
+                };
+                let body = self.body(body);
+                let switch = switch
+                    .ok_or(ResolveError::Internal("case or default outside switch"))?
+                    .id;
+                let body = body?;
+                return Ok(Elaborated::Node(match start {
+                    None => HirStmtKind::Default { switch, body },
+                    Some(start) => HirStmtKind::Case {
+                        switch,
+                        start: start?,
+                        end: end.transpose()?,
+                        body,
+                    },
+                }));
             }
-            StmtKind::Break if self.context.breakables == 0 => {
-                self.reject(stmt, "break outside loop or switch")
+            StmtKind::Break if self.context.break_targets.is_empty() => {
+                self.reject(stmt, "break outside loop or switch");
+                return Err(ResolveError::Internal("break outside loop or switch"));
             }
-            StmtKind::Continue if self.context.loops == 0 => {
-                self.reject(stmt, "continue outside loop")
+            StmtKind::Continue if self.context.continue_targets.is_empty() => {
+                self.reject(stmt, "continue outside loop");
+                return Err(ResolveError::Internal("continue outside loop"));
             }
             StmtKind::Break => {
-                let breakables = self.context.breakables;
+                let breakables = self.context.break_targets.len();
                 if !self.types.flavor().is_msvc()
                     && self
                         .context
@@ -1629,17 +1677,21 @@ impl Checker<'_> {
                     stmt,
                     |entry| entry.breakables == breakables,
                     "cannot break out of a defer statement",
-                )
+                );
+                let target = self.context.break_targets[breakables - 1];
+                return Ok(Elaborated::Node(HirStmtKind::Break(target)));
             }
             StmtKind::Continue => {
-                let loops = self.context.loops;
+                let loops = self.context.continue_targets.len();
                 self.omp_exit(stmt, |entry| entry.loops == loops);
                 self.finally_exit(stmt, |entry| entry.loops == loops);
                 self.defer_exit(
                     stmt,
                     |entry| entry.loops == loops,
                     "cannot continue loop outside of enclosing defer statement",
-                )
+                );
+                let target = self.context.continue_targets[loops - 1];
+                return Ok(Elaborated::Node(HirStmtKind::Continue(target)));
             }
             StmtKind::Omp { directive, body } => self.omp_region(stmt, directive, body),
             StmtKind::Goto(label) => {
@@ -1754,8 +1806,14 @@ impl Checker<'_> {
                     body: body?,
                 }));
             }
-            StmtKind::NamedBreak(label) => self.named_jump(stmt, label, false),
-            StmtKind::NamedContinue(label) => self.named_jump(stmt, label, true),
+            StmtKind::NamedBreak(label) => {
+                let target = self.named_jump(stmt, label, false)?;
+                return Ok(Elaborated::Node(HirStmtKind::Break(target)));
+            }
+            StmtKind::NamedContinue(label) => {
+                let target = self.named_jump(stmt, label, true)?;
+                return Ok(Elaborated::Node(HirStmtKind::Continue(target)));
+            }
             StmtKind::Return(expr) => {
                 self.omp_exit(stmt, |_| true);
                 self.finally_exit(stmt, |_| true);
@@ -1840,27 +1898,55 @@ impl Checker<'_> {
         labels: Vec<String>,
         discriminant: &crate::ast::Expr,
         body: &Stmt,
-    ) {
-        self.expression(discriminant);
-        let mut promoted = None;
+    ) -> Result<HirStmtKind, ResolveError> {
+        let checked = self.checked_expression(discriminant);
+        let mut promotion = None;
         if let Ok(ty) = self.types.operand_type(discriminant) {
             if self.types.ctypes.is_integer(ty) {
-                promoted = self.types.record_switch(stmt, discriminant).ok();
+                promotion = self.types.switch_promotion(discriminant).ok();
             } else {
                 self.reject(stmt, "noninteger switch discriminant");
             }
         }
-        self.context.breakables += 1;
-        self.context.switches.push(promoted);
-        let _ = self.named_target(stmt, labels, false, body);
+        let discriminant = match promotion {
+            Some(step) => self.built_expression(discriminant, checked, vec![step]),
+            None => checked.and(Err(ResolveError::Internal(
+                "noninteger switch discriminant",
+            ))),
+        };
+        let id = self.types.fresh_binding();
+        self.context.break_targets.push(id);
+        self.context.switches.push(SwitchTarget {
+            id,
+            promoted: promotion.map(|step| step.to),
+        });
+        let body = self.named_target(id, labels, false, body);
         self.context.switches.pop();
-        self.context.breakables -= 1;
+        self.context.break_targets.pop();
+        Ok(HirStmtKind::Switch {
+            id,
+            discriminant: discriminant?,
+            body: body?,
+        })
+    }
+
+    fn selection_declaration(
+        &mut self,
+        stmt: &Stmt,
+        selection: HirStmtKind,
+    ) -> Result<Elaborated, ResolveError> {
+        let declaration = self.add_statement(stmt, HirStmtKind::SelectionDeclaration(stmt.id))?;
+        let selection = self.add_statement(stmt, selection)?;
+        Ok(Elaborated::Node(HirStmtKind::Compound(vec![
+            declaration,
+            selection,
+        ])))
     }
 
     fn exit_entry(&self) -> FinallyEntry {
         FinallyEntry {
-            loops: self.context.loops,
-            breakables: self.context.breakables,
+            loops: self.context.continue_targets.len(),
+            breakables: self.context.break_targets.len(),
             named_targets: self.context.named_targets.len(),
             switches: self.context.switches.len(),
             seh_try_bodies: self.context.seh_try_bodies,
@@ -2162,18 +2248,18 @@ impl Checker<'_> {
         }
     }
 
-    fn loop_body(&mut self, stmt: &Stmt, labels: Vec<String>, body: &Stmt) -> Built {
-        self.context.loops += 1;
-        self.context.breakables += 1;
-        let body = self.named_target(stmt, labels, true, body);
-        self.context.breakables -= 1;
-        self.context.loops -= 1;
+    fn loop_body(&mut self, id: BindingId, labels: Vec<String>, body: &Stmt) -> Built {
+        self.context.continue_targets.push(id);
+        self.context.break_targets.push(id);
+        let body = self.named_target(id, labels, true, body);
+        self.context.break_targets.pop();
+        self.context.continue_targets.pop();
         body
     }
 
     fn named_target(
         &mut self,
-        stmt: &Stmt,
+        id: BindingId,
         labels: Vec<String>,
         is_loop: bool,
         body: &Stmt,
@@ -2183,7 +2269,7 @@ impl Checker<'_> {
         }
         self.context.named_targets.push(NamedTarget {
             labels,
-            statement: stmt.id,
+            id,
             is_loop,
         });
         let body = self.body(body);
@@ -2191,7 +2277,12 @@ impl Checker<'_> {
         body
     }
 
-    fn named_jump(&mut self, stmt: &Stmt, label: &Span<String>, is_continue: bool) {
+    fn named_jump(
+        &mut self,
+        stmt: &Stmt,
+        label: &Span<String>,
+        is_continue: bool,
+    ) -> Result<BindingId, ResolveError> {
         let position = self
             .context
             .named_targets
@@ -2200,7 +2291,7 @@ impl Checker<'_> {
         let target = position.map(|position| &self.context.named_targets[position]);
         let message = match target {
             Some(target) if !is_continue || target.is_loop => {
-                self.types.named_jumps.insert(stmt.id, target.statement);
+                let id = target.id;
                 if let Some(position) = position {
                     self.omp_exit(stmt, |entry| position < entry.named_targets);
                     self.finally_exit(stmt, |entry| position < entry.named_targets);
@@ -2214,7 +2305,7 @@ impl Checker<'_> {
                         },
                     );
                 }
-                return;
+                return Ok(id);
             }
             Some(_) => format!(
                 "`continue` label `{}` names a switch, not a loop",
@@ -2233,6 +2324,7 @@ impl Checker<'_> {
         };
         self.errors
             .push(error(label.provenance, label.expansion, message));
+        Err(ResolveError::Internal("unresolved named jump"))
     }
 
     fn condition(&mut self, condition: &Expr) -> Result<ExprId, ResolveError> {
@@ -2250,8 +2342,14 @@ impl Checker<'_> {
         checked
     }
 
-    fn case_value(&mut self, label: &Stmt, slot: Slot, value: &Expr) {
-        self.expression(value);
+    fn case_value(
+        &mut self,
+        label: &Stmt,
+        switch: Option<SwitchTarget>,
+        slot: Slot,
+        value: &Expr,
+    ) -> Result<ExprId, ResolveError> {
+        let checked = self.checked_expression(value);
         if self
             .types
             .folding_const_objects(|types| types.constant_integer(value))
@@ -2259,10 +2357,14 @@ impl Checker<'_> {
         {
             self.reject(label, "nonconstant case expression");
         }
-        if let Some(Some(switch)) = self.context.switches.last().copied() {
-            let recorded = self.types.record_case(label, slot, value, switch);
-            self.report(label, recorded);
+        let promoted = switch
+            .and_then(|switch| switch.promoted)
+            .ok_or(ResolveError::Internal("case value without a switch type"));
+        let steps = promoted.and_then(|to| self.types.case_steps(label, slot, value, to));
+        if let Err(error) = &steps {
+            self.report(label, Err::<(), _>(error.clone()));
         }
+        self.built_expression(value, checked, steps?)
     }
 
     fn reject_with<T>(&mut self, at: &Span<T>, rejection: ResolveError) {

@@ -127,8 +127,6 @@ impl Lowerer {
         function: &FunctionDefinition,
     ) -> Result<NestedFunction, ResolveError> {
         let enclosing = (
-            std::mem::take(&mut self.break_targets),
-            std::mem::take(&mut self.continue_targets),
             std::mem::take(&mut self.switches),
             std::mem::take(&mut self.seh_leave_targets),
             std::mem::take(&mut self.ms_asm_return),
@@ -141,8 +139,6 @@ impl Lowerer {
         let site: Span<()> = statement.derive(());
         let lowered = self.function_definition(statement.id, &site, function, false, true);
         (
-            self.break_targets,
-            self.continue_targets,
             self.switches,
             self.seh_leave_targets,
             self.ms_asm_return,

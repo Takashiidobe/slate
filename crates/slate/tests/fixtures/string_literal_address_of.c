@@ -46,9 +46,9 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: unsafe impl<T> Sync for __SlateAlign16<T> {}
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str10: [i8; 15] = slate_support::__slate_chars(b"PARPORT_SERIAL\0");
+// CHECK-NEXT: static mut __slate_str11: [i8; 15] = slate_support::__slate_chars(b"PARPORT_SERIAL\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str11: [i8; 16] = slate_support::__slate_chars(b"SERIAL_8250_MID\0");
+// CHECK-NEXT: static mut __slate_str12: [i8; 16] = slate_support::__slate_chars(b"SERIAL_8250_MID\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut table: core::mem::MaybeUninit<__SlateImage_table> = {
 // CHECK-NEXT:     let mut [[T_0:__t[0-9]+]]: core::mem::MaybeUninit<__SlateImage_table> = core::mem::MaybeUninit::zeroed();
@@ -64,7 +64,7 @@ int main(void) {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!((*[[T_1]]).0[1].data) as *mut *const ())
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 core::mem::transmute::<*mut [i8; 15], *const ()>(
-// CHECK-NEXT:                     core::ptr::addr_of_mut!(__slate_str10),
+// CHECK-NEXT:                     core::ptr::addr_of_mut!(__slate_str11),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
@@ -76,14 +76,14 @@ int main(void) {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!((*[[T_1]]).0[2].data) as *mut *const ())
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 core::mem::transmute::<*mut [i8; 16], *const ()>(
-// CHECK-NEXT:                     core::ptr::addr_of_mut!(__slate_str11),
+// CHECK-NEXT:                     core::ptr::addr_of_mut!(__slate_str12),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str12: [i8; 6] = slate_support::__slate_chars(b"plain\0");
+// CHECK-NEXT: static mut __slate_str13: [i8; 6] = slate_support::__slate_chars(b"plain\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: static mut plain: core::mem::MaybeUninit<__SlateImage_plain> = {
 // CHECK-NEXT:     let mut [[T_0]]: core::mem::MaybeUninit<__SlateImage_plain> = core::mem::MaybeUninit::zeroed();
@@ -92,20 +92,20 @@ int main(void) {
 // CHECK-NEXT:         (core::ptr::addr_of_mut!(*[[T_1]]) as *mut *const ())
 // CHECK-NEXT:             .write_unaligned(
 // CHECK-NEXT:                 core::mem::transmute::<*mut [i8; 6], *const ()>(
-// CHECK-NEXT:                     core::ptr::addr_of_mut!(__slate_str12),
+// CHECK-NEXT:                     core::ptr::addr_of_mut!(__slate_str13),
 // CHECK-NEXT:                 ),
 // CHECK-NEXT:             )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     [[T_0]]
 // CHECK-NEXT: };
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str13: [i8; 6] = slate_support::__slate_chars(b"whole\0");
+// CHECK-NEXT: static mut __slate_str14: [i8; 6] = slate_support::__slate_chars(b"whole\0");
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut whole: *const [i8; 6] = core::ptr::addr_of_mut!(__slate_str13)
+// CHECK-NEXT: static mut whole: *const [i8; 6] = core::ptr::addr_of_mut!(__slate_str14)
 // CHECK-NEXT:     as *const [i8; 6];
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
-// CHECK-NEXT:     let local: u64 = core::ptr::addr_of_mut!(__slate_str14) as u64;
+// CHECK-NEXT:     let local: u64 = core::ptr::addr_of_mut!(__slate_str15) as u64;
 // CHECK-NEXT:     for i in 0i32..3i32 {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe {
@@ -140,7 +140,7 @@ int main(void) {
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: static mut __slate_str14: [i8; 6] = slate_support::__slate_chars(b"local\0");
+// CHECK-NEXT: static mut __slate_str15: [i8; 6] = slate_support::__slate_chars(b"local\0");
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
