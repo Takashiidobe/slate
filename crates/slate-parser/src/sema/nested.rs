@@ -128,7 +128,6 @@ impl Lowerer {
     ) -> Result<NestedFunction, ResolveError> {
         let enclosing = (
             std::mem::take(&mut self.switches),
-            std::mem::take(&mut self.seh_leave_targets),
             std::mem::take(&mut self.ms_asm_return),
             std::mem::take(&mut self.function_target),
             self.in_naked_function,
@@ -140,7 +139,6 @@ impl Lowerer {
         let lowered = self.function_definition(statement.id, &site, function, false, true);
         (
             self.switches,
-            self.seh_leave_targets,
             self.ms_asm_return,
             self.function_target,
             self.in_naked_function,

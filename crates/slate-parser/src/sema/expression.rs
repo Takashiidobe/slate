@@ -34,7 +34,6 @@ pub(super) struct Lowerer {
     pub builtin_declarations: HashMap<(&'static str, QualType), BindingId>,
     pub alias_annotations: HashMap<TypeId, Vec<(String, String)>>,
     pub alias_c_types: HashMap<TypeId, QualType>,
-    pub seh_leave_targets: Vec<BindingId>,
     pub switches: Vec<BindingId>,
     pub in_function: bool,
     pub function_target: Vec<TargetFeature>,

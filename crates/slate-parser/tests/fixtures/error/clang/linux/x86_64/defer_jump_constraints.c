@@ -55,6 +55,14 @@ void f(int c) {
 // PARSE:  11 │     }
 // PARSE:     ╰────
 // PARSE: Error:
+// PARSE:   × cannot jump from switch statement to this case label
+// PARSE:     ╭─[tests/fixtures/error/clang/linux/x86_64/defer_jump_constraints.c:22:7]
+// PARSE:  21 │     _Defer {
+// PARSE:  22 │       case 1: ;
+// PARSE:     ·       ─────────
+// PARSE:  23 │     }
+// PARSE:     ╰────
+// PARSE: Error:
 // PARSE:   × cannot jump from this goto statement to its label
 // PARSE:     ╭─[tests/fixtures/error/clang/linux/x86_64/defer_jump_constraints.c:13:7]
 // PARSE:  12 │     _Defer {
@@ -69,13 +77,5 @@ void f(int c) {
 // PARSE:  15 │     goto into;
 // PARSE:     ·     ──────────
 // PARSE:  16 │     _Defer {
-// PARSE:     ╰────
-// PARSE: Error:
-// PARSE:   × cannot jump from switch statement to this case label
-// PARSE:     ╭─[tests/fixtures/error/clang/linux/x86_64/defer_jump_constraints.c:22:7]
-// PARSE:  21 │     _Defer {
-// PARSE:  22 │       case 1: ;
-// PARSE:     ·       ─────────
-// PARSE:  23 │     }
 // PARSE:     ╰────
 // SLATE-FILECHECK-END PARSE

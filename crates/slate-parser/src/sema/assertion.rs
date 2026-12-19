@@ -19,12 +19,16 @@ use super::ctype::{Extent, QualType, itanium_function_symbol};
 use super::entity::ObjectRequest;
 use super::expression::statement_expression_parts;
 use super::function::{builtin_deallocator, deallocator_argument};
-use super::hir::{AsmStatement, ExprId, Stmt as HirStmt, StmtId, StmtKind as HirStmtKind};
+use super::hir::{
+    AsmStatement, ExprId, OmpCanonicalLoop, OmpLoopNest, OmpLoopStart, OmpParallelClauses,
+    OmpPrivateVariable, OmpScheduleClause, OmpStatement, SehHandler as HirSehHandler,
+    Stmt as HirStmt, StmtId, StmtKind as HirStmtKind,
+};
 use super::initializer::{ElementError, InitializerSource};
 use super::module::{applies, function_symbol, linkage as declared_linkage, symbol_attributes};
 use super::numeric::{Context, ResolveError, promoted_complex_format};
 use super::pragmas::{FloatingPragmas, FloatingRegion, PragmaPlacement};
-use super::seh_scopes::{SehScope, label_scopes};
+use super::seh_scopes::SehScope;
 use super::typer::{Slot, Step, StepKind};
 use super::types::TypeResolver;
 use super::validate::{SemaError, asm_operand_error, error};
@@ -142,10 +146,11 @@ struct StatementContext {
     switches: Vec<SwitchTarget>,
     labels: Vec<String>,
     named_targets: Vec<NamedTarget>,
-    seh_try_bodies: usize,
+    seh_leaves: Vec<BindingId>,
     seh_except: Option<SehExceptScope>,
     seh_scopes: Vec<SehScope>,
     label_scopes: HashMap<String, Vec<SehScope>>,
+    seh_gotos: Vec<SehGoto>,
     finally: Option<FinallyEntry>,
     omp_region: Option<FinallyEntry>,
     defer: Option<FinallyEntry>,
@@ -154,6 +159,12 @@ struct StatementContext {
     next_statement_expression: usize,
     asm_label_scopes: HashMap<BindingId, Vec<usize>>,
     asm_gotos: Vec<AsmGoto>,
+}
+
+struct SehGoto {
+    at: Span<()>,
+    label: String,
+    scopes: Vec<SehScope>,
 }
 
 struct AsmGoto {
@@ -405,13 +416,13 @@ impl Checker<'_> {
             &mut self.context,
             StatementContext {
                 returns,
-                label_scopes: label_scopes(&function.body),
                 ..StatementContext::default()
             },
         );
         let enclosing = std::mem::replace(&mut self.types.function_names, names);
         let _ = self.compound(&function.body);
         self.asm_goto_scopes();
+        self.seh_goto_scopes();
         self.types.function_names = enclosing;
         self.context = enclosing_context;
         self.in_function = enclosing_scope;
@@ -481,7 +492,6 @@ impl Checker<'_> {
             &mut self.context,
             StatementContext {
                 returns,
-                label_scopes: label_scopes(&block.body),
                 ..StatementContext::default()
             },
         );
@@ -491,6 +501,7 @@ impl Checker<'_> {
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
         let _ = self.compound(&block.body);
         self.asm_goto_scopes();
+        self.seh_goto_scopes();
         self.types.function_names = enclosing_names;
         if range.is_some() {
             self.block_ranges.pop();
@@ -1351,7 +1362,11 @@ impl Checker<'_> {
         statements
     }
 
-    fn asm_label_scope(&mut self, label: &Span<String>) {
+    fn label_definition(&mut self, label: &Span<String>) {
+        let scopes = self.context.seh_scopes.clone();
+        self.context
+            .label_scopes
+            .insert(label.value.clone(), scopes);
         if let Some(&binding) = self.names.label_definitions.get(&label.id) {
             let scope = self.context.statement_expressions.clone();
             self.context.asm_label_scopes.insert(binding, scope);
@@ -1395,7 +1410,7 @@ impl Checker<'_> {
             self.context.labels.clear();
         }
         self.context.labels.push(label.value.clone());
-        self.asm_label_scope(label);
+        self.label_definition(label);
         let inner = self.result_label(body);
         let built = self
             .names
@@ -1721,9 +1736,16 @@ impl Checker<'_> {
                 let target = self.context.continue_targets[loops - 1];
                 return Ok(Elaborated::Node(HirStmtKind::Continue(target)));
             }
-            StmtKind::Omp { directive, body } => self.omp_region(stmt, directive, body),
+            StmtKind::Omp { directive, body } => {
+                let omp = self.omp_region(stmt, directive, body)?;
+                return Ok(Elaborated::Node(HirStmtKind::Omp(Box::new(omp))));
+            }
             StmtKind::Goto(label) => {
-                self.seh_goto(stmt, label);
+                self.context.seh_gotos.push(SehGoto {
+                    at: stmt.derive(()),
+                    label: label.value.clone(),
+                    scopes: self.context.seh_scopes.clone(),
+                });
                 let binding = self
                     .types
                     .references
@@ -1732,24 +1754,29 @@ impl Checker<'_> {
                     .ok_or(ResolveError::Internal("missing goto binding"))?;
                 return Ok(Elaborated::Node(HirStmtKind::Goto(binding)));
             }
-            StmtKind::SehLeave if self.context.seh_try_bodies == 0 => {
-                self.reject(stmt, "'__leave' statement not in __try block")
-            }
             StmtKind::SehLeave => {
-                let try_bodies = self.context.seh_try_bodies;
+                let Some(&leave) = self.context.seh_leaves.last() else {
+                    self.reject(stmt, "'__leave' statement not in __try block");
+                    return Err(ResolveError::Internal(
+                        "'__leave' statement not in __try block",
+                    ));
+                };
+                let try_bodies = self.context.seh_leaves.len();
                 self.finally_exit(stmt, |entry| entry.seh_try_bodies == try_bodies);
                 self.defer_exit(
                     stmt,
                     |entry| entry.seh_try_bodies == try_bodies,
                     "cannot jump out of a defer statement",
-                )
+                );
+                return Ok(Elaborated::Node(HirStmtKind::SehLeave(leave)));
             }
             StmtKind::Defer(body) => {
                 let previous = self.context.defer.replace(self.exit_entry());
                 self.context.seh_scopes.push(SehScope::defer(stmt.id));
-                let _ = self.body(body);
+                let body = self.body(body);
                 self.context.seh_scopes.pop();
                 self.context.defer = previous;
+                return Ok(Elaborated::Node(HirStmtKind::Defer(body?)));
             }
             StmtKind::SehTry { body, handler } => {
                 let scope = |handler, finally| SehScope {
@@ -1759,35 +1786,47 @@ impl Checker<'_> {
                     openmp: false,
                     defer: false,
                 };
-                self.context.seh_try_bodies += 1;
+                let leave = self.types.fresh_binding();
+                self.context.seh_leaves.push(leave);
                 self.context.seh_scopes.push(scope(false, false));
-                let _ = self.body(body);
+                let body = self.body(body);
                 self.context.seh_scopes.pop();
-                self.context.seh_try_bodies -= 1;
-                match handler {
+                self.context.seh_leaves.pop();
+                let handler = match handler {
                     SehHandler::Except { filter, body } => {
                         let enclosing = self.context.seh_except.replace(SehExceptScope::Filter);
-                        self.expression(filter);
+                        let checked = self.checked_expression(filter);
                         if let Ok(ty) = self.types.operand_type(filter)
                             && !self.types.ctypes.is_integer(ty)
                         {
                             self.reject(filter, "filter expression has non-integral type");
                         }
+                        let filter = self.built_expression(filter, checked, Vec::new());
                         self.context.seh_except = Some(SehExceptScope::Block);
                         self.context.seh_scopes.push(scope(true, false));
-                        let _ = self.body(body);
+                        let body = self.body(body);
                         self.context.seh_scopes.pop();
                         self.context.seh_except = enclosing;
+                        HirSehHandler::Except {
+                            filter: filter?,
+                            body: body?,
+                        }
                     }
                     SehHandler::Finally(body) => {
                         let entry = self.exit_entry();
                         let enclosing = self.context.finally.replace(entry);
                         self.context.seh_scopes.push(scope(true, true));
-                        let _ = self.body(body);
+                        let body = self.body(body);
                         self.context.seh_scopes.pop();
                         self.context.finally = enclosing;
+                        HirSehHandler::Finally(body?)
                     }
-                }
+                };
+                return Ok(Elaborated::Node(HirStmtKind::SehTry {
+                    leave,
+                    body: body?,
+                    handler,
+                }));
             }
             StmtKind::Attribute(attributes)
                 if self.context.switches.is_empty()
@@ -1818,7 +1857,7 @@ impl Checker<'_> {
                     self.context.labels.clear();
                 }
                 self.context.labels.push(label.value.clone());
-                self.asm_label_scope(label);
+                self.label_definition(label);
                 let body = self.body(body);
                 let binding = self
                     .names
@@ -1975,7 +2014,7 @@ impl Checker<'_> {
             breakables: self.context.break_targets.len(),
             named_targets: self.context.named_targets.len(),
             switches: self.context.switches.len(),
-            seh_try_bodies: self.context.seh_try_bodies,
+            seh_try_bodies: self.context.seh_leaves.len(),
         }
     }
 
@@ -1996,55 +2035,44 @@ impl Checker<'_> {
         }
     }
 
-    fn omp_region(&mut self, stmt: &Stmt, directive: &Span<OmpDirective>, body: &Stmt) {
+    fn omp_region(
+        &mut self,
+        stmt: &Stmt,
+        directive: &Span<OmpDirective>,
+        body: &Stmt,
+    ) -> Result<OmpStatement, ResolveError> {
         let mut listed = HashSet::new();
+        let mut private = Vec::new();
+        let mut num_threads = None;
+        let mut condition = None;
+        let mut schedule = None;
+        let mut nowait = false;
         for clause in &directive.value.clauses {
             match &clause.value {
                 OmpClause::DataSharing { sharing, variables } => {
                     for variable in variables {
                         self.omp_variable(*sharing, variable, &mut listed);
+                        if *sharing != OmpDataSharing::Shared {
+                            private.push(self.omp_private(variable, *sharing));
+                        }
                     }
                 }
                 OmpClause::NumThreads(value) => {
                     self.expression(value);
+                    let unsigned = self.types.ctypes.unsigned_int();
                     if let Ok(ty) = self.types.operand_type(value) {
                         if self.types.ctypes.is_integer(ty) {
-                            let unsigned = self.types.ctypes.unsigned_int();
                             self.convert(value, unsigned, ConversionContext::Cast);
                         } else {
                             self.reject(value, "`num_threads` expression must have integral type");
                         }
                     }
+                    num_threads = Some(self.recorded_operand(value, unsigned));
                 }
-                OmpClause::If(condition) => {
-                    let _ = self.checked_condition(condition);
-                }
-                OmpClause::Schedule(OmpSchedule {
-                    chunk: Some(chunk), ..
-                }) => {
-                    self.expression(chunk);
-                    if let Ok(ty) = self.types.operand_type(chunk) {
-                        if self.types.ctypes.is_integer(ty) {
-                            let target = self.types.fold_target();
-                            if self
-                                .types
-                                .constant_value(chunk)
-                                .ok()
-                                .and_then(|value| super::fold::integer_constant(&value, target))
-                                .is_some_and(|value| value.sign() != Sign::Plus)
-                            {
-                                self.types.warn(
-                                    Warning::Openmp,
-                                    "chunk size value must be positive",
-                                    chunk,
-                                );
-                            }
-                            let long = self.types.ctypes.long();
-                            self.convert(chunk, long, ConversionContext::Cast);
-                        } else {
-                            self.reject(chunk, "chunk size expression must have integral type");
-                        }
-                    }
+                OmpClause::If(value) => condition = Some(self.condition(value)),
+                OmpClause::Schedule(clause) => {
+                    let chunk = clause.chunk.as_ref().map(|chunk| self.omp_chunk(chunk));
+                    schedule = Some((clause.kind, clause.modifier, chunk));
                 }
                 OmpClause::Collapse(value) => {
                     if self.types.flavor().is_msvc() {
@@ -2054,7 +2082,8 @@ impl Checker<'_> {
                         self.expression(value);
                     }
                 }
-                OmpClause::Default(_) | OmpClause::Schedule(_) | OmpClause::Nowait => {}
+                OmpClause::Nowait => nowait = true,
+                OmpClause::Default(_) => {}
             }
         }
         let nest = omp_loop_nest(body, directive.value.associated_loops);
@@ -2100,16 +2129,180 @@ impl Checker<'_> {
             (!nest.is_empty()).then(|| entry.breakables + 1..=entry.breakables + nest.len());
         let enclosing_loop = std::mem::replace(&mut self.context.omp_loop, loop_breakables);
         self.context.seh_scopes.push(SehScope::openmp(stmt.id));
-        let _ = self.body(body);
+        let built = self.body(body);
         self.context.seh_scopes.pop();
         self.context.omp_loop = enclosing_loop;
         self.context.omp_region = enclosing;
-        for nested in nest {
-            self.omp_canonical_loop(nested);
+        let mut loops = Vec::new();
+        let mut failed = None;
+        for nested in &nest {
+            let outer: Vec<BindingId> = loops
+                .iter()
+                .map(|canonical: &OmpCanonicalLoop| canonical.variable)
+                .collect();
+            match self.omp_canonical_loop(nested, &outer) {
+                Ok(canonical) => loops.push(canonical),
+                Err(error) => {
+                    failed.get_or_insert(error);
+                }
+            }
+        }
+        let kind = directive.value.kind;
+        let parallel = kind
+            .is_parallel()
+            .then(|| -> Result<OmpParallelClauses, ResolveError> {
+                Ok(OmpParallelClauses {
+                    num_threads: num_threads.transpose()?,
+                    condition: condition.transpose()?,
+                    outer: self
+                        .names
+                        .openmp_outer_references
+                        .get(&stmt.id)
+                        .into_iter()
+                        .flatten()
+                        .map(|reference| reference.value)
+                        .collect(),
+                })
+            })
+            .transpose()?;
+        let mut private = private.into_iter().collect::<Result<Vec<_>, _>>()?;
+        if !kind.is_loop() {
+            return Ok(OmpStatement {
+                parallel,
+                private,
+                nest: None,
+                body: built?,
+            });
+        }
+        if nest.len() < directive.value.associated_loops {
+            return Err(ResolveError::Unimplemented(
+                "imperfectly nested OpenMP collapse loops",
+            ));
+        }
+        if let Some(error) = failed {
+            return Err(error);
+        }
+        let innermost = nest.last().ok_or(ResolveError::Internal(
+            "OpenMP loop directive without a loop",
+        ))?;
+        let (id, body) = match self.hir_for(innermost)? {
+            HirStmtKind::For { id, body, .. } => (id, body),
+            _ => return Err(ResolveError::Internal("OpenMP loop nest is not a for loop")),
+        };
+        private.retain(|private| {
+            !loops
+                .iter()
+                .any(|canonical| canonical.variable == private.copy)
+        });
+        let schedule = schedule
+            .map(|(kind, modifier, chunk)| -> Result<_, ResolveError> {
+                Ok(OmpScheduleClause {
+                    kind,
+                    modifier,
+                    chunk: chunk.transpose()?,
+                })
+            })
+            .transpose()?;
+        Ok(OmpStatement {
+            parallel,
+            private,
+            nest: Some(OmpLoopNest {
+                id,
+                schedule,
+                nowait,
+                loops,
+            }),
+            body,
+        })
+    }
+
+    fn hir_for(&self, statement: &Stmt) -> Result<HirStmtKind, ResolveError> {
+        match self.types.stmt_ids.get(&statement.id) {
+            Some(&node) => Ok(self.types.hir[node].kind.clone()),
+            None => Err(self
+                .types
+                .stmt_errors
+                .get(&statement.id)
+                .cloned()
+                .unwrap_or(ResolveError::Internal(
+                    "OpenMP loop without a HIR statement",
+                ))),
         }
     }
 
-    fn omp_canonical_loop(&mut self, statement: &Stmt) {
+    fn recorded_operand(&mut self, expr: &Expr, to: QualType) -> Result<ExprId, ResolveError> {
+        let steps = self.recorded_conversion(expr, to, ConversionReason::Explicit);
+        self.types
+            .operand_id(expr, steps)
+            .map_err(|error| error.at(expr.expansion))
+    }
+
+    fn omp_chunk(&mut self, chunk: &Expr) -> Result<ExprId, ResolveError> {
+        self.expression(chunk);
+        let long = self.types.ctypes.long();
+        if let Ok(ty) = self.types.operand_type(chunk) {
+            if self.types.ctypes.is_integer(ty) {
+                let target = self.types.fold_target();
+                if self
+                    .types
+                    .constant_value(chunk)
+                    .ok()
+                    .and_then(|value| super::fold::integer_constant(&value, target))
+                    .is_some_and(|value| value.sign() != Sign::Plus)
+                {
+                    self.types
+                        .warn(Warning::Openmp, "chunk size value must be positive", chunk);
+                }
+                self.convert(chunk, long, ConversionContext::Cast);
+            } else {
+                self.reject(chunk, "chunk size expression must have integral type");
+            }
+        }
+        self.recorded_operand(chunk, long)
+    }
+
+    fn omp_private(
+        &mut self,
+        variable: &Expr,
+        sharing: OmpDataSharing,
+    ) -> Result<OmpPrivateVariable, ResolveError> {
+        let ExprKind::Identifier(name) = &variable.value else {
+            return Err(ResolveError::Internal(
+                "OpenMP clause variable is not a name",
+            ));
+        };
+        let original = self
+            .types
+            .references
+            .get(&variable.id)
+            .copied()
+            .ok_or_else(|| ResolveError::MissingExpressionBinding(name.clone()))?;
+        let copy = *self
+            .names
+            .declarations
+            .get(&variable.id)
+            .ok_or(ResolveError::Internal("OpenMP private copy not declared"))?;
+        let ty = self
+            .types
+            .entities
+            .ty(&original)
+            .ok_or(ResolveError::Internal(
+                "OpenMP privatized variable has no type",
+            ))?;
+        Ok(OmpPrivateVariable {
+            original,
+            copy,
+            name: name.clone(),
+            ty,
+            firstprivate: sharing == OmpDataSharing::Firstprivate,
+        })
+    }
+
+    fn omp_canonical_loop(
+        &mut self,
+        statement: &Stmt,
+        outer: &[BindingId],
+    ) -> Result<OmpCanonicalLoop, ResolveError> {
         let references = &self.types.references;
         let declarations = &self.types.declarations;
         let canonical = super::openmp::canonical_loop(
@@ -2125,7 +2318,7 @@ impl Checker<'_> {
                     Some(expr) => error(expr.provenance, expr.expansion, message),
                     None => error(failure.at.provenance, failure.at.expansion, message),
                 });
-                return;
+                return Err(ResolveError::Internal(failure.message));
             }
         };
         if super::openmp::mentions(
@@ -2138,35 +2331,85 @@ impl Checker<'_> {
                 "condition expression refers to iteration variable",
             );
         }
-        let Some(ty) = self.types.entities.ty(&canonical.variable) else {
-            return;
-        };
+        let ty = self
+            .types
+            .entities
+            .ty(&canonical.variable)
+            .ok_or(ResolveError::Internal(
+                "OpenMP iteration variable has no type",
+            ))?;
+        let name = self.names.bindings[canonical.variable.0 as usize]
+            .name
+            .clone();
         if !self.types.ctypes.is_integer(ty) && !self.types.ctypes.is_pointer(ty) {
-            let name = &self.names.bindings[canonical.variable.0 as usize].name;
             self.errors.push(error(
                 statement.provenance,
                 statement.expansion,
                 format!("invalid type for iteration variable `{name}`"),
             ));
-            return;
+            return Err(ResolveError::Internal(
+                "invalid type for an OpenMP iteration variable",
+            ));
         }
         let ty = self.types.ctypes.unqualified(ty);
         self.convert(canonical.lower, ty, ConversionContext::Cast);
         self.convert(canonical.upper, ty, ConversionContext::Cast);
         let step_type = super::openmp::step_type(self.types, ty);
-        self.types.openmp_step_types.insert(statement.id, step_type);
+        let mut integer_step = true;
         if let Some(step) = canonical.step {
             match self.types.operand_type(step) {
                 Ok(step_ty) if self.types.ctypes.is_integer(step_ty) => {
                     self.convert(step, step_type, ConversionContext::Cast);
                 }
-                Ok(_) if !self.types.flavor().is_msvc() => {
-                    self.reject(step, "invalid increment expression in OpenMP `for` loop")
+                Ok(_) => {
+                    integer_step = false;
+                    if !self.types.flavor().is_msvc() {
+                        self.reject(step, "invalid increment expression in OpenMP `for` loop");
+                    }
                 }
-                Ok(_) => {}
-                Err(_) => {}
+                Err(error) => return Err(error.at(step.expansion)),
             }
         }
+        let bounds = [Some(canonical.lower), Some(canonical.upper), canonical.step];
+        if bounds
+            .into_iter()
+            .flatten()
+            .any(|expr| super::openmp::mentions(expr, &self.types.references, outer))
+        {
+            return Err(ResolveError::Unimplemented(
+                "non-rectangular OpenMP loop nest",
+            ));
+        }
+        if !integer_step {
+            return Err(ResolveError::Unimplemented(
+                "OpenMP loop step that is not an integer",
+            ));
+        }
+        let HirStmtKind::For { init, .. } = self.hir_for(statement)? else {
+            return Err(ResolveError::Internal("OpenMP loop nest is not a for loop"));
+        };
+        let StmtKind::For { init: ast_init, .. } = &statement.value else {
+            return Err(ResolveError::Internal("OpenMP loop nest is not a for loop"));
+        };
+        let start = match ast_init.as_deref().map(|init| &init.value) {
+            Some(StmtKind::Decl(_)) => OmpLoopStart::Declared(init),
+            _ => OmpLoopStart::Assigned(self.recorded_operand(canonical.lower, ty)?),
+        };
+        Ok(OmpCanonicalLoop {
+            site: statement.derive(()),
+            variable: canonical.variable,
+            name,
+            ty,
+            start,
+            compare: canonical.compare,
+            upper: self.recorded_operand(canonical.upper, ty)?,
+            step: canonical
+                .step
+                .map(|step| self.recorded_operand(step, step_type))
+                .transpose()?,
+            step_type,
+            decrement: canonical.decrement,
+        })
     }
 
     fn omp_variable(
@@ -2235,7 +2478,7 @@ impl Checker<'_> {
         }
     }
 
-    fn jump_out_of_finally(&mut self, stmt: &Stmt) {
+    fn jump_out_of_finally<T>(&mut self, stmt: &Span<T>) {
         self.types.warn(
             Warning::JumpSehFinally,
             "jump out of __finally block has undefined behavior",
@@ -2243,11 +2486,15 @@ impl Checker<'_> {
         );
     }
 
-    fn seh_goto(&mut self, stmt: &Stmt, label: &Span<String>) {
-        let Some(target) = self.context.label_scopes.get(&label.value) else {
-            return;
-        };
-        let current = &self.context.seh_scopes;
+    fn seh_goto_scopes(&mut self) {
+        for goto in std::mem::take(&mut self.context.seh_gotos) {
+            if let Some(target) = self.context.label_scopes.get(&goto.label).cloned() {
+                self.seh_goto(&goto.at, &goto.scopes, &target);
+            }
+        }
+    }
+
+    fn seh_goto(&mut self, stmt: &Span<()>, current: &[SehScope], target: &[SehScope]) {
         let common = current
             .iter()
             .zip(target)

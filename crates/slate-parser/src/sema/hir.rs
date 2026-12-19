@@ -5,12 +5,14 @@ use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::typer::{Lanes, Slot, Step};
-use crate::ast::{MacroExpansionId, MsAsmInstruction, NodeId, Span};
+use crate::ast::{
+    MacroExpansionId, MsAsmInstruction, NodeId, OmpScheduleKind, OmpScheduleModifier, Span,
+};
 use crate::const_expr::{BinaryOp, StringLiteral};
 use crate::ir::MacroWrap;
 use crate::ir::{
-    AggregateTarget, AsmClobber, AsmConstraint, AsmPiece, BindingId, Linkage, LiteralSpelling,
-    StorageDuration, SymbolAttributes, VaConvention, ValueKind,
+    AggregateTarget, AsmClobber, AsmConstraint, AsmPiece, BindingId, CompareOp, Linkage,
+    LiteralSpelling, StorageDuration, SymbolAttributes, VaConvention, ValueKind,
 };
 use foldhash::HashMap;
 
@@ -542,6 +544,79 @@ pub(super) enum StmtKind {
     ComputedGoto(ExprId),
     Asm(Box<AsmStatement>),
     MsAsm(Box<MsAsmStatement>),
+    SehTry {
+        leave: BindingId,
+        body: Vec<StmtId>,
+        handler: SehHandler,
+    },
+    SehLeave(BindingId),
+    Defer(Vec<StmtId>),
+    Omp(Box<OmpStatement>),
+}
+
+#[derive(Clone)]
+pub(super) enum SehHandler {
+    Except { filter: ExprId, body: Vec<StmtId> },
+    Finally(Vec<StmtId>),
+}
+
+#[derive(Clone)]
+pub(super) struct OmpStatement {
+    pub parallel: Option<OmpParallelClauses>,
+    pub private: Vec<OmpPrivateVariable>,
+    pub nest: Option<OmpLoopNest>,
+    pub body: Vec<StmtId>,
+}
+
+#[derive(Clone)]
+pub(super) struct OmpParallelClauses {
+    pub num_threads: Option<ExprId>,
+    pub condition: Option<ExprId>,
+    pub outer: Vec<BindingId>,
+}
+
+#[derive(Clone)]
+pub(super) struct OmpPrivateVariable {
+    pub original: BindingId,
+    pub copy: BindingId,
+    pub name: String,
+    pub ty: QualType,
+    pub firstprivate: bool,
+}
+
+#[derive(Clone)]
+pub(super) struct OmpLoopNest {
+    pub id: BindingId,
+    pub schedule: Option<OmpScheduleClause>,
+    pub nowait: bool,
+    pub loops: Vec<OmpCanonicalLoop>,
+}
+
+#[derive(Clone)]
+pub(super) enum OmpLoopStart {
+    Declared(Vec<StmtId>),
+    Assigned(ExprId),
+}
+
+#[derive(Clone)]
+pub(super) struct OmpScheduleClause {
+    pub kind: OmpScheduleKind,
+    pub modifier: Option<OmpScheduleModifier>,
+    pub chunk: Option<ExprId>,
+}
+
+#[derive(Clone)]
+pub(super) struct OmpCanonicalLoop {
+    pub site: Span<()>,
+    pub variable: BindingId,
+    pub name: String,
+    pub ty: QualType,
+    pub start: OmpLoopStart,
+    pub compare: CompareOp,
+    pub upper: ExprId,
+    pub step: Option<ExprId>,
+    pub step_type: QualType,
+    pub decrement: bool,
 }
 
 #[derive(Clone)]

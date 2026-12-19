@@ -2,7 +2,10 @@ use super::attributes::{Subject, Use};
 use super::ctype::{QualType, itanium_function_symbol};
 use super::evaluation_order::EvaluationOrder;
 use super::expression::Lowerer;
-use super::hir::{ExprId, StmtId, StmtKind as HirStmtKind};
+use super::hir::{
+    ExprId, OmpLoopNest, OmpLoopStart, OmpStatement, SehHandler as HirSehHandler, StmtId,
+    StmtKind as HirStmtKind,
+};
 use super::initializer::InitializerSource;
 use super::lower_hir::{AstIndex, StatementIndex};
 use super::numeric::X87Excess;
@@ -72,7 +75,6 @@ fn resolve_module(
         builtin_declarations: HashMap::new(),
         alias_annotations: HashMap::new(),
         alias_c_types: HashMap::new(),
-        seh_leave_targets: Vec::new(),
         switches: Vec::new(),
         in_function: false,
         in_naked_function: false,
@@ -531,7 +533,6 @@ impl Lowerer {
     }
 
     fn reset_after_failed_item(&mut self) {
-        self.seh_leave_targets.clear();
         self.switches.clear();
         self.ms_asm_return.clear();
         self.in_function = false;
@@ -1910,57 +1911,49 @@ impl Lowerer {
         Ok(folded)
     }
 
-    fn omp_parallel(
+    fn omp(
         &mut self,
-        statement: &Stmt,
-        directive: &ast::OmpDirective,
-        body: &Stmt,
+        ast: &StatementIndex,
+        site: &Span<()>,
+        omp: &OmpStatement,
         return_type: Option<QualType>,
     ) -> Result<Statement, ResolveError> {
-        let mut num_threads = None;
-        let mut condition = None;
-        let mut private = Vec::new();
-        for clause in &directive.clauses {
-            match &clause.value {
-                ast::OmpClause::NumThreads(expr) => {
-                    let value = self.root(expr)?;
-                    let unsigned = self.types.ctypes.unsigned_int();
-                    let value =
-                        self.convert_recorded(expr, value, unsigned, ConversionReason::Explicit)?;
-                    num_threads = Some(value.value);
-                }
-                ast::OmpClause::If(expr) => {
-                    let value = self.root(expr)?;
-                    condition = Some(self.condition(value.value, None)?);
-                }
-                ast::OmpClause::DataSharing { sharing, variables }
-                    if *sharing != ast::OmpDataSharing::Shared =>
-                {
-                    for variable in variables {
-                        private.push(self.omp_private(variable, *sharing)?);
-                    }
-                }
-                ast::OmpClause::DataSharing { .. }
-                | ast::OmpClause::Default(_)
-                | ast::OmpClause::Schedule(_)
-                | ast::OmpClause::Collapse(_)
-                | ast::OmpClause::Nowait => {}
-            }
-        }
-        let body = if directive.kind.is_loop() {
-            let variables = self.omp_loop_variables(directive, body);
-            private.retain(|private| !variables.contains(&private.copy.id));
-            vec![statement.derive(self.omp_for(directive, body, return_type)?)]
-        } else {
-            self.statements(std::slice::from_ref(body), return_type)?
+        let private = omp
+            .private
+            .iter()
+            .map(|private| OmpPrivate {
+                original: private.original,
+                copy: self.omp_local(private.copy, &private.name, private.ty),
+                firstprivate: private.firstprivate,
+            })
+            .collect::<Vec<_>>();
+        let Some(parallel) = &omp.parallel else {
+            let nest = omp.nest.as_ref().ok_or(ResolveError::Internal(
+                "OpenMP loop directive without a loop",
+            ))?;
+            return self.omp_for(ast, nest, private, &omp.body, return_type);
         };
-        let shared = self
-            .names
-            .openmp_outer_references
-            .get(&statement.id)
-            .into_iter()
-            .flatten()
-            .map(|reference| reference.value)
+        let num_threads = parallel
+            .num_threads
+            .map(|value| self.expr(&ast.exprs, value).map(|value| value.value))
+            .transpose()?;
+        let condition = match parallel.condition {
+            Some(value) => {
+                let value = self.expr(&ast.exprs, value)?;
+                Some(self.condition(value.value, None)?)
+            }
+            None => None,
+        };
+        let body = match &omp.nest {
+            Some(nest) => {
+                vec![site.derive(self.omp_for(ast, nest, Vec::new(), &omp.body, return_type)?)]
+            }
+            None => self.hir_statements(ast, &omp.body, return_type)?,
+        };
+        let shared = parallel
+            .outer
+            .iter()
+            .copied()
             .filter(|id| {
                 self.types.entities.linkage(*id).is_none()
                     && !matches!(
@@ -1989,37 +1982,6 @@ impl Lowerer {
         })))
     }
 
-    fn omp_private(
-        &mut self,
-        variable: &ast::Expr,
-        sharing: ast::OmpDataSharing,
-    ) -> Result<OmpPrivate, ResolveError> {
-        let ast::ExprKind::Identifier(name) = &variable.value else {
-            return Err(ResolveError::Internal(
-                "OpenMP clause variable is not a name",
-            ));
-        };
-        let original = self.reference(variable)?;
-        let copy = *self
-            .names
-            .declarations
-            .get(&variable.id)
-            .ok_or(ResolveError::Internal("OpenMP private copy not declared"))?;
-        let c = self
-            .types
-            .entities
-            .ty(&original)
-            .ok_or(ResolveError::Internal(
-                "OpenMP privatized variable has no type",
-            ))?;
-        self.types.entities.declare(copy, c, false);
-        Ok(OmpPrivate {
-            original,
-            copy: self.omp_local(copy, name, c),
-            firstprivate: sharing == ast::OmpDataSharing::Firstprivate,
-        })
-    }
-
     fn omp_local(&mut self, id: BindingId, name: &str, c: QualType) -> Variable {
         let qualifiers = self.types.ctypes.quals(c);
         Variable {
@@ -2040,220 +2002,76 @@ impl Lowerer {
         }
     }
 
-    fn omp_loop_variables(&self, directive: &ast::OmpDirective, body: &Stmt) -> Vec<BindingId> {
-        ast::omp_loop_nest(body, directive.associated_loops)
-            .into_iter()
-            .filter_map(|nested| {
-                super::openmp::canonical_loop(
-                    nested,
-                    |expr| self.types.references.get(&expr.id).copied(),
-                    |declarator| self.types.declarations.get(&declarator.id).copied(),
-                )
-                .ok()
-            })
-            .map(|canonical| canonical.variable)
-            .collect()
-    }
-
     fn omp_for(
         &mut self,
-        directive: &ast::OmpDirective,
-        body: &Stmt,
+        ast: &StatementIndex,
+        nest: &OmpLoopNest,
+        private: Vec<OmpPrivate>,
+        body: &[StmtId],
         return_type: Option<QualType>,
     ) -> Result<Statement, ResolveError> {
-        let mut schedule = None;
-        let mut nowait = false;
-        let mut private = Vec::new();
-        for clause in &directive.clauses {
-            match &clause.value {
-                ast::OmpClause::Schedule(clause) => {
-                    let chunk = match &clause.chunk {
-                        Some(expr) => {
-                            let value = self.root(expr)?;
-                            let long = self.types.ctypes.long();
-                            Some(
-                                self.convert_recorded(
-                                    expr,
-                                    value,
-                                    long,
-                                    ConversionReason::Explicit,
-                                )?
-                                .value,
-                            )
-                        }
-                        None => None,
-                    };
-                    schedule = Some(OmpSchedule {
-                        kind: clause.kind,
-                        modifier: clause.modifier,
-                        chunk,
-                    });
-                }
-                ast::OmpClause::Nowait => nowait = true,
-                ast::OmpClause::DataSharing { sharing, variables }
-                    if directive.kind == ast::OmpDirectiveKind::For
-                        && *sharing != ast::OmpDataSharing::Shared =>
-                {
-                    for variable in variables {
-                        private.push(self.omp_private(variable, *sharing)?);
-                    }
-                }
-                _ => {}
-            }
-        }
-        let nest = ast::omp_loop_nest(body, directive.associated_loops);
-        if nest.len() < directive.associated_loops {
-            return Err(ResolveError::Unimplemented(
-                "imperfectly nested OpenMP collapse loops",
-            ));
-        }
+        let schedule = match &nest.schedule {
+            Some(schedule) => Some(OmpSchedule {
+                kind: schedule.kind,
+                modifier: schedule.modifier,
+                chunk: schedule
+                    .chunk
+                    .map(|chunk| self.expr(&ast.exprs, chunk).map(|value| value.value))
+                    .transpose()?,
+            }),
+            None => None,
+        };
         let mut loops = Vec::new();
-        let mut variables = Vec::new();
-        for nested in &nest {
-            let canonical = super::openmp::canonical_loop(
-                nested,
-                |expr| self.types.references.get(&expr.id).copied(),
-                |declarator| self.types.declarations.get(&declarator.id).copied(),
-            )
-            .map_err(|failure| ResolveError::Internal(failure.message))?;
-            let bounds = [Some(canonical.lower), Some(canonical.upper), canonical.step];
-            if bounds
-                .into_iter()
-                .flatten()
-                .any(|expr| super::openmp::mentions(expr, &self.types.references, &variables))
-            {
-                return Err(ResolveError::Unimplemented(
-                    "non-rectangular OpenMP loop nest",
-                ));
-            }
-            let StmtKind::For { init, .. } = &nested.value else {
-                return Err(ResolveError::Internal("OpenMP loop nest is not a for loop"));
-            };
-            let declared = match init.as_deref().map(|init| &init.value) {
-                Some(StmtKind::Decl(item)) => {
-                    let mut lowered = self.declaration(item, false)?;
-                    match lowered.pop().map(|statement| statement.value) {
-                        Some(Statement::Let(variable)) if lowered.is_empty() => Some(variable),
+        for canonical in &nest.loops {
+            let (variable, lower) = match &canonical.start {
+                OmpLoopStart::Declared(init) => {
+                    let mut lowered = self.hir_statements(ast, init, return_type)?;
+                    let mut variable = match lowered.pop().map(|statement| statement.value) {
+                        Some(Statement::Let(variable)) if lowered.is_empty() => variable,
                         _ => {
                             return Err(ResolveError::Unimplemented(
                                 "OpenMP iteration variable declaration with setup statements",
                             ));
                         }
-                    }
-                }
-                _ => {
-                    if let Some(original) =
-                        self.names.openmp_iteration_copies.get(&canonical.variable)
-                    {
-                        let c = self
-                            .types
-                            .entities
-                            .ty(original)
-                            .ok_or(ResolveError::Internal(
-                                "OpenMP iteration variable has no type",
-                            ))?;
-                        self.types.entities.declare(canonical.variable, c, false);
-                    }
-                    None
-                }
-            };
-            let c = self
-                .types
-                .entities
-                .ty(&canonical.variable)
-                .ok_or(ResolveError::Internal(
-                    "OpenMP iteration variable has no type",
-                ))?;
-            let c = self.types.ctypes.unqualified(c);
-            let (variable, lower) = match declared {
-                Some(mut variable) => {
+                    };
                     let lower = variable.initializer.take().ok_or(ResolveError::Internal(
                         "OpenMP iteration variable declaration has no initializer",
                     ))?;
                     (variable, lower)
                 }
-                None => {
-                    let lower = self.root(canonical.lower)?;
-                    let name = self.names.bindings[canonical.variable.0 as usize]
-                        .name
-                        .clone();
-                    (
-                        self.omp_local(canonical.variable, &name, c),
-                        self.convert_recorded(
-                            canonical.lower,
-                            lower,
-                            c,
-                            ConversionReason::Explicit,
-                        )?
-                        .value,
-                    )
-                }
+                OmpLoopStart::Assigned(lower) => (
+                    self.omp_local(canonical.variable, &canonical.name, canonical.ty),
+                    self.expr(&ast.exprs, *lower)?.value,
+                ),
             };
-            let upper = self.root(canonical.upper)?;
-            let upper =
-                self.convert_recorded(canonical.upper, upper, c, ConversionReason::Explicit)?;
-            let step_type =
-                *self
-                    .types
-                    .openmp_step_types
-                    .get(&nested.id)
-                    .ok_or(ResolveError::Internal(
-                        "OpenMP loop step type was not checked",
-                    ))?;
+            let upper = self.expr(&ast.exprs, canonical.upper)?.value;
             let step = match canonical.step {
-                Some(expr) => {
-                    let value = self.root(expr)?;
-                    if !self.types.ctypes.is_integer(value.c) {
-                        return Err(ResolveError::Unimplemented(
-                            "OpenMP loop step that is not an integer",
-                        ));
-                    }
-                    self.convert_recorded(expr, value, step_type, ConversionReason::Explicit)?
-                }
+                Some(step) => self.expr(&ast.exprs, step)?.value,
                 None => {
-                    let ty = self.types.ir_type(step_type);
+                    let ty = self.types.ir_type(canonical.step_type);
                     let one = super::fold::integer_number(&ty, 1.into());
-                    self.operand(*nested, step_type, ValueKind::Constant(one))
+                    self.operand(
+                        &canonical.site,
+                        canonical.step_type,
+                        ValueKind::Constant(one),
+                    )
+                    .value
                 }
             };
             loops.push(OmpLoop {
                 variable,
                 lower,
                 compare: canonical.compare,
-                upper: upper.value,
-                step: step.value,
+                upper,
+                step,
                 decrement: canonical.decrement,
             });
-            variables.push(canonical.variable);
         }
-        let innermost = nest.last().ok_or(ResolveError::Internal(
-            "OpenMP loop directive without a loop",
-        ))?;
-        let StmtKind::For { body: inner, .. } = &innermost.value else {
-            return Err(ResolveError::Internal("OpenMP loop nest is not a for loop"));
-        };
-        let id = match self.types.stmt_ids.get(&innermost.id) {
-            Some(&node) => match self.types.hir[node].kind {
-                HirStmtKind::For { id, .. } => id,
-                _ => return Err(ResolveError::Internal("OpenMP loop nest is not a for loop")),
-            },
-            None => {
-                return Err(self
-                    .types
-                    .stmt_errors
-                    .get(&innermost.id)
-                    .cloned()
-                    .unwrap_or(ResolveError::Internal(
-                        "OpenMP loop without a HIR statement",
-                    )));
-            }
-        };
-        let body = self.statements(std::slice::from_ref(inner), return_type)?;
-        private.retain(|private| !variables.contains(&private.copy.id));
+        let body = self.hir_statements(ast, body, return_type)?;
         Ok(Statement::OmpFor(Box::new(OmpFor {
-            id,
+            id: nest.id,
             schedule,
-            nowait,
+            nowait: nest.nowait,
             private,
             loops,
             body,
@@ -2529,6 +2347,51 @@ impl Lowerer {
                 Statement::Asm(Box::new(self.asm_statement(&ast.exprs, &asm)?))
             }
             HirStmtKind::MsAsm(asm) => Statement::Asm(Box::new(self.ms_asm(&asm)?)),
+            HirStmtKind::SehTry {
+                leave,
+                body,
+                handler,
+            } => {
+                let body = self.hir_statements(ast, &body, return_type)?;
+                let handler = match handler {
+                    HirSehHandler::Except { filter, body } => {
+                        let mut filter = self.expr(&ast.exprs, filter)?.value;
+                        if self.enum_underlying(&filter.ty).is_some() {
+                            filter = self.enum_integer(filter);
+                        }
+                        if filter.ty.integer_bits().is_none() {
+                            return Err(ResolveError::Internal(
+                                "filter expression has non-integral type",
+                            ));
+                        }
+                        SehHandler::Except {
+                            filter: filter.into(),
+                            body: self.hir_statements(ast, &body, return_type)?,
+                        }
+                    }
+                    HirSehHandler::Finally(body) => {
+                        SehHandler::Finally(self.hir_statements(ast, &body, return_type)?)
+                    }
+                };
+                Statement::SehTry {
+                    id: leave,
+                    body,
+                    handler,
+                }
+            }
+            HirStmtKind::SehLeave(leave) => Statement::SehLeave(leave),
+            HirStmtKind::Defer(body) => {
+                let body = match body.as_slice() {
+                    [only] if let HirStmtKind::Compound(inner) = &self.types.hir[*only].kind => {
+                        inner.clone()
+                    }
+                    _ => body,
+                };
+                Statement::Defer(
+                    self.compound(|lower| lower.hir_statements(ast, &body, return_type))?,
+                )
+            }
+            HirStmtKind::Omp(omp) => self.omp(ast, &site, &omp, return_type)?,
         };
         result.push(site.derive(kind));
         Ok(())
@@ -2564,53 +2427,6 @@ impl Lowerer {
                 result.extend(self.declaration(item, false)?);
                 return Ok(());
             }
-            StmtKind::SehTry { body, handler } => {
-                let id = self.fresh();
-                self.seh_leave_targets.push(id);
-                let body = self.statements(std::slice::from_ref(body), return_type);
-                self.seh_leave_targets.pop();
-                let handler = match handler {
-                    ast::SehHandler::Except { filter, body } => {
-                        let mut filter = self.root(filter)?.value;
-                        if self.enum_underlying(&filter.ty).is_some() {
-                            filter = self.enum_integer(filter);
-                        }
-                        if filter.ty.integer_bits().is_none() {
-                            return Err(ResolveError::Internal(
-                                "filter expression has non-integral type",
-                            ));
-                        }
-                        SehHandler::Except {
-                            filter: filter.into(),
-                            body: self.statements(std::slice::from_ref(body), return_type)?,
-                        }
-                    }
-                    ast::SehHandler::Finally(body) => SehHandler::Finally(
-                        self.statements(std::slice::from_ref(body), return_type)?,
-                    ),
-                };
-                Statement::SehTry {
-                    id,
-                    body: body?,
-                    handler,
-                }
-            }
-            StmtKind::Omp { directive, body } if directive.value.kind.is_parallel() => {
-                self.omp_parallel(statement, &directive.value, body, return_type)?
-            }
-            StmtKind::Omp { directive, body } => {
-                self.omp_for(&directive.value, body, return_type)?
-            }
-            StmtKind::SehLeave => Statement::SehLeave(*self.seh_leave_targets.last().ok_or(
-                ResolveError::Internal("'__leave' statement not in __try block"),
-            )?),
-            StmtKind::Defer(body) => Statement::Defer(self.compound(|lower| {
-                let stmts = match &body.value {
-                    StmtKind::Block(stmts) => stmts.as_slice(),
-                    _ => std::slice::from_ref(body.as_ref()),
-                };
-                lower.statements(stmts, return_type)
-            })?),
             StmtKind::Attribute(attributes)
                 if attributes
                     .iter()
@@ -2646,7 +2462,11 @@ impl Lowerer {
             | StmtKind::NamedBreak(_)
             | StmtKind::NamedContinue(_)
             | StmtKind::Asm(_)
-            | StmtKind::MsAsm(_) => {
+            | StmtKind::MsAsm(_)
+            | StmtKind::SehTry { .. }
+            | StmtKind::SehLeave
+            | StmtKind::Defer(_)
+            | StmtKind::Omp { .. } => {
                 return Err(ResolveError::Internal(
                     "statement lowered from the AST without a HIR node",
                 ));

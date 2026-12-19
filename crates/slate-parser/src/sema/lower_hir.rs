@@ -11,7 +11,7 @@ use super::typer::{Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{
     ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, GnuAsm, NodeId,
-    SehHandler, Span, Stmt, StmtKind, TypeName, TypeOfOperand, TypeSpecifier,
+    OmpClause, SehHandler, Span, Stmt, StmtKind, TypeName, TypeOfOperand, TypeSpecifier,
 };
 use crate::const_expr::{BinaryOp, UnaryOp};
 use crate::ir::*;
@@ -109,8 +109,17 @@ fn statement_roots<'a>(
         StmtKind::Labeled { body, .. }
         | StmtKind::SwitchLabel { body, .. }
         | StmtKind::Attributed { body, .. }
-        | StmtKind::Defer(body)
-        | StmtKind::Omp { body, .. } => children.push(body),
+        | StmtKind::Defer(body) => children.push(body),
+        StmtKind::Omp { directive, body } => {
+            for clause in &directive.value.clauses {
+                match &clause.value {
+                    OmpClause::NumThreads(value) | OmpClause::If(value) => exprs.push(value),
+                    OmpClause::Schedule(schedule) => exprs.extend(&schedule.chunk),
+                    _ => {}
+                }
+            }
+            children.push(body);
+        }
         StmtKind::Asm(GnuAsm {
             operands: Some(operands),
             ..
@@ -123,9 +132,13 @@ fn statement_roots<'a>(
         ),
         StmtKind::SehTry { body, handler } => {
             children.push(body);
-            children.push(match handler {
-                SehHandler::Except { body, .. } | SehHandler::Finally(body) => body,
-            });
+            match handler {
+                SehHandler::Except { filter, body } => {
+                    exprs.push(filter);
+                    children.push(body);
+                }
+                SehHandler::Finally(body) => children.push(body),
+            }
         }
         StmtKind::Comment(_)
         | StmtKind::Null

@@ -225,10 +225,9 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
 - `If` / `While` / `For` hold a condition `ExprId` with its C type. Lowering
   emits the truth test.
 - `Asm` and `MsAsm` (built in 4.3, see below).
-- `SehTry`, `SehLeave`, `Defer`, `NestedFunction`, comments,
-  and `Omp { directive, step_type, … }` (`openmp_step_types` moves onto the
-  node) are added in phase 4 with their producer; `sema/hir.rs` does not have
-  them yet.
+- `SehTry`, `SehLeave`, `Defer` and `Omp` (built in 4.4, see below).
+- `NestedFunction` and comments are added in phase 4 with their producer;
+  `sema/hir.rs` does not have them yet.
 
 ### Phase 4 transition (as built)
 
@@ -289,6 +288,29 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   their statement-expression nesting during the walk and are matched at the end
   of the function or block literal (`asm_goto_scopes`). clang reports a
   non-lvalue output at the operand, gcc at the statement.
+- 4.4: `SehTry { leave, body, handler }` carries its `__leave` label, minted by
+  the checker. `SehLeave(BindingId)` names it, so lowering has no
+  `seh_leave_targets` stack. The `__except` filter is an `ExprId`. `Defer(body)`:
+  lowering unwraps a body that is a single `Compound`, as it unwrapped the
+  AST block.
+- `Omp(OmpStatement)` holds the parallel clauses (`num_threads` and `if` as
+  converted `ExprId`s), the private variables, and for loop directives an
+  `OmpLoopNest`: the innermost `For`'s label, the schedule, `nowait`, and one
+  `OmpCanonicalLoop` per collapsed loop. Each loop has its bounds and step
+  converted, its step type, and a start that is the init declaration's
+  `StmtId`s or an assigned lower bound. The node body is the region body, or the
+  innermost loop's body for a loop directive. `openmp_step_types` is gone. The
+  imperfect-nest, non-rectangular and non-integer-step `Unimplemented` errors
+  come from the checker.
+- Lowering still filters a parallel region's outer references down to shared
+  automatic variables (`OmpParallelClauses::outer`), because entity storage
+  is recorded when declarations are lowered (phase 5).
+- Goto checks that use SEH, OpenMP and defer scopes no longer prewalk the AST
+  (`seh_scopes::label_scopes` is gone). The checker records each label's scope
+  stack when it reaches the label, and each goto with its own stack, then
+  checks them at the end of the function or block literal
+  (`seh_goto_scopes`). As in clang, goto-scope errors now follow the
+  function's other errors.
 
 Declarations carry what lowering now re-derives:
 
