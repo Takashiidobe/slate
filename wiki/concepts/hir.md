@@ -289,7 +289,7 @@ commit are allowed; regenerate FileChecks with the phase.
 | ----- | ------------------------ | ------------------------------------------------------------------------------------- |
 | 1     | slate-5exy.29.1          | this page                                                                             |
 | 2     | slate-5exy.29.2          | `sema/hir.rs`: arena, ids, node types; no producers                                   |
-| 3     | slate-5exy.29.3 (.1–.4)  | expressions per family; `Lowerer::expr`/`place` take `ExprId`                         |
+| 3     | slate-5exy.29.3 (.1–.5)  | expressions per family; `Lowerer::expr`/`place` take `ExprId`                         |
 | 4     | slate-5exy.29.4          | statements; checker and `validate::analyze` become one walk                           |
 | 5     | slate-5exy.29.5          | declarations, initializer plans, bound VLA extents                                    |
 | 6     | slate-5exy.29.6          | delete leftover tables and missing-fact `Internal`s, port dump paths, update docs     |
@@ -342,6 +342,22 @@ it and phase 6 deletes it.
   `__builtin_counted_by_ref` passes the counter's path (`CountedMember.counter`)
   to `member` instead of a name. During the transition, `slot_steps` and
   `computation` on a `Deref(Offset)` answer for the subscript.
+- 3.4 migrated: calls, builtins and selections. `_Generic` and
+  `__builtin_choose_expr` build no node: their `hir_ids` entry is the selected
+  operand's node, and lowering finds the chosen AST child by that id (`choices`
+  is gone). A call is `Call { callee, arguments, signature }`. Each argument
+  carries its `Argument(i)` conversion, and a transparent union argument is a
+  `UnionCast` over the member conversion (`transparent_arguments` is gone). The
+  typer now classifies prototyped argument conversions (`record_argument`, was
+  the checker's `arguments`) and atomic value operands. A builtin is
+  `Builtin { builtin, arguments, signature }`: `BuiltinCallee` is `Clang`
+  (declared or derived signature, which replaces `derived_signatures`),
+  `Custom`, `Atomic`, `Va`, `SourceLocation` or `ConstantP`. Its arguments are
+  `None` when not typed, and a raw node unless the slot has a conversion. A
+  callee is `Indirect` until identifiers become `Function` nodes. These stay
+  `Ast`: statement expressions and block literals, which get nodes with their
+  statements in phase 4, and compound literals, which get them with their
+  initializer plans in phase 5.
 
 ## Open questions
 

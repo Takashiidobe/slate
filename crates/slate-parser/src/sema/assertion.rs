@@ -2293,7 +2293,6 @@ impl Checker<'_> {
                 for argument in arguments {
                     self.expression(argument);
                 }
-                self.arguments(callee, arguments);
                 self.seh_builtin_scope(callee);
             }
             ExprKind::CompoundLiteral { ty, initializer } => {
@@ -2442,39 +2441,6 @@ impl Checker<'_> {
         };
         if !allowed {
             self.reject(callee, rejection);
-        }
-    }
-
-    fn arguments(&mut self, callee: &Expr, arguments: &[Expr]) {
-        if let Some(builtin) = super::atomic::atomic_builtin(callee) {
-            for (object, value) in builtin.operands(arguments).values {
-                if let Ok(pointer) = self.types.operand_type(object)
-                    && let Some(pointee) = self.types.ctypes.pointee(pointer)
-                {
-                    self.convert(value, pointee, ConversionContext::Arg);
-                }
-            }
-            return;
-        }
-        let Ok(Some(signature)) = self.types.argument_signature(callee, arguments) else {
-            return;
-        };
-        let Some((_, parameters, ..)) = self.types.ctypes.function_parts(signature) else {
-            return;
-        };
-        let parameters = parameters.to_vec();
-        for (argument, &parameter) in arguments.iter().zip(&parameters) {
-            let Ok(from) = self.types.operand_type(argument) else {
-                continue;
-            };
-            let mut to = self.types.ctypes.adjust_parameter(parameter);
-            if let Some((index, member)) = self.types.transparent_member(to, argument, from) {
-                self.types
-                    .transparent_arguments
-                    .insert(argument.id, (index, member));
-                to = member;
-            }
-            self.convert_at(argument, argument, from, to, ConversionContext::Arg);
         }
     }
 

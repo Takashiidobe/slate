@@ -1,16 +1,18 @@
 use super::atomic::{AtomicBuiltin, AtomicResult, FetchOp, atomic_builtin};
-use super::builtins::{AlignBuiltin, CustomBuiltin, DerivedSignature};
+use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin, DerivedSignature};
 use super::ctype::convert::{CastKind, Conversion, ConversionContext};
 use super::ctype::{CTypeKind, Extent, FloatKind, QualType, Qualifiers};
 use super::expression::{
     SourceLocationBuiltin, VaBuiltin, cf_string_units, choose_expr_operands, constant_p_operand,
     source_location_builtin, va_builtin,
 };
+use super::hir::BuiltinCallee;
+use super::hir_build::PendingCall;
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{
-    DeclarationSpecifiers, Expr, ExprKind, InitDeclarator, Initializer, NodeId, Span, Stmt,
-    StmtKind, StorageClass, TypeName, TypeSpecifier,
+    DeclarationSpecifiers, Expr, ExprKind, InitDeclarator, Initializer, Span, Stmt, StmtKind,
+    StorageClass, TypeName, TypeSpecifier,
 };
 use crate::compiler_args::CompilerFlavor;
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
@@ -86,11 +88,6 @@ pub(super) enum Slot {
 }
 
 pub(super) type Lanes = Vec<Option<u32>>;
-
-#[derive(Clone)]
-pub(super) enum Choice {
-    Operand(NodeId),
-}
 
 const UNTYPED: ResolveError = ResolveError::Unimplemented("expression without a typing rule");
 const NON_SCALAR_CONDITION: ResolveError = ResolveError::Rejected("non-scalar condition");
@@ -554,8 +551,9 @@ impl TypeResolver {
                     }
                 };
                 let selected = self.select_association(controlling, associations)?;
-                self.choices.insert(e.id, Choice::Operand(selected.id));
-                self.typed(selected)?
+                let typed = self.typed(selected)?;
+                self.pend_selection(selected.id);
+                typed
             }
             ExprKind::Unary {
                 op: UnaryOp::Deref,
@@ -1076,15 +1074,18 @@ impl TypeResolver {
         arguments: &[Expr],
     ) -> Result<Typed, ResolveError> {
         if let Some(builtin) = atomic_builtin(callee) {
+            self.pend_builtin(BuiltinCallee::Atomic(builtin), None);
             return self.atomic_type(e, builtin, arguments);
         }
         if let Some(operand) = constant_p_operand(callee, arguments) {
             self.typed(operand)?;
+            self.pend_builtin(BuiltinCallee::ConstantP, None);
             return Ok(Typed::rvalue(self.ctypes.int()));
         }
         if arguments.is_empty()
             && let Some(builtin) = source_location_builtin(callee)
         {
+            self.pend_builtin(BuiltinCallee::SourceLocation(builtin), None);
             return Ok(Typed::rvalue(match builtin {
                 SourceLocationBuiltin::Line | SourceLocationBuiltin::Column => self.ctypes.int(),
                 _ => {
@@ -1095,8 +1096,9 @@ impl TypeResolver {
         }
         if choose_expr_operands(callee, arguments).is_some() {
             let chosen = self.chosen_expr(callee, arguments)?;
-            self.choices.insert(e.id, Choice::Operand(chosen.id));
-            return self.typed(chosen);
+            let typed = self.typed(chosen)?;
+            self.pend_selection(chosen.id);
+            return Ok(typed);
         }
         if let Some((builtin, microsoft)) = va_builtin(callee) {
             if microsoft && !self.has_ms_va_list() {
@@ -1126,20 +1128,27 @@ impl TypeResolver {
                     return Err(ResolveError::Rejected("va builtin on non-va_list"));
                 }
             }
+            self.pend_builtin(BuiltinCallee::Va { builtin, microsoft }, None);
             return Ok(Typed::rvalue(self.ctypes.qual(CTypeKind::Void)));
         }
         let builtin = self.resolve_builtin_callee(callee, arguments, true);
         if let Some((builtin, _)) = builtin
             && let Some(custom) = super::builtins::custom_builtin(builtin)
         {
+            self.pend_builtin(BuiltinCallee::Custom(custom), None);
             return self.custom_builtin_type(e, builtin, custom, arguments);
         }
-        let signature = self.call_signature(callee, arguments)?;
-        if let Some((builtin, _)) = builtin
-            && super::builtins::derived_signature(builtin).is_some()
-        {
-            self.derived_signatures.insert(e.id, signature);
-        }
+        let signature = match self.builtin_call_signature(callee, arguments)? {
+            Some((builtin, signature)) => {
+                self.pend_builtin(BuiltinCallee::Clang(builtin), Some(signature));
+                signature
+            }
+            None => {
+                let signature = self.callee_signature(callee, arguments)?;
+                self.pend_call(PendingCall::Function(signature));
+                signature
+            }
+        };
         let (returned, parameters, variadic, prototyped) = self
             .ctypes
             .function_parts(signature)
@@ -1166,7 +1175,9 @@ impl TypeResolver {
             if incomplete {
                 return Err(ResolveError::Rejected("argument type is incomplete"));
             }
-            if index >= parameters.len() {
+            if let Some(&parameter) = parameters.get(index) {
+                self.record_argument(e, index, argument, parameter)?;
+            } else {
                 let from = self.operand_type(argument)?;
                 let promoted = self.ctypes.enum_underlying(from).unwrap_or(from);
                 let target = self.target_info().clone();
@@ -1178,30 +1189,22 @@ impl TypeResolver {
         Ok(Typed::rvalue(returned))
     }
 
-    pub(super) fn argument_signature(
-        &mut self,
-        callee: &Expr,
-        arguments: &[Expr],
-    ) -> Result<Option<QualType>, ResolveError> {
-        if atomic_builtin(callee).is_some()
-            || constant_p_operand(callee, arguments).is_some()
-            || (arguments.is_empty() && source_location_builtin(callee).is_some())
-            || choose_expr_operands(callee, arguments).is_some()
-            || va_builtin(callee).is_some()
-            || self
-                .builtin_callee(callee, arguments)
-                .is_some_and(|(builtin, _)| super::builtins::custom_builtin(builtin).is_some())
-        {
-            return Ok(None);
-        }
-        self.call_signature(callee, arguments).map(Some)
-    }
-
     pub(super) fn call_signature(
         &mut self,
         callee: &Expr,
         arguments: &[Expr],
     ) -> Result<QualType, ResolveError> {
+        match self.builtin_call_signature(callee, arguments)? {
+            Some((_, signature)) => Ok(signature),
+            None => self.callee_signature(callee, arguments),
+        }
+    }
+
+    fn builtin_call_signature(
+        &mut self,
+        callee: &Expr,
+        arguments: &[Expr],
+    ) -> Result<Option<(&'static ClangBuiltin, QualType)>, ResolveError> {
         if let Some((builtin, _)) = self.builtin_callee(callee, arguments) {
             let signature = match super::builtins::derived_signature(builtin) {
                 Some(derived) => {
@@ -1231,9 +1234,17 @@ impl TypeResolver {
                 None => self.builtin_signature(builtin),
             };
             if let Some(signature) = signature {
-                return Ok(signature);
+                return Ok(Some((builtin, signature)));
             }
         }
+        Ok(None)
+    }
+
+    fn callee_signature(
+        &mut self,
+        callee: &Expr,
+        arguments: &[Expr],
+    ) -> Result<QualType, ResolveError> {
         self.resolve_overload(callee, arguments)?;
         let pointer = self.operand_type(callee)?;
         self.ctypes
@@ -1413,6 +1424,16 @@ impl TypeResolver {
                     "atomic builtin on non-object pointer",
                 ));
             }
+        }
+        for (object, value) in operands.values {
+            let pointee = self.atomic_pointee(object)?;
+            let from = self.operand_type(value)?;
+            let index = arguments
+                .iter()
+                .position(|argument| std::ptr::eq(argument, value))
+                .ok_or(ResolveError::Internal("atomic value outside the arguments"))?;
+            let slot = Slot::Argument(index);
+            self.record_implicit(e, slot, value, from, pointee, ConversionReason::Arg)?;
         }
         if let Some((op, object, operand)) = operands.fetch {
             let pointee = self.atomic_pointee(object)?;
@@ -1844,28 +1865,70 @@ impl TypeResolver {
         target: QualType,
     ) -> Result<(), ResolveError> {
         let to = self.ctypes.unqualified(target);
+        self.record_implicit(
+            owner,
+            Slot::Right,
+            value,
+            from,
+            to,
+            ConversionReason::Assign,
+        )
+    }
+
+    fn record_implicit(
+        &mut self,
+        owner: &Expr,
+        slot: Slot,
+        operand: &Expr,
+        from: QualType,
+        to: QualType,
+        reason: ConversionReason,
+    ) -> Result<(), ResolveError> {
+        let context = match reason {
+            ConversionReason::Assign => ConversionContext::Assign,
+            _ => ConversionContext::Arg,
+        };
         let conversion = self
-            .classified_conversion(value, from, to, ConversionContext::Assign)
+            .classified_conversion(operand, from, to, context)
             .inspect_err(|error| {
                 if error.is_rejection() && self.rejected_at.is_none() {
                     self.rejected_at = Some(Span {
-                        id: value.id,
-                        ..value.derive(())
+                        id: operand.id,
+                        ..operand.derive(())
                     });
                 }
             })?;
-        if self.recorded_slots.insert((owner.id, Slot::Right))
+        if self.recorded_slots.insert((owner.id, slot))
             && let Some((warning, message)) = conversion.warning
         {
-            self.warn(warning, message, value);
+            self.warn(warning, message, operand);
         }
         let step = Step {
             kind: StepKind::Cast(conversion.kind),
             to,
-            reason: ConversionReason::Assign,
+            reason,
         };
-        self.record_steps(owner, Slot::Right, vec![step]);
+        self.record_steps(owner, slot, vec![step]);
         Ok(())
+    }
+
+    fn record_argument(
+        &mut self,
+        call: &Expr,
+        index: usize,
+        argument: &Expr,
+        parameter: QualType,
+    ) -> Result<(), ResolveError> {
+        let from = self.operand_type(argument)?;
+        let mut to = self.ctypes.adjust_parameter(parameter);
+        if let Some((member, member_type)) = self.transparent_member(to, argument, from) {
+            if self.records_into_pending(call.id) {
+                self.pend_transparent(index, member, to);
+            }
+            to = member_type;
+        }
+        let slot = Slot::Argument(index);
+        self.record_implicit(call, slot, argument, from, to, ConversionReason::Arg)
     }
 
     fn record_explicit_cast(

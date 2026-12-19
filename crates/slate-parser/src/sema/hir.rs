@@ -1,5 +1,7 @@
+use super::atomic::AtomicBuiltin;
 use super::builtins::{ClangBuiltin, CustomBuiltin};
 use super::ctype::QualType;
+use super::expression::{SourceLocationBuiltin, VaBuiltin};
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use super::pragmas::FloatingRegion;
@@ -104,8 +106,30 @@ impl Hir {
             {
                 return self.slot_steps(*inner, slot);
             }
+            (ExprKind::Call { .. } | ExprKind::Builtin { .. }, Slot::Argument(index)) => {
+                let mut argument = self.argument(owner, index)?;
+                if let ExprKind::UnionCast { operand, .. } = self[argument].kind {
+                    argument = operand;
+                }
+                self.conversions(argument)
+            }
             _ => return None,
         })
+    }
+
+    fn argument(&self, call: ExprId, index: usize) -> Option<ExprId> {
+        match &self[call].kind {
+            ExprKind::Call { arguments, .. } => arguments.get(index).copied(),
+            ExprKind::Builtin { arguments, .. } => arguments.get(index).copied().flatten(),
+            _ => None,
+        }
+    }
+
+    pub(super) fn transparent_member(&self, call: ExprId, index: usize) -> Option<usize> {
+        match self[self.argument(call, index)?].kind {
+            ExprKind::UnionCast { member, .. } => Some(member),
+            _ => None,
+        }
     }
 
     pub(super) fn computation(&self, owner: ExprId) -> Option<QualType> {
@@ -215,8 +239,8 @@ pub(super) enum ExprKind {
     },
     Builtin {
         builtin: BuiltinCallee,
-        arguments: Vec<ExprId>,
-        signature: QualType,
+        arguments: Vec<Option<ExprId>>,
+        signature: Option<QualType>,
     },
     Deref(ExprId),
     AddressOf(ExprId),
@@ -315,6 +339,10 @@ pub(super) enum Callee {
 pub(super) enum BuiltinCallee {
     Clang(&'static ClangBuiltin),
     Custom(CustomBuiltin),
+    Atomic(AtomicBuiltin),
+    Va { builtin: VaBuiltin, microsoft: bool },
+    SourceLocation(SourceLocationBuiltin),
+    ConstantP,
 }
 
 pub(super) struct Extent {

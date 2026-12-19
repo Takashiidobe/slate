@@ -5,7 +5,7 @@ use super::hir::ExprKind as HirKind;
 use super::initializer::InitializerSource;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
-use super::typer::{Choice, Slot, Step, StepKind};
+use super::typer::{Slot, Step, StepKind};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId, Span, StmtKind};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
@@ -134,28 +134,26 @@ impl Lowerer {
         let mut lowered = Vec::new();
         for (index, argument) in arguments.iter().enumerate() {
             let value = self.expr(argument)?;
-            let Some(&parameter) = params.get(index) else {
-                lowered.push(self.converted(e, Slot::Argument(index), value)?.value);
-                continue;
-            };
-            let to = self.types.ctypes.adjust_parameter(parameter);
-            let reason = ConversionReason::Arg;
-            let value = match self.types.transparent_arguments.get(&argument.id).copied() {
-                Some((index, member)) => {
-                    let member = self.convert_recorded(argument, value, member, reason)?;
+            let value = self.converted(e, Slot::Argument(index), value)?.value;
+            let value = match (
+                self.types.transparent_argument(e.id, index),
+                params.get(index),
+            ) {
+                (Some(member), Some(&parameter)) => {
+                    let to = self.types.ctypes.adjust_parameter(parameter);
                     self.value(
                         argument,
                         self.types.ir_type(to),
                         ValueKind::Aggregate {
                             members: vec![AggregateMember {
-                                target: AggregateTarget::Field(index),
-                                value: member.value,
+                                target: AggregateTarget::Field(member),
+                                value,
                             }],
                             zero_fill: false,
                         },
                     )
                 }
-                None => self.convert_recorded(argument, value, to, reason)?.value,
+                _ => value,
             };
             lowered.push(value);
         }
@@ -256,13 +254,8 @@ impl Lowerer {
                 .annotate(&value.value.node, [("c_builtin".into(), name)]);
             return Ok(Some(value));
         }
-        let signature = match super::builtins::derived_signature(builtin) {
-            Some(_) => Some(*self.types.derived_signatures.get(&e.id).ok_or(
-                ResolveError::Internal("builtin signature not recorded by the checker"),
-            )?),
-            None => self.types.builtin_signature(builtin),
-        };
-        let Some(signature) = signature else {
+        self.types.typed(e)?;
+        let Some(signature) = self.types.builtin_signature_of(e.id) else {
             return Ok(None);
         };
         if let Some(value) = self.folded_special_float(e, builtin, signature, arguments) {
@@ -2474,40 +2467,37 @@ impl Lowerer {
     }
 
     fn generic_selected<'e>(
-        &self,
+        &mut self,
         e: &Expr,
         associations: &'e [crate::ast::GenericAssociation],
     ) -> Result<&'e Expr, ResolveError> {
-        let id = self.selected_operand(e)?;
-        associations
-            .iter()
-            .map(|association| match association {
-                crate::ast::GenericAssociation::Default(value)
-                | crate::ast::GenericAssociation::Type { value, .. } => value,
+        let values = associations.iter().map(|association| match association {
+            crate::ast::GenericAssociation::Default(value)
+            | crate::ast::GenericAssociation::Type { value, .. } => value,
+        });
+        self.selected_operand(e, values)
+    }
+
+    fn chosen_expr<'e>(
+        &mut self,
+        e: &Expr,
+        arguments: &'e [Expr],
+    ) -> Result<&'e Expr, ResolveError> {
+        self.selected_operand(e, arguments.iter())
+    }
+
+    fn selected_operand<'e>(
+        &mut self,
+        e: &Expr,
+        mut candidates: impl Iterator<Item = &'e Expr>,
+    ) -> Result<&'e Expr, ResolveError> {
+        self.types.typed(e)?;
+        let selected = self.types.hir_ids.get(&e.id);
+        candidates
+            .find(|candidate| {
+                selected.is_some() && self.types.hir_ids.get(&candidate.id) == selected
             })
-            .find(|value| value.id == id)
-            .ok_or(ResolveError::Internal(
-                "recorded generic association is missing",
-            ))
-    }
-
-    fn chosen_expr<'e>(&self, e: &Expr, arguments: &'e [Expr]) -> Result<&'e Expr, ResolveError> {
-        let id = self.selected_operand(e)?;
-        arguments
-            .iter()
-            .find(|argument| argument.id == id)
-            .ok_or(ResolveError::Internal(
-                "recorded __builtin_choose_expr operand is missing",
-            ))
-    }
-
-    fn selected_operand(&self, e: &Expr) -> Result<NodeId, ResolveError> {
-        match self.types.choices.get(&e.id) {
-            Some(Choice::Operand(id)) => Ok(*id),
-            _ => Err(ResolveError::Internal(
-                "selection not recorded by the checker",
-            )),
-        }
+            .ok_or(ResolveError::Internal("selection without a HIR operand"))
     }
 
     fn callee(&mut self, e: &Expr) -> Result<(Callee, QualType), ResolveError> {

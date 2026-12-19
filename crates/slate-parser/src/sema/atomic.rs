@@ -525,7 +525,7 @@ impl Lowerer {
         match (builtin.operation, arguments) {
             (AtomicOperation::Init, [object, desired]) => {
                 let place = self.atomic_object(object)?;
-                let value = self.atomic_operand(desired, &place)?;
+                let value = self.atomic_operand(e, desired)?;
                 let store = self.store(e, place, value, None);
                 Ok(self.discarded(e, store))
             }
@@ -545,20 +545,20 @@ impl Lowerer {
             }
             (AtomicOperation::Store { generic }, [object, desired, order]) => {
                 let place = self.atomic_object(object)?;
-                let value = self.desired(desired, &place, generic)?;
+                let value = self.desired(e, desired, generic)?;
                 let ordering = self.atomicity(order, &scope)?;
                 let store = self.store(e, place, value, Some(ordering));
                 Ok(self.discarded(e, store))
             }
             (AtomicOperation::Exchange { generic: false }, [object, desired, order]) => {
                 let place = self.atomic_object(object)?;
-                let value = self.atomic_operand(desired, &place)?;
+                let value = self.atomic_operand(e, desired)?;
                 let ordering = self.atomicity(order, &scope)?;
                 Ok(self.atomic_update(e, place, value, true, ordering))
             }
             (AtomicOperation::Exchange { generic: true }, [object, desired, result, order]) => {
                 let place = self.atomic_object(object)?;
-                let value = self.desired(desired, &place, true)?;
+                let value = self.desired(e, desired, true)?;
                 let ordering = self.atomicity(order, &scope)?;
                 let old = self.atomic_update(e, place, value, true, ordering);
                 let target = self.atomic_object(result)?;
@@ -573,7 +573,7 @@ impl Lowerer {
                 let place = self.atomic_object(object)?;
                 let expected = self.expr(expected)?;
                 self.pointee(&expected.ty)?;
-                let desired = self.desired(desired, &place, false)?;
+                let desired = self.desired(e, desired, false)?;
                 let weak = if weak {
                     Weakness::Weak
                 } else {
@@ -598,7 +598,7 @@ impl Lowerer {
                 let place = self.atomic_object(object)?;
                 let expected = self.expr(expected)?;
                 self.pointee(&expected.ty)?;
-                let desired = self.desired(desired, &place, generic)?;
+                let desired = self.desired(e, desired, generic)?;
                 let weak = self.expr(weak)?;
                 let weak = match constant_integer(&weak) {
                     Some(value) if value == BigInt::from(0) => Weakness::Strong,
@@ -736,19 +736,28 @@ impl Lowerer {
         self.operand(e, ty, ValueKind::Constant(number))
     }
 
-    fn atomic_operand(&mut self, operand: &Expr, place: &Lvalue) -> Result<Operand, ResolveError> {
+    fn atomic_operand(&mut self, call: &Expr, operand: &Expr) -> Result<Operand, ResolveError> {
+        let ExprKind::Call { arguments, .. } = &call.value else {
+            return Err(ResolveError::Internal("atomic operand outside a call"));
+        };
+        let index = arguments
+            .iter()
+            .position(|argument| std::ptr::eq(argument, operand))
+            .ok_or(ResolveError::Internal(
+                "atomic operand outside the arguments",
+            ))?;
         let value = self.expr(operand)?;
-        self.convert_recorded(operand, value, place.c, ConversionReason::Arg)
+        self.converted(call, Slot::Argument(index), value)
     }
 
     fn desired(
         &mut self,
+        call: &Expr,
         desired: &Expr,
-        place: &Lvalue,
         generic: bool,
     ) -> Result<Operand, ResolveError> {
         if !generic {
-            return self.atomic_operand(desired, place);
+            return self.atomic_operand(call, desired);
         }
         let source = self.atomic_object(desired)?;
         let ordering = source.implicit_ordering();
@@ -880,8 +889,8 @@ impl Lowerer {
             }
             (SyncBuiltin::CompareAndSwap(form), [object, expected, desired, ..]) => {
                 let place = self.atomic_object(object)?;
-                let expected = self.atomic_operand(expected, &place)?;
-                let desired = self.atomic_operand(desired, &place)?;
+                let expected = self.atomic_operand(e, expected)?;
+                let desired = self.atomic_operand(e, desired)?;
                 Ok(self.exchange_node(
                     e,
                     place,
@@ -897,7 +906,7 @@ impl Lowerer {
             // gcc documents lock_test_and_set as an acquire barrier only; clang emits seq_cst
             (SyncBuiltin::LockTestAndSet | SyncBuiltin::Swap, [object, desired, ..]) => {
                 let place = self.atomic_object(object)?;
-                let value = self.atomic_operand(desired, &place)?;
+                let value = self.atomic_operand(e, desired)?;
                 let ordering = if matches!(builtin, SyncBuiltin::LockTestAndSet) {
                     MemoryOrder::Acquire
                 } else {

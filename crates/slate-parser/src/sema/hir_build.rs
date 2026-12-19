@@ -1,5 +1,8 @@
 use super::ctype::QualType;
-use super::hir::{Category, Expr as HirExpr, ExprId, ExprKind as HirKind, UnaryArith, Update};
+use super::hir::{
+    BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind, UnaryArith,
+    Update,
+};
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::typer::{Lanes, Slot, Step, Typed};
@@ -13,6 +16,17 @@ pub(super) struct Pending {
     owner: Option<NodeId>,
     slots: Vec<(Slot, Vec<Step>)>,
     computation: Option<QualType>,
+    selected: Option<NodeId>,
+    call: Option<PendingCall>,
+    transparent: Vec<(usize, usize, QualType)>,
+}
+
+pub(super) enum PendingCall {
+    Function(QualType),
+    Builtin {
+        builtin: BuiltinCallee,
+        signature: Option<QualType>,
+    },
 }
 
 impl Pending {
@@ -50,12 +64,38 @@ impl TypeResolver {
         self.pending.computation = Some(computation);
     }
 
+    pub(super) fn pend_selection(&mut self, selected: NodeId) {
+        self.pending.selected = Some(selected);
+    }
+
+    pub(super) fn pend_call(&mut self, call: PendingCall) {
+        self.pending.call = Some(call);
+    }
+
+    pub(super) fn pend_builtin(&mut self, builtin: BuiltinCallee, signature: Option<QualType>) {
+        self.pend_call(PendingCall::Builtin { builtin, signature });
+    }
+
+    pub(super) fn pend_transparent(&mut self, argument: usize, member: usize, union: QualType) {
+        self.pending.transparent.push((argument, member, union));
+    }
+
     pub(super) fn build_hir(
         &mut self,
         e: &Expr,
         typed: Typed,
         mut pending: Pending,
     ) -> Result<(), ResolveError> {
+        if let Some(selected) = pending.selected.take() {
+            let id = self
+                .hir_ids
+                .get(&selected)
+                .copied()
+                .ok_or(UNBUILT_OPERAND)?;
+            self.flush_pending(e.id, pending);
+            self.hir_ids.insert(e.id, id);
+            return Ok(());
+        }
         let kind = self.hir_kind(e, typed, &mut pending)?;
         self.flush_pending(e.id, pending);
         let category = if typed.lvalue {
@@ -232,8 +272,81 @@ impl TypeResolver {
                     HirKind::Deref(offset)
                 }
             }
+            ExprKind::Call { callee, arguments } => match pending.call.take() {
+                Some(PendingCall::Function(signature)) => HirKind::Call {
+                    callee: Callee::Indirect(self.operand_id(callee, Vec::new())?),
+                    arguments: self.call_arguments(arguments, pending)?,
+                    signature,
+                },
+                Some(PendingCall::Builtin {
+                    builtin,
+                    signature: Some(signature),
+                }) => HirKind::Builtin {
+                    builtin,
+                    arguments: self
+                        .call_arguments(arguments, pending)?
+                        .into_iter()
+                        .map(Some)
+                        .collect(),
+                    signature: Some(signature),
+                },
+                Some(PendingCall::Builtin {
+                    builtin,
+                    signature: None,
+                }) => HirKind::Builtin {
+                    builtin,
+                    arguments: self.builtin_arguments(arguments, pending)?,
+                    signature: None,
+                },
+                None => HirKind::Ast,
+            },
             _ => HirKind::Ast,
         })
+    }
+
+    fn call_arguments(
+        &mut self,
+        arguments: &[Expr],
+        pending: &mut Pending,
+    ) -> Result<Vec<ExprId>, ResolveError> {
+        let mut built = Vec::with_capacity(arguments.len());
+        for (index, argument) in arguments.iter().enumerate() {
+            let mut id = self.operand_id(argument, pending.take(Slot::Argument(index)))?;
+            if let Some(&(_, member, ty)) = pending
+                .transparent
+                .iter()
+                .find(|(transparent, ..)| *transparent == index)
+            {
+                id = self.hir.add_expr(HirExpr {
+                    ty,
+                    category: Category::RValue,
+                    kind: HirKind::UnionCast {
+                        member,
+                        operand: id,
+                    },
+                })?;
+            }
+            built.push(id);
+        }
+        Ok(built)
+    }
+
+    fn builtin_arguments(
+        &mut self,
+        arguments: &[Expr],
+        pending: &mut Pending,
+    ) -> Result<Vec<Option<ExprId>>, ResolveError> {
+        let mut built = Vec::with_capacity(arguments.len());
+        for (index, argument) in arguments.iter().enumerate() {
+            let slot = Slot::Argument(index);
+            let id = if pending.slots.iter().any(|(recorded, _)| *recorded == slot) {
+                Some(self.operand_id(argument, pending.take(slot))?)
+            } else {
+                self.hir_ids.get(&argument.id).copied()
+            };
+            built.push(id);
+        }
+        Ok(built)
     }
 
     fn offset(
@@ -291,6 +404,18 @@ impl TypeResolver {
         match self.hir_node(owner).map(|node| &node.kind) {
             Some(HirKind::Field { path, .. }) => Ok(path.clone()),
             _ => Err(ResolveError::Internal("member without a HIR field path")),
+        }
+    }
+
+    pub(super) fn transparent_argument(&self, call: NodeId, index: usize) -> Option<usize> {
+        let &id = self.hir_ids.get(&call)?;
+        self.hir.transparent_member(id, index)
+    }
+
+    pub(super) fn builtin_signature_of(&self, call: NodeId) -> Option<QualType> {
+        match self.hir_node(call)?.kind {
+            HirKind::Builtin { signature, .. } => signature,
+            _ => None,
         }
     }
 
