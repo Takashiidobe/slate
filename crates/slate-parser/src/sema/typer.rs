@@ -108,9 +108,7 @@ enum OverloadRank {
     Ellipsis,
 }
 
-pub(super) struct CountedMember<'e> {
-    pub(super) base: &'e Expr,
-    pub(super) arrow: bool,
+pub(super) struct CountedMember {
     pub(super) counter: Vec<usize>,
     pub(super) counter_type: QualType,
 }
@@ -240,10 +238,10 @@ impl TypeResolver {
         None
     }
 
-    pub(super) fn counted_by_ref<'e>(
+    pub(super) fn counted_by_ref(
         &mut self,
-        argument: &'e Expr,
-    ) -> Result<Option<CountedMember<'e>>, ResolveError> {
+        argument: &Expr,
+    ) -> Result<Option<CountedMember>, ResolveError> {
         let mut member = argument;
         while let ExprKind::Paren(inner) = &member.value {
             member = inner;
@@ -273,8 +271,6 @@ impl TypeResolver {
                     "'counted_by' names an unknown member",
                 ))?;
         Ok(Some(CountedMember {
-            base,
-            arrow: *arrow,
             counter,
             counter_type,
         }))

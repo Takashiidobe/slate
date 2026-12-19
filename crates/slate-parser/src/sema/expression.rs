@@ -1,15 +1,13 @@
 use super::builtins::{AlignBuiltin, ClangBuiltin, CustomBuiltin};
 use super::ctype::convert::CastKind;
 use super::ctype::{CTypeKind, CTypes, Extent, QualType};
-use super::hir::ExprKind as HirKind;
-use super::hir_build::AssertRoot;
 use super::initializer::InitializerSource;
 use super::numeric::{Context, ResolveError, conversion};
 use super::operand::{Lvalue, Operand};
 use super::typer::{Slot, Step, StepKind};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, NodeId, Span, StmtKind};
-use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
+use crate::const_expr::{AssignOp, BinaryOp, UnaryOp};
 use crate::diagnostics::Warning;
 use crate::ir::*;
 use foldhash::{HashMap, HashSet};
@@ -18,14 +16,14 @@ use rustc_apfloat::{
     ieee::{Double, Half, Quad, Single, X87DoubleExtended},
 };
 
-enum Projection {
+pub(super) enum Projection {
     Place(Lvalue),
     Value(Operand),
 }
 
 pub(super) struct Lowerer {
     pub open_macros: Vec<crate::ast::MacroExpansionId>,
-    pub macro_value_hole: Option<crate::ast::NodeId>,
+    pub macro_value_hole: Option<super::hir::ExprId>,
     pub context: Context,
     pub types: TypeResolver,
     pub module: Module,
@@ -68,9 +66,9 @@ impl Lowerer {
         self.lowered_call(e, callee, signature, (returned, ty, lowered))
     }
 
-    pub(super) fn lowered_call(
+    pub(super) fn lowered_call<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         callee: Callee,
         signature: QualType,
         (returned, ty, lowered): (QualType, Type, Vec<Value>),
@@ -130,7 +128,7 @@ impl Lowerer {
         }
         let mut lowered = Vec::new();
         for (index, argument) in arguments.iter().enumerate() {
-            let value = self.expr(argument)?;
+            let value = self.root(argument)?;
             let value = self.converted(e, Slot::Argument(index), value)?.value;
             let value = match (
                 self.types.transparent_argument(e.id, index),
@@ -475,7 +473,7 @@ impl Lowerer {
                 let value = self.real_floating_operand(e, 5, value)?;
                 let c = self.types.ctypes.int();
                 let int = self.types.ir_type(c);
-                let selected = self.expr(zero)?;
+                let selected = self.root(zero)?;
                 let selected = self.converted(e, Slot::Argument(4), selected)?;
                 let mut selected = selected.value;
                 for (index, test, arm) in [
@@ -492,7 +490,7 @@ impl Lowerer {
                             operand: Box::new(value.value.clone()),
                         },
                     );
-                    let arm = self.expr(arm)?;
+                    let arm = self.root(arm)?;
                     let arm = self.converted(e, Slot::Argument(index), arm)?;
                     selected = self.value(
                         e,
@@ -512,7 +510,7 @@ impl Lowerer {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("addressof builtin arity"));
                 };
-                let place = self.place(operand)?;
+                let place = self.root_place(operand)?;
                 if matches!(place.kind, PlaceKind::Field { bits: Some(_), .. }) {
                     return Err(ResolveError::Internal("address of a bit-field"));
                 }
@@ -530,15 +528,7 @@ impl Lowerer {
                 let Some(counted) = self.types.counted_by_ref(argument)? else {
                     return Ok(self.operand(e, c, ValueKind::Null));
                 };
-                let Projection::Place(counter) = self.member(
-                    argument,
-                    counted.base,
-                    counted.arrow,
-                    Some(&counted.counter),
-                )?
-                else {
-                    return Err(ResolveError::Internal("counted_by counter is not a place"));
-                };
+                let counter = self.root_counter(argument, &counted.counter)?;
                 Ok(self.operand(e, c, ValueKind::AddressOf(counter.place)))
             }
             CustomBuiltin::ClassifyType => {
@@ -560,7 +550,7 @@ impl Lowerer {
                 let [operand] = arguments else {
                     return Err(ResolveError::Internal("clear_padding builtin arity"));
                 };
-                let pointer = self.expr(operand)?;
+                let pointer = self.root(operand)?;
                 let c = self.result(e)?;
                 Ok(self.operand(
                     e,
@@ -580,7 +570,7 @@ impl Lowerer {
                 let [list, ..] = arguments else {
                     return Err(ResolveError::Internal("__va_start builtin arity"));
                 };
-                let pointer = self.expr(list)?;
+                let pointer = self.root(list)?;
                 let list = self.deref(pointer)?.place;
                 let c = self.result(e)?;
                 Ok(self.operand(
@@ -600,7 +590,7 @@ impl Lowerer {
                 let [pointer] = arguments else {
                     return Err(ResolveError::Internal("nontemporal builtin arity"));
                 };
-                let pointer = self.expr(pointer)?;
+                let pointer = self.root(pointer)?;
                 let lvalue = self.deref(pointer)?;
                 self.read(e, lvalue)
             }
@@ -608,9 +598,9 @@ impl Lowerer {
                 let [value, pointer] = arguments else {
                     return Err(ResolveError::Internal("nontemporal builtin arity"));
                 };
-                let value = self.expr(value)?;
+                let value = self.root(value)?;
                 let value = self.converted(e, Slot::Argument(0), value)?;
-                let pointer = self.expr(pointer)?;
+                let pointer = self.root(pointer)?;
                 let place = self.deref(pointer)?.place;
                 let store = self.operand(
                     e,
@@ -633,7 +623,7 @@ impl Lowerer {
         let length = cf_string_units(argument)
             .ok_or(ResolveError::Internal("CFString literal"))?
             .len();
-        let string = self.place(argument)?;
+        let string = self.root_place(argument)?;
         let string = self.read(argument, string)?;
         let c = self.result(e)?;
         let record = self
@@ -838,19 +828,12 @@ impl Lowerer {
         Ok(self.code_unit_global(e, c, units))
     }
 
-    fn string_literal(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
-        let c = self.lvalue_result(e)?;
-        let units = self.types.string_units(e)?;
-        Ok(self.code_unit_global(e, c, units))
-    }
-
-    fn recorded_constant(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        let operand = self.types.constant_operand(&self.context, e)?;
-        self.types.record_c_type(&operand.value.node, operand.c);
-        Ok(operand)
-    }
-
-    fn code_unit_global(&mut self, e: &Expr, c: QualType, units: Vec<u32>) -> Lvalue {
+    pub(super) fn code_unit_global<T>(
+        &mut self,
+        e: &Span<T>,
+        c: QualType,
+        units: Vec<u32>,
+    ) -> Lvalue {
         let ty = self.types.ir_type(c);
         let id = self.fresh();
         let initializer = self.value(e, ty.clone(), ValueKind::CodeUnits(units));
@@ -891,9 +874,9 @@ impl Lowerer {
         let [left, right, result] = arguments else {
             return Err(ResolveError::Internal("overflow builtin argument count"));
         };
-        let left = self.expr(left)?;
-        let right = self.expr(right)?;
-        let pointer = self.expr(result)?;
+        let left = self.root(left)?;
+        let right = self.root(right)?;
+        let pointer = self.root(result)?;
         let result = self.deref(pointer)?;
         if !self.types.ctypes.is_integer(left.c)
             || !self.types.ctypes.is_integer(right.c)
@@ -923,9 +906,9 @@ impl Lowerer {
         let [left, right, result] = arguments else {
             return Err(ResolveError::Internal("overflow builtin argument count"));
         };
-        let left = self.expr(left)?;
-        let right = self.expr(right)?;
-        let result = self.expr(result)?;
+        let left = self.root(left)?;
+        let right = self.root(right)?;
+        let result = self.root(result)?;
         let c = self.types.ctypes.qual(CTypeKind::Bool);
         let overflow = self.operand(
             e,
@@ -975,7 +958,7 @@ impl Lowerer {
             .map_err(|_| ResolveError::Internal("object size type"))?;
         let c = self.result(e)?;
         let argument = pointer;
-        let pointer = self.expr(pointer)?;
+        let pointer = self.root(pointer)?;
         let minimum = kind & 2 != 0;
         let unknown = if minimum {
             0u32.into()
@@ -1042,11 +1025,7 @@ impl Lowerer {
         let Some((element_c, Extent::Incomplete)) = self.types.ctypes.element(member_c) else {
             return Ok(None);
         };
-        let Projection::Place(counter) =
-            self.member(member, counted.base, counted.arrow, Some(&counted.counter))?
-        else {
-            return Err(ResolveError::Internal("counted_by counter is not a place"));
-        };
+        let counter = self.root_counter(member, &counted.counter)?;
         let wide = self.types.ctypes.qual(CTypeKind::Int {
             rank: super::ctype::IntRank::LongLong,
             signed: true,
@@ -1062,7 +1041,7 @@ impl Lowerer {
         let counter = self.read(member, counter)?;
         let mut remaining = widen(self, counter)?;
         if let Some(index) = index {
-            let index = self.expr(index)?;
+            let index = self.root(index)?;
             let index = widen(self, index)?;
             remaining = self.wrapping_arith(e, wide, ArithOp::Sub, remaining.value, index.value);
         }
@@ -1144,8 +1123,8 @@ impl Lowerer {
         let [value, alignment] = arguments else {
             return Err(ResolveError::Internal("alignment builtin arity"));
         };
-        let value = self.expr(value)?;
-        let alignment = self.expr(alignment)?;
+        let value = self.root(value)?;
+        let alignment = self.root(alignment)?;
         let value_c = self.types.ctypes.unqualified(value.c);
         let pointer = self.types.ctypes.is_pointer(value_c);
         let int_c = if pointer {
@@ -1364,7 +1343,7 @@ impl Lowerer {
         index: usize,
         argument: &Expr,
     ) -> Result<Operand, ResolveError> {
-        let operand = self.expr(argument)?;
+        let operand = self.root(argument)?;
         self.converted(e, Slot::Argument(index), operand)
     }
 
@@ -1390,12 +1369,7 @@ impl Lowerer {
         let c = self.types.ctypes.qual(kind);
         self.operand(e, c, value)
     }
-    pub(super) fn operand<T: Clone>(
-        &mut self,
-        e: &Span<T>,
-        c: QualType,
-        kind: ValueKind,
-    ) -> Operand {
+    pub(super) fn operand<T>(&mut self, e: &Span<T>, c: QualType, kind: ValueKind) -> Operand {
         let value = self.value(e, self.types.ir_type(c), kind);
         self.types.record_c_type(&value.node, c);
         Operand { value, c }
@@ -1421,7 +1395,7 @@ impl Lowerer {
             && !super::effects::has_effects(operand)
     }
 
-    pub(super) fn truth(&mut self, e: &Expr, kind: ValueKind) -> Operand {
+    pub(super) fn truth<T>(&mut self, e: &Span<T>, kind: ValueKind) -> Operand {
         Operand {
             value: self.value(e, Type::Bool, kind),
             c: self.types.ctypes.int(),
@@ -1479,18 +1453,6 @@ impl Lowerer {
             .slot_steps(owner.id, slot)
             .ok_or(ResolveError::Internal(
                 "operand conversion not recorded by the checker",
-            ))
-    }
-
-    fn computation(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
-        if let Some(c) = self.types.computation_of(e.id) {
-            return Ok(c);
-        }
-        self.types.typed(e)?;
-        self.types
-            .computation_of(e.id)
-            .ok_or(ResolveError::Internal(
-                "operation type not recorded by the checker",
             ))
     }
 
@@ -1651,7 +1613,7 @@ impl Lowerer {
         }
     }
 
-    fn emit_convert_to(
+    pub(super) fn emit_convert_to(
         &mut self,
         value: Value,
         to: QualType,
@@ -1668,11 +1630,10 @@ impl Lowerer {
         self.types.enum_operand(operand)
     }
 
-    fn warn_arguments_without_prototype(
+    pub(super) fn warn_without_prototype<T>(
         &mut self,
-        e: &Expr,
-        callee: &Expr,
-        direct: bool,
+        e: &Span<T>,
+        name: Option<&str>,
         signature: QualType,
     ) {
         let Some((_, params, _, false)) = self.types.ctypes.function_parts(signature) else {
@@ -1681,9 +1642,9 @@ impl Lowerer {
         if !params.is_empty() {
             return;
         }
-        let target = match &callee.value {
-            ExprKind::Identifier(name) if direct => format!("'{name}'"),
-            _ => "a function".to_owned(),
+        let target = match name {
+            Some(name) => format!("'{name}'"),
+            None => "a function".to_owned(),
         };
         let message = format!(
             "passing arguments to {target} without a prototype is deprecated in all versions of C and is not supported in C23"
@@ -1712,11 +1673,6 @@ impl Lowerer {
             .or_else(|| self.names.bindings.iter().find(|b| b.name == name))
             .map(|b| b.value.id)
             .ok_or(ResolveError::Internal("missing declaration binding"))
-    }
-
-    fn binding_kind(&self, e: &Expr) -> Option<BindingKind> {
-        let id = self.types.references.get(&e.id)?;
-        Some(self.names.bindings.get(id.0 as usize)?.kind)
     }
 
     pub(super) fn reference(&self, e: &Expr) -> Result<BindingId, ResolveError> {
@@ -1766,7 +1722,7 @@ impl Lowerer {
         })
     }
 
-    pub fn value<T: Clone>(&self, e: &Span<T>, ty: Type, kind: ValueKind) -> Value {
+    pub fn value<T>(&self, e: &Span<T>, ty: Type, kind: ValueKind) -> Value {
         Value {
             ty,
             node: e.derive(kind),
@@ -1838,7 +1794,7 @@ impl Lowerer {
         Ok(result)
     }
 
-    fn voided(&mut self, e: &Expr, value: Operand) -> Operand {
+    pub(super) fn voided<T>(&mut self, e: &Span<T>, value: Operand) -> Operand {
         if self.types.ctypes.is_void(value.c) {
             return value;
         }
@@ -1893,34 +1849,6 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn place(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
-        let place = self.lower_place(e).map_err(|error| error.at(e.expansion))?;
-        let c = self
-            .lvalue_result(e)
-            .map_err(|error| error.at(e.expansion))?;
-        let place = self.macro_place_holes(e, place.place);
-        Ok(Lvalue { c, place })
-    }
-
-    fn macro_place_holes(&mut self, e: &Expr, place: Place) -> Place {
-        if self.macro_value_hole == Some(e.id) {
-            return place;
-        }
-        for hole in self.types.macro_structure.holes(e.id) {
-            if self.open_macros.contains(&hole.expansion) {
-                self.module
-                    .macro_values
-                    .entry(place.id)
-                    .or_default()
-                    .push(MacroWrap::Argument {
-                        expansion: hole.expansion,
-                        argument: hole.argument,
-                    });
-            }
-        }
-        place
-    }
-
     pub(super) fn copy_macro_type_arguments(&mut self, expansion: crate::ast::MacroExpansionId) {
         for &(argument, _) in self.types.macro_structure.type_arguments(expansion) {
             if let Some(resolved) = self.types.macro_type_arguments.get(&(expansion, argument)) {
@@ -1932,59 +1860,8 @@ impl Lowerer {
         }
     }
 
-    fn macro_value_holes(&mut self, e: &Expr, lowered: Operand) -> Operand {
-        for hole in self.types.macro_structure.holes(e.id) {
-            if self.open_macros.contains(&hole.expansion) {
-                self.module
-                    .macro_values
-                    .entry(lowered.value.node.id)
-                    .or_default()
-                    .push(MacroWrap::Argument {
-                        expansion: hole.expansion,
-                        argument: hole.argument,
-                    });
-            }
-        }
-        lowered
-    }
-
-    fn lower_place(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
+    pub(super) fn lower_ast_place(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
         match &e.value {
-            ExprKind::Paren(inner) => self.place(inner),
-            ExprKind::Cast { value, .. } => {
-                let c = self.lvalue_result(e)?;
-                let source = self.place(value)?;
-                let access = source.access;
-                let source_pointer = self.types.ctypes.pointer(source.c);
-                let address =
-                    self.operand(value, source_pointer, ValueKind::AddressOf(source.place));
-                let pointer = self.types.ctypes.pointer(c);
-                let cast = self.operand(
-                    e,
-                    pointer,
-                    ValueKind::Convert {
-                        kind: ConversionKind::PointerCast,
-                        operand: Box::new(address.value),
-                        reason: ConversionReason::Explicit,
-                        semantics: ConversionSema::Exact,
-                    },
-                );
-                let mut place = self.deref(cast)?;
-                place.place.access = place.place.access.union(access);
-                Ok(place)
-            }
-            ExprKind::Generic { associations, .. } => {
-                let selected = self.generic_selected(e, associations)?;
-                self.place(selected)
-            }
-            ExprKind::Call { callee, arguments }
-                if choose_expr_operands(callee, arguments).is_some() =>
-            {
-                let chosen = self.chosen_expr(e, arguments)?;
-                self.place(chosen)
-            }
-            ExprKind::StringLiteral(_) => self.string_literal(e),
-            ExprKind::Identifier(name) if predefined_function_name(name) => self.string_literal(e),
             ExprKind::Identifier(name)
                 if !self.types.references.contains_key(&e.id)
                     && let Some(builtin) =
@@ -1992,21 +1869,6 @@ impl Lowerer {
             {
                 let c = self.lvalue_result(e)?;
                 let id = self.builtin_declaration(e, builtin, c)?;
-                Ok(Lvalue {
-                    c,
-                    place: Place::new(
-                        self.types.ir_type(c),
-                        PlaceKind::Binding(id),
-                        self.types.access_of(c),
-                    ),
-                })
-            }
-            ExprKind::Identifier(_) => {
-                let c = self.lvalue_result(e)?;
-                let id = self
-                    .types
-                    .identifier_binding(e)
-                    .ok_or_else(|| ResolveError::MissingExpressionBinding(e.value.to_string()))?;
                 Ok(Lvalue {
                     c,
                     place: Place::new(
@@ -2067,101 +1929,19 @@ impl Lowerer {
                     ),
                 })
             }
-            ExprKind::Unary {
-                op: UnaryOp::Deref,
-                operand,
-            } => {
-                let value = self.expr(operand)?;
-                self.deref(value)
+            ExprKind::Identifier(_) => {
+                Err(ResolveError::MissingExpressionBinding(e.value.to_string()))
             }
-            ExprKind::Unary {
-                op: UnaryOp::Real | UnaryOp::Imag,
-                operand,
-            } => {
-                let base = self.place(operand)?;
-                let Type::Complex(component) = base.ty else {
-                    if matches!(
-                        &e.value,
-                        ExprKind::Unary {
-                            op: UnaryOp::Real,
-                            ..
-                        }
-                    ) {
-                        return Ok(base);
-                    }
-                    return Err(ResolveError::Rejected("__imag__ of a non-complex place"));
-                };
-                let c = self.lvalue_result(e)?;
-                let access = base.access;
-                Ok(Lvalue {
-                    c,
-                    place: Place::new(
-                        Type::Numeric(component),
-                        PlaceKind::ComplexPart {
-                            base: Box::new(base.place),
-                            imaginary: matches!(
-                                &e.value,
-                                ExprKind::Unary {
-                                    op: UnaryOp::Imag,
-                                    ..
-                                }
-                            ),
-                        },
-                        access,
-                    ),
-                })
-            }
-            ExprKind::Index { base, index } => match self.subscript(e, base, index)? {
-                Projection::Place(place) => Ok(place),
-                Projection::Value(_) => Err(ResolveError::Internal(
-                    "vector element of a value is not a place",
-                )),
-            },
-            ExprKind::Member { base, arrow, .. } => match self.member(e, base, *arrow, None)? {
-                Projection::Place(place) => Ok(place),
-                Projection::Value(_) => Err(ResolveError::Internal(
-                    "vector components of a value are not a place",
-                )),
-            },
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",
             )),
         }
     }
 
-    fn subscript(
+    pub(super) fn vector_parts(
         &mut self,
-        e: &Expr,
-        base: &Expr,
-        index: &Expr,
-    ) -> Result<Projection, ResolveError> {
-        let object = match self.place(base) {
-            Ok(object) if self.types.ctypes.is_vector(object.c) => {
-                let index = self.expr(index)?;
-                return Ok(Projection::Place(self.lane(e, object, index)?));
-            }
-            Ok(object) => self.read(base, object)?,
-            Err(_) => self.expr(base)?,
-        };
-        let index = self.expr(index)?;
-        if self.types.ctypes.is_vector(object.c) {
-            let c = self.result(e)?;
-            return Ok(Projection::Value(self.operand(
-                e,
-                c,
-                ValueKind::Lane {
-                    vector: Box::new(object.value),
-                    index: Box::new(index.value),
-                },
-            )));
-        }
-        let object = self.converted(e, Slot::Left, object)?;
-        let index = self.converted(e, Slot::Right, index)?;
-        let pointer = self.binary(e, BinaryOp::Add, object, index)?;
-        Ok(Projection::Place(self.deref(pointer)?))
-    }
-
-    fn vector_parts(&mut self, vector: QualType) -> Result<(QualType, u32), ResolveError> {
+        vector: QualType,
+    ) -> Result<(QualType, u32), ResolveError> {
         match self.types.ctypes.canonical_kind(vector) {
             CTypeKind::Vector {
                 element,
@@ -2177,8 +1957,8 @@ impl Lowerer {
         let [left, right, indices @ ..] = arguments else {
             return Err(ResolveError::Internal("shuffle builtin arity"));
         };
-        let left = self.expr(left)?;
-        let right = self.expr(right)?;
+        let left = self.root(left)?;
+        let right = self.root(right)?;
         let (c, mask) = self.types.shuffle(left.c, right.c, indices)?;
         let (right, mask) = match mask {
             Some(mask) => (Some(Box::new(right.value)), ShuffleMask::Lanes(mask)),
@@ -2205,9 +1985,9 @@ impl Lowerer {
             [left, right, mask] => (left, Some(right), mask),
             _ => return Err(ResolveError::Rejected("shuffle builtin arity")),
         };
-        let left = self.expr(left)?;
-        let right = right.map(|right| self.expr(right)).transpose()?;
-        let mask = self.expr(mask)?;
+        let left = self.root(left)?;
+        let right = right.map(|right| self.root(right)).transpose()?;
+        let mask = self.root(mask)?;
         let c = self
             .types
             .gcc_shuffle(left.c, right.as_ref().map(|right| right.c), mask.c)?;
@@ -2222,7 +2002,7 @@ impl Lowerer {
         ))
     }
 
-    fn materialize(&mut self, value: Operand) -> Lvalue {
+    pub(super) fn materialize(&mut self, value: Operand) -> Lvalue {
         let object = self.fresh();
         let c = value.c;
         self.types.entities.declare(object, c, false);
@@ -2237,114 +2017,6 @@ impl Lowerer {
                 self.types.access_of(c),
             ),
         }
-    }
-
-    fn member(
-        &mut self,
-        e: &Expr,
-        base: &Expr,
-        arrow: bool,
-        counter: Option<&[usize]>,
-    ) -> Result<Projection, ResolveError> {
-        self.types.typed(e)?;
-        let object = if arrow {
-            let value = self.expr(base)?;
-            self.deref(value)?
-        } else {
-            match self.place(base) {
-                Ok(object) => object,
-                Err(error) => {
-                    let value = self.expr(base)?;
-                    if self.types.ctypes.is_record(value.c) {
-                        self.materialize(value)
-                    } else if !self.types.ctypes.is_vector(value.c) {
-                        return Err(error);
-                    } else {
-                        let c = self.result(e)?;
-                        let mask = self.types.swizzle_lanes(e.id)?;
-                        return Ok(Projection::Value(self.operand(
-                            e,
-                            c,
-                            ValueKind::Shuffle {
-                                left: Box::new(value.value),
-                                right: None,
-                                mask: ShuffleMask::Lanes(mask),
-                            },
-                        )));
-                    }
-                }
-            }
-        };
-        if !self.types.ctypes.is_vector(object.c) {
-            let path = match counter {
-                Some(counter) => counter.to_vec(),
-                None => self.types.member_field_path(e.id)?,
-            };
-            return self.project(object, &path).map(Projection::Place);
-        }
-        let mask = self.types.swizzle_lanes(e.id)?;
-        let lanes: Option<Vec<u32>> = mask.iter().copied().collect();
-        let assignable = lanes.as_ref().is_some_and(|lanes| {
-            lanes
-                .iter()
-                .enumerate()
-                .all(|(position, lane)| !lanes[..position].contains(lane))
-        });
-        match lanes.filter(|_| assignable) {
-            Some(lanes) if lanes.len() == 1 => {
-                let index = self.types.ctypes.int();
-                let index = self.operand(
-                    e,
-                    index,
-                    ValueKind::Constant(Number::Integer(lanes[0].into())),
-                );
-                Ok(Projection::Place(self.lane(e, object, index)?))
-            }
-            Some(lanes) => {
-                let c = self.lvalue_result(e)?;
-                let access = object.place.access;
-                Ok(Projection::Place(Lvalue {
-                    c,
-                    place: Place::new(
-                        self.types.ir_type(c),
-                        PlaceKind::Swizzle {
-                            base: Box::new(object.place),
-                            lanes,
-                        },
-                        access,
-                    ),
-                }))
-            }
-            None => {
-                let value = self.read(base, object)?;
-                let c = self.result(e)?;
-                Ok(Projection::Value(self.operand(
-                    e,
-                    c,
-                    ValueKind::Shuffle {
-                        left: Box::new(value.value),
-                        right: None,
-                        mask: ShuffleMask::Lanes(mask),
-                    },
-                )))
-            }
-        }
-    }
-
-    fn lane(&mut self, e: &Expr, object: Lvalue, index: Operand) -> Result<Lvalue, ResolveError> {
-        let c = self.lvalue_result(e)?;
-        let access = object.place.access;
-        Ok(Lvalue {
-            c,
-            place: Place::new(
-                self.types.ir_type(c),
-                PlaceKind::Lane {
-                    base: Box::new(object.place),
-                    index: Box::new(index.value),
-                },
-                access,
-            ),
-        })
     }
 
     fn record_body(&self, ty: &Type) -> Option<(Vec<Span<Field>>, Option<RecordLayout>)> {
@@ -2427,7 +2099,7 @@ impl Lowerer {
         })
     }
 
-    fn project(&self, mut base: Lvalue, path: &[usize]) -> Result<Lvalue, ResolveError> {
+    pub(super) fn project(&self, mut base: Lvalue, path: &[usize]) -> Result<Lvalue, ResolveError> {
         for &index in path {
             let Some((fields, layout)) = self.record_body(&base.ty) else {
                 return Err(ResolveError::Internal("member of incomplete or non-record"));
@@ -2440,42 +2112,8 @@ impl Lowerer {
         Ok(base)
     }
 
-    fn generic_selected<'e>(
-        &mut self,
-        e: &Expr,
-        associations: &'e [crate::ast::GenericAssociation],
-    ) -> Result<&'e Expr, ResolveError> {
-        let values = associations.iter().map(|association| match association {
-            crate::ast::GenericAssociation::Default(value)
-            | crate::ast::GenericAssociation::Type { value, .. } => value,
-        });
-        self.selected_operand(e, values)
-    }
-
-    fn chosen_expr<'e>(
-        &mut self,
-        e: &Expr,
-        arguments: &'e [Expr],
-    ) -> Result<&'e Expr, ResolveError> {
-        self.selected_operand(e, arguments.iter())
-    }
-
-    fn selected_operand<'e>(
-        &mut self,
-        e: &Expr,
-        mut candidates: impl Iterator<Item = &'e Expr>,
-    ) -> Result<&'e Expr, ResolveError> {
-        self.types.typed(e)?;
-        let selected = self.types.hir_ids.get(&e.id);
-        candidates
-            .find(|candidate| {
-                selected.is_some() && self.types.hir_ids.get(&candidate.id) == selected
-            })
-            .ok_or(ResolveError::Internal("selection without a HIR operand"))
-    }
-
     fn callee(&mut self, e: &Expr) -> Result<(Callee, QualType), ResolveError> {
-        let value = self.expr(e)?;
+        let value = self.root(e)?;
         let signature = self
             .types
             .ctypes
@@ -2499,6 +2137,24 @@ impl Lowerer {
     }
 
     pub(super) fn read(&mut self, e: &Expr, lvalue: Lvalue) -> Result<Operand, ResolveError> {
+        self.read_with(e, lvalue, |this| this.result(e))
+    }
+
+    pub(super) fn read_at(
+        &mut self,
+        site: &Span<()>,
+        lvalue: Lvalue,
+        promoted: QualType,
+    ) -> Result<Operand, ResolveError> {
+        self.read_with(site, lvalue, |_| Ok(promoted))
+    }
+
+    fn read_with<T>(
+        &mut self,
+        e: &Span<T>,
+        lvalue: Lvalue,
+        promoted: impl FnOnce(&mut Self) -> Result<QualType, ResolveError>,
+    ) -> Result<Operand, ResolveError> {
         let c = self.types.ctypes.lvalue_conversion(lvalue.c);
         let place = lvalue.place;
         let kind = match &place.ty {
@@ -2537,7 +2193,7 @@ impl Lowerer {
                 if bits.is_none() {
                     return Ok(value);
                 }
-                let promoted = self.result(e)?;
+                let promoted = promoted(self)?;
                 return self.types.arithmetic_conversion(
                     &self.context,
                     value,
@@ -2549,14 +2205,14 @@ impl Lowerer {
         Ok(self.operand(e, c, kind))
     }
 
-    fn binary(
+    pub(super) fn binary(
         &mut self,
-        e: &Expr,
+        e: &Span<()>,
+        c: QualType,
         op: BinaryOp,
         left: Operand,
         right: Operand,
     ) -> Result<Operand, ResolveError> {
-        let c = self.computation(e)?;
         let lp = self.types.ctypes.pointee(left.c);
         let rp = self.types.ctypes.pointee(right.c);
         match (op, lp, rp) {
@@ -2589,9 +2245,9 @@ impl Lowerer {
         }
     }
 
-    fn vector_lanes_compare(
+    pub(super) fn vector_lanes_compare<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         op: BinaryOp,
         value: Value,
     ) -> Result<Value, ResolveError> {
@@ -2599,9 +2255,9 @@ impl Lowerer {
         self.vector_bitwise(e, op, value, zero)
     }
 
-    fn vector_bitwise(
+    pub(super) fn vector_bitwise<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         op: BinaryOp,
         left: Value,
         right: Value,
@@ -2610,79 +2266,9 @@ impl Lowerer {
         Ok(self.value(e, ty, kind))
     }
 
-    fn vector_select(
+    pub(super) fn pointer_offset<T>(
         &mut self,
-        e: &Expr,
-        condition: &Expr,
-        then_value: &Expr,
-        else_value: &Expr,
-    ) -> Result<Operand, ResolveError> {
-        let c = self.result(e)?;
-        let test = self.expr(condition)?;
-        let id = self.fresh();
-        self.types.entities.declare(id, test.c, false);
-        let place = Place::new(
-            test.value.ty.clone(),
-            PlaceKind::Binding(id),
-            self.types.access_of(test.c),
-        );
-        let mask_c = self
-            .types
-            .binary_types(BinaryOp::Less, test.c, test.c)?
-            .result;
-        let mask_ty = self.types.ir_type(mask_c);
-        let reason = ConversionReason::Explicit;
-        let sign_mask = |this: &mut Self| {
-            let read = this.operand(
-                condition,
-                test.c,
-                ValueKind::Read {
-                    place: place.clone(),
-                    ordering: None,
-                },
-            );
-            let signed = this
-                .context
-                .vector_convert(read.value, mask_ty.clone(), reason)?;
-            this.vector_lanes_compare(e, BinaryOp::Less, signed)
-        };
-        let taken_mask = sign_mask(self)?;
-        let other_mask = sign_mask(self)?;
-        let then_value = self.expr(then_value)?;
-        let then_value = self.converted(e, Slot::Then, then_value)?;
-        let else_value = self.expr(else_value)?;
-        let else_value = self.converted(e, Slot::Else, else_value)?;
-        let ty = self.types.ir_type(c);
-        let lane_bits = |this: &mut Self, arm: Value| {
-            let arm = if matches!(arm.ty, Type::Vector { .. }) {
-                arm
-            } else {
-                this.context.splat(arm, ty.clone())?
-            };
-            this.context.vector_convert(arm, mask_ty.clone(), reason)
-        };
-        let then_bits = lane_bits(self, then_value.value)?;
-        let else_bits = lane_bits(self, else_value.value)?;
-        let (inverse_ty, kind) = self.context.emit_unary_arith(UnaryOp::BitNot, other_mask)?;
-        let inverse = self.value(e, inverse_ty, kind);
-        let taken = self.vector_bitwise(e, BinaryOp::BitAnd, then_bits, taken_mask)?;
-        let other = self.vector_bitwise(e, BinaryOp::BitAnd, else_bits, inverse)?;
-        let merged = self.vector_bitwise(e, BinaryOp::BitOr, taken, other)?;
-        let merged = self.context.vector_convert(merged, ty, reason)?;
-        Ok(self.operand(
-            e,
-            c,
-            ValueKind::Capture {
-                id,
-                extent: Box::new(test.value),
-                value: Box::new(merged),
-            },
-        ))
-    }
-
-    fn pointer_offset(
-        &mut self,
-        e: &Expr,
+        e: &Span<T>,
         c: QualType,
         pointer: Operand,
         amount: Operand,
@@ -2711,112 +2297,7 @@ impl Lowerer {
         ))
     }
 
-    fn update(
-        &mut self,
-        e: &Expr,
-        target: &Expr,
-        op: BinaryOp,
-        mut rhs: Operand,
-        postfix: bool,
-    ) -> Result<Operand, ResolveError> {
-        let place = self.place(target)?;
-        let captured = if super::effects::has_effects(&rhs.value)
-            || super::effects::place_has_effects(&place.place)
-        {
-            if rhs.value.ty == Type::Bool && self.types.ir_type(rhs.c) != Type::Bool {
-                rhs.value = self.emit_convert_to(rhs.value, rhs.c, ConversionReason::Promotion)?;
-            }
-            let id = self.fresh();
-            self.types.entities.declare(id, rhs.c, false);
-            let place = Place::new(
-                rhs.value.ty.clone(),
-                PlaceKind::Binding(id),
-                self.types.access_of(rhs.c),
-            );
-            let read = self.operand(
-                e,
-                rhs.c,
-                ValueKind::Read {
-                    place,
-                    ordering: None,
-                },
-            );
-            Some((id, std::mem::replace(&mut rhs, read).value))
-        } else {
-            None
-        };
-        self.types.require_modifiable_lvalue(place.c)?;
-        if temporary_rooted(&place.place) {
-            return Err(ResolveError::Internal("expression is not assignable"));
-        }
-        let c = self.types.ctypes.unqualified(place.c);
-        let old = self.operand(target, c, ValueKind::OldValue);
-        let old = self.converted(e, Slot::Left, old)?;
-        let rhs = self.converted(e, Slot::Right, rhs)?;
-        let computation = self.binary(e, op, old, rhs)?;
-        let computation = self.converted(e, Slot::Result, computation)?;
-        let update = self.operand(
-            e,
-            c,
-            ValueKind::Update {
-                ordering: place.implicit_ordering(),
-                place: place.place,
-                computation: Box::new(computation.value),
-                postfix,
-            },
-        );
-        let Some((id, extent)) = captured else {
-            return Ok(update);
-        };
-        Ok(self.operand(
-            e,
-            c,
-            ValueKind::Capture {
-                id,
-                extent: Box::new(extent),
-                value: Box::new(update.value),
-            },
-        ))
-    }
-
-    fn unevaluated_type(
-        &mut self,
-        operand: &Expr,
-    ) -> Result<(QualType, Option<Value>), ResolveError> {
-        if let ExprKind::Paren(inner) = &operand.value {
-            return self.unevaluated_type(inner);
-        }
-        let typed = self.types.typed(operand)?;
-        if typed.bits.is_some() {
-            return Err(ResolveError::Internal(
-                "application of sizeof or alignof to a bit-field",
-            ));
-        }
-        if !matches!(self.types.ir_type(typed.c), Type::VariableArray { .. }) {
-            return Ok((typed.c, None));
-        }
-        let (c, value) = if typed.lvalue {
-            let lvalue = self.place(operand)?;
-            let ty = self.types.ir_type(lvalue.c);
-            let address = self.value(
-                operand,
-                Type::Pointer {
-                    pointee: Box::new(ty),
-                    is_const: false,
-                    access: Access::default(),
-                    space: PointerSpace::Default,
-                },
-                ValueKind::AddressOf(lvalue.place),
-            );
-            (lvalue.c, address)
-        } else {
-            let value = self.expr(operand)?;
-            (value.c, value.value)
-        };
-        Ok((c, super::effects::has_effects(&value).then_some(value)))
-    }
-
-    fn type_name_extents(
+    pub(super) fn type_name_extents(
         &mut self,
         ty: &crate::ast::TypeName,
     ) -> Result<Vec<(BindingId, Value)>, ResolveError> {
@@ -2828,9 +2309,9 @@ impl Lowerer {
         Ok(extents)
     }
 
-    fn with_extents(
+    pub(super) fn with_extents<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         extents: Vec<(BindingId, Value)>,
         value: Operand,
     ) -> Operand {
@@ -2840,9 +2321,9 @@ impl Lowerer {
         }
     }
 
-    pub(super) fn captured(
+    pub(super) fn captured<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         extents: Vec<(BindingId, Value)>,
         value: Value,
     ) -> Value {
@@ -2863,7 +2344,11 @@ impl Lowerer {
             })
     }
 
-    fn runtime_size(&mut self, e: &Expr, ty: &Type) -> Result<Operand, ResolveError> {
+    pub(super) fn runtime_size<T>(
+        &mut self,
+        e: &Span<T>,
+        ty: &Type,
+    ) -> Result<Operand, ResolveError> {
         let c = self.types.ctypes.size_type(&self.context.target);
         let (element, extent) = match ty {
             Type::VariableArray { element, extent } => (element, extent),
@@ -2903,7 +2388,11 @@ impl Lowerer {
         })
     }
 
-    fn record_runtime_size(&mut self, e: &Expr, id: TypeId) -> Result<Operand, ResolveError> {
+    pub(super) fn record_runtime_size<T>(
+        &mut self,
+        e: &Span<T>,
+        id: TypeId,
+    ) -> Result<Operand, ResolveError> {
         let TypeDefinitionKind::Record {
             fields: Some(fields),
             layout: Some(layout),
@@ -2931,14 +2420,14 @@ impl Lowerer {
         self.size_arithmetic(e, BinaryOp::Mul, units, multiplier)
     }
 
-    fn size_constant(&mut self, e: &Expr, amount: u64) -> Operand {
+    pub(super) fn size_constant<T>(&mut self, e: &Span<T>, amount: u64) -> Operand {
         let c = self.types.ctypes.size_type(&self.context.target);
         self.operand(e, c, ValueKind::Constant(Number::Integer(amount.into())))
     }
 
-    fn size_arithmetic(
+    pub(super) fn size_arithmetic<T>(
         &mut self,
-        e: &Expr,
+        e: &Span<T>,
         op: BinaryOp,
         left: Operand,
         right: Operand,
@@ -2950,7 +2439,12 @@ impl Lowerer {
         })
     }
 
-    fn after_operand(&mut self, e: &Expr, evaluated: Option<Value>, result: Operand) -> Operand {
+    pub(super) fn after_operand<T>(
+        &mut self,
+        e: &Span<T>,
+        evaluated: Option<Value>,
+        result: Operand,
+    ) -> Operand {
         let Some(evaluated) = evaluated else {
             return result;
         };
@@ -2966,7 +2460,7 @@ impl Lowerer {
         Operand { value, c: result.c }
     }
 
-    fn extent_length(&mut self, e: &Expr, extent: BindingId) -> Operand {
+    pub(super) fn extent_length<T>(&mut self, e: &Span<T>, extent: BindingId) -> Operand {
         let c = self.types.ctypes.size_type(&self.context.target);
         let place = Place::new(
             self.types.ir_type(c),
@@ -2983,7 +2477,11 @@ impl Lowerer {
         )
     }
 
-    fn element_count(&mut self, e: &Expr, c: QualType) -> Result<Operand, ResolveError> {
+    pub(super) fn element_count<T>(
+        &mut self,
+        e: &Span<T>,
+        c: QualType,
+    ) -> Result<Operand, ResolveError> {
         match self.types.count_extent(c)? {
             Extent::Fixed(count) => {
                 let detail = self.types.ir_type(c).to_string();
@@ -2996,186 +2494,17 @@ impl Lowerer {
         }
     }
 
-    fn layout_constant(&mut self, e: &Expr, amount: u64, key: &str, detail: String) -> Operand {
+    pub(super) fn layout_constant<T>(
+        &mut self,
+        e: &Span<T>,
+        amount: u64,
+        key: &str,
+        detail: String,
+    ) -> Operand {
         let c = self.types.ctypes.size_type(&self.context.target);
         let value = self.operand(e, c, ValueKind::Constant(Number::Integer(amount.into())));
         self.module.annotate(&value.node, [(key.into(), detail)]);
         value
-    }
-
-    fn layout_node(&mut self, e: &Expr) -> Result<Option<Operand>, ResolveError> {
-        self.types.typed(e)?;
-        let Some(HirKind::Layout { value, annotation }) =
-            self.types.hir_node(e.id).map(|node| &node.kind)
-        else {
-            return Ok(None);
-        };
-        let (value, annotation) = (value.clone(), annotation.clone());
-        let c = self.result(e)?;
-        let operand = self.operand(e, c, value);
-        if let Some((key, detail)) = annotation {
-            self.module.annotate(&operand.node, [(key.into(), detail)]);
-        }
-        Ok(Some(operand))
-    }
-
-    pub fn expr(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        if self.is_binary_chain(e) {
-            return self.binary_chain(e);
-        }
-        let enclosing_hole = self.macro_value_hole;
-        if !self.types.macro_structure.holes(e.id).is_empty() {
-            self.macro_value_hole = Some(e.id);
-        }
-        let open = self.open_macros.len();
-        self.open_macros
-            .extend_from_slice(self.types.macro_structure.value_expansions(e.id));
-        let lowered = self.lower_expr(e);
-        let opened = self.open_macros.split_off(open);
-        for &expansion in &opened {
-            self.copy_macro_type_arguments(expansion);
-        }
-        self.macro_value_hole = enclosing_hole;
-        let lowered = self.finish_expr(e, lowered.map_err(|error| error.at(e.expansion))?)?;
-        if !opened.is_empty() {
-            self.module
-                .macro_values
-                .entry(lowered.value.node.id)
-                .or_default()
-                .extend(opened.into_iter().rev().map(MacroWrap::Value));
-        }
-        Ok(self.macro_value_holes(e, lowered))
-    }
-
-    fn is_binary_chain(&self, e: &Expr) -> bool {
-        matches!(&e.value, ExprKind::Binary { left, .. } if matches!(left.value, ExprKind::Binary { .. }))
-            && !self.types.constexpr_values.contains_key(&e.id)
-            && self.types.macro_structure.value_expansions(e.id).is_empty()
-    }
-
-    fn binary_chain(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        let mut spine = Vec::new();
-        let mut node = e;
-        while let ExprKind::Binary { op, left, right } = &node.value {
-            if !spine.is_empty()
-                && (self.types.constexpr_values.contains_key(&node.id)
-                    || !self
-                        .types
-                        .macro_structure
-                        .value_expansions(node.id)
-                        .is_empty())
-            {
-                break;
-            }
-            spine.push((node, *op, right));
-            node = left;
-        }
-        let mut accumulated = self.expr(node)?;
-        for (node, op, right) in spine.into_iter().rev() {
-            let lowered = self
-                .expr(right)
-                .and_then(|right| self.binary_operands(node, op, accumulated, right))
-                .map_err(|error| error.at(node.expansion))?;
-            let finished = self.finish_expr(node, lowered)?;
-            accumulated = self.macro_value_holes(node, finished);
-        }
-        Ok(accumulated)
-    }
-
-    fn finish_expr(&mut self, e: &Expr, lowered: Operand) -> Result<Operand, ResolveError> {
-        let c = self.result(e).map_err(|error| error.at(e.expansion))?;
-        if self.types.typed(e)?.source_bits.is_some() {
-            return self
-                .types
-                .arithmetic_conversion(&self.context, lowered, c, ConversionReason::Promotion)
-                .map_err(|error| error.at(e.expansion));
-        }
-        let finished = Operand { c, ..lowered };
-        self.types.record_operand_c_type(&finished);
-        Ok(finished)
-    }
-
-    fn binary_operands(
-        &mut self,
-        e: &Expr,
-        op: BinaryOp,
-        left: Operand,
-        right: Operand,
-    ) -> Result<Operand, ResolveError> {
-        if matches!(op, BinaryOp::And | BinaryOp::Or)
-            && [&left.ty, &right.ty]
-                .into_iter()
-                .any(|ty| matches!(ty, Type::Vector { .. }))
-        {
-            let c = self.result(e)?;
-            let left = self.converted(e, Slot::Left, left)?;
-            let right = self.converted(e, Slot::Right, right)?;
-            let (left, right) = match (&left.ty, &right.ty) {
-                (Type::Vector { .. }, Type::Vector { .. }) => (left.value, right.value),
-                (Type::Vector { .. }, _) => {
-                    let ty = left.ty.clone();
-                    (left.value, self.context.splat(right.value, ty)?)
-                }
-                _ => {
-                    let ty = right.ty.clone();
-                    (self.context.splat(left.value, ty)?, right.value)
-                }
-            };
-            let left = self.vector_lanes_compare(e, BinaryOp::NotEqual, left)?;
-            let right = self.vector_lanes_compare(e, BinaryOp::NotEqual, right)?;
-            let bitwise = if op == BinaryOp::And {
-                BinaryOp::BitAnd
-            } else {
-                BinaryOp::BitOr
-            };
-            let value = self.vector_bitwise(e, bitwise, left, right)?;
-            return Ok(Operand { value, c });
-        }
-        if matches!(op, BinaryOp::And | BinaryOp::Or) {
-            let left = self.enum_operand(left);
-            let right = self.enum_operand(right);
-            return Ok(self.truth(
-                e,
-                ValueKind::Logical {
-                    op: if op == BinaryOp::And {
-                        LogicalOp::And
-                    } else {
-                        LogicalOp::Or
-                    },
-                    left: Box::new(self.condition(left.value, None)?),
-                    right: Box::new(self.condition(right.value, None)?),
-                },
-            ));
-        }
-        let compare = match op {
-            BinaryOp::Equal => Some(CompareOp::Eq),
-            BinaryOp::NotEqual => Some(CompareOp::Ne),
-            BinaryOp::Less => Some(CompareOp::Lt),
-            BinaryOp::LessEqual => Some(CompareOp::Le),
-            BinaryOp::Greater => Some(CompareOp::Gt),
-            BinaryOp::GreaterEqual => Some(CompareOp::Ge),
-            _ => None,
-        }
-        .filter(|_| {
-            [&left.ty, &right.ty]
-                .into_iter()
-                .any(|ty| self.pointee(ty).is_ok() || matches!(ty, Type::BlockPointer { .. }))
-        });
-        let left = self.converted(e, Slot::Left, left)?;
-        let right = self.converted(e, Slot::Right, right)?;
-        if let Some(op) = compare {
-            return Ok(self.truth(
-                e,
-                ValueKind::Compare {
-                    op,
-                    left: Box::new(left.value),
-                    right: Box::new(right.value),
-                    exceptions: None,
-                    reason: None,
-                },
-            ));
-        }
-        self.binary(e, op, left, right)
     }
 
     pub(super) fn result(&mut self, e: &Expr) -> Result<QualType, ResolveError> {
@@ -3191,31 +2520,7 @@ impl Lowerer {
         Ok(typed.c)
     }
 
-    fn lower_expr(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
-        if let Some(value) = self.types.constexpr_values.get(&e.id) {
-            return Ok(value.clone());
-        }
-        if let Some(assert) = self.types.library_asserts.at(e.id) {
-            self.types.typed(e)?;
-            let Some(AssertRoot::Evaluated(elaborated)) = self.types.library_assert_of(e.id) else {
-                return Err(ResolveError::Internal("library assert without a HIR node"));
-            };
-            return self.library_assert(e, &assert, elaborated);
-        }
-        if let Some(assert) = self.types.library_asserts.discarded_at(e.id) {
-            self.types.typed(e)?;
-            let Some(AssertRoot::Discarded(elaborated)) = self.types.library_assert_of(e.id) else {
-                return Err(ResolveError::Internal(
-                    "discarded assert without a HIR node",
-                ));
-            };
-            return Ok(self.discarded_assert(e, assert.as_deref(), elaborated));
-        }
-        if let Some(call) = self.types.library_calls.at(e.id)
-            && let Some(value) = self.library_call(e, &call)?
-        {
-            return Ok(value);
-        }
+    pub(super) fn lower_ast(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
         if let ExprKind::Call { callee, arguments } = &e.value {
             if self.in_constant_initializer
                 && let ExprKind::Identifier(name) = &callee.value
@@ -3242,378 +2547,6 @@ impl Lowerer {
         }
         match &e.value {
             ExprKind::Block(block) => self.block_literal(e, block),
-            ExprKind::Paren(inner) => self.expr(inner),
-            ExprKind::Identifier(_) if self.binding_kind(e) == Some(BindingKind::Enumerator) => {
-                self.recorded_constant(e)
-            }
-            ExprKind::Index { base, index } => match self.subscript(e, base, index)? {
-                Projection::Place(place) => self.read(e, place),
-                Projection::Value(value) => Ok(value),
-            },
-            ExprKind::Member { base, arrow, .. } => match self.member(e, base, *arrow, None)? {
-                Projection::Place(place) => self.read(e, place),
-                Projection::Value(value) => Ok(value),
-            },
-            ExprKind::Identifier(_)
-            | ExprKind::CompoundLiteral { .. }
-            | ExprKind::Unary {
-                op: UnaryOp::Deref, ..
-            } => {
-                let place = self.place(e)?;
-                self.read(e, place)
-            }
-            ExprKind::CharLiteral(_) => self.types.constant_operand(&self.context, e),
-            ExprKind::LabelAddress(_) => {
-                let c = self.result(e)?;
-                let id = self.types.label_address(e)?;
-                Ok(self.operand(e, c, ValueKind::LabelAddress(id)))
-            }
-            ExprKind::NullPtrLiteral => {
-                let c = self.result(e)?;
-                Ok(self.operand(e, c, ValueKind::Null))
-            }
-            ExprKind::StaticAssert(_) => self.recorded_constant(e),
-            ExprKind::StringLiteral(_) => {
-                let lvalue = self.string_literal(e)?;
-                self.read(e, lvalue)
-            }
-            ExprKind::Cast { ty, value } => {
-                let extents = self.type_name_extents(ty)?;
-                let to = self.resolve_type_name(ty)?;
-                let to = self.types.ctypes.unqualified(to);
-                let is_void = self.types.ctypes.is_void(to);
-                let value = self.expr(value)?;
-                self.types.typed(e)?;
-                let member = match self.types.hir_node(e.id).map(|node| &node.kind) {
-                    Some(HirKind::UnionCast { member, .. }) => Some(*member),
-                    _ => None,
-                };
-                let cast = if let Some(index) = member {
-                    self.operand(
-                        e,
-                        to,
-                        ValueKind::Aggregate {
-                            members: vec![AggregateMember {
-                                target: AggregateTarget::Field(index),
-                                value: value.value,
-                            }],
-                            zero_fill: false,
-                        },
-                    )
-                } else if !is_void {
-                    let source = value.value.node.id;
-                    let mut cast = self.converted(e, Slot::Operand, value)?;
-                    locate_conversions_at_cast(&mut cast.value, source, e);
-                    cast
-                } else {
-                    let end = self.value(e, Type::Void, ValueKind::Void);
-                    self.operand(
-                        e,
-                        to,
-                        ValueKind::Sequence {
-                            left: Box::new(value.value),
-                            right: Box::new(end),
-                        },
-                    )
-                };
-                Ok(self.with_extents(e, extents, cast))
-            }
-            ExprKind::Unary {
-                op: UnaryOp::AddrOf,
-                operand,
-            } => {
-                let place = self.place(operand)?;
-                self.addressable(&place.place)?;
-                let c = self.result(e)?;
-                Ok(self.operand(e, c, ValueKind::AddressOf(place.place)))
-            }
-            ExprKind::Unary {
-                op: UnaryOp::PreIncrement | UnaryOp::PreDecrement,
-                operand,
-            }
-            | ExprKind::Postfix { operand, .. } => {
-                let decrement = matches!(
-                    e.value,
-                    ExprKind::Unary {
-                        op: UnaryOp::PreDecrement,
-                        ..
-                    } | ExprKind::Postfix {
-                        op: PostfixOp::Decrement,
-                        ..
-                    }
-                );
-                let c = self.types.ctypes.int();
-                let rhs = self.operand(e, c, ValueKind::Constant(Number::Integer(1u32.into())));
-                self.update(
-                    e,
-                    operand,
-                    if decrement {
-                        BinaryOp::Sub
-                    } else {
-                        BinaryOp::Add
-                    },
-                    rhs,
-                    matches!(e.value, ExprKind::Postfix { .. }),
-                )
-            }
-            ExprKind::Unary {
-                op: UnaryOp::Real | UnaryOp::Imag,
-                operand,
-            } => {
-                if let Ok(place) = self.place(e) {
-                    return self.read(e, place);
-                }
-                let value = self.expr(operand)?;
-                let real = matches!(
-                    &e.value,
-                    ExprKind::Unary {
-                        op: UnaryOp::Real,
-                        ..
-                    }
-                );
-                let Type::Complex(_component) = value.ty else {
-                    let value = self.converted(e, Slot::Operand, value)?;
-                    if real {
-                        return Ok(value);
-                    }
-                    let c = value.c;
-                    let ty = value.ty.clone();
-                    let zero = self.value(e, ty, ValueKind::Constant(Number::Integer(0u8.into())));
-                    return Ok(self.operand(
-                        e,
-                        c,
-                        ValueKind::Sequence {
-                            left: Box::new(value.value),
-                            right: Box::new(zero),
-                        },
-                    ));
-                };
-                let c = self.result(e)?;
-                Ok(self.operand(
-                    e,
-                    c,
-                    ValueKind::Convert {
-                        kind: if real {
-                            ConversionKind::ComplexToReal
-                        } else {
-                            ConversionKind::ComplexToImag
-                        },
-                        operand: Box::new(value.value),
-                        reason: ConversionReason::Explicit,
-                        semantics: ConversionSema::Exact,
-                    },
-                ))
-            }
-            ExprKind::Unary { op, operand } => {
-                let value = self.expr(operand)?;
-                match op {
-                    UnaryOp::Plus => {
-                        let value = self.converted(e, Slot::Operand, value)?;
-                        match value.ty {
-                            Type::Bool
-                            | Type::Numeric(_)
-                            | Type::Complex(_)
-                            | Type::Imaginary(_)
-                            | Type::FixedPoint(_)
-                            | Type::Vector { .. } => Ok(value),
-                            _ => Err(ResolveError::Internal("non-numeric unary plus")),
-                        }
-                    }
-                    UnaryOp::Not if matches!(value.ty, Type::Vector { .. }) => {
-                        let c = self.result(e)?;
-                        let value = self.vector_lanes_compare(e, BinaryOp::Equal, value.value)?;
-                        Ok(Operand { value, c })
-                    }
-                    UnaryOp::Not => {
-                        let value = self.enum_operand(value);
-                        let value = self.condition(value.value, None)?;
-                        Ok(self.truth(
-                            e,
-                            ValueKind::Unary {
-                                op: UnaryArithOp::Not,
-                                operand: Box::new(value),
-                                semantics: ArithSema::Exact,
-                            },
-                        ))
-                    }
-                    UnaryOp::Minus | UnaryOp::BitNot => {
-                        let value = self.converted(e, Slot::Operand, value)?;
-                        let (ty, kind) = self.context.emit_unary_arith(*op, value.value)?;
-                        Ok(Operand {
-                            value: self.value(e, ty, kind),
-                            c: value.c,
-                        })
-                    }
-                    _ => Err(ResolveError::Internal("advanced unary operator")),
-                }
-            }
-            ExprKind::Binary { op, left, right } => {
-                let left = self.expr(left)?;
-                let right = self.expr(right)?;
-                self.binary_operands(e, *op, left, right)
-            }
-            ExprKind::Assign { op, target, value } => {
-                let value = self.expr(value)?;
-                if *op == AssignOp::Assign {
-                    let place = self.place(target)?;
-                    self.types.require_modifiable_lvalue(place.c)?;
-                    if temporary_rooted(&place.place) {
-                        return Err(ResolveError::Internal("expression is not assignable"));
-                    }
-                    let value = self.converted(e, Slot::Right, value)?;
-                    let c = value.c;
-                    return Ok(self.operand(
-                        e,
-                        c,
-                        ValueKind::Store {
-                            ordering: place.implicit_ordering(),
-                            place: place.place,
-                            value: Box::new(value.value),
-                        },
-                    ));
-                }
-                self.update(e, target, assignment_operator(*op)?, value, false)
-            }
-            ExprKind::Comma { left, right } => {
-                let left = self.expr(left)?;
-                let right = self.expr(right)?;
-                let ty = right.value.ty.clone();
-                let right_value = self.context.peel_x87_excess(right.value);
-                let sequence = self.value(
-                    e,
-                    right_value.ty.clone(),
-                    ValueKind::Sequence {
-                        left: Box::new(left.value),
-                        right: Box::new(right_value),
-                    },
-                );
-                Ok(Operand {
-                    c: right.c,
-                    value: self.context.narrow_x87_excess(sequence, ty)?,
-                })
-            }
-            ExprKind::Conditional {
-                condition,
-                then_value,
-                else_value,
-            } => {
-                if self.in_constant_initializer
-                    && let Some(truth) = self.constant_condition(condition)
-                    && let c = self.result(e)?
-                    && !self.types.ctypes.is_void(c)
-                {
-                    let (selected, slot) = match (then_value, truth) {
-                        (Some(then_value), true) => (then_value, Slot::Then),
-                        (None, true) => (condition, Slot::Then),
-                        (_, false) => (else_value, Slot::Else),
-                    };
-                    let mut value = self.expr(selected)?;
-                    if then_value.is_none()
-                        && truth
-                        && value.value.ty == Type::Bool
-                        && self.types.ir_type(value.c) != Type::Bool
-                    {
-                        value.value = self.emit_convert_to(
-                            value.value,
-                            value.c,
-                            ConversionReason::Promotion,
-                        )?;
-                    }
-                    return self.converted(e, slot, value);
-                }
-                if let Some(then_value) = then_value
-                    && let tested = self.types.typed(condition)?.c
-                    && self.types.ctypes.is_vector(tested)
-                {
-                    return self.vector_select(e, condition, then_value, else_value);
-                }
-                let (test, mut left, then_value, shared) = match then_value {
-                    Some(then_value) => {
-                        let test = self.expr(condition)?;
-                        let test = self.condition(test.value, None)?;
-                        (test, self.expr(then_value)?, then_value, None)
-                    }
-                    None => {
-                        let mut shared = self.expr(condition)?;
-                        if shared.value.ty == Type::Bool
-                            && self.types.ir_type(shared.c) != Type::Bool
-                        {
-                            shared.value = self.emit_convert_to(
-                                shared.value,
-                                shared.c,
-                                ConversionReason::Promotion,
-                            )?;
-                        }
-                        let id = self.fresh();
-                        self.types.entities.declare(id, shared.c, false);
-                        let place = Place::new(
-                            shared.value.ty.clone(),
-                            PlaceKind::Binding(id),
-                            self.types.access_of(shared.c),
-                        );
-                        let read = |this: &mut Self| {
-                            this.operand(
-                                condition,
-                                shared.c,
-                                ValueKind::Read {
-                                    place: place.clone(),
-                                    ordering: None,
-                                },
-                            )
-                        };
-                        let left = read(self);
-                        let test = read(self).value;
-                        let test = self.condition(test, None)?;
-                        (test, left, condition, Some((id, shared.value)))
-                    }
-                };
-                let mut right = self.expr(else_value)?;
-                if self.types.ctypes.is_void(left.c) || self.types.ctypes.is_void(right.c) {
-                    left = self.voided(then_value, left);
-                    right = self.voided(else_value, right);
-                } else {
-                    left = self.converted(e, Slot::Then, left)?;
-                    right = self.converted(e, Slot::Else, right)?;
-                }
-                let ty = left.value.ty.clone();
-                let excess = self.context.is_x87_excess(&left.value)
-                    || self.context.is_x87_excess(&right.value);
-                if excess {
-                    left.value = self.context.widen_to_excess_type(left.value)?;
-                    right.value = self.context.widen_to_excess_type(right.value)?;
-                }
-                let wide = left.value.ty.clone();
-                let mut result = self.operand(
-                    e,
-                    left.c,
-                    ValueKind::Conditional {
-                        condition: Box::new(test),
-                        then_value: Box::new(left.value),
-                        else_value: Box::new(right.value),
-                    },
-                );
-                if excess {
-                    result.value.ty = wide;
-                    result.value = self.context.narrow_x87_excess(result.value, ty)?;
-                }
-                let Some((id, extent)) = shared else {
-                    return Ok(result);
-                };
-                let c = result.c;
-                Ok(self.operand(
-                    e,
-                    c,
-                    ValueKind::Capture {
-                        id,
-                        extent: Box::new(extent),
-                        value: Box::new(result.value),
-                    },
-                ))
-            }
-            ExprKind::Generic { associations, .. } => {
-                let selected = self.generic_selected(e, associations)?;
-                self.expr(selected)
-            }
             ExprKind::Call {
                 callee: builtin,
                 arguments,
@@ -3627,7 +2560,7 @@ impl Lowerer {
             {
                 let operand = constant_p_operand(callee, arguments)
                     .ok_or(ResolveError::Internal("__builtin_constant_p"))?;
-                let lowered = self.expr(operand)?.value;
+                let lowered = self.root(operand)?.value;
                 let constant = !self.types.gcc_comma_operand(operand)
                     && (super::types::is_folded(&lowered)
                         || self.types.builtin_constant_p(operand));
@@ -3665,12 +2598,6 @@ impl Lowerer {
                     .ok_or(ResolveError::Internal("source location builtin"))?;
                 self.source_location(e, callee, builtin)
             }
-            ExprKind::Call { callee, arguments }
-                if choose_expr_operands(callee, arguments).is_some() =>
-            {
-                let chosen = self.chosen_expr(e, arguments)?;
-                self.expr(chosen)
-            }
             ExprKind::Call { callee, arguments } if va_builtin(callee).is_some() => {
                 let (builtin, microsoft) =
                     va_builtin(callee).ok_or(ResolveError::Internal("va builtin"))?;
@@ -3680,123 +2607,13 @@ impl Lowerer {
                 let (lowered, signature) = self.callee(callee)?;
                 let implicit = matches!(&lowered, Callee::Direct(id) if self.names.implicit_functions.contains(id));
                 if !arguments.is_empty() && !implicit {
-                    let direct = matches!(lowered, Callee::Direct(_));
-                    self.warn_arguments_without_prototype(e, callee, direct, signature);
+                    let name = match (&lowered, &callee.value) {
+                        (Callee::Direct(_), ExprKind::Identifier(name)) => Some(name.as_str()),
+                        _ => None,
+                    };
+                    self.warn_without_prototype(e, name, signature);
                 }
                 self.call(e, lowered, signature, arguments)
-            }
-            ExprKind::IntegerLiteral(_) | ExprKind::FloatLiteral(_) | ExprKind::BoolLiteral(_) => {
-                self.types.constant_operand(&self.context, e)
-            }
-            ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {
-                let extents = self.type_name_extents(ty)?;
-                if let Some(layout) = self.layout_node(e)? {
-                    return Ok(layout);
-                }
-                let resolved = self.resolve_type_name(ty)?;
-                let size = self.runtime_size(e, &self.types.ir_type(resolved))?;
-                Ok(self.with_extents(e, extents, size))
-            }
-            ExprKind::SizeOfExpr(operand) | ExprKind::AlignOfExpr(operand, _) => {
-                if let Some(layout) = self.layout_node(e)? {
-                    return Ok(layout);
-                }
-                let (c, evaluated) = self.unevaluated_type(operand)?;
-                let size = self.runtime_size(e, &self.types.ir_type(c))?;
-                Ok(self.after_operand(e, evaluated, size))
-            }
-            ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => self.recorded_constant(e),
-            ExprKind::CountOfType { ty } => {
-                let extents = self.type_name_extents(ty)?;
-                if let Some(layout) = self.layout_node(e)? {
-                    return Ok(layout);
-                }
-                let resolved = self.resolve_type_name(ty)?;
-                let count = self.element_count(e, resolved)?;
-                Ok(self.with_extents(e, extents, count))
-            }
-            ExprKind::CountOfExpr(operand) => {
-                if let Some(layout) = self.layout_node(e)? {
-                    return Ok(layout);
-                }
-                let (c, evaluated) = self.unevaluated_type(operand)?;
-                let count = self.element_count(e, c)?;
-                Ok(self.after_operand(e, evaluated, count))
-            }
-            ExprKind::TypesCompatible { .. } => self.layout_node(e)?.ok_or(ResolveError::Internal(
-                "types_compatible without a HIR layout",
-            )),
-            ExprKind::OffsetOf { ty, member } => {
-                if let Some(layout) = self.layout_node(e)? {
-                    return Ok(layout);
-                }
-                let resolved = self.resolve_type_name(ty)?;
-                let ty = self.types.object_type(resolved, "void offsetof")?;
-                let path = self.types.offsetof_member(ty.clone(), member)?;
-                let offset =
-                    self.layout_constant(e, path.offset, "offset_of", format!("{ty}.{member}"));
-                path.runtime_indices
-                    .into_iter()
-                    .try_fold(offset, |offset, (index, size)| {
-                        let index = self.expr(index)?;
-                        let index = self.types.arithmetic_conversion(
-                            &self.context,
-                            index,
-                            offset.c,
-                            ConversionReason::Explicit,
-                        )?;
-                        let size = self.operand(
-                            e,
-                            offset.c,
-                            ValueKind::Constant(Number::Integer(size.into())),
-                        );
-                        let (ty, kind) =
-                            self.context
-                                .emit_binary(BinaryOp::Mul, index.value, size.value)?;
-                        let scaled = self.value(e, ty, kind);
-                        let (ty, kind) =
-                            self.context
-                                .emit_binary(BinaryOp::Add, offset.value, scaled)?;
-                        Ok(Operand {
-                            value: self.value(e, ty, kind),
-                            c: offset.c,
-                        })
-                    })
-            }
-            ExprKind::BitCast { ty, value } => {
-                let resolved = self.resolve_type_name(ty)?;
-                let ty = self
-                    .types
-                    .layout(resolved)
-                    .ok_or(ResolveError::Internal("bit cast to void"))?;
-                if matches!(ty, Type::VariableArray { .. }) {
-                    return Err(ResolveError::Internal(
-                        "bit cast to a variable length array",
-                    ));
-                }
-                let value = self.expr(value)?;
-                if self.types.storage(ty.clone())?.size_bytes
-                    != self.types.storage(value.ty.clone())?.size_bytes
-                {
-                    return Err(ResolveError::Internal(
-                        "bit cast between types of different sizes",
-                    ));
-                }
-                let cast = self.operand(
-                    e,
-                    resolved,
-                    ValueKind::Convert {
-                        kind: ConversionKind::BitCast,
-                        operand: Box::new(value.value),
-                        reason: ConversionReason::Explicit,
-                        semantics: ConversionSema::Exact,
-                    },
-                );
-                if matches!(ty, Type::Array { .. }) {
-                    let object = self.materialize(cast);
-                    return self.read(e, object);
-                }
-                Ok(cast)
             }
             ExprKind::StatementExpression(body) => {
                 if !self.in_function {
@@ -3813,7 +2630,7 @@ impl Lowerer {
                         );
                     }
                     let value = match result {
-                        Some(result) => lower.expr(result)?,
+                        Some(result) => lower.root(result)?,
                         None => {
                             let c = lower.types.ctypes.qual(CTypeKind::Void);
                             lower.operand(e, c, ValueKind::Void)
@@ -3837,62 +2654,9 @@ impl Lowerer {
                     value: self.context.narrow_x87_excess(evaluation, ty)?,
                 })
             }
-            ExprKind::ConvertVector { ty, value } => {
-                if self.in_constant_initializer
-                    && let Ok(folded) = self.types.constant_value(e)
-                {
-                    let c = self.result(e)?;
-                    return Ok(self.operand(e, c, folded.value.node.value));
-                }
-                let resolved = self.resolve_type_name(ty)?;
-                let value = self.expr(value)?;
-                let (element, lanes) = self.vector_parts(value.c)?;
-                let (target, target_lanes) = self.vector_parts(resolved)?;
-                if lanes != target_lanes {
-                    return Err(ResolveError::Internal(
-                        "convertvector operands differ in lane count",
-                    ));
-                }
-                let from = self.types.ir_type(element);
-                let to = self.types.ir_type(target);
-                let converted = self.context.elementwise_conversion(
-                    value.value,
-                    from,
-                    to,
-                    lanes,
-                    ConversionReason::Explicit,
-                )?;
-                Ok(Operand {
-                    value: converted,
-                    c: resolved,
-                })
-            }
-            ExprKind::VaArg { list, ty } => {
-                let list = self.place(list)?;
-                let convention = if self.types.is_va_list(&list.ty) {
-                    VaConvention::Target
-                } else {
-                    VaConvention::Win64
-                };
-                let extents = self.type_name_extents(ty)?;
-                let resolved = self.resolve_type_name(ty)?;
-                let ty = self.types.object_type(resolved, "va_arg of void")?;
-                self.types.storage(ty.clone())?;
-                let passing = match convention {
-                    VaConvention::Target => self.va_passing(&ty)?,
-                    VaConvention::Win64 => VaPassing::Scalar,
-                };
-                let value = self.operand(
-                    e,
-                    resolved,
-                    ValueKind::VaArg {
-                        list: list.place,
-                        convention,
-                        passing,
-                    },
-                );
-                Ok(self.with_extents(e, extents, value))
-            }
+            _ => Err(ResolveError::Internal(
+                "expression lowered from the AST without an AST arm",
+            )),
         }
     }
 }
@@ -4046,7 +2810,7 @@ pub(super) fn va_builtin(callee: &Expr) -> Option<(VaBuiltin, bool)> {
 
 impl Lowerer {
     fn va_list_place(&mut self, argument: &Expr) -> Result<Place, ResolveError> {
-        Ok(self.place(argument)?.place)
+        Ok(self.root_place(argument)?.place)
     }
 
     fn va_builtin(
@@ -4082,7 +2846,7 @@ impl Lowerer {
     }
 }
 
-fn locate_conversions_at_cast(value: &mut Value, source: NodeId, cast: &Expr) {
+pub(super) fn locate_conversions_at_cast<T>(value: &mut Value, source: NodeId, cast: &Span<T>) {
     let mut current = value;
     while current.node.id != source {
         current.node.spelling = cast.spelling;
@@ -4133,7 +2897,7 @@ fn written_cast_hole(
     }
 }
 
-fn temporary_rooted(place: &Place) -> bool {
+pub(super) fn temporary_rooted(place: &Place) -> bool {
     match &place.kind {
         PlaceKind::Temporary { .. } => true,
         PlaceKind::Field { base, .. }

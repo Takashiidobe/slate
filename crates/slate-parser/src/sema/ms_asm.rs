@@ -594,7 +594,7 @@ impl Lowerer {
         );
         Ok(match kind {
             BindingKind::Object | BindingKind::Parameter => {
-                let lvalue = self.place(&identifier)?;
+                let lvalue = self.root_place(&identifier)?;
                 Value {
                     ty: Some(lvalue.place.ty.clone()),
                     symbol: Some(MsAsmSymbol::Object {

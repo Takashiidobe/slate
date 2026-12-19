@@ -1,18 +1,18 @@
 use super::ctype::QualType;
 use super::ctype::convert::CastKind;
 use super::hir::{
-    Assert, BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind, Macros,
+    BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind, Macros,
     UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
 use super::operand::Operand;
-use super::typer::{Lanes, Slot, Step, StepKind, Typed};
+use super::typer::{Slot, Step, StepKind, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
 use crate::ir::{
-    AggregateMember, BindingId, ConversionReason, LiteralSpelling, VaConvention, Value, ValueKind,
+    AggregateMember, ConversionReason, LiteralSpelling, MacroWrap, VaConvention, Value, ValueKind,
 };
 
 #[derive(Default)]
@@ -24,11 +24,6 @@ pub(super) struct Pending {
     call: Option<PendingCall>,
     transparent: Vec<(usize, usize, QualType)>,
     constant: Option<Operand>,
-}
-
-pub(super) enum AssertRoot {
-    Evaluated(Assert),
-    Discarded(Option<Assert>),
 }
 
 pub(super) enum PendingCall {
@@ -119,19 +114,14 @@ impl TypeResolver {
         if let Some(kind) = self.library_root(e, typed, id)? {
             id = self.add_node(e, typed.c, category, kind)?;
         }
-        let mut macros = Macros {
-            values: self.macro_structure.value_expansions(e.id).to_vec(),
-            holes: self
-                .macro_structure
-                .holes(e.id)
-                .iter()
-                .map(|hole| (hole.expansion, hole.argument))
-                .collect(),
-        };
-        let header = &mut self.hir[id].macros;
-        macros.values.append(&mut header.values);
-        macros.holes.append(&mut header.holes);
-        *header = macros;
+        let values = self.macro_structure.value_expansions(e.id);
+        let holes = self.macro_structure.holes(e.id);
+        let wraps = &mut self.hir[id].macros.wraps;
+        wraps.extend(values.iter().rev().copied().map(MacroWrap::Value));
+        wraps.extend(holes.iter().map(|hole| MacroWrap::Argument {
+            expansion: hole.expansion,
+            argument: hole.argument,
+        }));
         self.hir_ids.insert(e.id, id);
         Ok(())
     }
@@ -210,19 +200,6 @@ impl TypeResolver {
             self.macro_type_arguments
                 .insert((expansion, argument), (ty, c));
         }
-    }
-
-    pub(super) fn library_assert_of(&self, owner: NodeId) -> Option<AssertRoot> {
-        match &self.hir[*self.hir_ids.get(&owner)?].kind {
-            HirKind::LibraryAssert { assert, .. } => Some(AssertRoot::Evaluated(assert.clone())),
-            HirKind::DiscardedAssert { assert, .. } => Some(AssertRoot::Discarded(assert.clone())),
-            _ => None,
-        }
-    }
-
-    pub(super) fn library_call_conversions(&self, owner: NodeId) -> Option<Vec<Vec<Step>>> {
-        self.hir
-            .library_call_conversions(*self.hir_ids.get(&owner)?)
     }
 
     fn hir_kind(
@@ -373,7 +350,9 @@ impl TypeResolver {
                 op: op @ (BinaryOp::Add | BinaryOp::Sub),
                 left,
                 right,
-            } if self.ctypes.is_pointer(typed.c) => self.offset_kind(*op, left, right, pending)?,
+            } if self.ctypes.is_pointer(typed.c) => {
+                self.offset_kind(*op, left, right, false, pending)?
+            }
             ExprKind::Binary { op, left, right } => HirKind::Binary {
                 op: *op,
                 left: self.operand_id(left, pending.take(Slot::Left))?,
@@ -386,11 +365,12 @@ impl TypeResolver {
             } => HirKind::Assign {
                 target: self.place_id(target)?,
                 value: self.operand_id(value, pending.take(Slot::Right))?,
+                stored_bits: typed.source_bits,
             },
             ExprKind::Assign { op, target, value } => {
                 let op = super::expression::assignment_operator(*op)?;
                 let value = self.operand_id(value, Vec::new())?;
-                self.update(op, target, Some(value), pending)?
+                self.update(op, target, Some(value), false, typed, pending)?
             }
             ExprKind::Unary {
                 op: op @ (UnaryOp::PreIncrement | UnaryOp::PreDecrement),
@@ -401,7 +381,7 @@ impl TypeResolver {
                 } else {
                     BinaryOp::Add
                 };
-                self.update(op, operand, None, pending)?
+                self.update(op, operand, None, false, typed, pending)?
             }
             ExprKind::Postfix { op, operand } => {
                 let op = if *op == PostfixOp::Decrement {
@@ -409,10 +389,10 @@ impl TypeResolver {
                 } else {
                     BinaryOp::Add
                 };
-                self.update(op, operand, None, pending)?
+                self.update(op, operand, None, true, typed, pending)?
             }
             ExprKind::Comma { left, right } => HirKind::Comma {
-                left: self.place_id(left)?,
+                left: self.operand_id(left, Vec::new())?,
                 right: self.operand_id(right, Vec::new())?,
             },
             ExprKind::Conditional {
@@ -582,7 +562,7 @@ impl TypeResolver {
         let ty = pending.computation.take().ok_or(ResolveError::Internal(
             "pointer offset typed without a computation type",
         ))?;
-        let kind = self.offset_kind(BinaryOp::Add, left, right, pending)?;
+        let kind = self.offset_kind(BinaryOp::Add, left, right, true, pending)?;
         self.add_node(subscript, ty, Category::RValue, kind)
     }
 
@@ -591,6 +571,7 @@ impl TypeResolver {
         op: BinaryOp,
         left: &Expr,
         right: &Expr,
+        subscript: bool,
         pending: &mut Pending,
     ) -> Result<HirKind, ResolveError> {
         let left = self.operand_id(left, pending.take(Slot::Left))?;
@@ -606,6 +587,7 @@ impl TypeResolver {
             index,
             index_first,
             negate: op == BinaryOp::Sub,
+            subscript,
         })
     }
 
@@ -663,42 +645,10 @@ impl TypeResolver {
         })
     }
 
-    pub(super) fn identifier_binding(&self, e: &Expr) -> Option<BindingId> {
-        match self.hir_node(e.id)?.kind {
-            HirKind::Var(binding) | HirKind::Function(binding) => Some(binding),
-            _ => None,
-        }
-    }
-
-    pub(super) fn label_address(&self, e: &Expr) -> Result<BindingId, ResolveError> {
-        match self.hir_node(e.id).map(|node| &node.kind) {
-            Some(HirKind::LabelAddress(label)) => Ok(*label),
-            _ => Err(ResolveError::Internal(
-                "label address without a HIR binding",
-            )),
-        }
-    }
-
-    pub(super) fn string_units(&self, e: &Expr) -> Result<Vec<u32>, ResolveError> {
-        match self.hir_node(e.id).map(|node| &node.kind) {
-            Some(HirKind::StringLiteral(units)) => Ok(units.clone()),
-            _ => Err(ResolveError::Internal(
-                "string literal without HIR code units",
-            )),
-        }
-    }
-
     pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
         self.hir_ids
             .get(&owner)
             .map(|&id| &self.hir[self.hir.expansion_of(id)])
-    }
-
-    pub(super) fn member_field_path(&self, owner: NodeId) -> Result<Vec<usize>, ResolveError> {
-        match self.hir_node(owner).map(|node| &node.kind) {
-            Some(HirKind::Field { path, .. }) => Ok(path.clone()),
-            _ => Err(ResolveError::Internal("member without a HIR field path")),
-        }
     }
 
     pub(super) fn transparent_argument(&self, call: NodeId, index: usize) -> Option<usize> {
@@ -710,13 +660,6 @@ impl TypeResolver {
         match self.hir_node(call)?.kind {
             HirKind::Builtin { signature, .. } => signature,
             _ => None,
-        }
-    }
-
-    pub(super) fn swizzle_lanes(&self, owner: NodeId) -> Result<Lanes, ResolveError> {
-        match self.hir_node(owner).map(|node| &node.kind) {
-            Some(HirKind::Swizzle { lanes, .. }) => Ok(lanes.clone()),
-            _ => Err(ResolveError::Internal("swizzle without HIR lanes")),
         }
     }
 
@@ -763,6 +706,8 @@ impl TypeResolver {
         op: BinaryOp,
         target: &Expr,
         value: Option<ExprId>,
+        postfix: bool,
+        typed: Typed,
         pending: &mut Pending,
     ) -> Result<HirKind, ResolveError> {
         let computation = pending.computation.take().ok_or(ResolveError::Internal(
@@ -783,6 +728,8 @@ impl TypeResolver {
             right: pending.take(Slot::Right),
             computation,
             back,
+            postfix,
+            stored_bits: typed.source_bits,
         }))
     }
 
@@ -808,7 +755,13 @@ impl TypeResolver {
         let typed = self.typed(e)?;
         let mut id = self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)?;
         let decays = self.ctypes.element(typed.c).is_some() || self.ctypes.is_function(typed.c);
-        if typed.lvalue
+        if let Some(value) = self.constexpr_values.get(&e.id).cloned() {
+            let macros = self.hir[id].macros.clone();
+            let c = value.c;
+            let kind = self.constant_hir(e, value);
+            id = self.add_node(e, c, Category::RValue, kind)?;
+            self.hir[id].macros = macros;
+        } else if typed.lvalue
             && let ExprKind::Cast { value, .. } = &unparenthesized(e).value
         {
             let cast = unparenthesized(e).id;
@@ -848,16 +801,9 @@ impl TypeResolver {
             .and_then(|&id| self.hir.slot_steps(id, slot))
             .or_else(|| self.operand_conversions.get(&(owner, slot)).cloned())
     }
-
-    pub(super) fn computation_of(&self, owner: NodeId) -> Option<QualType> {
-        self.hir_ids
-            .get(&owner)
-            .and_then(|&id| self.hir.computation(id))
-            .or_else(|| self.computation_types.get(&owner).copied())
-    }
 }
 
-fn rederived(e: &Expr, value: &Value) -> Value {
+pub(super) fn rederived<T>(e: &crate::ast::Span<T>, value: &Value) -> Value {
     let kind = match &value.node.value {
         ValueKind::Aggregate { members, zero_fill } => ValueKind::Aggregate {
             members: members

@@ -29,6 +29,7 @@ mod hir_layout;
 mod initializer;
 mod library_assert;
 mod library_call;
+mod lower_hir;
 mod macro_structure;
 mod module;
 mod ms_asm;

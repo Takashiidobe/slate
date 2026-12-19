@@ -8,6 +8,7 @@ use super::pragmas::FloatingRegion;
 use super::typer::{Slot, Step};
 use crate::ast::{MacroExpansionId, Span};
 use crate::const_expr::BinaryOp;
+use crate::ir::MacroWrap;
 use crate::ir::{
     AggregateTarget, BindingId, Linkage, LiteralSpelling, StorageDuration, SymbolAttributes,
     VaConvention, ValueKind,
@@ -66,18 +67,6 @@ impl Hir {
             | ExprKind::DiscardedAssert { expansion, .. }
             | ExprKind::LibraryCall { expansion, .. } => expansion,
             _ => id,
-        }
-    }
-
-    pub(super) fn library_call_conversions(&self, id: ExprId) -> Option<Vec<Vec<Step>>> {
-        match &self[id].kind {
-            ExprKind::LibraryCall { arguments, .. } => Some(
-                arguments
-                    .iter()
-                    .map(|&argument| self.conversions(argument))
-                    .collect(),
-            ),
-            _ => None,
         }
     }
 
@@ -153,18 +142,6 @@ impl Hir {
             _ => None,
         }
     }
-
-    pub(super) fn computation(&self, owner: ExprId) -> Option<QualType> {
-        let owner = self.expansion_of(owner);
-        match &self[owner].kind {
-            ExprKind::Binary { .. } | ExprKind::Offset { .. } => Some(self[owner].ty),
-            ExprKind::Deref(inner) if matches!(self[*inner].kind, ExprKind::Offset { .. }) => {
-                Some(self[*inner].ty)
-            }
-            ExprKind::Update(update) => Some(update.computation),
-            _ => None,
-        }
-    }
 }
 
 fn next_index(len: usize) -> Result<u32, ResolveError> {
@@ -204,8 +181,26 @@ impl std::ops::Index<DeclId> for Hir {
 
 #[derive(Debug, Clone, Default)]
 pub(super) struct Macros {
-    pub values: Vec<MacroExpansionId>,
-    pub holes: Vec<(MacroExpansionId, usize)>,
+    pub wraps: Vec<MacroWrap>,
+}
+
+impl Macros {
+    pub(super) fn values(&self) -> impl DoubleEndedIterator<Item = MacroExpansionId> + '_ {
+        self.wraps.iter().filter_map(|wrap| match *wrap {
+            MacroWrap::Value(expansion) => Some(expansion),
+            MacroWrap::Argument { .. } => None,
+        })
+    }
+
+    pub(super) fn has_values(&self) -> bool {
+        self.values().next().is_some()
+    }
+
+    pub(super) fn has_holes(&self) -> bool {
+        self.wraps
+            .iter()
+            .any(|wrap| matches!(wrap, MacroWrap::Argument { .. }))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -252,6 +247,7 @@ pub(super) enum ExprKind {
     Assign {
         target: ExprId,
         value: ExprId,
+        stored_bits: Option<u32>,
     },
     Update(Update),
     Conditional {
@@ -286,6 +282,7 @@ pub(super) enum ExprKind {
         index: ExprId,
         index_first: bool,
         negate: bool,
+        subscript: bool,
     },
     VectorElement {
         vector: ExprId,
@@ -317,6 +314,7 @@ pub(super) enum ExprKind {
     },
     OffsetOf {
         offset: u64,
+        detail: String,
         runtime_indices: Vec<(ExprId, u64)>,
     },
     VaArg {
@@ -367,6 +365,8 @@ pub(super) struct Update {
     pub right: Vec<Step>,
     pub computation: QualType,
     pub back: Step,
+    pub postfix: bool,
+    pub stored_bits: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -378,6 +378,7 @@ pub(super) enum UnaryArith {
     Imag,
 }
 
+#[derive(Clone, Copy)]
 pub(super) enum Callee {
     Direct(BindingId),
     Indirect(ExprId),

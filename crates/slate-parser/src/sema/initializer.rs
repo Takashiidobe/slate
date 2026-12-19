@@ -1378,7 +1378,7 @@ impl Lowerer {
     }
 
     fn element(&mut self, e: &Expr, to: QualType) -> Result<Value, ResolveError> {
-        let value = self.expr(e)?;
+        let value = self.root(e)?;
         let to = self.types.ctypes.unqualified(to);
         let mut value = self
             .convert_recorded(e, value, to, ConversionReason::Assign)?

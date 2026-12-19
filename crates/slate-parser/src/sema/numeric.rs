@@ -430,7 +430,12 @@ impl Context {
         Some(ValueKind::Constant(Number::FloatBits(bits)))
     }
 
-    pub(super) fn x87_literal(&self, expression: &Expr, bits: u128, ty: &Type) -> Option<Value> {
+    pub(super) fn x87_literal<T>(
+        &self,
+        expression: &crate::ast::Span<T>,
+        bits: u128,
+        ty: &Type,
+    ) -> Option<Value> {
         if self.x87_rounding() != Some(X87Rounding::Standard)
             || !self.excess_type(ty).as_ref().is_some_and(is_x87_wide)
         {

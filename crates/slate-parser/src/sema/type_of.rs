@@ -130,7 +130,7 @@ impl Lowerer {
                 if !self.types.ctypes.is_variably_modified(typed.c) {
                     return Ok(());
                 }
-                let value = self.expr(expr)?;
+                let value = self.root(expr)?;
                 if !super::effects::has_effects(&value.value) {
                     return Ok(());
                 }

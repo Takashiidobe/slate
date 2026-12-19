@@ -1,12 +1,10 @@
 use super::ctype::convert::ConversionContext;
-use super::expression::Lowerer;
 use super::hir::ExprId;
 use super::numeric::ResolveError;
-use super::operand::Operand;
 use super::typer::{Step, StepKind, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, NodeId, TranslationUnit};
-use crate::ir::{BindingId, Callee, ConversionReason, NameResolution};
+use crate::ir::{BindingId, ConversionReason, NameResolution};
 use crate::visit::{self, Visitor};
 use foldhash::{HashMap, HashMapExt};
 use std::convert::Infallible;
@@ -89,6 +87,10 @@ impl LibraryCall {
     pub(super) fn function(&self) -> BindingId {
         self.function
     }
+
+    pub(super) fn arguments(&self) -> impl Iterator<Item = &Expr> {
+        self.arguments.iter()
+    }
 }
 
 impl TypeResolver {
@@ -132,41 +134,5 @@ impl TypeResolver {
             arguments.push(self.operand_id(argument, vec![step])?);
         }
         Ok(Some(arguments))
-    }
-}
-
-impl Lowerer {
-    pub(super) fn library_call(
-        &mut self,
-        e: &Expr,
-        call: &LibraryCall,
-    ) -> Result<Option<Operand>, ResolveError> {
-        self.types.typed(e)?;
-        let Some(conversions) = self.types.library_call_conversions(e.id) else {
-            return Ok(None);
-        };
-        let signature = self
-            .types
-            .entities
-            .ty(&call.function)
-            .ok_or(ResolveError::Internal("library call without a declaration"))?;
-        let (returned, ..) = self
-            .types
-            .ctypes
-            .function_parts(signature)
-            .ok_or(ResolveError::Internal("library call to a non-function"))?;
-        let mut lowered = Vec::with_capacity(conversions.len());
-        for (argument, steps) in call.arguments.iter().zip(conversions) {
-            let value = self.expr(argument)?;
-            lowered.push(self.apply_steps(value, &steps)?.value);
-        }
-        let ty = self.types.ir_type(signature);
-        self.lowered_call(
-            e,
-            Callee::Direct(call.function),
-            signature,
-            (returned, ty, lowered),
-        )
-        .map(Some)
     }
 }

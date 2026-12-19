@@ -1855,7 +1855,7 @@ impl Lowerer {
                 if self.types.constant_integer(expr).is_ok() {
                     return Ok(());
                 }
-                let count = self.expr(expr)?;
+                let count = self.root(expr)?;
                 let count = self.converted(expr, Slot::Extent, count)?;
                 let extent_type = count.c;
                 let id = match self.types.bound_extents.get(&expr.id) {
@@ -1938,14 +1938,14 @@ impl Lowerer {
         for clause in &directive.clauses {
             match &clause.value {
                 ast::OmpClause::NumThreads(expr) => {
-                    let value = self.expr(expr)?;
+                    let value = self.root(expr)?;
                     let unsigned = self.types.ctypes.unsigned_int();
                     let value =
                         self.convert_recorded(expr, value, unsigned, ConversionReason::Explicit)?;
                     num_threads = Some(value.value);
                 }
                 ast::OmpClause::If(expr) => {
-                    let value = self.expr(expr)?;
+                    let value = self.root(expr)?;
                     condition = Some(self.condition(value.value, None)?);
                 }
                 ast::OmpClause::DataSharing { sharing, variables }
@@ -2084,7 +2084,7 @@ impl Lowerer {
                 ast::OmpClause::Schedule(clause) => {
                     let chunk = match &clause.chunk {
                         Some(expr) => {
-                            let value = self.expr(expr)?;
+                            let value = self.root(expr)?;
                             let long = self.types.ctypes.long();
                             Some(
                                 self.convert_recorded(
@@ -2188,7 +2188,7 @@ impl Lowerer {
                     (variable, lower)
                 }
                 None => {
-                    let lower = self.expr(canonical.lower)?;
+                    let lower = self.root(canonical.lower)?;
                     let name = self.names.bindings[canonical.variable.0 as usize]
                         .name
                         .clone();
@@ -2204,7 +2204,7 @@ impl Lowerer {
                     )
                 }
             };
-            let upper = self.expr(canonical.upper)?;
+            let upper = self.root(canonical.upper)?;
             let upper =
                 self.convert_recorded(canonical.upper, upper, c, ConversionReason::Explicit)?;
             let step_type =
@@ -2217,7 +2217,7 @@ impl Lowerer {
                     ))?;
             let step = match canonical.step {
                 Some(expr) => {
-                    let value = self.expr(expr)?;
+                    let value = self.root(expr)?;
                     if !self.types.ctypes.is_integer(value.c) {
                         return Err(ResolveError::Unimplemented(
                             "OpenMP loop step that is not an integer",
@@ -2350,9 +2350,9 @@ impl Lowerer {
                 result.extend(self.declaration(item, false)?);
                 return Ok(());
             }
-            StmtKind::Expr(expr) => Statement::Expression(self.expr(expr)?.value),
+            StmtKind::Expr(expr) => Statement::Expression(self.root(expr)?.value),
             StmtKind::Return(expr) => {
-                let value = self.expr(expr)?;
+                let value = self.root(expr)?;
                 match return_type {
                     Some(ty) => Statement::Return(Some(
                         self.convert_recorded(expr, value, ty, ConversionReason::Return)?
@@ -2377,7 +2377,7 @@ impl Lowerer {
                 then_branch,
                 else_branch,
             } => {
-                let value = self.expr(condition)?;
+                let value = self.root(condition)?;
                 Statement::If {
                     init: Vec::new(),
                     condition: self.condition(value.value, None)?,
@@ -2391,7 +2391,7 @@ impl Lowerer {
             }
             StmtKind::While { condition, body } => {
                 let id = self.jump_target(statement);
-                let value = self.expr(condition)?;
+                let value = self.root(condition)?;
                 let condition = self.condition(value.value, None)?;
                 let body = self.loop_body(id, body, return_type)?;
                 Statement::While {
@@ -2403,7 +2403,7 @@ impl Lowerer {
             StmtKind::DoWhile { body, condition } => {
                 let id = self.jump_target(statement);
                 let body = self.loop_body(id, body, return_type)?;
-                let value = self.expr(condition)?;
+                let value = self.root(condition)?;
                 Statement::DoWhile {
                     id,
                     body,
@@ -2424,11 +2424,11 @@ impl Lowerer {
                 let condition = condition
                     .as_ref()
                     .map(|expr| {
-                        let value = self.expr(expr)?;
+                        let value = self.root(expr)?;
                         self.condition(value.value, None)
                     })
                     .transpose()?;
-                let increment = increment.as_ref().map(|expr| self.expr(expr)).transpose()?;
+                let increment = increment.as_ref().map(|expr| self.root(expr)).transpose()?;
                 let body = self.loop_body(id, body, return_type)?;
                 Statement::For {
                     id,
@@ -2457,7 +2457,7 @@ impl Lowerer {
                 self.seh_leave_targets.pop();
                 let handler = match handler {
                     ast::SehHandler::Except { filter, body } => {
-                        let mut filter = self.expr(filter)?.value;
+                        let mut filter = self.root(filter)?.value;
                         if self.enum_underlying(&filter.ty).is_some() {
                             filter = self.enum_integer(filter);
                         }
@@ -2498,7 +2498,7 @@ impl Lowerer {
                 lower.statements(stmts, return_type)
             })?),
             StmtKind::Switch { discriminant, body } => {
-                let value = self.expr(discriminant)?;
+                let value = self.root(discriminant)?;
                 let discriminant = self.converted_at(statement, Slot::Discriminant, value)?;
                 if !matches!(discriminant.ty, Type::Numeric(NumericType::Integer { .. })) {
                     return Err(ResolveError::Internal("noninteger switch discriminant"));
@@ -2557,7 +2557,7 @@ impl Lowerer {
             StmtKind::Attribute(_) => Statement::Null,
             StmtKind::LocalLabelDecl(_) => return Ok(()),
             StmtKind::ComputedGoto(expr) => {
-                let mut value = self.expr(expr)?;
+                let mut value = self.root(expr)?;
                 if !matches!(value.ty, Type::Pointer { .. }) {
                     let to = self.types.void_pointer();
                     value = self.convert_recorded(expr, value, to, ConversionReason::Assign)?;
@@ -2579,7 +2579,7 @@ impl Lowerer {
                 else_branch,
             } => Statement::Block(self.compound(|lower| {
                 let mut body = lower.declaration(declaration, false)?;
-                let value = lower.expr(condition)?;
+                let value = lower.root(condition)?;
                 let condition = lower.condition(value.value, None)?;
                 let then_body = lower.statements(std::slice::from_ref(then_branch), return_type)?;
                 let else_body = else_branch
@@ -2601,7 +2601,7 @@ impl Lowerer {
                 body,
             } => Statement::Block(self.compound(|lower| {
                 let mut statements = lower.declaration(declaration, false)?;
-                let value = lower.expr(discriminant)?;
+                let value = lower.root(discriminant)?;
                 let discriminant = lower.converted_at(statement, Slot::Discriminant, value)?;
                 if !matches!(discriminant.ty, Type::Numeric(NumericType::Integer { .. })) {
                     return Err(ResolveError::Internal("noninteger switch discriminant"));

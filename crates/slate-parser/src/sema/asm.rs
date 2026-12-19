@@ -54,7 +54,7 @@ impl Lowerer {
                     "invalid lvalue in asm output"
                 }));
             }
-            let place = self.place(&output.expr)?.place;
+            let place = self.root_place(&output.expr)?.place;
             self.memory_place(&place, constraint.memory_only())?;
             let early_clobber = output.constraint.value.early_clobber();
             let kind = match output.constraint.value.write_modifier() {
@@ -466,17 +466,17 @@ impl Lowerer {
         constraint: &AsmConstraint,
     ) -> Result<Candidate<'a>, ResolveError> {
         if !constraint.allows_memory() {
-            return Ok(Candidate::Value(self.expr(expr)?.value));
+            return Ok(Candidate::Value(self.root(expr)?.value));
         }
         let memory_only = constraint.memory_only();
-        let lvalue = match self.place(expr) {
+        let lvalue = match self.root_place(expr) {
             Ok(lvalue) => lvalue,
             Err(_) if memory_only && !self.types.flavor().is_gcc() => {
                 return Err(ResolveError::Internal(
                     "asm input with a memory-only constraint is not an lvalue",
                 ));
             }
-            Err(_) => return Ok(Candidate::Value(self.expr(expr)?.value)),
+            Err(_) => return Ok(Candidate::Value(self.root(expr)?.value)),
         };
         let addressable = self.memory_place(&lvalue.place, memory_only)?;
         Ok(Candidate::Lvalue {

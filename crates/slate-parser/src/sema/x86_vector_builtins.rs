@@ -252,7 +252,11 @@ impl Lowerer {
         self.value(e, ty.clone(), ValueKind::Constant(Number::Integer(value)))
     }
 
-    pub(super) fn zero(&mut self, e: &Expr, ty: &Type) -> Result<Value, ResolveError> {
+    pub(super) fn zero<T>(
+        &mut self,
+        e: &crate::ast::Span<T>,
+        ty: &Type,
+    ) -> Result<Value, ResolveError> {
         let scalar = |element: NumericType| match element {
             NumericType::Float(_) => Number::FloatBits(0),
             NumericType::Integer { .. } => Number::Integer(0u32.into()),

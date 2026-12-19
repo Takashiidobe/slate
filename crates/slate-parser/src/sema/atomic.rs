@@ -571,7 +571,7 @@ impl Lowerer {
                 [object, expected, desired, success, failure],
             ) => {
                 let place = self.atomic_object(object)?;
-                let expected = self.expr(expected)?;
+                let expected = self.root(expected)?;
                 self.pointee(&expected.ty)?;
                 let desired = self.desired(e, desired, false)?;
                 let weak = if weak {
@@ -596,10 +596,10 @@ impl Lowerer {
                 [object, expected, desired, weak, success, failure],
             ) => {
                 let place = self.atomic_object(object)?;
-                let expected = self.expr(expected)?;
+                let expected = self.root(expected)?;
                 self.pointee(&expected.ty)?;
                 let desired = self.desired(e, desired, generic)?;
-                let weak = self.expr(weak)?;
+                let weak = self.root(weak)?;
                 let weak = match constant_integer(&weak) {
                     Some(value) if value == BigInt::from(0) => Weakness::Strong,
                     Some(_) => Weakness::Weak,
@@ -677,7 +677,7 @@ impl Lowerer {
     }
 
     fn atomic_object(&mut self, object: &Expr) -> Result<Lvalue, ResolveError> {
-        let pointer = self.expr(object)?;
+        let pointer = self.root(object)?;
         let place = self.deref(pointer)?;
         if place.ty.is_void_or_function() {
             return Err(ResolveError::Internal(
@@ -718,7 +718,7 @@ impl Lowerer {
     }
 
     fn flag_object(&mut self, object: &Expr) -> Result<Lvalue, ResolveError> {
-        let pointer = self.expr(object)?;
+        let pointer = self.root(object)?;
         let mut place = self.deref(pointer)?;
         if place.ty == Type::Void {
             place.c = self.types.ctypes.qual(CTypeKind::UChar);
@@ -746,7 +746,7 @@ impl Lowerer {
             .ok_or(ResolveError::Internal(
                 "atomic operand outside the arguments",
             ))?;
-        let value = self.expr(operand)?;
+        let value = self.root(operand)?;
         self.converted(call, Slot::Argument(index), value)
     }
 
@@ -1280,8 +1280,8 @@ impl Lowerer {
             }
             _ => return Err(ResolveError::Internal("atomic builtin argument count")),
         };
-        let size = self.expr(size)?;
-        let pointer = pointer.map(|pointer| self.expr(pointer)).transpose()?;
+        let size = self.root(size)?;
+        let pointer = pointer.map(|pointer| self.root(pointer)).transpose()?;
         let known = constant_integer(&size)
             .and_then(|size| u64::try_from(size).ok())
             .filter(|size| {
@@ -1413,7 +1413,7 @@ impl Lowerer {
         e: &Expr,
         byte_offsets: bool,
     ) -> Result<Operand, ResolveError> {
-        let operand = self.expr(e)?;
+        let operand = self.root(e)?;
         fetch_rule(&place.ty, op, &operand.ty, self.types.flavor())
             .map_err(ResolveError::checked)?;
         let old = self.operand(e, place.c, ValueKind::OldValue);
@@ -1656,7 +1656,7 @@ impl Lowerer {
     }
 
     fn sync_scope(&mut self, scope: &Expr) -> Result<SyncScope, ResolveError> {
-        let value = self.expr(scope)?;
+        let value = self.root(scope)?;
         if let Some(scope) = constant_integer(&value)
             .and_then(|value| u64::try_from(value).ok())
             .and_then(SyncScope::from_c)
@@ -1667,7 +1667,7 @@ impl Lowerer {
     }
 
     fn memory_order(&mut self, order: &Expr) -> Result<MemoryOrder, ResolveError> {
-        let value = self.expr(order)?;
+        let value = self.root(order)?;
         if let Some(ordering) = constant_integer(&value)
             .and_then(|value| u64::try_from(value).ok())
             .and_then(MemoryOrder::from_c)

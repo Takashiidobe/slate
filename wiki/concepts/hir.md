@@ -323,20 +323,23 @@ it and phase 6 deletes it.
   `TypeResolver::pending`, not to the tables. A migrated kind consumes them into
   `Convert` wrappers or `Update` fields; an `Ast` leaf flushes them back into
   `operand_conversions` / `computation_types`.
-- Lowering still recurses through the AST: each migrated arm holds its AST
-  children, so no `NodeId` → `&Expr` index or `Lowerer` lifetime is needed. It
-  reads facts through `TypeResolver::slot_steps` and `computation_of`, which
-  answer from HIR for migrated owners and from the tables otherwise. The
-  constant folder uses the same lookup.
+- Since 3.5.4 lowering recurses over HIR (`lower_hir.rs`): `Lowerer::expr` and
+  `place` take an `ExprId`. Statements and declarations stay AST and enter
+  through `root`/`root_place`, which look the root up in `hir_ids`. The
+  remaining `Ast` and `Builtin` leaves still lower from the AST, through a
+  per-root `AstIndex` (`ExprId` → `&Expr`) passed alongside the id instead of a
+  `Lowerer` lifetime. The constant folder still reads the AST and
+  `TypeResolver::slot_steps`, so `Hir::slot_steps`'s `Deref(Offset)` answer and
+  `expansion_of` stay until it reads HIR (3.5.6).
 - The `Expr` header is `ty`, `category`, `site`, `macros`, `kind` (since 3.5.3).
   `build_hir` derives `site` from the AST node it builds (`add_node`).
   Wrappers derive it from the AST node they wrap: `Load`, `Decay` and the slot
   `Convert`s from the operand, the `->` `Deref` and subscript `Offset` from the
   member or subscript, and a transparent `UnionCast` from the argument. `macros`
-  holds the `MacroStructure` value expansions and holes of the AST node. An
-  erased `Paren` or selection puts its expansions in front of the aliased node's,
-  so `values` is in opening order, outermost first. Lowering pushes
-  `MacroWrap::Value` in the reverse of that order. A library wrapper carries its
+  is one `wraps: Vec<MacroWrap>`, innermost first: each AST layer appends its
+  value expansions (innermost first), then its argument holes. An erased `Paren`
+  or selection appends after the aliased node's wraps, so one node can hold
+  several layers in nesting order (since 3.5.4). A library wrapper carries its
   root's macros, and its `expansion` child carries none. An MSVC lvalue cast's
   `Cast` read form copies the place form's header. Lowering does not read the
   header until 3.5.4.
@@ -458,6 +461,30 @@ it and phase 6 deletes it.
     `Deref(Convert(Pointer, AddressOf(place)))`. `operand_id` builds the read form
     `Cast(operand)` from the cast's recorded `Operand` steps, so the parent
     decides. Lowering still reads it through the AST.
+- 3.5.4 moved lowering onto HIR:
+  - Each node lowers from its kind and header. A `Convert` applies its step,
+    `Load` and `Decay` lower their operand, an lvalue or member node lowers as a
+    place and is read. The result type is the header's `ty` as an rvalue.
+  - Header wraps open around the node and are emitted in list order. A hole is
+    kept only when its expansion was opened by an enclosing node or by a value
+    later in the list (an outer layer), as when each layer was lowered on its own.
+  - A subscript's base is lowered as a place and then read (`Offset.subscript`),
+    so its argument hole sits on the place; rewrites rely on it
+    (slate-5exy.29.3.5.8).
+  - A folded `constexpr` operand is a `Constant` built by `operand_id`, so the
+    parent's AST lookups keep the original node. A comma's left side is built
+    with `operand_id`.
+  - `Update` records `postfix` and `stored_bits`, `Assign` `stored_bits`, and
+    `OffsetOf` its `detail`. `computation_of`, the shape-based assert condition
+    pick, `selected_operand`, `library_call_conversions` and the id-keyed
+    `string_units`/`label_address`/`member_field_path`/`swizzle_lanes`
+    lookups are gone.
+  - Still read from the AST through the index: the type names of `Cast`,
+    `VaArg` and `VlaSize` for extents (a `typeof` operand binds its extent only
+    when lowered, so `va_arg` re-resolves its type name), the constant-init fold
+    of `ConvertVector`, a call whose callee `builtin_callee` recognizes, and
+    library assert conditions and call arguments, which index their clones in
+    `LibraryAsserts`/`LibraryCalls`.
 
 ## Open questions
 

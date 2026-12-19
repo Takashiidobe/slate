@@ -222,6 +222,7 @@ impl TypeResolver {
                     }
                     HirKind::OffsetOf {
                         offset: path.offset,
+                        detail: format!("{object}.{member}"),
                         runtime_indices,
                     }
                 }
