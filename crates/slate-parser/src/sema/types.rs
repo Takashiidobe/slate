@@ -1583,7 +1583,7 @@ impl TypeResolver {
                 let operand = super::expression::constant_p_operand(callee, arguments)
                     .ok_or(ResolveError::Internal("__builtin_constant_p"))?;
                 (
-                    self.ctypes.int(),
+                    self.typed(e)?.c,
                     ValueKind::Constant(Number::SignedInteger(
                         u8::from(self.builtin_constant_p(operand)).into(),
                     )),
@@ -2328,6 +2328,14 @@ impl TypeResolver {
         use crate::const_expr::{BinaryOp, UnaryOp};
         match &e.value {
             ExprKind::StringLiteral(_) => true,
+            ExprKind::Cast { .. }
+                if self.dialect.flavor().is_clang()
+                    && let Some(&id) = self.hir_ids.get(&e.id)
+                    && (self.ctypes.is_void(self.hir[id].ty)
+                        || matches!(self.hir[id].kind, super::hir::ExprKind::UnionCast { .. })) =>
+            {
+                false
+            }
             ExprKind::Paren(inner) | ExprKind::Cast { value: inner, .. } => {
                 self.builtin_constant_p(inner)
             }
@@ -2589,6 +2597,11 @@ impl TypeResolver {
         };
         if self.ctypes.compatible_unqualified(from, to) {
             return Ok(None);
+        }
+        if self.dialect.flavor().is_msvc() {
+            return Err(ResolveError::Rejected(
+                "cast from a member to a union is not supported by MSVC",
+            ));
         }
         let TypeDefinitionKind::Record {
             fields: Some(fields),

@@ -7,10 +7,13 @@ use super::hir::{
 use super::hir_build::rederived;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
+use super::typer::StepKind;
 use super::types::TypeResolver;
 use crate::ast::Span;
 use crate::const_expr::{BinaryOp, UnaryOp};
-use crate::ir::{ArithSema, BindingId, Number, Type, UnaryArithOp, Value, ValueKind};
+use crate::ir::{
+    ArithSema, BindingId, ConversionReason, Number, Type, UnaryArithOp, Value, ValueKind,
+};
 
 pub(super) const UNPORTED: &str = "constant form the HIR folder does not fold yet";
 
@@ -60,6 +63,12 @@ impl TypeResolver {
             },
             &HirKind::Convert { step, operand } => {
                 let operand = self.fold(context, operand)?;
+                if let StepKind::Cast(cast) = step.kind
+                    && step.reason == ConversionReason::Explicit
+                    && (self.ctypes.is_pointer(step.to) || self.ctypes.is_pointer(operand.c))
+                {
+                    return self.constant_pointer_cast(operand, step.to, cast);
+                }
                 self.arithmetic_conversion(context, operand, step.to, step.reason)
             }
             &HirKind::Unary { op, operand } => {
@@ -102,17 +111,8 @@ impl TypeResolver {
                 Ok(operand)
             }
             &HirKind::Cast { operand, .. } => {
-                let HirKind::Convert { step, operand } = self.hir[operand].kind else {
-                    return Err(ResolveError::Unimplemented(UNPORTED));
-                };
-                let super::typer::StepKind::Cast(cast) = step.kind else {
-                    return Err(ResolveError::Unimplemented(UNPORTED));
-                };
-                if !self.ctypes.is_pointer(c) && !self.ctypes.is_pointer(self.hir[operand].ty) {
-                    return Err(ResolveError::Unimplemented(UNPORTED));
-                }
-                let source = self.fold(context, operand)?;
-                let mut result = self.constant_pointer_cast(source, c, cast)?;
+                self.object_type(c, "void constant cast")?;
+                let mut result = self.fold(context, operand)?;
                 result.value.node = site.derive(result.value.node.value);
                 Ok(result)
             }

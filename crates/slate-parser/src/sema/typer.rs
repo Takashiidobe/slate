@@ -1083,7 +1083,12 @@ impl TypeResolver {
             return self.atomic_type(e, builtin, arguments);
         }
         if let Some(operand) = constant_p_operand(callee, arguments) {
-            self.typed(operand)?;
+            let typed = self.typed(operand)?;
+            if self.ctypes.is_void(typed.c) && !self.dialect().flavor().is_clang() {
+                return Err(ResolveError::Rejected(
+                    "void argument to __builtin_constant_p",
+                ));
+            }
             self.pend_builtin(BuiltinCallee::ConstantP, None);
             return Ok(Typed::rvalue(self.ctypes.int()));
         }

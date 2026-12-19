@@ -532,11 +532,14 @@ it and phase 6 deletes it.
   propagates (also out of an untaken `?:` arm), and the root is refolded by the
   AST folder. Ported so far: `Constant`, `Enumerator`, `Var` and `Load(Var)` of a
   constant object, `Convert`, arithmetic `Unary`, `Not`, `Binary`, `Offset`,
-  pointer casts, `Conditional`, `Comma`, `Builtin` and `ConvertVector`.
+  `Cast`, `Conditional`, `Comma`, `Builtin` and `ConvertVector`.
   Pointer operations fold the operands before their slot conversions.
-  `Offset` preserves source order through `index_first`. Explicit pointer
-  casts use the `CastKind` on the operand's `Convert` node, including the
-  checker's null pointer classification. Elaboration records
+  `Offset` preserves source order through `index_first`. The operand's
+  `Convert` performs the explicit conversion once, using the recorded
+  `CastKind` for pointers including the checker's null classification.
+  `Cast` rejects void and places the result at the cast site. The AST
+  constant folder rejects `UnionCast`, even when ordinary initializer
+  lowering can build the aggregate. Elaboration records
   bit and constant builtin recognition in `BuiltinFacts::Clang`, including
   whether a string argument was a narrow literal. A synthesized string such
   as `__func__` also has code units in HIR. The folder reads converted
