@@ -10,7 +10,7 @@ use super::numeric::X87Excess;
 use super::numeric::{Context, ResolveError};
 use super::operand::Operand;
 use super::pragmas::{FloatingPragmas, PragmaPlacement};
-use super::types::{DeclaredAs, TypeResolver, is_folded};
+use super::types::{TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
 use crate::ast::{self, NodeId, Span, StorageClass, TranslationUnit};
@@ -524,8 +524,7 @@ impl Lowerer {
         let node = header.declaration;
         let name = header.name.as_str();
         let id = header.binding;
-        let attributes = header.attributes.iter().collect::<Vec<_>>();
-        self.record_function(id, node, &header.specifiers, &attributes, true, true)
+        self.record_function(id, node, &header.facts, true, true)
             .map_err(ResolveError::checked)?;
         let resolved = header.ty;
         let (return_c, ..) = self
@@ -549,10 +548,7 @@ impl Lowerer {
         let abi = Some(self.c_abi_signature(resolved, &ty, None, &target)?);
         self.redeclared(node, id)?;
         let mut metadata = vec![
-            (
-                "c_storage".into(),
-                header.specifiers.storage.as_str().into(),
-            ),
+            ("c_storage".into(), header.storage.as_str().into()),
             ("c_return".into(), c_return),
         ];
         metadata.extend(self.types.render(resolved).entries());
@@ -757,6 +753,13 @@ impl TypeResolver {
             folded.push(self.fold_c_attribute(attribute)?);
         }
         Ok((!folded.is_empty()).then(|| ("c_attributes".into(), format!("{folded:?}"))))
+    }
+
+    pub(super) fn render_c_attribute(
+        &mut self,
+        attribute: &ast::Attribute,
+    ) -> Result<String, ResolveError> {
+        Ok(format!("{:?}", self.fold_c_attribute(attribute)?))
     }
 
     fn fold_attribute_expr(&mut self, expression: &ast::Expr) -> Result<ast::Expr, ResolveError> {
@@ -1213,60 +1216,31 @@ impl Lowerer {
                 self.types.fold_const_objects = folding;
                 captured?;
             }
-            let (resolved, binding, checked_parameters, syntax, specifiers) =
-                match self.types.hir[id].kind.as_ref().map_err(Clone::clone)? {
-                    HirDeclKind::Object(object) => {
-                        if let Some(statement) =
-                            self.object_declaration(&object.clone(), &anchor, name)?
-                        {
-                            statements.push(statement);
-                        }
-                        continue;
+            let function = match self.types.hir[id].kind.as_ref().map_err(Clone::clone)? {
+                HirDeclKind::Object(object) => {
+                    if let Some(statement) =
+                        self.object_declaration(&object.clone(), &anchor, name)?
+                    {
+                        statements.push(statement);
                     }
-                    &HirDeclKind::Typedef { alias, ty } => {
-                        let c_entries = self.types.render(ty).entries();
-                        self.alias_annotations.insert(alias, c_entries);
-                        self.alias_c_types.insert(alias, ty);
-                        continue;
-                    }
-                    HirDeclKind::Declarator {
-                        ty,
-                        binding,
-                        parameters,
-                        syntax,
-                        specifiers,
-                    } => (
-                        *ty,
-                        *binding,
-                        parameters.clone(),
-                        syntax.clone(),
-                        specifiers.clone(),
-                    ),
-                };
-            let declarator = syntax.as_ref();
-            let binding = binding.map_or_else(|| self.declaration_id(declarator.id, name), Ok);
-            let attributes =
-                specifiers.attributes_with(&declarator.declarator, &declarator.attributes);
-            let resolved = match binding {
-                Ok(id) => self.types.inherit_convention(id, resolved),
-                Err(_) => resolved,
+                    continue;
+                }
+                &HirDeclKind::Typedef { alias, ty } => {
+                    let c_entries = self.types.render(ty).entries();
+                    self.alias_annotations.insert(alias, c_entries);
+                    self.alias_c_types.insert(alias, ty);
+                    continue;
+                }
+                HirDeclKind::Function(function) => function.clone(),
             };
-            self.types.check_function_type_attributes(
-                attributes.clone(),
-                resolved,
-                if self.types.ctypes.is_function(resolved) {
-                    DeclaredAs::Function
-                } else {
-                    DeclaredAs::Other
-                },
-            );
+            let resolved = function.ty;
             let c_entries = self.types.render(resolved).entries();
             let ty = match self.types.layout(resolved) {
                 Some(ty) => ty,
                 None if storage_class == StorageClass::Extern => self.types.ir_type(resolved),
                 None => return Err(ResolveError::Internal("object cannot have type void")),
             };
-            let id = binding?;
+            let id = function.binding;
             self.types
                 .entities
                 .declare(id, resolved, storage_class == StorageClass::Register);
@@ -1279,36 +1253,16 @@ impl Lowerer {
                 ..
             } = &ty
             {
-                if declarator.initializer.is_some() {
-                    return Err(ResolveError::Internal("function initializer"));
-                }
-
-                if !global && storage_class == StorageClass::Static {
-                    return Err(ResolveError::Internal("block scope static function"));
-                }
-                if !global && storage_class == StorageClass::Auto && self.types.flavor().is_gcc() {
-                    self.redeclared(declarator.id, id)?;
+                let Some(declared) = &function.declared else {
+                    self.redeclared(function.node, id)?;
                     continue;
-                }
-                let attributes = specifiers
-                    .attributes_with(&declarator.declarator, &declarator.attributes)
-                    .collect::<Vec<_>>();
-                self.types
-                    .check_attributes(attributes.iter().copied(), Subject::Function)
-                    .map_err(ResolveError::checked)?;
-                let mut symbol = function_symbol(
-                    attributes.iter().copied(),
-                    declarator.asm_label.as_ref(),
-                    self.types.flavor().is_clang(),
-                )
-                .map_err(ResolveError::checked)?;
-                if attributes.iter().copied().any(is_bare_weakref) {
+                };
+                if declared.bare_weakref {
                     self.bare_weakrefs.insert(id);
                 }
-                self.types.pragmas.apply(name, &mut symbol);
-                self.record_function(id, declarator.id, &specifiers, &attributes, false, global)
+                self.record_function(id, function.node, &declared.facts, false, global)
                     .map_err(ResolveError::checked)?;
-                let parameters = match &checked_parameters {
+                let parameters = match &function.parameters {
                     Some(params) => self.parameters(params, None)?,
                     None if !prototyped => Parameters::Unprototyped,
                     None => Parameters::Prototype {
@@ -1325,10 +1279,10 @@ impl Lowerer {
                                         access: Access::default(),
                                         array: None,
                                     },
-                                    declarator.spelling,
-                                    declarator.expansion,
+                                    anchor.spelling,
+                                    anchor.expansion,
                                 )
-                                .with_provenance(declarator.provenance)
+                                .with_provenance(anchor.provenance)
                             })
                             .collect(),
                         variadic: *variadic,
@@ -1336,21 +1290,21 @@ impl Lowerer {
                 };
                 let features = self.declared_target(id);
                 let abi = self.declaration_abi(resolved, &ty, &features)?;
-                let lowered = declarator.derive(Function {
+                let lowered = anchor.derive(Function {
                     id,
                     name: name.into(),
                     parameters,
                     return_type: return_type.as_ref().map(|ty| (**ty).clone()),
                     abi,
-                    linkage: linkage(storage_class).map_err(ResolveError::checked)?,
-                    symbol,
+                    linkage: declared.linkage,
+                    symbol: declared.symbol.clone(),
                     semantics: Default::default(),
                     body: None,
                     fallthrough: None,
                 });
                 self.module.annotate(&lowered, c_entries);
                 self.types.record_c_type(&lowered, resolved);
-                self.redeclared(declarator.id, id)?;
+                self.redeclared(function.node, id)?;
                 self.declare_function(lowered)?;
                 continue;
             }

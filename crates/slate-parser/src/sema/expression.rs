@@ -1490,27 +1490,6 @@ impl Lowerer {
         self.types.fresh_binding()
     }
 
-    pub fn declaration_id(&self, node: NodeId, name: &str) -> Result<BindingId, ResolveError> {
-        if let Some(id) = self.types.declarations.get(&node) {
-            return Ok(*id);
-        }
-        self.names
-            .bindings
-            .iter()
-            .find(|b| b.id == node && b.name == name)
-            .or_else(|| self.names.bindings.iter().find(|b| b.name == name))
-            .map(|b| b.value.id)
-            .ok_or(ResolveError::Internal("missing declaration binding"))
-    }
-
-    pub(super) fn reference(&self, e: &Expr) -> Result<BindingId, ResolveError> {
-        self.types
-            .references
-            .get(&e.id)
-            .copied()
-            .ok_or_else(|| ResolveError::MissingExpressionBinding(e.value.to_string()))
-    }
-
     pub fn kind(&self, ty: &Type) -> Option<&TypeDefinitionKind> {
         self.types.kind(ty)
     }

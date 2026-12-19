@@ -64,6 +64,7 @@ pub(super) fn validate(
         for_loops: HashMap::new(),
         msvc_seen_functions: HashSet::new(),
         undiagnosed_implicit_functions: Vec::new(),
+        declared_attributes: HashMap::new(),
     };
     for (declaration, item) in unit.decls.iter().zip(items) {
         checker.item = Some(declaration.id);
@@ -242,6 +243,7 @@ struct Checker<'a> {
     for_loops: HashMap<NodeId, Result<StmtId, ResolveError>>,
     msvc_seen_functions: HashSet<String>,
     undiagnosed_implicit_functions: Vec<BindingId>,
+    declared_attributes: HashMap<BindingId, Vec<Attribute>>,
 }
 
 #[derive(Default)]
@@ -509,6 +511,7 @@ impl Checker<'_> {
         );
         let mut names = None;
         let mut returns = Returns::Unknown;
+        let mut facts = Err(ResolveError::Internal("missing declaration binding"));
         let resolved = self
             .types
             .resolve(&function.specifiers, &function.declarator)
@@ -518,6 +521,9 @@ impl Checker<'_> {
             let linkage = file_scope.then(|| linkage(function.specifiers.storage));
             let declared = self.declare_object(&at, node, ty, None, linkage.flatten(), false);
             self.report(&at, declared);
+            if let Some(id) = self.types.declarations.get(&node).copied() {
+                facts = self.function_facts(id, &function.specifiers, &attributes);
+            }
             if let Some(id) = self.types.declarations.get(&node).copied()
                 && self.types.external_overloads.contains(&id)
                 && self.extern_inline_only(&function.specifiers, &attributes)
@@ -591,8 +597,8 @@ impl Checker<'_> {
                 binding: binding.ok_or(ResolveError::Internal("missing declaration binding"))?,
                 name: name.to_owned(),
                 ty,
-                specifiers: function.specifiers.clone(),
-                attributes: attributes.into_iter().cloned().collect(),
+                storage: function.specifiers.storage,
+                facts: facts?,
                 symbol,
                 parameters: parameters?,
             }))
@@ -1230,19 +1236,7 @@ impl Checker<'_> {
             let ty = resolved?;
             let binding = self.types.declarations.get(&declarator.id).copied();
             let Some(properties) = object? else {
-                let parameters = match declarator.declarator.function_parameters() {
-                    Some(list) if self.types.ctypes.is_function(ty) => {
-                        Some(self.prototype_parameters(list)?.into())
-                    }
-                    _ => None,
-                };
-                return Ok(HirDeclKind::Declarator {
-                    ty,
-                    binding,
-                    parameters,
-                    syntax: declarator.clone().into(),
-                    specifiers: declaration.specifiers.clone().into(),
-                });
+                return self.function_declaration(declaration, declarator, global, ty, binding);
             };
             let binding = binding.ok_or(ResolveError::Internal("missing declaration binding"))?;
             let merged = self
@@ -1262,6 +1256,87 @@ impl Checker<'_> {
                 .into(),
             ))
         })
+    }
+
+    fn function_declaration(
+        &mut self,
+        declaration: &Declaration,
+        declarator: &InitDeclarator,
+        global: bool,
+        ty: QualType,
+        binding: Option<BindingId>,
+    ) -> Result<HirDeclKind, ResolveError> {
+        let specifiers = &declaration.specifiers;
+        let parameters = match declarator.declarator.function_parameters() {
+            Some(list) if self.types.ctypes.is_function(ty) => {
+                Some(self.prototype_parameters(list)?.into())
+            }
+            _ => None,
+        };
+        let name = declarator
+            .declarator
+            .name()
+            .ok_or(ResolveError::Internal("unnamed declaration"))?;
+        let binding = binding
+            .or_else(|| {
+                self.names
+                    .bindings
+                    .iter()
+                    .find(|b| b.id == declarator.id && b.name == name)
+                    .or_else(|| self.names.bindings.iter().find(|b| b.name == name))
+                    .map(|b| b.value.id)
+            })
+            .ok_or(ResolveError::Internal("missing declaration binding"));
+        let ty = match binding {
+            Ok(id) => self.types.inherit_convention(id, ty),
+            Err(_) => ty,
+        };
+        let attributes = specifiers
+            .attributes_with(&declarator.declarator, &declarator.attributes)
+            .collect::<Vec<_>>();
+        self.types.check_function_type_attributes(
+            attributes.iter().copied(),
+            ty,
+            if self.types.ctypes.is_function(ty) {
+                super::types::DeclaredAs::Function
+            } else {
+                super::types::DeclaredAs::Other
+            },
+        );
+        let binding = binding?;
+        let nested_forward =
+            !global && specifiers.storage == StorageClass::Auto && self.types.flavor().is_gcc();
+        let declared = if !self.types.ctypes.is_function(ty) || nested_forward {
+            None
+        } else {
+            self.types
+                .check_attributes(attributes.iter().copied(), Subject::Function)?;
+            let mut symbol = function_symbol(
+                attributes.iter().copied(),
+                declarator.asm_label.as_ref(),
+                self.types.flavor().is_clang(),
+            )?;
+            self.types.pragmas.apply(name, &mut symbol);
+            Some(super::hir::DeclaredFunction {
+                linkage: declared_linkage(specifiers.storage)?,
+                symbol,
+                bare_weakref: attributes
+                    .iter()
+                    .copied()
+                    .any(super::module::is_bare_weakref),
+                facts: self.function_facts(binding, specifiers, &attributes)?,
+            })
+        };
+        Ok(HirDeclKind::Function(
+            super::hir::FunctionDeclaration {
+                node: declarator.id,
+                binding,
+                ty,
+                parameters,
+                declared,
+            }
+            .into(),
+        ))
     }
 
     fn typedef(
@@ -1817,6 +1892,20 @@ impl Checker<'_> {
             };
             self.inlining.entry(id).or_insert(always);
         }
+    }
+
+    fn function_facts(
+        &mut self,
+        id: BindingId,
+        specifiers: &DeclarationSpecifiers,
+        attributes: &[&Span<Attribute>],
+    ) -> Result<super::hir::FunctionFacts, ResolveError> {
+        let mut declared = self.declared_attributes.remove(&id).unwrap_or_default();
+        let facts = self
+            .types
+            .function_facts(&mut declared, specifiers, attributes);
+        self.declared_attributes.insert(id, declared);
+        facts
     }
 
     fn parameter_rules(&mut self, parameter: &ParameterDeclaration) -> Result<(), ResolveError> {

@@ -421,13 +421,26 @@ tag-definition anchor instead of the specifiers. `Decl` keeps the declarator
 name instead of the syntax, and `ObjectDecl.initialized` records whether an
 initializer was written.
 
-The following steps replace remaining syntax on declarations:
-
-- slate-5exy.29.5.11: prototypes still check function attributes, the symbol
-  and `record_function` in lowering. `DeclKind::Declarator` carries the
-  `InitDeclarator` and shared specifiers only for that purpose, and
-  `FunctionHeader` keeps the specifiers and attributes that `record_function`
-  (and `finish_functions`' attribute rendering) read.
+Done in slate-5exy.29.5.11: a prototype is `DeclKind::Function(FunctionDeclaration)`.
+It holds the node, binding, type with the inherited convention, checked
+`Parameters` and a `DeclaredFunction` with linkage, symbol after pragmas, bare
+weakref flag and `FunctionFacts`. A gcc `auto` forward declaration of a nested
+function has no `DeclaredFunction` and only redeclares. `FunctionHeader`
+carries the same `FunctionFacts` and the storage class instead of specifiers
+and attributes. The checker builds the facts (`TypeResolver::function_facts`):
+specifier flags, requested alignment, malloc deallocators (a binding, or a
+builtin that lowering declares at that point so binding numbering is kept),
+the semantic attributes in order, and the `c_attributes` rendering of each
+attribute the function was not already declared with. The attributes are
+deduplicated by AST equality in `Checker::declared_attributes`. A
+definition's facts are built before its body is walked, so they come in
+lowering's order. The prototype attribute checks (`check_attributes`,
+`check_function_type_attributes`) and the binding fallback run in the
+checker. `Lowerer::record_function` still accumulates `FunctionDeclarations`
+in source order, because `declared_target` and `is_naked` read the state as of
+each declaration and the alignment request goes into lowering's entities.
+Lowering no longer reads declaration syntax: `Lowerer::declaration_id` and
+`Lowerer::reference` are gone.
 
 ## Variably modified types
 

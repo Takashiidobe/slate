@@ -772,13 +772,7 @@ pub(super) struct ObjectProperties {
 }
 
 pub(super) enum DeclKind {
-    Declarator {
-        ty: QualType,
-        binding: Option<BindingId>,
-        parameters: Option<Arc<Parameters>>,
-        syntax: Arc<crate::ast::InitDeclarator>,
-        specifiers: Arc<crate::ast::DeclarationSpecifiers>,
-    },
+    Function(Arc<FunctionDeclaration>),
     Object(Arc<ObjectDecl>),
     Typedef {
         alias: crate::ir::TypeId,
@@ -796,11 +790,59 @@ pub(super) struct FunctionHeader {
     pub binding: BindingId,
     pub name: String,
     pub ty: QualType,
-    pub specifiers: crate::ast::DeclarationSpecifiers,
-    pub attributes: Vec<Span<crate::ast::Attribute>>,
+    pub storage: crate::ast::StorageClass,
+    pub facts: FunctionFacts,
     pub linkage: Linkage,
     pub symbol: SymbolAttributes,
     pub parameters: Parameters,
+}
+
+pub(super) struct FunctionDeclaration {
+    pub node: NodeId,
+    pub binding: BindingId,
+    pub ty: QualType,
+    pub parameters: Option<Arc<Parameters>>,
+    pub declared: Option<DeclaredFunction>,
+}
+
+pub(super) struct DeclaredFunction {
+    pub linkage: Linkage,
+    pub symbol: SymbolAttributes,
+    pub bare_weakref: bool,
+    pub facts: FunctionFacts,
+}
+
+pub(super) struct FunctionFacts {
+    pub inline: bool,
+    pub noreturn: bool,
+    pub declared_extern: bool,
+    pub alignment: Option<u64>,
+    pub deallocators: Vec<(Deallocated, u32)>,
+    pub attributes: Vec<FunctionAttribute>,
+    pub new_rendered_attributes: Vec<String>,
+}
+
+pub(super) enum Deallocated {
+    Function(BindingId),
+    Builtin {
+        site: Span<()>,
+        builtin: &'static super::builtins::ClangBuiltin,
+        signature: QualType,
+    },
+}
+
+pub(super) enum FunctionAttribute {
+    GnuInline,
+    Inlining(crate::ir::Inlining),
+    NoReturn,
+    Cold,
+    Naked,
+    Interrupt,
+    Constructor(Option<i64>),
+    Destructor(Option<i64>),
+    Target(String),
+    Sme(crate::ast::SmeAttribute),
+    Memory(crate::ir::MemoryEffects),
 }
 
 pub(super) enum Parameters {

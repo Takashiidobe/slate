@@ -2,6 +2,7 @@ use super::builtins::BuiltinAttribute;
 use super::builtins::ClangBuiltin;
 use super::ctype::QualType;
 use super::expression::Lowerer;
+use super::hir::{Deallocated, FunctionAttribute, FunctionFacts};
 use super::numeric::ResolveError;
 use super::types::TypeResolver;
 use crate::ast::{
@@ -32,7 +33,7 @@ pub(super) struct FunctionDeclarations {
     deallocators: Vec<Deallocator>,
     target: Vec<TargetFeature>,
     sme: Vec<SmeAttribute>,
-    attributes: Vec<Attribute>,
+    rendered_attributes: Vec<String>,
 }
 
 const DEFAULT_INIT_PRIORITY: u32 = 65535;
@@ -118,6 +119,84 @@ enum DefinitionSpecifiers {
     ExternInline,
 }
 
+impl TypeResolver {
+    pub(super) fn function_facts(
+        &mut self,
+        declared: &mut Vec<Attribute>,
+        specifiers: &DeclarationSpecifiers,
+        attributes: &[&Span<Attribute>],
+    ) -> Result<FunctionFacts, ResolveError> {
+        let mut deallocators = Vec::new();
+        for attribute in attributes {
+            let Attribute::Malloc {
+                deallocator: Some(function),
+                argument,
+            } = &attribute.value
+            else {
+                continue;
+            };
+            let (deallocated, ty) = match builtin_deallocator(self, function) {
+                Some((builtin, signature)) => (
+                    Deallocated::Builtin {
+                        site: function.derive(()),
+                        builtin,
+                        signature,
+                    },
+                    signature,
+                ),
+                None => {
+                    let binding = self.references.get(&function.id).copied().ok_or_else(|| {
+                        ResolveError::MissingExpressionBinding(function.value.to_string())
+                    })?;
+                    (
+                        Deallocated::Function(binding),
+                        self.expression_type(function)?,
+                    )
+                }
+            };
+            if let Ok(argument) = deallocator_argument(self, ty, argument.as_ref()) {
+                deallocators.push((deallocated, argument));
+            }
+        }
+        let alignment = super::types::requested_alignment(self, attributes.iter().copied())?;
+        let mut effects = Vec::new();
+        let mut new_rendered_attributes = Vec::new();
+        for attribute in attributes {
+            effects.push(match &attribute.value {
+                Attribute::GnuInline => FunctionAttribute::GnuInline,
+                Attribute::AlwaysInline => FunctionAttribute::Inlining(Inlining::Always),
+                Attribute::NoInline => FunctionAttribute::Inlining(Inlining::Never),
+                Attribute::NoReturn => FunctionAttribute::NoReturn,
+                Attribute::Cold => FunctionAttribute::Cold,
+                Attribute::Naked => FunctionAttribute::Naked,
+                Attribute::Interrupt => FunctionAttribute::Interrupt,
+                Attribute::Constructor(priority) => FunctionAttribute::Constructor(*priority),
+                Attribute::Destructor(priority) => FunctionAttribute::Destructor(*priority),
+                Attribute::Target(spec) => FunctionAttribute::Target(spec.clone()),
+                Attribute::Sme(sme) => FunctionAttribute::Sme(sme.clone()),
+                Attribute::Const => FunctionAttribute::Memory(MemoryEffects::None),
+                Attribute::Pure => FunctionAttribute::Memory(MemoryEffects::Read),
+                _ => continue,
+            });
+        }
+        for attribute in attributes {
+            if !declared.contains(&attribute.value) {
+                new_rendered_attributes.push(self.render_c_attribute(&attribute.value)?);
+                declared.push(attribute.value.clone());
+            }
+        }
+        Ok(FunctionFacts {
+            inline: specifiers.is_inline,
+            noreturn: specifiers.is_noreturn,
+            declared_extern: specifiers.storage == StorageClass::Extern,
+            alignment,
+            deallocators,
+            attributes: effects,
+            new_rendered_attributes,
+        })
+    }
+}
+
 impl Lowerer {
     pub(super) fn record_implicit_function(&mut self, id: BindingId) {
         self.function_declarations
@@ -130,43 +209,29 @@ impl Lowerer {
         &mut self,
         id: BindingId,
         declaration: NodeId,
-        specifiers: &DeclarationSpecifiers,
-        attributes: &[&Span<Attribute>],
+        facts: &FunctionFacts,
         definition: bool,
         file_scope: bool,
     ) -> Result<(), ResolveError> {
         let mut deallocators = Vec::new();
-        for attribute in attributes {
-            let Attribute::Malloc {
-                deallocator: Some(function),
-                argument,
-            } = &attribute.value
-            else {
-                continue;
-            };
-            let (binding, ty) = match builtin_deallocator(&mut self.types, function) {
-                Some((builtin, signature)) => (
-                    self.builtin_declaration(function, builtin, signature)?,
+        for (deallocated, argument) in &facts.deallocators {
+            let function = match deallocated {
+                &Deallocated::Function(binding) => binding,
+                Deallocated::Builtin {
+                    site,
+                    builtin,
                     signature,
-                ),
-                None => (
-                    self.reference(function)?,
-                    self.types.expression_type(function)?,
-                ),
+                } => self.builtin_declaration(site, builtin, *signature)?,
             };
-            if let Ok(argument) = deallocator_argument(&mut self.types, ty, argument.as_ref()) {
-                deallocators.push(Deallocator {
-                    function: binding,
-                    argument,
-                });
-            }
+            deallocators.push(Deallocator {
+                function,
+                argument: *argument,
+            });
         }
-        let alignment =
-            super::types::requested_alignment(&mut self.types, attributes.iter().copied())?;
         let _ = self.types.entities.merge_request(
             id,
             super::entity::ObjectRequest {
-                alignment,
+                alignment: facts.alignment,
                 common: None,
             },
         );
@@ -184,61 +249,57 @@ impl Lowerer {
                 state.deallocators.push(deallocator);
             }
         }
-        if specifiers.is_inline && state.inlining.is_none() {
+        if facts.inline && state.inlining.is_none() {
             state.inlining = Some(Inlining::Hint);
         }
-        state.noreturn |= specifiers.is_noreturn;
-        state.declared_inline |= specifiers.is_inline;
-        state.declared_extern |= specifiers.storage == StorageClass::Extern;
-        state.has_external_declaration |=
-            file_scope && (!specifiers.is_inline || specifiers.storage == StorageClass::Extern);
+        state.noreturn |= facts.noreturn;
+        state.declared_inline |= facts.inline;
+        state.declared_extern |= facts.declared_extern;
+        state.has_external_declaration |= file_scope && (!facts.inline || facts.declared_extern);
         if definition {
-            state.definition = Some(if !specifiers.is_inline {
+            state.definition = Some(if !facts.inline {
                 DefinitionSpecifiers::Ordinary
-            } else if specifiers.storage == StorageClass::Extern {
+            } else if facts.declared_extern {
                 DefinitionSpecifiers::ExternInline
             } else {
                 DefinitionSpecifiers::Inline
             });
         }
-        for attribute in attributes {
-            match &attribute.value {
-                Attribute::GnuInline => {
+        for attribute in &facts.attributes {
+            match attribute {
+                FunctionAttribute::GnuInline => {
                     state.semantics_override = Some(InlineSemantics::SupressDef)
                 }
-                Attribute::AlwaysInline | Attribute::NoInline => {
-                    let preference = if matches!(&attribute.value, Attribute::AlwaysInline) {
-                        Inlining::Always
-                    } else {
-                        Inlining::Never
-                    };
+                &FunctionAttribute::Inlining(preference) => {
                     if !matches!(state.inlining, Some(Inlining::Always | Inlining::Never)) {
                         state.inlining = Some(preference);
                     }
                 }
-                Attribute::NoReturn => state.noreturn = true,
-                Attribute::Cold => state.cold = true,
-                Attribute::Naked => state.naked = true,
-                Attribute::Interrupt => state.interrupt = true,
-                Attribute::Constructor(priority) => {
+                FunctionAttribute::NoReturn => state.noreturn = true,
+                FunctionAttribute::Cold => state.cold = true,
+                FunctionAttribute::Naked => state.naked = true,
+                FunctionAttribute::Interrupt => state.interrupt = true,
+                FunctionAttribute::Constructor(priority) => {
                     state.constructor = Some(init_priority(*priority))
                 }
-                Attribute::Destructor(priority) => {
+                FunctionAttribute::Destructor(priority) => {
                     state.destructor = Some(init_priority(*priority))
                 }
-                Attribute::Target(spec) => {
+                FunctionAttribute::Target(spec) => {
                     state.target = pragma_target.clone().unwrap_or_default();
                     state.target.extend(target_features(spec));
                 }
-                Attribute::Sme(sme) if !state.sme.contains(sme) => state.sme.push(sme.clone()),
-                Attribute::Const => state.restrict_memory(MemoryEffects::None),
-                Attribute::Pure => state.restrict_memory(MemoryEffects::Read),
-                _ => {}
-            }
-            if !state.attributes.contains(&attribute.value) {
-                state.attributes.push(attribute.value.clone());
+                FunctionAttribute::Sme(sme) => {
+                    if !state.sme.contains(sme) {
+                        state.sme.push(sme.clone());
+                    }
+                }
+                &FunctionAttribute::Memory(memory) => state.restrict_memory(memory),
             }
         }
+        state
+            .rendered_attributes
+            .extend(facts.new_rendered_attributes.iter().cloned());
         Ok(())
     }
 
@@ -284,15 +345,6 @@ impl Lowerer {
             if let Some(memory) = builtin.memory_effects(self.types.flavor()) {
                 state.restrict_memory(memory);
             }
-        }
-        let retained_attributes: Vec<_> = self
-            .function_declarations
-            .iter()
-            .map(|(id, state)| (*id, state.attributes.clone()))
-            .collect();
-        let mut rendered_attributes = Vec::new();
-        for (id, attributes) in retained_attributes {
-            rendered_attributes.push((id, self.types.render_c_attributes(attributes.iter())?));
         }
         let microsoft_abi = self.context.target.environment == TargetEnvironment::Msvc;
         for function in &mut self.module.functions {
@@ -347,16 +399,11 @@ impl Lowerer {
             if (state.noreturn || state.naked) && function.body.is_some() {
                 function.value.fallthrough = Some(Fallthrough::Undefined);
             }
-            if let Some(Some(metadata)) = rendered_attributes
-                .iter()
-                .find(|(id, _)| *id == function.value.id)
-                .map(|(_, metadata)| metadata)
-            {
-                self.module
-                    .metadata
-                    .entry(function.id)
-                    .or_default()
-                    .push(metadata.clone());
+            if !state.rendered_attributes.is_empty() {
+                self.module.metadata.entry(function.id).or_default().push((
+                    "c_attributes".into(),
+                    format!("[{}]", state.rendered_attributes.join(", ")),
+                ));
             }
         }
         Ok(())
