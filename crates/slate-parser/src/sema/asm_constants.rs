@@ -626,8 +626,7 @@ impl Lowerer {
         let uses = Uses::of(&mut body);
         let resolved = !uses.rejected && !uses.callees.iter().any(|id| candidates.contains(id));
         let clone = resolved.then(|| {
-            let id = BindingId(self.next_id);
-            self.next_id += 1;
+            let id = self.fresh();
             self.specializations.count += 1;
             let name = format!(
                 "{}__const{}",
@@ -668,8 +667,8 @@ impl Lowerer {
             .map(|parameter| parameter.value.id)
             .chain(declared.0)
         {
-            freshen.bindings.insert(old, BindingId(self.next_id));
-            self.next_id += 1;
+            let id = self.fresh();
+            freshen.bindings.insert(old, id);
         }
         for parameter in fixed {
             freshen.node(&mut parameter.id);

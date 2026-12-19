@@ -34,7 +34,6 @@ pub(super) struct Lowerer {
     pub builtin_declarations: HashMap<(&'static str, QualType), BindingId>,
     pub alias_annotations: HashMap<TypeId, Vec<(String, String)>>,
     pub alias_c_types: HashMap<TypeId, QualType>,
-    pub next_id: u32,
     pub break_targets: Vec<BindingId>,
     pub continue_targets: Vec<BindingId>,
     pub seh_leave_targets: Vec<BindingId>,
@@ -57,17 +56,6 @@ pub(super) struct Lowerer {
 }
 
 impl Lowerer {
-    fn call(
-        &mut self,
-        e: &Expr,
-        callee: Callee,
-        signature: QualType,
-        arguments: &[Expr],
-    ) -> Result<Operand, ResolveError> {
-        let (returned, ty, lowered) = self.call_arguments(e, signature, arguments)?;
-        self.lowered_call(e, callee, signature, (returned, ty, lowered))
-    }
-
     pub(super) fn lowered_call<T>(
         &mut self,
         e: &Span<T>,
@@ -97,64 +85,6 @@ impl Lowerer {
                 arguments: lowered,
             },
         ))
-    }
-
-    pub(super) fn call_arguments(
-        &mut self,
-        e: &Expr,
-        signature: QualType,
-        arguments: &[Expr],
-    ) -> Result<(QualType, Type, Vec<Value>), ResolveError> {
-        let (returned, params, _, _) = self
-            .types
-            .ctypes
-            .function_parts(signature)
-            .ok_or(ResolveError::Internal("non-function callee"))?;
-        let params = params.to_vec();
-        let ty = self.types.ir_type(signature);
-        let Type::Function {
-            parameters,
-            variadic,
-            prototyped,
-            convention: _,
-            ..
-        } = &ty
-        else {
-            return Err(ResolveError::Internal("non-function callee"));
-        };
-        if *prototyped
-            && (arguments.len() < parameters.len()
-                || (!*variadic && arguments.len() != parameters.len()))
-        {
-            return Err(ResolveError::Internal("call argument count"));
-        }
-        let mut lowered = Vec::new();
-        for (index, argument) in arguments.iter().enumerate() {
-            let value = self.root(argument)?;
-            let value = self.converted(e, Slot::Argument(index), value)?.value;
-            let value = match (
-                self.types.transparent_argument(e.id, index),
-                params.get(index),
-            ) {
-                (Some(member), Some(&parameter)) => {
-                    let to = self.types.ctypes.adjust_parameter(parameter);
-                    self.value(
-                        argument,
-                        self.types.ir_type(to),
-                        ValueKind::Aggregate {
-                            members: vec![AggregateMember {
-                                target: AggregateTarget::Field(member),
-                                value,
-                            }],
-                            zero_fill: false,
-                        },
-                    )
-                }
-                _ => value,
-            };
-            lowered.push(value);
-        }
-        Ok((returned, ty, lowered))
     }
 
     pub(super) fn builtin_declaration<T>(
@@ -207,7 +137,7 @@ impl Lowerer {
         } else {
             Parameters::Unprototyped
         };
-        let id = self.fresh();
+        let id = self.types.library_binding(builtin, declared);
         let function = Function {
             id,
             name: builtin.name.into(),
@@ -1626,9 +1556,7 @@ impl Lowerer {
     }
 
     pub fn fresh(&mut self) -> BindingId {
-        let id = BindingId(self.next_id);
-        self.next_id += 1;
-        id
+        self.types.fresh_binding()
     }
 
     pub fn declaration_id(&self, node: NodeId, name: &str) -> Result<BindingId, ResolveError> {
@@ -1831,22 +1759,6 @@ impl Lowerer {
 
     pub(super) fn lower_ast_place(&mut self, e: &Expr) -> Result<Lvalue, ResolveError> {
         match &e.value {
-            ExprKind::Identifier(name)
-                if !self.types.references.contains_key(&e.id)
-                    && let Some(builtin) =
-                        super::builtins::library_function_builtin(name, self.types.dialect()) =>
-            {
-                let c = self.lvalue_result(e)?;
-                let id = self.builtin_declaration(e, builtin, c)?;
-                Ok(Lvalue {
-                    c,
-                    place: Place::new(
-                        self.types.ir_type(c),
-                        PlaceKind::Binding(id),
-                        self.types.access_of(c),
-                    ),
-                })
-            }
             ExprKind::CompoundLiteral {
                 ty: ty_name,
                 initializer,
@@ -2084,30 +1996,6 @@ impl Lowerer {
             base = self.field_place(base, index, field, layout.as_ref())?;
         }
         Ok(base)
-    }
-
-    fn callee(&mut self, e: &Expr) -> Result<(Callee, QualType), ResolveError> {
-        let value = self.root(e)?;
-        let signature = self
-            .types
-            .ctypes
-            .pointee(value.c)
-            .or_else(|| self.types.ctypes.block_pointee(value.c))
-            .ok_or(ResolveError::Internal("non-function callee"))?;
-        if !self.types.ctypes.is_function(signature) {
-            return Err(ResolveError::Internal("non-function callee"));
-        }
-        if let ValueKind::FunctionDecay {
-            place:
-                Place {
-                    kind: PlaceKind::Binding(id),
-                    ..
-                },
-        } = &value.node.value
-        {
-            return Ok((Callee::Direct(*id), signature));
-        }
-        Ok((Callee::Indirect(Box::new(value.value)), signature))
     }
 
     pub(super) fn read(&mut self, e: &Expr, lvalue: Lvalue) -> Result<Operand, ResolveError> {
@@ -2531,18 +2419,6 @@ impl Lowerer {
     pub(super) fn lower_ast(&mut self, e: &Expr) -> Result<Operand, ResolveError> {
         match &e.value {
             ExprKind::Block(block) => self.block_literal(e, block),
-            ExprKind::Call { callee, arguments } => {
-                let (lowered, signature) = self.callee(callee)?;
-                let implicit = matches!(&lowered, Callee::Direct(id) if self.names.implicit_functions.contains(id));
-                if !arguments.is_empty() && !implicit {
-                    let name = match (&lowered, &callee.value) {
-                        (Callee::Direct(_), ExprKind::Identifier(name)) => Some(name.as_str()),
-                        _ => None,
-                    };
-                    self.warn_without_prototype(e, name, signature);
-                }
-                self.call(e, lowered, signature, arguments)
-            }
             ExprKind::StatementExpression(body) => {
                 if !self.in_function {
                     return Err(ResolveError::Internal(

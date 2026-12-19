@@ -30,40 +30,40 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! GET {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         unsafe { item_get(&(*$p)) }
+// CHECK-NEXT:         unsafe { item_get(($p) as *const item) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MAYBE {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         unsafe { item_maybe((($p) as *mut item).as_mut()) }
+// CHECK-NEXT:         unsafe { item_maybe($p) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SET {
 // CHECK-NEXT:     ($p:expr, $v:expr) => {
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let __t = $v;
-// CHECK-NEXT:             unsafe { item_set(&mut (*$p), __t) }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { item_set($p, $v) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SUM {
 // CHECK-NEXT:     ($values:expr, $count:expr) => {
-// CHECK-NEXT:         unsafe { item_sum(($values) as *const i32, $count) }
+// CHECK-NEXT:         unsafe { item_sum($values.as_mut_ptr() as *const i32, $count) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn __slate_main() -> i32 {
 // CHECK-NEXT:     let mut a: item = item { n: 1, k: 2 };
 // CHECK-NEXT:     let mut values: [i32; 3] = [1, 2, 3];
-// CHECK-NEXT:     let __slate_printf_arg0 = user(&mut a);
-// CHECK-NEXT:     println!("{}", __slate_printf_arg0);
+// CHECK-NEXT:     println!("{}", user(core::ptr::addr_of_mut!(a)));
 // CHECK-NEXT:     println!("{}", SET!(core::ptr::addr_of_mut!(a), 7i32));
 // CHECK-NEXT:     println!("{}", MAYBE!(core::ptr::addr_of_mut!(a)));
-// CHECK-NEXT:     println!("{} {}", GET!(core::ptr::addr_of_mut!(a)), item_get(&a));
-// CHECK-NEXT:     println!("{}", SUM!(values.as_mut_ptr(), 3i32));
+// CHECK-NEXT:     println!(
+// CHECK-NEXT:         "{} {}",
+// CHECK-NEXT:         GET!(core::ptr::addr_of_mut!(a)),
+// CHECK-NEXT:         item_get(core::ptr::addr_of_mut!(a) as *const item)
+// CHECK-NEXT:     );
+// CHECK-NEXT:     println!("{}", SUM!(values, 3i32));
 // CHECK-NEXT:     0
 // CHECK-NEXT: }
 // CHECK-EMPTY:

@@ -40,8 +40,9 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 2 compiles
 // CHECK-NEXT:   macro_families.c: [alpha] 2 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_families: 16 items, 7 gated, 1 duplicated functions
+// CHECK-NEXT: unit macro_families: 21 items, 13 gated, 1 duplicated functions
 // CHECK-NEXT:   duplicated fn:coexisting: 2 variants
+// CHECK-NEXT:   spliced fn:families: 2 variants
 // CHECK-NEXT: macros: 4 function-like, 4 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro ADD_ONE: 8 lifted, inline:
 // CHECK-NEXT:   macro BOTH: 4 lifted, inline:
@@ -80,6 +81,14 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! BOTH {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         STEP!($x);
+// CHECK-NEXT:         MARK!($x);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! MARK {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         unsafe {
@@ -95,6 +104,14 @@ int main(void) {
 // CHECK-NEXT:         slate_support::printf(c"%d %d\n".as_ptr(), ADD_ONE!(small), ADD_ONE__2!(wide))
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! BOTH {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         STEP!($x);
+// CHECK-NEXT:         MARK!($x);
+// CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
@@ -133,7 +150,14 @@ int main(void) {
 // CHECK-NEXT: fn families(n: i32) {
 // CHECK-NEXT:     STEP!(n);
 // CHECK-NEXT:     BOTH!(n + 1);
-// CHECK-NEXT:     MARK!(n);
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         MARK!(n);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         MARK!(n);
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! ADD_ONE {
@@ -145,13 +169,6 @@ int main(void) {
 // CHECK-NEXT: macro_rules! ADD_ONE__2 {
 // CHECK-NEXT:     ($c:expr) => {
 // CHECK-NEXT:         ($c) + 1
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! BOTH {
-// CHECK-NEXT:     ($x:expr) => {
-// CHECK-NEXT:         STEP!($x);
-// CHECK-NEXT:         MARK!($x);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

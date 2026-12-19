@@ -59,8 +59,7 @@ impl TypeResolver {
                     return Ok(());
                 }
                 self.record_extent(size)?;
-                let id = BindingId(self.next_binding);
-                self.next_binding += 1;
+                let id = self.fresh_binding();
                 self.extents.insert(size.id, id);
                 self.bound_extents.insert(size.id, id);
                 Ok(())

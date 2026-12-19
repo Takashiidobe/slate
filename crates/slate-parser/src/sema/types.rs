@@ -74,6 +74,8 @@ pub struct TypeResolver {
     pub(super) extents: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) bound_extents: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) next_binding: u32,
+    pub(super) library_functions: HashMap<BindingId, &'static super::builtins::ClangBuiltin>,
+    pub(super) library_bindings: HashMap<(&'static str, QualType), BindingId>,
     pub(super) references: HashMap<crate::ast::NodeId, BindingId>,
     pub(super) function_references: HashSet<crate::ast::NodeId>,
     pub(super) implicit_functions: HashSet<BindingId>,
@@ -226,6 +228,8 @@ impl TypeResolver {
             extents: HashMap::new(),
             bound_extents: HashMap::new(),
             next_binding: 0,
+            library_functions: HashMap::new(),
+            library_bindings: HashMap::new(),
             references: HashMap::new(),
             function_references: HashSet::new(),
             implicit_functions: HashSet::new(),
@@ -479,6 +483,26 @@ impl TypeResolver {
             self.declared_storage(q, natural).ok()?.alignment_bytes
         };
         (declared < natural.alignment_bytes).then_some(u64::from(declared))
+    }
+
+    pub(super) fn fresh_binding(&mut self) -> BindingId {
+        let id = BindingId(self.next_binding);
+        self.next_binding += 1;
+        id
+    }
+
+    pub(super) fn library_binding(
+        &mut self,
+        builtin: &'static super::builtins::ClangBuiltin,
+        declared: QualType,
+    ) -> BindingId {
+        if let Some(&id) = self.library_bindings.get(&(builtin.name, declared)) {
+            return id;
+        }
+        let id = self.fresh_binding();
+        self.library_bindings.insert((builtin.name, declared), id);
+        self.library_functions.insert(id, builtin);
+        id
     }
 
     pub(super) fn with_names(unit: &TranslationUnit, names: &crate::ir::NameResolution) -> Self {

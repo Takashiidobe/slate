@@ -261,6 +261,10 @@ pub(super) enum ExprKind {
     },
     Deref(ExprId),
     AddressOf(ExprId),
+    LvalueCast {
+        source: ExprId,
+        read: Vec<Step>,
+    },
     Field {
         base: ExprId,
         path: Vec<usize>,

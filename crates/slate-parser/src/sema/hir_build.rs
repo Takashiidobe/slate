@@ -1,6 +1,5 @@
 use super::builtins::{BitBuiltin, CustomBuiltin};
 use super::ctype::QualType;
-use super::ctype::convert::CastKind;
 use super::hir::{
     BuiltinCallee, BuiltinFacts, BuiltinFold, Callee, Category, CountedArgument, Expr as HirExpr,
     ExprId, ExprKind as HirKind, Macros, UnaryArith, Update,
@@ -8,13 +7,11 @@ use super::hir::{
 use super::numeric::{Context, ResolveError};
 use super::openmp::unparenthesized;
 use super::operand::Operand;
-use super::typer::{Slot, Step, StepKind, Typed};
+use super::typer::{Slot, Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
-use crate::ir::{
-    AggregateMember, ConversionReason, LiteralSpelling, MacroWrap, VaConvention, Value, ValueKind,
-};
+use crate::ir::{AggregateMember, LiteralSpelling, MacroWrap, VaConvention, Value, ValueKind};
 
 #[derive(Default)]
 pub(super) struct Pending {
@@ -111,7 +108,11 @@ impl TypeResolver {
             let kind = self.hir_kind(e, typed, &mut pending)?;
             self.add_node(e, typed.c, category, kind)?
         };
-        self.flush_pending(e.id, pending);
+        if !pending.slots.is_empty() {
+            return Err(ResolveError::Internal(
+                "conversion recorded on a HIR node that has no slot for it",
+            ));
+        }
         if let Some(kind) = self.library_root(e, typed, id)? {
             id = self.add_node(e, typed.c, category, kind)?;
         }
@@ -328,32 +329,10 @@ impl TypeResolver {
                     },
                 }
             }
-            ExprKind::Cast { value, .. } => {
-                let source = self.place_id(value)?;
-                let source_pointer = self.ctypes.pointer(self.hir[source].ty);
-                let address = self.add_node(
-                    value,
-                    source_pointer,
-                    Category::RValue,
-                    HirKind::AddressOf(source),
-                )?;
-                let pointer = self.ctypes.pointer(typed.c);
-                let step = Step {
-                    kind: StepKind::Cast(CastKind::Pointer),
-                    to: pointer,
-                    reason: ConversionReason::Explicit,
-                };
-                let reinterpreted = self.add_node(
-                    e,
-                    pointer,
-                    Category::RValue,
-                    HirKind::Convert {
-                        step,
-                        operand: address,
-                    },
-                )?;
-                HirKind::Deref(reinterpreted)
-            }
+            ExprKind::Cast { value, .. } => HirKind::LvalueCast {
+                source: self.place_id(value)?,
+                read: pending.take(Slot::Operand),
+            },
             ExprKind::Unary {
                 op: op @ (UnaryOp::Plus | UnaryOp::Minus | UnaryOp::BitNot),
                 operand,
@@ -511,7 +490,7 @@ impl TypeResolver {
                     signature: None,
                     facts: self.builtin_facts(builtin, callee, arguments)?,
                 },
-                None => HirKind::Ast,
+                None => return Err(ResolveError::Internal("call typed without a callee kind")),
             },
             _ => HirKind::Ast,
         })
@@ -788,7 +767,12 @@ impl TypeResolver {
 
     fn identifier_hir(&mut self, e: &Expr, typed: Typed) -> Result<HirKind, ResolveError> {
         let Some(&binding) = self.references.get(&e.id) else {
-            return Ok(HirKind::Ast);
+            let ExprKind::Identifier(name) = &e.value else {
+                return Err(ResolveError::Internal("identifier node without a name"));
+            };
+            let builtin = super::builtins::library_function_builtin(name, self.dialect())
+                .ok_or(ResolveError::Internal("unresolved identifier typed"))?;
+            return Ok(HirKind::Function(self.library_binding(builtin, typed.c)));
         };
         if !typed.lvalue {
             return Ok(HirKind::Enumerator(binding));
@@ -798,11 +782,6 @@ impl TypeResolver {
         } else {
             HirKind::Var(binding)
         })
-    }
-
-    pub(super) fn transparent_argument(&self, call: NodeId, index: usize) -> Option<usize> {
-        let &id = self.hir_ids.get(&call)?;
-        self.hir.transparent_member(id, index)
     }
 
     fn update(
@@ -837,12 +816,6 @@ impl TypeResolver {
         }))
     }
 
-    fn flush_pending(&mut self, owner: NodeId, pending: Pending) {
-        for (slot, steps) in pending.slots {
-            self.operand_conversions.insert((owner, slot), steps);
-        }
-    }
-
     pub(super) fn place_id(&mut self, e: &Expr) -> Result<ExprId, ResolveError> {
         self.typed(e)?;
         self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)
@@ -862,16 +835,11 @@ impl TypeResolver {
             let kind = self.constant_hir(e, value);
             id = self.add_node(e, c, Category::RValue, kind)?;
             self.hir[id].macros = macros;
-        } else if typed.lvalue
+        } else if let HirKind::LvalueCast { read, .. } = &self.hir[id].kind
             && let ExprKind::Cast { value, .. } = &unparenthesized(e).value
         {
-            let cast = unparenthesized(e).id;
-            let converted = self
-                .operand_conversions
-                .get(&(cast, Slot::Operand))
-                .cloned()
-                .unwrap_or_default();
-            let operand = self.operand_id(value, converted)?;
+            let read = read.clone();
+            let operand = self.operand_id(value, read)?;
             let ty = self.rvalue_type(typed);
             let macros = self.hir[id].macros.clone();
             id = self.add_node(

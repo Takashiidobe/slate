@@ -128,7 +128,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_control_flow.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_control_flow: 30 items, 1 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_control_flow: 31 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:bails: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 12 function-like, 9 lifted at least once (expansions counted per distinct compile)
@@ -353,7 +353,7 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("bails {}", a);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     BAIL_IF!(a != 0);
+// CHECK-NEXT:     BAIL_IF!(a);
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     #[cfg(windows)]
@@ -436,7 +436,7 @@ int main(void) {
 // CHECK-NEXT: fn in_switch(m: i32) -> i32 {
 // CHECK-NEXT:     match m {
 // CHECK-NEXT:         0 => {
-// CHECK-NEXT:             PICK!(m != 0);
+// CHECK-NEXT:             PICK!(m);
 // CHECK-NEXT:             return 7;
 // CHECK-NEXT:         }
 // CHECK-NEXT:         1 => {
@@ -490,7 +490,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! BAIL_IF {
 // CHECK-NEXT:     ($c:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             if $c {
+// CHECK-NEXT:             if ($c) != 0 {
 // CHECK-NEXT:                 return;
 // CHECK-NEXT:             }
 // CHECK-NEXT:         }
@@ -576,7 +576,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! PICK {
 // CHECK-NEXT:     ($x:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             if $x {
+// CHECK-NEXT:             if ($x) != 0 {
 // CHECK-NEXT:                 return 1i32;
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 return 2i32;

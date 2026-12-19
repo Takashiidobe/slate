@@ -42,7 +42,7 @@ fn resolve_module(
     files: &crate::files::Files,
 ) -> Result<(Module, Vec<SemaError>), SemaErrors> {
     let context = Context::for_dialect(&unit.dialect);
-    let next_id = names
+    types.next_binding = names
         .bindings
         .iter()
         .map(|b| b.value.id.0 + 1)
@@ -70,7 +70,6 @@ fn resolve_module(
         builtin_declarations: HashMap::new(),
         alias_annotations: HashMap::new(),
         alias_c_types: HashMap::new(),
-        next_id,
         break_targets: Vec::new(),
         continue_targets: Vec::new(),
         seh_leave_targets: Vec::new(),
@@ -433,7 +432,12 @@ impl Lowerer {
         } else {
             EvaluationOrder::Clang
         };
-        super::effects_statements::normalize(&mut self.module, self.next_id, access, order)
+        super::effects_statements::normalize(
+            &mut self.module,
+            self.types.next_binding,
+            access,
+            order,
+        )
     }
 
     fn complete_declaration_abis(&mut self) -> Result<(), ResolveError> {

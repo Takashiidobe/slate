@@ -135,9 +135,12 @@ int main(void) {
 // CHECK-NEXT:   macro_fold.c: [] 1 compiled
 // CHECK-NEXT:   units/macro_fold_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_fold: 51 items, 28 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_fold: 78 items, 56 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:with_goto: 2 variants
+// CHECK-NEXT:   spliced fn:with_switch: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit macro_fold_helper: 8 items, 5 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_fold_helper: 9 items, 7 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:helper: 2 variants
 // CHECK-NEXT: macros: 25 function-like, 21 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline no_statement_region: 4
 // CHECK-NEXT:   inline reserved_macro_name: 4
@@ -170,19 +173,32 @@ int main(void) {
 // CHECK-NEXT: projection: 12 checked, 0 not translatable, 0 mismatches
 // CHECK-NEXT: signatures: 2 shared symbols, 0 mismatches
 // CHECK-NEXT: exit: 0
-// CHECK-NEXT: file __slate_macros.rs
-// CHECK-NEXT: macro_rules! LOG {
-// CHECK-NEXT:     ($x__0:expr, $x__1:expr $(, $x:expr)*) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, ($x__1) as *const c_char, $($x,)*) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-NEXT: file macro_fold_helper.rs
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! LOG__2 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! LOG {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! DIFFERS {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         println!("helper {}", $a);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__2 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"helper %d\n".as_ptr(), $x)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -198,6 +214,15 @@ int main(void) {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"helper %d\n".as_ptr(), $a) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"helper %d\n".as_ptr(), $x) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -219,7 +244,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: extern "C-unwind" fn helper(value: i32) -> i32 {
-// CHECK-NEXT:     LOG!(slate_support::stdout(), c"helper %d\n".as_ptr() as *mut c_char, value);
+// CHECK-NEXT:     LOG__2!(value);
+// CHECK-NEXT:     LOG!(slate_support::stdout(), value);
 // CHECK-NEXT:     ONLY_HERE!(value);
 // CHECK-NEXT:     DIFFERS!(value);
 // CHECK-NEXT:     value + 1
@@ -228,6 +254,86 @@ int main(void) {
 // CHECK-NEXT: use core::ffi::c_char;
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! EARLY_LIST {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! LOG__13 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! LOG__14 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! LOG__16 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! LOG__2 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! LOG__6 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! NOTE__3 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(unix))]
+// CHECK-NEXT: macro_rules! NOTE__4 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! EARLY_LIST__2 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! LOG__12 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! LOG__15 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! LOG__5 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! LOG__7 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! LOG__9 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! NOTE {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(windows))]
+// CHECK-NEXT: macro_rules! NOTE__2 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! BUMPED {
@@ -254,6 +360,19 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! EARLY_LIST {
+// CHECK-NEXT:     ($c:expr) => {
+// CHECK-NEXT:         if ($c) != 0 {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::fprintf(slate_support::stdout(), c"early list\n".as_ptr())
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! LOCALS {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         let t: i32 = $a;
@@ -262,9 +381,139 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__10 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(
+// CHECK-NEXT:                 slate_support::stdout(),
+// CHECK-NEXT:                 c"case zero %d\n".as_ptr(),
+// CHECK-NEXT:                 $x,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__13 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"goto entry\n".as_ptr())
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__14 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"loop %d\n".as_ptr(), $x)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__16 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"start %d\n".as_ptr(), $x)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__2 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"goto %d\n".as_ptr(), $x)
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__3 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(
+// CHECK-NEXT:                 slate_support::stdout(),
+// CHECK-NEXT:                 c"case one %d\n".as_ptr(),
+// CHECK-NEXT:                 $x,
+// CHECK-NEXT:             )
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__6 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"no args\n".as_ptr())
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! LOG__8 {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe {
+// CHECK-NEXT:             slate_support::fprintf(slate_support::stdout(), c"default\n".as_ptr())
+// CHECK-NEXT:         };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! MOVED_CONST {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         println!("{}", ($a) + 1);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! NOTE__3 {
+// CHECK-NEXT:     ($c:expr, $x:expr) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 0 && $c {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::fprintf(
+// CHECK-NEXT:                     slate_support::stdout(),
+// CHECK-NEXT:                     c"goto note %d\n".as_ptr(),
+// CHECK-NEXT:                     $x,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! NOTE__4 {
+// CHECK-NEXT:     ($c:expr, $x:expr) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 0 && $c {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe {
+// CHECK-NEXT:                 slate_support::fprintf(
+// CHECK-NEXT:                     slate_support::stdout(),
+// CHECK-NEXT:                     c"note %d\n".as_ptr(),
+// CHECK-NEXT:                     $x,
+// CHECK-NEXT:                 )
+// CHECK-NEXT:             };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -303,6 +552,13 @@ int main(void) {
 // CHECK-NEXT: macro_rules! TWICE {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         println!("{} {}", $a, $a);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(unix)]
+// CHECK-NEXT: macro_rules! VARIADIC {
+// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
+// CHECK-NEXT:         println!("{}", $__VA_ARGS__);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -381,6 +637,17 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! EARLY_LIST__2 {
+// CHECK-NEXT:     ($x__0:expr, $c:expr) => {
+// CHECK-NEXT:         if ($c) != 0 {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::fprintf($x__0, c"early list\n".as_ptr()) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: macro_rules! LOCALS {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         let t: i32 = $a;
@@ -391,11 +658,105 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"case zero %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__11 {
+// CHECK-NEXT:     ($x__0:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"default\n".as_ptr()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__12 {
+// CHECK-NEXT:     ($x__0:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"goto entry\n".as_ptr()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__15 {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"goto %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__4 {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"case one %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__5 {
+// CHECK-NEXT:     ($x__0:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"no args\n".as_ptr()) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__7 {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"loop %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! LOG__9 {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::fprintf($x__0, c"start %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: macro_rules! MOVED_CONST {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), ($a) + 1) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! NOTE {
+// CHECK-NEXT:     ($c:expr, $x__0:expr, $x:expr) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 0 && $c {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::fprintf($x__0, c"goto note %d\n".as_ptr(), $x) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! NOTE__2 {
+// CHECK-NEXT:     ($c:expr, $x__0:expr, $x:expr) => {
+// CHECK-NEXT:         if (unsafe { verbose }) > 0 && $c {
+// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:             unsafe { slate_support::fprintf($x__0, c"note %d\n".as_ptr(), $x) };
+// CHECK-NEXT:             slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -450,6 +811,15 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: macro_rules! VARIADIC {
+// CHECK-NEXT:     ($__VA_ARGS__:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), $__VA_ARGS__) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
@@ -468,9 +838,6 @@ int main(void) {
 // CHECK-NEXT:         [[ARG_4:arg[0-9]+]]: *mut c_char,
 // CHECK-NEXT:     ) -> i32;
 // CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[macro_use]
-// CHECK-NEXT: mod __slate_macros;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[path = "macro_fold_helper.rs"]
 // CHECK-NEXT: mod __slate_unit_macro_fold_helper;
@@ -495,22 +862,17 @@ int main(void) {
 // CHECK-NEXT:     let mut a_value: i32 = 9;
 // CHECK-NEXT:     let mut buffer: [c_char; 4] = [0i8; 4];
 // CHECK-NEXT:     let mut cursor: *mut c_char = buffer.as_mut_ptr() as *mut c_char;
-// CHECK-NEXT:     LOG!(slate_support::stdout(), c"start %d\n".as_ptr() as *mut c_char, count);
-// CHECK-NEXT:     LOG!(slate_support::stdout(), c"no args\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:     LOG__9!(slate_support::stdout(), count);
+// CHECK-NEXT:     LOG__5!(slate_support::stdout());
+// CHECK-NEXT:     LOG__16!(count);
+// CHECK-NEXT:     LOG__6!();
 // CHECK-NEXT:     DIFFERS!(count);
-// CHECK-NEXT:     ASSERT!(count == 3, c"count is not three".as_ptr() as *mut c_char);
-// CHECK-NEXT:     ASSERT!(next_id(&mut state) == 1, c"side effect".as_ptr() as *mut c_char);
-// CHECK-NEXT:     NOTE!(
-// CHECK-NEXT:         count > 1,
-// CHECK-NEXT:         slate_support::stdout(),
-// CHECK-NEXT:         c"note %d\n".as_ptr() as *mut c_char,
-// CHECK-NEXT:         count
-// CHECK-NEXT:     );
-// CHECK-NEXT:     EARLY_LIST!(
-// CHECK-NEXT:         slate_support::stdout(),
-// CHECK-NEXT:         c"early list\n".as_ptr() as *mut c_char,
-// CHECK-NEXT:         count != 0
-// CHECK-NEXT:     );
+// CHECK-NEXT:     ASSERT__2!(count == 3);
+// CHECK-NEXT:     ASSERT__4!(next_id(&mut state) == 1);
+// CHECK-NEXT:     NOTE__2!(count > 1, slate_support::stdout(), count);
+// CHECK-NEXT:     EARLY_LIST__2!(slate_support::stdout(), count);
+// CHECK-NEXT:     NOTE__4!(count > 1, count);
+// CHECK-NEXT:     EARLY_LIST!(count);
 // CHECK-NEXT:     TWICE!(count + 1);
 // CHECK-NEXT:     DROPS!(count);
 // CHECK-NEXT:     STORE!(cursor, b'x' as i32);
@@ -533,7 +895,7 @@ int main(void) {
 // CHECK-NEXT:     WRITES_LOCAL!(1i32, count);
 // CHECK-NEXT:     NAME!(count);
 // CHECK-NEXT:     PASTE!(a_value);
-// CHECK-NEXT:     VARIADIC!(c"%d\n".as_ptr() as *mut c_char, count);
+// CHECK-NEXT:     VARIADIC!(count);
 // CHECK-NEXT:     if count > 0 {
 // CHECK-NEXT:         #[cfg(windows)]
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -573,18 +935,21 @@ int main(void) {
 // CHECK-NEXT:     {
 // CHECK-NEXT:         unsafe { slate_support::printf(c"%d\n".as_ptr(), count) };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:         MOVED_CONST!(1i32);
+// CHECK-NEXT:         MOVED_CONST!(count);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
 // CHECK-NEXT:         println!("{}", count);
 // CHECK-NEXT:         println!("{}", count);
+// CHECK-NEXT:         MOVED_CONST!(1i32);
+// CHECK-NEXT:         MOVED_CONST!(count);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     MOVED_CONST!(1i32);
-// CHECK-NEXT:     MOVED_CONST!(count);
 // CHECK-NEXT:     BUMPED!(count);
 // CHECK-NEXT:     BUMPED!(count + 1);
 // CHECK-NEXT:     for i in 0i32..2i32 {
-// CHECK-NEXT:         LOG!(slate_support::stdout(), c"loop %d\n".as_ptr() as *mut c_char, i);
+// CHECK-NEXT:         LOG__7!(slate_support::stdout(), i);
+// CHECK-NEXT:         LOG__14!(i);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
@@ -668,16 +1033,14 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn with_goto(a: i32, b: i32) -> i32 {
 // CHECK-NEXT:     let mut i: i32 = 0;
-// CHECK-NEXT:     LOG!(slate_support::stdout(), c"goto entry\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:     LOG__13!();
+// CHECK-NEXT:     LOG__12!(slate_support::stdout());
 // CHECK-NEXT:     loop {
-// CHECK-NEXT:         ASSERT!(a == b, c"goto mismatch".as_ptr() as *mut c_char);
-// CHECK-NEXT:         LOG!(slate_support::stdout(), c"goto %d\n".as_ptr() as *mut c_char, i);
-// CHECK-NEXT:         NOTE!(
-// CHECK-NEXT:             i > 0,
-// CHECK-NEXT:             slate_support::stdout(),
-// CHECK-NEXT:             c"goto note %d\n".as_ptr() as *mut c_char,
-// CHECK-NEXT:             i
-// CHECK-NEXT:         );
+// CHECK-NEXT:         ASSERT__3!(a == b);
+// CHECK-NEXT:         LOG__2!(i);
+// CHECK-NEXT:         NOTE__3!(i > 0, i);
+// CHECK-NEXT:         LOG__15!(slate_support::stdout(), i);
+// CHECK-NEXT:         NOTE!(i > 0, slate_support::stdout(), i);
 // CHECK-NEXT:         i += 1;
 // CHECK-NEXT:         if i >= 2 {
 // CHECK-NEXT:             break;
@@ -689,38 +1052,78 @@ int main(void) {
 // CHECK-NEXT: fn with_switch(mode: i32, mut count: i32) -> i32 {
 // CHECK-NEXT:     match mode {
 // CHECK-NEXT:         0 => {
-// CHECK-NEXT:             LOG!(
-// CHECK-NEXT:                 slate_support::stdout(),
-// CHECK-NEXT:                 c"case zero %d\n".as_ptr() as *mut c_char,
-// CHECK-NEXT:                 count
-// CHECK-NEXT:             );
+// CHECK-NEXT:             #[cfg(unix)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__10!(count);
+// CHECK-NEXT:             }
+// CHECK-NEXT:             #[cfg(windows)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG!(slate_support::stdout(), count);
+// CHECK-NEXT:             }
 // CHECK-NEXT:             count += 1;
-// CHECK-NEXT:             ASSERT!(count != 0, c"count was zero".as_ptr() as *mut c_char);
-// CHECK-NEXT:             LOG!(
-// CHECK-NEXT:                 slate_support::stdout(),
-// CHECK-NEXT:                 c"case one %d\n".as_ptr() as *mut c_char,
-// CHECK-NEXT:                 count
-// CHECK-NEXT:             );
+// CHECK-NEXT:             ASSERT!(count != 0);
+// CHECK-NEXT:             #[cfg(unix)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__3!(count);
+// CHECK-NEXT:             }
+// CHECK-NEXT:             #[cfg(windows)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__4!(slate_support::stdout(), count);
+// CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         1 => {
-// CHECK-NEXT:             ASSERT!(count != 0, c"count was zero".as_ptr() as *mut c_char);
-// CHECK-NEXT:             LOG!(
-// CHECK-NEXT:                 slate_support::stdout(),
-// CHECK-NEXT:                 c"case one %d\n".as_ptr() as *mut c_char,
-// CHECK-NEXT:                 count
-// CHECK-NEXT:             );
+// CHECK-NEXT:             ASSERT!(count != 0);
+// CHECK-NEXT:             #[cfg(unix)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__3!(count);
+// CHECK-NEXT:             }
+// CHECK-NEXT:             #[cfg(windows)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__4!(slate_support::stdout(), count);
+// CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:         _ => {
-// CHECK-NEXT:             LOG!(slate_support::stdout(), c"default\n".as_ptr() as *mut c_char);
+// CHECK-NEXT:             #[cfg(unix)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__8!();
+// CHECK-NEXT:             }
+// CHECK-NEXT:             #[cfg(windows)]
+// CHECK-NEXT:             {
+// CHECK-NEXT:                 LOG__11!(slate_support::stdout());
+// CHECK-NEXT:             }
 // CHECK-NEXT:         }
 // CHECK-NEXT:     }
 // CHECK-NEXT:     count
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! ASSERT {
-// CHECK-NEXT:     ($cond:expr, $msg:expr) => {
+// CHECK-NEXT:     ($cond:expr) => {
 // CHECK-NEXT:         if !$cond {
-// CHECK-NEXT:             report(($msg) as *const c_char);
+// CHECK-NEXT:             report(c"count was zero".as_ptr());
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! ASSERT__2 {
+// CHECK-NEXT:     ($cond:expr) => {
+// CHECK-NEXT:         if !$cond {
+// CHECK-NEXT:             report(c"count is not three".as_ptr());
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! ASSERT__3 {
+// CHECK-NEXT:     ($cond:expr) => {
+// CHECK-NEXT:         if !$cond {
+// CHECK-NEXT:             report(c"goto mismatch".as_ptr());
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! ASSERT__4 {
+// CHECK-NEXT:     ($cond:expr) => {
+// CHECK-NEXT:         if !$cond {
+// CHECK-NEXT:             report(c"side effect".as_ptr());
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -736,16 +1139,6 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! EARLY_LIST {
-// CHECK-NEXT:     ($x__0:expr, $x__1:expr, $c:expr $(, $x:expr)*) => {
-// CHECK-NEXT:         if $c {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::fprintf($x__0, ($x__1) as *const c_char, $($x,)*) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! NAME {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -757,16 +1150,6 @@ int main(void) {
 // CHECK-NEXT:             )
 // CHECK-NEXT:         };
 // CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! NOTE {
-// CHECK-NEXT:     ($c:expr, $x__0:expr, $x__1:expr $(, $x:expr)*) => {
-// CHECK-NEXT:         if (unsafe { verbose }) > 0 && $c {
-// CHECK-NEXT:             let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:             unsafe { slate_support::fprintf($x__0, ($x__1) as *const c_char, $($x,)*) };
-// CHECK-NEXT:             slate_support::__slate_flush_stdout();
-// CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -787,16 +1170,6 @@ int main(void) {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             *__v = ($v) as c_char;
 // CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! VARIADIC {
-// CHECK-NEXT:     ($__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             slate_support::printf(($__VA_ARGS____0) as *const c_char, $($__VA_ARGS__,)*)
-// CHECK-NEXT:         };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:

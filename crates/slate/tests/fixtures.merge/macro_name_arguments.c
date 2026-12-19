@@ -249,10 +249,10 @@ int main(void) {
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! PUSH {
-// CHECK-NEXT:     ($s:expr, $func:ident) => {
+// CHECK-NEXT:     ($s:expr, $func:expr) => {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             (*$s).num = 1;
-// CHECK-NEXT:             (*$s).$func = $func;
+// CHECK-NEXT:             (*$s).func = $func;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

@@ -60,7 +60,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_arg_casts.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_arg_casts: 14 items, 2 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_arg_casts: 17 items, 2 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 5 function-like, 5 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline split_argument: 10
@@ -155,8 +155,8 @@ int main(void) {
 // CHECK-NEXT:     STORE_BYTE!(small);
 // CHECK-NEXT:     STORE_BYTE!(code);
 // CHECK-NEXT:     STORE_BYTE!(lc >> 3i32);
-// CHECK-NEXT:     SUM_TWICE!(wide);
-// CHECK-NEXT:     SUM_TWICE__2!(code);
+// CHECK-NEXT:     SUM_TWICE__2!(wide);
+// CHECK-NEXT:     SUM_TWICE!(code);
 // CHECK-NEXT:     MIXED!(wide);
 // CHECK-NEXT:     MIXED!((small as i32) + 1);
 // CHECK-NEXT:     unsafe {
@@ -231,7 +231,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! SUM_TWICE {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             flips += ($a) + $a;
+// CHECK-NEXT:             flips += (($a) as i32) + (($a) as i32);
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -239,7 +239,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! SUM_TWICE__2 {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             flips += (($a) as i32) + (($a) as i32);
+// CHECK-NEXT:             flips += ($a) + $a;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }

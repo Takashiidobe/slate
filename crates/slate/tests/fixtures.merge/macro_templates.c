@@ -80,9 +80,9 @@ int main(void) {
 // CHECK-NEXT:   macro_templates.c: [] 1 compiled
 // CHECK-NEXT:   units/macro_templates_helper.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit macro_templates: 47 items, 30 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_templates: 54 items, 38 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
-// CHECK-NEXT: unit macro_templates_helper: 9 items, 5 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_templates_helper: 11 items, 7 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 15 function-like, 15 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro AFTER: 4 lifted, inline:
 // CHECK-NEXT:   macro BUMP: 4 lifted, inline:
@@ -214,7 +214,7 @@ int main(void) {
 // CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! TEMP {
 // CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let temp: i32 = ($a) as i32;
+// CHECK-NEXT:         let temp: i32 = $a;
 // CHECK-NEXT:         println!("{}", temp + 1);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -222,7 +222,7 @@ int main(void) {
 // CHECK-NEXT: #[cfg(unix)]
 // CHECK-NEXT: macro_rules! TEMP__2 {
 // CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         let temp: i32 = $a;
+// CHECK-NEXT:         let temp: i32 = ($a) as i32;
 // CHECK-NEXT:         println!("{}", temp + 1);
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
@@ -443,9 +443,9 @@ int main(void) {
 // CHECK-NEXT:     SHOW!(local + 1);
 // CHECK-NEXT:     SHOW!(byte);
 // CHECK-NEXT:     SHOW!(wide >> 30i32);
-// CHECK-NEXT:     WIDEN__3!(local);
-// CHECK-NEXT:     WIDEN__2!(wide);
-// CHECK-NEXT:     WIDEN!(byte);
+// CHECK-NEXT:     WIDEN__2!(local);
+// CHECK-NEXT:     WIDEN!(wide);
+// CHECK-NEXT:     WIDEN__2!(byte);
 // CHECK-NEXT:     TWICE!(next());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         AFTER!(calls);
@@ -453,23 +453,31 @@ int main(void) {
 // CHECK-NEXT:     let moved: i32 = unsafe { calls };
 // CHECK-NEXT:     AFTER!(moved);
 // CHECK-NEXT:     UNUSED!(local);
+// CHECK-NEXT:     TEMP!(local);
+// CHECK-NEXT:     TEMP__2!(byte);
 // CHECK-NEXT:     #[cfg(unix)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         TEMP__2!(local);
-// CHECK-NEXT:         TEMP!(byte);
+// CHECK-NEXT:         OUTER!(local, wide > 0);
+// CHECK-NEXT:         OUTER!(local + 2, 3i32);
 // CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(windows)]
 // CHECK-NEXT:     {
-// CHECK-NEXT:         TEMP!(local);
-// CHECK-NEXT:         TEMP__2!(byte);
+// CHECK-NEXT:         OUTER!(local, wide > 0);
+// CHECK-NEXT:         OUTER!(local + 2, 3i32);
 // CHECK-NEXT:     }
-// CHECK-NEXT:     OUTER!(local, wide > 0);
-// CHECK-NEXT:     OUTER!(local + 2, 3i32);
 // CHECK-NEXT:     BUMP!(core::ptr::addr_of_mut!(s));
 // CHECK-NEXT:     BUMP!(core::ptr::addr_of_mut!(s));
 // CHECK-NEXT:     FILL!(s.bits, 4i32);
-// CHECK-NEXT:     ONCE!(local);
-// CHECK-NEXT:     ONCE!(local + 5);
+// CHECK-NEXT:     #[cfg(unix)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         ONCE!(local);
+// CHECK-NEXT:         ONCE!(local + 5);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(windows)]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         ONCE!(local);
+// CHECK-NEXT:         ONCE!(local + 5);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     CALLS!(local);
 // CHECK-NEXT:     WRITES!(out);
 // CHECK-NEXT:     READS_LOCAL!(value, local);
@@ -520,20 +528,12 @@ int main(void) {
 // CHECK-NEXT: macro_rules! WIDEN {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         unsafe {
-// CHECK-NEXT:             total += (($a) as i32) as c_long;
-// CHECK-NEXT:         }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! WIDEN__2 {
-// CHECK-NEXT:     ($a:expr) => {
-// CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             total += $a;
 // CHECK-NEXT:         }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: macro_rules! WIDEN__3 {
+// CHECK-NEXT: macro_rules! WIDEN__2 {
 // CHECK-NEXT:     ($a:expr) => {
 // CHECK-NEXT:         unsafe {
 // CHECK-NEXT:             total += ($a) as c_long;

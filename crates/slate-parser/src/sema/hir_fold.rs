@@ -291,6 +291,7 @@ impl TypeResolver {
             | HirKind::VaArg { .. }
             | HirKind::BitCast(_)
             | HirKind::LabelAddress(_)
+            | HirKind::LvalueCast { .. }
             | HirKind::StatementExpression { .. }
             | HirKind::BlockLiteral { .. } => {
                 Err(ResolveError::Rejected("nonliteral numeric expression"))
@@ -481,6 +482,7 @@ impl TypeResolver {
                 }
                 self.fold_pointee(context, pointer)
             }
+            HirKind::LvalueCast { source, .. } => self.fold_place(context, source),
             HirKind::Field {
                 base,
                 ref path,

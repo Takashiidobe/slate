@@ -53,8 +53,8 @@ int main(void) {
 // CHECK-NEXT:   macro_empty_variants.c: [alpha,beta,gamma] 6 compiled
 // CHECK-NEXT:     2 assignments preprocess like a compiled one
 // CHECK-NEXT: total: 8 compiles across 2 targets
-// CHECK-NEXT: unit macro_empty_variants: 12 items, 7 gated, 0 duplicated functions
-// CHECK-NEXT:   spliced fn:traced: 2 variants
+// CHECK-NEXT: unit macro_empty_variants: 18 items, 13 gated, 0 duplicated functions
+// CHECK-NEXT:   spliced fn:traced: 3 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 5 function-like, 4 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   inline empty_expansion: 28
@@ -69,8 +69,69 @@ int main(void) {
 // CHECK-NEXT: file main.rs
 // CHECK-NEXT: #![no_main]
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(any(windows, all(unix, feature = "alpha")))]
-// CHECK-NEXT: use core::ffi::c_char;
+// CHECK-NEXT: #[cfg(all(unix, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         println!("seen {}", $x);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(unix, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE_PAIR {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         TRACE__2!($a);
+// CHECK-NEXT:         TRACE__2!($b);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(unix, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE__2 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         println!("pair {}", $x);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(unix, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE__3 {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         println!("traced {} {}", $x, $x__0);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(windows, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"pair %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(windows, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE_PAIR {
+// CHECK-NEXT:     ($a:expr, $b:expr) => {
+// CHECK-NEXT:         TRACE!($a);
+// CHECK-NEXT:         TRACE!($b);
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(windows, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE__2 {
+// CHECK-NEXT:     ($x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"seen %d\n".as_ptr(), $x) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(all(windows, feature = "alpha"))]
+// CHECK-NEXT: macro_rules! TRACE__3 {
+// CHECK-NEXT:     ($x__0:expr, $x:expr) => {
+// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
+// CHECK-NEXT:         unsafe { slate_support::printf(c"traced %d %d\n".as_ptr(), $x, $x__0) };
+// CHECK-NEXT:         slate_support::__slate_flush_stdout();
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(feature = "alpha")]
 // CHECK-NEXT: macro_rules! COUNT_UP {
@@ -90,25 +151,18 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(feature = "alpha")]
-// CHECK-NEXT: macro_rules! TRACE {
-// CHECK-NEXT:     ($x__0:expr $(, $x:expr)*) => {
-// CHECK-NEXT:         let _ = std::io::Write::flush(&mut std::io::stdout());
-// CHECK-NEXT:         unsafe { slate_support::printf(($x__0) as *const c_char, $($x,)*) };
-// CHECK-NEXT:         slate_support::__slate_flush_stdout();
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(feature = "alpha")]
-// CHECK-NEXT: macro_rules! TRACE_PAIR {
-// CHECK-NEXT:     ($a:expr, $b:expr) => {
-// CHECK-NEXT:         TRACE!(c"pair %d\n".as_ptr() as *mut c_char, $a);
-// CHECK-NEXT:         TRACE!(c"pair %d\n".as_ptr() as *mut c_char, $b);
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(any(all(unix, feature = "alpha"), all(windows, feature = "alpha"))))]
+// CHECK-NEXT: macro_rules! TRACE_PAIR {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(not(any(all(unix, feature = "alpha"), all(windows, feature = "alpha"))))]
+// CHECK-NEXT: macro_rules! TRACE__3 {
+// CHECK-NEXT:     ($($tokens:tt)*) => {};
+// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(feature = "alpha"))]
 // CHECK-NEXT: macro_rules! COUNT_UP {
@@ -120,21 +174,14 @@ int main(void) {
 // CHECK-NEXT:     ($($tokens:tt)*) => {};
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(not(feature = "alpha"))]
-// CHECK-NEXT: macro_rules! TRACE {
-// CHECK-NEXT:     ($($tokens:tt)*) => {};
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(not(feature = "alpha"))]
-// CHECK-NEXT: macro_rules! TRACE_PAIR {
-// CHECK-NEXT:     ($($tokens:tt)*) => {};
-// CHECK-NEXT: }
-// CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
 // CHECK-NEXT:     #[link(name = "oldnames")]
 // CHECK-NEXT:     unsafe extern "C" {}
 // CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: #[cfg(windows)]
+// CHECK-NEXT: use core::ffi::c_char;
 // CHECK-EMPTY:
 // CHECK-NEXT: #[unsafe(no_mangle)]
 // CHECK-NEXT: unsafe extern "C-unwind" fn main(
@@ -177,9 +224,16 @@ int main(void) {
 // CHECK-NEXT:     let mut seen: i32 = n * 2;
 // CHECK-NEXT:     COUNT_UP!(seen);
 // CHECK-NEXT:     TRACE_PAIR!(n, seen);
-// CHECK-NEXT:     TRACE!(c"traced %d %d\n".as_ptr() as *mut c_char, n, bump());
+// CHECK-NEXT:     TRACE__3!(bump(), n);
 // CHECK-NEXT:     NOTE!(n);
-// CHECK-NEXT:     TRACE!(c"seen %d\n".as_ptr() as *mut c_char, seen);
+// CHECK-NEXT:     #[cfg(all(unix, feature = "alpha"))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         TRACE!(seen);
+// CHECK-NEXT:     }
+// CHECK-NEXT:     #[cfg(all(windows, feature = "alpha"))]
+// CHECK-NEXT:     {
+// CHECK-NEXT:         TRACE__2!(seen);
+// CHECK-NEXT:     }
 // CHECK-NEXT:     #[cfg(not(feature = "alpha"))]
 // CHECK-NEXT:     let seen: i32 = n * 2;
 // CHECK-NEXT:     seen + 1

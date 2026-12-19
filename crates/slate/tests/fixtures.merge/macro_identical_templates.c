@@ -41,8 +41,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_identical_templates.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_identical_templates: 20 items, 3 gated, 1 duplicated functions
-// CHECK-NEXT:   duplicated fn:clears: 2 variants
+// CHECK-NEXT: unit macro_identical_templates: 19 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:counts: 2 variants
 // CHECK-NEXT: macros: 4 function-like, 4 lifted at least once (expansions counted per distinct compile)
 // CHECK-NEXT:   macro COUNT: 6 lifted, inline:
@@ -57,30 +56,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: fn clears(ip: Option<&mut i32>, lp: Option<&mut i64>) {
-// CHECK-NEXT:     let mut ip = ip;
-// CHECK-NEXT:     let mut lp = lp;
-// CHECK-NEXT:     TRY_CLEAR!(
-// CHECK-NEXT:         ip.as_deref_mut().map_or(core::ptr::null_mut::<i32>(), |ip| ip as *mut i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     TRY_CLEAR!(
-// CHECK-NEXT:         lp.as_deref_mut().map_or(core::ptr::null_mut::<i64>(), |lp| lp as *mut i64)
-// CHECK-NEXT:     );
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: fn clears(ip: Option<&mut i32>, lp: Option<&mut i32>) {
-// CHECK-NEXT:     let mut ip = ip;
-// CHECK-NEXT:     let mut lp = lp;
-// CHECK-NEXT:     TRY_CLEAR!(
-// CHECK-NEXT:         ip.as_deref_mut().map_or(core::ptr::null_mut::<i32>(), |ip| ip as *mut i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT:     TRY_CLEAR!(
-// CHECK-NEXT:         lp.as_deref_mut().map_or(core::ptr::null_mut::<i32>(), |lp| lp as *mut i32)
-// CHECK-NEXT:     );
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -102,14 +77,19 @@ int main(void) {
 // CHECK-NEXT:     let mut b: c_long = 7;
 // CHECK-NEXT:     counts(1i32, 0 as c_long, 3u8);
 // CHECK-NEXT:     widths(2i32, 3i16);
-// CHECK-NEXT:     clears(Some(&mut a), Some(&mut b));
-// CHECK-NEXT:     clears(None, None);
+// CHECK-NEXT:     clears(core::ptr::addr_of_mut!(a), core::ptr::addr_of_mut!(b));
+// CHECK-NEXT:     clears(core::ptr::null_mut::<i32>(), core::ptr::null_mut::<c_long>());
 // CHECK-NEXT:     let _ = std::io::Write::flush(&mut std::io::stdout());
 // CHECK-NEXT:     unsafe {
 // CHECK-NEXT:         slate_support::printf(c"%ld %d %ld\n".as_ptr(), (total > 0) as c_long, a, b)
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
 // CHECK-NEXT:     0
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: fn clears(ip: *mut i32, lp: *mut c_long) {
+// CHECK-NEXT:     TRY_CLEAR!(ip);
+// CHECK-NEXT:     TRY_CLEAR!(lp);
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: fn counts(i: i32, l: c_long, c: u8) {

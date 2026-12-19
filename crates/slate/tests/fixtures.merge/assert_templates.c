@@ -48,7 +48,7 @@ int main(void) {
 // CHECK-NEXT:   assert_templates.c: [] 1 compiled
 // CHECK-NEXT:   units/assert_templates_ndebug.c: [] 1 compiled
 // CHECK-NEXT: total: 4 compiles across 2 targets
-// CHECK-NEXT: unit assert_templates: 14 items, 3 gated, 0 duplicated functions
+// CHECK-NEXT: unit assert_templates: 17 items, 4 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: unit assert_templates_ndebug: 4 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT: macros: 5 function-like, 5 lifted at least once (expansions counted per distinct compile)

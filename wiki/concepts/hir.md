@@ -336,11 +336,16 @@ it and phase 6 deletes it.
 
 - `TypeResolver::typed` builds a node for every expression it types
   (`hir_build.rs`) and records it in `hir_ids` (the `roots` table, keyed by every
-  typed node for now). A family not migrated yet is an `ExprKind::Ast` leaf.
+  typed node for now). Since 3.5.5 only statement expressions and block literals
+  (phase 4) are `ExprKind::Ast` leaves; compound literals lower their place from
+  the AST until phase 5.
 - While `typed(e)` runs, steps and the computation type recorded for `e` go to
-  `TypeResolver::pending`, not to the tables. A migrated kind consumes them into
-  `Convert` wrappers or `Update` fields; an `Ast` leaf flushes its steps back
-  into `operand_conversions` (the computation type is dropped: nothing read it).
+  `TypeResolver::pending`, not to the tables. Every kind consumes them into
+  `Convert` wrappers or node fields. A step left over after building is an
+  `Internal` error (since 3.5.5; the flush into `operand_conversions` is gone).
+  `operand_conversions` now holds only statement- and declarator-owned slots
+  (`Discriminant`, `CaseStart`/`CaseEnd`, `Parameter`, declarator `Extent`).
+  `expression_types` stays as the typer's memo until phase 6.
 - Since 3.5.4 lowering recurses over HIR (`lower_hir.rs`): `Lowerer::expr` and
   `place` take an `ExprId`. Statements and declarations stay AST and enter
   through `root`/`root_place`, which look the root up in `hir_ids`. The
@@ -472,10 +477,12 @@ it and phase 6 deletes it.
     `_Alignof` of an expression whose type carries a cast's VLA extent prints
     `vla<T, *>`. It used to name a binding that lowering minted and never
     captured.
-  - An MSVC lvalue cast's node is the place form,
-    `Deref(Convert(Pointer, AddressOf(place)))`. `operand_id` builds the read form
-    `Cast(operand)` from the cast's recorded `Operand` steps, so the parent
-    decides. Lowering still reads it through the AST.
+  - An MSVC lvalue cast is `LvalueCast { source, read }` (since 3.5.5; it was
+    `Deref(Convert(Pointer, AddressOf(place)))`, matched by shape in lowering).
+    As a place it reinterprets `source`'s storage (`*(T *)&source`, with the
+    source's access qualifiers). `operand_id` builds the read form
+    `Cast(operand)` from `read`, the cast's `Operand` steps, so the parent
+    decides.
 - 3.5.4 moved lowering onto HIR:
   - Each node lowers from its kind and header. A `Convert` applies its step,
     `Load` and `Decay` lower their operand, an lvalue or member node lowers as a
@@ -505,6 +512,14 @@ it and phase 6 deletes it.
   - A kept discarded assert (the checker accepted its condition) propagates
     elaboration and lowering errors; only a rejection while elaborating drops it
     to `(void)0`. Its diagnostics are still discarded (slate-5exy.29.3.5.6.1).
+- 3.5.5: a call is always `Call` or `Builtin`, so lowering's AST call path is
+  gone. A GNU library builtin used as a value with no declaration in scope
+  (`__builtin_strlen` as a pointer) is `Function(binding)`. The typer mints the
+  binding with `TypeResolver::library_binding`, keyed by name and declared
+  signature and recorded in `library_functions`. Lowering's place for it emits the
+  declaration (`builtin_declaration`), which reuses that binding. The typer and
+  `Lowerer::fresh` share one counter, `TypeResolver::next_binding`
+  (`Lowerer::next_id` is gone), because the typer still mints during lowering.
 - 3.5.6.2: builtins lower from `HirKind::Builtin`. Every argument has a node
   (one the checker never typed, such as an atomic order, is elaborated plainly),
   and lowering reads it through `BuiltinArg`: `arg` is the value before the slot

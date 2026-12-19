@@ -143,7 +143,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_places.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_places: 41 items, 13 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_places: 43 items, 15 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced record:state: 2 variants
 // CHECK-NEXT:   spliced fn:__slate_main: 2 variants
 // CHECK-NEXT: macros: 15 function-like, 15 lifted at least once (expansions counted per distinct compile)
@@ -389,7 +389,7 @@ int main(void) {
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     SET_LOCAL_THEN!(ro);
-// CHECK-NEXT:     writes_through(&mut deref_target);
+// CHECK-NEXT:     writes_through(core::ptr::addr_of_mut!(deref_target));
 // CHECK-NEXT:     increments(&mut deref_target);
 // CHECK-NEXT:     increments_element(array.as_mut_slice(), 2i32);
 // CHECK-NEXT:     #[cfg(windows)]
@@ -548,9 +548,11 @@ int main(void) {
 // CHECK-NEXT:     value
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: fn writes_through(out: &mut i32) {
-// CHECK-NEXT:     WRITE_DEREF!(out as *mut i32);
-// CHECK-NEXT:     *out += 1;
+// CHECK-NEXT: fn writes_through(out: *mut i32) {
+// CHECK-NEXT:     WRITE_DEREF!(out);
+// CHECK-NEXT:     unsafe {
+// CHECK-NEXT:         *out += 1;
+// CHECK-NEXT:     }
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! ADD {

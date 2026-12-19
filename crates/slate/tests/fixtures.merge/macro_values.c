@@ -231,7 +231,7 @@ int main(void) {
 // CHECK-NEXT: target windows-x86_64: 1 compiles
 // CHECK-NEXT:   macro_values.c: [] 1 compiled
 // CHECK-NEXT: total: 2 compiles across 2 targets
-// CHECK-NEXT: unit macro_values: 55 items, 3 gated, 0 duplicated functions
+// CHECK-NEXT: unit macro_values: 61 items, 1 gated, 0 duplicated functions
 // CHECK-NEXT:   spliced fn:double_it: 2 variants
 // CHECK-NEXT:   spliced fn:show_trace: 2 variants
 // CHECK-NEXT:   spliced fn:plain_values: 2 variants
@@ -278,20 +278,6 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(not(any(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"), all(target_arch = "x86_64", windows, target_env = "msvc"))))]
 // CHECK-NEXT: compile_error!("this crate was not translated for this target");
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(unix)]
-// CHECK-NEXT: macro_rules! TEXT_LENGTH {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         unsafe { strlen((($s) as *const c_char) as *const core::ffi::c_char) as c_ulong }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
-// CHECK-EMPTY:
-// CHECK-NEXT: #[cfg(windows)]
-// CHECK-NEXT: macro_rules! TEXT_LENGTH {
-// CHECK-NEXT:     ($s:expr) => {
-// CHECK-NEXT:         unsafe { strlen((($s) as *const c_char) as *const core::ffi::c_char) as u64 }
-// CHECK-NEXT:     };
-// CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: #[cfg(windows)]
 // CHECK-NEXT: mod __slate_oldnames {
@@ -446,8 +432,8 @@ int main(void) {
 // CHECK-EMPTY:
 // CHECK-NEXT: fn conditionals() {
 // CHECK-NEXT:     let mut hit: i32 = 0;
-// CHECK-NEXT:     let taken: i32 = PICK!(
-// CHECK-NEXT:         hit != 0,
+// CHECK-NEXT:     let taken: i32 = PICK__2!(
+// CHECK-NEXT:         hit,
 // CHECK-NEXT:         {
 // CHECK-NEXT:             let [[V_1]]: i32 = hit;
 // CHECK-NEXT:             hit = [[V_1]] + 1;
@@ -720,7 +706,7 @@ int main(void) {
 // CHECK-NEXT:             c"%.2f %d %d\n".as_ptr(),
 // CHECK-NEXT:             half,
 // CHECK-NEXT:             BIT!(a),
-// CHECK-NEXT:             TEXT_LENGTH!(c"four".as_ptr() as *mut c_char) as i32,
+// CHECK-NEXT:             TEXT_LENGTH!() as i32,
 // CHECK-NEXT:         )
 // CHECK-NEXT:     };
 // CHECK-NEXT:     slate_support::__slate_flush_stdout();
@@ -883,7 +869,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
 // CHECK-NEXT:                 BOTH!(
-// CHECK-NEXT:                     zero != 0,
+// CHECK-NEXT:                     zero,
 // CHECK-NEXT:                     ({
 // CHECK-NEXT:                         let [[V_1]]: i32 = hit;
 // CHECK-NEXT:                         hit = [[V_1]] + 1;
@@ -909,7 +895,7 @@ int main(void) {
 // CHECK-NEXT:             slate_support::printf(
 // CHECK-NEXT:                 c"%d\n".as_ptr(),
 // CHECK-NEXT:                 EITHER!(
-// CHECK-NEXT:                     one != 0,
+// CHECK-NEXT:                     one,
 // CHECK-NEXT:                     ({
 // CHECK-NEXT:                         let [[V_2]]: i32 = hit;
 // CHECK-NEXT:                         hit = [[V_2]] + 1;
@@ -993,7 +979,7 @@ int main(void) {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{}",
 // CHECK-NEXT:             BOTH!(
-// CHECK-NEXT:                 zero != 0,
+// CHECK-NEXT:                 zero,
 // CHECK-NEXT:                 ({
 // CHECK-NEXT:                     let [[V_7]]: i32 = hit;
 // CHECK-NEXT:                     hit = [[V_7]] + 1;
@@ -1005,7 +991,7 @@ int main(void) {
 // CHECK-NEXT:         println!(
 // CHECK-NEXT:             "{}",
 // CHECK-NEXT:             EITHER!(
-// CHECK-NEXT:                 one != 0,
+// CHECK-NEXT:                 one,
 // CHECK-NEXT:                 ({
 // CHECK-NEXT:                     let [[V_6]]: i32 = hit;
 // CHECK-NEXT:                     hit = [[V_6]] + 1;
@@ -1242,7 +1228,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! BOTH {
 // CHECK-NEXT:     ($a:expr, $b:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let __v: bool = if $a {
+// CHECK-NEXT:             let __v: bool = if ($a) != 0 {
 // CHECK-NEXT:                 $b
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 false
@@ -1276,7 +1262,7 @@ int main(void) {
 // CHECK-NEXT: macro_rules! EITHER {
 // CHECK-NEXT:     ($a:expr, $b:expr) => {
 // CHECK-NEXT:         {
-// CHECK-NEXT:             let __v: bool = if $a {
+// CHECK-NEXT:             let __v: bool = if ($a) != 0 {
 // CHECK-NEXT:                 true
 // CHECK-NEXT:             } else {
 // CHECK-NEXT:                 $b
@@ -1364,6 +1350,19 @@ int main(void) {
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! PICK__2 {
+// CHECK-NEXT:     ($c:expr, $a:expr, $b:expr) => {
+// CHECK-NEXT:         {
+// CHECK-NEXT:             let __v: i32 = if ($c) != 0 {
+// CHECK-NEXT:                 $a
+// CHECK-NEXT:             } else {
+// CHECK-NEXT:                 $b
+// CHECK-NEXT:             };
+// CHECK-NEXT:             __v
+// CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SMALLER {
 // CHECK-NEXT:     ($t:expr, $n:expr, $m:expr, $d:expr) => {
 // CHECK-NEXT:         AT!($t, $n) < AT!($t, $m)
@@ -1379,6 +1378,12 @@ int main(void) {
 // CHECK-NEXT:             __v = doubled + 1;
 // CHECK-NEXT:             __v
 // CHECK-NEXT:         }
+// CHECK-NEXT:     };
+// CHECK-NEXT: }
+// CHECK-EMPTY:
+// CHECK-NEXT: macro_rules! TEXT_LENGTH {
+// CHECK-NEXT:     () => {
+// CHECK-NEXT:         "four".len() as u64
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
@@ -1425,7 +1430,5 @@ int main(void) {
 // CHECK-NEXT: use core::ffi::c_ulong;
 // CHECK-NEXT: use slate_support::ptrdiff_t;
 // CHECK-NEXT: use slate_support::size_t;
-// CHECK-EMPTY:
-// CHECK-NEXT: use slate_support::strlen;
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END

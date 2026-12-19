@@ -7,7 +7,7 @@ use super::hir::{
 use super::hir_build::rederived;
 use super::numeric::ResolveError;
 use super::operand::{Lvalue, Operand};
-use super::typer::{Step, StepKind, Typed};
+use super::typer::{Step, Typed};
 use super::types::TypeResolver;
 use crate::ast::{
     ArraySize, Declarator, Expr, ExprKind, GenericAssociation, GenericControl, Span, TypeName,
@@ -880,6 +880,7 @@ impl Lowerer {
             | HirKind::Load(_)
             | HirKind::Decay(_)
             | HirKind::Deref(_)
+            | HirKind::LvalueCast { .. }
             | HirKind::Field { .. }
             | HirKind::VectorElement { .. }
             | HirKind::Swizzle { .. }
@@ -1787,25 +1788,28 @@ impl Lowerer {
         let site = self.site(id);
         let c = self.types.hir[id].ty;
         match &self.types.hir[id].kind {
-            &HirKind::Var(binding) | &HirKind::Function(binding) => Ok(Lvalue {
-                c,
-                place: Place::new(
-                    self.types.ir_type(c),
-                    PlaceKind::Binding(binding),
-                    self.types.access_of(c),
-                ),
-            }),
+            &HirKind::Var(binding) | &HirKind::Function(binding) => {
+                if let Some(&builtin) = self.types.library_functions.get(&binding) {
+                    self.builtin_declaration(&site, builtin, c)?;
+                }
+                Ok(Lvalue {
+                    c,
+                    place: Place::new(
+                        self.types.ir_type(c),
+                        PlaceKind::Binding(binding),
+                        self.types.access_of(c),
+                    ),
+                })
+            }
             HirKind::StringLiteral(units) | HirKind::PredefinedName(units) => {
                 let units = units.clone();
                 Ok(self.code_unit_global(&site, c, units))
             }
             &HirKind::Deref(pointer) => {
-                if let Some(source) = self.reinterpreted(pointer) {
-                    return self.reinterpreted_place(ast, pointer, source);
-                }
                 let value = self.expr(ast, pointer)?;
                 self.deref(value)
             }
+            &HirKind::LvalueCast { source, .. } => self.reinterpreted_place(ast, id, source),
             HirKind::Field { .. } | HirKind::Swizzle { .. } | HirKind::VectorElement { .. } => {
                 match self.projection(ast, id)? {
                     Projection::Place(place) => Ok(place),
@@ -1845,45 +1849,23 @@ impl Lowerer {
         }
     }
 
-    fn reinterpreted(&self, pointer: ExprId) -> Option<ExprId> {
-        let HirKind::Convert {
-            step:
-                Step {
-                    kind: StepKind::Cast(super::ctype::convert::CastKind::Pointer),
-                    reason: ConversionReason::Explicit,
-                    ..
-                },
-            operand,
-        } = self.types.hir[pointer].kind
-        else {
-            return None;
-        };
-        match self.types.hir[operand].kind {
-            HirKind::AddressOf(source) => Some(source),
-            _ => None,
-        }
-    }
-
     fn reinterpreted_place(
         &mut self,
         ast: &AstIndex,
-        pointer: ExprId,
+        cast: ExprId,
         source: ExprId,
     ) -> Result<Lvalue, ResolveError> {
-        let HirKind::Convert { operand, .. } = self.types.hir[pointer].kind else {
-            return Err(ResolveError::Internal("reinterpreted place without a cast"));
-        };
+        let address_site = self.site(source);
         let source = self.place(ast, source)?;
         let access = source.access;
         let source_pointer = self.types.ctypes.pointer(source.c);
-        let address_site = self.site(operand);
         let address = self.operand(
             &address_site,
             source_pointer,
             ValueKind::AddressOf(source.place),
         );
-        let to = self.types.hir[pointer].ty;
-        let cast_site = self.site(pointer);
+        let to = self.types.ctypes.pointer(self.types.hir[cast].ty);
+        let cast_site = self.site(cast);
         let cast = self.operand(
             &cast_site,
             to,

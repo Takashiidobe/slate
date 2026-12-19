@@ -16,36 +16,33 @@ int user(struct item *p) {
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! GET {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         unsafe { item_get(&(*$p)) }
+// CHECK-NEXT:         unsafe { item_get(($p) as *const item) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MAYBE__2 {
 // CHECK-NEXT:     () => {
-// CHECK-NEXT:         unsafe { item_maybe(None) }
+// CHECK-NEXT:         unsafe { item_maybe(core::ptr::null_mut::<item>()) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! MAYBE {
 // CHECK-NEXT:     ($p:expr) => {
-// CHECK-NEXT:         unsafe { item_maybe((($p) as *mut item).as_mut()) }
+// CHECK-NEXT:         unsafe { item_maybe($p) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
 // CHECK-NEXT: macro_rules! SET {
 // CHECK-NEXT:     ($p:expr, $v:expr) => {
-// CHECK-NEXT:         {
-// CHECK-NEXT:             let __t = $v;
-// CHECK-NEXT:             unsafe { item_set(&mut (*$p), __t) }
-// CHECK-NEXT:         }
+// CHECK-NEXT:         unsafe { item_set($p, $v) }
 // CHECK-NEXT:     };
 // CHECK-NEXT: }
 // CHECK-EMPTY:
-// CHECK-NEXT: pub fn user(p: &mut item) -> i32 {
-// CHECK-NEXT:     let mut total: i32 = SET!(p as *mut item, (*p).k + 1);
-// CHECK-NEXT:     total += MAYBE!(p as *mut item);
+// CHECK-NEXT: pub fn user(p: *mut item) -> i32 {
+// CHECK-NEXT:     let mut total: i32 = SET!(p, (unsafe { (*p).k }) + 1);
+// CHECK-NEXT:     total += MAYBE!(p);
 // CHECK-NEXT:     total += MAYBE__2!();
-// CHECK-NEXT:     total + GET!(p as *mut item) + item_get(p)
+// CHECK-NEXT:     total + GET!(p) + item_get(p as *const item)
 // CHECK-NEXT: }
 // CHECK-NOT: {{.}}
 // SLATE-FILECHECK-END
