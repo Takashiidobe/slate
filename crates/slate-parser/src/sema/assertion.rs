@@ -62,9 +62,18 @@ pub(super) fn validate(
         block_ranges: Vec::new(),
         for_loops: HashMap::new(),
         msvc_seen_functions: HashSet::new(),
+        undiagnosed_implicit_functions: Vec::new(),
     };
     for (declaration, item) in unit.decls.iter().zip(items) {
         checker.item = Some(declaration.id);
+        if item.errors.is_empty() {
+            checker.undiagnosed_implicit_functions = item
+                .declared
+                .clone()
+                .map(BindingId)
+                .filter(|id| names.implicit_functions.contains(id))
+                .collect();
+        }
         super::validate::check_item(unit, declaration, item, &mut checker.structural_errors);
         for id in item.declared.clone().map(BindingId) {
             if names.implicit_functions.contains(&id) {
@@ -89,13 +98,23 @@ pub(super) fn validate(
                 item.group = Some(checker.declaration(&declaration.derive(()), inner, true));
             }
             DeclKind::Function(function) => {
-                let statements =
+                let (statements, header) =
                     checker.function(declaration.id, declaration.derive(()), true, function);
-                let body = super::nested::nested_scopes(names, item)
-                    .map(|nested| super::hir::FunctionBody { statements, nested });
+                let body = header.and_then(|header| {
+                    super::nested::nested_scopes(names, item).map(|nested| {
+                        super::hir::FunctionBody {
+                            header,
+                            statements,
+                            nested,
+                        }
+                    })
+                });
                 checker.types.function_bodies.insert(declaration.id, body);
             }
             _ => {}
+        }
+        for id in std::mem::take(&mut checker.undiagnosed_implicit_functions) {
+            checker.implicit_function(id);
         }
         let diagnostics = std::mem::take(&mut checker.types.diagnostics);
         if diagnostics.iter().any(|d| d.severity == Severity::Error) {
@@ -147,6 +166,7 @@ struct Checker<'a> {
     block_ranges: Vec<std::ops::Range<u32>>,
     for_loops: HashMap<NodeId, Result<StmtId, ResolveError>>,
     msvc_seen_functions: HashSet<String>,
+    undiagnosed_implicit_functions: Vec<BindingId>,
 }
 
 #[derive(Default)]
@@ -381,7 +401,10 @@ impl Checker<'_> {
         at: Span<()>,
         file_scope: bool,
         function: &FunctionDefinition,
-    ) -> CheckedStatements {
+    ) -> (
+        CheckedStatements,
+        Result<std::sync::Arc<super::hir::FunctionHeader>, ResolveError>,
+    ) {
         let enclosing_scope = std::mem::replace(&mut self.in_function, true);
         let attributes = function
             .specifiers
@@ -389,11 +412,21 @@ impl Checker<'_> {
             .collect::<Vec<_>>();
         self.function_rules(&at, node, &function.specifiers, &attributes, None);
         self.weakref(&at, attributes.iter().copied(), true, false);
+        let symbol = self
+            .types
+            .check_attributes(attributes.iter().copied(), Subject::Function)
+            .and_then(|()| {
+                super::module::function_symbol(
+                    attributes.iter().copied(),
+                    None,
+                    self.types.flavor().is_clang(),
+                )
+            });
         let identifier_list = matches!(
             function.declarator.function_parameters(),
             Some(ParameterList::IdentifierList { .. })
         );
-        let parameter_error = self.declare_parameters(
+        let (parameter_error, parameters) = self.declare_parameters(
             function.declarator.function_parameters(),
             identifier_list,
             true,
@@ -451,7 +484,80 @@ impl Checker<'_> {
         self.types.function_names = enclosing;
         self.context = enclosing_context;
         self.in_function = enclosing_scope;
-        body
+        if identifier_list {
+            self.types.warn(
+                Warning::DeprecatedNonPrototype,
+                "a function definition without a prototype is deprecated in all versions of C and is not supported in C23",
+                &at,
+            );
+        }
+        let binding = self.types.declarations.get(&node).copied();
+        let inherited = match (&resolved, binding) {
+            (Ok(ty), Some(id)) => Ok(self.types.inherit_convention(id, *ty)),
+            (resolved, _) => resolved.clone(),
+        };
+        let header = (|| {
+            let mut symbol = symbol?;
+            let ty = inherited?;
+            let name = function
+                .declarator
+                .name()
+                .ok_or(ResolveError::Internal("unnamed function"))?;
+            self.types.pragmas.apply(name, &mut symbol);
+            let linkage = if file_scope {
+                super::module::linkage(function.specifiers.storage)?
+            } else {
+                Linkage::Internal
+            };
+            Ok(std::sync::Arc::new(super::hir::FunctionHeader {
+                linkage,
+                declaration: node,
+                binding: binding.ok_or(ResolveError::Internal("missing declaration binding"))?,
+                name: name.to_owned(),
+                ty,
+                specifiers: function.specifiers.clone(),
+                attributes: attributes.into_iter().cloned().collect(),
+                symbol,
+                parameters: parameters?,
+            }))
+        })();
+        (body, header)
+    }
+
+    fn implicit_function(&mut self, id: BindingId) {
+        let Some(binding) = self
+            .names
+            .bindings
+            .iter()
+            .find(|binding| binding.value.id == id)
+        else {
+            return;
+        };
+        let name = &binding.name;
+        let flavor = self.types.dialect().flavor();
+        let unknown_builtin = flavor.is_clang() && name.starts_with("__builtin_");
+        let message = match flavor {
+            CompilerFlavor::Clang if unknown_builtin => format!("use of unknown builtin '{name}'"),
+            CompilerFlavor::Msvc => {
+                format!("implicit declaration of function '{name}'; assuming extern returning int")
+            }
+            CompilerFlavor::Clang if self.types.dialect().standard().at_least_c99() => format!(
+                "call to undeclared function '{name}'; ISO C99 and later do not support implicit function declarations"
+            ),
+            CompilerFlavor::Clang | CompilerFlavor::Gcc => {
+                format!("implicit declaration of function '{name}'")
+            }
+        };
+        if unknown_builtin {
+            self.types.warn_error_by_default(
+                Warning::ImplicitFunctionDeclaration,
+                &message,
+                binding,
+            );
+        } else {
+            self.types
+                .warn(Warning::ImplicitFunctionDeclaration, &message, binding);
+        }
     }
 
     fn captured_write(&mut self, target: &Expr) {
@@ -491,7 +597,7 @@ impl Checker<'_> {
     fn block_literal(&mut self, expr: &Expr, block: &BlockLiteral) {
         let at = expr.derive(());
         let enclosing_scope = std::mem::replace(&mut self.in_function, true);
-        let parameter_error = self.declare_parameters(
+        let (parameter_error, parameters) = self.declare_parameters(
             block.signature.declarator.function_parameters(),
             false,
             false,
@@ -545,13 +651,14 @@ impl Checker<'_> {
         let outer = range.map_or_else(Vec::new, |range| {
             super::block::outer_references(&self.types.references, block, range.start)
         });
-        let built = self.types.build_block(
-            expr,
-            signature,
-            block.signature.declarator.function_parameters(),
-            outer,
-            body,
-        );
+        let body = body.and_then(|statements| {
+            Ok(super::hir::BlockBody {
+                parameters: parameters?,
+                statements,
+            }
+            .into())
+        });
+        let built = self.types.build_block(expr, signature, outer, body);
         self.report(expr, built);
     }
 
@@ -560,11 +667,18 @@ impl Checker<'_> {
         parameters: Option<&ParameterList>,
         identifier_list: bool,
         definition: bool,
-    ) -> Option<ResolveError> {
+    ) -> (
+        Option<ResolveError>,
+        Result<super::hir::Parameters, ResolveError>,
+    ) {
         let mut error = None;
+        let mut built = Ok(());
+        let mut forward_parameters = Vec::new();
+        let mut fixed = Vec::new();
         let forward = parameters.map_or(&[][..], ParameterList::forward_parameters);
         let declared = parameters.map_or(&[][..], ParameterList::parameters);
         for (index, parameter) in forward.iter().chain(declared).enumerate() {
+            let mut promoted = None;
             let evaluated = definition && index >= forward.len();
             self.types.definition_parameters = evaluated;
             let result = self.parameter_rules(parameter);
@@ -610,17 +724,128 @@ impl Checker<'_> {
                     register,
                 );
                 self.report(parameter, declared);
-                if identifier_list
-                    && let Err(rejection) = self
-                        .types
-                        .record_promoted_parameter(parameter, resolved, adjusted)
-                {
-                    self.reject_with(parameter, rejection);
+                if identifier_list {
+                    match self.types.promoted_parameter_steps(resolved, adjusted) {
+                        Ok(steps) => promoted = steps,
+                        Err(rejection) => self.reject_with(parameter, rejection),
+                    }
                 }
             }
+            if built.is_err() {
+                continue;
+            }
+            built = if index < forward.len() {
+                match (resolved, parameter.declarator.name()) {
+                    (Ok(ty), Some(_)) => self
+                        .types
+                        .declarations
+                        .get(&parameter.id)
+                        .copied()
+                        .ok_or(ResolveError::Internal("missing declaration binding"))
+                        .map(|binding| {
+                            forward_parameters.push(super::hir::ForwardParameter {
+                                binding,
+                                ty,
+                                array: parameter.declarator.array_parameter().unwrap_or_default(),
+                            });
+                        }),
+                    (Ok(_), None) => Ok(()),
+                    (Err(error), _) => Err(error),
+                }
+            } else {
+                self.parameter_decl(parameter, resolved, promoted)
+                    .map(|decl| fixed.push(decl))
+            };
         }
         self.types.definition_parameters = false;
-        error
+        let parameters = built.and_then(|()| {
+            let parameters =
+                parameters.ok_or(ResolveError::Internal("missing function parameters"))?;
+            Ok(self.parameters_of(parameters, forward_parameters, fixed))
+        });
+        (error, parameters)
+    }
+
+    fn prototype_parameters(
+        &mut self,
+        list: &ParameterList,
+    ) -> Result<super::hir::Parameters, ResolveError> {
+        let mut fixed = Vec::new();
+        for parameter in list.parameters() {
+            let provisional = std::mem::replace(&mut self.types.provisional_extents, true);
+            let resolved = self
+                .types
+                .resolve_parameter(&parameter.specifiers, &parameter.declarator);
+            self.types.provisional_extents = provisional;
+            fixed.push(self.parameter_decl(parameter, resolved, None)?);
+        }
+        Ok(self.parameters_of(list, Vec::new(), fixed))
+    }
+
+    fn parameters_of(
+        &self,
+        list: &ParameterList,
+        forward: Vec<super::hir::ForwardParameter>,
+        fixed: Vec<super::hir::ParameterDecl>,
+    ) -> super::hir::Parameters {
+        if matches!(list, ParameterList::Empty) && !self.types.features().empty_parens_are_prototype
+        {
+            return super::hir::Parameters::Unprototyped;
+        }
+        super::hir::Parameters::Prototype {
+            forward,
+            fixed,
+            variadic: list.is_variadic(),
+        }
+    }
+
+    fn parameter_decl(
+        &mut self,
+        parameter: &ParameterDeclaration,
+        resolved: Result<QualType, ResolveError>,
+        promoted: Option<super::hir::PromotedParameter>,
+    ) -> Result<super::hir::ParameterDecl, ResolveError> {
+        let attributes = || {
+            parameter
+                .specifiers
+                .attributes_with(&parameter.declarator, &parameter.attributes)
+        };
+        let alignment = super::types::requested_alignment(self.types, attributes())?;
+        if let Some(alignment) = alignment {
+            let rejected_by = if attributes()
+                .any(|attribute| matches!(&attribute.value, Attribute::AlignAs(_)))
+            {
+                "clang and gcc"
+            } else {
+                "gcc"
+            };
+            self.types.warn(
+                Warning::ParameterAlignment,
+                &format!(
+                    "alignment of {alignment} on a function parameter is rejected by {rejected_by}"
+                ),
+                parameter,
+            );
+        }
+        let ty = resolved?;
+        self.types.check_function_type_attributes(
+            attributes(),
+            ty,
+            super::types::DeclaredAs::Parameter,
+        );
+        let metadata = self.types.c_attribute_metadata(attributes())?;
+        Ok(super::hir::ParameterDecl {
+            site: parameter.derive(()),
+            syntax: parameter.clone().into(),
+            binding: self.types.declarations.get(&parameter.id).copied(),
+            name: parameter.declarator.name().map(str::to_owned),
+            ty,
+            array: parameter.declarator.array_parameter().unwrap_or_default(),
+            register: parameter.specifiers.storage == StorageClass::Register,
+            alignment,
+            promoted,
+            metadata,
+        })
     }
 
     fn declaration(
@@ -860,7 +1085,17 @@ impl Checker<'_> {
             let ty = resolved?;
             let binding = self.types.declarations.get(&declarator.id).copied();
             let Some(properties) = object? else {
-                return Ok(HirDeclKind::Declarator { ty, binding });
+                let parameters = match declarator.declarator.function_parameters() {
+                    Some(list) if self.types.ctypes.is_function(ty) => {
+                        Some(self.prototype_parameters(list)?.into())
+                    }
+                    _ => None,
+                };
+                return Ok(HirDeclKind::Declarator {
+                    ty,
+                    binding,
+                    parameters,
+                });
             };
             let binding = binding.ok_or(ResolveError::Internal("missing declaration binding"))?;
             let merged = self
@@ -1768,16 +2003,9 @@ impl Checker<'_> {
                 if !self.types.flavor().is_gcc() {
                     self.reject(stmt, "function definition is not allowed here");
                 }
-                let body = self.function(stmt.id, stmt.derive(()), false, function);
+                let (body, header) = self.function(stmt.id, stmt.derive(()), false, function);
                 Ok(Elaborated::Node(HirStmtKind::NestedFunction {
-                    declaration: stmt.id,
-                    header: FunctionDefinition {
-                        specifiers: function.specifiers.clone(),
-                        declarator: function.declarator.clone(),
-                        attributes: function.attributes.clone(),
-                        body: Vec::new(),
-                    }
-                    .into(),
+                    header: header?,
                     body,
                 }))
             }
@@ -3279,6 +3507,15 @@ impl Checker<'_> {
                 }
             }
             ExprKind::Call { callee, arguments } => {
+                if let Some(&id) = self.types.references.get(&callee.id)
+                    && let Some(index) = self
+                        .undiagnosed_implicit_functions
+                        .iter()
+                        .position(|&implicit| implicit == id)
+                {
+                    self.undiagnosed_implicit_functions.remove(index);
+                    self.implicit_function(id);
+                }
                 if !self.types.unbound_builtin_name(callee) {
                     self.expression(callee);
                 }

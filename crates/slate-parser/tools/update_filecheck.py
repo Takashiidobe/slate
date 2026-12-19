@@ -308,7 +308,7 @@ def render_error(
         line.rstrip().replace(parsed_name, fixture.name)
         for line in result.stderr.splitlines()
         if line.startswith("Error:")
-        or re.match(r"^\s*(?:\d+ │|×|⚠|╭─|·|╰─)", line)
+        or re.match(r"^\s*(?:\d+ │|│|×|⚠|╭─|·|╰─)", line)
     ]
 
 

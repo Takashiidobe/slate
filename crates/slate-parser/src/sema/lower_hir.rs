@@ -312,16 +312,13 @@ impl Lowerer {
             }
             HirKind::BlockLiteral {
                 signature,
-                parameters,
                 body,
                 outer,
-            } => self.block_literal(
-                &site,
-                &parameters.clone(),
-                *signature,
-                &body.clone()?,
-                outer.clone(),
-            ),
+            } => {
+                let (signature, outer) = (*signature, outer.clone());
+                let body = body.clone()?;
+                self.block_literal(&site, signature, &body, outer)
+            }
             HirKind::Builtin {
                 builtin,
                 arguments,

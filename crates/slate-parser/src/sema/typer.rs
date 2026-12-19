@@ -89,7 +89,6 @@ pub(super) enum Slot {
     CaseEnd,
     Argument(usize),
     Extent,
-    Parameter,
 }
 
 pub(super) type Lanes = Vec<Option<u32>>;
@@ -1986,18 +1985,17 @@ impl TypeResolver {
         self.record_casts(size, Slot::Extent, size, from, &[to], reason)
     }
 
-    pub(super) fn record_promoted_parameter(
+    pub(super) fn promoted_parameter_steps(
         &mut self,
-        parameter: &Span<impl Sized>,
         resolved: QualType,
         adjusted: QualType,
-    ) -> Result<(), ResolveError> {
+    ) -> Result<Option<super::hir::PromotedParameter>, ResolveError> {
         let promoted = self.promoted_parameter(resolved);
         let adjusted = self.ctypes.unqualified(adjusted);
         if self.ctypes.canonical(promoted).local_unqualified()
             == self.ctypes.canonical(adjusted).local_unqualified()
         {
-            return Ok(());
+            return Ok(None);
         }
         let conversion =
             self.ctypes
@@ -2007,9 +2005,10 @@ impl TypeResolver {
             to: adjusted,
             reason: ConversionReason::Arg,
         };
-        self.promoted_parameters.insert(parameter.id, promoted);
-        self.record_steps(parameter, Slot::Parameter, vec![step]);
-        Ok(())
+        Ok(Some(super::hir::PromotedParameter {
+            ty: promoted,
+            steps: vec![step],
+        }))
     }
 
     pub(super) fn case_steps(

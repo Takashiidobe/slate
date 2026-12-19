@@ -12,24 +12,6 @@ use crate::visit::{self, Visitor};
 use foldhash::HashMap;
 
 impl Lowerer {
-    pub(super) fn resolve_type(
-        &mut self,
-        specifiers: &DeclarationSpecifiers,
-        declarator: &Declarator,
-    ) -> Result<QualType, ResolveError> {
-        self.prepare_typeof(specifiers, declarator)?;
-        self.types.resolve(specifiers, declarator)
-    }
-
-    pub(super) fn resolve_parameter_type(
-        &mut self,
-        specifiers: &DeclarationSpecifiers,
-        declarator: &Declarator,
-    ) -> Result<QualType, ResolveError> {
-        self.prepare_typeof(specifiers, declarator)?;
-        self.types.resolve_parameter(specifiers, declarator)
-    }
-
     pub(super) fn resolve_type_name(&mut self, ty: &TypeName) -> Result<QualType, ResolveError> {
         self.prepare_typeof(&ty.specifiers, &ty.declarator)?;
         self.types.resolve_type_name(ty)

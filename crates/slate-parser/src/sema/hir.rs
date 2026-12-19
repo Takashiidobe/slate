@@ -343,9 +343,8 @@ pub(super) enum ExprKind {
     },
     BlockLiteral {
         signature: QualType,
-        parameters: Arc<crate::ast::ParameterList>,
         outer: Vec<BindingId>,
-        body: Result<Vec<StmtId>, ResolveError>,
+        body: Result<Arc<BlockBody>, ResolveError>,
     },
     LibraryAssert {
         assert: Assert,
@@ -502,6 +501,7 @@ pub(super) struct CheckedStatements {
 }
 
 pub(super) struct FunctionBody {
+    pub header: Arc<FunctionHeader>,
     pub statements: CheckedStatements,
     pub nested: Vec<NestedScope>,
 }
@@ -521,8 +521,7 @@ pub(super) struct Stmt {
 pub(super) enum StmtKind {
     Declaration(Arc<DeclGroup>),
     NestedFunction {
-        declaration: NodeId,
-        header: Arc<crate::ast::FunctionDefinition>,
+        header: Arc<FunctionHeader>,
         body: CheckedStatements,
     },
     Comment(crate::ir::Comment),
@@ -760,23 +759,61 @@ pub(super) enum DeclKind {
     Declarator {
         ty: QualType,
         binding: Option<BindingId>,
+        parameters: Option<Arc<Parameters>>,
     },
     Object(Arc<ObjectDecl>),
-    Function {
-        ty: QualType,
-        linkage: Linkage,
-        symbol: SymbolAttributes,
-        parameters: Vec<Parameter>,
-        body: Option<StmtId>,
-    },
     Typedef {
         alias: crate::ir::TypeId,
         ty: QualType,
     },
 }
 
-pub(super) struct Parameter {
+pub(super) struct BlockBody {
+    pub parameters: Parameters,
+    pub statements: Vec<StmtId>,
+}
+
+pub(super) struct FunctionHeader {
+    pub declaration: NodeId,
+    pub binding: BindingId,
+    pub name: String,
+    pub ty: QualType,
+    pub specifiers: crate::ast::DeclarationSpecifiers,
+    pub attributes: Vec<Span<crate::ast::Attribute>>,
+    pub linkage: Linkage,
+    pub symbol: SymbolAttributes,
+    pub parameters: Parameters,
+}
+
+pub(super) enum Parameters {
+    Unprototyped,
+    Prototype {
+        forward: Vec<ForwardParameter>,
+        fixed: Vec<ParameterDecl>,
+        variadic: bool,
+    },
+}
+
+pub(super) struct ForwardParameter {
     pub binding: BindingId,
     pub ty: QualType,
-    pub promoted: Option<QualType>,
+    pub array: crate::ast::ArrayDeclarator,
+}
+
+pub(super) struct ParameterDecl {
+    pub site: Span<()>,
+    pub syntax: Arc<crate::ast::ParameterDeclaration>,
+    pub binding: Option<BindingId>,
+    pub name: Option<String>,
+    pub ty: QualType,
+    pub array: crate::ast::ArrayDeclarator,
+    pub register: bool,
+    pub alignment: Option<u64>,
+    pub promoted: Option<PromotedParameter>,
+    pub metadata: Option<(String, String)>,
+}
+
+pub(super) struct PromotedParameter {
+    pub ty: QualType,
+    pub steps: Vec<Step>,
 }

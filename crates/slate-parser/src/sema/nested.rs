@@ -2,7 +2,7 @@ use super::expression::Lowerer;
 use super::hir::{CheckedStatements, NestedScope};
 use super::names::ItemResolution;
 use super::numeric::ResolveError;
-use crate::ast::{FunctionDefinition, NodeId, Span};
+use crate::ast::Span;
 use crate::ir::*;
 use foldhash::{HashMap, HashSet};
 
@@ -79,10 +79,9 @@ impl Lowerer {
 
     pub(super) fn nested_function(
         &mut self,
-        node: NodeId,
         site: &Span<()>,
         body: &CheckedStatements,
-        function: &FunctionDefinition,
+        header: &super::hir::FunctionHeader,
     ) -> Result<NestedFunction, ResolveError> {
         let enclosing = (
             std::mem::take(&mut self.ms_asm_return),
@@ -92,7 +91,7 @@ impl Lowerer {
             self.return_type,
             self.in_function,
         );
-        let lowered = self.function_definition(node, site, function, body, false, true);
+        let lowered = self.function_definition(site, header, body, false);
         (
             self.ms_asm_return,
             self.function_target,

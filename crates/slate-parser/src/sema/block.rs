@@ -1,6 +1,5 @@
 use super::ctype::QualType;
 use super::expression::Lowerer;
-use super::hir::StmtId;
 use super::numeric::ResolveError;
 use super::operand::Operand;
 use crate::ast::{BlockLiteral as AstBlock, Expr, ExprKind, NodeId};
@@ -45,9 +44,8 @@ impl Lowerer {
     pub(super) fn block_literal(
         &mut self,
         e: &crate::ast::Span<()>,
-        params: &crate::ast::ParameterList,
         signature: QualType,
-        body: &[StmtId],
+        body: &super::hir::BlockBody,
         outer: Vec<BindingId>,
     ) -> Result<Operand, ResolveError> {
         let (returned, ..) = self
@@ -74,9 +72,10 @@ impl Lowerer {
         let enclosing_names = std::mem::replace(&mut self.types.function_names, names);
         let mut prologue = Vec::new();
         let lowered = self
-            .parameters(params, Some(&mut prologue))
+            .parameters(&body.parameters, Some(&mut prologue))
             .and_then(|parameters| {
-                let body = self.compound(|lower| lower.hir_statements(body, return_c))?;
+                let body =
+                    self.compound(|lower| lower.hir_statements(&body.statements, return_c))?;
                 prologue.extend(body);
                 Ok((parameters, prologue))
             });

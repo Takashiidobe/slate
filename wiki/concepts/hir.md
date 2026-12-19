@@ -312,7 +312,7 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   references in first-use order. It records the block pointer in the typer
   memo. `ReferenceScan` still visits the AST to include references in
   declaration initializers. Lowering filters for local objects when storage
-  is known and reads block parameters from the AST until phase 5.
+  is known. Block parameters are checked `Parameters` since 5.5.
 - With both bodies using `StmtId`s, `ExprKind::Ast` and `Lowerer::lower_ast`
   are gone.
 - Since 4.6, `TypeResolver::function_bodies` holds the checked `FunctionBody`
@@ -334,10 +334,10 @@ Statements are mostly one-to-one with `StmtKind`, with names resolved:
   and expression IDs directly, including inside statement expressions, block
   literals, library macros, asm and OpenMP. No statement walk rebuilds the
   connection to the AST.
-- Nested functions keep just the declaration header with
-  an empty AST body. Blocks keep their parameter list. Compound literals
-  keep the type name and initializer alongside the optional folding plan.
-  Cloning a HIR node shares these inputs through `Arc`.
+- Compound literals keep the type name and initializer alongside the
+  optional folding plan. Cloning a HIR node shares these inputs through
+  `Arc`. (Nested function headers and block parameter lists were AST copies
+  until 5.5.)
 
 In 5.2 the checker puts a `DeclGroup` on the corresponding file-scope
 `ItemResolution` or on a local or selection `Declaration` statement. The group
@@ -373,10 +373,30 @@ binding.
 
 The following steps replace remaining syntax on declarations:
 
+In 5.5 a function definition (file scope or nested) carries a
+`FunctionHeader`: binding, name, type with the applied and inherited calling
+convention, linkage, symbol attributes after pragmas, and the specifiers and
+attributes `record_function` reads. Its `Parameters` are `Unprototyped` or a
+prototype with forward parameters, variadic flag and one `ParameterDecl` per
+parameter: binding, resolved type, declared-array qualifiers, register,
+requested alignment, attribute metadata and, for a K&R parameter whose
+promoted type differs, the promoted type with its conversion step. A block
+literal's `BlockBody` holds its `Parameters` and statements, and a prototype's
+`Declarator` decl holds the `Parameters` of its written list. The checker
+resolves parameter types once and emits the parameter alignment and function
+type attribute warnings, the function attribute checks, the
+deprecated-non-prototype warning (after the body, as clang does) and the
+implicit function declaration diagnostic (at the first call, in source order).
+`promoted_parameters` and `Slot::Parameter` are gone; lowering applies the
+recorded step and computes only the IR parameter shape and ABI. Each
+`ParameterDecl` keeps its syntax for VLA and typeof extent captures until 5.6.
+
+The following steps replace remaining syntax on declarations:
+
 - Object initializers become `Expr(ExprId)` or `Plan(InitPlan)`.
-- `Function { binding, ty, parameters (with promoted types), body }`.
-  `promoted_parameters` moves onto the parameters.
-- Typedefs and local tag definitions gain the extent captures below.
+- Prototypes still check function attributes, the symbol and
+  `record_function` in lowering from the declarator.
+- Typedefs, parameters and local tag definitions gain the extent captures below.
 
 ## Variably modified types
 

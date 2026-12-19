@@ -1315,21 +1315,6 @@ impl Lowerer {
         self.apply_steps(value, &steps)
     }
 
-    pub(super) fn converted_at<T>(
-        &mut self,
-        owner: &Span<T>,
-        slot: Slot,
-        value: Operand,
-    ) -> Result<Operand, ResolveError> {
-        let steps = self
-            .types
-            .slot_steps(owner.id, slot)
-            .ok_or(ResolveError::Internal(
-                "operand conversion not recorded by the checker",
-            ))?;
-        self.apply_steps(value, &steps)
-    }
-
     fn operand_steps(&mut self, owner: &Expr, slot: Slot) -> Result<Vec<Step>, ResolveError> {
         if let Some(steps) = self.types.slot_steps(owner.id, slot) {
             return Ok(steps);

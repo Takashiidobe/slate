@@ -199,9 +199,9 @@ level), `compatible_unqualified`, `composite`.
   default promotion as `Argument(i)` on the call (`call_type`), as do the float
   builtins, `__builtin_fpclassify` arms, the atomic fetch operand and
   `__atomic_is_lock_free`'s size and pointer. VLA sizes record `Extent` on the
-  size expression (`record_extent`); K&R parameters whose promoted type differs
-  record `Parameter` on the parameter and the promoted type in
-  `promoted_parameters`. `record_casts` records a chain of casts, classifying
+  size expression (`record_extent`); a K&R parameter whose promoted type
+  differs carries the promoted type and its conversion step on its HIR
+  `ParameterDecl` (`promoted_parameter_steps`). `record_casts` records a chain of casts, classifying
   each hop from the previous target.
 - Atomic lowering's own values (a `_Bool` object handled as `unsigned char`,
   pointer bitwise ops through `size_t`, min/max signedness) are emitter choices:

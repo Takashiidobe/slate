@@ -15,9 +15,7 @@ use super::typer::Slot;
 use super::types::{DeclaredAs, TypeResolver, is_folded};
 use super::validate::{ERROR_LIMIT, with_sources};
 use super::{SemaError, SemaErrors};
-use crate::ast::{
-    self, DeclKind, Declarator, NodeId, ParameterList, Span, StorageClass, TranslationUnit,
-};
+use crate::ast::{self, DeclKind, Declarator, NodeId, Span, StorageClass, TranslationUnit};
 use crate::compiler_args::CompilerFlavor;
 use crate::compiler_options::ComplexMethod;
 use crate::const_expr::{IntegerLiteral, IntegerSizeSuffix, IntegerSuffix, Radix};
@@ -497,30 +495,6 @@ impl Lowerer {
             body: None,
             fallthrough: None,
         });
-        let name = &binding.name;
-        let unknown_builtin =
-            self.types.dialect().flavor().is_clang() && name.starts_with("__builtin_");
-        let message = match self.types.dialect().flavor() {
-            CompilerFlavor::Clang if unknown_builtin => format!("use of unknown builtin '{name}'"),
-            CompilerFlavor::Msvc => {
-                format!("implicit declaration of function '{name}'; assuming extern returning int")
-            }
-            CompilerFlavor::Clang if self.types.dialect().standard().at_least_c99() => format!(
-                "call to undeclared function '{name}'; ISO C99 and later do not support implicit function declarations"
-            ),
-            CompilerFlavor::Clang | CompilerFlavor::Gcc => {
-                format!("implicit declaration of function '{name}'")
-            }
-        };
-        if unknown_builtin {
-            self.types.warn_error_by_default(
-                Warning::ImplicitFunctionDeclaration,
-                &message,
-                &function,
-            );
-        } else {
-            self.warn(Warning::ImplicitFunctionDeclaration, &message, &function);
-        }
         let mut metadata = vec![("c_implicit".into(), "true".into())];
         metadata.extend(self.types.render(resolved).entries());
         self.module.annotate(&function, metadata);
@@ -569,7 +543,7 @@ fn lower_item(
             let group = group.ok_or(ResolveError::Internal("missing declaration group"))??;
             lower.declaration(&group, true)?;
         }
-        DeclKind::Function(function) => {
+        DeclKind::Function(_) => {
             let body = lower
                 .types
                 .function_bodies
@@ -577,12 +551,10 @@ fn lower_item(
                 .ok_or(ResolveError::Internal("missing checked function body"))??;
             lower.nested_functions = body.nested;
             let lowered = lower.function_definition(
-                declaration.id,
                 &declaration.derive(()),
-                function,
+                &body.header,
                 &body.statements,
                 features.main_implicit_return_zero,
-                false,
             )?;
             lower.declare_function(lowered)?;
         }
@@ -593,39 +565,18 @@ fn lower_item(
 impl Lowerer {
     pub(super) fn function_definition(
         &mut self,
-        node: ast::NodeId,
         declaration: &Span<()>,
-        function: &ast::FunctionDefinition,
+        header: &super::hir::FunctionHeader,
         statements: &super::hir::CheckedStatements,
         main_returns_zero: bool,
-        nested: bool,
     ) -> Result<Span<Function>, ResolveError> {
-        let attributes = function
-            .specifiers
-            .attributes_with(&function.declarator, &function.attributes)
-            .collect::<Vec<_>>();
-        self.types
-            .check_attributes(attributes.iter().copied(), Subject::Function)
+        let node = header.declaration;
+        let name = header.name.as_str();
+        let id = header.binding;
+        let attributes = header.attributes.iter().collect::<Vec<_>>();
+        self.record_function(id, node, &header.specifiers, &attributes, true, true)
             .map_err(ResolveError::checked)?;
-        let mut symbol = function_symbol(
-            attributes.iter().copied(),
-            None,
-            self.types.flavor().is_clang(),
-        )
-        .map_err(ResolveError::checked)?;
-        let name = function
-            .declarator
-            .name()
-            .ok_or(ResolveError::Internal("unnamed function"))?;
-        self.types.pragmas.apply(name, &mut symbol);
-        let id = self.declaration_id(node, name)?;
-        self.record_function(id, node, &function.specifiers, &attributes, true, true)
-            .map_err(ResolveError::checked)?;
-        let resolved = self.resolve_type(&function.specifiers, &function.declarator)?;
-        let resolved = self
-            .types
-            .apply_convention(resolved, &function.attributes)?;
-        let resolved = self.types.inherit_convention(id, resolved);
+        let resolved = header.ty;
         let (return_c, ..) = self
             .types
             .ctypes
@@ -649,22 +600,11 @@ impl Lowerer {
         let mut metadata = vec![
             (
                 "c_storage".into(),
-                function.specifiers.storage.as_str().into(),
+                header.specifiers.storage.as_str().into(),
             ),
             ("c_return".into(), c_return),
         ];
         metadata.extend(self.types.render(resolved).entries());
-        let params = function
-            .declarator
-            .function_parameters()
-            .ok_or(ResolveError::Internal("missing function parameters"))?;
-        if matches!(params, ParameterList::IdentifierList { .. }) {
-            self.warn(
-            Warning::DeprecatedNonPrototype,
-            "a function definition without a prototype is deprecated in all versions of C and is not supported in C23",
-            declaration,
-        );
-        }
         let mut prologue = Vec::new();
         self.in_function = true;
         self.function_target = target;
@@ -672,7 +612,7 @@ impl Lowerer {
         self.types.function_names = Some(self.types.function_names(resolved, name));
         self.return_type = return_type.as_ref().map(|_| return_c);
         let body = self
-            .parameters(params, Some(&mut prologue))
+            .parameters(&header.parameters, Some(&mut prologue))
             .and_then(|parameters| {
                 let body = self
                     .compound(|lower| lower.hir_statements(&statements.ids, lower.return_type))?;
@@ -708,12 +648,8 @@ impl Lowerer {
             parameters,
             return_type,
             abi,
-            linkage: if nested {
-                Linkage::Internal
-            } else {
-                linkage(function.specifiers.storage).map_err(ResolveError::checked)?
-            },
-            symbol,
+            linkage: header.linkage,
+            symbol: header.symbol.clone(),
             semantics: Default::default(),
             body: Some(body),
             fallthrough: Some(fallthrough),
@@ -854,7 +790,7 @@ pub(super) fn function_symbol<'a>(
 }
 
 impl TypeResolver {
-    fn c_attribute_metadata<'a>(
+    pub(super) fn c_attribute_metadata<'a>(
         &mut self,
         attributes: impl IntoIterator<Item = &'a Span<ast::Attribute>>,
     ) -> Result<Option<(String, String)>, ResolveError> {
@@ -1154,95 +1090,63 @@ impl Lowerer {
 
     pub(super) fn parameters(
         &mut self,
-        params: &ParameterList,
+        params: &super::hir::Parameters,
         mut prologue: Option<&mut Vec<Span<Statement>>>,
     ) -> Result<Parameters, ResolveError> {
-        if matches!(params, ParameterList::Empty)
-            && !self.types.features().empty_parens_are_prototype
-        {
+        let super::hir::Parameters::Prototype {
+            forward,
+            fixed: checked,
+            variadic,
+        } = params
+        else {
             return Ok(Parameters::Unprototyped);
-        }
+        };
         if prologue.is_some() {
-            for parameter in params.forward_parameters() {
-                let Some(name) = parameter.declarator.name() else {
-                    continue;
-                };
-                let resolved =
-                    self.resolve_parameter_type(&parameter.specifiers, &parameter.declarator)?;
-                let declared_array = parameter.declarator.array_parameter().unwrap_or_default();
+            for parameter in forward {
                 let adjusted = self
                     .types
-                    .parameter_shape(resolved, declared_array)?
+                    .parameter_shape(parameter.ty, parameter.array)?
                     .adjusted;
-                let id = self.declaration_id(parameter.id, name)?;
-                self.types.entities.declare(id, adjusted, false);
+                self.types
+                    .entities
+                    .declare(parameter.binding, adjusted, false);
             }
         }
         let mut fixed = Vec::new();
-        for parameter in params.parameters() {
-            let attributes = || {
-                parameter
-                    .specifiers
-                    .attributes_with(&parameter.declarator, &parameter.attributes)
-            };
-            let alignment = super::types::requested_alignment(&mut self.types, attributes())?;
-            if let Some(alignment) = alignment {
-                let rejected_by = if attributes()
-                    .any(|attribute| matches!(&attribute.value, ast::Attribute::AlignAs(_)))
-                {
-                    "clang and gcc"
-                } else {
-                    "gcc"
-                };
-                self.warn(
-                    Warning::ParameterAlignment,
-                    &format!(
-                        "alignment of {alignment} on a function parameter is rejected by {rejected_by}"
-                    ),
-                    parameter,
-                );
-            }
+        for checked in checked {
+            let parameter = &checked.site;
             if let Some(prologue) = prologue.as_deref_mut() {
-                let anchor = parameter.derive(());
                 self.capture_extents(
-                    Some(&parameter.specifiers.ty),
-                    &parameter.declarator,
-                    &anchor,
+                    Some(&checked.syntax.specifiers.ty),
+                    &checked.syntax.declarator,
+                    parameter,
                     prologue,
                 )?;
             }
-            let resolved =
-                self.resolve_parameter_type(&parameter.specifiers, &parameter.declarator)?;
-            self.types.check_function_type_attributes(
-                attributes(),
-                resolved,
-                DeclaredAs::Parameter,
-            );
-            let declared_array = parameter.declarator.array_parameter().unwrap_or_default();
-            let shape = self.types.parameter_shape(resolved, declared_array)?;
+            let resolved = checked.ty;
+            let shape = self.types.parameter_shape(resolved, checked.array)?;
             let adjusted = shape.adjusted;
-            let name = parameter.declarator.name();
-            let id = match (prologue.is_some(), name) {
-                (true, Some(name)) => self.declaration_id(parameter.id, name)?,
+            let name = checked.name.as_deref();
+            let id = match (prologue.is_some(), name, checked.binding) {
+                (true, Some(_), Some(binding)) => binding,
+                (true, Some(_), None) => {
+                    return Err(ResolveError::Internal("missing declaration binding"));
+                }
                 _ => self.fresh(),
             };
-            self.types.entities.declare(
-                id,
-                adjusted,
-                parameter.specifiers.storage == StorageClass::Register,
-            );
+            self.types.entities.declare(id, adjusted, checked.register);
             self.types.entities.merge_request(
                 id,
                 super::entity::ObjectRequest {
-                    alignment,
+                    alignment: checked.alignment,
                     common: None,
                 },
             )?;
-            let promoted = self.types.promoted_parameters.get(&parameter.id).copied();
-            if let (Some(promoted), Some(prologue)) = (promoted, prologue.as_deref_mut()) {
+            if let (Some(promoted), Some(prologue)) = (&checked.promoted, prologue.as_deref_mut()) {
                 let slot = self.fresh();
-                self.types.entities.declare(slot, promoted, false);
-                let ty = self.types.ir_type(promoted);
+                let promoted_c = promoted.ty;
+                self.types.entities.declare(slot, promoted_c, false);
+                let ty = self.types.ir_type(promoted_c);
                 let passed = Operand {
                     value: Value {
                         ty: ty.clone(),
@@ -1255,9 +1159,9 @@ impl Lowerer {
                             ordering: None,
                         }),
                     },
-                    c: promoted,
+                    c: promoted_c,
                 };
-                let initializer = self.converted_at(parameter, Slot::Parameter, passed)?;
+                let initializer = self.apply_steps(passed, &promoted.steps)?;
                 let local = parameter.derive(Statement::Let(Variable {
                     id,
                     name: name.unwrap_or_default().into(),
@@ -1292,11 +1196,11 @@ impl Lowerer {
                     array: None,
                 });
                 self.module
-                    .annotate(&slot, self.types.render(promoted).entries());
-                self.types.record_c_type(&slot, promoted);
+                    .annotate(&slot, self.types.render(promoted_c).entries());
+                self.types.record_c_type(&slot, promoted_c);
                 self.module
                     .comments
-                    .own_groups(slot.id, &parameter.comments);
+                    .own_groups(slot.id, &checked.syntax.comments);
                 fixed.push(slot);
                 continue;
             }
@@ -1314,19 +1218,17 @@ impl Lowerer {
                 array: shape.array,
             });
             let mut c_entries = self.types.render(resolved).entries();
-            if let Some(metadata) = self.types.c_attribute_metadata(attributes())? {
-                c_entries.push(metadata);
-            }
+            c_entries.extend(checked.metadata.clone());
             self.module.annotate(&lowered, c_entries);
             self.types.record_c_type(&lowered, resolved);
             self.module
                 .comments
-                .own_groups(lowered.id, &parameter.comments);
+                .own_groups(lowered.id, &checked.syntax.comments);
             fixed.push(lowered);
         }
         Ok(Parameters::Prototype {
             fixed,
-            variadic: params.is_variadic(),
+            variadic: *variadic,
         })
     }
 
@@ -1370,7 +1272,7 @@ impl Lowerer {
                 self.types.fold_const_objects = folding;
                 captured?;
             }
-            let (resolved, binding) =
+            let (resolved, binding, checked_parameters) =
                 match self.types.hir[id].kind.as_ref().map_err(Clone::clone)? {
                     HirDeclKind::Object(object) => {
                         if let Some(statement) =
@@ -1386,8 +1288,11 @@ impl Lowerer {
                         self.alias_c_types.insert(alias, ty);
                         continue;
                     }
-                    HirDeclKind::Declarator { ty, binding } => (*ty, *binding),
-                    _ => return Err(ResolveError::Internal("unexpected declaration kind")),
+                    HirDeclKind::Declarator {
+                        ty,
+                        binding,
+                        parameters,
+                    } => (*ty, *binding, parameters.clone()),
                 };
             let binding = binding.map_or_else(|| self.declaration_id(declarator.id, name), Ok);
             let attributes = item
@@ -1462,7 +1367,7 @@ impl Lowerer {
                     global,
                 )
                 .map_err(ResolveError::checked)?;
-                let parameters = match declarator.declarator.function_parameters() {
+                let parameters = match &checked_parameters {
                     Some(params) => self.parameters(params, None)?,
                     None if !prototyped => Parameters::Unprototyped,
                     None => Parameters::Prototype {
@@ -1947,16 +1852,9 @@ impl Lowerer {
                 result.extend(self.declaration(&item, false)?);
                 return Ok(());
             }
-            HirStmtKind::NestedFunction {
-                declaration,
-                header,
-                body,
-            } => Statement::NestedFunction(Box::new(self.nested_function(
-                declaration,
-                &site,
-                &body,
-                &header,
-            )?)),
+            HirStmtKind::NestedFunction { header, body } => {
+                Statement::NestedFunction(Box::new(self.nested_function(&site, &body, &header)?))
+            }
             HirStmtKind::Comment(comment) => Statement::Comment(comment),
             HirStmtKind::Pragma(pragma, placement) => {
                 self.floating_pragmas

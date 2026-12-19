@@ -117,15 +117,12 @@ impl TypeResolver {
         &mut self,
         e: &Expr,
         signature: QualType,
-        parameters: Option<&crate::ast::ParameterList>,
         outer: Vec<crate::ir::BindingId>,
-        body: Result<Vec<super::hir::StmtId>, ResolveError>,
+        body: Result<std::sync::Arc<super::hir::BlockBody>, ResolveError>,
     ) -> Result<(), ResolveError> {
         self.resolve_macro_type_arguments(e.id);
         let typed = Typed::rvalue(self.ctypes.block_pointer(signature));
-        let parameters = parameters.ok_or(ResolveError::Internal("missing block parameters"))?;
         let kind = HirKind::BlockLiteral {
-            parameters: parameters.clone().into(),
             signature,
             outer,
             body,
