@@ -661,25 +661,35 @@ impl TypeResolver {
         c: QualType,
         source: InitializerSource<'_>,
     ) -> Result<(), ElementError> {
-        let id = self.recorded_expr(e.id).ok_or(ResolveError::Internal(
-            "compound literal without a HIR node",
-        ))?;
-        if let super::hir::ExprKind::CompoundLiteral {
-            plan: Some(Ok(_)), ..
-        } = &self.hir[id].kind
-        {
+        if matches!(self.compound_literal_node(e)?.plan, Some(Ok(_))) {
             return Ok(());
         }
         let planned = self.initializer_plan(c, source);
-        let super::hir::ExprKind::CompoundLiteral { plan, .. } = &mut self.hir[id].kind else {
-            return Err(ResolveError::Internal("compound literal without a HIR node").into());
-        };
         let (recorded, result) = match planned {
             Ok(planned) => (Ok(planned), Ok(())),
             Err(error) => (Err(error.error.clone()), Err(error)),
         };
-        *plan = Some(recorded);
+        self.compound_literal_node(e)?.plan = Some(recorded);
         result
+    }
+
+    pub(super) fn compound_literal_node(
+        &mut self,
+        e: &Expr,
+    ) -> Result<&mut super::hir::CompoundLiteral, ResolveError> {
+        let missing = ResolveError::Internal("compound literal without a HIR node");
+        let id = self.recorded_expr(e.id).ok_or(missing.clone())?;
+        match &mut self.hir[id].kind {
+            super::hir::ExprKind::CompoundLiteral(literal) => Ok(literal),
+            _ => Err(missing),
+        }
+    }
+
+    pub(super) fn compound_literal_storage(&self, e: &Expr) -> Option<StorageDuration> {
+        match &self.hir[self.recorded_expr(e.id)?].kind {
+            super::hir::ExprKind::CompoundLiteral(literal) => literal.storage,
+            _ => None,
+        }
     }
 
     pub(super) fn initializer_plan(

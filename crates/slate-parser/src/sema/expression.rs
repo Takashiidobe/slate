@@ -1693,14 +1693,14 @@ impl Lowerer {
         &mut self,
         e: &Span<()>,
         c: QualType,
-        source: &super::hir::CompoundLiteral,
-        plan: Option<super::initializer::RecordedPlan>,
+        literal: &super::hir::CompoundLiteral,
     ) -> Result<Lvalue, ResolveError> {
-        let ty_name = &source.ty;
-        let extents = self.type_evaluations(&source.evaluations)?;
+        let extents = self.type_evaluations(&literal.evaluations)?;
         let access = self.types.access_of(c);
         let _declared = self.types.object_type(c, "void compound literal")?;
-        let plan = plan
+        let plan = literal
+            .plan
+            .clone()
             .ok_or(ResolveError::Internal(
                 "initializer plan not recorded by the checker",
             ))?
@@ -1709,25 +1709,11 @@ impl Lowerer {
         let value = self.captured(e, extents, value);
         let object = self.fresh();
         let ty = value.ty.clone();
-        self.types.entities.declare(
-            object,
-            c,
-            ty_name.specifiers.storage == crate::ast::StorageClass::Register,
-        );
-        let storage = self
-            .types
-            .compound_storage
-            .get(&source.declaration)
-            .copied()
-            .ok_or(ResolveError::Internal(
-                "compound literal storage not recorded by the checker",
-            ))?;
-        let alignas = ty_name
-            .specifiers
-            .attributes
-            .iter()
-            .filter(|attribute| matches!(attribute.value, crate::ast::Attribute::AlignAs(_)));
-        let requested = super::types::requested_alignment(&mut self.types, alignas)?;
+        self.types.entities.declare(object, c, literal.register);
+        let storage = literal.storage.ok_or(ResolveError::Internal(
+            "compound literal storage not recorded by the checker",
+        ))?;
+        let requested = literal.alignment;
         let alignment = if requested.is_some() || self.types.ctypes.typedef_alignment(c).is_some() {
             self.types
                 .object_alignment_override(&ty, Some(c), requested)?

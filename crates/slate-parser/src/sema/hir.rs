@@ -213,11 +213,13 @@ pub(super) struct StatementBody {
     pub trailing: Vec<StmtId>,
 }
 
+#[derive(Clone)]
 pub(super) struct CompoundLiteral {
-    pub declaration: NodeId,
-    pub ty: crate::ast::TypeName,
     pub evaluations: Vec<TypeEvaluation>,
-    pub initializer: Vec<crate::ast::InitializerItem>,
+    pub register: bool,
+    pub storage: Option<StorageDuration>,
+    pub alignment: Option<u64>,
+    pub plan: Option<super::initializer::RecordedPlan>,
 }
 
 pub(super) enum ExprKind {
@@ -309,10 +311,7 @@ pub(super) enum ExprKind {
         operand: ExprId,
         evaluations: Vec<TypeEvaluation>,
     },
-    CompoundLiteral {
-        source: Arc<CompoundLiteral>,
-        plan: Option<super::initializer::RecordedPlan>,
-    },
+    CompoundLiteral(Box<CompoundLiteral>),
     Layout {
         value: ValueKind,
         annotation: Option<(&'static str, String)>,

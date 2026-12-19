@@ -1669,9 +1669,9 @@ impl Lowerer {
                     ),
                 })
             }
-            HirKind::CompoundLiteral { source, plan } => {
-                let (source, plan) = (source.clone(), plan.clone());
-                self.compound_literal(&self.site(id), self.types.hir[id].ty, &source, plan)
+            HirKind::CompoundLiteral(literal) => {
+                let literal = (**literal).clone();
+                self.compound_literal(&self.site(id), self.types.hir[id].ty, &literal)
             }
             _ => Err(ResolveError::Internal(
                 "expression is not a supported place",

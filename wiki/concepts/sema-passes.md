@@ -124,7 +124,11 @@ its facts and derives no types
   (`sizeof`, `_Generic` control, `typeof`, `__auto_type` initializers, classify
   and derived-signature builtins), and `typeof` resolution (`expression_type`).
   Nothing is lowered speculatively.
-- Compound-literal storage duration is recorded in `compound_storage`. Foldable
+- A compound literal's HIR node (`hir::CompoundLiteral`) carries its type-name
+  evaluations and `register` flag from the typer, and the storage duration,
+  requested alignment and plan the checker fills in (`compound_literal_node`);
+  constexpr and vector literals are planned when the node is built so the
+  folder can read them. Foldable
   constexpr literal reads and member reads are recorded in `constexpr_values`;
   lowering consumes them without recreating their types.
 - `TypeResolver::typed_expr` memoizes a `TypedExpr` containing both the type

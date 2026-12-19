@@ -397,6 +397,12 @@ element is a converted `ExprId`, so folding and emission share the plan and
 `initializer_plans`, `Lowerer::root`, `convert_recorded` and the AST element
 lookup are gone.
 
+Done in slate-5exy.29.5.8: `ExprKind::CompoundLiteral(Box<CompoundLiteral>)`
+holds evaluations, `register`, storage, requested alignment and plan, so
+lowering builds the place without the type name or initializer items.
+`compound_storage` is gone; the checker's constant-address rule reads the
+node's storage.
+
 The following steps replace remaining syntax on declarations:
 
 - Prototypes still check function attributes, the symbol and

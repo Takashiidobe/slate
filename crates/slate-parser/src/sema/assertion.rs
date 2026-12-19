@@ -3572,7 +3572,6 @@ impl Checker<'_> {
                 } else {
                     crate::ir::StorageDuration::Automatic
                 };
-                self.types.compound_storage.insert(expr.id, storage);
                 if global && specifiers.storage == StorageClass::Register {
                     self.reject(expr, "register compound literal at file scope");
                 }
@@ -3590,6 +3589,18 @@ impl Checker<'_> {
                     self.initializer(&item.value);
                 }
                 if let Ok(literal) = self.types.typed(expr) {
+                    let alignas = specifiers.attributes.iter().filter(|attribute| {
+                        matches!(attribute.value, crate::ast::Attribute::AlignAs(_))
+                    });
+                    let recorded = super::types::requested_alignment(self.types, alignas).and_then(
+                        |alignment| {
+                            let node = self.types.compound_literal_node(expr)?;
+                            node.storage = Some(storage);
+                            node.alignment = alignment;
+                            Ok(())
+                        },
+                    );
+                    self.report(expr, recorded);
                     if specifiers.is_constexpr && !self.constexpr_literal_type(literal.c) {
                         self.reject(expr, "constexpr compound literal has volatile, atomic, or restrict-qualified type");
                     }
@@ -4136,7 +4147,7 @@ fn constant_literal_address(types: &mut TypeResolver, expr: &Expr) -> bool {
             constant_literal_address(types, base) && types.constant_integer(index).is_ok()
         }
         ExprKind::CompoundLiteral { .. } => {
-            types.compound_storage.get(&expr.id) == Some(&crate::ir::StorageDuration::Static)
+            types.compound_literal_storage(expr) == Some(crate::ir::StorageDuration::Static)
         }
         _ => false,
     }

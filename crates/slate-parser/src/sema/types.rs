@@ -85,7 +85,6 @@ pub struct TypeResolver {
     pub(super) entities: super::entity::Entities,
     pub(super) typed_expressions: HashMap<crate::ast::NodeId, super::typer::TypedExpr>,
     pub(super) constexpr_values: HashMap<crate::ast::NodeId, Operand>,
-    pub(super) compound_storage: HashMap<crate::ast::NodeId, crate::ir::StorageDuration>,
     pub(super) conversions: HashMap<crate::ast::NodeId, super::ctype::convert::Conversion>,
     pub(super) operand_conversions:
         HashMap<(crate::ast::NodeId, super::typer::Slot), Vec<super::typer::Step>>,
@@ -232,7 +231,6 @@ impl TypeResolver {
             entities: super::entity::Entities::default(),
             typed_expressions: HashMap::new(),
             constexpr_values: HashMap::new(),
-            compound_storage: HashMap::new(),
             conversions: HashMap::new(),
             operand_conversions: HashMap::new(),
             block_variables: HashSet::new(),
