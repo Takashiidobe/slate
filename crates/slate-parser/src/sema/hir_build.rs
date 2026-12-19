@@ -1,15 +1,19 @@
 use super::ctype::QualType;
+use super::ctype::convert::CastKind;
 use super::hir::{
     Assert, BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind,
     UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
+use super::openmp::unparenthesized;
 use super::operand::Operand;
-use super::typer::{Lanes, Slot, Step, Typed};
+use super::typer::{Lanes, Slot, Step, StepKind, Typed};
 use super::types::TypeResolver;
 use crate::ast::{Expr, ExprKind, MacroExpansionId, NodeId};
 use crate::const_expr::{AssignOp, BinaryOp, PostfixOp, UnaryOp};
-use crate::ir::{AggregateMember, BindingId, LiteralSpelling, VaConvention, Value, ValueKind};
+use crate::ir::{
+    AggregateMember, BindingId, ConversionReason, LiteralSpelling, VaConvention, Value, ValueKind,
+};
 
 #[derive(Default)]
 pub(super) struct Pending {
@@ -302,6 +306,30 @@ impl TypeResolver {
                     },
                     None => HirKind::Cast(self.operand_id(value, pending.take(Slot::Operand))?),
                 }
+            }
+            ExprKind::Cast { value, .. } => {
+                let source = self.place_id(value)?;
+                let source_pointer = self.ctypes.pointer(self.hir[source].ty);
+                let address = self.hir.add_expr(HirExpr {
+                    ty: source_pointer,
+                    category: Category::RValue,
+                    kind: HirKind::AddressOf(source),
+                })?;
+                let pointer = self.ctypes.pointer(typed.c);
+                let step = Step {
+                    kind: StepKind::Cast(CastKind::Pointer),
+                    to: pointer,
+                    reason: ConversionReason::Explicit,
+                };
+                let reinterpreted = self.hir.add_expr(HirExpr {
+                    ty: pointer,
+                    category: Category::RValue,
+                    kind: HirKind::Convert {
+                        step,
+                        operand: address,
+                    },
+                })?;
+                HirKind::Deref(reinterpreted)
             }
             ExprKind::Unary {
                 op: op @ (UnaryOp::Plus | UnaryOp::Minus | UnaryOp::BitNot),
@@ -763,7 +791,23 @@ impl TypeResolver {
         let typed = self.typed(e)?;
         let mut id = self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)?;
         let decays = self.ctypes.element(typed.c).is_some() || self.ctypes.is_function(typed.c);
-        if decays || typed.lvalue {
+        if typed.lvalue
+            && let ExprKind::Cast { value, .. } = &unparenthesized(e).value
+        {
+            let cast = unparenthesized(e).id;
+            let converted = self
+                .operand_conversions
+                .get(&(cast, Slot::Operand))
+                .cloned()
+                .unwrap_or_default();
+            let operand = self.operand_id(value, converted)?;
+            let ty = self.rvalue_type(typed);
+            id = self.hir.add_expr(HirExpr {
+                ty,
+                category: Category::RValue,
+                kind: HirKind::Cast(operand),
+            })?;
+        } else if decays || typed.lvalue {
             let kind = if decays {
                 HirKind::Decay(id)
             } else {

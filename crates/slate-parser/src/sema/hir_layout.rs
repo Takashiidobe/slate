@@ -1,6 +1,7 @@
 use super::ctype::{Extent as CExtent, QualType};
 use super::hir::{ExprKind as HirKind, Extent, Measure};
 use super::numeric::ResolveError;
+use super::openmp::unparenthesized;
 use super::typer::{Slot, Typed};
 use super::types::TypeResolver;
 use crate::ast::{ArraySize, Declarator, Expr, ExprKind, TypeName};
@@ -261,13 +262,6 @@ impl TypeResolver {
         }
         annotated_size(amount, sizeof, &ty)
     }
-}
-
-fn unparenthesized(mut e: &Expr) -> &Expr {
-    while let ExprKind::Paren(inner) = &e.value {
-        e = inner;
-    }
-    e
 }
 
 fn query(query: LayoutQuery, amount: u64) -> HirKind {

@@ -399,6 +399,43 @@ it and phase 6 deletes it.
   keyed by the root, and aliasing the root's `hir_ids` entry would hide the
   `Cast`/`Binary` node that the AST-keyed lookups still read. It moves when
   lowering recurses over HIR (3.5.4), where the parent can choose.
+- 3.5.2 migrated the remaining operators:
+  - `__real__` and `__imag__` are `Unary { Real | Imag }`. The operand is a place
+    when the result is an lvalue, otherwise it carries its `Operand` steps.
+  - `__builtin_*_MAX`/`MIN` limits are `Constant`. The typer pends the value
+    (`pend_constant`), so `integer_limits` is gone.
+  - Label addresses are `LabelAddress`, and lowering's `names.references` scan is
+    gone.
+  - `BitCast`, `ConvertVector` and `VaArg { list, convention, extents }` hold their
+    operands.
+  - `sizeof`, `_Alignof`, `_Countof`, `offsetof` and
+    `__builtin_types_compatible_p` are decided by the typer (`hir_layout.rs`). A
+    constant answer is `Layout { value, annotation }`. `value` is the IR
+    `ValueKind`: a `LayoutQuery` when declared and measured storage agree,
+    otherwise a `Constant`. `annotation` is the `size_of`/`align_of`/`count_of`/
+    `offset_of`/`types_compatible` key and detail. Lowering emits it
+    (`layout_node`). `types_compatible` uses the same node, with `int` as the
+    node's `ty`. A runtime answer is
+    `VlaSize { of, measure: Size | Count, operand, extents }` or
+    `OffsetOf { offset, runtime_indices }`. Lowering still computes those from the
+    lowered (bound) type, because declaration VLA types are provisional until
+    phase 5.
+  - VLA extents in the type names of `sizeof`, `_Alignof`, `_Countof` and
+    `va_arg` are bound at elaboration (`bound_type_name`). `TypeResolver` mints
+    the `BindingId`s (`next_binding`, which starts after the name bindings;
+    `Lowerer::next_id` starts after it). It records them in `extents` and
+    `bound_extents`, and lowering's `extents()` reuses them. Casts, compound
+    literals, declarations and `typeof` keep lowering-minted extents until
+    phase 5.
+  - `object_alignment` now answers in the typer for parameters, because the
+    checker records a parameter's requested alignment (`declare_parameters`).
+    `_Alignof` of an expression whose type carries a cast's VLA extent prints
+    `vla<T, *>`. It used to name a binding that lowering minted and never
+    captured.
+  - An MSVC lvalue cast's node is the place form,
+    `Deref(Convert(Pointer, AddressOf(place)))`. `operand_id` builds the read form
+    `Cast(operand)` from the cast's recorded `Operand` steps, so the parent
+    decides. Lowering still reads it through the AST.
 
 ## Open questions
 
