@@ -325,9 +325,11 @@ it and phase 6 deletes it.
   and character literals (`Constant`, read by lowering through
   `constant_operand`) and `nullptr` (`Null`). These stay `Ast`: an MSVC lvalue
   cast (a place, migrated with members in 3.3), imaginary integer literals and
-  floating literals. A floating literal's value depends on x87 excess precision,
-  which `module.rs` changes inside constant initializers, and the memoized typer
-  does not see that context; it moves when the elaborator walks declarations.
+  floating literals. Both literal kinds move in 3.5: an imaginary `Constant`
+  needs fresh nested IR nodes when instantiated, and a floating `Constant`
+  carries what `x87_literal` needs so lowering keeps the excess-precision
+  decision, which depends on its context (`module.rs` changes it inside constant
+  initializers).
 
 ## Open questions
 
