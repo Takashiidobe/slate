@@ -159,6 +159,12 @@ Every `ExprNode` has a header and a kind:
 | `site`       | `Span<()>` made with `derive` (fresh `NodeId`): spelling, expansion, provenance, macro origin |
 | `macros`     | macro value expansions and holes opened at this node, from `MacroStructure`               |
 
+The `site` is an AST `Span<()>` only for now. Its `NodeId` is never read, and
+it carries lexer flags HIR does not need. slate-5exy.29.6 replaces it with a
+`Site` (locations, provenance, macro origin) converted to an IR span when
+lowering derives an IR node. A node is not itself a `Span<Expr>`, because the
+`ExprId` is its identity.
+
 HIR has no AST back-pointer, and lowering never sees an AST `NodeId`. The
 pre-sema syntactic analyses are applied by the elaborator as it builds each
 node:
@@ -383,8 +389,8 @@ commit are allowed; regenerate FileChecks with the phase.
 | 1     | slate-5exy.29.1          | this page                                                                             |
 | 2     | slate-5exy.29.2          | `sema/hir.rs`: arena, ids, node types; no producers                                   |
 | 3     | slate-5exy.29.3 (.1–.5)  | expressions per family; `Lowerer::expr`/`place` take `ExprId`                         |
-| 4     | slate-5exy.29.4          | statements; checker and `validate::analyze` become one walk                           |
-| 5     | slate-5exy.29.5          | declarations, initializer plans, bound VLA extents                                    |
+| 4     | slate-5exy.29.4          | statements                                                                            |
+| 5     | slate-5exy.29.5          | declarations, initializer plans, bound VLA extents; checker and `validate::analyze` become one walk |
 | 6     | slate-5exy.29.6          | delete leftover tables and missing-fact `Internal`s, port dump paths, update docs     |
 
 During phase 3, statements and declarations are still AST and reach an
