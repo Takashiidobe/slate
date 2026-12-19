@@ -308,10 +308,10 @@ state.
 - `numeric::binary_rule` / `unary_rule`, `atomic::fetch_rule` and
   `asm_operand_rule` take typed operands (`QualType` plus category), so they
   work on HIR without knowing about AST.
-- The constant folder (`constant_value_with_context`) folds HIR subtrees. The
-  elaborator calls it for case labels, array sizes, ICEs and null pointer
-  constants right after building the subtree, and replaces a folded node with
-  `Constant`.
+- `constant_value(e)` types the AST root and calls `TypeResolver::fold` on
+  its HIR node. Case labels, array sizes, ICEs, null pointer constants and
+  the expression dump all use this entry point. Syntactic checks for ICEs
+  and GCC comma operands still inspect the AST.
 
 ## Migration
 
@@ -366,8 +366,7 @@ it and phase 6 deletes it.
   assignment, `++`/`--`, comma and `?:`. `__real__`/`__imag__` stay `Ast`.
 - 3.2 migrated: explicit casts (classification moved from the checker to the
   typer, `record_explicit_cast`; a union cast is `UnionCast`), integer, `bool`
-  and character literals (`Constant`, read by lowering through
-  `constant_operand`) and `nullptr` (`Null`). These stay `Ast`: an MSVC lvalue
+  and character literals (`Constant`) and `nullptr` (`Null`). These stay `Ast`: an MSVC lvalue
   cast, imaginary integer literals and floating literals. An MSVC lvalue cast
   converts when read and reinterprets its operand's storage when assigned
   (`*(T *)&value`), so one node cannot hold both. In 3.5 the parent decides:
@@ -429,8 +428,8 @@ it and phase 6 deletes it.
   fixed-point literals are `Constant`. A floating `Constant` also carries
   `x87_extended`, the literal decoded as `long double`. It is set only on
   targets with x87 excess precision, and its value is decoded without excess
-  precision. `constant_operand` takes the lowering `Context` and applies
-  `Context::x87_literal`, so the in-initializer context still decides. It
+  precision. `TypeResolver::fold` applies `Context::x87_literal` using
+  the caller's numeric context. It
   re-derives nested node ids (the real and imaginary members of an imaginary
   literal). `Paren` is erased like `_Generic`: its `hir_ids` entry is the
   operand's node. The library-root wrap still applies to it, because `assert`
@@ -526,11 +525,10 @@ it and phase 6 deletes it.
   so it never calls `constant_value` or `constant_condition`. `Hir::slot_steps`
   no longer answers `Deref(Offset)` for a subscript and `expansion_of` is gone:
   nothing asked either.
-- 3.5.6.4 (in progress): `TypeResolver::fold(id)` (`hir_fold.rs`) folds a HIR
-  node. `constant_value(e)` types its root and folds the root's node; a form
-  `fold` does not handle yet returns the `UNPORTED` sentinel, which always
-  propagates (also out of an untaken `?:` arm), and the root is refolded by the
-  AST folder. Ported so far: `Constant`, `Enumerator`, `Var` and `Load(Var)` of a
+- 3.5.6.4 (in progress): `TypeResolver::fold(context, id)` in `hir_fold.rs`
+  evaluates HIR directly. A known condition lets `?:` ignore a folding
+  error in the untaken arm. Library wrappers fold their expansion.
+  The folder handles `Constant`, `Enumerator`, `Var` and `Load(Var)` of a
   constant object, `Convert`, arithmetic `Unary`, `Not`, `Binary`, `Offset`,
   `Cast`, `Conditional`, `Comma`, `Builtin` and `ConvertVector`.
   `AddressOf` walks places through `Deref`, `Field` and subscript `Offset`.
@@ -554,7 +552,7 @@ it and phase 6 deletes it.
   `Offset` preserves source order through `index_first`. The operand's
   `Convert` performs the explicit conversion once, using the recorded
   `CastKind` for pointers including the checker's null classification.
-  `Cast` rejects void and places the result at the cast site. The AST
+  `Cast` rejects void and places the result at the cast site. The
   constant folder rejects `UnionCast`, even when ordinary initializer
   lowering can build the aggregate. Elaboration records
   bit and constant builtin recognition in `BuiltinFacts::Clang`, including

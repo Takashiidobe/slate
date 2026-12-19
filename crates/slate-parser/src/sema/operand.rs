@@ -4,10 +4,9 @@ use super::numeric::{Context, ResolveError, conversion};
 use super::types::TypeResolver;
 use super::validate::MicrosoftLiteralType;
 use crate::ast::{Expr, ExprKind, FixedPointKind, FixedPointRank, IntegerRank};
-use crate::const_expr::{BinaryOp, CharLiteral, FloatLiteral, FloatSuffix};
+use crate::const_expr::{BinaryOp, FloatLiteral, FloatSuffix};
 use crate::ir::{
-    ConversionKind, ConversionReason, ConversionSema, LiteralSpelling, Number, NumericType, Type,
-    ValueKind,
+    ConversionKind, ConversionReason, ConversionSema, LiteralSpelling, NumericType, Type, ValueKind,
 };
 use crate::ir::{Place, Value};
 use crate::standard_features::StandardFeatures;
@@ -140,15 +139,6 @@ impl TypeResolver {
         Some(Box::new(e.derive(ExprKind::FloatLiteral(literal))))
     }
 
-    pub(super) fn literal(&mut self, context: &Context, e: &Expr) -> Result<Operand, ResolveError> {
-        let (operand, spelling) = self.literal_constant(context, e)?;
-        if let Some(spelling) = spelling {
-            self.literal_spellings
-                .insert(operand.value.node.id, spelling);
-        }
-        Ok(operand)
-    }
-
     pub(super) fn literal_constant(
         &mut self,
         context: &Context,
@@ -166,19 +156,6 @@ impl TypeResolver {
         }
         .filter(|_| matches!(value.node.value, ValueKind::Constant(_)));
         Ok((Operand { value, c }, spelling))
-    }
-
-    pub(super) fn character_operand(
-        &mut self,
-        e: &Expr,
-        literal: &CharLiteral,
-        c: QualType,
-        number: Number,
-    ) -> Operand {
-        let operand = self.operand(e, c, ValueKind::Constant(number));
-        self.literal_spellings
-            .insert(operand.value.node.id, LiteralSpelling::character(literal));
-        operand
     }
 
     pub(super) fn real_floating_component(

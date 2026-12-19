@@ -99,7 +99,7 @@ Operand conversion (`sema/operand.rs`):
 - `binary_types` is ordered: vector, shift, family-specific, then real/complex.
   Place the new branch before anything that would capture its operands.
 - `arithmetic_type`, `arithmetic_domain`: same. The typer records the resulting
-  steps; lowering and the constant folder (`folded_operand`) only apply them.
+  steps in HIR. Lowering and the constant folder (`TypeResolver::fold`) apply them.
 
 Arithmetic (`sema/numeric.rs`, `sema/expression.rs`):
 

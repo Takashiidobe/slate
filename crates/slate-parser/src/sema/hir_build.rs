@@ -850,51 +850,9 @@ impl TypeResolver {
         })
     }
 
-    pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
-        self.hir_ids.get(&owner).map(|&id| &self.hir[id])
-    }
-
     pub(super) fn transparent_argument(&self, call: NodeId, index: usize) -> Option<usize> {
         let &id = self.hir_ids.get(&call)?;
         self.hir.transparent_member(id, index)
-    }
-
-    pub(super) fn constant_operand(
-        &mut self,
-        context: &Context,
-        e: &Expr,
-    ) -> Result<Operand, ResolveError> {
-        self.typed(e)?;
-        let Some(HirExpr {
-            kind:
-                HirKind::Constant {
-                    value,
-                    spelling,
-                    x87_extended,
-                },
-            ..
-        }) = self.hir_node(e.id)
-        else {
-            return Err(ResolveError::Internal("literal without a HIR constant"));
-        };
-        let (value, spelling, x87_extended) = (value.clone(), spelling.clone(), *x87_extended);
-        if let Some(bits) = x87_extended
-            && let Some(wide) = context.x87_literal(e, bits, &value.value.ty)
-        {
-            return Ok(Operand {
-                value: wide,
-                c: value.c,
-            });
-        }
-        let operand = Operand {
-            value: rederived(e, &value.value),
-            c: value.c,
-        };
-        if let Some(spelling) = spelling {
-            self.literal_spellings
-                .insert(operand.value.node.id, spelling);
-        }
-        Ok(operand)
     }
 
     fn update(
@@ -938,7 +896,7 @@ impl TypeResolver {
         }
     }
 
-    fn place_id(&mut self, e: &Expr) -> Result<ExprId, ResolveError> {
+    pub(super) fn place_id(&mut self, e: &Expr) -> Result<ExprId, ResolveError> {
         self.typed(e)?;
         self.hir_ids.get(&e.id).copied().ok_or(UNBUILT_OPERAND)
     }

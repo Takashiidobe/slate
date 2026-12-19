@@ -28,7 +28,6 @@ use super::ctype::{
 };
 use super::numeric::ResolveError;
 use super::operand::Operand;
-use super::typer::Slot;
 use crate::dialect::Dialect;
 use crate::standard_features::StandardFeatures;
 
@@ -1211,63 +1210,6 @@ impl TypeResolver {
         })
     }
 
-    fn constant_builtin(
-        &mut self,
-        context: &super::numeric::Context,
-        builtin: super::builtins::ConstantBuiltin,
-        callee: &crate::ast::Expr,
-        arguments: &[crate::ast::Expr],
-        ty: &Type,
-    ) -> Result<ValueKind, ResolveError> {
-        use super::builtins::ConstantBuiltin;
-        let rejected = ResolveError::Rejected("builtin call is not a constant");
-        if builtin == ConstantBuiltin::ElementwiseBitreverse {
-            let [argument] = arguments else {
-                return Err(rejected);
-            };
-            let operand = self.constant_value_with_context(context, argument)?;
-            return super::fold::elementwise_bitreverse(&operand.value, self.fold_target())
-                .ok_or(rejected);
-        }
-        if builtin.strings() {
-            let mut strings = Vec::new();
-            for argument in &arguments[..arguments.len().min(2)] {
-                let literal = super::builtins::narrow_literal(argument).ok_or(rejected.clone())?;
-                let mut units = literal.execution_units(self.target_info());
-                units.push(0);
-                strings.push(units);
-            }
-            return Self::fold_strings(
-                builtin,
-                &strings,
-                arguments
-                    .get(2)
-                    .map(|arg| self.constant_integer(arg))
-                    .transpose()?,
-                ty,
-            );
-        }
-        let signature = self.call_signature(callee, arguments)?;
-        let parameters = self
-            .ctypes
-            .function_parts(signature)
-            .ok_or(ResolveError::Internal("constant builtin signature"))?
-            .1
-            .to_vec();
-        let mut values = Vec::with_capacity(arguments.len());
-        for (argument, parameter) in arguments.iter().zip(parameters) {
-            let operand = self.constant_value_with_context(context, argument)?;
-            let operand = self.arithmetic_conversion(
-                context,
-                operand,
-                parameter,
-                crate::ir::ConversionReason::Arg,
-            )?;
-            values.push(operand.value);
-        }
-        self.fold_numeric_builtin(builtin, &values, ty)
-    }
-
     pub(super) fn fold_strings(
         builtin: super::builtins::ConstantBuiltin,
         strings: &[impl AsRef<[u32]>],
@@ -1346,525 +1288,33 @@ impl TypeResolver {
 
     pub(super) fn constant_value(&mut self, e: &crate::ast::Expr) -> Result<Operand, ResolveError> {
         let context = super::numeric::Context::for_dialect(&self.dialect);
-        if self.typed(e).is_ok()
-            && let Some(&id) = self.hir_ids.get(&e.id)
-        {
-            match self.fold(&context, id) {
-                Err(ResolveError::Unimplemented(super::hir_fold::UNPORTED)) => {}
-                folded => return folded,
-            }
-        }
-        self.constant_value_with_context(&context, e)
-    }
-
-    fn constant_count(&mut self, c: QualType) -> Result<(QualType, ValueKind), ResolveError> {
-        let Extent::Fixed(count) = self.count_extent(c)? else {
-            return Err(ResolveError::Rejected(
-                "_Countof of a variable length array",
-            ));
-        };
-        Ok((
-            self.ctypes.size_type(self.dialect.target()),
-            ValueKind::Constant(Number::Integer(count.into())),
-        ))
-    }
-
-    pub(super) fn constant_value_with_context(
-        &mut self,
-        context: &super::numeric::Context,
-        e: &crate::ast::Expr,
-    ) -> Result<Operand, ResolveError> {
-        use super::initializer::InitializerSource;
         use crate::ast::ExprKind;
-        let (ty, kind) = match &e.value {
-            ExprKind::Paren(inner) => return self.constant_value_with_context(context, inner),
-            ExprKind::Identifier(_) => {
-                let mut operand = self
-                    .constant(e)
-                    .cloned()
-                    .ok_or(ResolveError::Rejected("nonconstant or unknown identifier"))?;
-                if let Some(spelling) = self.enumerator_spelling(e) {
-                    operand.value.node = e.derive(operand.value.node.value);
-                    self.literal_spellings
-                        .insert(operand.value.node.id, spelling);
-                }
-                return Ok(operand);
+        let id = self.place_id(e).map_err(|error| {
+            if !matches!(error, ResolveError::Unimplemented(_)) && !self.unbound_builtin_name(e) {
+                return error;
             }
-            ExprKind::CompoundLiteral { ty, initializer } => {
-                let c = self.typed(e)?.c;
-                if !ty.specifiers.is_constexpr && !matches!(self.ir_type(c), Type::Vector { .. }) {
-                    return self.literal(context, e);
-                }
-                let value = self.constant_initializer(
-                    e,
-                    c,
-                    InitializerSource::CompoundLiteral(initializer),
-                )?;
-                return Ok(Operand { c, value });
+            // an untyped root has no HIR site for the constant-expression diagnostic
+            let mut first = e;
+            while let ExprKind::Paren(inner)
+            | ExprKind::Unary { operand: inner, .. }
+            | ExprKind::Binary { left: inner, .. }
+            | ExprKind::Cast { value: inner, .. } = &first.value
+            {
+                first = inner;
             }
-            ExprKind::Member {
-                base,
-                field,
-                arrow: false,
-            } => {
-                let c = self.typed(e)?.c;
-                let base = self.constant_value_with_context(context, base)?;
-                let value = self.constant_member(base.value, &field.value, e)?;
-                let value = self.constant_zero(value, c, e)?;
-                return Ok(Operand { c, value });
-            }
-            ExprKind::CharLiteral(literal) => {
-                let (c, number) = self.character_constant(literal)?;
-                return Ok(self.character_operand(e, literal, c, number));
-            }
-            ExprKind::SizeOfExpr(operand) | ExprKind::AlignOfExpr(operand, _) => {
-                let ty = self.expression_type(operand)?;
-                if matches!(e.value, ExprKind::SizeOfExpr(_)) && self.ctypes.is_function(ty) {
-                    let c = self.ctypes.size_type(self.dialect.target());
-                    return Ok(Operand {
-                        c,
-                        value: Value {
-                            ty: self.ir_type(c),
-                            node: e.derive(ValueKind::Constant(Number::Integer(1u8.into()))),
-                        },
-                    });
+            match first.value {
+                ExprKind::Assign { .. } | ExprKind::Postfix { .. } => {
+                    ResolveError::Rejected("nonliteral numeric expression")
                 }
-                if self.ctypes.is_function(ty) {
-                    let n = self.function_alignment(operand);
-                    let c = self.ctypes.size_type(self.dialect.target());
-                    return Ok(Operand {
-                        c,
-                        value: Value {
-                            ty: self.ir_type(c),
-                            node: e.derive(ValueKind::Constant(Number::Integer(n.into()))),
-                        },
-                    });
-                }
-                if matches!(e.value, ExprKind::SizeOfExpr(_))
-                    && self.has_runtime_size(&self.ir_type(ty))
+                ExprKind::Identifier(_)
+                    if self.object(first).is_none() && self.constant(first).is_none() =>
                 {
-                    return Err(ResolveError::Rejected(
-                        "sizeof of a variably modified type is not a constant",
-                    ));
+                    ResolveError::Rejected("nonconstant or unknown identifier")
                 }
-                let atomic = self.ctypes.quals(ty).is_atomic;
-                let layout = if matches!(e.value, ExprKind::SizeOfExpr(_)) {
-                    self.measured_storage(&self.ir_type(ty), atomic, true)
-                        .map_err(|error| match error {
-                            ResolveError::Rejected("incomplete field type") => {
-                                ResolveError::Rejected("sizeof of incomplete type")
-                            }
-                            error => error,
-                        })?
-                } else {
-                    self.alignof_object_storage(&self.ir_type(ty), atomic)?
-                };
-                let layout = self.declared_storage(ty, layout)?;
-                let n = if matches!(e.value, ExprKind::SizeOfExpr(_)) {
-                    layout.size_bytes
-                } else {
-                    let natural = self.preferred_alignment(
-                        e,
-                        &self.ir_type(ty),
-                        u64::from(layout.alignment_bytes),
-                    );
-                    self.object_alignment(operand, natural)
-                };
-                (
-                    self.ctypes.size_type(self.dialect.target()),
-                    ValueKind::Constant(Number::Integer(n.into())),
-                )
+                _ => error,
             }
-            ExprKind::Conditional {
-                condition,
-                then_value,
-                else_value,
-            } => {
-                let condition = self.constant_value_with_context(context, condition)?;
-                let left = match then_value {
-                    Some(left) => self.constant_value_with_context(context, left),
-                    None => Ok(condition.clone()),
-                };
-                let right = self.constant_value_with_context(context, else_value);
-                self.typed(e)?;
-                let (left, right) = match (left, right) {
-                    (Ok(left), Ok(right)) => (
-                        self.folded_operand(context, e, Slot::Then, left)?,
-                        self.folded_operand(context, e, Slot::Else, right)?,
-                    ),
-                    (left, right) => {
-                        let truth = context.condition(condition.value.clone());
-                        return match super::fold::integer_constant(&truth, self.fold_target()) {
-                            Some(truth) if truth.sign() == Sign::NoSign => {
-                                self.folded_operand(context, e, Slot::Else, right?)
-                            }
-                            Some(_) => self.folded_operand(context, e, Slot::Then, left?),
-                            None => left.and(right),
-                        };
-                    }
-                };
-                (
-                    left.c,
-                    ValueKind::Conditional {
-                        condition: Box::new(context.condition(condition.value)),
-                        then_value: Box::new(left.value),
-                        else_value: Box::new(right.value),
-                    },
-                )
-            }
-            ExprKind::TypesCompatible { left_ty, right_ty } => (
-                self.ctypes.int(),
-                ValueKind::Constant(Number::SignedInteger(
-                    u8::from(self.types_compatible(left_ty, right_ty)?.0).into(),
-                )),
-            ),
-            ExprKind::Call { callee, arguments }
-                if super::expression::choose_expr_operands(callee, arguments).is_some() =>
-            {
-                let chosen = self.chosen_expr(callee, arguments)?;
-                return self.constant_value(chosen);
-            }
-            ExprKind::Call { callee, arguments }
-                if self
-                    .builtin_callee(callee, arguments)
-                    .and_then(|(builtin, _)| super::builtins::custom_builtin(builtin))
-                    .is_some_and(|custom| {
-                        matches!(custom, super::builtins::CustomBuiltin::ClassifyType)
-                    }) =>
-            {
-                let [operand] = arguments.as_slice() else {
-                    return Err(ResolveError::Rejected("classify builtin arity"));
-                };
-                let operand = self.operand_type(operand)?;
-                let operand = self.ctypes.lvalue_conversion(operand);
-                let class = super::expression::type_class(&self.ctypes, operand)
-                    .ok_or(ResolveError::Unimplemented("classify builtin operand"))?;
-                (
-                    self.ctypes.int(),
-                    ValueKind::Constant(Number::SignedInteger(class.into())),
-                )
-            }
-            ExprKind::Call { callee, arguments }
-                if self
-                    .builtin_callee(callee, arguments)
-                    .and_then(|(builtin, _)| super::builtins::custom_builtin(builtin))
-                    .is_some_and(|custom| {
-                        matches!(custom, super::builtins::CustomBuiltin::OverflowDiscard(_))
-                    }) =>
-            {
-                let [left, right, result] = arguments.as_slice() else {
-                    return Err(ResolveError::Rejected("overflow builtin argument count"));
-                };
-                let c = self.typed(e)?.c;
-                let left = self.constant_value_with_context(context, left)?;
-                let right = self.constant_value_with_context(context, right)?;
-                let result = self.operand_type(result)?;
-                let Some(super::builtins::CustomBuiltin::OverflowDiscard(op)) = self
-                    .builtin_callee(callee, arguments)
-                    .and_then(|(builtin, _)| super::builtins::custom_builtin(builtin))
-                else {
-                    return Err(ResolveError::Internal("overflow builtin"));
-                };
-                (
-                    c,
-                    self.fold_overflow(
-                        e.as_ref(),
-                        op,
-                        left,
-                        right,
-                        self.ir_type(result),
-                        &self.ir_type(c),
-                    )?,
-                )
-            }
-            ExprKind::Call { callee, arguments }
-                if super::expression::constant_p_operand(callee, arguments).is_some() =>
-            {
-                let operand = super::expression::constant_p_operand(callee, arguments)
-                    .ok_or(ResolveError::Internal("__builtin_constant_p"))?;
-                (
-                    self.typed(e)?.c,
-                    ValueKind::Constant(Number::SignedInteger(
-                        u8::from(self.builtin_constant_p(operand)).into(),
-                    )),
-                )
-            }
-            ExprKind::Call { callee, arguments }
-                if super::builtins::BitBuiltin::of_call(callee, arguments).is_some() =>
-            {
-                let (builtin, arguments) = super::builtins::BitBuiltin::of_call(callee, arguments)
-                    .ok_or(ResolveError::Internal("bit builtin"))?;
-                let c = self.typed(e)?.c;
-                let signature = self.call_signature(callee, arguments)?;
-                let parameters = self
-                    .ctypes
-                    .function_parts(signature)
-                    .ok_or(ResolveError::Internal("bit builtin signature"))?
-                    .1
-                    .to_vec();
-                let mut values = Vec::with_capacity(arguments.len());
-                for (argument, parameter) in arguments.iter().zip(parameters) {
-                    let operand = self.constant_value_with_context(context, argument)?;
-                    let operand = self.arithmetic_conversion(
-                        context,
-                        operand,
-                        parameter,
-                        crate::ir::ConversionReason::Arg,
-                    )?;
-                    values.push(operand.value);
-                }
-                let argument = values
-                    .first()
-                    .ok_or(ResolveError::Internal("bit builtin argument"))?;
-                let n =
-                    super::fold::bit_builtin(builtin, argument, values.get(1), self.fold_target())
-                        .ok_or(ResolveError::Rejected("builtin call is not a constant"))?;
-                (
-                    c,
-                    ValueKind::Constant(super::fold::integer_number(&self.ir_type(c), n)),
-                )
-            }
-            ExprKind::ConvertVector { value, .. } => {
-                let c = self.typed(e)?.c;
-                let operand = self.constant_value_with_context(context, value)?;
-                (
-                    c,
-                    self.fold_vector_conversion(context, operand, c, e.as_ref())?,
-                )
-            }
-            ExprKind::Call { callee, arguments }
-                if super::builtins::is_shufflevector(callee, arguments) =>
-            {
-                let [left, right, indices @ ..] = arguments.as_slice() else {
-                    return Err(ResolveError::Internal("shuffle builtin arity"));
-                };
-                let left = self.constant_value_with_context(context, left)?;
-                let right = self.constant_value_with_context(context, right)?;
-                let (c, Some(mask)) = self.shuffle(left.c, right.c, indices)? else {
-                    return Err(ResolveError::Rejected(
-                        "shuffle builtin mask is not constant",
-                    ));
-                };
-                (c, self.fold_shuffle(left, right, &mask, e.as_ref())?)
-            }
-            ExprKind::Call { callee, arguments } if mask_register_call(callee).is_some() => {
-                let (op, record) =
-                    mask_register_call(callee).ok_or(ResolveError::Internal("mask builtin"))?;
-                let c = self.typed(e)?.c;
-                let ty = self.ir_type(c);
-                let operands = arguments
-                    .iter()
-                    .map(|arg| self.constant_integer(arg))
-                    .collect::<Result<Vec<_>, _>>()?;
-                let value = Self::constant_mask_builtin(op, record, &operands, &ty)?;
-                (
-                    c,
-                    ValueKind::Constant(super::fold::integer_number(&ty, value)),
-                )
-            }
-            ExprKind::Call { callee, arguments }
-                if self.constant_builtin_call(callee, arguments).is_some() =>
-            {
-                let (builtin, arguments) = self
-                    .constant_builtin_call(callee, arguments)
-                    .ok_or(ResolveError::Internal("constant builtin"))?;
-                let c = self.typed(e)?.c;
-                let ty = self.ir_type(c);
-                (
-                    c,
-                    self.constant_builtin(context, builtin, callee, arguments, &ty)?,
-                )
-            }
-            ExprKind::SizeOfType { ty } | ExprKind::AlignOf { ty, .. } => {
-                let resolved = self.type_name(ty)?;
-                let atomic = self.ctypes.quals(resolved).is_atomic;
-                let ty = self.ir_type(resolved);
-                if matches!(e.value, ExprKind::SizeOfType { .. }) && self.has_runtime_size(&ty) {
-                    return Err(ResolveError::Rejected(
-                        "sizeof of a variably modified type is not a constant",
-                    ));
-                }
-                let layout = self
-                    .measured_storage(&ty, atomic, matches!(e.value, ExprKind::SizeOfType { .. }))
-                    .map_err(|error| match error {
-                        ResolveError::Rejected("incomplete field type") => {
-                            ResolveError::Rejected("sizeof of incomplete type")
-                        }
-                        error => error,
-                    })?;
-                let layout = self.declared_storage(resolved, layout)?;
-                let n = if matches!(e.value, ExprKind::SizeOfType { .. }) {
-                    layout.size_bytes
-                } else {
-                    self.preferred_alignment(e, &ty, u64::from(layout.alignment_bytes))
-                };
-                (
-                    self.ctypes.size_type(self.dialect.target()),
-                    ValueKind::Constant(Number::Integer(n.into())),
-                )
-            }
-            ExprKind::OffsetOf { ty, member } => {
-                let ty = self.resolve_type_name(ty)?;
-                let ty = self.object_type(ty, "void offsetof")?;
-                let path = self.offsetof_member(ty, member)?;
-                if !path.runtime_indices.is_empty() {
-                    return Err(ResolveError::Rejected("offsetof with a nonconstant index"));
-                }
-                let n = path.offset;
-                (
-                    self.ctypes.size_type(self.dialect.target()),
-                    ValueKind::Constant(Number::Integer(n.into())),
-                )
-            }
-            ExprKind::MaxOf { .. } | ExprKind::MinOf { .. } => {
-                let value = self.constant_operand(context, e)?;
-                (value.c, value.value.node.value)
-            }
-            ExprKind::CountOfType { ty } => {
-                let c = self.type_name(ty)?;
-                self.constant_count(c)?
-            }
-            ExprKind::CountOfExpr(operand) => {
-                let c = self.count_operand(operand)?;
-                self.constant_count(c)?
-            }
-            ExprKind::Binary { op, left, right } => {
-                let left = self.constant_value_with_context(context, left)?;
-                let right = self.constant_value_with_context(context, right)?;
-                let c = self.typed(e)?.c;
-                if self.ctypes.is_pointer(left.c) || self.ctypes.is_pointer(right.c) {
-                    return self.constant_pointer_binary(e, c, *op, left, right);
-                }
-                let (left, right) = if matches!(
-                    op,
-                    crate::const_expr::BinaryOp::And | crate::const_expr::BinaryOp::Or
-                ) {
-                    (left, right)
-                } else {
-                    (
-                        self.folded_operand(context, e, Slot::Left, left)?,
-                        self.folded_operand(context, e, Slot::Right, right)?,
-                    )
-                };
-                let (ty, kind) = context.emit_binary(*op, left.value, right.value)?;
-                return Ok(Operand {
-                    value: Value {
-                        ty,
-                        node: e.derive(kind),
-                    },
-                    c,
-                });
-            }
-            ExprKind::Unary {
-                op: crate::const_expr::UnaryOp::AddrOf,
-                operand,
-            } => {
-                let (address, _) = self.constant_place(context, operand)?;
-                let c = self.typed(e)?.c;
-                return self.constant_pointer(e, c, address);
-            }
-            ExprKind::Unary { op, operand } => {
-                use crate::const_expr::UnaryOp;
-                let operand = self.constant_value_with_context(context, operand)?;
-                if self.ctypes.is_pointer(operand.c) {
-                    if *op != UnaryOp::Not {
-                        return Err(ResolveError::Rejected("nonconstant unary expression"));
-                    }
-                    let null = self.pointer_address(&operand)?.sign() == Sign::NoSign;
-                    return Ok(self.constant_truth(e, null));
-                }
-                match op {
-                    UnaryOp::Plus | UnaryOp::Minus | UnaryOp::BitNot => {
-                        self.typed(e)?;
-                        let operand = self.folded_operand(context, e, Slot::Operand, operand)?;
-                        if *op == UnaryOp::Plus {
-                            return Ok(operand);
-                        }
-                        let (ty, kind) = context.emit_unary_arith(*op, operand.value)?;
-                        return Ok(Operand {
-                            value: Value {
-                                ty,
-                                node: e.derive(kind),
-                            },
-                            c: operand.c,
-                        });
-                    }
-                    UnaryOp::Not => (
-                        self.ctypes.int(),
-                        ValueKind::Unary {
-                            op: crate::ir::UnaryArithOp::Not,
-                            operand: Box::new(context.condition(operand.value)),
-                            semantics: crate::ir::ArithSema::Exact,
-                        },
-                    ),
-                    UnaryOp::Real | UnaryOp::Imag => {
-                        self.typed(e)?;
-                        return self.constant_component(e, operand, *op == UnaryOp::Imag);
-                    }
-                    _ => return Err(ResolveError::Rejected("nonconstant unary expression")),
-                }
-            }
-            ExprKind::Comma { left, right } => {
-                let left = self.constant_value_with_context(context, left)?;
-                let right = self.constant_value_with_context(context, right)?;
-                (
-                    right.c,
-                    ValueKind::Sequence {
-                        left: Box::new(left.value),
-                        right: Box::new(right.value),
-                    },
-                )
-            }
-            ExprKind::Generic {
-                controlling,
-                associations,
-            } => {
-                let selected = self.generic_selection(controlling, associations)?;
-                return self.constant_value_with_context(context, selected);
-            }
-            ExprKind::Cast { ty, value } => {
-                let ty = self.resolve_type_name(ty)?;
-                self.object_type(ty, "void constant cast")?;
-                let null = self.null_pointer_constant(value);
-                let value = self.constant_value_with_context(context, value)?;
-                if self.ctypes.is_pointer(ty) || self.ctypes.is_pointer(value.c) {
-                    let to = self.ctypes.unqualified(ty);
-                    let cast = self
-                        .ctypes
-                        .classify_conversion(
-                            value.c,
-                            to,
-                            super::ctype::convert::ConversionContext::Cast,
-                            null,
-                        )?
-                        .kind;
-                    let mut operand = self.constant_pointer_cast(value, to, cast)?;
-                    operand.value.node = e.derive(operand.value.node.value);
-                    return Ok(operand);
-                }
-                let mut operand = self.arithmetic_conversion(
-                    context,
-                    value,
-                    ty,
-                    crate::ir::ConversionReason::Explicit,
-                )?;
-                operand.value.node = e.derive(operand.value.node.value);
-                return Ok(operand);
-            }
-            _ => return self.literal(context, e),
-        };
-        let truth = matches!(
-            kind,
-            ValueKind::Unary {
-                op: crate::ir::UnaryArithOp::Not,
-                ..
-            }
-        );
-        let mut operand = self.operand(e, ty, kind);
-        if truth {
-            operand.value.ty = Type::Bool;
-        }
-        Ok(operand)
+        })?;
+        self.fold(&context, id)
     }
 
     pub(super) fn pointer_address(&self, operand: &Operand) -> Result<BigInt, ResolveError> {
@@ -2023,67 +1473,6 @@ impl TypeResolver {
         }
     }
 
-    fn constant_place(
-        &mut self,
-        context: &super::numeric::Context,
-        e: &crate::ast::Expr,
-    ) -> Result<(BigInt, Type), ResolveError> {
-        use crate::ast::ExprKind;
-        use crate::const_expr::UnaryOp;
-        match &e.value {
-            ExprKind::Paren(inner) => self.constant_place(context, inner),
-            ExprKind::Unary {
-                op: UnaryOp::Deref,
-                operand,
-            } => self.constant_pointee(context, operand),
-            ExprKind::Member { base, field, arrow } => {
-                let (address, record) = if *arrow {
-                    self.constant_pointee(context, base)?
-                } else {
-                    self.constant_place(context, base)?
-                };
-                let (ty, offset) = self.offsetof_field(record, &field.value)?;
-                Ok((address + offset, ty))
-            }
-            ExprKind::Index { base, index } => {
-                let base_type = self.expression_type(base)?;
-                let (base, index, base_type) = if self.ctypes.is_integer(base_type) {
-                    (index, base, self.expression_type(index)?)
-                } else {
-                    (base, index, base_type)
-                };
-                let (address, element) = if self.ctypes.is_pointer(base_type) {
-                    self.constant_pointee(context, base)?
-                } else {
-                    let (address, array) = self.constant_place(context, base)?;
-                    let Type::Array { element, .. } = array else {
-                        return Err(ResolveError::Rejected("address of a nonconstant object"));
-                    };
-                    (address, *element)
-                };
-                let index = self.constant_value_with_context(context, index)?;
-                let index = super::fold::integer_constant(&index.value, self.fold_target())
-                    .ok_or(ResolveError::Rejected("nonconstant index"))?;
-                let size = BigInt::from(self.storage(element.clone())?.size_bytes);
-                Ok((address + index * size, element))
-            }
-            _ => Err(ResolveError::Rejected("address of a nonconstant object")),
-        }
-    }
-
-    fn constant_pointee(
-        &mut self,
-        context: &super::numeric::Context,
-        pointer: &crate::ast::Expr,
-    ) -> Result<(BigInt, Type), ResolveError> {
-        let pointer = self.constant_value_with_context(context, pointer)?;
-        let pointee = self
-            .ctypes
-            .pointee(pointer.c)
-            .ok_or(ResolveError::Rejected("address of a nonconstant object"))?;
-        Ok((self.pointer_address(&pointer)?, self.ir_type(pointee)))
-    }
-
     pub(super) fn constant_pointer_cast(
         &mut self,
         operand: Operand,
@@ -2150,23 +1539,6 @@ impl TypeResolver {
                 ConversionSema::Exact,
             ),
             c: to,
-        })
-    }
-
-    fn folded_operand(
-        &mut self,
-        context: &super::numeric::Context,
-        owner: &crate::ast::Expr,
-        slot: Slot,
-        operand: Operand,
-    ) -> Result<Operand, ResolveError> {
-        let steps = self
-            .slot_steps(owner.id, slot)
-            .ok_or(ResolveError::Internal(
-                "operand conversion not recorded by the typer",
-            ))?;
-        steps.into_iter().try_fold(operand, |operand, step| {
-            self.arithmetic_conversion(context, operand, step.to, step.reason)
         })
     }
 
@@ -2242,14 +1614,6 @@ impl TypeResolver {
                 .then(|| self.folded_objects.get(id))
                 .flatten()
         })
-    }
-
-    pub(super) fn enumerator_spelling(
-        &self,
-        e: &crate::ast::Expr,
-    ) -> Option<crate::ir::LiteralSpelling> {
-        let id = self.references.get(&e.id)?;
-        self.enumerator_spellings.get(id).cloned()
     }
 
     pub(super) fn folds_object_bounds(
@@ -6045,12 +5409,5 @@ fn ordering(ordering: std::cmp::Ordering) -> BigInt {
         std::cmp::Ordering::Less => BigInt::from(-1),
         std::cmp::Ordering::Equal => BigInt::from(0),
         std::cmp::Ordering::Greater => BigInt::from(1),
-    }
-}
-
-fn mask_register_call(callee: &crate::ast::Expr) -> Option<(super::builtins::MaskRegister, &str)> {
-    match &callee.value {
-        crate::ast::ExprKind::Identifier(name) => super::builtins::mask_register_builtin(name),
-        _ => None,
     }
 }

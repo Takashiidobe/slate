@@ -1208,17 +1208,6 @@ impl TypeResolver {
         Ok(Typed::rvalue(returned))
     }
 
-    pub(super) fn call_signature(
-        &mut self,
-        callee: &Expr,
-        arguments: &[Expr],
-    ) -> Result<QualType, ResolveError> {
-        match self.builtin_call_signature(callee, arguments)? {
-            Some((_, signature)) => Ok(signature),
-            None => self.callee_signature(callee, arguments),
-        }
-    }
-
     fn builtin_call_signature(
         &mut self,
         callee: &Expr,

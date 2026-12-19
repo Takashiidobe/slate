@@ -15,8 +15,6 @@ use crate::ir::{
     ArithSema, BindingId, ConversionReason, Number, Type, UnaryArithOp, Value, ValueKind,
 };
 
-pub(super) const UNPORTED: &str = "constant form the HIR folder does not fold yet";
-
 impl TypeResolver {
     pub(super) fn fold(&mut self, context: &Context, id: ExprId) -> Result<Operand, ResolveError> {
         let site = self.hir[id].site.clone();
@@ -87,7 +85,7 @@ impl TypeResolver {
             }
             HirKind::CompoundLiteral(Some(plan)) => {
                 let plan = plan.clone()?;
-                let value = self.fold_initializer(&site, c, &plan)?;
+                let value = self.fold_initializer(context, &site, c, &plan)?;
                 Ok(Operand { c, value })
             }
             HirKind::PredefinedName(_) => {
@@ -230,10 +228,6 @@ impl TypeResolver {
                 let right = self.fold(context, else_value);
                 let (left, right) = match (left, right) {
                     (Ok(left), Ok(right)) => (left, right),
-                    (unported @ Err(ResolveError::Unimplemented(UNPORTED)), _)
-                    | (_, unported @ Err(ResolveError::Unimplemented(UNPORTED))) => {
-                        return unported;
-                    }
                     (left, right) => {
                         let truth = context.condition(condition.value);
                         return match super::fold::integer_constant(&truth, self.fold_target()) {
@@ -268,7 +262,39 @@ impl TypeResolver {
                 };
                 Ok(self.operand(&site, right.c, kind))
             }
-            _ => Err(ResolveError::Unimplemented(UNPORTED)),
+            &HirKind::Swizzle { vector, .. } => {
+                self.fold(context, vector)?;
+                Err(ResolveError::Rejected("constant member of non-record"))
+            }
+            &HirKind::UnionCast { operand, .. } => {
+                let value = self.fold(context, operand)?;
+                if self.ctypes.is_pointer(value.c) {
+                    return Err(ResolveError::Rejected(
+                        "conversion between a struct or union and an unrelated type",
+                    ));
+                }
+                Err(ResolveError::Unimplemented("arithmetic conversion"))
+            }
+            HirKind::Update(update) if !update.postfix && update.value.is_none() => {
+                self.fold(context, update.target)?;
+                Err(ResolveError::Rejected("nonconstant unary expression"))
+            }
+            &HirKind::LibraryAssert { expansion, .. }
+            | &HirKind::DiscardedAssert { expansion, .. }
+            | &HirKind::LibraryCall { expansion, .. } => self.fold(context, expansion),
+            HirKind::Ast
+            | HirKind::Null
+            | HirKind::Assign { .. }
+            | HirKind::Update(_)
+            | HirKind::Call { .. }
+            | HirKind::VectorElement { .. }
+            | HirKind::VaArg { .. }
+            | HirKind::BitCast(_)
+            | HirKind::LabelAddress(_)
+            | HirKind::StatementExpression { .. }
+            | HirKind::BlockLiteral { .. } => {
+                Err(ResolveError::Rejected("nonliteral numeric expression"))
+            }
         }
     }
 

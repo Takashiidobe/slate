@@ -1136,24 +1136,6 @@ impl TypeResolver {
         Ok(self.operand(site, operand.c, ValueKind::Constant(zero)))
     }
 
-    pub(super) fn constant_member(
-        &self,
-        mut value: Value,
-        field: &str,
-        anchor: &Expr,
-    ) -> Result<Value, ResolveError> {
-        let (Shape::Struct(fields) | Shape::Union(fields)) = self.shape(&value.ty)? else {
-            return Err(ResolveError::Rejected("constant member of non-record"));
-        };
-        let path = self
-            .field_path(&fields, field)
-            .ok_or(ResolveError::Rejected("unknown constant member"))?;
-        for (target, ty) in path {
-            value = constant_projection(self, value, target, ty, anchor)?;
-        }
-        Ok(value)
-    }
-
     pub(super) fn fold_member(
         &self,
         mut value: Value,
@@ -1178,52 +1160,24 @@ impl TypeResolver {
         })
     }
 
-    pub(super) fn constant_initializer(
-        &mut self,
-        anchor: &Expr,
-        c: QualType,
-        source: InitializerSource<'_>,
-    ) -> Result<Value, ResolveError> {
-        let plan = self.constant_plan(anchor.id, c, source)?;
-        let exprs = initializer_exprs(source);
-        self.replay_constant(anchor, c, &plan, Some(&exprs))
-    }
-
     pub(super) fn fold_initializer(
         &mut self,
+        context: &super::numeric::Context,
         anchor: &Span<()>,
         c: QualType,
         plan: &InitializerPlan,
     ) -> Result<Value, ResolveError> {
-        self.replay_constant(anchor, c, plan, None)
-    }
-
-    fn replay_constant<T: Clone>(
-        &mut self,
-        anchor: &Span<T>,
-        c: QualType,
-        plan: &InitializerPlan,
-        exprs: Option<&HashMap<NodeId, &Expr>>,
-    ) -> Result<Value, ResolveError> {
-        let context = super::numeric::Context::for_dialect(self.dialect());
         let mut root = None;
         let missing = ResolveError::Internal("missing constant initializer element");
         for write in &plan.writes {
             let element = |types: &mut TypeResolver, id: NodeId, to: QualType| {
-                let operand = if let Some(exprs) = exprs {
-                    types.constant_value(exprs.get(&id).copied().ok_or(missing.clone())?)?
-                } else {
-                    let id = *types
-                        .hir_ids
-                        .get(&id)
-                        .ok_or(ResolveError::Unimplemented(super::hir_fold::UNPORTED))?;
-                    types.fold(&context, id)?
-                };
+                let id = *types.hir_ids.get(&id).ok_or(missing.clone())?;
+                let operand = types.fold(context, id)?;
                 if types.ctypes.compatible(operand.c, to) {
                     Ok(operand.value)
                 } else {
                     types
-                        .arithmetic_conversion(&context, operand, to, ConversionReason::Assign)
+                        .arithmetic_conversion(context, operand, to, ConversionReason::Assign)
                         .map(|operand| operand.value)
                 }
             };
@@ -1247,22 +1201,17 @@ impl TypeResolver {
                         }),
                     })
                 }
-                Planned::CodeUnits { expr, c } => Entry::Leaf(if let Some(exprs) = exprs {
-                    self.string_initializer(exprs.get(expr).copied().ok_or(missing.clone())?, *c)?
-                } else {
-                    let id = *self
-                        .hir_ids
-                        .get(expr)
-                        .ok_or(ResolveError::Unimplemented(super::hir_fold::UNPORTED))?;
+                Planned::CodeUnits { expr, c } => Entry::Leaf({
+                    let id = *self.hir_ids.get(expr).ok_or(missing.clone())?;
                     let super::hir::ExprKind::StringLiteral(units) = &self.hir[id].kind else {
-                        return Err(ResolveError::Unimplemented(super::hir_fold::UNPORTED));
+                        return Err(ResolveError::Internal("expected string initializer"));
                     };
                     self.code_units(&self.hir[id].site.clone(), *c, units.clone())?
                 }),
             };
             place_entry(&mut root, write, entry, &|c| self.initializer_builder(c))?;
         }
-        let value = finish_entry(root, &anchor.derive(()))?;
+        let value = finish_entry(root, anchor)?;
         self.constant_zero(value, c, anchor)
     }
 

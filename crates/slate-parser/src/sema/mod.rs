@@ -58,7 +58,7 @@ pub use validate::{SemaError, SemaErrors};
 
 use crate::ast::{DeclKind, Expr, StmtKind, TranslationUnit};
 use crate::ir::{NameResolution, Value};
-use numeric::{Context, ResolveError};
+use numeric::ResolveError;
 
 const STACK_RED_ZONE: usize = 512 << 10;
 const STACK_GROWTH: usize = 16 << 20;
@@ -120,7 +120,6 @@ fn resolve_expression_roots(
     unit: &TranslationUnit,
     names: &NameResolution,
 ) -> Result<Vec<Value>, ResolveError> {
-    let context = Context::for_dialect(&unit.dialect);
     let mut expressions: Vec<&Expr> = Vec::new();
     let mut types = types::TypeResolver::with_names(unit, names);
     for declaration in &unit.decls {
@@ -150,10 +149,6 @@ fn resolve_expression_roots(
     }
     expressions
         .into_iter()
-        .map(|expr| {
-            types
-                .constant_value_with_context(&context, expr)
-                .map(|operand| operand.value)
-        })
+        .map(|expr| types.constant_value(expr).map(|operand| operand.value))
         .collect()
 }
