@@ -1,4 +1,4 @@
-use super::builtins::CustomBuiltin;
+use super::builtins::{BitBuiltin, CustomBuiltin, is_shufflevector};
 use super::ctype::QualType;
 use super::ctype::convert::CastKind;
 use super::hir::{
@@ -102,6 +102,7 @@ impl TypeResolver {
         } else {
             Category::RValue
         };
+        let aliased = pending.selected.is_some();
         let mut id = if let Some(selected) = pending.selected.take() {
             self.hir_ids
                 .get(&selected)
@@ -111,6 +112,7 @@ impl TypeResolver {
             let kind = self.hir_kind(e, typed, &mut pending)?;
             self.add_node(e, typed.c, category, kind)?
         };
+        let node = id;
         self.flush_pending(e.id, pending);
         if let Some(kind) = self.library_root(e, typed, id)? {
             id = self.add_node(e, typed.c, category, kind)?;
@@ -124,7 +126,44 @@ impl TypeResolver {
             argument: hole.argument,
         }));
         self.hir_ids.insert(e.id, id);
+        if !aliased {
+            self.fold_constant_node(e, node);
+        }
         Ok(())
+    }
+
+    // folds once the node is registered, since the folder reads its slots by AST owner
+    fn fold_constant_node(&mut self, e: &Expr, id: ExprId) {
+        if let (HirKind::Conditional { .. }, ExprKind::Conditional { condition, .. }) =
+            (&self.hir[id].kind, &e.value)
+        {
+            let truth = self.constant_condition(condition);
+            if let HirKind::Conditional { known, .. } = &mut self.hir[id].kind {
+                *known = truth;
+            }
+            return;
+        }
+        let foldable = match (&self.hir[id].kind, &e.value) {
+            (HirKind::ConvertVector { .. }, _) => true,
+            (HirKind::Builtin { .. }, ExprKind::Call { callee, arguments }) => {
+                matches!(callee.value, ExprKind::Identifier(_))
+                    && (BitBuiltin::of_call(callee, arguments).is_some()
+                        || self.constant_builtin_call(callee, arguments).is_some()
+                        || is_shufflevector(callee, arguments))
+            }
+            _ => false,
+        };
+        if !foldable {
+            return;
+        }
+        let Ok(folded) = self.constant_value(e) else {
+            return;
+        };
+        if let HirKind::Builtin { constant, .. } | HirKind::ConvertVector { constant, .. } =
+            &mut self.hir[id].kind
+        {
+            *constant = Some(folded.value.node.value);
+        }
     }
 
     fn add_node(
@@ -258,9 +297,10 @@ impl TypeResolver {
             ExprKind::BitCast { value, .. } => {
                 HirKind::BitCast(self.operand_id(value, Vec::new())?)
             }
-            ExprKind::ConvertVector { value, .. } => {
-                HirKind::ConvertVector(self.operand_id(value, Vec::new())?)
-            }
+            ExprKind::ConvertVector { value, .. } => HirKind::ConvertVector {
+                operand: self.operand_id(value, Vec::new())?,
+                constant: None,
+            },
             ExprKind::VaArg { list, ty } => {
                 let list = self.place_id(list)?;
                 let convention = if self.is_va_list(&self.ir_type(self.hir[list].ty)) {
@@ -423,6 +463,7 @@ impl TypeResolver {
                     then_value,
                     shared,
                     else_value: self.operand_id(else_value, pending.take(Slot::Else))?,
+                    known: None,
                 }
             }
             ExprKind::Unary {
@@ -489,6 +530,7 @@ impl TypeResolver {
                     arguments: self.call_arguments(arguments, pending)?,
                     signature: Some(signature),
                     facts: self.builtin_facts(builtin, callee, arguments)?,
+                    constant: None,
                 },
                 Some(PendingCall::Builtin {
                     builtin,
@@ -498,6 +540,7 @@ impl TypeResolver {
                     arguments: self.builtin_arguments(arguments, pending)?,
                     signature: None,
                     facts: self.builtin_facts(builtin, callee, arguments)?,
+                    constant: None,
                 },
                 None => HirKind::Ast,
             },
@@ -779,9 +822,7 @@ impl TypeResolver {
     }
 
     pub(super) fn hir_node(&self, owner: NodeId) -> Option<&HirExpr> {
-        self.hir_ids
-            .get(&owner)
-            .map(|&id| &self.hir[self.hir.expansion_of(id)])
+        self.hir_ids.get(&owner).map(|&id| &self.hir[id])
     }
 
     pub(super) fn transparent_argument(&self, call: NodeId, index: usize) -> Option<usize> {

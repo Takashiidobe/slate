@@ -326,11 +326,10 @@ it and phase 6 deletes it.
 - Since 3.5.4 lowering recurses over HIR (`lower_hir.rs`): `Lowerer::expr` and
   `place` take an `ExprId`. Statements and declarations stay AST and enter
   through `root`/`root_place`, which look the root up in `hir_ids`. The
-  remaining `Ast` and `Builtin` leaves still lower from the AST, through a
-  per-root `AstIndex` (`ExprId` → `&Expr`) passed alongside the id instead of a
-  `Lowerer` lifetime. The constant folder still reads the AST and
-  `TypeResolver::slot_steps`, so `Hir::slot_steps`'s `Deref(Offset)` answer and
-  `expansion_of` stay until it reads HIR (3.5.6).
+  remaining `Ast` leaves still lower from the AST, through a per-root
+  `AstIndex` (`ExprId` → `&Expr`) passed alongside the id instead of a
+  `Lowerer` lifetime. The constant folder is the checker's and still reads the
+  AST; lowering never calls it (3.5.6.3).
 - The `Expr` header is `ty`, `category`, `site`, `macros`, `kind` (since 3.5.3).
   `build_hir` derives `site` from the AST node it builds (`add_node`).
   Wrappers derive it from the AST node they wrap: `Load`, `Decay` and the slot
@@ -366,8 +365,7 @@ it and phase 6 deletes it.
   (`Deref(Offset)`, which takes the subscript's steps and computation type off
   the tables), pointer `+`/`-` with an integer (`Offset`), unary `*` and `&`.
   `__builtin_counted_by_ref` passes the counter's path (`CountedMember.counter`)
-  to `member` instead of a name. During the transition, `slot_steps` and
-  `computation` on a `Deref(Offset)` answer for the subscript.
+  to `member` instead of a name.
 - 3.4 migrated: calls, builtins and selections. `_Generic` and
   `__builtin_choose_expr` build no node: their `hir_ids` entry is the selected
   operand's node, and lowering finds the chosen AST child by that id (`choices`
@@ -479,9 +477,7 @@ it and phase 6 deletes it.
     pick, `selected_operand`, `library_call_conversions` and the id-keyed
     `string_units`/`label_address`/`member_field_path`/`swizzle_lanes`
     lookups are gone.
-  - Still read from the AST through the index: the constant-init folds of
-    `ConvertVector` and of bit, constant and shufflevector builtins (they move
-    with the folder, slate-5exy.29.3.5.6.3), `Ast` leaves (including compound
+  - Still read from the AST through the index: `Ast` leaves (including compound
     literals inside a type name's extents, which the index walk reaches), and
     library assert conditions and call arguments, which index their clones in
     `LibraryAsserts`/`LibraryCalls`. The clones stay: a discarded assert's
@@ -503,6 +499,14 @@ it and phase 6 deletes it.
   recognized builtin without a signature is a `Builtin` with `signature: None`
   and lowers to `UnsupportedBuiltin`, so `call_node` never falls back to the AST;
   its prototype warning names the callee binding.
+- 3.5.6.3: what a constant initializer folds is recorded on the node when it is
+  built (`fold_constant_node`, after `build_hir` registers it, since the folder
+  reads slots by AST owner): `Builtin.constant` for bit, constant and
+  shufflevector builtins, `ConvertVector.constant`, and `Conditional.known` for
+  the condition's truth. Lowering uses them only inside a constant initializer,
+  so it never calls `constant_value` or `constant_condition`. `Hir::slot_steps`
+  no longer answers `Deref(Offset)` for a subscript and `expansion_of` is gone:
+  nothing asked either.
 - 3.5.7: a type name's runtime work is a `Vec<TypeEvaluation>` on `Cast`,
   `UnionCast`, `VaArg` and `VlaSize`, built by `type_evaluations` in
   evaluation order: variably modified `typeof` operands, then bound extents

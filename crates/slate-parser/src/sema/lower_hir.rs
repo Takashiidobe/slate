@@ -339,16 +339,6 @@ impl Lowerer {
         Ok((self.expr(ast, base)?, steps))
     }
 
-    fn source_ast<'a>(&self, ast: &AstIndex<'a>, mut id: ExprId) -> Option<&'a Expr> {
-        while let HirKind::Convert { operand, .. }
-        | HirKind::Load(operand)
-        | HirKind::Decay(operand) = self.types.hir[id].kind
-        {
-            id = operand;
-        }
-        ast.find(id)
-    }
-
     fn is_binary_chain(&self, id: ExprId) -> bool {
         let node = &self.types.hir[id];
         matches!(node.kind, HirKind::Binary { left, .. }
@@ -416,9 +406,24 @@ impl Lowerer {
                 arguments,
                 signature,
                 facts,
+                constant,
             } => {
                 let (builtin, arguments, signature, facts) =
                     (*builtin, arguments.clone(), *signature, facts.clone());
+                if self.in_constant_initializer
+                    && let Some(constant) = constant.clone()
+                {
+                    let name = match builtin {
+                        BuiltinCallee::Clang(builtin) => builtin.name,
+                        BuiltinCallee::Custom { name, .. } => name,
+                        _ => return Err(ResolveError::Internal("folded builtin without a name")),
+                    };
+                    let c = self.types.hir[id].ty;
+                    let value = self.operand(&site, c, constant);
+                    self.module
+                        .annotate(&value.node, [("c_builtin".into(), name.to_owned())]);
+                    return Ok(value);
+                }
                 self.builtin_node(ast, id, &site, builtin, &arguments, signature, &facts)
             }
             HirKind::Constant {
@@ -575,6 +580,7 @@ impl Lowerer {
                 then_value,
                 shared,
                 else_value,
+                ..
             } => {
                 let (condition, then_value, shared, else_value) =
                     (*condition, *then_value, shared.clone(), *else_value);
@@ -750,14 +756,14 @@ impl Lowerer {
                 }
                 Ok(cast)
             }
-            &HirKind::ConvertVector(operand) => {
+            HirKind::ConvertVector { operand, constant } => {
+                let (operand, constant) = (*operand, constant.clone());
                 let resolved = self.types.hir[id].ty;
                 if self.in_constant_initializer
-                    && let Some(e) = ast.find(id)
-                    && let Ok(folded) = self.types.constant_value(e)
+                    && let Some(constant) = constant
                 {
                     let c = self.rvalue_c(id);
-                    return Ok(self.operand(&site, c, folded.value.node.value));
+                    return Ok(self.operand(&site, c, constant));
                 }
                 let value = self.expr(ast, operand)?;
                 let (element, lanes) = self.vector_parts(value.c)?;
@@ -1147,8 +1153,9 @@ impl Lowerer {
         else_value: ExprId,
     ) -> Result<Operand, ResolveError> {
         if self.in_constant_initializer
-            && let Some(tested) = self.source_ast(ast, condition)
-            && let Some(truth) = self.constant_condition(tested)
+            && let HirKind::Conditional {
+                known: Some(truth), ..
+            } = self.types.hir[id].kind
             && let c = self.rvalue_c(id)
             && !self.types.ctypes.is_void(c)
         {
@@ -1418,11 +1425,6 @@ impl Lowerer {
         signature: Option<QualType>,
         facts: &BuiltinFacts,
     ) -> Result<Operand, ResolveError> {
-        if self.in_constant_initializer
-            && let Some(value) = self.constant_initializer_builtin(ast, id)?
-        {
-            return Ok(value);
-        }
         let c = self.types.hir[id].ty;
         let arguments: Vec<_> = arguments
             .iter()
@@ -1480,40 +1482,6 @@ impl Lowerer {
                 "builtin elaborated without its facts",
             )),
         }
-    }
-
-    // the folder still reads the AST: slate-5exy.29.3.5.6.3
-    fn constant_initializer_builtin(
-        &mut self,
-        ast: &AstIndex,
-        id: ExprId,
-    ) -> Result<Option<Operand>, ResolveError> {
-        let Some(e) = ast.find(id) else {
-            return Ok(None);
-        };
-        let ExprKind::Call { callee, arguments } = &e.value else {
-            return Ok(None);
-        };
-        let ExprKind::Identifier(name) = &callee.value else {
-            return Ok(None);
-        };
-        if !(super::builtins::BitBuiltin::of_call(callee, arguments).is_some()
-            || self
-                .types
-                .constant_builtin_call(callee, arguments)
-                .is_some()
-            || super::builtins::is_shufflevector(callee, arguments))
-        {
-            return Ok(None);
-        }
-        let Ok(folded) = self.types.constant_value(e) else {
-            return Ok(None);
-        };
-        let c = self.types.hir[id].ty;
-        let value = self.operand(e, c, folded.value.node.value);
-        self.module
-            .annotate(&value.node, [("c_builtin".into(), name.clone())]);
-        Ok(Some(value))
     }
 
     pub(super) fn arg(&mut self, argument: &BuiltinArg) -> Result<Operand, ResolveError> {

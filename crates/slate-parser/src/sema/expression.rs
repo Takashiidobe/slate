@@ -1292,10 +1292,6 @@ impl Lowerer {
         self.promote_truth(value)
     }
 
-    pub(super) fn constant_condition(&mut self, condition: &Expr) -> Option<bool> {
-        self.types.constant_condition(condition)
-    }
-
     fn promote_truth(&mut self, value: Value) -> Result<Value, ResolveError> {
         let int = self.context.int_type();
         self.context

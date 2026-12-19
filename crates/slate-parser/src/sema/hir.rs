@@ -61,17 +61,7 @@ impl Hir {
         steps
     }
 
-    pub(super) fn expansion_of(&self, id: ExprId) -> ExprId {
-        match self[id].kind {
-            ExprKind::LibraryAssert { expansion, .. }
-            | ExprKind::DiscardedAssert { expansion, .. }
-            | ExprKind::LibraryCall { expansion, .. } => expansion,
-            _ => id,
-        }
-    }
-
     pub(super) fn slot_steps(&self, owner: ExprId, slot: Slot) -> Option<Vec<Step>> {
-        let owner = self.expansion_of(owner);
         Some(match (&self[owner].kind, slot) {
             (ExprKind::Unary { operand, .. } | ExprKind::Cast { operand, .. }, Slot::Operand) => {
                 self.conversions(*operand)
@@ -112,11 +102,6 @@ impl Hir {
                 let is_index = *index_first == (slot == Slot::Left);
                 self.conversions(if is_index { *index } else { *pointer })
             }
-            (ExprKind::Deref(inner), Slot::Left | Slot::Right)
-                if matches!(self[*inner].kind, ExprKind::Offset { .. }) =>
-            {
-                return self.slot_steps(*inner, slot);
-            }
             (ExprKind::Call { .. } | ExprKind::Builtin { .. }, Slot::Argument(index)) => {
                 let mut argument = self.argument(owner, index)?;
                 if let ExprKind::UnionCast { operand, .. } = self[argument].kind {
@@ -129,7 +114,7 @@ impl Hir {
     }
 
     fn argument(&self, call: ExprId, index: usize) -> Option<ExprId> {
-        match &self[self.expansion_of(call)].kind {
+        match &self[call].kind {
             ExprKind::Call { arguments, .. } | ExprKind::Builtin { arguments, .. } => {
                 arguments.get(index).copied()
             }
@@ -256,6 +241,7 @@ pub(super) enum ExprKind {
         then_value: Option<ExprId>,
         shared: Vec<Step>,
         else_value: ExprId,
+        known: Option<bool>,
     },
     Comma {
         left: ExprId,
@@ -271,6 +257,7 @@ pub(super) enum ExprKind {
         arguments: Vec<ExprId>,
         signature: Option<QualType>,
         facts: BuiltinFacts,
+        constant: Option<ValueKind>,
     },
     Deref(ExprId),
     AddressOf(ExprId),
@@ -329,7 +316,10 @@ pub(super) enum ExprKind {
         evaluations: Vec<TypeEvaluation>,
     },
     BitCast(ExprId),
-    ConvertVector(ExprId),
+    ConvertVector {
+        operand: ExprId,
+        constant: Option<ValueKind>,
+    },
     LabelAddress(BindingId),
     StatementExpression {
         statements: Vec<StmtId>,
