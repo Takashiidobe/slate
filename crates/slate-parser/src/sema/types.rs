@@ -105,7 +105,7 @@ pub struct TypeResolver {
     pub(super) literal_spellings: crate::ir::LiteralSpellings,
     pub(super) enumerator_spellings: HashMap<BindingId, crate::ir::LiteralSpelling>,
     pub(super) constants: HashMap<BindingId, Operand>,
-    folded_objects: HashMap<BindingId, Operand>,
+    pub(super) folded_objects: HashMap<BindingId, Operand>,
     pub(super) fold_const_objects: bool,
     pub(super) record_fields: HashMap<TypeId, Vec<QualType>>,
     pub(super) field_counters: HashMap<TypeId, Vec<Option<String>>>,
@@ -1249,6 +1249,14 @@ impl TypeResolver {
 
     pub(super) fn constant_value(&mut self, e: &crate::ast::Expr) -> Result<Operand, ResolveError> {
         let context = super::numeric::Context::for_dialect(&self.dialect);
+        if self.typed(e).is_ok()
+            && let Some(&id) = self.hir_ids.get(&e.id)
+        {
+            match self.fold(&context, id) {
+                Err(ResolveError::Unimplemented(super::hir_fold::UNPORTED)) => {}
+                folded => return folded,
+            }
+        }
         self.constant_value_with_context(&context, e)
     }
 
@@ -1795,7 +1803,7 @@ impl TypeResolver {
         Ok(operand)
     }
 
-    fn pointer_address(&self, operand: &Operand) -> Result<BigInt, ResolveError> {
+    pub(super) fn pointer_address(&self, operand: &Operand) -> Result<BigInt, ResolveError> {
         super::fold::pointer_address(&operand.value, self.fold_target()).ok_or(
             ResolveError::Rejected("nonconstant pointer in an integer constant expression"),
         )

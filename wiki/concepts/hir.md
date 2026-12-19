@@ -526,6 +526,16 @@ it and phase 6 deletes it.
   so it never calls `constant_value` or `constant_condition`. `Hir::slot_steps`
   no longer answers `Deref(Offset)` for a subscript and `expansion_of` is gone:
   nothing asked either.
+- 3.5.6.4 (in progress): `TypeResolver::fold(id)` (`hir_fold.rs`) folds a HIR
+  node. `constant_value(e)` types its root and folds the root's node; a form
+  `fold` does not handle yet returns the `UNPORTED` sentinel, which always
+  propagates (also out of an untaken `?:` arm), and the root is refolded by the
+  AST folder. Ported so far: `Constant`, `Enumerator`, `Var` and `Load(Var)` of a
+  constant object, `Convert`, arithmetic `Unary`, `Not`, non-pointer `Binary`,
+  `Conditional` and `Comma`. An rvalue enumerator is `HirKind::Enumerator`, not a
+  snapshot `Constant`: the checker declares an enumerator's constant
+  provisionally and the enum pass redeclares it, so folding and lowering read the
+  value through the binding, as clang's evaluator reads an `EnumConstantDecl`.
 - 3.5.7: a type name's runtime work is a `Vec<TypeEvaluation>` on `Cast`,
   `UnionCast`, `VaArg` and `VlaSize`, built by `type_evaluations` in
   evaluation order: variably modified `typeof` operands, then bound extents

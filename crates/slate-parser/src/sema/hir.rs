@@ -207,6 +207,7 @@ pub(super) enum ExprKind {
     Ast,
     Var(BindingId),
     Function(BindingId),
+    Enumerator(BindingId),
     Constant {
         value: Operand,
         spelling: Option<LiteralSpelling>,

@@ -452,6 +452,11 @@ impl Lowerer {
                 self.types.record_c_type(&operand.value.node, operand.c);
                 Ok(operand)
             }
+            &HirKind::Enumerator(binding) => {
+                let operand = self.types.enumerator(&site, binding)?;
+                self.types.record_c_type(&operand.value.node, operand.c);
+                Ok(operand)
+            }
             HirKind::Null => {
                 let c = self.rvalue_c(id);
                 Ok(self.operand(&site, c, ValueKind::Null))

@@ -805,14 +805,7 @@ impl TypeResolver {
             return Ok(HirKind::Ast);
         };
         if !typed.lvalue {
-            let value = self.constant(e).cloned().ok_or(ResolveError::Internal(
-                "enumerator typed without a constant",
-            ))?;
-            let mut kind = self.constant_hir(e, value);
-            if let HirKind::Constant { spelling, .. } = &mut kind {
-                *spelling = self.enumerator_spelling(e);
-            }
-            return Ok(kind);
+            return Ok(HirKind::Enumerator(binding));
         }
         Ok(if self.ctypes.is_function(typed.c) {
             HirKind::Function(binding)

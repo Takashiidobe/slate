@@ -25,6 +25,7 @@ pub(crate) mod function;
 )]
 mod hir;
 mod hir_build;
+mod hir_fold;
 mod hir_layout;
 mod initializer;
 mod library_assert;
