@@ -43,10 +43,9 @@ returns. Lowering matches on that node. A missing fact cannot be represented.
 
 The end state is AST → HIR → IR: the HIR holds everything needed to lower to
 IR, and lowering never reads the AST or an AST-keyed table. Checker work that
-lowering also needs runs over HIR too, so both see the same nodes; the constant
-folder is the next case (slate-5exy.29.3.5.6.4). A fact recorded on a node only
-to spare lowering an AST read, such as 3.5.6.3's fold caches, is temporary
-until that work reads HIR.
+lowering also needs runs over HIR too, so both see the same nodes, as the
+constant folder does (slate-5exy.29.3.5.6.4). Lowering calls such work when it
+needs the answer; a node never caches a result computed speculatively for it.
 
 The HIR plays the role of clang's typed AST or rustc's THIR: typed, with
 conversions as explicit nodes. Constant folding follows clang's split. The
@@ -347,8 +346,8 @@ it and phase 6 deletes it.
   through `root`/`root_place`, which look the root up in `hir_ids`. The
   remaining `Ast` leaves still lower from the AST, through a per-root
   `AstIndex` (`ExprId` → `&Expr`) passed alongside the id instead of a
-  `Lowerer` lifetime. The constant folder is the checker's and still reads the
-  AST; lowering never calls it (3.5.6.3).
+  `Lowerer` lifetime. Inside a constant initializer lowering calls the HIR
+  folder (`TypeResolver::fold`) itself (3.5.6.4.7).
 - The `Expr` header is `ty`, `category`, `site`, `macros`, `kind` (since 3.5.3).
   `build_hir` derives `site` from the AST node it builds (`add_node`).
   Wrappers derive it from the AST node they wrap: `Load`, `Decay` and the slot
@@ -517,12 +516,11 @@ it and phase 6 deletes it.
   recognized builtin without a signature is a `Builtin` with `signature: None`
   and lowers to `UnsupportedBuiltin`, so `call_node` never falls back to the AST;
   its prototype warning names the callee binding.
-- 3.5.6.3: what a constant initializer folds is recorded on the node when it is
-  built (`fold_constant_node`, after `build_hir` registers it, since the folder
-  reads slots by AST owner): `Builtin.constant` for bit, constant and
-  shufflevector builtins, `ConvertVector.constant`, and `Conditional.known` for
-  the condition's truth. Lowering uses them only inside a constant initializer,
-  so it never calls `constant_value` or `constant_condition`. `Hir::slot_steps`
+- 3.5.6.3 recorded constant-initializer folds on nodes when they were built;
+  3.5.6.4.7 removed those caches. Inside a constant initializer lowering now
+  folds lazily with its own `Context`: `Lowerer::initializer_constant` for bit,
+  constant and shufflevector builtins and `__builtin_convertvector`, and
+  `TypeResolver::folded_condition` for a `?:` condition's truth. `Hir::slot_steps`
   no longer answers `Deref(Offset)` for a subscript and `expansion_of` is gone:
   nothing asked either.
 - 3.5.6.4 (in progress): `TypeResolver::fold(context, id)` in `hir_fold.rs`

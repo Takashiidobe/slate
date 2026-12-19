@@ -1,7 +1,7 @@
 use super::ctype::{CTypeKind, QualType};
 use super::expression::{Lowerer, Projection, locate_conversions_at_cast, temporary_rooted};
 use super::hir::{
-    Assert, BuiltinCallee, BuiltinFacts, Callee as HirCallee, Category, ExprId,
+    Assert, BuiltinCallee, BuiltinFacts, BuiltinFold, Callee as HirCallee, Category, ExprId,
     ExprKind as HirKind, Extent, Measure, TypeEvaluation, UnaryArith, Update,
 };
 use super::hir_build::rederived;
@@ -300,6 +300,34 @@ impl Lowerer {
         }
     }
 
+    fn initializer_constant(&mut self, id: ExprId) -> Option<ValueKind> {
+        if !self.in_constant_initializer {
+            return None;
+        }
+        let foldable = match &self.types.hir[id].kind {
+            HirKind::ConvertVector { .. }
+            | HirKind::Builtin {
+                facts:
+                    BuiltinFacts::Clang {
+                        fold: Some(BuiltinFold::Bit(_) | BuiltinFold::Constant(_)),
+                        ..
+                    },
+                ..
+            } => true,
+            HirKind::Builtin {
+                facts: BuiltinFacts::Shuffle { .. },
+                arguments,
+                ..
+            } => arguments.len() > 2,
+            _ => false,
+        };
+        if !foldable {
+            return None;
+        }
+        let folded = self.types.fold(&self.context, id).ok()?;
+        Some(folded.value.node.value)
+    }
+
     fn rvalue_c(&mut self, id: ExprId) -> QualType {
         let typed = self.typed_of(id);
         self.types.rvalue_type(typed)
@@ -406,13 +434,10 @@ impl Lowerer {
                 arguments,
                 signature,
                 facts,
-                constant,
             } => {
                 let (builtin, arguments, signature, facts) =
                     (*builtin, arguments.clone(), *signature, facts.clone());
-                if self.in_constant_initializer
-                    && let Some(constant) = constant.clone()
-                {
+                if let Some(constant) = self.initializer_constant(id) {
                     let name = match builtin {
                         BuiltinCallee::Clang(builtin) => builtin.name,
                         BuiltinCallee::Custom { name, .. } => name,
@@ -761,12 +786,10 @@ impl Lowerer {
                 }
                 Ok(cast)
             }
-            HirKind::ConvertVector { operand, constant } => {
-                let (operand, constant) = (*operand, constant.clone());
+            HirKind::ConvertVector { operand } => {
+                let operand = *operand;
                 let resolved = self.types.hir[id].ty;
-                if self.in_constant_initializer
-                    && let Some(constant) = constant
-                {
+                if let Some(constant) = self.initializer_constant(id) {
                     let c = self.rvalue_c(id);
                     return Ok(self.operand(&site, c, constant));
                 }
@@ -1159,11 +1182,9 @@ impl Lowerer {
         else_value: ExprId,
     ) -> Result<Operand, ResolveError> {
         if self.in_constant_initializer
-            && let HirKind::Conditional {
-                known: Some(truth), ..
-            } = self.types.hir[id].kind
             && let c = self.rvalue_c(id)
             && !self.types.ctypes.is_void(c)
+            && let Some(truth) = self.types.folded_condition(&self.context, condition)
         {
             let (selected, steps) = match (then_value, truth) {
                 (Some(then_value), true) => self.unconverted(then_value),

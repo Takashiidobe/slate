@@ -243,7 +243,6 @@ pub(super) enum ExprKind {
         then_value: Option<ExprId>,
         shared: Vec<Step>,
         else_value: ExprId,
-        known: Option<bool>,
     },
     Comma {
         left: ExprId,
@@ -259,7 +258,6 @@ pub(super) enum ExprKind {
         arguments: Vec<ExprId>,
         signature: Option<QualType>,
         facts: BuiltinFacts,
-        constant: Option<ValueKind>,
     },
     Deref(ExprId),
     AddressOf(ExprId),
@@ -316,7 +314,6 @@ pub(super) enum ExprKind {
     BitCast(ExprId),
     ConvertVector {
         operand: ExprId,
-        constant: Option<ValueKind>,
     },
     LabelAddress(BindingId),
     StatementExpression {

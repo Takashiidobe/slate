@@ -1,5 +1,6 @@
 use super::hir;
-use super::numeric::ResolveError;
+use super::numeric::{Context, ResolveError};
+use super::operand::Operand;
 use super::types::TypeResolver;
 use crate::ast::{
     Expr, ExprKind, MacroCover, MacroExpansion, MacroInvocations, NodeId, TranslationUnit,
@@ -220,6 +221,20 @@ impl TypeResolver {
             return Some(true);
         }
         let value = self.constant_value(condition).ok()?;
+        self.truth(&value)
+    }
+
+    pub(super) fn folded_condition(&mut self, context: &Context, id: hir::ExprId) -> Option<bool> {
+        if let hir::ExprKind::Decay(literal) = self.hir[id].kind
+            && let hir::ExprKind::StringLiteral(_) = self.hir[literal].kind
+        {
+            return Some(true);
+        }
+        let value = self.fold(context, id).ok()?;
+        self.truth(&value)
+    }
+
+    fn truth(&self, value: &Operand) -> Option<bool> {
         let target = self.fold_target();
         let number = if self.ctypes.is_pointer(value.c) {
             super::fold::pointer_address(&value.value, target)?
