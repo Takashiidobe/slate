@@ -180,6 +180,12 @@ impl std::ops::Index<ExprId> for Hir {
     }
 }
 
+impl std::ops::IndexMut<ExprId> for Hir {
+    fn index_mut(&mut self, id: ExprId) -> &mut Expr {
+        &mut self.exprs[id.0 as usize]
+    }
+}
+
 impl std::ops::Index<StmtId> for Hir {
     type Output = Stmt;
 
@@ -211,6 +217,8 @@ pub(super) enum Category {
 pub(super) struct Expr {
     pub ty: QualType,
     pub category: Category,
+    pub site: Span<()>,
+    pub macros: Macros,
     pub kind: ExprKind,
 }
 

@@ -1,7 +1,7 @@
 use super::ctype::QualType;
 use super::ctype::convert::CastKind;
 use super::hir::{
-    Assert, BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind,
+    Assert, BuiltinCallee, Callee, Category, Expr as HirExpr, ExprId, ExprKind as HirKind, Macros,
     UnaryArith, Update,
 };
 use super::numeric::{Context, ResolveError};
@@ -113,22 +113,43 @@ impl TypeResolver {
                 .ok_or(UNBUILT_OPERAND)?
         } else {
             let kind = self.hir_kind(e, typed, &mut pending)?;
-            self.hir.add_expr(HirExpr {
-                ty: typed.c,
-                category,
-                kind,
-            })?
+            self.add_node(e, typed.c, category, kind)?
         };
         self.flush_pending(e.id, pending);
         if let Some(kind) = self.library_root(e, typed, id)? {
-            id = self.hir.add_expr(HirExpr {
-                ty: typed.c,
-                category,
-                kind,
-            })?;
+            id = self.add_node(e, typed.c, category, kind)?;
         }
+        let mut macros = Macros {
+            values: self.macro_structure.value_expansions(e.id).to_vec(),
+            holes: self
+                .macro_structure
+                .holes(e.id)
+                .iter()
+                .map(|hole| (hole.expansion, hole.argument))
+                .collect(),
+        };
+        let header = &mut self.hir[id].macros;
+        macros.values.append(&mut header.values);
+        macros.holes.append(&mut header.holes);
+        *header = macros;
         self.hir_ids.insert(e.id, id);
         Ok(())
+    }
+
+    fn add_node(
+        &mut self,
+        owner: &Expr,
+        ty: QualType,
+        category: Category,
+        kind: HirKind,
+    ) -> Result<ExprId, ResolveError> {
+        self.hir.add_expr(HirExpr {
+            ty,
+            category,
+            site: owner.derive(()),
+            macros: Macros::default(),
+            kind,
+        })
     }
 
     fn library_root(
@@ -310,25 +331,27 @@ impl TypeResolver {
             ExprKind::Cast { value, .. } => {
                 let source = self.place_id(value)?;
                 let source_pointer = self.ctypes.pointer(self.hir[source].ty);
-                let address = self.hir.add_expr(HirExpr {
-                    ty: source_pointer,
-                    category: Category::RValue,
-                    kind: HirKind::AddressOf(source),
-                })?;
+                let address = self.add_node(
+                    value,
+                    source_pointer,
+                    Category::RValue,
+                    HirKind::AddressOf(source),
+                )?;
                 let pointer = self.ctypes.pointer(typed.c);
                 let step = Step {
                     kind: StepKind::Cast(CastKind::Pointer),
                     to: pointer,
                     reason: ConversionReason::Explicit,
                 };
-                let reinterpreted = self.hir.add_expr(HirExpr {
-                    ty: pointer,
-                    category: Category::RValue,
-                    kind: HirKind::Convert {
+                let reinterpreted = self.add_node(
+                    e,
+                    pointer,
+                    Category::RValue,
+                    HirKind::Convert {
                         step,
                         operand: address,
                     },
-                })?;
+                )?;
                 HirKind::Deref(reinterpreted)
             }
             ExprKind::Unary {
@@ -426,11 +449,8 @@ impl TypeResolver {
                         .ctypes
                         .pointee(self.hir[pointer].ty)
                         .ok_or(ResolveError::Internal("member arrow base is not a pointer"))?;
-                    let deref = self.hir.add_expr(HirExpr {
-                        ty: record,
-                        category: Category::LValue,
-                        kind: HirKind::Deref(pointer),
-                    })?;
+                    let deref =
+                        self.add_node(e, record, Category::LValue, HirKind::Deref(pointer))?;
                     (record, deref)
                 } else {
                     (self.typed(base)?.c, self.place_id(base)?)
@@ -460,7 +480,7 @@ impl TypeResolver {
                         lane: self.operand_id(index, Vec::new())?,
                     }
                 } else {
-                    let offset = self.offset(BinaryOp::Add, base, index, pending)?;
+                    let offset = self.offset(e, base, index, pending)?;
                     HirKind::Deref(offset)
                 }
             }
@@ -519,14 +539,15 @@ impl TypeResolver {
                 .iter()
                 .find(|(transparent, ..)| *transparent == index)
             {
-                id = self.hir.add_expr(HirExpr {
+                id = self.add_node(
+                    argument,
                     ty,
-                    category: Category::RValue,
-                    kind: HirKind::UnionCast {
+                    Category::RValue,
+                    HirKind::UnionCast {
                         member,
                         operand: id,
                     },
-                })?;
+                )?;
             }
             built.push(id);
         }
@@ -553,7 +574,7 @@ impl TypeResolver {
 
     fn offset(
         &mut self,
-        op: BinaryOp,
+        subscript: &Expr,
         left: &Expr,
         right: &Expr,
         pending: &mut Pending,
@@ -561,12 +582,8 @@ impl TypeResolver {
         let ty = pending.computation.take().ok_or(ResolveError::Internal(
             "pointer offset typed without a computation type",
         ))?;
-        let kind = self.offset_kind(op, left, right, pending)?;
-        self.hir.add_expr(HirExpr {
-            ty,
-            category: Category::RValue,
-            kind,
-        })
+        let kind = self.offset_kind(BinaryOp::Add, left, right, pending)?;
+        self.add_node(subscript, ty, Category::RValue, kind)
     }
 
     fn offset_kind(
@@ -802,11 +819,9 @@ impl TypeResolver {
                 .unwrap_or_default();
             let operand = self.operand_id(value, converted)?;
             let ty = self.rvalue_type(typed);
-            id = self.hir.add_expr(HirExpr {
-                ty,
-                category: Category::RValue,
-                kind: HirKind::Cast(operand),
-            })?;
+            let macros = self.hir[id].macros.clone();
+            id = self.add_node(e, ty, Category::RValue, HirKind::Cast(operand))?;
+            self.hir[id].macros = macros;
         } else if decays || typed.lvalue {
             let kind = if decays {
                 HirKind::Decay(id)
@@ -814,18 +829,15 @@ impl TypeResolver {
                 HirKind::Load(id)
             };
             let ty = self.rvalue_type(typed);
-            id = self.hir.add_expr(HirExpr {
-                ty,
-                category: Category::RValue,
-                kind,
-            })?;
+            id = self.add_node(e, ty, Category::RValue, kind)?;
         }
         for step in steps {
-            id = self.hir.add_expr(HirExpr {
-                ty: step.to,
-                category: Category::RValue,
-                kind: HirKind::Convert { step, operand: id },
-            })?;
+            id = self.add_node(
+                e,
+                step.to,
+                Category::RValue,
+                HirKind::Convert { step, operand: id },
+            )?;
         }
         Ok(id)
     }

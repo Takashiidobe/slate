@@ -314,9 +314,18 @@ it and phase 6 deletes it.
   reads facts through `TypeResolver::slot_steps` and `computation_of`, which
   answer from HIR for migrated owners and from the tables otherwise. The
   constant folder uses the same lookup.
-- The `Expr` header has only `ty`, `category`, `kind`. `site` and `macros` are
-  added when lowering recurses over HIR at the end of phase 3, because nothing
-  reads them before then.
+- The `Expr` header is `ty`, `category`, `site`, `macros`, `kind` (since 3.5.3).
+  `build_hir` derives `site` from the AST node it builds (`add_node`).
+  Wrappers derive it from the AST node they wrap: `Load`, `Decay` and the slot
+  `Convert`s from the operand, the `->` `Deref` and subscript `Offset` from the
+  member or subscript, and a transparent `UnionCast` from the argument. `macros`
+  holds the `MacroStructure` value expansions and holes of the AST node. An
+  erased `Paren` or selection puts its expansions in front of the aliased node's,
+  so `values` is in opening order, outermost first. Lowering pushes
+  `MacroWrap::Value` in the reverse of that order. A library wrapper carries its
+  root's macros, and its `expansion` child carries none. An MSVC lvalue cast's
+  `Cast` read form copies the place form's header. Lowering does not read the
+  header until 3.5.4.
 - 3.1 migrated: unary `+ - ~ !`, binary operators, `=` (its value conversion
   moved from the checker to the typer, `record_assignment`), compound
   assignment, `++`/`--`, comma and `?:`. `__real__`/`__imag__` stay `Ast`.
